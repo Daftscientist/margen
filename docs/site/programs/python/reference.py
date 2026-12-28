@@ -842,6 +842,491 @@ def make_range(window):
     return made
 
 
+def make_svg_a_element(window):
+    document = window.document
+    made = document.query_selector("svg a")
+    return made
+
+
+def make_svg_svg_element(window):
+    document = window.document
+    made = document.query_selector("svg")
+    return made
+
+
+def make_svg_angle(window):
+    drawing = make_svg_svg_element(window)
+    made = drawing.create_svg_angle()
+    return made
+
+
+def make_svg_marker_element(window):
+    document = window.document
+    made = document.query_selector("marker")
+    return made
+
+
+def make_svg_animated_angle(window):
+    marker = make_svg_marker_element(window)
+    made = marker.orient_angle
+    return made
+
+
+def make_svg_fe_convolve_matrix_element(window):
+    document = window.document
+    made = document.query_selector("feConvolveMatrix")
+    return made
+
+
+def make_svg_animated_boolean(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    made = effect.preserve_alpha
+    return made
+
+
+def make_svg_animated_enumeration(window):
+    marker = make_svg_marker_element(window)
+    made = marker.marker_units
+    return made
+
+
+def make_svg_fe_turbulence_element(window):
+    document = window.document
+    made = document.query_selector("feTurbulence")
+    return made
+
+
+def make_svg_animated_integer(window):
+    turbulence = make_svg_fe_turbulence_element(window)
+    made = turbulence.num_octaves
+    return made
+
+
+def make_svg_rect_element(window):
+    document = window.document
+    made = document.query_selector("svg rect")
+    return made
+
+
+def make_svg_animated_length(window):
+    rect = make_svg_rect_element(window)
+    made = rect.width
+    return made
+
+
+def make_svg_text_positioning_element(window):
+    document = window.document
+    made = document.query_selector("svg text")
+    return made
+
+
+def make_svg_animated_length_list(window):
+    text = make_svg_text_positioning_element(window)
+    made = text.x
+    return made
+
+
+def make_svg_stop_element(window):
+    document = window.document
+    made = document.query_selector("stop")
+    return made
+
+
+def make_svg_animated_number(window):
+    stop = make_svg_stop_element(window)
+    made = stop.offset
+    return made
+
+
+def make_svg_animated_number_list(window):
+    text = make_svg_text_positioning_element(window)
+    made = text.rotate
+    return made
+
+
+def make_svg_animated_preserve_aspect_ratio(window):
+    drawing = make_svg_svg_element(window)
+    made = drawing.preserve_aspect_ratio
+    return made
+
+
+def make_svg_animated_rect(window):
+    drawing = make_svg_svg_element(window)
+    made = drawing.view_box
+    return made
+
+
+def make_svg_element(window):
+    document = window.document
+    made = document.query_selector("svg rect")
+    return made
+
+
+def make_svg_animated_string(window):
+    shape = make_svg_element(window)
+    made = shape.class_name
+    return made
+
+
+def make_svg_graphics_element(window):
+    document = window.document
+    made = document.query_selector("svg g")
+    return made
+
+
+def make_svg_animated_transform_list(window):
+    shape = make_svg_graphics_element(window)
+    made = shape.transform
+    return made
+
+
+def make_svg_animation_element(window):
+    document = window.document
+    made = document.create_element_ns("http://www.w3.org/2000/svg", "set")
+    return made
+
+
+def make_svg_circle_element(window):
+    document = window.document
+    made = document.query_selector("circle")
+    return made
+
+
+def make_svg_clip_path_element(window):
+    document = window.document
+    made = document.query_selector("clipPath")
+    return made
+
+
+def make_svg_component_transfer_function_element(window):
+    document = window.document
+    made = document.query_selector("feFuncR")
+    return made
+
+
+def make_svg_ellipse_element(window):
+    document = window.document
+    made = document.query_selector("ellipse")
+    return made
+
+
+def make_svg_fe_blend_element(window):
+    document = window.document
+    made = document.query_selector("feBlend")
+    return made
+
+
+def make_svg_fe_color_matrix_element(window):
+    document = window.document
+    made = document.query_selector("feColorMatrix")
+    return made
+
+
+def make_svg_fe_component_transfer_element(window):
+    document = window.document
+    made = document.query_selector("feComponentTransfer")
+    return made
+
+
+def make_svg_fe_composite_element(window):
+    document = window.document
+    made = document.query_selector("feComposite")
+    return made
+
+
+def make_svg_fe_diffuse_lighting_element(window):
+    document = window.document
+    made = document.query_selector("feDiffuseLighting")
+    return made
+
+
+def make_svg_fe_displacement_map_element(window):
+    document = window.document
+    made = document.query_selector("feDisplacementMap")
+    return made
+
+
+def make_svg_fe_distant_light_element(window):
+    document = window.document
+    made = document.query_selector("feDistantLight")
+    return made
+
+
+def make_svg_fe_drop_shadow_element(window):
+    document = window.document
+    made = document.query_selector("feDropShadow")
+    return made
+
+
+def make_svg_fe_flood_element(window):
+    document = window.document
+    made = document.query_selector("feFlood")
+    return made
+
+
+def make_svg_fe_gaussian_blur_element(window):
+    document = window.document
+    made = document.query_selector("feGaussianBlur")
+    return made
+
+
+def make_svg_fe_image_element(window):
+    document = window.document
+    made = document.query_selector("feImage")
+    return made
+
+
+def make_svg_fe_merge_element(window):
+    document = window.document
+    made = document.query_selector("feMerge")
+    return made
+
+
+def make_svg_fe_merge_node_element(window):
+    document = window.document
+    made = document.query_selector("feMergeNode")
+    return made
+
+
+def make_svg_fe_morphology_element(window):
+    document = window.document
+    made = document.query_selector("feMorphology")
+    return made
+
+
+def make_svg_fe_offset_element(window):
+    document = window.document
+    made = document.query_selector("feOffset")
+    return made
+
+
+def make_svg_fe_point_light_element(window):
+    document = window.document
+    made = document.query_selector("fePointLight")
+    return made
+
+
+def make_svg_fe_specular_lighting_element(window):
+    document = window.document
+    made = document.query_selector("feSpecularLighting")
+    return made
+
+
+def make_svg_fe_spot_light_element(window):
+    document = window.document
+    made = document.query_selector("feSpotLight")
+    return made
+
+
+def make_svg_fe_tile_element(window):
+    document = window.document
+    made = document.query_selector("feTile")
+    return made
+
+
+def make_svg_filter_element(window):
+    document = window.document
+    made = document.query_selector("filter")
+    return made
+
+
+def make_svg_foreign_object_element(window):
+    document = window.document
+    made = document.query_selector("foreignObject")
+    return made
+
+
+def make_svg_geometry_element(window):
+    document = window.document
+    made = document.query_selector("#wave")
+    return made
+
+
+def make_svg_gradient_element(window):
+    document = window.document
+    made = document.query_selector("linearGradient")
+    return made
+
+
+def make_svg_image_element(window):
+    document = window.document
+    made = document.query_selector("svg image")
+    return made
+
+
+def make_svg_length(window):
+    drawing = make_svg_svg_element(window)
+    made = drawing.create_svg_length()
+    return made
+
+
+def make_svg_length_list(window):
+    text = make_svg_text_positioning_element(window)
+    places = text.x
+    made = places.base_val
+    return made
+
+
+def make_svg_line_element(window):
+    document = window.document
+    made = document.query_selector("line")
+    return made
+
+
+def make_svg_linear_gradient_element(window):
+    document = window.document
+    made = document.query_selector("linearGradient")
+    return made
+
+
+def make_svg_mpath_element(window):
+    document = window.document
+    made = document.create_element_ns("http://www.w3.org/2000/svg", "mpath")
+    return made
+
+
+def make_svg_mask_element(window):
+    document = window.document
+    made = document.query_selector("mask")
+    return made
+
+
+def make_svg_matrix(window):
+    drawing = make_svg_svg_element(window)
+    made = drawing.create_svg_matrix()
+    return made
+
+
+def make_svg_number(window):
+    drawing = make_svg_svg_element(window)
+    made = drawing.create_svg_number()
+    return made
+
+
+def make_svg_number_list(window):
+    text = make_svg_text_positioning_element(window)
+    turns = text.rotate
+    made = turns.base_val
+    return made
+
+
+def make_svg_path_element(window):
+    document = window.document
+    made = document.query_selector("#wave")
+    return made
+
+
+def make_svg_pattern_element(window):
+    document = window.document
+    made = document.query_selector("pattern")
+    return made
+
+
+def make_svg_point(window):
+    drawing = make_svg_svg_element(window)
+    made = drawing.create_svg_point()
+    return made
+
+
+def make_svg_polygon_element(window):
+    document = window.document
+    made = document.query_selector("polygon")
+    return made
+
+
+def make_svg_point_list(window):
+    polygon = make_svg_polygon_element(window)
+    made = polygon.points
+    return made
+
+
+def make_svg_polyline_element(window):
+    document = window.document
+    made = document.query_selector("polyline")
+    return made
+
+
+def make_svg_preserve_aspect_ratio(window):
+    drawing = make_svg_svg_element(window)
+    fit = drawing.preserve_aspect_ratio
+    made = fit.base_val
+    return made
+
+
+def make_svg_radial_gradient_element(window):
+    document = window.document
+    made = document.query_selector("radialGradient")
+    return made
+
+
+def make_svg_rect(window):
+    drawing = make_svg_svg_element(window)
+    view_box = drawing.view_box
+    made = view_box.base_val
+    return made
+
+
+def make_svg_script_element(window):
+    document = window.document
+    made = document.query_selector("svg script")
+    return made
+
+
+def make_svg_string_list(window):
+    shape = make_svg_graphics_element(window)
+    made = shape.system_language
+    return made
+
+
+def make_svg_style_element(window):
+    document = window.document
+    made = document.query_selector("svg style")
+    return made
+
+
+def make_svg_symbol_element(window):
+    document = window.document
+    made = document.query_selector("symbol")
+    return made
+
+
+def make_svg_text_content_element(window):
+    document = window.document
+    made = document.query_selector("svg text")
+    return made
+
+
+def make_svg_text_path_element(window):
+    document = window.document
+    made = document.query_selector("textPath")
+    return made
+
+
+def make_svg_transform(window):
+    drawing = make_svg_svg_element(window)
+    made = drawing.create_svg_transform()
+    return made
+
+
+def make_svg_transform_list(window):
+    shape = make_svg_graphics_element(window)
+    transform = shape.transform
+    made = transform.base_val
+    return made
+
+
+def make_svg_use_element(window):
+    document = window.document
+    made = document.query_selector("use")
+    return made
+
+
+def make_svg_view_element(window):
+    document = window.document
+    made = document.query_selector("view")
+    return made
+
+
 def make_scroll_timeline(window):
     document = window.document
     made = ScrollTimeline(document)
@@ -4448,6 +4933,15 @@ def document_replace_children(window):
     # [example Document.replaceChildren]
     root = document.create_element("html")
     document.replace_children(root)
+    show_finished()
+    # [example end]
+
+
+def document_root_element(window):
+    document = window.document
+    # [example Document.rootElement]
+    root_element = document.root_element
+    show_maybe_node("root_element", root_element)
     show_finished()
     # [example end]
 
@@ -11745,6 +12239,4657 @@ def range_to_string(window):
     # [example end]
 
 
+def svg_a_element_download(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.download]
+    link.download = "list.txt"
+    download = link.download
+    show_text("download", download)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_hash(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.hash]
+    link.hash = "#end"
+    hash = link.hash
+    show_text("hash", hash)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_host(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.host]
+    link.host = "shop.example:8080"
+    host = link.host
+    show_text("host", host)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_hostname(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.hostname]
+    link.hostname = "shop.example"
+    hostname = link.hostname
+    show_text("hostname", hostname)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_href(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.href]
+    href = link.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_hreflang(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.hreflang]
+    link.hreflang = "en"
+    hreflang = link.hreflang
+    show_text("hreflang", hreflang)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_origin(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.origin]
+    origin = link.origin
+    show_text("origin", origin)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_password(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.password]
+    link.password = "secret"
+    password = link.password
+    show_text("password", password)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_pathname(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.pathname]
+    link.pathname = "/plums"
+    pathname = link.pathname
+    show_text("pathname", pathname)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_ping(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.ping]
+    link.ping = "/ping"
+    ping = link.ping
+    show_text("ping", ping)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_port(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.port]
+    link.port = "8080"
+    port = link.port
+    show_text("port", port)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_protocol(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.protocol]
+    link.protocol = "https:"
+    protocol = link.protocol
+    show_text("protocol", protocol)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_referrer_policy(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.referrerPolicy]
+    link.referrer_policy = "no-referrer"
+    referrer_policy = link.referrer_policy
+    show_text("referrer_policy", referrer_policy)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_rel(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.rel]
+    link.rel = "noopener"
+    rel = link.rel
+    show_text("rel", rel)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_rel_list(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.relList]
+    rel_list = link.rel_list
+    show_object("rel_list", "DOMTokenList", rel_list is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_search(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.search]
+    link.search = "?ripe=no"
+    search = link.search
+    show_text("search", search)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_target(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.target]
+    target = link.target
+    show_object("target", "SVGAnimatedString", target is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_type(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.type]
+    type = link.type
+    show_text("type", type)
+    show_finished()
+    # [example end]
+
+
+def svg_a_element_username(window):
+    link = make_svg_a_element(window)
+    # [example SVGAElement.username]
+    link.username = "ada"
+    username = link.username
+    show_text("username", username)
+    show_finished()
+    # [example end]
+
+
+def svg_angle_convert_to_specified_units(window):
+    angle = make_svg_angle(window)
+    # [example SVGAngle.convertToSpecifiedUnits]
+    angle.value_as_string = "180deg"
+    angle.convert_to_specified_units(3)
+    text = angle.value_as_string
+    show_text("text", text)
+    show_finished()
+    # [example end]
+
+
+def svg_angle_new_value_specified_units(window):
+    angle = make_svg_angle(window)
+    # [example SVGAngle.newValueSpecifiedUnits]
+    angle.new_value_specified_units(2, 45)
+    text = angle.value_as_string
+    show_text("text", text)
+    show_finished()
+    # [example end]
+
+
+def svg_angle_unit_type(window):
+    angle = make_svg_angle(window)
+    # [example SVGAngle.unitType]
+    unit_type = angle.unit_type
+    show_whole("unit_type", unit_type)
+    show_finished()
+    # [example end]
+
+
+def svg_angle_value(window):
+    angle = make_svg_angle(window)
+    # [example SVGAngle.value]
+    angle.value = 45
+    value = angle.value
+    show_number("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_angle_value_as_string(window):
+    angle = make_svg_angle(window)
+    # [example SVGAngle.valueAsString]
+    angle.value_as_string = "45deg"
+    value_as_string = angle.value_as_string
+    show_text("value_as_string", value_as_string)
+    show_finished()
+    # [example end]
+
+
+def svg_angle_value_in_specified_units(window):
+    angle = make_svg_angle(window)
+    # [example SVGAngle.valueInSpecifiedUnits]
+    angle.value_in_specified_units = 45
+    value_in_specified_units = angle.value_in_specified_units
+    show_number("value_in_specified_units", value_in_specified_units)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_angle_anim_val(window):
+    attribute = make_svg_animated_angle(window)
+    # [example SVGAnimatedAngle.animVal]
+    anim_val = attribute.anim_val
+    show_object("anim_val", "SVGAngle", anim_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_angle_base_val(window):
+    attribute = make_svg_animated_angle(window)
+    # [example SVGAnimatedAngle.baseVal]
+    base_val = attribute.base_val
+    show_object("base_val", "SVGAngle", base_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_boolean_anim_val(window):
+    attribute = make_svg_animated_boolean(window)
+    # [example SVGAnimatedBoolean.animVal]
+    anim_val = attribute.anim_val
+    show_flag("anim_val", anim_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_boolean_base_val(window):
+    attribute = make_svg_animated_boolean(window)
+    # [example SVGAnimatedBoolean.baseVal]
+    attribute.base_val = True
+    base_val = attribute.base_val
+    show_flag("base_val", base_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_enumeration_anim_val(window):
+    attribute = make_svg_animated_enumeration(window)
+    # [example SVGAnimatedEnumeration.animVal]
+    anim_val = attribute.anim_val
+    show_whole("anim_val", anim_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_enumeration_base_val(window):
+    attribute = make_svg_animated_enumeration(window)
+    # [example SVGAnimatedEnumeration.baseVal]
+    attribute.base_val = 1
+    base_val = attribute.base_val
+    show_whole("base_val", base_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_integer_anim_val(window):
+    attribute = make_svg_animated_integer(window)
+    # [example SVGAnimatedInteger.animVal]
+    anim_val = attribute.anim_val
+    show_whole("anim_val", anim_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_integer_base_val(window):
+    attribute = make_svg_animated_integer(window)
+    # [example SVGAnimatedInteger.baseVal]
+    attribute.base_val = 3
+    base_val = attribute.base_val
+    show_whole("base_val", base_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_length_anim_val(window):
+    attribute = make_svg_animated_length(window)
+    # [example SVGAnimatedLength.animVal]
+    anim_val = attribute.anim_val
+    show_object("anim_val", "SVGLength", anim_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_length_base_val(window):
+    attribute = make_svg_animated_length(window)
+    # [example SVGAnimatedLength.baseVal]
+    base_val = attribute.base_val
+    show_object("base_val", "SVGLength", base_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_length_list_anim_val(window):
+    attribute = make_svg_animated_length_list(window)
+    # [example SVGAnimatedLengthList.animVal]
+    anim_val = attribute.anim_val
+    show_object("anim_val", "SVGLengthList", anim_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_length_list_base_val(window):
+    attribute = make_svg_animated_length_list(window)
+    # [example SVGAnimatedLengthList.baseVal]
+    base_val = attribute.base_val
+    show_object("base_val", "SVGLengthList", base_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_number_anim_val(window):
+    attribute = make_svg_animated_number(window)
+    # [example SVGAnimatedNumber.animVal]
+    anim_val = attribute.anim_val
+    show_number("anim_val", anim_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_number_base_val(window):
+    attribute = make_svg_animated_number(window)
+    # [example SVGAnimatedNumber.baseVal]
+    attribute.base_val = 0.5
+    base_val = attribute.base_val
+    show_number("base_val", base_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_number_list_anim_val(window):
+    attribute = make_svg_animated_number_list(window)
+    # [example SVGAnimatedNumberList.animVal]
+    anim_val = attribute.anim_val
+    show_object("anim_val", "SVGNumberList", anim_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_number_list_base_val(window):
+    attribute = make_svg_animated_number_list(window)
+    # [example SVGAnimatedNumberList.baseVal]
+    base_val = attribute.base_val
+    show_object("base_val", "SVGNumberList", base_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_preserve_aspect_ratio_anim_val(window):
+    attribute = make_svg_animated_preserve_aspect_ratio(window)
+    # [example SVGAnimatedPreserveAspectRatio.animVal]
+    anim_val = attribute.anim_val
+    show_object("anim_val", "SVGPreserveAspectRatio", anim_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_preserve_aspect_ratio_base_val(window):
+    attribute = make_svg_animated_preserve_aspect_ratio(window)
+    # [example SVGAnimatedPreserveAspectRatio.baseVal]
+    base_val = attribute.base_val
+    show_object("base_val", "SVGPreserveAspectRatio", base_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_rect_anim_val(window):
+    attribute = make_svg_animated_rect(window)
+    # [example SVGAnimatedRect.animVal]
+    anim_val = attribute.anim_val
+    show_object("anim_val", "SVGRect", anim_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_rect_base_val(window):
+    attribute = make_svg_animated_rect(window)
+    # [example SVGAnimatedRect.baseVal]
+    base_val = attribute.base_val
+    show_object("base_val", "SVGRect", base_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_string_anim_val(window):
+    attribute = make_svg_animated_string(window)
+    # [example SVGAnimatedString.animVal]
+    anim_val = attribute.anim_val
+    show_text("anim_val", anim_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_string_base_val(window):
+    attribute = make_svg_animated_string(window)
+    # [example SVGAnimatedString.baseVal]
+    attribute.base_val = "ripe"
+    base_val = attribute.base_val
+    show_text("base_val", base_val)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_transform_list_anim_val(window):
+    attribute = make_svg_animated_transform_list(window)
+    # [example SVGAnimatedTransformList.animVal]
+    anim_val = attribute.anim_val
+    show_object("anim_val", "SVGTransformList", anim_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animated_transform_list_base_val(window):
+    attribute = make_svg_animated_transform_list(window)
+    # [example SVGAnimatedTransformList.baseVal]
+    base_val = attribute.base_val
+    show_object("base_val", "SVGTransformList", base_val is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animation_element_required_extensions(window):
+    animation = make_svg_animation_element(window)
+    # [example SVGAnimationElement.requiredExtensions]
+    required_extensions = animation.required_extensions
+    show_object("required_extensions", "SVGStringList", required_extensions is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animation_element_system_language(window):
+    animation = make_svg_animation_element(window)
+    # [example SVGAnimationElement.systemLanguage]
+    system_language = animation.system_language
+    show_object("system_language", "SVGStringList", system_language is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_animation_element_target_element(window):
+    animation = make_svg_animation_element(window)
+    # [example SVGAnimationElement.targetElement]
+    target_element = animation.target_element
+    show_maybe_node("target_element", target_element)
+    show_finished()
+    # [example end]
+
+
+def svg_circle_element_cx(window):
+    circle = make_svg_circle_element(window)
+    # [example SVGCircleElement.cx]
+    cx = circle.cx
+    show_object("cx", "SVGAnimatedLength", cx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_circle_element_cy(window):
+    circle = make_svg_circle_element(window)
+    # [example SVGCircleElement.cy]
+    cy = circle.cy
+    show_object("cy", "SVGAnimatedLength", cy is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_circle_element_r(window):
+    circle = make_svg_circle_element(window)
+    # [example SVGCircleElement.r]
+    r = circle.r
+    show_object("r", "SVGAnimatedLength", r is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_clip_path_element_clip_path_units(window):
+    clip_path = make_svg_clip_path_element(window)
+    # [example SVGClipPathElement.clipPathUnits]
+    clip_path_units = clip_path.clip_path_units
+    show_object("clip_path_units", "SVGAnimatedEnumeration", clip_path_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_clip_path_element_transform(window):
+    clip_path = make_svg_clip_path_element(window)
+    # [example SVGClipPathElement.transform]
+    transform = clip_path.transform
+    show_object("transform", "SVGAnimatedTransformList", transform is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_component_transfer_function_element_amplitude(window):
+    component_transfer_function = make_svg_component_transfer_function_element(window)
+    # [example SVGComponentTransferFunctionElement.amplitude]
+    amplitude = component_transfer_function.amplitude
+    show_object("amplitude", "SVGAnimatedNumber", amplitude is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_component_transfer_function_element_exponent(window):
+    component_transfer_function = make_svg_component_transfer_function_element(window)
+    # [example SVGComponentTransferFunctionElement.exponent]
+    exponent = component_transfer_function.exponent
+    show_object("exponent", "SVGAnimatedNumber", exponent is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_component_transfer_function_element_intercept(window):
+    component_transfer_function = make_svg_component_transfer_function_element(window)
+    # [example SVGComponentTransferFunctionElement.intercept]
+    intercept = component_transfer_function.intercept
+    show_object("intercept", "SVGAnimatedNumber", intercept is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_component_transfer_function_element_offset(window):
+    component_transfer_function = make_svg_component_transfer_function_element(window)
+    # [example SVGComponentTransferFunctionElement.offset]
+    offset = component_transfer_function.offset
+    show_object("offset", "SVGAnimatedNumber", offset is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_component_transfer_function_element_slope(window):
+    component_transfer_function = make_svg_component_transfer_function_element(window)
+    # [example SVGComponentTransferFunctionElement.slope]
+    slope = component_transfer_function.slope
+    show_object("slope", "SVGAnimatedNumber", slope is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_component_transfer_function_element_table_values(window):
+    component_transfer_function = make_svg_component_transfer_function_element(window)
+    # [example SVGComponentTransferFunctionElement.tableValues]
+    table_values = component_transfer_function.table_values
+    show_object("table_values", "SVGAnimatedNumberList", table_values is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_component_transfer_function_element_type(window):
+    component_transfer_function = make_svg_component_transfer_function_element(window)
+    # [example SVGComponentTransferFunctionElement.type]
+    type = component_transfer_function.type
+    show_object("type", "SVGAnimatedEnumeration", type is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_element_autofocus(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.autofocus]
+    autofocus = shape.autofocus
+    show_flag("autofocus", autofocus)
+    show_finished()
+    # [example end]
+
+
+def svg_element_blur(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.blur]
+    shape.blur()
+    show_finished()
+    # [example end]
+
+
+def svg_element_class_name(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.className]
+    class_name = shape.class_name
+    show_object("class_name", "SVGAnimatedString", class_name is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_element_dataset(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.dataset]
+    dataset = shape.dataset
+    show_object("dataset", "DOMStringMap", dataset is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_element_focus(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.focus]
+    shape.focus()
+    show_finished()
+    # [example end]
+
+
+def svg_element_nonce(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.nonce]
+    shape.nonce = "abc"
+    nonce = shape.nonce
+    show_text("nonce", nonce)
+    show_finished()
+    # [example end]
+
+
+def svg_element_owner_svg_element(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.ownerSVGElement]
+    owner_svg_element = shape.owner_svg_element
+    show_maybe_node("owner_svg_element", owner_svg_element)
+    show_finished()
+    # [example end]
+
+
+def svg_element_style(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.style]
+    value = shape.style
+    show_object("value", "CSSStyleProperties", value is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_element_tab_index(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.tabIndex]
+    tab_index = shape.tab_index
+    show_whole("tab_index", tab_index)
+    show_finished()
+    # [example end]
+
+
+def svg_element_viewport_element(window):
+    shape = make_svg_element(window)
+    # [example SVGElement.viewportElement]
+    viewport_element = shape.viewport_element
+    show_maybe_node("viewport_element", viewport_element)
+    show_finished()
+    # [example end]
+
+
+def svg_ellipse_element_cx(window):
+    ellipse = make_svg_ellipse_element(window)
+    # [example SVGEllipseElement.cx]
+    cx = ellipse.cx
+    show_object("cx", "SVGAnimatedLength", cx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_ellipse_element_cy(window):
+    ellipse = make_svg_ellipse_element(window)
+    # [example SVGEllipseElement.cy]
+    cy = ellipse.cy
+    show_object("cy", "SVGAnimatedLength", cy is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_ellipse_element_rx(window):
+    ellipse = make_svg_ellipse_element(window)
+    # [example SVGEllipseElement.rx]
+    rx = ellipse.rx
+    show_object("rx", "SVGAnimatedLength", rx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_ellipse_element_ry(window):
+    ellipse = make_svg_ellipse_element(window)
+    # [example SVGEllipseElement.ry]
+    ry = ellipse.ry
+    show_object("ry", "SVGAnimatedLength", ry is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_blend_element_height(window):
+    effect = make_svg_fe_blend_element(window)
+    # [example SVGFEBlendElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_blend_element_in1(window):
+    effect = make_svg_fe_blend_element(window)
+    # [example SVGFEBlendElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_blend_element_in2(window):
+    effect = make_svg_fe_blend_element(window)
+    # [example SVGFEBlendElement.in2]
+    in2 = effect.in2
+    show_object("in2", "SVGAnimatedString", in2 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_blend_element_mode(window):
+    effect = make_svg_fe_blend_element(window)
+    # [example SVGFEBlendElement.mode]
+    mode = effect.mode
+    show_object("mode", "SVGAnimatedEnumeration", mode is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_blend_element_result(window):
+    effect = make_svg_fe_blend_element(window)
+    # [example SVGFEBlendElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_blend_element_width(window):
+    effect = make_svg_fe_blend_element(window)
+    # [example SVGFEBlendElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_blend_element_x(window):
+    effect = make_svg_fe_blend_element(window)
+    # [example SVGFEBlendElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_blend_element_y(window):
+    effect = make_svg_fe_blend_element(window)
+    # [example SVGFEBlendElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_color_matrix_element_height(window):
+    effect = make_svg_fe_color_matrix_element(window)
+    # [example SVGFEColorMatrixElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_color_matrix_element_in1(window):
+    effect = make_svg_fe_color_matrix_element(window)
+    # [example SVGFEColorMatrixElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_color_matrix_element_result(window):
+    effect = make_svg_fe_color_matrix_element(window)
+    # [example SVGFEColorMatrixElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_color_matrix_element_type(window):
+    effect = make_svg_fe_color_matrix_element(window)
+    # [example SVGFEColorMatrixElement.type]
+    type = effect.type
+    show_object("type", "SVGAnimatedEnumeration", type is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_color_matrix_element_values(window):
+    effect = make_svg_fe_color_matrix_element(window)
+    # [example SVGFEColorMatrixElement.values]
+    values = effect.values
+    show_object("values", "SVGAnimatedNumberList", values is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_color_matrix_element_width(window):
+    effect = make_svg_fe_color_matrix_element(window)
+    # [example SVGFEColorMatrixElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_color_matrix_element_x(window):
+    effect = make_svg_fe_color_matrix_element(window)
+    # [example SVGFEColorMatrixElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_color_matrix_element_y(window):
+    effect = make_svg_fe_color_matrix_element(window)
+    # [example SVGFEColorMatrixElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_component_transfer_element_height(window):
+    effect = make_svg_fe_component_transfer_element(window)
+    # [example SVGFEComponentTransferElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_component_transfer_element_in1(window):
+    effect = make_svg_fe_component_transfer_element(window)
+    # [example SVGFEComponentTransferElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_component_transfer_element_result(window):
+    effect = make_svg_fe_component_transfer_element(window)
+    # [example SVGFEComponentTransferElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_component_transfer_element_width(window):
+    effect = make_svg_fe_component_transfer_element(window)
+    # [example SVGFEComponentTransferElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_component_transfer_element_x(window):
+    effect = make_svg_fe_component_transfer_element(window)
+    # [example SVGFEComponentTransferElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_component_transfer_element_y(window):
+    effect = make_svg_fe_component_transfer_element(window)
+    # [example SVGFEComponentTransferElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_height(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_in1(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_in2(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.in2]
+    in2 = effect.in2
+    show_object("in2", "SVGAnimatedString", in2 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_k1(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.k1]
+    k1 = effect.k1
+    show_object("k1", "SVGAnimatedNumber", k1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_k2(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.k2]
+    k2 = effect.k2
+    show_object("k2", "SVGAnimatedNumber", k2 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_k3(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.k3]
+    k3 = effect.k3
+    show_object("k3", "SVGAnimatedNumber", k3 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_k4(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.k4]
+    k4 = effect.k4
+    show_object("k4", "SVGAnimatedNumber", k4 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_operator(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.operator]
+    operator = effect.operator
+    show_object("operator", "SVGAnimatedEnumeration", operator is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_result(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_width(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_x(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_composite_element_y(window):
+    effect = make_svg_fe_composite_element(window)
+    # [example SVGFECompositeElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_bias(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.bias]
+    bias = effect.bias
+    show_object("bias", "SVGAnimatedNumber", bias is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_divisor(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.divisor]
+    divisor = effect.divisor
+    show_object("divisor", "SVGAnimatedNumber", divisor is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_edge_mode(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.edgeMode]
+    edge_mode = effect.edge_mode
+    show_object("edge_mode", "SVGAnimatedEnumeration", edge_mode is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_height(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_in1(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_kernel_matrix(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.kernelMatrix]
+    kernel_matrix = effect.kernel_matrix
+    show_object("kernel_matrix", "SVGAnimatedNumberList", kernel_matrix is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_kernel_unit_length_x(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.kernelUnitLengthX]
+    kernel_unit_length_x = effect.kernel_unit_length_x
+    show_object("kernel_unit_length_x", "SVGAnimatedNumber", kernel_unit_length_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_kernel_unit_length_y(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.kernelUnitLengthY]
+    kernel_unit_length_y = effect.kernel_unit_length_y
+    show_object("kernel_unit_length_y", "SVGAnimatedNumber", kernel_unit_length_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_order_x(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.orderX]
+    order_x = effect.order_x
+    show_object("order_x", "SVGAnimatedInteger", order_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_order_y(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.orderY]
+    order_y = effect.order_y
+    show_object("order_y", "SVGAnimatedInteger", order_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_preserve_alpha(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.preserveAlpha]
+    preserve_alpha = effect.preserve_alpha
+    show_object("preserve_alpha", "SVGAnimatedBoolean", preserve_alpha is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_result(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_target_x(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.targetX]
+    target_x = effect.target_x
+    show_object("target_x", "SVGAnimatedInteger", target_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_target_y(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.targetY]
+    target_y = effect.target_y
+    show_object("target_y", "SVGAnimatedInteger", target_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_width(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_x(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_convolve_matrix_element_y(window):
+    effect = make_svg_fe_convolve_matrix_element(window)
+    # [example SVGFEConvolveMatrixElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_diffuse_constant(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.diffuseConstant]
+    diffuse_constant = effect.diffuse_constant
+    show_object("diffuse_constant", "SVGAnimatedNumber", diffuse_constant is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_height(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_in1(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_kernel_unit_length_x(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.kernelUnitLengthX]
+    kernel_unit_length_x = effect.kernel_unit_length_x
+    show_object("kernel_unit_length_x", "SVGAnimatedNumber", kernel_unit_length_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_kernel_unit_length_y(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.kernelUnitLengthY]
+    kernel_unit_length_y = effect.kernel_unit_length_y
+    show_object("kernel_unit_length_y", "SVGAnimatedNumber", kernel_unit_length_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_result(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_surface_scale(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.surfaceScale]
+    surface_scale = effect.surface_scale
+    show_object("surface_scale", "SVGAnimatedNumber", surface_scale is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_width(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_x(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_diffuse_lighting_element_y(window):
+    effect = make_svg_fe_diffuse_lighting_element(window)
+    # [example SVGFEDiffuseLightingElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_height(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_in1(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_in2(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.in2]
+    in2 = effect.in2
+    show_object("in2", "SVGAnimatedString", in2 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_result(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_scale(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.scale]
+    scale = effect.scale
+    show_object("scale", "SVGAnimatedNumber", scale is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_width(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_x(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_x_channel_selector(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.xChannelSelector]
+    x_channel_selector = effect.x_channel_selector
+    show_object("x_channel_selector", "SVGAnimatedEnumeration", x_channel_selector is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_y(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_displacement_map_element_y_channel_selector(window):
+    effect = make_svg_fe_displacement_map_element(window)
+    # [example SVGFEDisplacementMapElement.yChannelSelector]
+    y_channel_selector = effect.y_channel_selector
+    show_object("y_channel_selector", "SVGAnimatedEnumeration", y_channel_selector is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_distant_light_element_azimuth(window):
+    effect = make_svg_fe_distant_light_element(window)
+    # [example SVGFEDistantLightElement.azimuth]
+    azimuth = effect.azimuth
+    show_object("azimuth", "SVGAnimatedNumber", azimuth is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_distant_light_element_elevation(window):
+    effect = make_svg_fe_distant_light_element(window)
+    # [example SVGFEDistantLightElement.elevation]
+    elevation = effect.elevation
+    show_object("elevation", "SVGAnimatedNumber", elevation is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_dx(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.dx]
+    dx = effect.dx
+    show_object("dx", "SVGAnimatedNumber", dx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_dy(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.dy]
+    dy = effect.dy
+    show_object("dy", "SVGAnimatedNumber", dy is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_height(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_in1(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_result(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_set_std_deviation(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.setStdDeviation]
+    effect.set_std_deviation(4, 1)
+    across = effect.std_deviation_x
+    value = across.base_val
+    show_number("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_std_deviation_x(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.stdDeviationX]
+    std_deviation_x = effect.std_deviation_x
+    show_object("std_deviation_x", "SVGAnimatedNumber", std_deviation_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_std_deviation_y(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.stdDeviationY]
+    std_deviation_y = effect.std_deviation_y
+    show_object("std_deviation_y", "SVGAnimatedNumber", std_deviation_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_width(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_x(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_drop_shadow_element_y(window):
+    effect = make_svg_fe_drop_shadow_element(window)
+    # [example SVGFEDropShadowElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_flood_element_height(window):
+    effect = make_svg_fe_flood_element(window)
+    # [example SVGFEFloodElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_flood_element_result(window):
+    effect = make_svg_fe_flood_element(window)
+    # [example SVGFEFloodElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_flood_element_width(window):
+    effect = make_svg_fe_flood_element(window)
+    # [example SVGFEFloodElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_flood_element_x(window):
+    effect = make_svg_fe_flood_element(window)
+    # [example SVGFEFloodElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_flood_element_y(window):
+    effect = make_svg_fe_flood_element(window)
+    # [example SVGFEFloodElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_edge_mode(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.edgeMode]
+    edge_mode = effect.edge_mode
+    show_object("edge_mode", "SVGAnimatedEnumeration", edge_mode is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_height(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_in1(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_result(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_set_std_deviation(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.setStdDeviation]
+    effect.set_std_deviation(4, 1)
+    across = effect.std_deviation_x
+    value = across.base_val
+    show_number("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_std_deviation_x(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.stdDeviationX]
+    std_deviation_x = effect.std_deviation_x
+    show_object("std_deviation_x", "SVGAnimatedNumber", std_deviation_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_std_deviation_y(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.stdDeviationY]
+    std_deviation_y = effect.std_deviation_y
+    show_object("std_deviation_y", "SVGAnimatedNumber", std_deviation_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_width(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_x(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_gaussian_blur_element_y(window):
+    effect = make_svg_fe_gaussian_blur_element(window)
+    # [example SVGFEGaussianBlurElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_image_element_height(window):
+    effect = make_svg_fe_image_element(window)
+    # [example SVGFEImageElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_image_element_href(window):
+    effect = make_svg_fe_image_element(window)
+    # [example SVGFEImageElement.href]
+    href = effect.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_image_element_preserve_aspect_ratio(window):
+    effect = make_svg_fe_image_element(window)
+    # [example SVGFEImageElement.preserveAspectRatio]
+    preserve_aspect_ratio = effect.preserve_aspect_ratio
+    show_object("preserve_aspect_ratio", "SVGAnimatedPreserveAspectRatio", preserve_aspect_ratio is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_image_element_result(window):
+    effect = make_svg_fe_image_element(window)
+    # [example SVGFEImageElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_image_element_width(window):
+    effect = make_svg_fe_image_element(window)
+    # [example SVGFEImageElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_image_element_x(window):
+    effect = make_svg_fe_image_element(window)
+    # [example SVGFEImageElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_image_element_y(window):
+    effect = make_svg_fe_image_element(window)
+    # [example SVGFEImageElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_merge_element_height(window):
+    effect = make_svg_fe_merge_element(window)
+    # [example SVGFEMergeElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_merge_element_result(window):
+    effect = make_svg_fe_merge_element(window)
+    # [example SVGFEMergeElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_merge_element_width(window):
+    effect = make_svg_fe_merge_element(window)
+    # [example SVGFEMergeElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_merge_element_x(window):
+    effect = make_svg_fe_merge_element(window)
+    # [example SVGFEMergeElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_merge_element_y(window):
+    effect = make_svg_fe_merge_element(window)
+    # [example SVGFEMergeElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_merge_node_element_in1(window):
+    effect = make_svg_fe_merge_node_element(window)
+    # [example SVGFEMergeNodeElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_height(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_in1(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_operator(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.operator]
+    operator = effect.operator
+    show_object("operator", "SVGAnimatedEnumeration", operator is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_radius_x(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.radiusX]
+    radius_x = effect.radius_x
+    show_object("radius_x", "SVGAnimatedNumber", radius_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_radius_y(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.radiusY]
+    radius_y = effect.radius_y
+    show_object("radius_y", "SVGAnimatedNumber", radius_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_result(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_width(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_x(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_morphology_element_y(window):
+    effect = make_svg_fe_morphology_element(window)
+    # [example SVGFEMorphologyElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_offset_element_dx(window):
+    effect = make_svg_fe_offset_element(window)
+    # [example SVGFEOffsetElement.dx]
+    dx = effect.dx
+    show_object("dx", "SVGAnimatedNumber", dx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_offset_element_dy(window):
+    effect = make_svg_fe_offset_element(window)
+    # [example SVGFEOffsetElement.dy]
+    dy = effect.dy
+    show_object("dy", "SVGAnimatedNumber", dy is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_offset_element_height(window):
+    effect = make_svg_fe_offset_element(window)
+    # [example SVGFEOffsetElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_offset_element_in1(window):
+    effect = make_svg_fe_offset_element(window)
+    # [example SVGFEOffsetElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_offset_element_result(window):
+    effect = make_svg_fe_offset_element(window)
+    # [example SVGFEOffsetElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_offset_element_width(window):
+    effect = make_svg_fe_offset_element(window)
+    # [example SVGFEOffsetElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_offset_element_x(window):
+    effect = make_svg_fe_offset_element(window)
+    # [example SVGFEOffsetElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_offset_element_y(window):
+    effect = make_svg_fe_offset_element(window)
+    # [example SVGFEOffsetElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_point_light_element_x(window):
+    effect = make_svg_fe_point_light_element(window)
+    # [example SVGFEPointLightElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedNumber", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_point_light_element_y(window):
+    effect = make_svg_fe_point_light_element(window)
+    # [example SVGFEPointLightElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedNumber", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_point_light_element_z(window):
+    effect = make_svg_fe_point_light_element(window)
+    # [example SVGFEPointLightElement.z]
+    z = effect.z
+    show_object("z", "SVGAnimatedNumber", z is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_height(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_in1(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_kernel_unit_length_x(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.kernelUnitLengthX]
+    kernel_unit_length_x = effect.kernel_unit_length_x
+    show_object("kernel_unit_length_x", "SVGAnimatedNumber", kernel_unit_length_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_kernel_unit_length_y(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.kernelUnitLengthY]
+    kernel_unit_length_y = effect.kernel_unit_length_y
+    show_object("kernel_unit_length_y", "SVGAnimatedNumber", kernel_unit_length_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_result(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_specular_constant(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.specularConstant]
+    specular_constant = effect.specular_constant
+    show_object("specular_constant", "SVGAnimatedNumber", specular_constant is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_specular_exponent(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.specularExponent]
+    specular_exponent = effect.specular_exponent
+    show_object("specular_exponent", "SVGAnimatedNumber", specular_exponent is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_surface_scale(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.surfaceScale]
+    surface_scale = effect.surface_scale
+    show_object("surface_scale", "SVGAnimatedNumber", surface_scale is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_width(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_x(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_specular_lighting_element_y(window):
+    effect = make_svg_fe_specular_lighting_element(window)
+    # [example SVGFESpecularLightingElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_spot_light_element_limiting_cone_angle(window):
+    effect = make_svg_fe_spot_light_element(window)
+    # [example SVGFESpotLightElement.limitingConeAngle]
+    limiting_cone_angle = effect.limiting_cone_angle
+    show_object("limiting_cone_angle", "SVGAnimatedNumber", limiting_cone_angle is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_spot_light_element_points_at_x(window):
+    effect = make_svg_fe_spot_light_element(window)
+    # [example SVGFESpotLightElement.pointsAtX]
+    points_at_x = effect.points_at_x
+    show_object("points_at_x", "SVGAnimatedNumber", points_at_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_spot_light_element_points_at_y(window):
+    effect = make_svg_fe_spot_light_element(window)
+    # [example SVGFESpotLightElement.pointsAtY]
+    points_at_y = effect.points_at_y
+    show_object("points_at_y", "SVGAnimatedNumber", points_at_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_spot_light_element_points_at_z(window):
+    effect = make_svg_fe_spot_light_element(window)
+    # [example SVGFESpotLightElement.pointsAtZ]
+    points_at_z = effect.points_at_z
+    show_object("points_at_z", "SVGAnimatedNumber", points_at_z is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_spot_light_element_specular_exponent(window):
+    effect = make_svg_fe_spot_light_element(window)
+    # [example SVGFESpotLightElement.specularExponent]
+    specular_exponent = effect.specular_exponent
+    show_object("specular_exponent", "SVGAnimatedNumber", specular_exponent is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_spot_light_element_x(window):
+    effect = make_svg_fe_spot_light_element(window)
+    # [example SVGFESpotLightElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedNumber", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_spot_light_element_y(window):
+    effect = make_svg_fe_spot_light_element(window)
+    # [example SVGFESpotLightElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedNumber", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_spot_light_element_z(window):
+    effect = make_svg_fe_spot_light_element(window)
+    # [example SVGFESpotLightElement.z]
+    z = effect.z
+    show_object("z", "SVGAnimatedNumber", z is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_tile_element_height(window):
+    effect = make_svg_fe_tile_element(window)
+    # [example SVGFETileElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_tile_element_in1(window):
+    effect = make_svg_fe_tile_element(window)
+    # [example SVGFETileElement.in1]
+    in1 = effect.in1
+    show_object("in1", "SVGAnimatedString", in1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_tile_element_result(window):
+    effect = make_svg_fe_tile_element(window)
+    # [example SVGFETileElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_tile_element_width(window):
+    effect = make_svg_fe_tile_element(window)
+    # [example SVGFETileElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_tile_element_x(window):
+    effect = make_svg_fe_tile_element(window)
+    # [example SVGFETileElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_tile_element_y(window):
+    effect = make_svg_fe_tile_element(window)
+    # [example SVGFETileElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_base_frequency_x(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.baseFrequencyX]
+    base_frequency_x = effect.base_frequency_x
+    show_object("base_frequency_x", "SVGAnimatedNumber", base_frequency_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_base_frequency_y(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.baseFrequencyY]
+    base_frequency_y = effect.base_frequency_y
+    show_object("base_frequency_y", "SVGAnimatedNumber", base_frequency_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_height(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.height]
+    height = effect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_num_octaves(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.numOctaves]
+    num_octaves = effect.num_octaves
+    show_object("num_octaves", "SVGAnimatedInteger", num_octaves is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_result(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.result]
+    result = effect.result
+    show_object("result", "SVGAnimatedString", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_seed(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.seed]
+    seed = effect.seed
+    show_object("seed", "SVGAnimatedNumber", seed is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_stitch_tiles(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.stitchTiles]
+    stitch_tiles = effect.stitch_tiles
+    show_object("stitch_tiles", "SVGAnimatedEnumeration", stitch_tiles is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_type(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.type]
+    type = effect.type
+    show_object("type", "SVGAnimatedEnumeration", type is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_width(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.width]
+    width = effect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_x(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.x]
+    x = effect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_fe_turbulence_element_y(window):
+    effect = make_svg_fe_turbulence_element(window)
+    # [example SVGFETurbulenceElement.y]
+    y = effect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_filter_element_filter_units(window):
+    filter = make_svg_filter_element(window)
+    # [example SVGFilterElement.filterUnits]
+    filter_units = filter.filter_units
+    show_object("filter_units", "SVGAnimatedEnumeration", filter_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_filter_element_height(window):
+    filter = make_svg_filter_element(window)
+    # [example SVGFilterElement.height]
+    height = filter.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_filter_element_href(window):
+    filter = make_svg_filter_element(window)
+    # [example SVGFilterElement.href]
+    href = filter.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_filter_element_primitive_units(window):
+    filter = make_svg_filter_element(window)
+    # [example SVGFilterElement.primitiveUnits]
+    primitive_units = filter.primitive_units
+    show_object("primitive_units", "SVGAnimatedEnumeration", primitive_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_filter_element_width(window):
+    filter = make_svg_filter_element(window)
+    # [example SVGFilterElement.width]
+    width = filter.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_filter_element_x(window):
+    filter = make_svg_filter_element(window)
+    # [example SVGFilterElement.x]
+    x = filter.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_filter_element_y(window):
+    filter = make_svg_filter_element(window)
+    # [example SVGFilterElement.y]
+    y = filter.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_foreign_object_element_height(window):
+    foreign_object = make_svg_foreign_object_element(window)
+    # [example SVGForeignObjectElement.height]
+    height = foreign_object.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_foreign_object_element_width(window):
+    foreign_object = make_svg_foreign_object_element(window)
+    # [example SVGForeignObjectElement.width]
+    width = foreign_object.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_foreign_object_element_x(window):
+    foreign_object = make_svg_foreign_object_element(window)
+    # [example SVGForeignObjectElement.x]
+    x = foreign_object.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_foreign_object_element_y(window):
+    foreign_object = make_svg_foreign_object_element(window)
+    # [example SVGForeignObjectElement.y]
+    y = foreign_object.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_geometry_element_get_point_at_length(window):
+    shape = make_svg_geometry_element(window)
+    # [example SVGGeometryElement.getPointAtLength]
+    point = shape.get_point_at_length(25)
+    x = point.x
+    show_number("x", x)
+    y = point.y
+    show_number("y", y)
+    show_finished()
+    # [example end]
+
+
+def svg_geometry_element_get_total_length(window):
+    shape = make_svg_geometry_element(window)
+    # [example SVGGeometryElement.getTotalLength]
+    result = shape.get_total_length()
+    show_number("result", result)
+    show_finished()
+    # [example end]
+
+
+def svg_geometry_element_is_point_in_fill(window):
+    shape = make_svg_geometry_element(window)
+    # [example SVGGeometryElement.isPointInFill]
+    result = shape.is_point_in_fill()
+    show_flag("result", result)
+    show_finished()
+    # [example end]
+
+
+def svg_geometry_element_is_point_in_stroke(window):
+    shape = make_svg_geometry_element(window)
+    # [example SVGGeometryElement.isPointInStroke]
+    result = shape.is_point_in_stroke()
+    show_flag("result", result)
+    show_finished()
+    # [example end]
+
+
+def svg_geometry_element_path_length(window):
+    shape = make_svg_geometry_element(window)
+    # [example SVGGeometryElement.pathLength]
+    path_length = shape.path_length
+    show_object("path_length", "SVGAnimatedNumber", path_length is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_gradient_element_gradient_transform(window):
+    gradient = make_svg_gradient_element(window)
+    # [example SVGGradientElement.gradientTransform]
+    gradient_transform = gradient.gradient_transform
+    show_object("gradient_transform", "SVGAnimatedTransformList", gradient_transform is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_gradient_element_gradient_units(window):
+    gradient = make_svg_gradient_element(window)
+    # [example SVGGradientElement.gradientUnits]
+    gradient_units = gradient.gradient_units
+    show_object("gradient_units", "SVGAnimatedEnumeration", gradient_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_gradient_element_href(window):
+    gradient = make_svg_gradient_element(window)
+    # [example SVGGradientElement.href]
+    href = gradient.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_gradient_element_spread_method(window):
+    gradient = make_svg_gradient_element(window)
+    # [example SVGGradientElement.spreadMethod]
+    spread_method = gradient.spread_method
+    show_object("spread_method", "SVGAnimatedEnumeration", spread_method is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_graphics_element_get_bbox(window):
+    shape = make_svg_graphics_element(window)
+    # [example SVGGraphicsElement.getBBox]
+    result = shape.get_bbox()
+    show_object("result", "SVGRect", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_graphics_element_get_ctm(window):
+    shape = make_svg_graphics_element(window)
+    # [example SVGGraphicsElement.getCTM]
+    result = shape.get_ctm()
+    show_object("result", "SVGMatrix", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_graphics_element_get_screen_ctm(window):
+    shape = make_svg_graphics_element(window)
+    # [example SVGGraphicsElement.getScreenCTM]
+    result = shape.get_screen_ctm()
+    show_object("result", "SVGMatrix", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_graphics_element_required_extensions(window):
+    shape = make_svg_graphics_element(window)
+    # [example SVGGraphicsElement.requiredExtensions]
+    required_extensions = shape.required_extensions
+    show_object("required_extensions", "SVGStringList", required_extensions is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_graphics_element_system_language(window):
+    shape = make_svg_graphics_element(window)
+    # [example SVGGraphicsElement.systemLanguage]
+    system_language = shape.system_language
+    show_object("system_language", "SVGStringList", system_language is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_graphics_element_transform(window):
+    shape = make_svg_graphics_element(window)
+    # [example SVGGraphicsElement.transform]
+    transform = shape.transform
+    show_object("transform", "SVGAnimatedTransformList", transform is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_cross_origin(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.crossOrigin]
+    picture.cross_origin = "anonymous"
+    cross_origin = picture.cross_origin
+    show_maybe_text("cross_origin", cross_origin)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_fetch_priority(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.fetchPriority]
+    picture.fetch_priority = "high"
+    fetch_priority = picture.fetch_priority
+    show_text("fetch_priority", fetch_priority)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_height(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.height]
+    height = picture.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_href(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.href]
+    href = picture.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_preserve_aspect_ratio(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.preserveAspectRatio]
+    preserve_aspect_ratio = picture.preserve_aspect_ratio
+    show_object("preserve_aspect_ratio", "SVGAnimatedPreserveAspectRatio", preserve_aspect_ratio is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_referrer_policy(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.referrerPolicy]
+    picture.referrer_policy = "no-referrer"
+    referrer_policy = picture.referrer_policy
+    show_text("referrer_policy", referrer_policy)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_width(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.width]
+    width = picture.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_x(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.x]
+    x = picture.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_image_element_y(window):
+    picture = make_svg_image_element(window)
+    # [example SVGImageElement.y]
+    y = picture.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_length_convert_to_specified_units(window):
+    length = make_svg_length(window)
+    # [example SVGLength.convertToSpecifiedUnits]
+    length.value_as_string = "2cm"
+    length.convert_to_specified_units(7)
+    text = length.value_as_string
+    show_text("text", text)
+    show_finished()
+    # [example end]
+
+
+def svg_length_new_value_specified_units(window):
+    length = make_svg_length(window)
+    # [example SVGLength.newValueSpecifiedUnits]
+    length.new_value_specified_units(6, 2)
+    text = length.value_as_string
+    show_text("text", text)
+    show_finished()
+    # [example end]
+
+
+def svg_length_unit_type(window):
+    length = make_svg_length(window)
+    # [example SVGLength.unitType]
+    unit_type = length.unit_type
+    show_whole("unit_type", unit_type)
+    show_finished()
+    # [example end]
+
+
+def svg_length_value(window):
+    length = make_svg_length(window)
+    # [example SVGLength.value]
+    length.value = 20
+    value = length.value
+    show_number("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_length_value_as_string(window):
+    length = make_svg_length(window)
+    # [example SVGLength.valueAsString]
+    length.value_as_string = "2cm"
+    value_as_string = length.value_as_string
+    show_text("value_as_string", value_as_string)
+    show_finished()
+    # [example end]
+
+
+def svg_length_value_in_specified_units(window):
+    length = make_svg_length(window)
+    # [example SVGLength.valueInSpecifiedUnits]
+    length.value_in_specified_units = 2
+    value_in_specified_units = length.value_in_specified_units
+    show_number("value_in_specified_units", value_in_specified_units)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_append_item(window):
+    lengths = make_svg_length_list(window)
+    length = make_svg_length(window)
+    # [example SVGLengthList.appendItem]
+    lengths.append_item(length)
+    count = lengths.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_clear(window):
+    lengths = make_svg_length_list(window)
+    # [example SVGLengthList.clear]
+    lengths.clear()
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_get_item(window):
+    lengths = make_svg_length_list(window)
+    # [example SVGLengthList.getItem]
+    first = lengths.get_item(0)
+    value = first.value_as_string
+    show_text("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_initialize(window):
+    lengths = make_svg_length_list(window)
+    length = make_svg_length(window)
+    # [example SVGLengthList.initialize]
+    lengths.initialize(length)
+    count = lengths.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_insert_item_before(window):
+    lengths = make_svg_length_list(window)
+    length = make_svg_length(window)
+    # [example SVGLengthList.insertItemBefore]
+    lengths.insert_item_before(length, 0)
+    count = lengths.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_length(window):
+    lengths = make_svg_length_list(window)
+    # [example SVGLengthList.length]
+    length = lengths.length
+    show_whole("length", length)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_number_of_items(window):
+    lengths = make_svg_length_list(window)
+    # [example SVGLengthList.numberOfItems]
+    number_of_items = lengths.number_of_items
+    show_whole("number_of_items", number_of_items)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_remove_item(window):
+    lengths = make_svg_length_list(window)
+    # [example SVGLengthList.removeItem]
+    old = lengths.remove_item(0)
+    show_object("old", "SVGLength", old is not None)
+    count = lengths.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_replace_item(window):
+    lengths = make_svg_length_list(window)
+    length = make_svg_length(window)
+    # [example SVGLengthList.replaceItem]
+    lengths.replace_item(length, 0)
+    count = lengths.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_length_list_set_item(window):
+    lengths = make_svg_length_list(window)
+    length = make_svg_length(window)
+    # [example SVGLengthList.setItem]
+    lengths.set_item(0, length)
+    count = lengths.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_line_element_x1(window):
+    line = make_svg_line_element(window)
+    # [example SVGLineElement.x1]
+    x1 = line.x1
+    show_object("x1", "SVGAnimatedLength", x1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_line_element_x2(window):
+    line = make_svg_line_element(window)
+    # [example SVGLineElement.x2]
+    x2 = line.x2
+    show_object("x2", "SVGAnimatedLength", x2 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_line_element_y1(window):
+    line = make_svg_line_element(window)
+    # [example SVGLineElement.y1]
+    y1 = line.y1
+    show_object("y1", "SVGAnimatedLength", y1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_line_element_y2(window):
+    line = make_svg_line_element(window)
+    # [example SVGLineElement.y2]
+    y2 = line.y2
+    show_object("y2", "SVGAnimatedLength", y2 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_linear_gradient_element_x1(window):
+    linear_gradient = make_svg_linear_gradient_element(window)
+    # [example SVGLinearGradientElement.x1]
+    x1 = linear_gradient.x1
+    show_object("x1", "SVGAnimatedLength", x1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_linear_gradient_element_x2(window):
+    linear_gradient = make_svg_linear_gradient_element(window)
+    # [example SVGLinearGradientElement.x2]
+    x2 = linear_gradient.x2
+    show_object("x2", "SVGAnimatedLength", x2 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_linear_gradient_element_y1(window):
+    linear_gradient = make_svg_linear_gradient_element(window)
+    # [example SVGLinearGradientElement.y1]
+    y1 = linear_gradient.y1
+    show_object("y1", "SVGAnimatedLength", y1 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_linear_gradient_element_y2(window):
+    linear_gradient = make_svg_linear_gradient_element(window)
+    # [example SVGLinearGradientElement.y2]
+    y2 = linear_gradient.y2
+    show_object("y2", "SVGAnimatedLength", y2 is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mpath_element_href(window):
+    m_path = make_svg_mpath_element(window)
+    # [example SVGMPathElement.href]
+    href = m_path.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_marker_height(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.markerHeight]
+    marker_height = marker.marker_height
+    show_object("marker_height", "SVGAnimatedLength", marker_height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_marker_units(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.markerUnits]
+    marker_units = marker.marker_units
+    show_object("marker_units", "SVGAnimatedEnumeration", marker_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_marker_width(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.markerWidth]
+    marker_width = marker.marker_width
+    show_object("marker_width", "SVGAnimatedLength", marker_width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_orient(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.orient]
+    orient = marker.orient
+    show_text("orient", orient)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_orient_angle(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.orientAngle]
+    orient_angle = marker.orient_angle
+    show_object("orient_angle", "SVGAnimatedAngle", orient_angle is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_orient_type(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.orientType]
+    orient_type = marker.orient_type
+    show_object("orient_type", "SVGAnimatedEnumeration", orient_type is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_preserve_aspect_ratio(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.preserveAspectRatio]
+    preserve_aspect_ratio = marker.preserve_aspect_ratio
+    show_object("preserve_aspect_ratio", "SVGAnimatedPreserveAspectRatio", preserve_aspect_ratio is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_ref_x(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.refX]
+    ref_x = marker.ref_x
+    show_object("ref_x", "SVGAnimatedLength", ref_x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_ref_y(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.refY]
+    ref_y = marker.ref_y
+    show_object("ref_y", "SVGAnimatedLength", ref_y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_set_orient_to_angle(window):
+    marker = make_svg_marker_element(window)
+    angle = make_svg_angle(window)
+    # [example SVGMarkerElement.setOrientToAngle]
+    marker.set_orient_to_angle(angle)
+    text = marker.get_attribute("orient")
+    show_maybe_text("text", text)
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_set_orient_to_auto(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.setOrientToAuto]
+    marker.set_orient_to_auto()
+    show_finished()
+    # [example end]
+
+
+def svg_marker_element_view_box(window):
+    marker = make_svg_marker_element(window)
+    # [example SVGMarkerElement.viewBox]
+    view_box = marker.view_box
+    show_object("view_box", "SVGAnimatedRect", view_box is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mask_element_height(window):
+    mask = make_svg_mask_element(window)
+    # [example SVGMaskElement.height]
+    height = mask.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mask_element_mask_content_units(window):
+    mask = make_svg_mask_element(window)
+    # [example SVGMaskElement.maskContentUnits]
+    mask_content_units = mask.mask_content_units
+    show_object("mask_content_units", "SVGAnimatedEnumeration", mask_content_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mask_element_mask_units(window):
+    mask = make_svg_mask_element(window)
+    # [example SVGMaskElement.maskUnits]
+    mask_units = mask.mask_units
+    show_object("mask_units", "SVGAnimatedEnumeration", mask_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mask_element_required_extensions(window):
+    mask = make_svg_mask_element(window)
+    # [example SVGMaskElement.requiredExtensions]
+    required_extensions = mask.required_extensions
+    show_object("required_extensions", "SVGStringList", required_extensions is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mask_element_system_language(window):
+    mask = make_svg_mask_element(window)
+    # [example SVGMaskElement.systemLanguage]
+    system_language = mask.system_language
+    show_object("system_language", "SVGStringList", system_language is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mask_element_width(window):
+    mask = make_svg_mask_element(window)
+    # [example SVGMaskElement.width]
+    width = mask.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mask_element_x(window):
+    mask = make_svg_mask_element(window)
+    # [example SVGMaskElement.x]
+    x = mask.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_mask_element_y(window):
+    mask = make_svg_mask_element(window)
+    # [example SVGMaskElement.y]
+    y = mask.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_a(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.a]
+    matrix.a = 2
+    a = matrix.a
+    show_number("a", a)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_b(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.b]
+    matrix.b = 0.5
+    b = matrix.b
+    show_number("b", b)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_c(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.c]
+    matrix.c = 0.5
+    c = matrix.c
+    show_number("c", c)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_d(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.d]
+    matrix.d = 2
+    d = matrix.d
+    show_number("d", d)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_e(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.e]
+    matrix.e = 10
+    e = matrix.e
+    show_number("e", e)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_f(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.f]
+    matrix.f = 20
+    f = matrix.f
+    show_number("f", f)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_flip_x(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.flipX]
+    result = matrix.flip_x()
+    show_object("result", "SVGMatrix", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_flip_y(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.flipY]
+    result = matrix.flip_y()
+    show_object("result", "SVGMatrix", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_inverse(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.inverse]
+    result = matrix.inverse()
+    show_object("result", "SVGMatrix", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_multiply(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.multiply]
+    moved = matrix.translate(10, 0)
+    both = matrix.multiply(moved)
+    e = both.e
+    show_number("e", e)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_rotate(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.rotate]
+    result = matrix.rotate(90)
+    b = result.b
+    show_number("b", b)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_rotate_from_vector(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.rotateFromVector]
+    result = matrix.rotate_from_vector(1, 1)
+    b = result.b
+    show_number("b", b)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_scale(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.scale]
+    result = matrix.scale(2)
+    a = result.a
+    show_number("a", a)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_scale_non_uniform(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.scaleNonUniform]
+    result = matrix.scale_non_uniform(2, 3)
+    d = result.d
+    show_number("d", d)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_skew_x(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.skewX]
+    result = matrix.skew_x(45)
+    c = result.c
+    show_number("c", c)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_skew_y(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.skewY]
+    result = matrix.skew_y(45)
+    b = result.b
+    show_number("b", b)
+    show_finished()
+    # [example end]
+
+
+def svg_matrix_translate(window):
+    matrix = make_svg_matrix(window)
+    # [example SVGMatrix.translate]
+    result = matrix.translate(10, 20)
+    e = result.e
+    show_number("e", e)
+    show_finished()
+    # [example end]
+
+
+def svg_number_value(window):
+    number = make_svg_number(window)
+    # [example SVGNumber.value]
+    number.value = 0.5
+    value = number.value
+    show_number("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_append_item(window):
+    numbers = make_svg_number_list(window)
+    number = make_svg_number(window)
+    # [example SVGNumberList.appendItem]
+    numbers.append_item(number)
+    count = numbers.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_clear(window):
+    numbers = make_svg_number_list(window)
+    # [example SVGNumberList.clear]
+    numbers.clear()
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_get_item(window):
+    numbers = make_svg_number_list(window)
+    # [example SVGNumberList.getItem]
+    first = numbers.get_item(0)
+    value = first.value
+    show_number("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_initialize(window):
+    numbers = make_svg_number_list(window)
+    number = make_svg_number(window)
+    # [example SVGNumberList.initialize]
+    numbers.initialize(number)
+    count = numbers.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_insert_item_before(window):
+    numbers = make_svg_number_list(window)
+    number = make_svg_number(window)
+    # [example SVGNumberList.insertItemBefore]
+    numbers.insert_item_before(number, 0)
+    count = numbers.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_length(window):
+    numbers = make_svg_number_list(window)
+    # [example SVGNumberList.length]
+    length = numbers.length
+    show_whole("length", length)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_number_of_items(window):
+    numbers = make_svg_number_list(window)
+    # [example SVGNumberList.numberOfItems]
+    number_of_items = numbers.number_of_items
+    show_whole("number_of_items", number_of_items)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_remove_item(window):
+    numbers = make_svg_number_list(window)
+    # [example SVGNumberList.removeItem]
+    old = numbers.remove_item(0)
+    show_object("old", "SVGNumber", old is not None)
+    count = numbers.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_replace_item(window):
+    numbers = make_svg_number_list(window)
+    number = make_svg_number(window)
+    # [example SVGNumberList.replaceItem]
+    numbers.replace_item(number, 0)
+    count = numbers.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_number_list_set_item(window):
+    numbers = make_svg_number_list(window)
+    number = make_svg_number(window)
+    # [example SVGNumberList.setItem]
+    numbers.set_item(0, number)
+    count = numbers.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_path_element_get_path_data(window):
+    path = make_svg_path_element(window)
+    # [example SVGPathElement.getPathData]
+    result = path.get_path_data()
+    show_count("result", result)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_height(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.height]
+    height = pattern.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_href(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.href]
+    href = pattern.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_pattern_content_units(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.patternContentUnits]
+    pattern_content_units = pattern.pattern_content_units
+    show_object("pattern_content_units", "SVGAnimatedEnumeration", pattern_content_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_pattern_transform(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.patternTransform]
+    pattern_transform = pattern.pattern_transform
+    show_object("pattern_transform", "SVGAnimatedTransformList", pattern_transform is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_pattern_units(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.patternUnits]
+    pattern_units = pattern.pattern_units
+    show_object("pattern_units", "SVGAnimatedEnumeration", pattern_units is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_preserve_aspect_ratio(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.preserveAspectRatio]
+    preserve_aspect_ratio = pattern.preserve_aspect_ratio
+    show_object("preserve_aspect_ratio", "SVGAnimatedPreserveAspectRatio", preserve_aspect_ratio is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_required_extensions(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.requiredExtensions]
+    required_extensions = pattern.required_extensions
+    show_object("required_extensions", "SVGStringList", required_extensions is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_system_language(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.systemLanguage]
+    system_language = pattern.system_language
+    show_object("system_language", "SVGStringList", system_language is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_view_box(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.viewBox]
+    view_box = pattern.view_box
+    show_object("view_box", "SVGAnimatedRect", view_box is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_width(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.width]
+    width = pattern.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_x(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.x]
+    x = pattern.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_pattern_element_y(window):
+    pattern = make_svg_pattern_element(window)
+    # [example SVGPatternElement.y]
+    y = pattern.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_point_matrix_transform(window):
+    point = make_svg_point(window)
+    matrix = make_svg_matrix(window)
+    # [example SVGPoint.matrixTransform]
+    point.x = 10
+    moved = point.matrix_transform(matrix)
+    x = moved.x
+    show_number("x", x)
+    show_finished()
+    # [example end]
+
+
+def svg_point_x(window):
+    point = make_svg_point(window)
+    # [example SVGPoint.x]
+    point.x = 10
+    x = point.x
+    show_number("x", x)
+    show_finished()
+    # [example end]
+
+
+def svg_point_y(window):
+    point = make_svg_point(window)
+    # [example SVGPoint.y]
+    point.y = 20
+    y = point.y
+    show_number("y", y)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_append_item(window):
+    points = make_svg_point_list(window)
+    point = make_svg_point(window)
+    # [example SVGPointList.appendItem]
+    points.append_item(point)
+    count = points.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_clear(window):
+    points = make_svg_point_list(window)
+    # [example SVGPointList.clear]
+    points.clear()
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_get_item(window):
+    points = make_svg_point_list(window)
+    # [example SVGPointList.getItem]
+    first = points.get_item(0)
+    value = first.x
+    show_number("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_initialize(window):
+    points = make_svg_point_list(window)
+    point = make_svg_point(window)
+    # [example SVGPointList.initialize]
+    points.initialize(point)
+    count = points.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_insert_item_before(window):
+    points = make_svg_point_list(window)
+    point = make_svg_point(window)
+    # [example SVGPointList.insertItemBefore]
+    points.insert_item_before(point, 0)
+    count = points.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_length(window):
+    points = make_svg_point_list(window)
+    # [example SVGPointList.length]
+    length = points.length
+    show_whole("length", length)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_number_of_items(window):
+    points = make_svg_point_list(window)
+    # [example SVGPointList.numberOfItems]
+    number_of_items = points.number_of_items
+    show_whole("number_of_items", number_of_items)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_remove_item(window):
+    points = make_svg_point_list(window)
+    # [example SVGPointList.removeItem]
+    old = points.remove_item(0)
+    show_object("old", "SVGPoint", old is not None)
+    count = points.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_replace_item(window):
+    points = make_svg_point_list(window)
+    point = make_svg_point(window)
+    # [example SVGPointList.replaceItem]
+    points.replace_item(point, 0)
+    count = points.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_point_list_set_item(window):
+    points = make_svg_point_list(window)
+    point = make_svg_point(window)
+    # [example SVGPointList.setItem]
+    points.set_item(0, point)
+    count = points.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_polygon_element_animated_points(window):
+    polygon = make_svg_polygon_element(window)
+    # [example SVGPolygonElement.animatedPoints]
+    animated_points = polygon.animated_points
+    show_object("animated_points", "SVGPointList", animated_points is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_polygon_element_points(window):
+    polygon = make_svg_polygon_element(window)
+    # [example SVGPolygonElement.points]
+    points = polygon.points
+    show_object("points", "SVGPointList", points is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_polyline_element_animated_points(window):
+    polyline = make_svg_polyline_element(window)
+    # [example SVGPolylineElement.animatedPoints]
+    animated_points = polyline.animated_points
+    show_object("animated_points", "SVGPointList", animated_points is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_polyline_element_points(window):
+    polyline = make_svg_polyline_element(window)
+    # [example SVGPolylineElement.points]
+    points = polyline.points
+    show_object("points", "SVGPointList", points is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_preserve_aspect_ratio_align(window):
+    fit = make_svg_preserve_aspect_ratio(window)
+    # [example SVGPreserveAspectRatio.align]
+    fit.align = 2
+    align = fit.align
+    show_whole("align", align)
+    show_finished()
+    # [example end]
+
+
+def svg_preserve_aspect_ratio_meet_or_slice(window):
+    fit = make_svg_preserve_aspect_ratio(window)
+    # [example SVGPreserveAspectRatio.meetOrSlice]
+    fit.meet_or_slice = 2
+    meet_or_slice = fit.meet_or_slice
+    show_whole("meet_or_slice", meet_or_slice)
+    show_finished()
+    # [example end]
+
+
+def svg_radial_gradient_element_cx(window):
+    radial_gradient = make_svg_radial_gradient_element(window)
+    # [example SVGRadialGradientElement.cx]
+    cx = radial_gradient.cx
+    show_object("cx", "SVGAnimatedLength", cx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_radial_gradient_element_cy(window):
+    radial_gradient = make_svg_radial_gradient_element(window)
+    # [example SVGRadialGradientElement.cy]
+    cy = radial_gradient.cy
+    show_object("cy", "SVGAnimatedLength", cy is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_radial_gradient_element_fr(window):
+    radial_gradient = make_svg_radial_gradient_element(window)
+    # [example SVGRadialGradientElement.fr]
+    fr = radial_gradient.fr
+    show_object("fr", "SVGAnimatedLength", fr is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_radial_gradient_element_fx(window):
+    radial_gradient = make_svg_radial_gradient_element(window)
+    # [example SVGRadialGradientElement.fx]
+    fx = radial_gradient.fx
+    show_object("fx", "SVGAnimatedLength", fx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_radial_gradient_element_fy(window):
+    radial_gradient = make_svg_radial_gradient_element(window)
+    # [example SVGRadialGradientElement.fy]
+    fy = radial_gradient.fy
+    show_object("fy", "SVGAnimatedLength", fy is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_radial_gradient_element_r(window):
+    radial_gradient = make_svg_radial_gradient_element(window)
+    # [example SVGRadialGradientElement.r]
+    r = radial_gradient.r
+    show_object("r", "SVGAnimatedLength", r is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_height(window):
+    rect = make_svg_rect(window)
+    # [example SVGRect.height]
+    rect.height = 30
+    height = rect.height
+    show_number("height", height)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_width(window):
+    rect = make_svg_rect(window)
+    # [example SVGRect.width]
+    rect.width = 50
+    width = rect.width
+    show_number("width", width)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_x(window):
+    rect = make_svg_rect(window)
+    # [example SVGRect.x]
+    x = rect.x
+    show_number("x", x)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_y(window):
+    rect = make_svg_rect(window)
+    # [example SVGRect.y]
+    y = rect.y
+    show_number("y", y)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_element_height(window):
+    rect = make_svg_rect_element(window)
+    # [example SVGRectElement.height]
+    height = rect.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_element_rx(window):
+    rect = make_svg_rect_element(window)
+    # [example SVGRectElement.rx]
+    rx = rect.rx
+    show_object("rx", "SVGAnimatedLength", rx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_element_ry(window):
+    rect = make_svg_rect_element(window)
+    # [example SVGRectElement.ry]
+    ry = rect.ry
+    show_object("ry", "SVGAnimatedLength", ry is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_element_width(window):
+    rect = make_svg_rect_element(window)
+    # [example SVGRectElement.width]
+    width = rect.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_element_x(window):
+    rect = make_svg_rect_element(window)
+    # [example SVGRectElement.x]
+    x = rect.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_rect_element_y(window):
+    rect = make_svg_rect_element(window)
+    # [example SVGRectElement.y]
+    y = rect.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_check_enclosure(window):
+    drawing = make_svg_svg_element(window)
+    element = make_svg_element(window)
+    rect = make_svg_rect(window)
+    # [example SVGSVGElement.checkEnclosure]
+    yes = drawing.check_enclosure(element, rect)
+    show_flag("yes", yes)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_check_intersection(window):
+    drawing = make_svg_svg_element(window)
+    element = make_svg_element(window)
+    rect = make_svg_rect(window)
+    # [example SVGSVGElement.checkIntersection]
+    yes = drawing.check_intersection(element, rect)
+    show_flag("yes", yes)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_create_svg_angle(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.createSVGAngle]
+    result = drawing.create_svg_angle()
+    show_object("result", "SVGAngle", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_create_svg_length(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.createSVGLength]
+    result = drawing.create_svg_length()
+    show_object("result", "SVGLength", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_create_svg_matrix(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.createSVGMatrix]
+    result = drawing.create_svg_matrix()
+    show_object("result", "SVGMatrix", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_create_svg_number(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.createSVGNumber]
+    result = drawing.create_svg_number()
+    show_object("result", "SVGNumber", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_create_svg_point(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.createSVGPoint]
+    result = drawing.create_svg_point()
+    show_object("result", "SVGPoint", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_create_svg_rect(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.createSVGRect]
+    result = drawing.create_svg_rect()
+    show_object("result", "SVGRect", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_create_svg_transform(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.createSVGTransform]
+    result = drawing.create_svg_transform()
+    show_object("result", "SVGTransform", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_create_svg_transform_from_matrix(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.createSVGTransformFromMatrix]
+    result = drawing.create_svg_transform_from_matrix()
+    show_object("result", "SVGTransform", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_current_scale(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.currentScale]
+    drawing.current_scale = 2
+    current_scale = drawing.current_scale
+    show_number("current_scale", current_scale)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_current_translate(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.currentTranslate]
+    current_translate = drawing.current_translate
+    show_object("current_translate", "SVGPoint", current_translate is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_deselect_all(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.deselectAll]
+    drawing.deselect_all()
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_force_redraw(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.forceRedraw]
+    drawing.force_redraw()
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_get_element_by_id(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.getElementById]
+    wave = drawing.get_element_by_id("wave")
+    name = wave.tag_name
+    show_text("name", name)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_get_enclosure_list(window):
+    drawing = make_svg_svg_element(window)
+    rect = make_svg_rect(window)
+    # [example SVGSVGElement.getEnclosureList]
+    found = drawing.get_enclosure_list(rect, None)
+    count = found.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_get_intersection_list(window):
+    drawing = make_svg_svg_element(window)
+    rect = make_svg_rect(window)
+    # [example SVGSVGElement.getIntersectionList]
+    found = drawing.get_intersection_list(rect, None)
+    count = found.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_height(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.height]
+    height = drawing.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_preserve_aspect_ratio(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.preserveAspectRatio]
+    preserve_aspect_ratio = drawing.preserve_aspect_ratio
+    show_object("preserve_aspect_ratio", "SVGAnimatedPreserveAspectRatio", preserve_aspect_ratio is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_suspend_redraw(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.suspendRedraw]
+    handle = drawing.suspend_redraw(100)
+    show_whole("handle", handle)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_unsuspend_redraw(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.unsuspendRedraw]
+    drawing.unsuspend_redraw(1)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_unsuspend_redraw_all(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.unsuspendRedrawAll]
+    drawing.unsuspend_redraw_all()
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_view_box(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.viewBox]
+    view_box = drawing.view_box
+    show_object("view_box", "SVGAnimatedRect", view_box is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_width(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.width]
+    width = drawing.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_x(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.x]
+    x = drawing.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_y(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.y]
+    y = drawing.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_svg_element_zoom_and_pan(window):
+    drawing = make_svg_svg_element(window)
+    # [example SVGSVGElement.zoomAndPan]
+    zoom_and_pan = drawing.zoom_and_pan
+    show_whole("zoom_and_pan", zoom_and_pan)
+    show_finished()
+    # [example end]
+
+
+def svg_script_element_cross_origin(window):
+    script = make_svg_script_element(window)
+    # [example SVGScriptElement.crossOrigin]
+    script.cross_origin = "anonymous"
+    cross_origin = script.cross_origin
+    show_maybe_text("cross_origin", cross_origin)
+    show_finished()
+    # [example end]
+
+
+def svg_script_element_fetch_priority(window):
+    script = make_svg_script_element(window)
+    # [example SVGScriptElement.fetchPriority]
+    script.fetch_priority = "high"
+    fetch_priority = script.fetch_priority
+    show_text("fetch_priority", fetch_priority)
+    show_finished()
+    # [example end]
+
+
+def svg_script_element_href(window):
+    script = make_svg_script_element(window)
+    # [example SVGScriptElement.href]
+    href = script.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_script_element_referrer_policy(window):
+    script = make_svg_script_element(window)
+    # [example SVGScriptElement.referrerPolicy]
+    script.referrer_policy = "no-referrer"
+    referrer_policy = script.referrer_policy
+    show_text("referrer_policy", referrer_policy)
+    show_finished()
+    # [example end]
+
+
+def svg_script_element_type(window):
+    script = make_svg_script_element(window)
+    # [example SVGScriptElement.type]
+    type = script.type
+    show_text("type", type)
+    show_finished()
+    # [example end]
+
+
+def svg_stop_element_offset(window):
+    stop = make_svg_stop_element(window)
+    # [example SVGStopElement.offset]
+    offset = stop.offset
+    show_object("offset", "SVGAnimatedNumber", offset is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_append_item(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.appendItem]
+    words.append_item("en")
+    count = words.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_clear(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.clear]
+    words.clear()
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_get_item(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.getItem]
+    words.initialize("en")
+    word = words.get_item(0)
+    show_text("word", word)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_initialize(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.initialize]
+    words.initialize("en")
+    count = words.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_insert_item_before(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.insertItemBefore]
+    words.insert_item_before("en", 0)
+    count = words.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_length(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.length]
+    length = words.length
+    show_whole("length", length)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_number_of_items(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.numberOfItems]
+    number_of_items = words.number_of_items
+    show_whole("number_of_items", number_of_items)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_remove_item(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.removeItem]
+    words.initialize("en")
+    old = words.remove_item(0)
+    show_text("old", old)
+    count = words.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_replace_item(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.replaceItem]
+    words.initialize("en")
+    words.replace_item("fr", 0)
+    word = words.get_item(0)
+    show_text("word", word)
+    show_finished()
+    # [example end]
+
+
+def svg_string_list_set_item(window):
+    words = make_svg_string_list(window)
+    # [example SVGStringList.setItem]
+    words.initialize("en")
+    words.set_item(0, "fr")
+    word = words.get_item(0)
+    show_text("word", word)
+    show_finished()
+    # [example end]
+
+
+def svg_style_element_disabled(window):
+    style = make_svg_style_element(window)
+    # [example SVGStyleElement.disabled]
+    style.disabled = True
+    disabled = style.disabled
+    show_flag("disabled", disabled)
+    show_finished()
+    # [example end]
+
+
+def svg_style_element_media(window):
+    style = make_svg_style_element(window)
+    # [example SVGStyleElement.media]
+    style.media = "print"
+    media = style.media
+    show_text("media", media)
+    show_finished()
+    # [example end]
+
+
+def svg_style_element_sheet(window):
+    style = make_svg_style_element(window)
+    # [example SVGStyleElement.sheet]
+    sheet = style.sheet
+    show_object("sheet", "CSSStyleSheet", sheet is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_style_element_title(window):
+    style = make_svg_style_element(window)
+    # [example SVGStyleElement.title]
+    style.title = "Fresh"
+    title = style.title
+    show_text("title", title)
+    show_finished()
+    # [example end]
+
+
+def svg_style_element_type(window):
+    style = make_svg_style_element(window)
+    # [example SVGStyleElement.type]
+    type = style.type
+    show_text("type", type)
+    show_finished()
+    # [example end]
+
+
+def svg_symbol_element_preserve_aspect_ratio(window):
+    symbol = make_svg_symbol_element(window)
+    # [example SVGSymbolElement.preserveAspectRatio]
+    preserve_aspect_ratio = symbol.preserve_aspect_ratio
+    show_object("preserve_aspect_ratio", "SVGAnimatedPreserveAspectRatio", preserve_aspect_ratio is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_symbol_element_view_box(window):
+    symbol = make_svg_symbol_element(window)
+    # [example SVGSymbolElement.viewBox]
+    view_box = symbol.view_box
+    show_object("view_box", "SVGAnimatedRect", view_box is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_get_char_num_at_position(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.getCharNumAtPosition]
+    result = text.get_char_num_at_position()
+    show_whole("result", result)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_get_computed_text_length(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.getComputedTextLength]
+    result = text.get_computed_text_length()
+    show_number("result", result)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_get_end_position_of_char(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.getEndPositionOfChar]
+    point = text.get_end_position_of_char(0)
+    x = point.x
+    show_number("x", x)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_get_extent_of_char(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.getExtentOfChar]
+    box = text.get_extent_of_char(0)
+    width = box.width
+    show_number("width", width)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_get_number_of_chars(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.getNumberOfChars]
+    result = text.get_number_of_chars()
+    show_whole("result", result)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_get_rotation_of_char(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.getRotationOfChar]
+    angle = text.get_rotation_of_char(0)
+    show_number("angle", angle)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_get_start_position_of_char(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.getStartPositionOfChar]
+    point = text.get_start_position_of_char(0)
+    x = point.x
+    show_number("x", x)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_get_sub_string_length(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.getSubStringLength]
+    length = text.get_sub_string_length(0, 2)
+    show_number("length", length)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_length_adjust(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.lengthAdjust]
+    length_adjust = text.length_adjust
+    show_object("length_adjust", "SVGAnimatedEnumeration", length_adjust is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_select_sub_string(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.selectSubString]
+    text.select_sub_string(0, 2)
+    show_finished()
+    # [example end]
+
+
+def svg_text_content_element_text_length(window):
+    text = make_svg_text_content_element(window)
+    # [example SVGTextContentElement.textLength]
+    text_length = text.text_length
+    show_object("text_length", "SVGAnimatedLength", text_length is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_path_element_href(window):
+    text_path = make_svg_text_path_element(window)
+    # [example SVGTextPathElement.href]
+    href = text_path.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_path_element_method(window):
+    text_path = make_svg_text_path_element(window)
+    # [example SVGTextPathElement.method]
+    method = text_path.method
+    show_object("method", "SVGAnimatedEnumeration", method is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_path_element_spacing(window):
+    text_path = make_svg_text_path_element(window)
+    # [example SVGTextPathElement.spacing]
+    spacing = text_path.spacing
+    show_object("spacing", "SVGAnimatedEnumeration", spacing is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_path_element_start_offset(window):
+    text_path = make_svg_text_path_element(window)
+    # [example SVGTextPathElement.startOffset]
+    start_offset = text_path.start_offset
+    show_object("start_offset", "SVGAnimatedLength", start_offset is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_positioning_element_dx(window):
+    text = make_svg_text_positioning_element(window)
+    # [example SVGTextPositioningElement.dx]
+    dx = text.dx
+    show_object("dx", "SVGAnimatedLengthList", dx is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_positioning_element_dy(window):
+    text = make_svg_text_positioning_element(window)
+    # [example SVGTextPositioningElement.dy]
+    dy = text.dy
+    show_object("dy", "SVGAnimatedLengthList", dy is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_positioning_element_rotate(window):
+    text = make_svg_text_positioning_element(window)
+    # [example SVGTextPositioningElement.rotate]
+    rotate = text.rotate
+    show_object("rotate", "SVGAnimatedNumberList", rotate is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_positioning_element_x(window):
+    text = make_svg_text_positioning_element(window)
+    # [example SVGTextPositioningElement.x]
+    x = text.x
+    show_object("x", "SVGAnimatedLengthList", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_text_positioning_element_y(window):
+    text = make_svg_text_positioning_element(window)
+    # [example SVGTextPositioningElement.y]
+    y = text.y
+    show_object("y", "SVGAnimatedLengthList", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_angle(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.angle]
+    angle = transform.angle
+    show_number("angle", angle)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_matrix(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.matrix]
+    matrix = transform.matrix
+    show_object("matrix", "SVGMatrix", matrix is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_set_matrix(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.setMatrix]
+    transform.set_matrix()
+    show_finished()
+    # [example end]
+
+
+def svg_transform_set_rotate(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.setRotate]
+    transform.set_rotate(90, 0, 0)
+    kind = transform.type
+    show_whole("kind", kind)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_set_scale(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.setScale]
+    transform.set_scale(2, 2)
+    kind = transform.type
+    show_whole("kind", kind)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_set_skew_x(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.setSkewX]
+    transform.set_skew_x(45)
+    kind = transform.type
+    show_whole("kind", kind)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_set_skew_y(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.setSkewY]
+    transform.set_skew_y(45)
+    kind = transform.type
+    show_whole("kind", kind)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_set_translate(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.setTranslate]
+    transform.set_translate(10, 20)
+    kind = transform.type
+    show_whole("kind", kind)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_type(window):
+    transform = make_svg_transform(window)
+    # [example SVGTransform.type]
+    type = transform.type
+    show_whole("type", type)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_append_item(window):
+    transforms = make_svg_transform_list(window)
+    transform = make_svg_transform(window)
+    # [example SVGTransformList.appendItem]
+    transforms.append_item(transform)
+    count = transforms.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_clear(window):
+    transforms = make_svg_transform_list(window)
+    # [example SVGTransformList.clear]
+    transforms.clear()
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_consolidate(window):
+    transforms = make_svg_transform_list(window)
+    # [example SVGTransformList.consolidate]
+    result = transforms.consolidate()
+    show_object("result", "SVGTransform", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_create_svg_transform_from_matrix(window):
+    transforms = make_svg_transform_list(window)
+    # [example SVGTransformList.createSVGTransformFromMatrix]
+    result = transforms.create_svg_transform_from_matrix()
+    show_object("result", "SVGTransform", result is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_get_item(window):
+    transforms = make_svg_transform_list(window)
+    # [example SVGTransformList.getItem]
+    first = transforms.get_item(0)
+    value = first.type
+    show_whole("value", value)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_initialize(window):
+    transforms = make_svg_transform_list(window)
+    transform = make_svg_transform(window)
+    # [example SVGTransformList.initialize]
+    transforms.initialize(transform)
+    count = transforms.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_insert_item_before(window):
+    transforms = make_svg_transform_list(window)
+    transform = make_svg_transform(window)
+    # [example SVGTransformList.insertItemBefore]
+    transforms.insert_item_before(transform, 0)
+    count = transforms.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_length(window):
+    transforms = make_svg_transform_list(window)
+    # [example SVGTransformList.length]
+    length = transforms.length
+    show_whole("length", length)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_number_of_items(window):
+    transforms = make_svg_transform_list(window)
+    # [example SVGTransformList.numberOfItems]
+    number_of_items = transforms.number_of_items
+    show_whole("number_of_items", number_of_items)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_remove_item(window):
+    transforms = make_svg_transform_list(window)
+    # [example SVGTransformList.removeItem]
+    old = transforms.remove_item(0)
+    show_object("old", "SVGTransform", old is not None)
+    count = transforms.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_replace_item(window):
+    transforms = make_svg_transform_list(window)
+    transform = make_svg_transform(window)
+    # [example SVGTransformList.replaceItem]
+    transforms.replace_item(transform, 0)
+    count = transforms.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_transform_list_set_item(window):
+    transforms = make_svg_transform_list(window)
+    transform = make_svg_transform(window)
+    # [example SVGTransformList.setItem]
+    transforms.set_item(0, transform)
+    count = transforms.length
+    show_whole("count", count)
+    show_finished()
+    # [example end]
+
+
+def svg_use_element_height(window):
+    use = make_svg_use_element(window)
+    # [example SVGUseElement.height]
+    height = use.height
+    show_object("height", "SVGAnimatedLength", height is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_use_element_href(window):
+    use = make_svg_use_element(window)
+    # [example SVGUseElement.href]
+    href = use.href
+    show_object("href", "SVGAnimatedString", href is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_use_element_width(window):
+    use = make_svg_use_element(window)
+    # [example SVGUseElement.width]
+    width = use.width
+    show_object("width", "SVGAnimatedLength", width is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_use_element_x(window):
+    use = make_svg_use_element(window)
+    # [example SVGUseElement.x]
+    x = use.x
+    show_object("x", "SVGAnimatedLength", x is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_use_element_y(window):
+    use = make_svg_use_element(window)
+    # [example SVGUseElement.y]
+    y = use.y
+    show_object("y", "SVGAnimatedLength", y is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_view_element_preserve_aspect_ratio(window):
+    view = make_svg_view_element(window)
+    # [example SVGViewElement.preserveAspectRatio]
+    preserve_aspect_ratio = view.preserve_aspect_ratio
+    show_object("preserve_aspect_ratio", "SVGAnimatedPreserveAspectRatio", preserve_aspect_ratio is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_view_element_view_box(window):
+    view = make_svg_view_element(window)
+    # [example SVGViewElement.viewBox]
+    view_box = view.view_box
+    show_object("view_box", "SVGAnimatedRect", view_box is not None)
+    show_finished()
+    # [example end]
+
+
+def svg_view_element_zoom_and_pan(window):
+    view = make_svg_view_element(window)
+    # [example SVGViewElement.zoomAndPan]
+    zoom_and_pan = view.zoom_and_pan
+    show_whole("zoom_and_pan", zoom_and_pan)
+    show_finished()
+    # [example end]
+
+
 def scroll_timeline_axis(window):
     scroll_timeline = make_scroll_timeline(window)
     # [example ScrollTimeline.axis]
@@ -12733,6 +17878,7 @@ run("Document.querySelectorAll", document_query_selector_all)
 run("Document.readyState", document_ready_state)
 run("Document.releaseEvents", document_release_events)
 run("Document.replaceChildren", document_replace_children)
+run("Document.rootElement", document_root_element)
 run("Document.scripts", document_scripts)
 run("Document.scrollingElement", document_scrolling_element)
 run("Document.styleSheets", document_style_sheets)
@@ -13509,6 +18655,507 @@ run("Range.setStartAfter", range_set_start_after)
 run("Range.setStartBefore", range_set_start_before)
 run("Range.surroundContents", range_surround_contents)
 run("Range.toString", range_to_string)
+run("SVGAElement.download", svg_a_element_download)
+run("SVGAElement.hash", svg_a_element_hash)
+run("SVGAElement.host", svg_a_element_host)
+run("SVGAElement.hostname", svg_a_element_hostname)
+run("SVGAElement.href", svg_a_element_href)
+run("SVGAElement.hreflang", svg_a_element_hreflang)
+run("SVGAElement.origin", svg_a_element_origin)
+run("SVGAElement.password", svg_a_element_password)
+run("SVGAElement.pathname", svg_a_element_pathname)
+run("SVGAElement.ping", svg_a_element_ping)
+run("SVGAElement.port", svg_a_element_port)
+run("SVGAElement.protocol", svg_a_element_protocol)
+run("SVGAElement.referrerPolicy", svg_a_element_referrer_policy)
+run("SVGAElement.rel", svg_a_element_rel)
+run("SVGAElement.relList", svg_a_element_rel_list)
+run("SVGAElement.search", svg_a_element_search)
+run("SVGAElement.target", svg_a_element_target)
+run("SVGAElement.type", svg_a_element_type)
+run("SVGAElement.username", svg_a_element_username)
+run("SVGAngle.convertToSpecifiedUnits", svg_angle_convert_to_specified_units)
+run("SVGAngle.newValueSpecifiedUnits", svg_angle_new_value_specified_units)
+run("SVGAngle.unitType", svg_angle_unit_type)
+run("SVGAngle.value", svg_angle_value)
+run("SVGAngle.valueAsString", svg_angle_value_as_string)
+run("SVGAngle.valueInSpecifiedUnits", svg_angle_value_in_specified_units)
+run("SVGAnimatedAngle.animVal", svg_animated_angle_anim_val)
+run("SVGAnimatedAngle.baseVal", svg_animated_angle_base_val)
+run("SVGAnimatedBoolean.animVal", svg_animated_boolean_anim_val)
+run("SVGAnimatedBoolean.baseVal", svg_animated_boolean_base_val)
+run("SVGAnimatedEnumeration.animVal", svg_animated_enumeration_anim_val)
+run("SVGAnimatedEnumeration.baseVal", svg_animated_enumeration_base_val)
+run("SVGAnimatedInteger.animVal", svg_animated_integer_anim_val)
+run("SVGAnimatedInteger.baseVal", svg_animated_integer_base_val)
+run("SVGAnimatedLength.animVal", svg_animated_length_anim_val)
+run("SVGAnimatedLength.baseVal", svg_animated_length_base_val)
+run("SVGAnimatedLengthList.animVal", svg_animated_length_list_anim_val)
+run("SVGAnimatedLengthList.baseVal", svg_animated_length_list_base_val)
+run("SVGAnimatedNumber.animVal", svg_animated_number_anim_val)
+run("SVGAnimatedNumber.baseVal", svg_animated_number_base_val)
+run("SVGAnimatedNumberList.animVal", svg_animated_number_list_anim_val)
+run("SVGAnimatedNumberList.baseVal", svg_animated_number_list_base_val)
+run("SVGAnimatedPreserveAspectRatio.animVal", svg_animated_preserve_aspect_ratio_anim_val)
+run("SVGAnimatedPreserveAspectRatio.baseVal", svg_animated_preserve_aspect_ratio_base_val)
+run("SVGAnimatedRect.animVal", svg_animated_rect_anim_val)
+run("SVGAnimatedRect.baseVal", svg_animated_rect_base_val)
+run("SVGAnimatedString.animVal", svg_animated_string_anim_val)
+run("SVGAnimatedString.baseVal", svg_animated_string_base_val)
+run("SVGAnimatedTransformList.animVal", svg_animated_transform_list_anim_val)
+run("SVGAnimatedTransformList.baseVal", svg_animated_transform_list_base_val)
+run("SVGAnimationElement.requiredExtensions", svg_animation_element_required_extensions)
+run("SVGAnimationElement.systemLanguage", svg_animation_element_system_language)
+run("SVGAnimationElement.targetElement", svg_animation_element_target_element)
+run("SVGCircleElement.cx", svg_circle_element_cx)
+run("SVGCircleElement.cy", svg_circle_element_cy)
+run("SVGCircleElement.r", svg_circle_element_r)
+run("SVGClipPathElement.clipPathUnits", svg_clip_path_element_clip_path_units)
+run("SVGClipPathElement.transform", svg_clip_path_element_transform)
+run("SVGComponentTransferFunctionElement.amplitude", svg_component_transfer_function_element_amplitude)
+run("SVGComponentTransferFunctionElement.exponent", svg_component_transfer_function_element_exponent)
+run("SVGComponentTransferFunctionElement.intercept", svg_component_transfer_function_element_intercept)
+run("SVGComponentTransferFunctionElement.offset", svg_component_transfer_function_element_offset)
+run("SVGComponentTransferFunctionElement.slope", svg_component_transfer_function_element_slope)
+run("SVGComponentTransferFunctionElement.tableValues", svg_component_transfer_function_element_table_values)
+run("SVGComponentTransferFunctionElement.type", svg_component_transfer_function_element_type)
+run("SVGElement.autofocus", svg_element_autofocus)
+run("SVGElement.blur", svg_element_blur)
+run("SVGElement.className", svg_element_class_name)
+run("SVGElement.dataset", svg_element_dataset)
+run("SVGElement.focus", svg_element_focus)
+run("SVGElement.nonce", svg_element_nonce)
+run("SVGElement.ownerSVGElement", svg_element_owner_svg_element)
+run("SVGElement.style", svg_element_style)
+run("SVGElement.tabIndex", svg_element_tab_index)
+run("SVGElement.viewportElement", svg_element_viewport_element)
+run("SVGEllipseElement.cx", svg_ellipse_element_cx)
+run("SVGEllipseElement.cy", svg_ellipse_element_cy)
+run("SVGEllipseElement.rx", svg_ellipse_element_rx)
+run("SVGEllipseElement.ry", svg_ellipse_element_ry)
+run("SVGFEBlendElement.height", svg_fe_blend_element_height)
+run("SVGFEBlendElement.in1", svg_fe_blend_element_in1)
+run("SVGFEBlendElement.in2", svg_fe_blend_element_in2)
+run("SVGFEBlendElement.mode", svg_fe_blend_element_mode)
+run("SVGFEBlendElement.result", svg_fe_blend_element_result)
+run("SVGFEBlendElement.width", svg_fe_blend_element_width)
+run("SVGFEBlendElement.x", svg_fe_blend_element_x)
+run("SVGFEBlendElement.y", svg_fe_blend_element_y)
+run("SVGFEColorMatrixElement.height", svg_fe_color_matrix_element_height)
+run("SVGFEColorMatrixElement.in1", svg_fe_color_matrix_element_in1)
+run("SVGFEColorMatrixElement.result", svg_fe_color_matrix_element_result)
+run("SVGFEColorMatrixElement.type", svg_fe_color_matrix_element_type)
+run("SVGFEColorMatrixElement.values", svg_fe_color_matrix_element_values)
+run("SVGFEColorMatrixElement.width", svg_fe_color_matrix_element_width)
+run("SVGFEColorMatrixElement.x", svg_fe_color_matrix_element_x)
+run("SVGFEColorMatrixElement.y", svg_fe_color_matrix_element_y)
+run("SVGFEComponentTransferElement.height", svg_fe_component_transfer_element_height)
+run("SVGFEComponentTransferElement.in1", svg_fe_component_transfer_element_in1)
+run("SVGFEComponentTransferElement.result", svg_fe_component_transfer_element_result)
+run("SVGFEComponentTransferElement.width", svg_fe_component_transfer_element_width)
+run("SVGFEComponentTransferElement.x", svg_fe_component_transfer_element_x)
+run("SVGFEComponentTransferElement.y", svg_fe_component_transfer_element_y)
+run("SVGFECompositeElement.height", svg_fe_composite_element_height)
+run("SVGFECompositeElement.in1", svg_fe_composite_element_in1)
+run("SVGFECompositeElement.in2", svg_fe_composite_element_in2)
+run("SVGFECompositeElement.k1", svg_fe_composite_element_k1)
+run("SVGFECompositeElement.k2", svg_fe_composite_element_k2)
+run("SVGFECompositeElement.k3", svg_fe_composite_element_k3)
+run("SVGFECompositeElement.k4", svg_fe_composite_element_k4)
+run("SVGFECompositeElement.operator", svg_fe_composite_element_operator)
+run("SVGFECompositeElement.result", svg_fe_composite_element_result)
+run("SVGFECompositeElement.width", svg_fe_composite_element_width)
+run("SVGFECompositeElement.x", svg_fe_composite_element_x)
+run("SVGFECompositeElement.y", svg_fe_composite_element_y)
+run("SVGFEConvolveMatrixElement.bias", svg_fe_convolve_matrix_element_bias)
+run("SVGFEConvolveMatrixElement.divisor", svg_fe_convolve_matrix_element_divisor)
+run("SVGFEConvolveMatrixElement.edgeMode", svg_fe_convolve_matrix_element_edge_mode)
+run("SVGFEConvolveMatrixElement.height", svg_fe_convolve_matrix_element_height)
+run("SVGFEConvolveMatrixElement.in1", svg_fe_convolve_matrix_element_in1)
+run("SVGFEConvolveMatrixElement.kernelMatrix", svg_fe_convolve_matrix_element_kernel_matrix)
+run("SVGFEConvolveMatrixElement.kernelUnitLengthX", svg_fe_convolve_matrix_element_kernel_unit_length_x)
+run("SVGFEConvolveMatrixElement.kernelUnitLengthY", svg_fe_convolve_matrix_element_kernel_unit_length_y)
+run("SVGFEConvolveMatrixElement.orderX", svg_fe_convolve_matrix_element_order_x)
+run("SVGFEConvolveMatrixElement.orderY", svg_fe_convolve_matrix_element_order_y)
+run("SVGFEConvolveMatrixElement.preserveAlpha", svg_fe_convolve_matrix_element_preserve_alpha)
+run("SVGFEConvolveMatrixElement.result", svg_fe_convolve_matrix_element_result)
+run("SVGFEConvolveMatrixElement.targetX", svg_fe_convolve_matrix_element_target_x)
+run("SVGFEConvolveMatrixElement.targetY", svg_fe_convolve_matrix_element_target_y)
+run("SVGFEConvolveMatrixElement.width", svg_fe_convolve_matrix_element_width)
+run("SVGFEConvolveMatrixElement.x", svg_fe_convolve_matrix_element_x)
+run("SVGFEConvolveMatrixElement.y", svg_fe_convolve_matrix_element_y)
+run("SVGFEDiffuseLightingElement.diffuseConstant", svg_fe_diffuse_lighting_element_diffuse_constant)
+run("SVGFEDiffuseLightingElement.height", svg_fe_diffuse_lighting_element_height)
+run("SVGFEDiffuseLightingElement.in1", svg_fe_diffuse_lighting_element_in1)
+run("SVGFEDiffuseLightingElement.kernelUnitLengthX", svg_fe_diffuse_lighting_element_kernel_unit_length_x)
+run("SVGFEDiffuseLightingElement.kernelUnitLengthY", svg_fe_diffuse_lighting_element_kernel_unit_length_y)
+run("SVGFEDiffuseLightingElement.result", svg_fe_diffuse_lighting_element_result)
+run("SVGFEDiffuseLightingElement.surfaceScale", svg_fe_diffuse_lighting_element_surface_scale)
+run("SVGFEDiffuseLightingElement.width", svg_fe_diffuse_lighting_element_width)
+run("SVGFEDiffuseLightingElement.x", svg_fe_diffuse_lighting_element_x)
+run("SVGFEDiffuseLightingElement.y", svg_fe_diffuse_lighting_element_y)
+run("SVGFEDisplacementMapElement.height", svg_fe_displacement_map_element_height)
+run("SVGFEDisplacementMapElement.in1", svg_fe_displacement_map_element_in1)
+run("SVGFEDisplacementMapElement.in2", svg_fe_displacement_map_element_in2)
+run("SVGFEDisplacementMapElement.result", svg_fe_displacement_map_element_result)
+run("SVGFEDisplacementMapElement.scale", svg_fe_displacement_map_element_scale)
+run("SVGFEDisplacementMapElement.width", svg_fe_displacement_map_element_width)
+run("SVGFEDisplacementMapElement.x", svg_fe_displacement_map_element_x)
+run("SVGFEDisplacementMapElement.xChannelSelector", svg_fe_displacement_map_element_x_channel_selector)
+run("SVGFEDisplacementMapElement.y", svg_fe_displacement_map_element_y)
+run("SVGFEDisplacementMapElement.yChannelSelector", svg_fe_displacement_map_element_y_channel_selector)
+run("SVGFEDistantLightElement.azimuth", svg_fe_distant_light_element_azimuth)
+run("SVGFEDistantLightElement.elevation", svg_fe_distant_light_element_elevation)
+run("SVGFEDropShadowElement.dx", svg_fe_drop_shadow_element_dx)
+run("SVGFEDropShadowElement.dy", svg_fe_drop_shadow_element_dy)
+run("SVGFEDropShadowElement.height", svg_fe_drop_shadow_element_height)
+run("SVGFEDropShadowElement.in1", svg_fe_drop_shadow_element_in1)
+run("SVGFEDropShadowElement.result", svg_fe_drop_shadow_element_result)
+run("SVGFEDropShadowElement.setStdDeviation", svg_fe_drop_shadow_element_set_std_deviation)
+run("SVGFEDropShadowElement.stdDeviationX", svg_fe_drop_shadow_element_std_deviation_x)
+run("SVGFEDropShadowElement.stdDeviationY", svg_fe_drop_shadow_element_std_deviation_y)
+run("SVGFEDropShadowElement.width", svg_fe_drop_shadow_element_width)
+run("SVGFEDropShadowElement.x", svg_fe_drop_shadow_element_x)
+run("SVGFEDropShadowElement.y", svg_fe_drop_shadow_element_y)
+run("SVGFEFloodElement.height", svg_fe_flood_element_height)
+run("SVGFEFloodElement.result", svg_fe_flood_element_result)
+run("SVGFEFloodElement.width", svg_fe_flood_element_width)
+run("SVGFEFloodElement.x", svg_fe_flood_element_x)
+run("SVGFEFloodElement.y", svg_fe_flood_element_y)
+run("SVGFEGaussianBlurElement.edgeMode", svg_fe_gaussian_blur_element_edge_mode)
+run("SVGFEGaussianBlurElement.height", svg_fe_gaussian_blur_element_height)
+run("SVGFEGaussianBlurElement.in1", svg_fe_gaussian_blur_element_in1)
+run("SVGFEGaussianBlurElement.result", svg_fe_gaussian_blur_element_result)
+run("SVGFEGaussianBlurElement.setStdDeviation", svg_fe_gaussian_blur_element_set_std_deviation)
+run("SVGFEGaussianBlurElement.stdDeviationX", svg_fe_gaussian_blur_element_std_deviation_x)
+run("SVGFEGaussianBlurElement.stdDeviationY", svg_fe_gaussian_blur_element_std_deviation_y)
+run("SVGFEGaussianBlurElement.width", svg_fe_gaussian_blur_element_width)
+run("SVGFEGaussianBlurElement.x", svg_fe_gaussian_blur_element_x)
+run("SVGFEGaussianBlurElement.y", svg_fe_gaussian_blur_element_y)
+run("SVGFEImageElement.height", svg_fe_image_element_height)
+run("SVGFEImageElement.href", svg_fe_image_element_href)
+run("SVGFEImageElement.preserveAspectRatio", svg_fe_image_element_preserve_aspect_ratio)
+run("SVGFEImageElement.result", svg_fe_image_element_result)
+run("SVGFEImageElement.width", svg_fe_image_element_width)
+run("SVGFEImageElement.x", svg_fe_image_element_x)
+run("SVGFEImageElement.y", svg_fe_image_element_y)
+run("SVGFEMergeElement.height", svg_fe_merge_element_height)
+run("SVGFEMergeElement.result", svg_fe_merge_element_result)
+run("SVGFEMergeElement.width", svg_fe_merge_element_width)
+run("SVGFEMergeElement.x", svg_fe_merge_element_x)
+run("SVGFEMergeElement.y", svg_fe_merge_element_y)
+run("SVGFEMergeNodeElement.in1", svg_fe_merge_node_element_in1)
+run("SVGFEMorphologyElement.height", svg_fe_morphology_element_height)
+run("SVGFEMorphologyElement.in1", svg_fe_morphology_element_in1)
+run("SVGFEMorphologyElement.operator", svg_fe_morphology_element_operator)
+run("SVGFEMorphologyElement.radiusX", svg_fe_morphology_element_radius_x)
+run("SVGFEMorphologyElement.radiusY", svg_fe_morphology_element_radius_y)
+run("SVGFEMorphologyElement.result", svg_fe_morphology_element_result)
+run("SVGFEMorphologyElement.width", svg_fe_morphology_element_width)
+run("SVGFEMorphologyElement.x", svg_fe_morphology_element_x)
+run("SVGFEMorphologyElement.y", svg_fe_morphology_element_y)
+run("SVGFEOffsetElement.dx", svg_fe_offset_element_dx)
+run("SVGFEOffsetElement.dy", svg_fe_offset_element_dy)
+run("SVGFEOffsetElement.height", svg_fe_offset_element_height)
+run("SVGFEOffsetElement.in1", svg_fe_offset_element_in1)
+run("SVGFEOffsetElement.result", svg_fe_offset_element_result)
+run("SVGFEOffsetElement.width", svg_fe_offset_element_width)
+run("SVGFEOffsetElement.x", svg_fe_offset_element_x)
+run("SVGFEOffsetElement.y", svg_fe_offset_element_y)
+run("SVGFEPointLightElement.x", svg_fe_point_light_element_x)
+run("SVGFEPointLightElement.y", svg_fe_point_light_element_y)
+run("SVGFEPointLightElement.z", svg_fe_point_light_element_z)
+run("SVGFESpecularLightingElement.height", svg_fe_specular_lighting_element_height)
+run("SVGFESpecularLightingElement.in1", svg_fe_specular_lighting_element_in1)
+run("SVGFESpecularLightingElement.kernelUnitLengthX", svg_fe_specular_lighting_element_kernel_unit_length_x)
+run("SVGFESpecularLightingElement.kernelUnitLengthY", svg_fe_specular_lighting_element_kernel_unit_length_y)
+run("SVGFESpecularLightingElement.result", svg_fe_specular_lighting_element_result)
+run("SVGFESpecularLightingElement.specularConstant", svg_fe_specular_lighting_element_specular_constant)
+run("SVGFESpecularLightingElement.specularExponent", svg_fe_specular_lighting_element_specular_exponent)
+run("SVGFESpecularLightingElement.surfaceScale", svg_fe_specular_lighting_element_surface_scale)
+run("SVGFESpecularLightingElement.width", svg_fe_specular_lighting_element_width)
+run("SVGFESpecularLightingElement.x", svg_fe_specular_lighting_element_x)
+run("SVGFESpecularLightingElement.y", svg_fe_specular_lighting_element_y)
+run("SVGFESpotLightElement.limitingConeAngle", svg_fe_spot_light_element_limiting_cone_angle)
+run("SVGFESpotLightElement.pointsAtX", svg_fe_spot_light_element_points_at_x)
+run("SVGFESpotLightElement.pointsAtY", svg_fe_spot_light_element_points_at_y)
+run("SVGFESpotLightElement.pointsAtZ", svg_fe_spot_light_element_points_at_z)
+run("SVGFESpotLightElement.specularExponent", svg_fe_spot_light_element_specular_exponent)
+run("SVGFESpotLightElement.x", svg_fe_spot_light_element_x)
+run("SVGFESpotLightElement.y", svg_fe_spot_light_element_y)
+run("SVGFESpotLightElement.z", svg_fe_spot_light_element_z)
+run("SVGFETileElement.height", svg_fe_tile_element_height)
+run("SVGFETileElement.in1", svg_fe_tile_element_in1)
+run("SVGFETileElement.result", svg_fe_tile_element_result)
+run("SVGFETileElement.width", svg_fe_tile_element_width)
+run("SVGFETileElement.x", svg_fe_tile_element_x)
+run("SVGFETileElement.y", svg_fe_tile_element_y)
+run("SVGFETurbulenceElement.baseFrequencyX", svg_fe_turbulence_element_base_frequency_x)
+run("SVGFETurbulenceElement.baseFrequencyY", svg_fe_turbulence_element_base_frequency_y)
+run("SVGFETurbulenceElement.height", svg_fe_turbulence_element_height)
+run("SVGFETurbulenceElement.numOctaves", svg_fe_turbulence_element_num_octaves)
+run("SVGFETurbulenceElement.result", svg_fe_turbulence_element_result)
+run("SVGFETurbulenceElement.seed", svg_fe_turbulence_element_seed)
+run("SVGFETurbulenceElement.stitchTiles", svg_fe_turbulence_element_stitch_tiles)
+run("SVGFETurbulenceElement.type", svg_fe_turbulence_element_type)
+run("SVGFETurbulenceElement.width", svg_fe_turbulence_element_width)
+run("SVGFETurbulenceElement.x", svg_fe_turbulence_element_x)
+run("SVGFETurbulenceElement.y", svg_fe_turbulence_element_y)
+run("SVGFilterElement.filterUnits", svg_filter_element_filter_units)
+run("SVGFilterElement.height", svg_filter_element_height)
+run("SVGFilterElement.href", svg_filter_element_href)
+run("SVGFilterElement.primitiveUnits", svg_filter_element_primitive_units)
+run("SVGFilterElement.width", svg_filter_element_width)
+run("SVGFilterElement.x", svg_filter_element_x)
+run("SVGFilterElement.y", svg_filter_element_y)
+run("SVGForeignObjectElement.height", svg_foreign_object_element_height)
+run("SVGForeignObjectElement.width", svg_foreign_object_element_width)
+run("SVGForeignObjectElement.x", svg_foreign_object_element_x)
+run("SVGForeignObjectElement.y", svg_foreign_object_element_y)
+run("SVGGeometryElement.getPointAtLength", svg_geometry_element_get_point_at_length)
+run("SVGGeometryElement.getTotalLength", svg_geometry_element_get_total_length)
+run("SVGGeometryElement.isPointInFill", svg_geometry_element_is_point_in_fill)
+run("SVGGeometryElement.isPointInStroke", svg_geometry_element_is_point_in_stroke)
+run("SVGGeometryElement.pathLength", svg_geometry_element_path_length)
+run("SVGGradientElement.gradientTransform", svg_gradient_element_gradient_transform)
+run("SVGGradientElement.gradientUnits", svg_gradient_element_gradient_units)
+run("SVGGradientElement.href", svg_gradient_element_href)
+run("SVGGradientElement.spreadMethod", svg_gradient_element_spread_method)
+run_boxes("SVGGraphicsElement.getBBox", svg_graphics_element_get_bbox)
+run_boxes("SVGGraphicsElement.getCTM", svg_graphics_element_get_ctm)
+run_boxes("SVGGraphicsElement.getScreenCTM", svg_graphics_element_get_screen_ctm)
+run("SVGGraphicsElement.requiredExtensions", svg_graphics_element_required_extensions)
+run("SVGGraphicsElement.systemLanguage", svg_graphics_element_system_language)
+run("SVGGraphicsElement.transform", svg_graphics_element_transform)
+run("SVGImageElement.crossOrigin", svg_image_element_cross_origin)
+run("SVGImageElement.fetchPriority", svg_image_element_fetch_priority)
+run("SVGImageElement.height", svg_image_element_height)
+run("SVGImageElement.href", svg_image_element_href)
+run("SVGImageElement.preserveAspectRatio", svg_image_element_preserve_aspect_ratio)
+run("SVGImageElement.referrerPolicy", svg_image_element_referrer_policy)
+run("SVGImageElement.width", svg_image_element_width)
+run("SVGImageElement.x", svg_image_element_x)
+run("SVGImageElement.y", svg_image_element_y)
+run("SVGLength.convertToSpecifiedUnits", svg_length_convert_to_specified_units)
+run("SVGLength.newValueSpecifiedUnits", svg_length_new_value_specified_units)
+run("SVGLength.unitType", svg_length_unit_type)
+run("SVGLength.value", svg_length_value)
+run("SVGLength.valueAsString", svg_length_value_as_string)
+run("SVGLength.valueInSpecifiedUnits", svg_length_value_in_specified_units)
+run("SVGLengthList.appendItem", svg_length_list_append_item)
+run("SVGLengthList.clear", svg_length_list_clear)
+run("SVGLengthList.getItem", svg_length_list_get_item)
+run("SVGLengthList.initialize", svg_length_list_initialize)
+run("SVGLengthList.insertItemBefore", svg_length_list_insert_item_before)
+run("SVGLengthList.length", svg_length_list_length)
+run("SVGLengthList.numberOfItems", svg_length_list_number_of_items)
+run("SVGLengthList.removeItem", svg_length_list_remove_item)
+run("SVGLengthList.replaceItem", svg_length_list_replace_item)
+run("SVGLengthList.setItem", svg_length_list_set_item)
+run("SVGLineElement.x1", svg_line_element_x1)
+run("SVGLineElement.x2", svg_line_element_x2)
+run("SVGLineElement.y1", svg_line_element_y1)
+run("SVGLineElement.y2", svg_line_element_y2)
+run("SVGLinearGradientElement.x1", svg_linear_gradient_element_x1)
+run("SVGLinearGradientElement.x2", svg_linear_gradient_element_x2)
+run("SVGLinearGradientElement.y1", svg_linear_gradient_element_y1)
+run("SVGLinearGradientElement.y2", svg_linear_gradient_element_y2)
+run("SVGMPathElement.href", svg_mpath_element_href)
+run("SVGMarkerElement.markerHeight", svg_marker_element_marker_height)
+run("SVGMarkerElement.markerUnits", svg_marker_element_marker_units)
+run("SVGMarkerElement.markerWidth", svg_marker_element_marker_width)
+run("SVGMarkerElement.orient", svg_marker_element_orient)
+run("SVGMarkerElement.orientAngle", svg_marker_element_orient_angle)
+run("SVGMarkerElement.orientType", svg_marker_element_orient_type)
+run("SVGMarkerElement.preserveAspectRatio", svg_marker_element_preserve_aspect_ratio)
+run("SVGMarkerElement.refX", svg_marker_element_ref_x)
+run("SVGMarkerElement.refY", svg_marker_element_ref_y)
+run("SVGMarkerElement.setOrientToAngle", svg_marker_element_set_orient_to_angle)
+run("SVGMarkerElement.setOrientToAuto", svg_marker_element_set_orient_to_auto)
+run("SVGMarkerElement.viewBox", svg_marker_element_view_box)
+run("SVGMaskElement.height", svg_mask_element_height)
+run("SVGMaskElement.maskContentUnits", svg_mask_element_mask_content_units)
+run("SVGMaskElement.maskUnits", svg_mask_element_mask_units)
+run("SVGMaskElement.requiredExtensions", svg_mask_element_required_extensions)
+run("SVGMaskElement.systemLanguage", svg_mask_element_system_language)
+run("SVGMaskElement.width", svg_mask_element_width)
+run("SVGMaskElement.x", svg_mask_element_x)
+run("SVGMaskElement.y", svg_mask_element_y)
+run("SVGMatrix.a", svg_matrix_a)
+run("SVGMatrix.b", svg_matrix_b)
+run("SVGMatrix.c", svg_matrix_c)
+run("SVGMatrix.d", svg_matrix_d)
+run("SVGMatrix.e", svg_matrix_e)
+run("SVGMatrix.f", svg_matrix_f)
+run("SVGMatrix.flipX", svg_matrix_flip_x)
+run("SVGMatrix.flipY", svg_matrix_flip_y)
+run("SVGMatrix.inverse", svg_matrix_inverse)
+run("SVGMatrix.multiply", svg_matrix_multiply)
+run("SVGMatrix.rotate", svg_matrix_rotate)
+run("SVGMatrix.rotateFromVector", svg_matrix_rotate_from_vector)
+run("SVGMatrix.scale", svg_matrix_scale)
+run("SVGMatrix.scaleNonUniform", svg_matrix_scale_non_uniform)
+run("SVGMatrix.skewX", svg_matrix_skew_x)
+run("SVGMatrix.skewY", svg_matrix_skew_y)
+run("SVGMatrix.translate", svg_matrix_translate)
+run("SVGNumber.value", svg_number_value)
+run("SVGNumberList.appendItem", svg_number_list_append_item)
+run("SVGNumberList.clear", svg_number_list_clear)
+run("SVGNumberList.getItem", svg_number_list_get_item)
+run("SVGNumberList.initialize", svg_number_list_initialize)
+run("SVGNumberList.insertItemBefore", svg_number_list_insert_item_before)
+run("SVGNumberList.length", svg_number_list_length)
+run("SVGNumberList.numberOfItems", svg_number_list_number_of_items)
+run("SVGNumberList.removeItem", svg_number_list_remove_item)
+run("SVGNumberList.replaceItem", svg_number_list_replace_item)
+run("SVGNumberList.setItem", svg_number_list_set_item)
+run("SVGPathElement.getPathData", svg_path_element_get_path_data)
+run("SVGPatternElement.height", svg_pattern_element_height)
+run("SVGPatternElement.href", svg_pattern_element_href)
+run("SVGPatternElement.patternContentUnits", svg_pattern_element_pattern_content_units)
+run("SVGPatternElement.patternTransform", svg_pattern_element_pattern_transform)
+run("SVGPatternElement.patternUnits", svg_pattern_element_pattern_units)
+run("SVGPatternElement.preserveAspectRatio", svg_pattern_element_preserve_aspect_ratio)
+run("SVGPatternElement.requiredExtensions", svg_pattern_element_required_extensions)
+run("SVGPatternElement.systemLanguage", svg_pattern_element_system_language)
+run("SVGPatternElement.viewBox", svg_pattern_element_view_box)
+run("SVGPatternElement.width", svg_pattern_element_width)
+run("SVGPatternElement.x", svg_pattern_element_x)
+run("SVGPatternElement.y", svg_pattern_element_y)
+run("SVGPoint.matrixTransform", svg_point_matrix_transform)
+run("SVGPoint.x", svg_point_x)
+run("SVGPoint.y", svg_point_y)
+run("SVGPointList.appendItem", svg_point_list_append_item)
+run("SVGPointList.clear", svg_point_list_clear)
+run("SVGPointList.getItem", svg_point_list_get_item)
+run("SVGPointList.initialize", svg_point_list_initialize)
+run("SVGPointList.insertItemBefore", svg_point_list_insert_item_before)
+run("SVGPointList.length", svg_point_list_length)
+run("SVGPointList.numberOfItems", svg_point_list_number_of_items)
+run("SVGPointList.removeItem", svg_point_list_remove_item)
+run("SVGPointList.replaceItem", svg_point_list_replace_item)
+run("SVGPointList.setItem", svg_point_list_set_item)
+run("SVGPolygonElement.animatedPoints", svg_polygon_element_animated_points)
+run("SVGPolygonElement.points", svg_polygon_element_points)
+run("SVGPolylineElement.animatedPoints", svg_polyline_element_animated_points)
+run("SVGPolylineElement.points", svg_polyline_element_points)
+run("SVGPreserveAspectRatio.align", svg_preserve_aspect_ratio_align)
+run("SVGPreserveAspectRatio.meetOrSlice", svg_preserve_aspect_ratio_meet_or_slice)
+run("SVGRadialGradientElement.cx", svg_radial_gradient_element_cx)
+run("SVGRadialGradientElement.cy", svg_radial_gradient_element_cy)
+run("SVGRadialGradientElement.fr", svg_radial_gradient_element_fr)
+run("SVGRadialGradientElement.fx", svg_radial_gradient_element_fx)
+run("SVGRadialGradientElement.fy", svg_radial_gradient_element_fy)
+run("SVGRadialGradientElement.r", svg_radial_gradient_element_r)
+run("SVGRect.height", svg_rect_height)
+run("SVGRect.width", svg_rect_width)
+run("SVGRect.x", svg_rect_x)
+run("SVGRect.y", svg_rect_y)
+run("SVGRectElement.height", svg_rect_element_height)
+run("SVGRectElement.rx", svg_rect_element_rx)
+run("SVGRectElement.ry", svg_rect_element_ry)
+run("SVGRectElement.width", svg_rect_element_width)
+run("SVGRectElement.x", svg_rect_element_x)
+run("SVGRectElement.y", svg_rect_element_y)
+run_boxes("SVGSVGElement.checkEnclosure", svg_svg_element_check_enclosure)
+run_boxes("SVGSVGElement.checkIntersection", svg_svg_element_check_intersection)
+run("SVGSVGElement.createSVGAngle", svg_svg_element_create_svg_angle)
+run("SVGSVGElement.createSVGLength", svg_svg_element_create_svg_length)
+run("SVGSVGElement.createSVGMatrix", svg_svg_element_create_svg_matrix)
+run("SVGSVGElement.createSVGNumber", svg_svg_element_create_svg_number)
+run("SVGSVGElement.createSVGPoint", svg_svg_element_create_svg_point)
+run("SVGSVGElement.createSVGRect", svg_svg_element_create_svg_rect)
+run("SVGSVGElement.createSVGTransform", svg_svg_element_create_svg_transform)
+run("SVGSVGElement.createSVGTransformFromMatrix", svg_svg_element_create_svg_transform_from_matrix)
+run("SVGSVGElement.currentScale", svg_svg_element_current_scale)
+run("SVGSVGElement.currentTranslate", svg_svg_element_current_translate)
+run("SVGSVGElement.deselectAll", svg_svg_element_deselect_all)
+run("SVGSVGElement.forceRedraw", svg_svg_element_force_redraw)
+run("SVGSVGElement.getElementById", svg_svg_element_get_element_by_id)
+run_boxes("SVGSVGElement.getEnclosureList", svg_svg_element_get_enclosure_list)
+run_boxes("SVGSVGElement.getIntersectionList", svg_svg_element_get_intersection_list)
+run("SVGSVGElement.height", svg_svg_element_height)
+run("SVGSVGElement.preserveAspectRatio", svg_svg_element_preserve_aspect_ratio)
+run("SVGSVGElement.suspendRedraw", svg_svg_element_suspend_redraw)
+run("SVGSVGElement.unsuspendRedraw", svg_svg_element_unsuspend_redraw)
+run("SVGSVGElement.unsuspendRedrawAll", svg_svg_element_unsuspend_redraw_all)
+run("SVGSVGElement.viewBox", svg_svg_element_view_box)
+run("SVGSVGElement.width", svg_svg_element_width)
+run("SVGSVGElement.x", svg_svg_element_x)
+run("SVGSVGElement.y", svg_svg_element_y)
+run("SVGSVGElement.zoomAndPan", svg_svg_element_zoom_and_pan)
+run("SVGScriptElement.crossOrigin", svg_script_element_cross_origin)
+run("SVGScriptElement.fetchPriority", svg_script_element_fetch_priority)
+run("SVGScriptElement.href", svg_script_element_href)
+run("SVGScriptElement.referrerPolicy", svg_script_element_referrer_policy)
+run("SVGScriptElement.type", svg_script_element_type)
+run("SVGStopElement.offset", svg_stop_element_offset)
+run("SVGStringList.appendItem", svg_string_list_append_item)
+run("SVGStringList.clear", svg_string_list_clear)
+run("SVGStringList.getItem", svg_string_list_get_item)
+run("SVGStringList.initialize", svg_string_list_initialize)
+run("SVGStringList.insertItemBefore", svg_string_list_insert_item_before)
+run("SVGStringList.length", svg_string_list_length)
+run("SVGStringList.numberOfItems", svg_string_list_number_of_items)
+run("SVGStringList.removeItem", svg_string_list_remove_item)
+run("SVGStringList.replaceItem", svg_string_list_replace_item)
+run("SVGStringList.setItem", svg_string_list_set_item)
+run("SVGStyleElement.disabled", svg_style_element_disabled)
+run("SVGStyleElement.media", svg_style_element_media)
+run("SVGStyleElement.sheet", svg_style_element_sheet)
+run("SVGStyleElement.title", svg_style_element_title)
+run("SVGStyleElement.type", svg_style_element_type)
+run("SVGSymbolElement.preserveAspectRatio", svg_symbol_element_preserve_aspect_ratio)
+run("SVGSymbolElement.viewBox", svg_symbol_element_view_box)
+run_boxes("SVGTextContentElement.getCharNumAtPosition", svg_text_content_element_get_char_num_at_position)
+run_boxes("SVGTextContentElement.getComputedTextLength", svg_text_content_element_get_computed_text_length)
+run_boxes("SVGTextContentElement.getEndPositionOfChar", svg_text_content_element_get_end_position_of_char)
+run_boxes("SVGTextContentElement.getExtentOfChar", svg_text_content_element_get_extent_of_char)
+run_boxes("SVGTextContentElement.getNumberOfChars", svg_text_content_element_get_number_of_chars)
+run_boxes("SVGTextContentElement.getRotationOfChar", svg_text_content_element_get_rotation_of_char)
+run_boxes("SVGTextContentElement.getStartPositionOfChar", svg_text_content_element_get_start_position_of_char)
+run_boxes("SVGTextContentElement.getSubStringLength", svg_text_content_element_get_sub_string_length)
+run("SVGTextContentElement.lengthAdjust", svg_text_content_element_length_adjust)
+run_boxes("SVGTextContentElement.selectSubString", svg_text_content_element_select_sub_string)
+run("SVGTextContentElement.textLength", svg_text_content_element_text_length)
+run("SVGTextPathElement.href", svg_text_path_element_href)
+run("SVGTextPathElement.method", svg_text_path_element_method)
+run("SVGTextPathElement.spacing", svg_text_path_element_spacing)
+run("SVGTextPathElement.startOffset", svg_text_path_element_start_offset)
+run("SVGTextPositioningElement.dx", svg_text_positioning_element_dx)
+run("SVGTextPositioningElement.dy", svg_text_positioning_element_dy)
+run("SVGTextPositioningElement.rotate", svg_text_positioning_element_rotate)
+run("SVGTextPositioningElement.x", svg_text_positioning_element_x)
+run("SVGTextPositioningElement.y", svg_text_positioning_element_y)
+run("SVGTransform.angle", svg_transform_angle)
+run("SVGTransform.matrix", svg_transform_matrix)
+run("SVGTransform.setMatrix", svg_transform_set_matrix)
+run("SVGTransform.setRotate", svg_transform_set_rotate)
+run("SVGTransform.setScale", svg_transform_set_scale)
+run("SVGTransform.setSkewX", svg_transform_set_skew_x)
+run("SVGTransform.setSkewY", svg_transform_set_skew_y)
+run("SVGTransform.setTranslate", svg_transform_set_translate)
+run("SVGTransform.type", svg_transform_type)
+run("SVGTransformList.appendItem", svg_transform_list_append_item)
+run("SVGTransformList.clear", svg_transform_list_clear)
+run("SVGTransformList.consolidate", svg_transform_list_consolidate)
+run("SVGTransformList.createSVGTransformFromMatrix", svg_transform_list_create_svg_transform_from_matrix)
+run("SVGTransformList.getItem", svg_transform_list_get_item)
+run("SVGTransformList.initialize", svg_transform_list_initialize)
+run("SVGTransformList.insertItemBefore", svg_transform_list_insert_item_before)
+run("SVGTransformList.length", svg_transform_list_length)
+run("SVGTransformList.numberOfItems", svg_transform_list_number_of_items)
+run("SVGTransformList.removeItem", svg_transform_list_remove_item)
+run("SVGTransformList.replaceItem", svg_transform_list_replace_item)
+run("SVGTransformList.setItem", svg_transform_list_set_item)
+run("SVGUseElement.height", svg_use_element_height)
+run("SVGUseElement.href", svg_use_element_href)
+run("SVGUseElement.width", svg_use_element_width)
+run("SVGUseElement.x", svg_use_element_x)
+run("SVGUseElement.y", svg_use_element_y)
+run("SVGViewElement.preserveAspectRatio", svg_view_element_preserve_aspect_ratio)
+run("SVGViewElement.viewBox", svg_view_element_view_box)
+run("SVGViewElement.zoomAndPan", svg_view_element_zoom_and_pan)
 run_animated("ScrollTimeline.axis", scroll_timeline_axis)
 run_animated("ScrollTimeline.constructor", scroll_timeline_constructor)
 run_animated("ScrollTimeline.source", scroll_timeline_source)

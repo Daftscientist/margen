@@ -114,6 +114,21 @@ class DOMCSSCustomPropertyDescriptor(TypedDict, total=False):
     inherits: Required[bool]
     initial_value: str
 
+class DOMMatrix2DInit(TypedDict, total=False):
+    """`dictionary DOMMatrix2DInit`: a dict with these keys. A key left out takes its default."""
+    a: float
+    b: float
+    c: float
+    d: float
+    e: float
+    f: float
+    m11: float
+    m12: float
+    m21: float
+    m22: float
+    m41: float
+    m42: float
+
 class DOMMatrixInit(TypedDict, total=False):
     """`dictionary DOMMatrixInit`: a dict with these keys. A key left out takes its default."""
     a: float
@@ -272,6 +287,15 @@ class OptionalEffectTiming(TypedDict, total=False):
     duration: float | str
     direction: PlaybackDirection
     easing: str
+
+class SVGPathDataSettings(TypedDict, total=False):
+    """`dictionary SVGPathDataSettings`: a dict with these keys. A key left out takes its default."""
+    normalize: bool
+
+class SVGPathSegment(TypedDict, total=False):
+    """`dictionary SVGPathSegment`: a dict with these keys. A key left out takes its default."""
+    type: Required[str]
+    values: Required[Sequence[float]]
 
 class ScrollIntoViewOptions(TypedDict, total=False):
     """`dictionary ScrollIntoViewOptions`: a dict with these keys. A key left out takes its default."""
@@ -1012,6 +1036,9 @@ class Document(Node):
     def release_events(self) -> None:
         """`undefined releaseEvents()`"""
     async def release_events_async(self) -> None: ...
+    @property
+    def root_element(self) -> SVGSVGElement | None:
+        """`attribute SVGSVGElement? rootElement; (getter)`"""
     @property
     def style_sheets(self) -> StyleSheetList:
         """`attribute StyleSheetList styleSheets; (getter)`"""
@@ -4720,6 +4747,2295 @@ class ValidityState:
     @property
     def valid(self) -> bool:
         """`attribute boolean valid; (getter)`"""
+
+class SVGElement(Element):
+    """`SVGElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property  # type: ignore[override]
+    def class_name(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString className; (getter)`"""
+    @property
+    def owner_svg_element(self) -> SVGSVGElement | None:
+        """`attribute SVGSVGElement? ownerSVGElement; (getter)`"""
+    @property
+    def viewport_element(self) -> SVGElement | None:
+        """`attribute SVGElement? viewportElement; (getter)`"""
+    @property
+    def dataset(self) -> DOMStringMap:
+        """`attribute DOMStringMap dataset; (getter)`"""
+    @property
+    def nonce(self) -> str:
+        """`attribute DOMString nonce; (getter)`"""
+    @nonce.setter
+    def nonce(self, value: str) -> None: ...
+    @property
+    def autofocus(self) -> bool:
+        """`attribute boolean autofocus; (getter)`"""
+    @autofocus.setter
+    def autofocus(self, value: bool) -> None: ...
+    @property
+    def tab_index(self) -> int:
+        """`attribute long tabIndex; (getter)`"""
+    @tab_index.setter
+    def tab_index(self, value: int) -> None: ...
+    def focus(self, *, prevent_scroll: bool = False, focus_visible: bool | None = None) -> None:
+        """`undefined focus(optional FocusOptions options = {})`"""
+    async def focus_async(self, *, prevent_scroll: bool = False, focus_visible: bool | None = None) -> None: ...
+    def blur(self) -> None:
+        """`undefined blur()`"""
+    async def blur_async(self) -> None: ...
+    @property
+    def style(self) -> CSSStyleProperties:
+        """`attribute CSSStyleProperties style; (getter)`"""
+    @style.setter
+    def style(self, value: str) -> None: ...
+
+class SVGGraphicsElement(SVGElement):
+    """`SVGGraphicsElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def transform(self) -> SVGAnimatedTransformList:
+        """`attribute SVGAnimatedTransformList transform; (getter)`"""
+    def get_bbox(self) -> SVGRect:
+        """`SVGRect getBBox()`"""
+    async def get_bbox_async(self) -> SVGRect: ...
+    def get_ctm(self) -> SVGMatrix | None:
+        """`SVGMatrix? getCTM()`"""
+    async def get_ctm_async(self) -> SVGMatrix | None: ...
+    def get_screen_ctm(self) -> SVGMatrix | None:
+        """`SVGMatrix? getScreenCTM()`"""
+    async def get_screen_ctm_async(self) -> SVGMatrix | None: ...
+    @property
+    def required_extensions(self) -> SVGStringList:
+        """`attribute SVGStringList requiredExtensions; (getter)`"""
+    @property
+    def system_language(self) -> SVGStringList:
+        """`attribute SVGStringList systemLanguage; (getter)`"""
+
+class SVGAElement(SVGGraphicsElement):
+    """`SVGAElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def target(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString target; (getter)`"""
+    @property
+    def hreflang(self) -> str:
+        """`attribute DOMString hreflang; (getter)`"""
+    @hreflang.setter
+    def hreflang(self, value: str) -> None: ...
+    @property
+    def rel(self) -> str:
+        """`attribute DOMString rel; (getter)`"""
+    @rel.setter
+    def rel(self, value: str) -> None: ...
+    @property
+    def rel_list(self) -> DOMTokenList:
+        """`attribute DOMTokenList relList; (getter)`"""
+    @rel_list.setter
+    def rel_list(self, value: str) -> None: ...
+    @property
+    def type(self) -> str:
+        """`attribute DOMString type; (getter)`"""
+    @type.setter
+    def type(self, value: str) -> None: ...
+    @property
+    def download(self) -> str:
+        """`attribute DOMString download; (getter)`"""
+    @download.setter
+    def download(self, value: str) -> None: ...
+    @property
+    def ping(self) -> str:
+        """`attribute USVString ping; (getter)`"""
+    @ping.setter
+    def ping(self, value: str) -> None: ...
+    @property
+    def referrer_policy(self) -> str:
+        """`attribute DOMString referrerPolicy; (getter)`"""
+    @referrer_policy.setter
+    def referrer_policy(self, value: str) -> None: ...
+    @property
+    def origin(self) -> str:
+        """`attribute USVString origin; (getter)`"""
+    @property
+    def protocol(self) -> str:
+        """`attribute USVString protocol; (getter)`"""
+    @protocol.setter
+    def protocol(self, value: str) -> None: ...
+    @property
+    def username(self) -> str:
+        """`attribute USVString username; (getter)`"""
+    @username.setter
+    def username(self, value: str) -> None: ...
+    @property
+    def password(self) -> str:
+        """`attribute USVString password; (getter)`"""
+    @password.setter
+    def password(self, value: str) -> None: ...
+    @property
+    def host(self) -> str:
+        """`attribute USVString host; (getter)`"""
+    @host.setter
+    def host(self, value: str) -> None: ...
+    @property
+    def hostname(self) -> str:
+        """`attribute USVString hostname; (getter)`"""
+    @hostname.setter
+    def hostname(self, value: str) -> None: ...
+    @property
+    def port(self) -> str:
+        """`attribute USVString port; (getter)`"""
+    @port.setter
+    def port(self, value: str) -> None: ...
+    @property
+    def pathname(self) -> str:
+        """`attribute USVString pathname; (getter)`"""
+    @pathname.setter
+    def pathname(self, value: str) -> None: ...
+    @property
+    def search(self) -> str:
+        """`attribute USVString search; (getter)`"""
+    @search.setter
+    def search(self, value: str) -> None: ...
+    @property
+    def hash(self) -> str:
+        """`attribute USVString hash; (getter)`"""
+    @hash.setter
+    def hash(self, value: str) -> None: ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGAngle:
+    """`SVGAngle`"""
+    SVG_ANGLETYPE_UNKNOWN: Final = 0
+    SVG_ANGLETYPE_UNSPECIFIED: Final = 1
+    SVG_ANGLETYPE_DEG: Final = 2
+    SVG_ANGLETYPE_RAD: Final = 3
+    SVG_ANGLETYPE_GRAD: Final = 4
+    @property
+    def unit_type(self) -> int:
+        """`attribute unsigned short unitType; (getter)`"""
+    @property
+    def value(self) -> float:
+        """`attribute float value; (getter)`"""
+    @value.setter
+    def value(self, value: float) -> None: ...
+    @property
+    def value_in_specified_units(self) -> float:
+        """`attribute float valueInSpecifiedUnits; (getter)`"""
+    @value_in_specified_units.setter
+    def value_in_specified_units(self, value: float) -> None: ...
+    @property
+    def value_as_string(self) -> str:
+        """`attribute DOMString valueAsString; (getter)`"""
+    @value_as_string.setter
+    def value_as_string(self, value: str) -> None: ...
+    def new_value_specified_units(self, unit_type: int, value_in_specified_units: float) -> None:
+        """`undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits)`"""
+    async def new_value_specified_units_async(self, unit_type: int, value_in_specified_units: float) -> None: ...
+    def convert_to_specified_units(self, unit_type: int) -> None:
+        """`undefined convertToSpecifiedUnits(unsigned short unitType)`"""
+    async def convert_to_specified_units_async(self, unit_type: int) -> None: ...
+
+class SVGAnimationElement(SVGElement):
+    """`SVGAnimationElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def target_element(self) -> SVGElement | None:
+        """`attribute SVGElement? targetElement; (getter)`"""
+    @property
+    def required_extensions(self) -> SVGStringList:
+        """`attribute SVGStringList requiredExtensions; (getter)`"""
+    @property
+    def system_language(self) -> SVGStringList:
+        """`attribute SVGStringList systemLanguage; (getter)`"""
+
+class SVGAnimateElement(SVGAnimationElement):
+    """`SVGAnimateElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGAnimateMotionElement(SVGAnimationElement):
+    """`SVGAnimateMotionElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGAnimateTransformElement(SVGAnimationElement):
+    """`SVGAnimateTransformElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGAnimatedAngle:
+    """`SVGAnimatedAngle`"""
+    @property
+    def base_val(self) -> SVGAngle:
+        """`attribute SVGAngle baseVal; (getter)`"""
+    @property
+    def anim_val(self) -> SVGAngle:
+        """`attribute SVGAngle animVal; (getter)`"""
+
+class SVGAnimatedBoolean:
+    """`SVGAnimatedBoolean`"""
+    @property
+    def base_val(self) -> bool:
+        """`attribute boolean baseVal; (getter)`"""
+    @base_val.setter
+    def base_val(self, value: bool) -> None: ...
+    @property
+    def anim_val(self) -> bool:
+        """`attribute boolean animVal; (getter)`"""
+
+class SVGAnimatedEnumeration:
+    """`SVGAnimatedEnumeration`"""
+    @property
+    def base_val(self) -> int:
+        """`attribute unsigned short baseVal; (getter)`"""
+    @base_val.setter
+    def base_val(self, value: int) -> None: ...
+    @property
+    def anim_val(self) -> int:
+        """`attribute unsigned short animVal; (getter)`"""
+
+class SVGAnimatedInteger:
+    """`SVGAnimatedInteger`"""
+    @property
+    def base_val(self) -> int:
+        """`attribute long baseVal; (getter)`"""
+    @base_val.setter
+    def base_val(self, value: int) -> None: ...
+    @property
+    def anim_val(self) -> int:
+        """`attribute long animVal; (getter)`"""
+
+class SVGAnimatedLength:
+    """`SVGAnimatedLength`"""
+    @property
+    def base_val(self) -> SVGLength:
+        """`attribute SVGLength baseVal; (getter)`"""
+    @property
+    def anim_val(self) -> SVGLength:
+        """`attribute SVGLength animVal; (getter)`"""
+
+class SVGAnimatedLengthList:
+    """`SVGAnimatedLengthList`"""
+    @property
+    def base_val(self) -> SVGLengthList:
+        """`attribute SVGLengthList baseVal; (getter)`"""
+    @property
+    def anim_val(self) -> SVGLengthList:
+        """`attribute SVGLengthList animVal; (getter)`"""
+
+class SVGAnimatedNumber:
+    """`SVGAnimatedNumber`"""
+    @property
+    def base_val(self) -> float:
+        """`attribute float baseVal; (getter)`"""
+    @base_val.setter
+    def base_val(self, value: float) -> None: ...
+    @property
+    def anim_val(self) -> float:
+        """`attribute float animVal; (getter)`"""
+
+class SVGAnimatedNumberList:
+    """`SVGAnimatedNumberList`"""
+    @property
+    def base_val(self) -> SVGNumberList:
+        """`attribute SVGNumberList baseVal; (getter)`"""
+    @property
+    def anim_val(self) -> SVGNumberList:
+        """`attribute SVGNumberList animVal; (getter)`"""
+
+class SVGAnimatedPreserveAspectRatio:
+    """`SVGAnimatedPreserveAspectRatio`"""
+    @property
+    def base_val(self) -> SVGPreserveAspectRatio:
+        """`attribute SVGPreserveAspectRatio baseVal; (getter)`"""
+    @property
+    def anim_val(self) -> SVGPreserveAspectRatio:
+        """`attribute SVGPreserveAspectRatio animVal; (getter)`"""
+
+class SVGAnimatedRect:
+    """`SVGAnimatedRect`"""
+    @property
+    def base_val(self) -> SVGRect:
+        """`attribute SVGRect baseVal; (getter)`"""
+    @property
+    def anim_val(self) -> SVGRect:
+        """`attribute SVGRect animVal; (getter)`"""
+
+class SVGAnimatedString:
+    """`SVGAnimatedString`"""
+    @property
+    def base_val(self) -> str:
+        """`attribute (DOMString or TrustedScriptURL) baseVal; (getter)`"""
+    @base_val.setter
+    def base_val(self, value: str) -> None: ...
+    @property
+    def anim_val(self) -> str:
+        """`attribute DOMString animVal; (getter)`"""
+
+class SVGAnimatedTransformList:
+    """`SVGAnimatedTransformList`"""
+    @property
+    def base_val(self) -> SVGTransformList:
+        """`attribute SVGTransformList baseVal; (getter)`"""
+    @property
+    def anim_val(self) -> SVGTransformList:
+        """`attribute SVGTransformList animVal; (getter)`"""
+
+class SVGGeometryElement(SVGGraphicsElement):
+    """`SVGGeometryElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def path_length(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber pathLength; (getter)`"""
+    def get_total_length(self) -> float:
+        """`unrestricted float getTotalLength()`"""
+    async def get_total_length_async(self) -> float: ...
+    def get_point_at_length(self, distance: float) -> SVGPoint:
+        """`SVGPoint getPointAtLength(float distance)`"""
+    async def get_point_at_length_async(self, distance: float) -> SVGPoint: ...
+    def is_point_in_fill(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> bool:
+        """`boolean isPointInFill(optional DOMPointInit point = {})`"""
+    async def is_point_in_fill_async(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> bool: ...
+    def is_point_in_stroke(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> bool:
+        """`boolean isPointInStroke(optional DOMPointInit point = {})`"""
+    async def is_point_in_stroke_async(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> bool: ...
+
+class SVGCircleElement(SVGGeometryElement):
+    """`SVGCircleElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def cx(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength cx; (getter)`"""
+    @property
+    def cy(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength cy; (getter)`"""
+    @property
+    def r(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength r; (getter)`"""
+
+class SVGClipPathElement(SVGElement):
+    """`SVGClipPathElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def clip_path_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration clipPathUnits; (getter)`"""
+    @property
+    def transform(self) -> SVGAnimatedTransformList:
+        """`attribute SVGAnimatedTransformList transform; (getter)`"""
+
+class SVGComponentTransferFunctionElement(SVGElement):
+    """`SVGComponentTransferFunctionElement`"""
+    SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: Final = 0
+    SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: Final = 1
+    SVG_FECOMPONENTTRANSFER_TYPE_TABLE: Final = 2
+    SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: Final = 3
+    SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: Final = 4
+    SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: Final = 5
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def type(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration type; (getter)`"""
+    @property
+    def table_values(self) -> SVGAnimatedNumberList:
+        """`attribute SVGAnimatedNumberList tableValues; (getter)`"""
+    @property
+    def slope(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber slope; (getter)`"""
+    @property
+    def intercept(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber intercept; (getter)`"""
+    @property
+    def amplitude(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber amplitude; (getter)`"""
+    @property
+    def exponent(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber exponent; (getter)`"""
+    @property
+    def offset(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber offset; (getter)`"""
+
+class SVGDefsElement(SVGGraphicsElement):
+    """`SVGDefsElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGDescElement(SVGElement):
+    """`SVGDescElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGEllipseElement(SVGGeometryElement):
+    """`SVGEllipseElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def cx(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength cx; (getter)`"""
+    @property
+    def cy(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength cy; (getter)`"""
+    @property
+    def rx(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength rx; (getter)`"""
+    @property
+    def ry(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength ry; (getter)`"""
+
+class SVGFEBlendElement(SVGElement):
+    """`SVGFEBlendElement`"""
+    SVG_FEBLEND_MODE_UNKNOWN: Final = 0
+    SVG_FEBLEND_MODE_NORMAL: Final = 1
+    SVG_FEBLEND_MODE_MULTIPLY: Final = 2
+    SVG_FEBLEND_MODE_SCREEN: Final = 3
+    SVG_FEBLEND_MODE_DARKEN: Final = 4
+    SVG_FEBLEND_MODE_LIGHTEN: Final = 5
+    SVG_FEBLEND_MODE_OVERLAY: Final = 6
+    SVG_FEBLEND_MODE_COLOR_DODGE: Final = 7
+    SVG_FEBLEND_MODE_COLOR_BURN: Final = 8
+    SVG_FEBLEND_MODE_HARD_LIGHT: Final = 9
+    SVG_FEBLEND_MODE_SOFT_LIGHT: Final = 10
+    SVG_FEBLEND_MODE_DIFFERENCE: Final = 11
+    SVG_FEBLEND_MODE_EXCLUSION: Final = 12
+    SVG_FEBLEND_MODE_HUE: Final = 13
+    SVG_FEBLEND_MODE_SATURATION: Final = 14
+    SVG_FEBLEND_MODE_COLOR: Final = 15
+    SVG_FEBLEND_MODE_LUMINOSITY: Final = 16
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def in2(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in2; (getter)`"""
+    @property
+    def mode(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration mode; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEColorMatrixElement(SVGElement):
+    """`SVGFEColorMatrixElement`"""
+    SVG_FECOLORMATRIX_TYPE_UNKNOWN: Final = 0
+    SVG_FECOLORMATRIX_TYPE_MATRIX: Final = 1
+    SVG_FECOLORMATRIX_TYPE_SATURATE: Final = 2
+    SVG_FECOLORMATRIX_TYPE_HUEROTATE: Final = 3
+    SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: Final = 4
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def type(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration type; (getter)`"""
+    @property
+    def values(self) -> SVGAnimatedNumberList:
+        """`attribute SVGAnimatedNumberList values; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEComponentTransferElement(SVGElement):
+    """`SVGFEComponentTransferElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFECompositeElement(SVGElement):
+    """`SVGFECompositeElement`"""
+    SVG_FECOMPOSITE_OPERATOR_UNKNOWN: Final = 0
+    SVG_FECOMPOSITE_OPERATOR_OVER: Final = 1
+    SVG_FECOMPOSITE_OPERATOR_IN: Final = 2
+    SVG_FECOMPOSITE_OPERATOR_OUT: Final = 3
+    SVG_FECOMPOSITE_OPERATOR_ATOP: Final = 4
+    SVG_FECOMPOSITE_OPERATOR_XOR: Final = 5
+    SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: Final = 6
+    SVG_FECOMPOSITE_OPERATOR_LIGHTER: Final = 7
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def in2(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in2; (getter)`"""
+    @property
+    def operator(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration operator; (getter)`"""
+    @property
+    def k1(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber k1; (getter)`"""
+    @property
+    def k2(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber k2; (getter)`"""
+    @property
+    def k3(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber k3; (getter)`"""
+    @property
+    def k4(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber k4; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEConvolveMatrixElement(SVGElement):
+    """`SVGFEConvolveMatrixElement`"""
+    SVG_EDGEMODE_UNKNOWN: Final = 0
+    SVG_EDGEMODE_DUPLICATE: Final = 1
+    SVG_EDGEMODE_WRAP: Final = 2
+    SVG_EDGEMODE_NONE: Final = 3
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def order_x(self) -> SVGAnimatedInteger:
+        """`attribute SVGAnimatedInteger orderX; (getter)`"""
+    @property
+    def order_y(self) -> SVGAnimatedInteger:
+        """`attribute SVGAnimatedInteger orderY; (getter)`"""
+    @property
+    def kernel_matrix(self) -> SVGAnimatedNumberList:
+        """`attribute SVGAnimatedNumberList kernelMatrix; (getter)`"""
+    @property
+    def divisor(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber divisor; (getter)`"""
+    @property
+    def bias(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber bias; (getter)`"""
+    @property
+    def target_x(self) -> SVGAnimatedInteger:
+        """`attribute SVGAnimatedInteger targetX; (getter)`"""
+    @property
+    def target_y(self) -> SVGAnimatedInteger:
+        """`attribute SVGAnimatedInteger targetY; (getter)`"""
+    @property
+    def edge_mode(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration edgeMode; (getter)`"""
+    @property
+    def kernel_unit_length_x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber kernelUnitLengthX; (getter)`"""
+    @property
+    def kernel_unit_length_y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber kernelUnitLengthY; (getter)`"""
+    @property
+    def preserve_alpha(self) -> SVGAnimatedBoolean:
+        """`attribute SVGAnimatedBoolean preserveAlpha; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEDiffuseLightingElement(SVGElement):
+    """`SVGFEDiffuseLightingElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def surface_scale(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber surfaceScale; (getter)`"""
+    @property
+    def diffuse_constant(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber diffuseConstant; (getter)`"""
+    @property
+    def kernel_unit_length_x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber kernelUnitLengthX; (getter)`"""
+    @property
+    def kernel_unit_length_y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber kernelUnitLengthY; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEDisplacementMapElement(SVGElement):
+    """`SVGFEDisplacementMapElement`"""
+    SVG_CHANNEL_UNKNOWN: Final = 0
+    SVG_CHANNEL_R: Final = 1
+    SVG_CHANNEL_G: Final = 2
+    SVG_CHANNEL_B: Final = 3
+    SVG_CHANNEL_A: Final = 4
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def in2(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in2; (getter)`"""
+    @property
+    def scale(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber scale; (getter)`"""
+    @property
+    def x_channel_selector(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration xChannelSelector; (getter)`"""
+    @property
+    def y_channel_selector(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration yChannelSelector; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEDistantLightElement(SVGElement):
+    """`SVGFEDistantLightElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def azimuth(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber azimuth; (getter)`"""
+    @property
+    def elevation(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber elevation; (getter)`"""
+
+class SVGFEDropShadowElement(SVGElement):
+    """`SVGFEDropShadowElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def dx(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber dx; (getter)`"""
+    @property
+    def dy(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber dy; (getter)`"""
+    @property
+    def std_deviation_x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber stdDeviationX; (getter)`"""
+    @property
+    def std_deviation_y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber stdDeviationY; (getter)`"""
+    def set_std_deviation(self, std_deviation_x: float, std_deviation_y: float) -> None:
+        """`undefined setStdDeviation(float stdDeviationX, float stdDeviationY)`"""
+    async def set_std_deviation_async(self, std_deviation_x: float, std_deviation_y: float) -> None: ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEFloodElement(SVGElement):
+    """`SVGFEFloodElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEFuncAElement(SVGComponentTransferFunctionElement):
+    """`SVGFEFuncAElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGFEFuncBElement(SVGComponentTransferFunctionElement):
+    """`SVGFEFuncBElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGFEFuncGElement(SVGComponentTransferFunctionElement):
+    """`SVGFEFuncGElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGFEFuncRElement(SVGComponentTransferFunctionElement):
+    """`SVGFEFuncRElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGFEGaussianBlurElement(SVGElement):
+    """`SVGFEGaussianBlurElement`"""
+    SVG_EDGEMODE_UNKNOWN: Final = 0
+    SVG_EDGEMODE_DUPLICATE: Final = 1
+    SVG_EDGEMODE_WRAP: Final = 2
+    SVG_EDGEMODE_NONE: Final = 3
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def std_deviation_x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber stdDeviationX; (getter)`"""
+    @property
+    def std_deviation_y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber stdDeviationY; (getter)`"""
+    @property
+    def edge_mode(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration edgeMode; (getter)`"""
+    def set_std_deviation(self, std_deviation_x: float, std_deviation_y: float) -> None:
+        """`undefined setStdDeviation(float stdDeviationX, float stdDeviationY)`"""
+    async def set_std_deviation_async(self, std_deviation_x: float, std_deviation_y: float) -> None: ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEImageElement(SVGElement):
+    """`SVGFEImageElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGFEMergeElement(SVGElement):
+    """`SVGFEMergeElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEMergeNodeElement(SVGElement):
+    """`SVGFEMergeNodeElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+
+class SVGFEMorphologyElement(SVGElement):
+    """`SVGFEMorphologyElement`"""
+    SVG_MORPHOLOGY_OPERATOR_UNKNOWN: Final = 0
+    SVG_MORPHOLOGY_OPERATOR_ERODE: Final = 1
+    SVG_MORPHOLOGY_OPERATOR_DILATE: Final = 2
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def operator(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration operator; (getter)`"""
+    @property
+    def radius_x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber radiusX; (getter)`"""
+    @property
+    def radius_y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber radiusY; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEOffsetElement(SVGElement):
+    """`SVGFEOffsetElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def dx(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber dx; (getter)`"""
+    @property
+    def dy(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber dy; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFEPointLightElement(SVGElement):
+    """`SVGFEPointLightElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber y; (getter)`"""
+    @property
+    def z(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber z; (getter)`"""
+
+class SVGFESpecularLightingElement(SVGElement):
+    """`SVGFESpecularLightingElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def surface_scale(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber surfaceScale; (getter)`"""
+    @property
+    def specular_constant(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber specularConstant; (getter)`"""
+    @property
+    def specular_exponent(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber specularExponent; (getter)`"""
+    @property
+    def kernel_unit_length_x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber kernelUnitLengthX; (getter)`"""
+    @property
+    def kernel_unit_length_y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber kernelUnitLengthY; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFESpotLightElement(SVGElement):
+    """`SVGFESpotLightElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber y; (getter)`"""
+    @property
+    def z(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber z; (getter)`"""
+    @property
+    def points_at_x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber pointsAtX; (getter)`"""
+    @property
+    def points_at_y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber pointsAtY; (getter)`"""
+    @property
+    def points_at_z(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber pointsAtZ; (getter)`"""
+    @property
+    def specular_exponent(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber specularExponent; (getter)`"""
+    @property
+    def limiting_cone_angle(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber limitingConeAngle; (getter)`"""
+
+class SVGFETileElement(SVGElement):
+    """`SVGFETileElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString in1; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFETurbulenceElement(SVGElement):
+    """`SVGFETurbulenceElement`"""
+    SVG_TURBULENCE_TYPE_UNKNOWN: Final = 0
+    SVG_TURBULENCE_TYPE_FRACTALNOISE: Final = 1
+    SVG_TURBULENCE_TYPE_TURBULENCE: Final = 2
+    SVG_STITCHTYPE_UNKNOWN: Final = 0
+    SVG_STITCHTYPE_STITCH: Final = 1
+    SVG_STITCHTYPE_NOSTITCH: Final = 2
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def base_frequency_x(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber baseFrequencyX; (getter)`"""
+    @property
+    def base_frequency_y(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber baseFrequencyY; (getter)`"""
+    @property
+    def num_octaves(self) -> SVGAnimatedInteger:
+        """`attribute SVGAnimatedInteger numOctaves; (getter)`"""
+    @property
+    def seed(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber seed; (getter)`"""
+    @property
+    def stitch_tiles(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration stitchTiles; (getter)`"""
+    @property
+    def type(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration type; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def result(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString result; (getter)`"""
+
+class SVGFilterElement(SVGElement):
+    """`SVGFilterElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def filter_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration filterUnits; (getter)`"""
+    @property
+    def primitive_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration primitiveUnits; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGForeignObjectElement(SVGGraphicsElement):
+    """`SVGForeignObjectElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+
+class SVGGElement(SVGGraphicsElement):
+    """`SVGGElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGGradientElement(SVGElement):
+    """`SVGGradientElement`"""
+    SVG_SPREADMETHOD_UNKNOWN: Final = 0
+    SVG_SPREADMETHOD_PAD: Final = 1
+    SVG_SPREADMETHOD_REFLECT: Final = 2
+    SVG_SPREADMETHOD_REPEAT: Final = 3
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def gradient_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration gradientUnits; (getter)`"""
+    @property
+    def gradient_transform(self) -> SVGAnimatedTransformList:
+        """`attribute SVGAnimatedTransformList gradientTransform; (getter)`"""
+    @property
+    def spread_method(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration spreadMethod; (getter)`"""
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGImageElement(SVGGraphicsElement):
+    """`SVGImageElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+    @property
+    def cross_origin(self) -> str | None:
+        """`attribute DOMString? crossOrigin; (getter)`"""
+    @cross_origin.setter
+    def cross_origin(self, value: str | None) -> None: ...
+    @property
+    def referrer_policy(self) -> str:
+        """`attribute DOMString referrerPolicy; (getter)`"""
+    @referrer_policy.setter
+    def referrer_policy(self, value: str) -> None: ...
+    @property
+    def fetch_priority(self) -> str:
+        """`attribute DOMString fetchPriority; (getter)`"""
+    @fetch_priority.setter
+    def fetch_priority(self, value: str) -> None: ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGLength:
+    """`SVGLength`"""
+    SVG_LENGTHTYPE_UNKNOWN: Final = 0
+    SVG_LENGTHTYPE_NUMBER: Final = 1
+    SVG_LENGTHTYPE_PERCENTAGE: Final = 2
+    SVG_LENGTHTYPE_EMS: Final = 3
+    SVG_LENGTHTYPE_EXS: Final = 4
+    SVG_LENGTHTYPE_PX: Final = 5
+    SVG_LENGTHTYPE_CM: Final = 6
+    SVG_LENGTHTYPE_MM: Final = 7
+    SVG_LENGTHTYPE_IN: Final = 8
+    SVG_LENGTHTYPE_PT: Final = 9
+    SVG_LENGTHTYPE_PC: Final = 10
+    @property
+    def unit_type(self) -> int:
+        """`attribute unsigned short unitType; (getter)`"""
+    @property
+    def value(self) -> float:
+        """`attribute float value; (getter)`"""
+    @value.setter
+    def value(self, value: float) -> None: ...
+    @property
+    def value_in_specified_units(self) -> float:
+        """`attribute float valueInSpecifiedUnits; (getter)`"""
+    @value_in_specified_units.setter
+    def value_in_specified_units(self, value: float) -> None: ...
+    @property
+    def value_as_string(self) -> str:
+        """`attribute DOMString valueAsString; (getter)`"""
+    @value_as_string.setter
+    def value_as_string(self, value: str) -> None: ...
+    def new_value_specified_units(self, unit_type: int, value_in_specified_units: float) -> None:
+        """`undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits)`"""
+    async def new_value_specified_units_async(self, unit_type: int, value_in_specified_units: float) -> None: ...
+    def convert_to_specified_units(self, unit_type: int) -> None:
+        """`undefined convertToSpecifiedUnits(unsigned short unitType)`"""
+    async def convert_to_specified_units_async(self, unit_type: int) -> None: ...
+
+class SVGLengthList:
+    """`SVGLengthList`"""
+    @property
+    def length(self) -> int:
+        """`attribute unsigned long length; (getter)`"""
+    @property
+    def number_of_items(self) -> int:
+        """`attribute unsigned long numberOfItems; (getter)`"""
+    def clear(self) -> None:
+        """`undefined clear()`"""
+    async def clear_async(self) -> None: ...
+    def initialize(self, new_item: SVGLength) -> SVGLength:
+        """`SVGLength initialize(SVGLength newItem)`"""
+    async def initialize_async(self, new_item: SVGLength) -> SVGLength: ...
+    def get_item(self, index: int) -> SVGLength:
+        """`SVGLength getItem(unsigned long index)`"""
+    async def get_item_async(self, index: int) -> SVGLength: ...
+    def insert_item_before(self, new_item: SVGLength, index: int) -> SVGLength:
+        """`SVGLength insertItemBefore(SVGLength newItem, unsigned long index)`"""
+    async def insert_item_before_async(self, new_item: SVGLength, index: int) -> SVGLength: ...
+    def replace_item(self, new_item: SVGLength, index: int) -> SVGLength:
+        """`SVGLength replaceItem(SVGLength newItem, unsigned long index)`"""
+    async def replace_item_async(self, new_item: SVGLength, index: int) -> SVGLength: ...
+    def remove_item(self, index: int) -> SVGLength:
+        """`SVGLength removeItem(unsigned long index)`"""
+    async def remove_item_async(self, index: int) -> SVGLength: ...
+    def append_item(self, new_item: SVGLength) -> SVGLength:
+        """`SVGLength appendItem(SVGLength newItem)`"""
+    async def append_item_async(self, new_item: SVGLength) -> SVGLength: ...
+    def set_item(self, index: int, new_item: SVGLength) -> None:
+        """`undefined setItem(unsigned long index, SVGLength newItem)`"""
+    async def set_item_async(self, index: int, new_item: SVGLength) -> None: ...
+    def __len__(self) -> int: ...
+    @overload
+    def __getitem__(self, position: int) -> SVGLength: ...
+    @overload
+    def __getitem__(self, position: slice) -> builtins.list[SVGLength]: ...
+    def __iter__(self) -> Iterator[SVGLength]: ...
+
+class SVGLineElement(SVGGeometryElement):
+    """`SVGLineElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x1(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x1; (getter)`"""
+    @property
+    def y1(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y1; (getter)`"""
+    @property
+    def x2(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x2; (getter)`"""
+    @property
+    def y2(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y2; (getter)`"""
+
+class SVGLinearGradientElement(SVGGradientElement):
+    """`SVGLinearGradientElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x1(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x1; (getter)`"""
+    @property
+    def y1(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y1; (getter)`"""
+    @property
+    def x2(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x2; (getter)`"""
+    @property
+    def y2(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y2; (getter)`"""
+
+class SVGMPathElement(SVGElement):
+    """`SVGMPathElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGMarkerElement(SVGElement):
+    """`SVGMarkerElement`"""
+    SVG_MARKERUNITS_UNKNOWN: Final = 0
+    SVG_MARKERUNITS_USERSPACEONUSE: Final = 1
+    SVG_MARKERUNITS_STROKEWIDTH: Final = 2
+    SVG_MARKER_ORIENT_UNKNOWN: Final = 0
+    SVG_MARKER_ORIENT_AUTO: Final = 1
+    SVG_MARKER_ORIENT_ANGLE: Final = 2
+    SVG_MARKER_ORIENT_AUTO_START_REVERSE: Final = 3
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def ref_x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength refX; (getter)`"""
+    @property
+    def ref_y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength refY; (getter)`"""
+    @property
+    def marker_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration markerUnits; (getter)`"""
+    @property
+    def marker_width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength markerWidth; (getter)`"""
+    @property
+    def marker_height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength markerHeight; (getter)`"""
+    @property
+    def orient_type(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration orientType; (getter)`"""
+    @property
+    def orient_angle(self) -> SVGAnimatedAngle:
+        """`attribute SVGAnimatedAngle orientAngle; (getter)`"""
+    @property
+    def orient(self) -> str:
+        """`attribute DOMString orient; (getter)`"""
+    @orient.setter
+    def orient(self, value: str) -> None: ...
+    def set_orient_to_auto(self) -> None:
+        """`undefined setOrientToAuto()`"""
+    async def set_orient_to_auto_async(self) -> None: ...
+    def set_orient_to_angle(self, angle: SVGAngle) -> None:
+        """`undefined setOrientToAngle(SVGAngle angle)`"""
+    async def set_orient_to_angle_async(self, angle: SVGAngle) -> None: ...
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+
+class SVGMaskElement(SVGElement):
+    """`SVGMaskElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def mask_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration maskUnits; (getter)`"""
+    @property
+    def mask_content_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration maskContentUnits; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def required_extensions(self) -> SVGStringList:
+        """`attribute SVGStringList requiredExtensions; (getter)`"""
+    @property
+    def system_language(self) -> SVGStringList:
+        """`attribute SVGStringList systemLanguage; (getter)`"""
+
+class SVGMatrix:
+    """`SVGMatrix`"""
+    @property
+    def a(self) -> float:
+        """`attribute double a; (getter)`"""
+    @a.setter
+    def a(self, value: float) -> None: ...
+    @property
+    def b(self) -> float:
+        """`attribute double b; (getter)`"""
+    @b.setter
+    def b(self, value: float) -> None: ...
+    @property
+    def c(self) -> float:
+        """`attribute double c; (getter)`"""
+    @c.setter
+    def c(self, value: float) -> None: ...
+    @property
+    def d(self) -> float:
+        """`attribute double d; (getter)`"""
+    @d.setter
+    def d(self, value: float) -> None: ...
+    @property
+    def e(self) -> float:
+        """`attribute double e; (getter)`"""
+    @e.setter
+    def e(self, value: float) -> None: ...
+    @property
+    def f(self) -> float:
+        """`attribute double f; (getter)`"""
+    @f.setter
+    def f(self, value: float) -> None: ...
+    def multiply(self, second_matrix: SVGMatrix) -> SVGMatrix:
+        """`SVGMatrix multiply(SVGMatrix secondMatrix)`"""
+    async def multiply_async(self, second_matrix: SVGMatrix) -> SVGMatrix: ...
+    def inverse(self) -> SVGMatrix:
+        """`SVGMatrix inverse()`"""
+    async def inverse_async(self) -> SVGMatrix: ...
+    def translate(self, x: float, y: float) -> SVGMatrix:
+        """`SVGMatrix translate(float x, float y)`"""
+    async def translate_async(self, x: float, y: float) -> SVGMatrix: ...
+    def scale(self, scale_factor: float) -> SVGMatrix:
+        """`SVGMatrix scale(float scaleFactor)`"""
+    async def scale_async(self, scale_factor: float) -> SVGMatrix: ...
+    def scale_non_uniform(self, scale_factor_x: float, scale_factor_y: float) -> SVGMatrix:
+        """`SVGMatrix scaleNonUniform(float scaleFactorX, float scaleFactorY)`"""
+    async def scale_non_uniform_async(self, scale_factor_x: float, scale_factor_y: float) -> SVGMatrix: ...
+    def rotate(self, angle: float) -> SVGMatrix:
+        """`SVGMatrix rotate(float angle)`"""
+    async def rotate_async(self, angle: float) -> SVGMatrix: ...
+    def rotate_from_vector(self, x: float, y: float) -> SVGMatrix:
+        """`SVGMatrix rotateFromVector(float x, float y)`"""
+    async def rotate_from_vector_async(self, x: float, y: float) -> SVGMatrix: ...
+    def flip_x(self) -> SVGMatrix:
+        """`SVGMatrix flipX()`"""
+    async def flip_x_async(self) -> SVGMatrix: ...
+    def flip_y(self) -> SVGMatrix:
+        """`SVGMatrix flipY()`"""
+    async def flip_y_async(self) -> SVGMatrix: ...
+    def skew_x(self, angle: float) -> SVGMatrix:
+        """`SVGMatrix skewX(float angle)`"""
+    async def skew_x_async(self, angle: float) -> SVGMatrix: ...
+    def skew_y(self, angle: float) -> SVGMatrix:
+        """`SVGMatrix skewY(float angle)`"""
+    async def skew_y_async(self, angle: float) -> SVGMatrix: ...
+
+class SVGMetadataElement(SVGElement):
+    """`SVGMetadataElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGNumber:
+    """`SVGNumber`"""
+    @property
+    def value(self) -> float:
+        """`attribute float value; (getter)`"""
+    @value.setter
+    def value(self, value: float) -> None: ...
+
+class SVGNumberList:
+    """`SVGNumberList`"""
+    @property
+    def length(self) -> int:
+        """`attribute unsigned long length; (getter)`"""
+    @property
+    def number_of_items(self) -> int:
+        """`attribute unsigned long numberOfItems; (getter)`"""
+    def clear(self) -> None:
+        """`undefined clear()`"""
+    async def clear_async(self) -> None: ...
+    def initialize(self, new_item: SVGNumber) -> SVGNumber:
+        """`SVGNumber initialize(SVGNumber newItem)`"""
+    async def initialize_async(self, new_item: SVGNumber) -> SVGNumber: ...
+    def get_item(self, index: int) -> SVGNumber:
+        """`SVGNumber getItem(unsigned long index)`"""
+    async def get_item_async(self, index: int) -> SVGNumber: ...
+    def insert_item_before(self, new_item: SVGNumber, index: int) -> SVGNumber:
+        """`SVGNumber insertItemBefore(SVGNumber newItem, unsigned long index)`"""
+    async def insert_item_before_async(self, new_item: SVGNumber, index: int) -> SVGNumber: ...
+    def replace_item(self, new_item: SVGNumber, index: int) -> SVGNumber:
+        """`SVGNumber replaceItem(SVGNumber newItem, unsigned long index)`"""
+    async def replace_item_async(self, new_item: SVGNumber, index: int) -> SVGNumber: ...
+    def remove_item(self, index: int) -> SVGNumber:
+        """`SVGNumber removeItem(unsigned long index)`"""
+    async def remove_item_async(self, index: int) -> SVGNumber: ...
+    def append_item(self, new_item: SVGNumber) -> SVGNumber:
+        """`SVGNumber appendItem(SVGNumber newItem)`"""
+    async def append_item_async(self, new_item: SVGNumber) -> SVGNumber: ...
+    def set_item(self, index: int, new_item: SVGNumber) -> None:
+        """`undefined setItem(unsigned long index, SVGNumber newItem)`"""
+    async def set_item_async(self, index: int, new_item: SVGNumber) -> None: ...
+    def __len__(self) -> int: ...
+    @overload
+    def __getitem__(self, position: int) -> SVGNumber: ...
+    @overload
+    def __getitem__(self, position: slice) -> builtins.list[SVGNumber]: ...
+    def __iter__(self) -> Iterator[SVGNumber]: ...
+
+class SVGPathElement(SVGGeometryElement):
+    """`SVGPathElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    def get_path_data(self, *, normalize: bool = False) -> builtins.list[SVGPathSegment]:
+        """`sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {})`"""
+    async def get_path_data_async(self, *, normalize: bool = False) -> builtins.list[SVGPathSegment]: ...
+    def set_path_data(self, path_data: Sequence[SVGPathSegment]) -> None:
+        """`undefined setPathData(sequence<SVGPathSegment> pathData)`"""
+    async def set_path_data_async(self, path_data: Sequence[SVGPathSegment]) -> None: ...
+    def get_path_segment_at_length(self, distance: float) -> SVGPathSegment | None:
+        """`SVGPathSegment? getPathSegmentAtLength(float distance)`"""
+    async def get_path_segment_at_length_async(self, distance: float) -> SVGPathSegment | None: ...
+
+class SVGPatternElement(SVGElement):
+    """`SVGPatternElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def pattern_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration patternUnits; (getter)`"""
+    @property
+    def pattern_content_units(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration patternContentUnits; (getter)`"""
+    @property
+    def pattern_transform(self) -> SVGAnimatedTransformList:
+        """`attribute SVGAnimatedTransformList patternTransform; (getter)`"""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+    @property
+    def required_extensions(self) -> SVGStringList:
+        """`attribute SVGStringList requiredExtensions; (getter)`"""
+    @property
+    def system_language(self) -> SVGStringList:
+        """`attribute SVGStringList systemLanguage; (getter)`"""
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGPoint:
+    """`SVGPoint`"""
+    @property
+    def x(self) -> float:
+        """`attribute float x; (getter)`"""
+    @x.setter
+    def x(self, value: float) -> None: ...
+    @property
+    def y(self) -> float:
+        """`attribute float y; (getter)`"""
+    @y.setter
+    def y(self, value: float) -> None: ...
+    def matrix_transform(self, matrix: SVGMatrix) -> SVGPoint:
+        """`SVGPoint matrixTransform(SVGMatrix matrix)`"""
+    async def matrix_transform_async(self, matrix: SVGMatrix) -> SVGPoint: ...
+
+class SVGPointList:
+    """`SVGPointList`"""
+    @property
+    def length(self) -> int:
+        """`attribute unsigned long length; (getter)`"""
+    @property
+    def number_of_items(self) -> int:
+        """`attribute unsigned long numberOfItems; (getter)`"""
+    def clear(self) -> None:
+        """`undefined clear()`"""
+    async def clear_async(self) -> None: ...
+    def initialize(self, new_item: SVGPoint) -> SVGPoint:
+        """`SVGPoint initialize(SVGPoint newItem)`"""
+    async def initialize_async(self, new_item: SVGPoint) -> SVGPoint: ...
+    def get_item(self, index: int) -> SVGPoint:
+        """`SVGPoint getItem(unsigned long index)`"""
+    async def get_item_async(self, index: int) -> SVGPoint: ...
+    def insert_item_before(self, new_item: SVGPoint, index: int) -> SVGPoint:
+        """`SVGPoint insertItemBefore(SVGPoint newItem, unsigned long index)`"""
+    async def insert_item_before_async(self, new_item: SVGPoint, index: int) -> SVGPoint: ...
+    def replace_item(self, new_item: SVGPoint, index: int) -> SVGPoint:
+        """`SVGPoint replaceItem(SVGPoint newItem, unsigned long index)`"""
+    async def replace_item_async(self, new_item: SVGPoint, index: int) -> SVGPoint: ...
+    def remove_item(self, index: int) -> SVGPoint:
+        """`SVGPoint removeItem(unsigned long index)`"""
+    async def remove_item_async(self, index: int) -> SVGPoint: ...
+    def append_item(self, new_item: SVGPoint) -> SVGPoint:
+        """`SVGPoint appendItem(SVGPoint newItem)`"""
+    async def append_item_async(self, new_item: SVGPoint) -> SVGPoint: ...
+    def set_item(self, index: int, new_item: SVGPoint) -> None:
+        """`undefined setItem(unsigned long index, SVGPoint newItem)`"""
+    async def set_item_async(self, index: int, new_item: SVGPoint) -> None: ...
+    def __len__(self) -> int: ...
+    @overload
+    def __getitem__(self, position: int) -> SVGPoint: ...
+    @overload
+    def __getitem__(self, position: slice) -> builtins.list[SVGPoint]: ...
+    def __iter__(self) -> Iterator[SVGPoint]: ...
+
+class SVGPolygonElement(SVGGeometryElement):
+    """`SVGPolygonElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def points(self) -> SVGPointList:
+        """`attribute SVGPointList points; (getter)`"""
+    @property
+    def animated_points(self) -> SVGPointList:
+        """`attribute SVGPointList animatedPoints; (getter)`"""
+
+class SVGPolylineElement(SVGGeometryElement):
+    """`SVGPolylineElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def points(self) -> SVGPointList:
+        """`attribute SVGPointList points; (getter)`"""
+    @property
+    def animated_points(self) -> SVGPointList:
+        """`attribute SVGPointList animatedPoints; (getter)`"""
+
+class SVGPreserveAspectRatio:
+    """`SVGPreserveAspectRatio`"""
+    SVG_PRESERVEASPECTRATIO_UNKNOWN: Final = 0
+    SVG_PRESERVEASPECTRATIO_NONE: Final = 1
+    SVG_PRESERVEASPECTRATIO_XMINYMIN: Final = 2
+    SVG_PRESERVEASPECTRATIO_XMIDYMIN: Final = 3
+    SVG_PRESERVEASPECTRATIO_XMAXYMIN: Final = 4
+    SVG_PRESERVEASPECTRATIO_XMINYMID: Final = 5
+    SVG_PRESERVEASPECTRATIO_XMIDYMID: Final = 6
+    SVG_PRESERVEASPECTRATIO_XMAXYMID: Final = 7
+    SVG_PRESERVEASPECTRATIO_XMINYMAX: Final = 8
+    SVG_PRESERVEASPECTRATIO_XMIDYMAX: Final = 9
+    SVG_PRESERVEASPECTRATIO_XMAXYMAX: Final = 10
+    SVG_MEETORSLICE_UNKNOWN: Final = 0
+    SVG_MEETORSLICE_MEET: Final = 1
+    SVG_MEETORSLICE_SLICE: Final = 2
+    @property
+    def align(self) -> int:
+        """`attribute unsigned short align; (getter)`"""
+    @align.setter
+    def align(self, value: int) -> None: ...
+    @property
+    def meet_or_slice(self) -> int:
+        """`attribute unsigned short meetOrSlice; (getter)`"""
+    @meet_or_slice.setter
+    def meet_or_slice(self, value: int) -> None: ...
+
+class SVGRadialGradientElement(SVGGradientElement):
+    """`SVGRadialGradientElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def cx(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength cx; (getter)`"""
+    @property
+    def cy(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength cy; (getter)`"""
+    @property
+    def r(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength r; (getter)`"""
+    @property
+    def fx(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength fx; (getter)`"""
+    @property
+    def fy(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength fy; (getter)`"""
+    @property
+    def fr(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength fr; (getter)`"""
+
+class SVGRect:
+    """`SVGRect`"""
+    @property
+    def x(self) -> float:
+        """`attribute float x; (getter)`"""
+    @x.setter
+    def x(self, value: float) -> None: ...
+    @property
+    def y(self) -> float:
+        """`attribute float y; (getter)`"""
+    @y.setter
+    def y(self, value: float) -> None: ...
+    @property
+    def width(self) -> float:
+        """`attribute float width; (getter)`"""
+    @width.setter
+    def width(self, value: float) -> None: ...
+    @property
+    def height(self) -> float:
+        """`attribute float height; (getter)`"""
+    @height.setter
+    def height(self, value: float) -> None: ...
+
+class SVGRectElement(SVGGeometryElement):
+    """`SVGRectElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def rx(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength rx; (getter)`"""
+    @property
+    def ry(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength ry; (getter)`"""
+
+class SVGSVGElement(SVGGraphicsElement):
+    """`SVGSVGElement`"""
+    SVG_ZOOMANDPAN_UNKNOWN: Final = 0
+    SVG_ZOOMANDPAN_DISABLE: Final = 1
+    SVG_ZOOMANDPAN_MAGNIFY: Final = 2
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def current_scale(self) -> float:
+        """`attribute float currentScale; (getter)`"""
+    @current_scale.setter
+    def current_scale(self, value: float) -> None: ...
+    @property
+    def current_translate(self) -> SVGPoint:
+        """`attribute SVGPoint currentTranslate; (getter)`"""
+    def get_intersection_list(self, rect: SVGRect, reference_element: SVGElement | None) -> NodeList:
+        """`NodeList getIntersectionList(SVGRect rect, SVGElement? referenceElement)`"""
+    async def get_intersection_list_async(self, rect: SVGRect, reference_element: SVGElement | None) -> NodeList: ...
+    def get_enclosure_list(self, rect: SVGRect, reference_element: SVGElement | None) -> NodeList:
+        """`NodeList getEnclosureList(SVGRect rect, SVGElement? referenceElement)`"""
+    async def get_enclosure_list_async(self, rect: SVGRect, reference_element: SVGElement | None) -> NodeList: ...
+    def check_intersection(self, element: SVGElement, rect: SVGRect) -> bool:
+        """`boolean checkIntersection(SVGElement element, SVGRect rect)`"""
+    async def check_intersection_async(self, element: SVGElement, rect: SVGRect) -> bool: ...
+    def check_enclosure(self, element: SVGElement, rect: SVGRect) -> bool:
+        """`boolean checkEnclosure(SVGElement element, SVGRect rect)`"""
+    async def check_enclosure_async(self, element: SVGElement, rect: SVGRect) -> bool: ...
+    def deselect_all(self) -> None:
+        """`undefined deselectAll()`"""
+    async def deselect_all_async(self) -> None: ...
+    def create_svg_number(self) -> SVGNumber:
+        """`SVGNumber createSVGNumber()`"""
+    async def create_svg_number_async(self) -> SVGNumber: ...
+    def create_svg_length(self) -> SVGLength:
+        """`SVGLength createSVGLength()`"""
+    async def create_svg_length_async(self) -> SVGLength: ...
+    def create_svg_angle(self) -> SVGAngle:
+        """`SVGAngle createSVGAngle()`"""
+    async def create_svg_angle_async(self) -> SVGAngle: ...
+    def create_svg_point(self) -> SVGPoint:
+        """`SVGPoint createSVGPoint()`"""
+    async def create_svg_point_async(self) -> SVGPoint: ...
+    def create_svg_matrix(self) -> SVGMatrix:
+        """`SVGMatrix createSVGMatrix()`"""
+    async def create_svg_matrix_async(self) -> SVGMatrix: ...
+    def create_svg_rect(self) -> SVGRect:
+        """`SVGRect createSVGRect()`"""
+    async def create_svg_rect_async(self) -> SVGRect: ...
+    def create_svg_transform(self) -> SVGTransform:
+        """`SVGTransform createSVGTransform()`"""
+    async def create_svg_transform_async(self) -> SVGTransform: ...
+    def get_element_by_id(self, element_id: str) -> Element | None:
+        """`Element? getElementById(DOMString elementId)`"""
+    async def get_element_by_id_async(self, element_id: str) -> Element | None: ...
+    def suspend_redraw(self, max_wait_milliseconds: int) -> int:
+        """`unsigned long suspendRedraw(unsigned long maxWaitMilliseconds)`"""
+    async def suspend_redraw_async(self, max_wait_milliseconds: int) -> int: ...
+    def unsuspend_redraw(self, suspend_handle_id: int) -> None:
+        """`undefined unsuspendRedraw(unsigned long suspendHandleId)`"""
+    async def unsuspend_redraw_async(self, suspend_handle_id: int) -> None: ...
+    def unsuspend_redraw_all(self) -> None:
+        """`undefined unsuspendRedrawAll()`"""
+    async def unsuspend_redraw_all_async(self) -> None: ...
+    def force_redraw(self) -> None:
+        """`undefined forceRedraw()`"""
+    async def force_redraw_async(self) -> None: ...
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+    @property
+    def zoom_and_pan(self) -> int:
+        """`attribute unsigned short zoomAndPan; (getter)`"""
+    @zoom_and_pan.setter
+    def zoom_and_pan(self, value: int) -> None: ...
+    def create_svg_transform_from_matrix(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> SVGTransform:
+        """`SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})`"""
+    async def create_svg_transform_from_matrix_async(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> SVGTransform: ...
+
+class SVGScriptElement(SVGElement):
+    """`SVGScriptElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def type(self) -> str:
+        """`attribute DOMString type; (getter)`"""
+    @type.setter
+    def type(self, value: str) -> None: ...
+    @property
+    def cross_origin(self) -> str | None:
+        """`attribute DOMString? crossOrigin; (getter)`"""
+    @cross_origin.setter
+    def cross_origin(self, value: str | None) -> None: ...
+    @property
+    def referrer_policy(self) -> str:
+        """`attribute DOMString referrerPolicy; (getter)`"""
+    @referrer_policy.setter
+    def referrer_policy(self, value: str) -> None: ...
+    @property
+    def fetch_priority(self) -> str:
+        """`attribute DOMString fetchPriority; (getter)`"""
+    @fetch_priority.setter
+    def fetch_priority(self, value: str) -> None: ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGSetElement(SVGAnimationElement):
+    """`SVGSetElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGStopElement(SVGElement):
+    """`SVGStopElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def offset(self) -> SVGAnimatedNumber:
+        """`attribute SVGAnimatedNumber offset; (getter)`"""
+
+class SVGStringList:
+    """`SVGStringList`"""
+    @property
+    def length(self) -> int:
+        """`attribute unsigned long length; (getter)`"""
+    @property
+    def number_of_items(self) -> int:
+        """`attribute unsigned long numberOfItems; (getter)`"""
+    def clear(self) -> None:
+        """`undefined clear()`"""
+    async def clear_async(self) -> None: ...
+    def initialize(self, new_item: str) -> str:
+        """`DOMString initialize(DOMString newItem)`"""
+    async def initialize_async(self, new_item: str) -> str: ...
+    def get_item(self, index: int) -> str:
+        """`DOMString getItem(unsigned long index)`"""
+    async def get_item_async(self, index: int) -> str: ...
+    def insert_item_before(self, new_item: str, index: int) -> str:
+        """`DOMString insertItemBefore(DOMString newItem, unsigned long index)`"""
+    async def insert_item_before_async(self, new_item: str, index: int) -> str: ...
+    def replace_item(self, new_item: str, index: int) -> str:
+        """`DOMString replaceItem(DOMString newItem, unsigned long index)`"""
+    async def replace_item_async(self, new_item: str, index: int) -> str: ...
+    def remove_item(self, index: int) -> str:
+        """`DOMString removeItem(unsigned long index)`"""
+    async def remove_item_async(self, index: int) -> str: ...
+    def append_item(self, new_item: str) -> str:
+        """`DOMString appendItem(DOMString newItem)`"""
+    async def append_item_async(self, new_item: str) -> str: ...
+    def set_item(self, index: int, new_item: str) -> None:
+        """`undefined setItem(unsigned long index, DOMString newItem)`"""
+    async def set_item_async(self, index: int, new_item: str) -> None: ...
+    def __len__(self) -> int: ...
+    @overload
+    def __getitem__(self, position: int) -> str: ...
+    @overload
+    def __getitem__(self, position: slice) -> builtins.list[str]: ...
+    def __iter__(self) -> Iterator[str]: ...
+
+class SVGStyleElement(SVGElement):
+    """`SVGStyleElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def disabled(self) -> bool:
+        """`attribute boolean disabled; (getter)`"""
+    @disabled.setter
+    def disabled(self, value: bool) -> None: ...
+    @property
+    def type(self) -> str:
+        """`attribute DOMString type; (getter)`"""
+    @type.setter
+    def type(self, value: str) -> None: ...
+    @property
+    def media(self) -> str:
+        """`attribute DOMString media; (getter)`"""
+    @media.setter
+    def media(self, value: str) -> None: ...
+    @property
+    def title(self) -> str:
+        """`attribute DOMString title; (getter)`"""
+    @title.setter
+    def title(self, value: str) -> None: ...
+    @property
+    def sheet(self) -> CSSStyleSheet | None:
+        """`attribute CSSStyleSheet? sheet; (getter)`"""
+
+class SVGSwitchElement(SVGGraphicsElement):
+    """`SVGSwitchElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGSymbolElement(SVGGraphicsElement):
+    """`SVGSymbolElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+
+class SVGTextContentElement(SVGGraphicsElement):
+    """`SVGTextContentElement`"""
+    LENGTHADJUST_UNKNOWN: Final = 0
+    LENGTHADJUST_SPACING: Final = 1
+    LENGTHADJUST_SPACINGANDGLYPHS: Final = 2
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def text_length(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength textLength; (getter)`"""
+    @property
+    def length_adjust(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration lengthAdjust; (getter)`"""
+    def get_number_of_chars(self) -> int:
+        """`long getNumberOfChars()`"""
+    async def get_number_of_chars_async(self) -> int: ...
+    def get_computed_text_length(self) -> float:
+        """`float getComputedTextLength()`"""
+    async def get_computed_text_length_async(self) -> float: ...
+    def get_sub_string_length(self, charnum: int, nchars: int) -> float:
+        """`float getSubStringLength(unsigned long charnum, unsigned long nchars)`"""
+    async def get_sub_string_length_async(self, charnum: int, nchars: int) -> float: ...
+    def get_start_position_of_char(self, charnum: int) -> SVGPoint:
+        """`SVGPoint getStartPositionOfChar(unsigned long charnum)`"""
+    async def get_start_position_of_char_async(self, charnum: int) -> SVGPoint: ...
+    def get_end_position_of_char(self, charnum: int) -> SVGPoint:
+        """`SVGPoint getEndPositionOfChar(unsigned long charnum)`"""
+    async def get_end_position_of_char_async(self, charnum: int) -> SVGPoint: ...
+    def get_extent_of_char(self, charnum: int) -> SVGRect:
+        """`SVGRect getExtentOfChar(unsigned long charnum)`"""
+    async def get_extent_of_char_async(self, charnum: int) -> SVGRect: ...
+    def get_rotation_of_char(self, charnum: int) -> float:
+        """`float getRotationOfChar(unsigned long charnum)`"""
+    async def get_rotation_of_char_async(self, charnum: int) -> float: ...
+    def select_sub_string(self, charnum: int, nchars: int) -> None:
+        """`undefined selectSubString(unsigned long charnum, unsigned long nchars)`"""
+    async def select_sub_string_async(self, charnum: int, nchars: int) -> None: ...
+    def get_char_num_at_position(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> int:
+        """`long getCharNumAtPosition(optional DOMPointInit point = {})`"""
+    async def get_char_num_at_position_async(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> int: ...
+
+class SVGTextPositioningElement(SVGTextContentElement):
+    """`SVGTextPositioningElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedLengthList:
+        """`attribute SVGAnimatedLengthList x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLengthList:
+        """`attribute SVGAnimatedLengthList y; (getter)`"""
+    @property
+    def dx(self) -> SVGAnimatedLengthList:
+        """`attribute SVGAnimatedLengthList dx; (getter)`"""
+    @property
+    def dy(self) -> SVGAnimatedLengthList:
+        """`attribute SVGAnimatedLengthList dy; (getter)`"""
+    @property
+    def rotate(self) -> SVGAnimatedNumberList:
+        """`attribute SVGAnimatedNumberList rotate; (getter)`"""
+
+class SVGTSpanElement(SVGTextPositioningElement):
+    """`SVGTSpanElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGTextElement(SVGTextPositioningElement):
+    """`SVGTextElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGTextPathElement(SVGTextContentElement):
+    """`SVGTextPathElement`"""
+    TEXTPATH_METHODTYPE_UNKNOWN: Final = 0
+    TEXTPATH_METHODTYPE_ALIGN: Final = 1
+    TEXTPATH_METHODTYPE_STRETCH: Final = 2
+    TEXTPATH_SPACINGTYPE_UNKNOWN: Final = 0
+    TEXTPATH_SPACINGTYPE_AUTO: Final = 1
+    TEXTPATH_SPACINGTYPE_EXACT: Final = 2
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def start_offset(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength startOffset; (getter)`"""
+    @property
+    def method(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration method; (getter)`"""
+    @property
+    def spacing(self) -> SVGAnimatedEnumeration:
+        """`attribute SVGAnimatedEnumeration spacing; (getter)`"""
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGTitleElement(SVGElement):
+    """`SVGTitleElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+
+class SVGTransform:
+    """`SVGTransform`"""
+    SVG_TRANSFORM_UNKNOWN: Final = 0
+    SVG_TRANSFORM_MATRIX: Final = 1
+    SVG_TRANSFORM_TRANSLATE: Final = 2
+    SVG_TRANSFORM_SCALE: Final = 3
+    SVG_TRANSFORM_ROTATE: Final = 4
+    SVG_TRANSFORM_SKEWX: Final = 5
+    SVG_TRANSFORM_SKEWY: Final = 6
+    @property
+    def type(self) -> int:
+        """`attribute unsigned short type; (getter)`"""
+    @property
+    def matrix(self) -> SVGMatrix:
+        """`attribute SVGMatrix matrix; (getter)`"""
+    @property
+    def angle(self) -> float:
+        """`attribute float angle; (getter)`"""
+    def set_translate(self, tx: float, ty: float) -> None:
+        """`undefined setTranslate(float tx, float ty)`"""
+    async def set_translate_async(self, tx: float, ty: float) -> None: ...
+    def set_scale(self, sx: float, sy: float) -> None:
+        """`undefined setScale(float sx, float sy)`"""
+    async def set_scale_async(self, sx: float, sy: float) -> None: ...
+    def set_rotate(self, angle: float, cx: float, cy: float) -> None:
+        """`undefined setRotate(float angle, float cx, float cy)`"""
+    async def set_rotate_async(self, angle: float, cx: float, cy: float) -> None: ...
+    def set_skew_x(self, angle: float) -> None:
+        """`undefined setSkewX(float angle)`"""
+    async def set_skew_x_async(self, angle: float) -> None: ...
+    def set_skew_y(self, angle: float) -> None:
+        """`undefined setSkewY(float angle)`"""
+    async def set_skew_y_async(self, angle: float) -> None: ...
+    def set_matrix(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> None:
+        """`undefined setMatrix(optional DOMMatrix2DInit matrix = {})`"""
+    async def set_matrix_async(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> None: ...
+
+class SVGTransformList:
+    """`SVGTransformList`"""
+    @property
+    def length(self) -> int:
+        """`attribute unsigned long length; (getter)`"""
+    @property
+    def number_of_items(self) -> int:
+        """`attribute unsigned long numberOfItems; (getter)`"""
+    def clear(self) -> None:
+        """`undefined clear()`"""
+    async def clear_async(self) -> None: ...
+    def initialize(self, new_item: SVGTransform) -> SVGTransform:
+        """`SVGTransform initialize(SVGTransform newItem)`"""
+    async def initialize_async(self, new_item: SVGTransform) -> SVGTransform: ...
+    def get_item(self, index: int) -> SVGTransform:
+        """`SVGTransform getItem(unsigned long index)`"""
+    async def get_item_async(self, index: int) -> SVGTransform: ...
+    def insert_item_before(self, new_item: SVGTransform, index: int) -> SVGTransform:
+        """`SVGTransform insertItemBefore(SVGTransform newItem, unsigned long index)`"""
+    async def insert_item_before_async(self, new_item: SVGTransform, index: int) -> SVGTransform: ...
+    def replace_item(self, new_item: SVGTransform, index: int) -> SVGTransform:
+        """`SVGTransform replaceItem(SVGTransform newItem, unsigned long index)`"""
+    async def replace_item_async(self, new_item: SVGTransform, index: int) -> SVGTransform: ...
+    def remove_item(self, index: int) -> SVGTransform:
+        """`SVGTransform removeItem(unsigned long index)`"""
+    async def remove_item_async(self, index: int) -> SVGTransform: ...
+    def append_item(self, new_item: SVGTransform) -> SVGTransform:
+        """`SVGTransform appendItem(SVGTransform newItem)`"""
+    async def append_item_async(self, new_item: SVGTransform) -> SVGTransform: ...
+    def set_item(self, index: int, new_item: SVGTransform) -> None:
+        """`undefined setItem(unsigned long index, SVGTransform newItem)`"""
+    async def set_item_async(self, index: int, new_item: SVGTransform) -> None: ...
+    def consolidate(self) -> SVGTransform | None:
+        """`SVGTransform? consolidate()`"""
+    async def consolidate_async(self) -> SVGTransform | None: ...
+    def create_svg_transform_from_matrix(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> SVGTransform:
+        """`SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})`"""
+    async def create_svg_transform_from_matrix_async(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> SVGTransform: ...
+    def __len__(self) -> int: ...
+    @overload
+    def __getitem__(self, position: int) -> SVGTransform: ...
+    @overload
+    def __getitem__(self, position: slice) -> builtins.list[SVGTransform]: ...
+    def __iter__(self) -> Iterator[SVGTransform]: ...
+
+class SVGUnitTypes:
+    """`SVGUnitTypes`"""
+    SVG_UNIT_TYPE_UNKNOWN: Final = 0
+    SVG_UNIT_TYPE_USERSPACEONUSE: Final = 1
+    SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: Final = 2
+
+class SVGUseElement(SVGGraphicsElement):
+    """`SVGUseElement`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength x; (getter)`"""
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength y; (getter)`"""
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength width; (getter)`"""
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """`attribute SVGAnimatedLength height; (getter)`"""
+    @property
+    def href(self) -> SVGAnimatedString:
+        """`attribute SVGAnimatedString href; (getter)`"""
+
+class SVGViewElement(SVGElement):
+    """`SVGViewElement`"""
+    SVG_ZOOMANDPAN_UNKNOWN: Final = 0
+    SVG_ZOOMANDPAN_DISABLE: Final = 1
+    SVG_ZOOMANDPAN_MAGNIFY: Final = 2
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+    @property
+    def zoom_and_pan(self) -> int:
+        """`attribute unsigned short zoomAndPan; (getter)`"""
+    @zoom_and_pan.setter
+    def zoom_and_pan(self, value: int) -> None: ...
 
 class CSSRule:
     """`CSSRule`"""

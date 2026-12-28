@@ -1052,7 +1052,12 @@ static void checkSVGRendererLayer(Margen::Engine& engine, bool lbse)
     auto pointAt = svgRender.shapePointAtLength(element("rect"), 15);
     CHECK(pointAt && close(pointAt->x(), 25) && close(pointAt->y(), 20));
     CHECK(!svgRender.shapePointAtLength(element("norender"), 1));
-    CHECK(downcast<WebCore::SVGGeometryElement>(element("norender")).getPointAtLength(1).hasException());
+    // A shape that is not displayed has no renderer to ask, and still knows its own geometry (SVG 2, "SVGGeometryElement").
+    auto& notDisplayed = downcast<WebCore::SVGGeometryElement>(element("norender"));
+    CHECK(close(notDisplayed.getTotalLength(), 40));
+    auto pointNotDisplayed = notDisplayed.getPointAtLength(1);
+    CHECK(!pointNotDisplayed.hasException());
+    CHECK(pointNotDisplayed.returnValue()->x() == 1 && !pointNotDisplayed.returnValue()->y());
     CHECK(svgRender.shapeIsPointInFill(element("rect"), WebCore::FloatPoint(15, 30)) == std::optional<bool>(true));
     CHECK(svgRender.shapeIsPointInFill(element("rect"), WebCore::FloatPoint(100, 100)) == std::optional<bool>(false));
     CHECK(svgRender.shapeIsPointInStroke(element("rect"), WebCore::FloatPoint(100, 100)) == std::optional<bool>(false));

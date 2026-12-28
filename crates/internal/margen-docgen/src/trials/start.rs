@@ -10,6 +10,7 @@ use margen::cssom::*;
 use margen::cssom_view::*;
 use margen::dom::*;
 use margen::html::*;
+use margen::svg::*;
 use margen::web_animations::*;
 use margen::{DomException, Engine, Window, WindowInit};
 use std::fmt::Display;
