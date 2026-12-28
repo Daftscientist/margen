@@ -745,6 +745,18 @@ fn an_svg_image_without_a_ratio_is_not_given_one() {
     }
 }
 
+/// Such an image is as wide as its container, which the layout does not work out.
+#[test]
+fn an_svg_image_with_only_a_ratio_is_an_error_not_a_wrong_size() {
+    let window = window(
+        "<!doctype html><img src=a.svg>",
+        from_fn(|_| Ok(Response::ok("image/svg+xml", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'/>"))),
+    );
+    window.loaded().unwrap();
+    let error = element(&window.document(), "img").get_bounding_client_rect().err().expect("the image was laid out");
+    assert_eq!(error.name, "NotSupportedError");
+}
+
 #[test]
 fn an_image_that_cannot_be_sized_is_an_error_not_a_wrong_size() {
     for html in [

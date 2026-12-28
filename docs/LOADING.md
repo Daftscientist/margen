@@ -298,7 +298,8 @@ Not yet:
   which a browser would show, the `Layout` engine says that it cannot lay the page out.
 - **Some sizes of images.** An `<img>` with only one size, or none, is a `NotSupportedError` in geometry when its style has size
   containment, vertical text, a keyword such as `stretch`, or a percentage height in a block whose own height is neither
-  `auto` nor a plain length. Give the image both sizes to lay such a page out.
+  `auto` nor a plain length, and when the image is an SVG file with a `viewBox` but no `width` or `height`. Give the image
+  both sizes to lay such a page out.
 - **Cookies and credentials.** Requests carry no cookies; a hook that needs them adds its own headers.
 - **Node.** `Load` is for Bun; under Node it throws a `NotSupportedError`.
 
