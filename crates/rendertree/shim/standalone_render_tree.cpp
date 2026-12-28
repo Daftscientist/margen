@@ -25,6 +25,7 @@
 #include "RenderDescendantIterator.h"
 #include "RenderDocumentExtension.h"
 #include "RenderElementInlines.h"
+#include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderInline.h"
 #include "RenderMultiColumnFlow.h"

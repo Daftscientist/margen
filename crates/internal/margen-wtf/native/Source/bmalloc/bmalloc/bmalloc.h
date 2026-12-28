@@ -59,6 +59,34 @@ inline pas_primitive_heap_ref& heapForKind(Gigacage::Kind kind)
 }
 #endif
 
+#if !BUSE(LIBPAS) && !BUSE(MIMALLOC)
+// Margen: the C library's heap. Memory from any of these functions is given back with systemFree(), aligned or not.
+#if defined(HAVE_ALIGNED_ALLOC) && !HAVE_ALIGNED_ALLOC
+// margen-build says so for Windows, whose C library has _aligned_malloc() instead. free() cannot take back what that
+// returns, so every block comes from the aligned functions, with malloc()'s usual alignment as the smallest.
+constexpr size_t systemMallocAlignment = 16;
+BINLINE void* systemAlignedMalloc(size_t alignment, size_t size) { return ::_aligned_malloc(size, alignment < systemMallocAlignment ? systemMallocAlignment : alignment); }
+BINLINE void* systemMalloc(size_t size) { return systemAlignedMalloc(systemMallocAlignment, size); }
+BINLINE void* systemZeroedMalloc(size_t size) { return ::_aligned_recalloc(nullptr, 1, size, systemMallocAlignment); }
+BINLINE void* systemRealloc(void* object, size_t newSize) { return ::_aligned_realloc(object, newSize, systemMallocAlignment); }
+BINLINE void systemFree(void* object) { ::_aligned_free(object); }
+#else
+BINLINE void* systemAlignedMalloc(size_t alignment, size_t size)
+{
+    // Some C libraries (macOS's) refuse a size that is not a multiple of the alignment, or an alignment smaller than
+    // a pointer.
+    alignment = alignment < sizeof(void*) ? sizeof(void*) : alignment;
+    if (size > static_cast<size_t>(-1) - (alignment - 1))
+        return nullptr;
+    return ::aligned_alloc(alignment, (size + alignment - 1) & ~(alignment - 1));
+}
+BINLINE void* systemMalloc(size_t size) { return ::malloc(size); }
+BINLINE void* systemZeroedMalloc(size_t size) { return ::calloc(1, size); }
+BINLINE void* systemRealloc(void* object, size_t newSize) { return ::realloc(object, newSize); }
+BINLINE void systemFree(void* object) { ::free(object); }
+#endif
+#endif // !BUSE(LIBPAS) && !BUSE(MIMALLOC)
+
 // Returns null on failure.
 BINLINE void* tryMalloc(size_t size, CompactAllocationMode mode, HeapKind kind = HeapKind::Primary)
 {
@@ -73,7 +101,7 @@ BINLINE void* tryMalloc(size_t size, CompactAllocationMode mode, HeapKind kind =
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    return ::malloc(size);
+    return systemMalloc(size);
 #endif
 }
 
@@ -93,7 +121,7 @@ BINLINE void* malloc(size_t size, CompactAllocationMode mode, HeapKind kind = He
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    void* memory = ::malloc(size);
+    void* memory = systemMalloc(size);
     RELEASE_BASSERT(memory);
     return memory;
 #endif
@@ -112,7 +140,7 @@ BINLINE void* tryZeroedMalloc(size_t size, CompactAllocationMode mode, HeapKind 
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    return ::calloc(1, size);
+    return systemZeroedMalloc(size);
 #endif
 }
 
@@ -132,7 +160,7 @@ BINLINE void* zeroedMalloc(size_t size, CompactAllocationMode mode, HeapKind kin
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    void* memory = ::calloc(1, size);
+    void* memory = systemZeroedMalloc(size);
     RELEASE_BASSERT(memory);
     return memory;
 #endif
@@ -155,7 +183,7 @@ BINLINE void* tryMemalign(size_t alignment, size_t size, CompactAllocationMode m
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    return ::aligned_alloc(alignment, size);
+    return systemAlignedMalloc(alignment, size);
 #endif
 }
 
@@ -176,7 +204,7 @@ BINLINE void* memalign(size_t alignment, size_t size, CompactAllocationMode mode
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    void* memory = ::aligned_alloc(alignment, size);
+    void* memory = systemAlignedMalloc(alignment, size);
     RELEASE_BASSERT(memory);
     return memory;
 #endif
@@ -197,7 +225,7 @@ BINLINE void* tryZeroedMemalign(size_t alignment, size_t size, CompactAllocation
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    void* memory = ::aligned_alloc(alignment, size);
+    void* memory = systemAlignedMalloc(alignment, size);
     if (memory) [[likely]]
         memset(memory, 0, size);
     return memory;
@@ -221,7 +249,7 @@ BINLINE void* zeroedMemalign(size_t alignment, size_t size, CompactAllocationMod
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    void* memory = ::aligned_alloc(alignment, size);
+    void* memory = systemAlignedMalloc(alignment, size);
     RELEASE_BASSERT(memory);
     memset(memory, 0, size);
     return memory;
@@ -245,7 +273,7 @@ BINLINE void* tryRealloc(void* object, size_t newSize, CompactAllocationMode mod
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    return ::realloc(object, newSize);
+    return systemRealloc(object, newSize);
 #endif
 }
 
@@ -266,7 +294,7 @@ BINLINE void* realloc(void* object, size_t newSize, CompactAllocationMode mode, 
 #else
     BUNUSED(mode);
     BUNUSED(kind);
-    void* memory = ::realloc(object, newSize);
+    void* memory = systemRealloc(object, newSize);
     RELEASE_BASSERT(memory);
     return memory;
 #endif
@@ -288,7 +316,7 @@ BINLINE void free(void* object, HeapKind kind = HeapKind::Primary)
     mi_free(object);
 #else
     BUNUSED(kind);
-    ::free(object);
+    systemFree(object);
 #endif
 }
 

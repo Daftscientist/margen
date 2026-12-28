@@ -29,6 +29,10 @@
 #include <wtf/DateMath.h>
 
 #include <time.h>
+#if USE(MARGEN_PLATFORM)
+#include <margen/platform.h>
+#include <wtf/WallTime.h>
+#endif
 
 namespace WTF {
 
@@ -57,6 +61,14 @@ GregorianDateTime::GregorianDateTime(double ms, LocalTimeOffset localTime)
 
 void GregorianDateTime::setToCurrentLocalTime()
 {
+#if USE(MARGEN_PLATFORM)
+    // Margen: the clock and the time zone are the program's host's (margen/platform.h).
+    auto now = WallTime::now().secondsSinceEpoch();
+    bool isDST = false;
+    int32_t offsetInSeconds = margen_platform_local_time_offset(now.secondsAs<int64_t>(), &isDST);
+    LocalTimeOffset offset { isDST, offsetInSeconds * static_cast<int>(msPerSecond) };
+    *this = GregorianDateTime((std::floor(now.seconds()) + offsetInSeconds) * msPerSecond, offset);
+#else
     tm localTM;
     time_t localTime = time(0);
 #if HAVE(LOCALTIME_R)
@@ -79,6 +91,7 @@ void GregorianDateTime::setToCurrentLocalTime()
 #else
     m_utcOffsetInMinute = calculateLocalTimeOffset(localTime * msPerSecond).offset / msPerMinute;
 #endif
+#endif // USE(MARGEN_PLATFORM)
 }
 
 } // namespace WTF
