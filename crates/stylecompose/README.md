@@ -6,7 +6,7 @@
 [![Status: works on its own, without layout](https://img.shields.io/badge/status-works_on_its_own%2C_without_layout-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![C++](https://img.shields.io/badge/C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-owns)
 
-Where it sits: Document › **Style** › Layout › Paint, between computed style ([`cssstyle`](../cssstyle/README.md)) and the tree of boxes ([`rendertree`](../rendertree/README.md)). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › **Style** › Layout › Paint, between computed style ([`cssstyle`](../cssstyle/README.md)) and the tree of boxes ([`rendertree`](../rendertree/README.md)). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 A page is not styled once. A class is added, an attribute changes, text is typed, a rule is inserted into a style sheet, and the next thing the program asks is where an element is now. Restyling the whole page for every such change would be correct and far too slow. WebKit instead does three things, and this crate is the second and third:
 
