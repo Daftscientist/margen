@@ -6,7 +6,7 @@ import { Layout } from "margen/boxlayout";
 import { Style } from "margen/cssstyle";
 
 const window = new Window({
-  html: "<!doctype html><div style='display: flex'>Lemon</div>",
+  html: "<!doctype html><div style='content-visibility: auto'>Lemon</div>",
   engines: [new Style(), new Layout()],
 });
 try {

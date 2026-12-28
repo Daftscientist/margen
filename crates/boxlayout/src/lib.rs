@@ -28,10 +28,10 @@
 //!
 //! # What is laid out
 //!
-//! [`TreeLayout`] lays out everything the render tree has. Four things need another part of the engine while layout runs, and are
-//! reported as [`LayoutError::Unsupported`] with the element: anchor positioning, `container-type: size` and `inline-size`,
-//! `content-visibility: auto`, and a floating box whose `shape-outside` is an image. No images are loaded, and the viewport has
-//! no scrollbars.
+//! [`TreeLayout`] lays out everything the render tree has, with the style composer ([`stylecompose`]) that resolves styles again
+//! where they depend on the layout: size container queries and anchor positioning. Two things need a part of the engine that is
+//! not there, and are reported as [`LayoutError::Unsupported`] with the element: `content-visibility: auto`, and a floating box
+//! whose `shape-outside` is an image. No images are loaded, and the viewport has no scrollbars.
 //!
 //! [`layout`] builds the layout boxes straight from the DOM and the computed style of its elements, following the
 //! render tree's rules for the boxes it supports, and runs the layout formatting contexts on them from the initial
@@ -62,7 +62,6 @@ pub use tree::TreeLayout;
 // The native code calls the DOM, the style layer, the SVG classes, the CSS model, resources and the font backend; name
 // the crates so their static libraries are part of the link.
 extern crate cssparse;
-extern crate rendertree;
 extern crate resload;
 extern crate svgdom;
 extern crate fontcore;
@@ -84,7 +83,7 @@ use sys::*;
 /// re-exported. The same thread rule as `domtree::web` applies.
 ///
 /// The members ask the document for its geometry, so they answer from this crate's layout once a program has registered
-/// it with [`domtree::geometry`], as `margen::Window` does. For a layout of your own, call [`layout`].
+/// it with [`domtree::geometry`], as `margen::Window` does. For a layout of your own, use [`TreeLayout`].
 #[path = "../webapi/rust"]
 pub mod web {
     pub use markdom::web::{dom, html, runtime};
