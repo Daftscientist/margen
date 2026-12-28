@@ -44,7 +44,7 @@ pub fn laid_out_render_tree(markup: &str) -> (Document, TreeLayout) {
     (doc, layout)
 }
 
-fn ahem_document(markup: &str) -> Document {
+pub fn ahem_document(markup: &str) -> Document {
     document(&format!("<!DOCTYPE html><style>body {{ margin: 0; font: 10px/10px Ahem }}</style>{markup}"), 800, 600)
 }
 

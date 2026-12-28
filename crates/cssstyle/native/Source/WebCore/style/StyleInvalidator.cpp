@@ -77,7 +77,8 @@ static bool NODELETE shouldDirtyAllStyle(const StyleSheetContents& sheet)
     }
     if (shouldDirtyAllStyle(sheet.childRules()))
         return true;
-    return false;
+    // An "@layer a, b;" before the imports orders the layers of every sheet.
+    return !sheet.layerRulesBeforeImportRules().isEmpty();
 }
 
 static bool NODELETE shouldDirtyAllStyle(const Vector<Ref<StyleSheetContents>>& sheets)

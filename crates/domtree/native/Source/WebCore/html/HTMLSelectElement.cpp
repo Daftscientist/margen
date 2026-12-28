@@ -1355,8 +1355,17 @@ void HTMLSelectElement::optionSelectionStateChanged(HTMLOptionElement& option, b
         selectOption(option.index());
     else if (!usesMenuListDeprecated())
         selectOption(-1);
-    else
-        selectOption(nextSelectableListIndex(-1));
+    else {
+        // https://html.spec.whatwg.org/multipage/form-elements.html#ask-for-a-reset
+        // The first option that is not disabled, whether or not it can be focused: the options of a closed picker have no box.
+        for (auto& item : listItems()) {
+            if (RefPtr firstOption = dynamicDowncast<HTMLOptionElement>(*item); firstOption && !firstOption->isDisabledFormControl()) {
+                selectOption(firstOption->index());
+                return;
+            }
+        }
+        selectOption(-1);
+    }
 }
 
 void HTMLSelectElement::selectOption(int optionIndex, OptionSet<SelectOptionFlag> flags)

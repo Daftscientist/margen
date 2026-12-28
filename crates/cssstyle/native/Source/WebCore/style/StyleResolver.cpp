@@ -696,7 +696,15 @@ void Resolver::applyMatchedProperties(State& state, const MatchResult& matchResu
 
     auto cacheResult = m_matchedDeclarationsCache.find(cacheHash, matchResult, parentStyle.inheritedCustomProperties(), parentStyle);
 
-    auto hasUsableEntry = cacheResult && MatchedDeclarationsCache::isCacheable(element.get(), style, parentStyle);
+    // A custom property that does not inherit may be taken from the parent with "inherit", and any property may use its value.
+    // Margen: WebKit reuses the entry, with what the parent's value was when it was made.
+    auto hasOtherExplicitlyInheritedCustomProperties = [&] {
+        auto& entry = cacheResult->entry;
+        return entry.renderStyle->hasExplicitlyInheritedProperties()
+            && parentStyle.nonInheritedCustomProperties() != entry.parentRenderStyle->nonInheritedCustomProperties();
+    };
+
+    auto hasUsableEntry = cacheResult && MatchedDeclarationsCache::isCacheable(element.get(), style, parentStyle) && !hasOtherExplicitlyInheritedCustomProperties();
     if (hasUsableEntry) {
         auto& cacheEntry = cacheResult->entry;
         bool inheritedEqual = cacheResult->inheritedEqual;
