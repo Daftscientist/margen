@@ -19,9 +19,9 @@ What you do not say has a fixed answer: 1280 by 720, light, one pixel per dot.
 
 Animations do not run by themselves. You say what time it is, and Margen says how the page looks at that moment.
 
-## The one thing to watch: fonts
+## Fonts come with Margen
 
-Text is measured with fonts. Another computer may have other fonts, and then lines break in other places. Bring the font files along and point Margen at them.
+Text is measured with fonts that Margen carries with it, not with the computer's own. So lines break in the same places on every machine.
 
 ## Good for tests
 

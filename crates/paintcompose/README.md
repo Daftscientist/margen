@@ -6,7 +6,7 @@
 [![Status: runs in the whole engine, not yet on its own](https://img.shields.io/badge/status-runs_in_the_whole_engine-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![C++](https://img.shields.io/badge/C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-owns)
 
-Where it sits: Document › Style › Layout › **Paint**, between the laid-out boxes ([`rendertree`](../rendertree/README.md), [`boxlayout`](../boxlayout/README.md)) and the display list ([`paintlist`](../paintlist/README.md)) that [`pixpaint`](../pixpaint/README.md) or your own renderer draws. See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › Style › Layout › **Paint**, between the laid-out boxes ([`rendertree`](../rendertree/README.md), [`boxlayout`](../boxlayout/README.md)) and the display list ([`paintlist`](../paintlist/README.md)) that [`pixpaint`](../pixpaint/README.md) or your own renderer draws. The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 Layout says where every box and every line of text is. Painting decides what is drawn there, and in which order. WebKit walks the page layer by layer (stacking contexts, `z-index`, positioned boxes, floats), and for each box draws its background, border, shadows, outline, images, text and text decorations, under the clips, transforms, opacity, blending, masks and filters that apply to it. This crate is that code, taken from WebKit as it is: browsers ship it, so pages look the way they do in a browser.
 

@@ -27,7 +27,7 @@ cargo run -p html-to-png -- page.html page.png --width 800 --height 600
 
 | File | What it does |
 |---|---|
-| [src/lib.rs](src/lib.rs) | `render(html, &options)` gives a `Picture`; `display_list` stops before the pixels; `use_fonts_from` picks the font files |
+| [src/lib.rs](src/lib.rs) | `render(html, &options)` gives a `Picture`; `display_list` stops before the pixels; `use_fonts_from` was written to pick the font files and changes nothing today (see [Using it](#using-it)) |
 | [src/scene.rs](src/scene.rs) | Walks the document once and fills `boxpaint`'s box tree from the DOM (the tree), `cssstyle` (computed values, as text) and `boxlayout` (boxes and line fragments); keeps the characters and font of each run of text |
 | [src/style.rs](src/style.rs) | Reads computed values: colours in any colour space, lengths, border styles, font family lists |
 | [src/record.rs](src/record.rs) | Makes each of `boxpaint`'s commands a call on a `paintlist` graphics context |
@@ -42,9 +42,11 @@ html-to-png [options] <page.html> <picture.png>
   --width <pixels>     viewport width in CSS pixels (default 800)
   --height <pixels>    viewport height in CSS pixels (default 600)
   --scale <number>     device pixels per CSS pixel (default 1)
-  --fonts <directory>  use the font files in this directory instead of the installed fonts
+  --fonts <directory>  has no effect today (see below)
   --transparent        leave the pixels the page does not paint transparent (default: white)
 ```
+
+Text is drawn with the [bundled fonts](../../docs/FONTS.md), so a page looks the same on every machine. `--fonts` was made for choosing other font files, but the font backend no longer reads the setting it writes, so it changes nothing yet.
 
 The picture shows the viewport: the top of the page, as wide and as tall as asked. The program reads one file; style sheets must be in the page (`<style>` or `style` attributes), since nothing is fetched. Anything the page uses that is not painted yet is listed on standard error, so a picture that differs from a browser's says why.
 
@@ -58,7 +60,7 @@ std::fs::write("hello.png", picture.to_png())?;
 
 ## What works
 
-Block layout with margins, padding and borders; headings and paragraphs; text in any installed font, with weights and sizes; colours in any CSS colour space (shown in sRGB); backgrounds; borders in all eight styles; floats with text flowing around them; inline boxes with backgrounds and borders that break over lines; inline-blocks; underline, overline and line-through; relative and absolute positioning with `z-index`; `overflow: hidden`; any device scale.
+Block layout with margins, padding and borders; headings and paragraphs; text in the bundled fonts, with weights and sizes; colours in any CSS colour space (shown in sRGB); backgrounds; borders in all eight styles; floats with text flowing around them; inline boxes with backgrounds and borders that break over lines; inline-blocks; underline, overline and line-through; relative and absolute positioning with `z-index`; `overflow: hidden`; any device scale.
 
 ## What does not work yet
 

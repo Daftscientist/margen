@@ -126,7 +126,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet, and [some pages stop the program](docs/KNOWN-ISSUES.md) (KI-72) |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
 | Languages | The same API in Rust, C, C++, Python and Bun, from any thread. A `Window` gives the DOM, computed styles, positions and sizes, and animations, and loads the style sheets, fonts and images your program supplies. Focus, popovers and form validation work as in a browser. Drawing from a `Window` is next |
-| Packages | Ready and rehearsed, not published |
+| Packages | Ready and rehearsed for Linux on x86-64, not published |
 | Extras | The tree a screen reader reads, and restyling only what changed, both on their own from Rust. Fonts come bundled, so text measures the same on every machine |
 
 [The full status](docs/STATUS.md) covers every crate, and the [roadmap](docs/ROADMAP.md) says what comes next.
@@ -165,7 +165,7 @@ Two results, which test different things and are not added together:
 | Loading of style sheets, fonts and images | none | n/a | 72 of 134 | 53.7% | 54 of 90 | 60.0% |
 | **All** | **33,032 of 35,268** | **93.7%** | **260,955 of 324,048** | **80.5%** | **32,736 of 41,578** | **78.7%** |
 
-Measured on 2026-12-25 at commit [`e7ecfbeb`](https://github.com/Daftscientist/margen/commit/e7ecfbeb6b1d622032609625d5ad09aeea194709), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-28 at commit [`de274cf8`](https://github.com/Daftscientist/margen/commit/de274cf8055f668b067071df84e1098b3ed886c3), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -231,7 +231,7 @@ Video, audio, WebGL, WebRTC, service workers and storage are not part of it.
 
 ## Build it
 
-You need clang 20 and a few system libraries. The core crates build and pass their tests on [Linux, macOS and Windows](docs/PLATFORMS.md), each on its own:
+You need clang 20 and a few system libraries. The core crates build and pass their tests on [Linux, macOS and Windows](docs/PLATFORMS.md), each on its own. Windows also needs [a linker option](docs/PLATFORMS.md#the-linker-option-on-windows). The examples, the language packages and the whole-engine tests run on Linux only so far.
 
 ```bash
 cargo test -p cssparse     # a small one to start with
