@@ -6,7 +6,7 @@
 [![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: Document › Style › Layout › **Paint** (the last step: pixels). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › Style › Layout › **Paint** (the last step: pixels). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 [`paintlist`](../paintlist/README.md) holds the drawing vocabulary (`GraphicsContext`, paths, gradients, patterns, images as handles, the filter graph, the form control models, the display list) and asks an installed paint backend for what only a rasteriser knows. This crate is that backend for Skia, as WebKitGTK uses it, in the CPU-only configuration. A display list recorded in `paintlist` can be replayed into a raster surface here, and the same drawing calls that record a list draw pixels.
 

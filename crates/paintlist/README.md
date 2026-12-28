@@ -6,7 +6,7 @@
 [![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: Document › Style › Layout › **Paint** (the list your renderer, or [`pixpaint`](../pixpaint/README.md), draws). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › Style › Layout › **Paint** (the list your renderer, or [`pixpaint`](../pixpaint/README.md), draws). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 When WebKit paints, it calls a `GraphicsContext`: fill this rectangle, stroke this path, draw these glyphs, draw this image, clip, save and restore. A context either draws (the Skia one, in [`pixpaint`](../pixpaint/README.md)) or records: the recorder turns each call into an item of a `DisplayList`, with the state changes the call depends on recorded first. A list can be dumped as text and replayed into any other context, so a GPU renderer, a terminal renderer or a remote viewer can draw it with its own backend. Every answer comes from the engine's own code, so a list recorded here is the list WebKit records when it paints.
 

@@ -2,7 +2,7 @@
 
 Where Margen is, what is being worked on, and what comes next. Updated as work lands. For how the pieces fit together, see [ARCHITECTURE.md](ARCHITECTURE.md).
 
-*Last updated: 2026-12-25.*
+*Last updated: 2026-12-28.*
 
 ## Where we are
 
@@ -92,7 +92,7 @@ Work is done in small work items, each on its own branch with an independent rev
 | Leaf libraries | `webleaf` and `leaf-compare`: Rust libraries measured against WebKit's | Merged (#136) |
 | Platforms, part 1 | `margen-platform`, the std and test hosts, WTF on the platform interface, the ratchet that stops new operating-system use in the core | Merged (#137) |
 | Platforms, part 2 | The crates' Rust on `core` and `alloc`, the default host passed on by every crate, WebKit's code reduced to the one configuration it is built in, `WTF::callOnce` in place of `std::call_once`; the ratchet falls from 2910 to 1175 | Merged (#153) |
-| Platforms, part 3 | A C++ toolchain for targets with no operating system; `margen-build` for macOS, Windows, `thumbv7em-none-eabihf` and `wasm32-unknown-unknown`; files, the time zone and memory through the platform host, so the crates no longer use GLib; the Platforms workflow on all five for every core crate; the Size workflow on GitHub's runners | In review |
+| Platforms, part 3 | A C++ toolchain for targets with no operating system; `margen-build` for macOS, Windows, `thumbv7em-none-eabihf` and `wasm32-unknown-unknown`; files, the time zone and memory through the platform host, so the crates no longer use GLib; the Platforms workflow on all five for every core crate; the Size workflow on GitHub's runners | Merged (#226) |
 | Security | Fuzz targets, sanitizer runs, the tool that maps WebKit's security fixes to the crates' files; then the two bugs the fuzzers found, fixed | Merged (#138, #139) |
 | Checks without Depot | The examples, the fuzzers, the sanitizer runs and the release rehearsal run on GitHub's own runners with no secret; the three defects that the first complete sanitizer run found, fixed | Merged (2026-12-22) |
 | Size budget | Per-crate and engine size report, budgets and a check | Merged (#140) |
