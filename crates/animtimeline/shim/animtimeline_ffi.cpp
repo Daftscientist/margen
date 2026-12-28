@@ -288,7 +288,7 @@ int margen_animtimeline_update(Node* documentNode, double time)
         return 1;
     auto& controller = DocumentAnimationExtension::ensureTimelinesController(*document);
     controller.updateAnimationsAndSendEventsFromHost(ReducedResolutionSeconds::fromSeconds(Seconds::fromMilliseconds(time)));
-    DocumentAnimationExtension::resolveStyleWithoutRenderTree(*document);
+    DocumentAnimationExtension::resolveStyle(*document);
     controller.runPendingAnimationsTaskFromHost();
     return 0;
 }
@@ -338,10 +338,10 @@ size_t margen_animtimeline_list(Node* node, WebAnimation*** out)
     *out = nullptr;
     Vector<Ref<WebAnimation>> animations;
     if (RefPtr document = documentOf(node)) {
-        DocumentAnimationExtension::resolveStyleWithoutRenderTree(*document);
+        DocumentAnimationExtension::resolveStyle(*document);
         animations = document->getAnimations();
     } else if (RefPtr element = dynamicDowncast<Element>(node)) {
-        DocumentAnimationExtension::resolveStyleWithoutRenderTree(protect(element->document()));
+        DocumentAnimationExtension::resolveStyle(protect(element->document()));
         animations = element->getAnimations({ });
     }
     if (animations.isEmpty())

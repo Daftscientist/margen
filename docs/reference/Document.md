@@ -747,7 +747,10 @@ there. The point is in CSS pixels from the top left of the viewport.
 
 Returns: a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
 
-Engine: Layout, later
+Errors: for a point in the viewport, `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as
+one with `content-visibility: auto`.
+
+Engine: Layout
 
 Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
 
@@ -771,7 +774,8 @@ clicked there. The point is in CSS pixels from the top left of the viewport.
 
 Returns: null for a point outside the viewport.
 
-Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+Errors: for a point in the viewport, `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as
+one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -1024,7 +1028,8 @@ top left of the viewport; elements with `pointer-events: none` are skipped.
 
 Returns: the element, or null if the point is outside the viewport.
 
-Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+Errors: for a point in the viewport, `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as
+one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -1038,7 +1043,8 @@ Every element under a point in the viewport, from the topmost down to the root e
 
 Returns: a list of elements; empty if the point is outside the viewport.
 
-Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+Errors: for a point in the viewport, `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as
+one with `content-visibility: auto`.
 
 Engine: Layout
 

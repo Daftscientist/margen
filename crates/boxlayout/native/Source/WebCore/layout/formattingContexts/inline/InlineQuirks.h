@@ -41,6 +41,7 @@ public:
     InlineLayoutUnit NODELETE initialLineHeight() const;
     bool inlineBoxAffectsLineBox(const InlineLevelBox&) const;
     static bool NODELETE lineBreakBoxAffectsParentInlineBox(const LineBox&);
+    static void markAncestorsOfDisplayContentsText(LineBox&, const InlineLevelBox& parentInlineBox);
     std::optional<LayoutUnit> initialLetterAlignmentOffset(const Box& floatBox, const Style::ComputedStyle& lineBoxStyle) const;
     std::optional<InlineRect> adjustedRectForLineGridLineAlign(const InlineRect&) const;
     std::optional<InlineLayoutUnit> adjustmentForLineGridLineSnap(const LineBox&) const;

@@ -2406,7 +2406,7 @@ margen_element* margen_document_scrolling_element(margen_document* self);
  * @return null for a point outside the viewport.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` for a point in the viewport: the layout engine does not find what is there yet.
+ * for a point in the viewport, `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -2433,11 +2433,9 @@ margen_status margen_document_caret_position_from_point(margen_document* self, d
 
 /**
  * The rectangles of the element's boxes, in CSS pixels relative to the viewport: one for most elements, one per line
- * for an inline element that wraps.
+ * for an inline element that wraps. A `transform` counts: a box scaled to double size has a rectangle twice as large.
  *
  * Needs the Layout engine (and Style) in the window.
- *
- * @note transforms are not applied: a rectangle is where the box is before its `transform`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2448,7 +2446,7 @@ margen_status margen_document_caret_position_from_point(margen_document* self, d
  * @return a `DOMRectList`; empty for an element with no box.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -2475,11 +2473,9 @@ margen_status margen_element_get_client_rects(margen_element* self, margen_dom_r
 
 /**
  * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
- * viewport.
+ * viewport. A `transform` counts: a box scaled to double size has a rectangle twice as large.
  *
  * Needs the Layout engine (and Style) in the window.
- *
- * @note transforms are not applied: it is where the box is before its `transform`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -2490,7 +2486,7 @@ margen_status margen_element_get_client_rects(margen_element* self, margen_dom_r
  * @return a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -2532,7 +2528,7 @@ margen_status margen_element_get_bounding_client_rect(margen_element* self, marg
  * @return true if the element is visible by the checks asked for.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: the layout engine does not answer it yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -2955,7 +2951,7 @@ margen_status margen_element_set_scroll_left(margen_element* self, int32_t value
  * @return the width; the same as `clientWidth` when nothing overflows.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -2991,7 +2987,7 @@ margen_status margen_element_scroll_width(margen_element* self, int32_t* result)
  * @return the height; the same as `clientHeight` when nothing overflows.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3027,7 +3023,7 @@ margen_status margen_element_scroll_height(margen_element* self, int32_t* result
  * @return the border width; 0 for inline elements.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3063,7 +3059,7 @@ margen_status margen_element_client_top(margen_element* self, int32_t* result);
  * @return the width; 0 for inline elements.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3100,7 +3096,7 @@ margen_status margen_element_client_left(margen_element* self, int32_t* result);
  * @return the width; 0 for inline elements and elements with no box.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3137,7 +3133,7 @@ margen_status margen_element_client_width(margen_element* self, int32_t* result)
  * @return the height; 0 for inline elements and elements with no box.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3245,7 +3241,7 @@ margen_status margen_element_scroll_into_view_if_needed(margen_element* self, bo
  * @return that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3285,7 +3281,7 @@ margen_status margen_html_element_offset_parent(margen_html_element* self, marge
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3322,7 +3318,7 @@ margen_status margen_html_element_offset_top(margen_html_element* self, int32_t*
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3359,7 +3355,7 @@ margen_status margen_html_element_offset_left(margen_html_element* self, int32_t
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3396,7 +3392,7 @@ margen_status margen_html_element_offset_width(margen_html_element* self, int32_
  * @return a whole number of CSS pixels; 0 for an element with no box.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -3430,7 +3426,7 @@ margen_status margen_html_element_offset_height(margen_html_element* self, int32
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: not answered yet. The rectangle of the element says where the image is.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html#x
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
@@ -3448,7 +3444,7 @@ margen_status margen_html_image_element_x(margen_html_image_element* self, int32
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: not answered yet. The rectangle of the element says where the image is.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @see https://daftscientist.github.io/margen/c/reference/HTMLImageElement.html#y
  * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
@@ -3468,7 +3464,7 @@ margen_status margen_html_image_element_y(margen_html_image_element* self, int32
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: the layout engine answers for elements only, so far.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @see https://daftscientist.github.io/margen/c/reference/Range.html#getClientRects
  * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
@@ -3488,7 +3484,7 @@ margen_status margen_range_get_client_rects(margen_range* self, margen_dom_rect_
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: the layout engine answers for elements only, so far.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @see https://daftscientist.github.io/margen/c/reference/Range.html#getBoundingClientRect
  * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect

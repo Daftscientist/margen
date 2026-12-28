@@ -62,7 +62,7 @@ public:
     static AnimationTimelinesController* timelinesController(Document&);
     static StyleOriginatedTimelinesController* styleOriginatedTimelinesController(Document&);
 
-    // Whether style resolved without a render tree runs the document's animations. It does unless the program that made the
+    // Whether the document's style runs its animations. It does unless the program that made the
     // document turned it off (a window whose engines do not include Animations): then CSS animations and transitions are
     // computed values only, as they are without an animation layer.
     static bool runsAnimations(Document&);
@@ -79,8 +79,12 @@ public:
     // transitions (the style tree resolver does it for a rendered document in each rendering update).
     static void resolveStyleWithoutRenderTree(Document&);
 
+    // The style change event of a step of the host's clock, for the whole document. A document with a render tree has it in its
+    // style update, which the style composer makes, as in a page; any other document has the one above.
+    static void resolveStyle(Document&);
+
     // The style change event a member of an animation makes before it answers, so that the answer is that of the style as it
-    // is now: the document's style update and, for a document without a render tree whose time a host moves, the above,
+    // is now: the document's style update and, for a document without a render tree whose time a host moves, resolving all of it,
     // unless no style can have changed since the last one.
     static void updateStyle(Document&);
     // An animation changed the style of its target, and with it what the next style change event finds.

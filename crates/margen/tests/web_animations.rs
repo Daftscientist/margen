@@ -291,6 +291,18 @@ fn keyframes_are_read_back_and_replaced() {
 }
 
 #[test]
+fn new_keyframes_do_not_win_over_important_declarations() {
+    for engines in [RUNNING, &[Engine::Style, Engine::Layout, Engine::Animations]] {
+        let w = window("<style>div { width: 10px !important }</style><div id=a></div>", engines);
+        let fading = element(&w, "#a").animate(&fade(), Some(&F64orKeyframeAnimationOptions::F64(100.0))).unwrap();
+        assert_eq!((value(&w, "#a", "opacity"), value(&w, "#a", "width")), ("0".into(), "10px".into()));
+        let effect = KeyframeEffect::downcast(&fading.get_effect().unwrap()).unwrap();
+        effect.set_keyframes(&[keyframe(None, &[("width", "50px")]), keyframe(None, &[("width", "50px")])]).unwrap();
+        assert_eq!((value(&w, "#a", "opacity"), value(&w, "#a", "width")), ("1".into(), "10px".into()));
+    }
+}
+
+#[test]
 fn what_the_web_refuses_is_a_type_error() {
     let w = window(BOX, RUNNING);
     let a = element(&w, "#a");
