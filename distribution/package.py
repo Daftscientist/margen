@@ -52,6 +52,7 @@ HEADER_ROOTS = [
     "crates/internal/margen-abi/include",
     "crates/domtree/webapi",
     "crates/markdom/webapi",
+    "crates/svgdom/webapi",
     "crates/cssstyle/webapi",
     "crates/boxlayout/webapi",
     "crates/animtimeline/webapi",
@@ -658,7 +659,7 @@ def stage_margen(destination, version, ffi):
     source = ROOT / "crates/margen"
     (destination / "src/web").mkdir(parents=True)
     # The generated web API: the same files the engine's crates compile (the C side of them is in libmargen).
-    for group, name in [("domtree", "runtime"), ("domtree", "dom"), ("markdom", "html"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view"), ("animtimeline", "web_animations")]:
+    for group, name in [("domtree", "runtime"), ("domtree", "dom"), ("markdom", "html"), ("svgdom", "svg"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view"), ("animtimeline", "web_animations")]:
         shutil.copy2(ROOT / f"crates/{group}/webapi/rust/{name}.rs", destination / "src/web" / f"{name}.rs")
     text = (source / "src/lib.rs").read_text()
     text = replace_once(text, "This crate is also `libmargen`, the shared library that C, C++, Python and Bun\n//! load: the same functions, as plain C (`include/margen/margen.h`).",

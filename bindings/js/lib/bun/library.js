@@ -367,8 +367,8 @@ function returnThroughMemory(name, types, size) {
  * A few lines of C, compiled in memory by the C compiler inside Bun, that make several calls of the library in one:
  *
  * - A string: `read_string` calls the function that returns it, copies the text to `page` and frees it.
- * - A node: to make the JavaScript object for it, the package must know its type, its name and whether it is an HTML
- *   element. Each question would be a call that waits for the engine's thread; `call_for_node` asks them all in one go
+ * - A node: to make the JavaScript object for it, the package must know its type, its name and whether it is an HTML or an
+ *   SVG element. Each question would be a call that waits for the engine's thread; `call_for_node` asks them all in one go
  *   there, straight after the call that returned the node. `first_cast` tries several casts in one go.
  * - References: `release_extra` gives back several of one object.
  *
@@ -379,16 +379,16 @@ const HELPERS = `
   typedef unsigned long long word;
   typedef word (*function)(word, word, word, word, word, word);
   struct string { char *data; word length; };
-  struct answer { int status; unsigned type, html, length; char name[64]; struct string text; };
-  static word string_free, on_document_thread, node_type, local_name, as_html_element, last_error_message, set_last_error;
+  struct answer { int status; unsigned type, family, length; char name[64]; struct string text; };
+  static word string_free, on_document_thread, node_type, local_name, as_html_element, as_svg_element, last_error_message, set_last_error;
   static struct answer *answer;
   static char *page;
 
-  void use(word to, word page_address, word a, word b, word c, word d, word e, word f, word g)
+  void use(word to, word page_address, word a, word b, word c, word d, word e, word f, word g, word h)
   {
     answer = (struct answer *)to;
     page = (char *)page_address;
-    string_free = a; on_document_thread = b; node_type = c; local_name = d; as_html_element = e; last_error_message = f; set_last_error = g;
+    string_free = a; on_document_thread = b; node_type = c; local_name = d; as_html_element = e; as_svg_element = f; last_error_message = g; set_last_error = h;
   }
 
   /*
@@ -436,8 +436,11 @@ const HELPERS = `
     if (!call->result)
       return;
     answer->type = ((unsigned short (*)(word))node_type)(call->result);
-    answer->html = answer->type == 1 && ((word (*)(word))as_html_element)(call->result);
-    if (answer->html) {
+    /* 1 for an HTML element, 2 for an SVG element: the place in runtime.js's ELEMENT_FAMILIES, from 1. */
+    answer->family = 0;
+    if (answer->type == 1)
+      answer->family = ((word (*)(word))as_html_element)(call->result) ? 1 : ((word (*)(word))as_svg_element)(call->result) ? 2 : 0;
+    if (answer->family) {
       struct string name = ((struct string (*)(word))local_name)(call->result);
       answer->length = (unsigned)name.length;
       for (word i = 0; i < name.length && i < sizeof answer->name; i++)
@@ -512,7 +515,7 @@ function compileHelpers() {
   try {
     const words = (count) => Array(count).fill(ADDRESS);
     const { use: init, ...compiled } = compile(HELPERS, {
-      use: { args: words(9), returns: 'void' },
+      use: { args: words(10), returns: 'void' },
       take_string: { args: [ADDRESS], returns: 'i32' },
       read_string: { args: words(2), returns: 'i32' },
       call_for_node: { args: words(8), returns: 'ptr' },
@@ -520,10 +523,10 @@ function compileHelpers() {
       release_extra: { args: [ADDRESS, ADDRESS, 'i32'], returns: 'void' },
     });
     const answer = memory(16 + 64 + 16);
-    let questions = [0, 0, 0, 0, 0, 0];
+    let questions = [0, 0, 0, 0, 0, 0, 0];
     try {
       questions = ['margen_run_on_document_thread', 'margen_node_node_type', 'margen_element_local_name', 'margen_html_element_downcast',
-        'margen_last_error_message', 'margen_set_last_error'].map(addressOf);
+        'margen_svg_element_downcast', 'margen_last_error_message', 'margen_set_last_error'].map(addressOf);
       // On the engine's own thread there is no hand-over to save.
       describesNodes = !core.isDocumentThread();
     } catch {
@@ -553,7 +556,7 @@ function takeStringAt(address, view) {
 }
 
 /** What `call_for_node` learned last: about the node at `address`, until it is taken. */
-const described = { address: 0, type: 0, html: false, name: '' };
+const described = { address: 0, type: 0, family: 0, name: '' };
 
 /** The description of the node at `address` if the call that returned it asked for one, else null. For the next `wrap` only. */
 function takeDescription(address) {
@@ -586,8 +589,8 @@ function asNodeFunction(name, result, placed) {
     const length = numbers[3];
     described.address = node !== null && (numbers[2] === 0 || length <= LONGEST_NAME) ? node : 0;
     described.type = numbers[1];
-    described.html = numbers[2] !== 0;
-    if (described.html && length <= LONGEST_NAME) described.name = bytes.latin1Slice(0, length);
+    described.family = numbers[2];
+    if (described.family > 0 && length <= LONGEST_NAME) described.name = bytes.latin1Slice(0, length);
     return writes ? numbers[0] : node;
   };
 }

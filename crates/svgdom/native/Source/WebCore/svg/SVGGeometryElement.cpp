@@ -30,10 +30,12 @@
 #include "ContainerNodeInlines.h"
 #include "DOMPoint.h"
 #include "NodeDocument.h"
+#include "Path.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGPathUtilities.h"
 #include "SVGPoint.h"
 #include "SVGPropertyOwnerRegistry.h"
+#include "SVGShapePath.h"
 #include <wtf/TZoneMallocInlines.h>
 
 namespace WebCore {
@@ -52,7 +54,9 @@ SVGGeometryElement::SVGGeometryElement(const QualifiedName& tagName, Document& d
 
 float SVGGeometryElement::calculateTotalLength() const
 {
-    return DOMLayerRegistry::render().svg().shapeTotalLength(*this).value_or(0);
+    if (auto length = DOMLayerRegistry::render().svg().shapeTotalLength(*this))
+        return *length;
+    return shapeElementPathWithoutRenderer(*this).length();
 }
 
 float SVGGeometryElement::getTotalLength() const
@@ -63,10 +67,15 @@ float SVGGeometryElement::getTotalLength() const
 
 ExceptionOr<Ref<SVGPoint>> SVGGeometryElement::calculatePointAtLength(float distance) const
 {
-    // Spec: If current element is a non-rendered element, throw an InvalidStateError.
+    // Spec: If the length of the path cannot be computed, throw an InvalidStateError. An element that is not rendered has a
+    // path too, so only one without a path is left.
+    auto path = renderer() ? shapeElementPath(*this) : shapeElementPathWithoutRenderer(*this);
+    if (path.isEmpty())
+        return Exception { ExceptionCode::InvalidStateError, "The element has no path."_s };
+
     auto point = DOMLayerRegistry::render().svg().shapePointAtLength(*this, distance);
     if (!point)
-        return Exception { ExceptionCode::InvalidStateError };
+        point = path.pointAtLength(distance);
 
     // Spec: Return a newly created, detached SVGPoint object.
     return SVGPoint::create(*point);

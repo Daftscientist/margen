@@ -6,7 +6,7 @@ What works today, part by part. The [README](../README.md) has the short version
 
 | Crates | State |
 |---|---|
-| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes; the whole engine draws them (`paintcompose` below) |
+| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements, their attributes and the SVG DOM in all five languages (2026-12-28); the whole engine draws them (`paintcompose` below) |
 | **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
 | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives. A `Window` with the `Animations` engine has them in all five languages |

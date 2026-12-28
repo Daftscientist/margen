@@ -322,6 +322,8 @@ class Session:
                     return d
             return None
         if k == "record":
+            if traced is None or got is None:
+                return None if traced is got else "%s: null in only one of the two" % path
             for f in self.api["records"][a]:
                 if f["name"] not in got:
                     return "%s: no member %s" % (path, f["name"])

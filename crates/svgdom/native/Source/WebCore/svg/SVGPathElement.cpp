@@ -37,6 +37,7 @@
 #include "SVGElementTypeHelpers.h"
 #include "SVGMPathElement.h"
 #include "SVGNames.h"
+#include "SVGPathData.h"
 #include "SVGPathUtilities.h"
 #include "SVGPoint.h"
 #include "Settings.h"
@@ -208,6 +209,35 @@ unsigned SVGPathElement::getPathSegAtLength(float length) const
     protect(document())->updateLayoutIgnorePendingStylesheets({ LayoutOptions::TreatContentVisibilityHiddenAsVisible, LayoutOptions::TreatContentVisibilityAutoAsVisible }, this);
 
     return getSVGPathSegAtLengthFromSVGPathByteStream(pathByteStream(), length);
+}
+
+Vector<SVGPathSegment> SVGPathElement::getPathData(const SVGPathDataSettings& settings) const
+{
+    return segmentsFromPathByteStream(Ref { m_pathSegList }->baseVal().pathByteStream(), settings.normalize);
+}
+
+void SVGPathElement::setPathData(const Vector<SVGPathSegment>& segments)
+{
+    auto stream = pathByteStreamFromSegments(segments);
+    if (stream.isEmpty()) {
+        removeAttribute(SVGNames::dAttr);
+        return;
+    }
+    String data;
+    buildStringFromByteStream(stream, data, UnalteredParsing);
+    setAttribute(SVGNames::dAttr, AtomString { data });
+}
+
+std::optional<SVGPathSegment> SVGPathElement::getPathSegmentAtLength(float distance) const
+{
+    auto& stream = Ref { m_pathSegList }->baseVal().pathByteStream();
+    auto segments = segmentsFromPathByteStream(stream, false);
+    if (segments.isEmpty())
+        return std::nullopt;
+
+    distance = clampTo<float>(distance, 0, getTotalLengthOfSVGPathByteStream(stream));
+    auto index = getSVGPathSegAtLengthFromSVGPathByteStream(stream, distance);
+    return segments[std::min<size_t>(index, segments.size() - 1)];
 }
 
 FloatRect SVGPathElement::getBBox(StyleUpdateStrategy styleUpdateStrategy)

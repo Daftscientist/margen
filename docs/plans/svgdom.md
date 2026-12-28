@@ -2,6 +2,8 @@
 
 This page is about SVG in Margen as a whole: the elements ([`svgdom`](../../crates/svgdom/README.md)), their renderers and layout ([`rendertree`](../../crates/rendertree/README.md) and files still in `webkit/`) and their painters ([`paintcompose`](../../crates/paintcompose/README.md)).
 
+**Since 2026-12-28 the SVG DOM is complete** and in all five languages, and no limit of `svgdom` is open without a decision or an owner. The list is in [svgdom-complete.md](svgdom-complete.md). What is left on this page is about drawing and belongs to other crates.
+
 ## Status 2026-12-22 (package svg-render): SVG is laid out and painted in the whole engine; not yet through the `margen` crate's `Window`
 
 SVG draws in the whole-engine build, with WebKit's own SVG code: an `<svg>` in an HTML page, an SVG file opened as a document, and SVG as an image or a CSS background. It did so before this package, but nothing measured it. This package measured it, fixed what was wrong, and put SVG in the engine job.
@@ -51,7 +53,7 @@ Fixed in this package:
 | 7 | Gradients, patterns, markers and nested `use` in another file or in a `data:` URL |
 | 5 | Blending that should stop at the outermost `<svg>` |
 | 5 | An SVG image with a size of its own inside `<image>` with `preserveAspectRatio` |
-| 3 | The path command `B` (bearing) |
+| 3 | The path command `B` (bearing), which no browser has. Left out by decision ([DECISIONS.md](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete)) |
 | 3 | `text-shadow` on SVG text |
 
 The rest are one or two tests each: `z-index` on SVG elements, `stroke-linejoin: arcs` and `miter-clip`, `::first-letter`, `overflow: auto` on `<svg>`, `#t=`. A few differ from their reference by the smoothing of an edge only.
@@ -71,7 +73,7 @@ Turning it on is small: `SMILTimeContainer` starts no timeline when the process 
 1. `<foreignObject>` as a stacking context, and isolation at the outermost `<svg>` (13 tests): both are decided where layers are made, in `rendertree`.
 2. SVG images with a size of their own in `<image>` (5 tests): the layout half is in `webkit/Source/WebCore/layout/algorithms/g5/svg-geo/`, the paint half in `paintcompose`.
 3. `context-fill` and `context-stroke` (about 8): the values in `cssparse`, then the painters.
-4. References to other files (7).
+4. References to other files (7): `loader-2`, which gives `CachedSVGDocument.cpp` a crate.
 5. `record` on the `Window`, which is `paintcompose`'s plan.
 
 ## Changes in the files of other packages

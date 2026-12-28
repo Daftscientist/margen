@@ -53,7 +53,7 @@ int margen_svg_view_box(margen_dom_node* node, float* out);
 /*
  * The local transform of a graphics element (its transform attribute, the matrix of the list): 1 and a b c d e f, 0 when it is not one.
  */
-int margen_svg_transform(margen_dom_node* node, double* out);
+int margen_svg_transform_matrix(margen_dom_node* node, double* out);
 
 /*
  * A length attribute value in user units: parses `text` in the given mode (0 other, 1 width, 2 height) and resolves its unit with the

@@ -13,7 +13,7 @@
 const rt = require('./runtime');
 const { SIGNATURES } = require('./abi');
 const { keyframeOf, keyframesOf } = require('./keyframes');
-const { ResultDictionary, copyUnion } = require('./results');
+const { ResultDictionary, copyNumbers, copyUnion } = require('./results');
 
 const _c = rt.library(SIGNATURES);
 
@@ -89,6 +89,20 @@ const DOMCSS_CUSTOM_PROPERTY_DESCRIPTOR = new rt.Dictionary(_c, "DOMCSSCustomPro
   syntax: { member: "syntax", convert: (x) => rt.str(x) },
   inherits: { member: "inherits", convert: (x) => Boolean(x), required: true },
   initialValue: { member: "initial_value", convert: (x) => rt.str(x) },
+});
+const DOM_MATRIX_2D_INIT = new rt.Dictionary(_c, "DOMMatrix2DInit", "margen_dom_matrix_2d_init", {
+  a: { member: "a", convert: (x) => Number(x) },
+  b: { member: "b", convert: (x) => Number(x) },
+  c: { member: "c", convert: (x) => Number(x) },
+  d: { member: "d", convert: (x) => Number(x) },
+  e: { member: "e", convert: (x) => Number(x) },
+  f: { member: "f", convert: (x) => Number(x) },
+  m11: { member: "m11", convert: (x) => Number(x) },
+  m12: { member: "m12", convert: (x) => Number(x) },
+  m21: { member: "m21", convert: (x) => Number(x) },
+  m22: { member: "m22", convert: (x) => Number(x) },
+  m41: { member: "m41", convert: (x) => Number(x) },
+  m42: { member: "m42", convert: (x) => Number(x) },
 });
 const DOM_MATRIX_INIT = new rt.Dictionary(_c, "DOMMatrixInit", "margen_dom_matrix_init", {
   a: { member: "a", convert: (x) => Number(x) },
@@ -229,6 +243,13 @@ const OPTIONAL_EFFECT_TIMING = new rt.Dictionary(_c, "OptionalEffectTiming", "ma
   duration: { member: "duration", convert: (x) => F64_OR_STRING.optional(x) },
   direction: { member: "direction", convert: (x) => PLAYBACK_DIRECTION.arg(x) },
   easing: { member: "easing", convert: (x) => rt.str(x) },
+});
+const SVG_PATH_DATA_SETTINGS = new rt.Dictionary(_c, "SVGPathDataSettings", "margen_svg_path_data_settings", {
+  normalize: { member: "normalize", convert: (x) => Boolean(x) },
+});
+const SVG_PATH_SEGMENT = new rt.Dictionary(_c, "SVGPathSegment", "margen_svg_path_segment", {
+  type: { member: "type", convert: (x) => rt.str(x), required: true },
+  values: { member: "values", convert: (x) => rt.numbers(x), required: true },
 });
 const SCROLL_INTO_VIEW_OPTIONS = new rt.Dictionary(_c, "ScrollIntoViewOptions", "margen_scroll_into_view_options", {
   behavior: { member: "behavior", convert: (x) => SCROLL_BEHAVIOR.arg(x) },
@@ -423,6 +444,10 @@ const EFFECT_TIMING_RESULT = new ResultDictionary(_c, "margen_effect_timing_resu
 const KEYFRAME_PROPERTY_RESULT = new ResultDictionary(_c, "margen_keyframe_property_result", {
   name: { member: "name", convert: (x) => rt.text(x) },
   value: { member: "value", convert: (x) => rt.text(x) },
+});
+const SVG_PATH_SEGMENT_RESULT = new ResultDictionary(_c, "margen_svg_path_segment_result", {
+  type: { member: "type", convert: (x) => rt.text(x) },
+  values: { member: "values", convert: (x) => copyNumbers(x) },
 });
 
 /**
@@ -1588,6 +1613,11 @@ class Document extends Node {
   /** `undefined releaseEvents()` */
   releaseEvents() {
     rt.check(_c.margen_document_release_events(rt.self(this)));
+  }
+
+  /** `attribute SVGSVGElement? rootElement; (getter)` */
+  get rootElement() {
+    return rt.wrap(_c.margen_document_root_element(rt.self(this)), SVGSVGElement);
   }
 
   /** `attribute StyleSheetList styleSheets; (getter)` */
@@ -7927,6 +7957,3514 @@ class ValidityState extends rt.Handle {
 }
 rt.define(ValidityState, _c, { c: "margen_validity_state" });
 
+class SVGElement extends Element {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString className; (getter)` */
+  get className() {
+    return rt.wrap(_c.margen_svg_element_class_name(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGSVGElement? ownerSVGElement; (getter)` */
+  get ownerSVGElement() {
+    return rt.wrap(_c.margen_svg_element_owner_svg_element(rt.self(this)), SVGSVGElement);
+  }
+
+  /** `attribute SVGElement? viewportElement; (getter)` */
+  get viewportElement() {
+    return rt.wrap(_c.margen_svg_element_viewport_element(rt.self(this)), SVGElement);
+  }
+
+  /** `attribute DOMStringMap dataset; (getter)` */
+  get dataset() {
+    return rt.wrap(_c.margen_svg_element_dataset(rt.self(this)), DOMStringMap);
+  }
+
+  /** `attribute DOMString nonce; (getter)` */
+  get nonce() {
+    return rt.text(_c.margen_svg_element_nonce(rt.self(this)));
+  }
+
+  set nonce(value) {
+    rt.check(_c.margen_svg_element_set_nonce(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute boolean autofocus; (getter)` */
+  get autofocus() {
+    return _c.margen_svg_element_autofocus(rt.self(this));
+  }
+
+  set autofocus(value) {
+    rt.check(_c.margen_svg_element_set_autofocus(rt.self(this), Boolean(value)));
+  }
+
+  /** `attribute long tabIndex; (getter)` */
+  get tabIndex() {
+    return _c.margen_svg_element_tab_index(rt.self(this));
+  }
+
+  set tabIndex(value) {
+    rt.check(_c.margen_svg_element_set_tab_index(rt.self(this), value | 0));
+  }
+
+  /** `undefined focus(optional FocusOptions options = {})` */
+  focus(options) {
+    rt.check(_c.margen_svg_element_focus(rt.self(this), FOCUS_OPTIONS.arg(options)));
+  }
+
+  /** `undefined blur()` */
+  blur() {
+    rt.check(_c.margen_svg_element_blur(rt.self(this)));
+  }
+
+  /** `attribute CSSStyleProperties style; (getter)` */
+  get style() {
+    return rt.wrap(_c.margen_svg_element_style(rt.self(this)), CSSStyleProperties);
+  }
+
+  set style(value) {
+    this.style.cssText = value;
+  }
+}
+rt.define(SVGElement, _c, { c: "margen_svg_element", downcast: true });
+
+class SVGGraphicsElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedTransformList transform; (getter)` */
+  get transform() {
+    return rt.wrap(_c.margen_svg_graphics_element_transform(rt.self(this)), SVGAnimatedTransformList);
+  }
+
+  /** `SVGRect getBBox()` */
+  getBBox() {
+    rt.check(_c.margen_svg_graphics_element_get_bbox(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGRect);
+  }
+
+  /** `SVGMatrix? getCTM()` */
+  getCTM() {
+    rt.check(_c.margen_svg_graphics_element_get_ctm(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix? getScreenCTM()` */
+  getScreenCTM() {
+    rt.check(_c.margen_svg_graphics_element_get_screen_ctm(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `attribute SVGStringList requiredExtensions; (getter)` */
+  get requiredExtensions() {
+    return rt.wrap(_c.margen_svg_graphics_element_required_extensions(rt.self(this)), SVGStringList);
+  }
+
+  /** `attribute SVGStringList systemLanguage; (getter)` */
+  get systemLanguage() {
+    return rt.wrap(_c.margen_svg_graphics_element_system_language(rt.self(this)), SVGStringList);
+  }
+}
+rt.define(SVGGraphicsElement, _c, { c: "margen_svg_graphics_element", downcast: true });
+
+class SVGAElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString target; (getter)` */
+  get target() {
+    return rt.wrap(_c.margen_svg_a_element_target(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute DOMString hreflang; (getter)` */
+  get hreflang() {
+    return rt.text(_c.margen_svg_a_element_hreflang(rt.self(this)));
+  }
+
+  set hreflang(value) {
+    rt.check(_c.margen_svg_a_element_set_hreflang(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute DOMString rel; (getter)` */
+  get rel() {
+    return rt.text(_c.margen_svg_a_element_rel(rt.self(this)));
+  }
+
+  set rel(value) {
+    rt.check(_c.margen_svg_a_element_set_rel(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute DOMTokenList relList; (getter)` */
+  get relList() {
+    return rt.wrap(_c.margen_svg_a_element_rel_list(rt.self(this)), DOMTokenList);
+  }
+
+  set relList(value) {
+    this.relList.value = value;
+  }
+
+  /** `attribute DOMString type; (getter)` */
+  get type() {
+    return rt.text(_c.margen_svg_a_element_type(rt.self(this)));
+  }
+
+  set type(value) {
+    rt.check(_c.margen_svg_a_element_set_type(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_a_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGAElement, _c, { c: "margen_svg_a_element", downcast: true });
+
+class SVGAngle extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned short unitType; (getter)` */
+  get unitType() {
+    return _c.margen_svg_angle_unit_type(rt.self(this));
+  }
+
+  /** `attribute float value; (getter)` */
+  get value() {
+    return _c.margen_svg_angle_value(rt.self(this));
+  }
+
+  set value(value) {
+    rt.check(_c.margen_svg_angle_set_value(rt.self(this), Number(value)));
+  }
+
+  /** `attribute float valueInSpecifiedUnits; (getter)` */
+  get valueInSpecifiedUnits() {
+    return _c.margen_svg_angle_value_in_specified_units(rt.self(this));
+  }
+
+  set valueInSpecifiedUnits(value) {
+    rt.check(_c.margen_svg_angle_set_value_in_specified_units(rt.self(this), Number(value)));
+  }
+
+  /** `attribute DOMString valueAsString; (getter)` */
+  get valueAsString() {
+    return rt.text(_c.margen_svg_angle_value_as_string(rt.self(this)));
+  }
+
+  set valueAsString(value) {
+    rt.check(_c.margen_svg_angle_set_value_as_string(rt.self(this), rt.str(value)));
+  }
+
+  /** `undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits)` */
+  newValueSpecifiedUnits(unitType, valueInSpecifiedUnits) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_angle_new_value_specified_units(rt.self(this), unitType & 0xffff, Number(valueInSpecifiedUnits)));
+  }
+
+  /** `undefined convertToSpecifiedUnits(unsigned short unitType)` */
+  convertToSpecifiedUnits(unitType) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_angle_convert_to_specified_units(rt.self(this), unitType & 0xffff));
+  }
+}
+rt.define(SVGAngle, _c, { c: "margen_svg_angle", constants: { SVG_ANGLETYPE_UNKNOWN: 0, SVG_ANGLETYPE_UNSPECIFIED: 1, SVG_ANGLETYPE_DEG: 2, SVG_ANGLETYPE_RAD: 3, SVG_ANGLETYPE_GRAD: 4 } });
+
+class SVGAnimationElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGElement? targetElement; (getter)` */
+  get targetElement() {
+    return rt.wrap(_c.margen_svg_animation_element_target_element(rt.self(this)), SVGElement);
+  }
+
+  /** `attribute SVGStringList requiredExtensions; (getter)` */
+  get requiredExtensions() {
+    return rt.wrap(_c.margen_svg_animation_element_required_extensions(rt.self(this)), SVGStringList);
+  }
+
+  /** `attribute SVGStringList systemLanguage; (getter)` */
+  get systemLanguage() {
+    return rt.wrap(_c.margen_svg_animation_element_system_language(rt.self(this)), SVGStringList);
+  }
+}
+rt.define(SVGAnimationElement, _c, { c: "margen_svg_animation_element", downcast: true });
+
+class SVGAnimateElement extends SVGAnimationElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGAnimateElement, _c, { c: "margen_svg_animate_element", downcast: true });
+
+class SVGAnimateMotionElement extends SVGAnimationElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGAnimateMotionElement, _c, { c: "margen_svg_animate_motion_element", downcast: true });
+
+class SVGAnimateTransformElement extends SVGAnimationElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGAnimateTransformElement, _c, { c: "margen_svg_animate_transform_element", downcast: true });
+
+class SVGAnimatedAngle extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAngle baseVal; (getter)` */
+  get baseVal() {
+    return rt.wrap(_c.margen_svg_animated_angle_base_val(rt.self(this)), SVGAngle);
+  }
+
+  /** `attribute SVGAngle animVal; (getter)` */
+  get animVal() {
+    return rt.wrap(_c.margen_svg_animated_angle_anim_val(rt.self(this)), SVGAngle);
+  }
+}
+rt.define(SVGAnimatedAngle, _c, { c: "margen_svg_animated_angle" });
+
+class SVGAnimatedBoolean extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute boolean baseVal; (getter)` */
+  get baseVal() {
+    return _c.margen_svg_animated_boolean_base_val(rt.self(this));
+  }
+
+  set baseVal(value) {
+    rt.check(_c.margen_svg_animated_boolean_set_base_val(rt.self(this), Boolean(value)));
+  }
+
+  /** `attribute boolean animVal; (getter)` */
+  get animVal() {
+    return _c.margen_svg_animated_boolean_anim_val(rt.self(this));
+  }
+}
+rt.define(SVGAnimatedBoolean, _c, { c: "margen_svg_animated_boolean" });
+
+class SVGAnimatedEnumeration extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned short baseVal; (getter)` */
+  get baseVal() {
+    return _c.margen_svg_animated_enumeration_base_val(rt.self(this));
+  }
+
+  set baseVal(value) {
+    rt.check(_c.margen_svg_animated_enumeration_set_base_val(rt.self(this), value & 0xffff));
+  }
+
+  /** `attribute unsigned short animVal; (getter)` */
+  get animVal() {
+    return _c.margen_svg_animated_enumeration_anim_val(rt.self(this));
+  }
+}
+rt.define(SVGAnimatedEnumeration, _c, { c: "margen_svg_animated_enumeration" });
+
+class SVGAnimatedInteger extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute long baseVal; (getter)` */
+  get baseVal() {
+    return _c.margen_svg_animated_integer_base_val(rt.self(this));
+  }
+
+  set baseVal(value) {
+    rt.check(_c.margen_svg_animated_integer_set_base_val(rt.self(this), value | 0));
+  }
+
+  /** `attribute long animVal; (getter)` */
+  get animVal() {
+    return _c.margen_svg_animated_integer_anim_val(rt.self(this));
+  }
+}
+rt.define(SVGAnimatedInteger, _c, { c: "margen_svg_animated_integer" });
+
+class SVGAnimatedLength extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGLength baseVal; (getter)` */
+  get baseVal() {
+    return rt.wrap(_c.margen_svg_animated_length_base_val(rt.self(this)), SVGLength);
+  }
+
+  /** `attribute SVGLength animVal; (getter)` */
+  get animVal() {
+    return rt.wrap(_c.margen_svg_animated_length_anim_val(rt.self(this)), SVGLength);
+  }
+}
+rt.define(SVGAnimatedLength, _c, { c: "margen_svg_animated_length" });
+
+class SVGAnimatedLengthList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGLengthList baseVal; (getter)` */
+  get baseVal() {
+    return rt.wrap(_c.margen_svg_animated_length_list_base_val(rt.self(this)), SVGLengthList);
+  }
+
+  /** `attribute SVGLengthList animVal; (getter)` */
+  get animVal() {
+    return rt.wrap(_c.margen_svg_animated_length_list_anim_val(rt.self(this)), SVGLengthList);
+  }
+}
+rt.define(SVGAnimatedLengthList, _c, { c: "margen_svg_animated_length_list" });
+
+class SVGAnimatedNumber extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute float baseVal; (getter)` */
+  get baseVal() {
+    return _c.margen_svg_animated_number_base_val(rt.self(this));
+  }
+
+  set baseVal(value) {
+    rt.check(_c.margen_svg_animated_number_set_base_val(rt.self(this), Number(value)));
+  }
+
+  /** `attribute float animVal; (getter)` */
+  get animVal() {
+    return _c.margen_svg_animated_number_anim_val(rt.self(this));
+  }
+}
+rt.define(SVGAnimatedNumber, _c, { c: "margen_svg_animated_number" });
+
+class SVGAnimatedNumberList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGNumberList baseVal; (getter)` */
+  get baseVal() {
+    return rt.wrap(_c.margen_svg_animated_number_list_base_val(rt.self(this)), SVGNumberList);
+  }
+
+  /** `attribute SVGNumberList animVal; (getter)` */
+  get animVal() {
+    return rt.wrap(_c.margen_svg_animated_number_list_anim_val(rt.self(this)), SVGNumberList);
+  }
+}
+rt.define(SVGAnimatedNumberList, _c, { c: "margen_svg_animated_number_list" });
+
+class SVGAnimatedPreserveAspectRatio extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGPreserveAspectRatio baseVal; (getter)` */
+  get baseVal() {
+    return rt.wrap(_c.margen_svg_animated_preserve_aspect_ratio_base_val(rt.self(this)), SVGPreserveAspectRatio);
+  }
+
+  /** `attribute SVGPreserveAspectRatio animVal; (getter)` */
+  get animVal() {
+    return rt.wrap(_c.margen_svg_animated_preserve_aspect_ratio_anim_val(rt.self(this)), SVGPreserveAspectRatio);
+  }
+}
+rt.define(SVGAnimatedPreserveAspectRatio, _c, { c: "margen_svg_animated_preserve_aspect_ratio" });
+
+class SVGAnimatedRect extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGRect baseVal; (getter)` */
+  get baseVal() {
+    return rt.wrap(_c.margen_svg_animated_rect_base_val(rt.self(this)), SVGRect);
+  }
+
+  /** `attribute SVGRect animVal; (getter)` */
+  get animVal() {
+    return rt.wrap(_c.margen_svg_animated_rect_anim_val(rt.self(this)), SVGRect);
+  }
+}
+rt.define(SVGAnimatedRect, _c, { c: "margen_svg_animated_rect" });
+
+class SVGAnimatedString extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute (DOMString or TrustedScriptURL) baseVal; (getter)` */
+  get baseVal() {
+    return rt.text(_c.margen_svg_animated_string_base_val(rt.self(this)));
+  }
+
+  set baseVal(value) {
+    rt.check(_c.margen_svg_animated_string_set_base_val(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute DOMString animVal; (getter)` */
+  get animVal() {
+    return rt.text(_c.margen_svg_animated_string_anim_val(rt.self(this)));
+  }
+}
+rt.define(SVGAnimatedString, _c, { c: "margen_svg_animated_string" });
+
+class SVGAnimatedTransformList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGTransformList baseVal; (getter)` */
+  get baseVal() {
+    return rt.wrap(_c.margen_svg_animated_transform_list_base_val(rt.self(this)), SVGTransformList);
+  }
+
+  /** `attribute SVGTransformList animVal; (getter)` */
+  get animVal() {
+    return rt.wrap(_c.margen_svg_animated_transform_list_anim_val(rt.self(this)), SVGTransformList);
+  }
+}
+rt.define(SVGAnimatedTransformList, _c, { c: "margen_svg_animated_transform_list" });
+
+class SVGGeometryElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedNumber pathLength; (getter)` */
+  get pathLength() {
+    return rt.wrap(_c.margen_svg_geometry_element_path_length(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `unrestricted float getTotalLength()` */
+  getTotalLength() {
+    rt.check(_c.margen_svg_geometry_element_get_total_length(rt.self(this), rt.out.address));
+    return rt.out.f64();
+  }
+
+  /** `SVGPoint getPointAtLength(float distance)` */
+  getPointAtLength(distance) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_geometry_element_get_point_at_length(rt.self(this), Number(distance), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `boolean isPointInFill(optional DOMPointInit point = {})` */
+  isPointInFill(point) {
+    rt.check(_c.margen_svg_geometry_element_is_point_in_fill(rt.self(this), DOM_POINT_INIT.arg(point), rt.out.address));
+    return rt.out.bool();
+  }
+
+  /** `boolean isPointInStroke(optional DOMPointInit point = {})` */
+  isPointInStroke(point) {
+    rt.check(_c.margen_svg_geometry_element_is_point_in_stroke(rt.self(this), DOM_POINT_INIT.arg(point), rt.out.address));
+    return rt.out.bool();
+  }
+}
+rt.define(SVGGeometryElement, _c, { c: "margen_svg_geometry_element", downcast: true });
+
+class SVGCircleElement extends SVGGeometryElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength cx; (getter)` */
+  get cx() {
+    return rt.wrap(_c.margen_svg_circle_element_cx(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength cy; (getter)` */
+  get cy() {
+    return rt.wrap(_c.margen_svg_circle_element_cy(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength r; (getter)` */
+  get r() {
+    return rt.wrap(_c.margen_svg_circle_element_r(rt.self(this)), SVGAnimatedLength);
+  }
+}
+rt.define(SVGCircleElement, _c, { c: "margen_svg_circle_element", downcast: true });
+
+class SVGClipPathElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedEnumeration clipPathUnits; (getter)` */
+  get clipPathUnits() {
+    return rt.wrap(_c.margen_svg_clip_path_element_clip_path_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedTransformList transform; (getter)` */
+  get transform() {
+    return rt.wrap(_c.margen_svg_clip_path_element_transform(rt.self(this)), SVGAnimatedTransformList);
+  }
+}
+rt.define(SVGClipPathElement, _c, { c: "margen_svg_clip_path_element", downcast: true });
+
+class SVGComponentTransferFunctionElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedEnumeration type; (getter)` */
+  get type() {
+    return rt.wrap(_c.margen_svg_component_transfer_function_element_type(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedNumberList tableValues; (getter)` */
+  get tableValues() {
+    return rt.wrap(_c.margen_svg_component_transfer_function_element_table_values(rt.self(this)), SVGAnimatedNumberList);
+  }
+
+  /** `attribute SVGAnimatedNumber slope; (getter)` */
+  get slope() {
+    return rt.wrap(_c.margen_svg_component_transfer_function_element_slope(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber intercept; (getter)` */
+  get intercept() {
+    return rt.wrap(_c.margen_svg_component_transfer_function_element_intercept(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber amplitude; (getter)` */
+  get amplitude() {
+    return rt.wrap(_c.margen_svg_component_transfer_function_element_amplitude(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber exponent; (getter)` */
+  get exponent() {
+    return rt.wrap(_c.margen_svg_component_transfer_function_element_exponent(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber offset; (getter)` */
+  get offset() {
+    return rt.wrap(_c.margen_svg_component_transfer_function_element_offset(rt.self(this)), SVGAnimatedNumber);
+  }
+}
+rt.define(SVGComponentTransferFunctionElement, _c, { c: "margen_svg_component_transfer_function_element", downcast: true, constants: { SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: 0, SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: 1, SVG_FECOMPONENTTRANSFER_TYPE_TABLE: 2, SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: 3, SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: 4, SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: 5 } });
+
+class SVGDefsElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGDefsElement, _c, { c: "margen_svg_defs_element", downcast: true });
+
+class SVGDescElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGDescElement, _c, { c: "margen_svg_desc_element", downcast: true });
+
+class SVGEllipseElement extends SVGGeometryElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength cx; (getter)` */
+  get cx() {
+    return rt.wrap(_c.margen_svg_ellipse_element_cx(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength cy; (getter)` */
+  get cy() {
+    return rt.wrap(_c.margen_svg_ellipse_element_cy(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength rx; (getter)` */
+  get rx() {
+    return rt.wrap(_c.margen_svg_ellipse_element_rx(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength ry; (getter)` */
+  get ry() {
+    return rt.wrap(_c.margen_svg_ellipse_element_ry(rt.self(this)), SVGAnimatedLength);
+  }
+}
+rt.define(SVGEllipseElement, _c, { c: "margen_svg_ellipse_element", downcast: true });
+
+class SVGFEBlendElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_blend_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedString in2; (getter)` */
+  get in2() {
+    return rt.wrap(_c.margen_svg_fe_blend_element_in2(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedEnumeration mode; (getter)` */
+  get mode() {
+    return rt.wrap(_c.margen_svg_fe_blend_element_mode(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_blend_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_blend_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_blend_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_blend_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_blend_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEBlendElement, _c, { c: "margen_svg_fe_blend_element", downcast: true, constants: { SVG_FEBLEND_MODE_UNKNOWN: 0, SVG_FEBLEND_MODE_NORMAL: 1, SVG_FEBLEND_MODE_MULTIPLY: 2, SVG_FEBLEND_MODE_SCREEN: 3, SVG_FEBLEND_MODE_DARKEN: 4, SVG_FEBLEND_MODE_LIGHTEN: 5, SVG_FEBLEND_MODE_OVERLAY: 6, SVG_FEBLEND_MODE_COLOR_DODGE: 7, SVG_FEBLEND_MODE_COLOR_BURN: 8, SVG_FEBLEND_MODE_HARD_LIGHT: 9, SVG_FEBLEND_MODE_SOFT_LIGHT: 10, SVG_FEBLEND_MODE_DIFFERENCE: 11, SVG_FEBLEND_MODE_EXCLUSION: 12, SVG_FEBLEND_MODE_HUE: 13, SVG_FEBLEND_MODE_SATURATION: 14, SVG_FEBLEND_MODE_COLOR: 15, SVG_FEBLEND_MODE_LUMINOSITY: 16 } });
+
+class SVGFEColorMatrixElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_color_matrix_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedEnumeration type; (getter)` */
+  get type() {
+    return rt.wrap(_c.margen_svg_fe_color_matrix_element_type(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedNumberList values; (getter)` */
+  get values() {
+    return rt.wrap(_c.margen_svg_fe_color_matrix_element_values(rt.self(this)), SVGAnimatedNumberList);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_color_matrix_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_color_matrix_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_color_matrix_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_color_matrix_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_color_matrix_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEColorMatrixElement, _c, { c: "margen_svg_fe_color_matrix_element", downcast: true, constants: { SVG_FECOLORMATRIX_TYPE_UNKNOWN: 0, SVG_FECOLORMATRIX_TYPE_MATRIX: 1, SVG_FECOLORMATRIX_TYPE_SATURATE: 2, SVG_FECOLORMATRIX_TYPE_HUEROTATE: 3, SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: 4 } });
+
+class SVGFEComponentTransferElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_component_transfer_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_component_transfer_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_component_transfer_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_component_transfer_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_component_transfer_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_component_transfer_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEComponentTransferElement, _c, { c: "margen_svg_fe_component_transfer_element", downcast: true });
+
+class SVGFECompositeElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedString in2; (getter)` */
+  get in2() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_in2(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedEnumeration operator; (getter)` */
+  get operator() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_operator(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedNumber k1; (getter)` */
+  get k1() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_k1(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber k2; (getter)` */
+  get k2() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_k2(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber k3; (getter)` */
+  get k3() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_k3(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber k4; (getter)` */
+  get k4() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_k4(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_composite_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFECompositeElement, _c, { c: "margen_svg_fe_composite_element", downcast: true, constants: { SVG_FECOMPOSITE_OPERATOR_UNKNOWN: 0, SVG_FECOMPOSITE_OPERATOR_OVER: 1, SVG_FECOMPOSITE_OPERATOR_IN: 2, SVG_FECOMPOSITE_OPERATOR_OUT: 3, SVG_FECOMPOSITE_OPERATOR_ATOP: 4, SVG_FECOMPOSITE_OPERATOR_XOR: 5, SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: 6, SVG_FECOMPOSITE_OPERATOR_LIGHTER: 7 } });
+
+class SVGFEConvolveMatrixElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedInteger orderX; (getter)` */
+  get orderX() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_order_x(rt.self(this)), SVGAnimatedInteger);
+  }
+
+  /** `attribute SVGAnimatedInteger orderY; (getter)` */
+  get orderY() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_order_y(rt.self(this)), SVGAnimatedInteger);
+  }
+
+  /** `attribute SVGAnimatedNumberList kernelMatrix; (getter)` */
+  get kernelMatrix() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_kernel_matrix(rt.self(this)), SVGAnimatedNumberList);
+  }
+
+  /** `attribute SVGAnimatedNumber divisor; (getter)` */
+  get divisor() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_divisor(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber bias; (getter)` */
+  get bias() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_bias(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedInteger targetX; (getter)` */
+  get targetX() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_target_x(rt.self(this)), SVGAnimatedInteger);
+  }
+
+  /** `attribute SVGAnimatedInteger targetY; (getter)` */
+  get targetY() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_target_y(rt.self(this)), SVGAnimatedInteger);
+  }
+
+  /** `attribute SVGAnimatedEnumeration edgeMode; (getter)` */
+  get edgeMode() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_edge_mode(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedNumber kernelUnitLengthX; (getter)` */
+  get kernelUnitLengthX() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_kernel_unit_length_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber kernelUnitLengthY; (getter)` */
+  get kernelUnitLengthY() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_kernel_unit_length_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedBoolean preserveAlpha; (getter)` */
+  get preserveAlpha() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_preserve_alpha(rt.self(this)), SVGAnimatedBoolean);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_convolve_matrix_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEConvolveMatrixElement, _c, { c: "margen_svg_fe_convolve_matrix_element", downcast: true, constants: { SVG_EDGEMODE_UNKNOWN: 0, SVG_EDGEMODE_DUPLICATE: 1, SVG_EDGEMODE_WRAP: 2, SVG_EDGEMODE_NONE: 3 } });
+
+class SVGFEDiffuseLightingElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedNumber surfaceScale; (getter)` */
+  get surfaceScale() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_surface_scale(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber diffuseConstant; (getter)` */
+  get diffuseConstant() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_diffuse_constant(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber kernelUnitLengthX; (getter)` */
+  get kernelUnitLengthX() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_kernel_unit_length_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber kernelUnitLengthY; (getter)` */
+  get kernelUnitLengthY() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_kernel_unit_length_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_diffuse_lighting_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEDiffuseLightingElement, _c, { c: "margen_svg_fe_diffuse_lighting_element", downcast: true });
+
+class SVGFEDisplacementMapElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedString in2; (getter)` */
+  get in2() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_in2(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedNumber scale; (getter)` */
+  get scale() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_scale(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedEnumeration xChannelSelector; (getter)` */
+  get xChannelSelector() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_x_channel_selector(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedEnumeration yChannelSelector; (getter)` */
+  get yChannelSelector() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_y_channel_selector(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_displacement_map_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEDisplacementMapElement, _c, { c: "margen_svg_fe_displacement_map_element", downcast: true, constants: { SVG_CHANNEL_UNKNOWN: 0, SVG_CHANNEL_R: 1, SVG_CHANNEL_G: 2, SVG_CHANNEL_B: 3, SVG_CHANNEL_A: 4 } });
+
+class SVGFEDistantLightElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedNumber azimuth; (getter)` */
+  get azimuth() {
+    return rt.wrap(_c.margen_svg_fe_distant_light_element_azimuth(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber elevation; (getter)` */
+  get elevation() {
+    return rt.wrap(_c.margen_svg_fe_distant_light_element_elevation(rt.self(this)), SVGAnimatedNumber);
+  }
+}
+rt.define(SVGFEDistantLightElement, _c, { c: "margen_svg_fe_distant_light_element", downcast: true });
+
+class SVGFEDropShadowElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedNumber dx; (getter)` */
+  get dx() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_dx(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber dy; (getter)` */
+  get dy() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_dy(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber stdDeviationX; (getter)` */
+  get stdDeviationX() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_std_deviation_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber stdDeviationY; (getter)` */
+  get stdDeviationY() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_std_deviation_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `undefined setStdDeviation(float stdDeviationX, float stdDeviationY)` */
+  setStdDeviation(stdDeviationX, stdDeviationY) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_fe_drop_shadow_element_set_std_deviation(rt.self(this), Number(stdDeviationX), Number(stdDeviationY)));
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_drop_shadow_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEDropShadowElement, _c, { c: "margen_svg_fe_drop_shadow_element", downcast: true });
+
+class SVGFEFloodElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_flood_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_flood_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_flood_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_flood_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_flood_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEFloodElement, _c, { c: "margen_svg_fe_flood_element", downcast: true });
+
+class SVGFEFuncAElement extends SVGComponentTransferFunctionElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGFEFuncAElement, _c, { c: "margen_svg_fe_func_a_element", downcast: true });
+
+class SVGFEFuncBElement extends SVGComponentTransferFunctionElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGFEFuncBElement, _c, { c: "margen_svg_fe_func_b_element", downcast: true });
+
+class SVGFEFuncGElement extends SVGComponentTransferFunctionElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGFEFuncGElement, _c, { c: "margen_svg_fe_func_g_element", downcast: true });
+
+class SVGFEFuncRElement extends SVGComponentTransferFunctionElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGFEFuncRElement, _c, { c: "margen_svg_fe_func_r_element", downcast: true });
+
+class SVGFEGaussianBlurElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedNumber stdDeviationX; (getter)` */
+  get stdDeviationX() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_std_deviation_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber stdDeviationY; (getter)` */
+  get stdDeviationY() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_std_deviation_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedEnumeration edgeMode; (getter)` */
+  get edgeMode() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_edge_mode(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `undefined setStdDeviation(float stdDeviationX, float stdDeviationY)` */
+  setStdDeviation(stdDeviationX, stdDeviationY) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_fe_gaussian_blur_element_set_std_deviation(rt.self(this), Number(stdDeviationX), Number(stdDeviationY)));
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_gaussian_blur_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEGaussianBlurElement, _c, { c: "margen_svg_fe_gaussian_blur_element", downcast: true, constants: { SVG_EDGEMODE_UNKNOWN: 0, SVG_EDGEMODE_DUPLICATE: 1, SVG_EDGEMODE_WRAP: 2, SVG_EDGEMODE_NONE: 3 } });
+
+class SVGFEImageElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  get preserveAspectRatio() {
+    return rt.wrap(_c.margen_svg_fe_image_element_preserve_aspect_ratio(rt.self(this)), SVGAnimatedPreserveAspectRatio);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_image_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_image_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_image_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_image_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_image_element_result(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_fe_image_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEImageElement, _c, { c: "margen_svg_fe_image_element", downcast: true });
+
+class SVGFEMergeElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_merge_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_merge_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_merge_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_merge_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_merge_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEMergeElement, _c, { c: "margen_svg_fe_merge_element", downcast: true });
+
+class SVGFEMergeNodeElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_merge_node_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEMergeNodeElement, _c, { c: "margen_svg_fe_merge_node_element", downcast: true });
+
+class SVGFEMorphologyElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedEnumeration operator; (getter)` */
+  get operator() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_operator(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedNumber radiusX; (getter)` */
+  get radiusX() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_radius_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber radiusY; (getter)` */
+  get radiusY() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_radius_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_morphology_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEMorphologyElement, _c, { c: "margen_svg_fe_morphology_element", downcast: true, constants: { SVG_MORPHOLOGY_OPERATOR_UNKNOWN: 0, SVG_MORPHOLOGY_OPERATOR_ERODE: 1, SVG_MORPHOLOGY_OPERATOR_DILATE: 2 } });
+
+class SVGFEOffsetElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_offset_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedNumber dx; (getter)` */
+  get dx() {
+    return rt.wrap(_c.margen_svg_fe_offset_element_dx(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber dy; (getter)` */
+  get dy() {
+    return rt.wrap(_c.margen_svg_fe_offset_element_dy(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_offset_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_offset_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_offset_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_offset_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_offset_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFEOffsetElement, _c, { c: "margen_svg_fe_offset_element", downcast: true });
+
+class SVGFEPointLightElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedNumber x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_point_light_element_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_point_light_element_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber z; (getter)` */
+  get z() {
+    return rt.wrap(_c.margen_svg_fe_point_light_element_z(rt.self(this)), SVGAnimatedNumber);
+  }
+}
+rt.define(SVGFEPointLightElement, _c, { c: "margen_svg_fe_point_light_element", downcast: true });
+
+class SVGFESpecularLightingElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedNumber surfaceScale; (getter)` */
+  get surfaceScale() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_surface_scale(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber specularConstant; (getter)` */
+  get specularConstant() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_specular_constant(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber specularExponent; (getter)` */
+  get specularExponent() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_specular_exponent(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber kernelUnitLengthX; (getter)` */
+  get kernelUnitLengthX() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_kernel_unit_length_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber kernelUnitLengthY; (getter)` */
+  get kernelUnitLengthY() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_kernel_unit_length_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_specular_lighting_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFESpecularLightingElement, _c, { c: "margen_svg_fe_specular_lighting_element", downcast: true });
+
+class SVGFESpotLightElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedNumber x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_spot_light_element_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_spot_light_element_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber z; (getter)` */
+  get z() {
+    return rt.wrap(_c.margen_svg_fe_spot_light_element_z(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber pointsAtX; (getter)` */
+  get pointsAtX() {
+    return rt.wrap(_c.margen_svg_fe_spot_light_element_points_at_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber pointsAtY; (getter)` */
+  get pointsAtY() {
+    return rt.wrap(_c.margen_svg_fe_spot_light_element_points_at_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber pointsAtZ; (getter)` */
+  get pointsAtZ() {
+    return rt.wrap(_c.margen_svg_fe_spot_light_element_points_at_z(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber specularExponent; (getter)` */
+  get specularExponent() {
+    return rt.wrap(_c.margen_svg_fe_spot_light_element_specular_exponent(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber limitingConeAngle; (getter)` */
+  get limitingConeAngle() {
+    return rt.wrap(_c.margen_svg_fe_spot_light_element_limiting_cone_angle(rt.self(this)), SVGAnimatedNumber);
+  }
+}
+rt.define(SVGFESpotLightElement, _c, { c: "margen_svg_fe_spot_light_element", downcast: true });
+
+class SVGFETileElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  get in1() {
+    return rt.wrap(_c.margen_svg_fe_tile_element_in1(rt.self(this)), SVGAnimatedString);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_tile_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_tile_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_tile_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_tile_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_tile_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFETileElement, _c, { c: "margen_svg_fe_tile_element", downcast: true });
+
+class SVGFETurbulenceElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedNumber baseFrequencyX; (getter)` */
+  get baseFrequencyX() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_base_frequency_x(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedNumber baseFrequencyY; (getter)` */
+  get baseFrequencyY() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_base_frequency_y(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedInteger numOctaves; (getter)` */
+  get numOctaves() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_num_octaves(rt.self(this)), SVGAnimatedInteger);
+  }
+
+  /** `attribute SVGAnimatedNumber seed; (getter)` */
+  get seed() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_seed(rt.self(this)), SVGAnimatedNumber);
+  }
+
+  /** `attribute SVGAnimatedEnumeration stitchTiles; (getter)` */
+  get stitchTiles() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_stitch_tiles(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedEnumeration type; (getter)` */
+  get type() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_type(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString result; (getter)` */
+  get result() {
+    return rt.wrap(_c.margen_svg_fe_turbulence_element_result(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFETurbulenceElement, _c, { c: "margen_svg_fe_turbulence_element", downcast: true, constants: { SVG_TURBULENCE_TYPE_UNKNOWN: 0, SVG_TURBULENCE_TYPE_FRACTALNOISE: 1, SVG_TURBULENCE_TYPE_TURBULENCE: 2, SVG_STITCHTYPE_UNKNOWN: 0, SVG_STITCHTYPE_STITCH: 1, SVG_STITCHTYPE_NOSTITCH: 2 } });
+
+class SVGFilterElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedEnumeration filterUnits; (getter)` */
+  get filterUnits() {
+    return rt.wrap(_c.margen_svg_filter_element_filter_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedEnumeration primitiveUnits; (getter)` */
+  get primitiveUnits() {
+    return rt.wrap(_c.margen_svg_filter_element_primitive_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_filter_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_filter_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_filter_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_filter_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_filter_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGFilterElement, _c, { c: "margen_svg_filter_element", downcast: true });
+
+class SVGFontElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGFontElement, _c, { c: "margen_svg_font_element", downcast: true });
+
+class SVGForeignObjectElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_foreign_object_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_foreign_object_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_foreign_object_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_foreign_object_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+}
+rt.define(SVGForeignObjectElement, _c, { c: "margen_svg_foreign_object_element", downcast: true });
+
+class SVGGElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGGElement, _c, { c: "margen_svg_g_element", downcast: true });
+
+class SVGGradientElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedEnumeration gradientUnits; (getter)` */
+  get gradientUnits() {
+    return rt.wrap(_c.margen_svg_gradient_element_gradient_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedTransformList gradientTransform; (getter)` */
+  get gradientTransform() {
+    return rt.wrap(_c.margen_svg_gradient_element_gradient_transform(rt.self(this)), SVGAnimatedTransformList);
+  }
+
+  /** `attribute SVGAnimatedEnumeration spreadMethod; (getter)` */
+  get spreadMethod() {
+    return rt.wrap(_c.margen_svg_gradient_element_spread_method(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_gradient_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGGradientElement, _c, { c: "margen_svg_gradient_element", downcast: true, constants: { SVG_SPREADMETHOD_UNKNOWN: 0, SVG_SPREADMETHOD_PAD: 1, SVG_SPREADMETHOD_REFLECT: 2, SVG_SPREADMETHOD_REPEAT: 3 } });
+
+class SVGImageElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_image_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_image_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_image_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_image_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  get preserveAspectRatio() {
+    return rt.wrap(_c.margen_svg_image_element_preserve_aspect_ratio(rt.self(this)), SVGAnimatedPreserveAspectRatio);
+  }
+
+  /** `attribute DOMString? crossOrigin; (getter)` */
+  get crossOrigin() {
+    return _c.margen_svg_image_element_cross_origin(rt.self(this));
+  }
+
+  set crossOrigin(value) {
+    rt.check(_c.margen_svg_image_element_set_cross_origin(rt.self(this), rt.nullableStr(value)));
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_image_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGImageElement, _c, { c: "margen_svg_image_element", downcast: true });
+
+class SVGLength extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned short unitType; (getter)` */
+  get unitType() {
+    return _c.margen_svg_length_unit_type(rt.self(this));
+  }
+
+  /** `attribute float value; (getter)` */
+  get value() {
+    return _c.margen_svg_length_value(rt.self(this));
+  }
+
+  set value(value) {
+    rt.check(_c.margen_svg_length_set_value(rt.self(this), Number(value)));
+  }
+
+  /** `attribute float valueInSpecifiedUnits; (getter)` */
+  get valueInSpecifiedUnits() {
+    return _c.margen_svg_length_value_in_specified_units(rt.self(this));
+  }
+
+  set valueInSpecifiedUnits(value) {
+    rt.check(_c.margen_svg_length_set_value_in_specified_units(rt.self(this), Number(value)));
+  }
+
+  /** `attribute DOMString valueAsString; (getter)` */
+  get valueAsString() {
+    return rt.text(_c.margen_svg_length_value_as_string(rt.self(this)));
+  }
+
+  set valueAsString(value) {
+    rt.check(_c.margen_svg_length_set_value_as_string(rt.self(this), rt.str(value)));
+  }
+
+  /** `undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits)` */
+  newValueSpecifiedUnits(unitType, valueInSpecifiedUnits) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_length_new_value_specified_units(rt.self(this), unitType & 0xffff, Number(valueInSpecifiedUnits)));
+  }
+
+  /** `undefined convertToSpecifiedUnits(unsigned short unitType)` */
+  convertToSpecifiedUnits(unitType) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_length_convert_to_specified_units(rt.self(this), unitType & 0xffff));
+  }
+}
+rt.define(SVGLength, _c, { c: "margen_svg_length", constants: { SVG_LENGTHTYPE_UNKNOWN: 0, SVG_LENGTHTYPE_NUMBER: 1, SVG_LENGTHTYPE_PERCENTAGE: 2, SVG_LENGTHTYPE_EMS: 3, SVG_LENGTHTYPE_EXS: 4, SVG_LENGTHTYPE_PX: 5, SVG_LENGTHTYPE_CM: 6, SVG_LENGTHTYPE_MM: 7, SVG_LENGTHTYPE_IN: 8, SVG_LENGTHTYPE_PT: 9, SVG_LENGTHTYPE_PC: 10 } });
+
+class SVGLengthList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned long length; (getter)` */
+  get length() {
+    return _c.margen_svg_length_list_length(rt.self(this));
+  }
+
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  get numberOfItems() {
+    return _c.margen_svg_length_list_number_of_items(rt.self(this));
+  }
+
+  /** `undefined clear()` */
+  clear() {
+    rt.check(_c.margen_svg_length_list_clear(rt.self(this)));
+  }
+
+  /** `SVGLength initialize(SVGLength newItem)` */
+  initialize(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_length_list_initialize(rt.self(this), rt.handle(newItem, SVGLength), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGLength);
+  }
+
+  /** `SVGLength getItem(unsigned long index)` */
+  getItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_length_list_get_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGLength);
+  }
+
+  /** `SVGLength insertItemBefore(SVGLength newItem, unsigned long index)` */
+  insertItemBefore(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_length_list_insert_item_before(rt.self(this), rt.handle(newItem, SVGLength), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGLength);
+  }
+
+  /** `SVGLength replaceItem(SVGLength newItem, unsigned long index)` */
+  replaceItem(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_length_list_replace_item(rt.self(this), rt.handle(newItem, SVGLength), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGLength);
+  }
+
+  /** `SVGLength removeItem(unsigned long index)` */
+  removeItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_length_list_remove_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGLength);
+  }
+
+  /** `SVGLength appendItem(SVGLength newItem)` */
+  appendItem(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_length_list_append_item(rt.self(this), rt.handle(newItem, SVGLength), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGLength);
+  }
+
+  /** `undefined setItem(unsigned long index, SVGLength newItem)` */
+  setItem(index, newItem) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_length_list_set_item(rt.self(this), index >>> 0, rt.handle(newItem, SVGLength)));
+  }
+}
+rt.define(SVGLengthList, _c, { c: "margen_svg_length_list", list: true });
+
+class SVGLineElement extends SVGGeometryElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x1; (getter)` */
+  get x1() {
+    return rt.wrap(_c.margen_svg_line_element_x1(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y1; (getter)` */
+  get y1() {
+    return rt.wrap(_c.margen_svg_line_element_y1(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength x2; (getter)` */
+  get x2() {
+    return rt.wrap(_c.margen_svg_line_element_x2(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y2; (getter)` */
+  get y2() {
+    return rt.wrap(_c.margen_svg_line_element_y2(rt.self(this)), SVGAnimatedLength);
+  }
+}
+rt.define(SVGLineElement, _c, { c: "margen_svg_line_element", downcast: true });
+
+class SVGLinearGradientElement extends SVGGradientElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x1; (getter)` */
+  get x1() {
+    return rt.wrap(_c.margen_svg_linear_gradient_element_x1(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y1; (getter)` */
+  get y1() {
+    return rt.wrap(_c.margen_svg_linear_gradient_element_y1(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength x2; (getter)` */
+  get x2() {
+    return rt.wrap(_c.margen_svg_linear_gradient_element_x2(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y2; (getter)` */
+  get y2() {
+    return rt.wrap(_c.margen_svg_linear_gradient_element_y2(rt.self(this)), SVGAnimatedLength);
+  }
+}
+rt.define(SVGLinearGradientElement, _c, { c: "margen_svg_linear_gradient_element", downcast: true });
+
+class SVGMPathElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_mpath_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGMPathElement, _c, { c: "margen_svg_mpath_element", downcast: true });
+
+class SVGMarkerElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength refX; (getter)` */
+  get refX() {
+    return rt.wrap(_c.margen_svg_marker_element_ref_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength refY; (getter)` */
+  get refY() {
+    return rt.wrap(_c.margen_svg_marker_element_ref_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedEnumeration markerUnits; (getter)` */
+  get markerUnits() {
+    return rt.wrap(_c.margen_svg_marker_element_marker_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedLength markerWidth; (getter)` */
+  get markerWidth() {
+    return rt.wrap(_c.margen_svg_marker_element_marker_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength markerHeight; (getter)` */
+  get markerHeight() {
+    return rt.wrap(_c.margen_svg_marker_element_marker_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedEnumeration orientType; (getter)` */
+  get orientType() {
+    return rt.wrap(_c.margen_svg_marker_element_orient_type(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedAngle orientAngle; (getter)` */
+  get orientAngle() {
+    return rt.wrap(_c.margen_svg_marker_element_orient_angle(rt.self(this)), SVGAnimatedAngle);
+  }
+
+  /** `attribute DOMString orient; (getter)` */
+  get orient() {
+    return rt.text(_c.margen_svg_marker_element_orient(rt.self(this)));
+  }
+
+  set orient(value) {
+    rt.check(_c.margen_svg_marker_element_set_orient(rt.self(this), rt.str(value)));
+  }
+
+  /** `undefined setOrientToAuto()` */
+  setOrientToAuto() {
+    rt.check(_c.margen_svg_marker_element_set_orient_to_auto(rt.self(this)));
+  }
+
+  /** `undefined setOrientToAngle(SVGAngle angle)` */
+  setOrientToAngle(angle) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_marker_element_set_orient_to_angle(rt.self(this), rt.handle(angle, SVGAngle)));
+  }
+
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  get viewBox() {
+    return rt.wrap(_c.margen_svg_marker_element_view_box(rt.self(this)), SVGAnimatedRect);
+  }
+
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  get preserveAspectRatio() {
+    return rt.wrap(_c.margen_svg_marker_element_preserve_aspect_ratio(rt.self(this)), SVGAnimatedPreserveAspectRatio);
+  }
+}
+rt.define(SVGMarkerElement, _c, { c: "margen_svg_marker_element", downcast: true, constants: { SVG_MARKERUNITS_UNKNOWN: 0, SVG_MARKERUNITS_USERSPACEONUSE: 1, SVG_MARKERUNITS_STROKEWIDTH: 2, SVG_MARKER_ORIENT_UNKNOWN: 0, SVG_MARKER_ORIENT_AUTO: 1, SVG_MARKER_ORIENT_ANGLE: 2, SVG_MARKER_ORIENT_AUTO_START_REVERSE: 3 } });
+
+class SVGMaskElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedEnumeration maskUnits; (getter)` */
+  get maskUnits() {
+    return rt.wrap(_c.margen_svg_mask_element_mask_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedEnumeration maskContentUnits; (getter)` */
+  get maskContentUnits() {
+    return rt.wrap(_c.margen_svg_mask_element_mask_content_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_mask_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_mask_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_mask_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_mask_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGStringList requiredExtensions; (getter)` */
+  get requiredExtensions() {
+    return rt.wrap(_c.margen_svg_mask_element_required_extensions(rt.self(this)), SVGStringList);
+  }
+
+  /** `attribute SVGStringList systemLanguage; (getter)` */
+  get systemLanguage() {
+    return rt.wrap(_c.margen_svg_mask_element_system_language(rt.self(this)), SVGStringList);
+  }
+}
+rt.define(SVGMaskElement, _c, { c: "margen_svg_mask_element", downcast: true });
+
+class SVGMatrix extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute double a; (getter)` */
+  get a() {
+    return _c.margen_svg_matrix_a(rt.self(this));
+  }
+
+  set a(value) {
+    rt.check(_c.margen_svg_matrix_set_a(rt.self(this), Number(value)));
+  }
+
+  /** `attribute double b; (getter)` */
+  get b() {
+    return _c.margen_svg_matrix_b(rt.self(this));
+  }
+
+  set b(value) {
+    rt.check(_c.margen_svg_matrix_set_b(rt.self(this), Number(value)));
+  }
+
+  /** `attribute double c; (getter)` */
+  get c() {
+    return _c.margen_svg_matrix_c(rt.self(this));
+  }
+
+  set c(value) {
+    rt.check(_c.margen_svg_matrix_set_c(rt.self(this), Number(value)));
+  }
+
+  /** `attribute double d; (getter)` */
+  get d() {
+    return _c.margen_svg_matrix_d(rt.self(this));
+  }
+
+  set d(value) {
+    rt.check(_c.margen_svg_matrix_set_d(rt.self(this), Number(value)));
+  }
+
+  /** `attribute double e; (getter)` */
+  get e() {
+    return _c.margen_svg_matrix_e(rt.self(this));
+  }
+
+  set e(value) {
+    rt.check(_c.margen_svg_matrix_set_e(rt.self(this), Number(value)));
+  }
+
+  /** `attribute double f; (getter)` */
+  get f() {
+    return _c.margen_svg_matrix_f(rt.self(this));
+  }
+
+  set f(value) {
+    rt.check(_c.margen_svg_matrix_set_f(rt.self(this), Number(value)));
+  }
+
+  /** `SVGMatrix multiply(SVGMatrix secondMatrix)` */
+  multiply(secondMatrix) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_matrix_multiply(rt.self(this), rt.handle(secondMatrix, SVGMatrix), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix inverse()` */
+  inverse() {
+    rt.check(_c.margen_svg_matrix_inverse(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix translate(float x, float y)` */
+  translate(x, y) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_matrix_translate(rt.self(this), Number(x), Number(y), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix scale(float scaleFactor)` */
+  scale(scaleFactor) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_matrix_scale(rt.self(this), Number(scaleFactor), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix scaleNonUniform(float scaleFactorX, float scaleFactorY)` */
+  scaleNonUniform(scaleFactorX, scaleFactorY) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_matrix_scale_non_uniform(rt.self(this), Number(scaleFactorX), Number(scaleFactorY), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix rotate(float angle)` */
+  rotate(angle) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_matrix_rotate(rt.self(this), Number(angle), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix rotateFromVector(float x, float y)` */
+  rotateFromVector(x, y) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_matrix_rotate_from_vector(rt.self(this), Number(x), Number(y), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix flipX()` */
+  flipX() {
+    rt.check(_c.margen_svg_matrix_flip_x(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix flipY()` */
+  flipY() {
+    rt.check(_c.margen_svg_matrix_flip_y(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix skewX(float angle)` */
+  skewX(angle) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_matrix_skew_x(rt.self(this), Number(angle), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGMatrix skewY(float angle)` */
+  skewY(angle) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_matrix_skew_y(rt.self(this), Number(angle), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+}
+rt.define(SVGMatrix, _c, { c: "margen_svg_matrix" });
+
+class SVGMetadataElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGMetadataElement, _c, { c: "margen_svg_metadata_element", downcast: true });
+
+class SVGNumber extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute float value; (getter)` */
+  get value() {
+    return _c.margen_svg_number_value(rt.self(this));
+  }
+
+  set value(value) {
+    rt.check(_c.margen_svg_number_set_value(rt.self(this), Number(value)));
+  }
+}
+rt.define(SVGNumber, _c, { c: "margen_svg_number" });
+
+class SVGNumberList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned long length; (getter)` */
+  get length() {
+    return _c.margen_svg_number_list_length(rt.self(this));
+  }
+
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  get numberOfItems() {
+    return _c.margen_svg_number_list_number_of_items(rt.self(this));
+  }
+
+  /** `undefined clear()` */
+  clear() {
+    rt.check(_c.margen_svg_number_list_clear(rt.self(this)));
+  }
+
+  /** `SVGNumber initialize(SVGNumber newItem)` */
+  initialize(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_number_list_initialize(rt.self(this), rt.handle(newItem, SVGNumber), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGNumber);
+  }
+
+  /** `SVGNumber getItem(unsigned long index)` */
+  getItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_number_list_get_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGNumber);
+  }
+
+  /** `SVGNumber insertItemBefore(SVGNumber newItem, unsigned long index)` */
+  insertItemBefore(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_number_list_insert_item_before(rt.self(this), rt.handle(newItem, SVGNumber), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGNumber);
+  }
+
+  /** `SVGNumber replaceItem(SVGNumber newItem, unsigned long index)` */
+  replaceItem(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_number_list_replace_item(rt.self(this), rt.handle(newItem, SVGNumber), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGNumber);
+  }
+
+  /** `SVGNumber removeItem(unsigned long index)` */
+  removeItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_number_list_remove_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGNumber);
+  }
+
+  /** `SVGNumber appendItem(SVGNumber newItem)` */
+  appendItem(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_number_list_append_item(rt.self(this), rt.handle(newItem, SVGNumber), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGNumber);
+  }
+
+  /** `undefined setItem(unsigned long index, SVGNumber newItem)` */
+  setItem(index, newItem) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_number_list_set_item(rt.self(this), index >>> 0, rt.handle(newItem, SVGNumber)));
+  }
+}
+rt.define(SVGNumberList, _c, { c: "margen_svg_number_list", list: true });
+
+class SVGPathElement extends SVGGeometryElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `unsigned long getPathSegAtLength(optional unrestricted float distance = NaN)` */
+  getPathSegAtLength(distance = NaN) {
+    rt.check(_c.margen_svg_path_element_get_path_seg_at_length(rt.self(this), Number(distance), rt.out.address));
+    return rt.out.u32();
+  }
+
+  /** `sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {})` */
+  getPathData(settings) {
+    rt.check(_c.margen_svg_path_element_get_path_data(rt.self(this), SVG_PATH_DATA_SETTINGS.arg(settings), rt.out.address));
+    return SVG_PATH_SEGMENT_RESULT.takeList(rt.out.array(), _c.margen_svg_path_segment_array_free);
+  }
+
+  /** `undefined setPathData(sequence<SVGPathSegment> pathData)` */
+  setPathData(pathData) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_path_element_set_path_data(rt.self(this), SVG_PATH_SEGMENT.slice(pathData)));
+  }
+
+  /** `SVGPathSegment? getPathSegmentAtLength(float distance)` */
+  getPathSegmentAtLength(distance) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_path_element_get_path_segment_at_length(rt.self(this), Number(distance), rt.out.address));
+    return SVG_PATH_SEGMENT_RESULT.takeNullable(rt.out.view(), "type");
+  }
+}
+rt.define(SVGPathElement, _c, { c: "margen_svg_path_element", downcast: true });
+
+class SVGPatternElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedEnumeration patternUnits; (getter)` */
+  get patternUnits() {
+    return rt.wrap(_c.margen_svg_pattern_element_pattern_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedEnumeration patternContentUnits; (getter)` */
+  get patternContentUnits() {
+    return rt.wrap(_c.margen_svg_pattern_element_pattern_content_units(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedTransformList patternTransform; (getter)` */
+  get patternTransform() {
+    return rt.wrap(_c.margen_svg_pattern_element_pattern_transform(rt.self(this)), SVGAnimatedTransformList);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_pattern_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_pattern_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_pattern_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_pattern_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  get viewBox() {
+    return rt.wrap(_c.margen_svg_pattern_element_view_box(rt.self(this)), SVGAnimatedRect);
+  }
+
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  get preserveAspectRatio() {
+    return rt.wrap(_c.margen_svg_pattern_element_preserve_aspect_ratio(rt.self(this)), SVGAnimatedPreserveAspectRatio);
+  }
+
+  /** `attribute SVGStringList requiredExtensions; (getter)` */
+  get requiredExtensions() {
+    return rt.wrap(_c.margen_svg_pattern_element_required_extensions(rt.self(this)), SVGStringList);
+  }
+
+  /** `attribute SVGStringList systemLanguage; (getter)` */
+  get systemLanguage() {
+    return rt.wrap(_c.margen_svg_pattern_element_system_language(rt.self(this)), SVGStringList);
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_pattern_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGPatternElement, _c, { c: "margen_svg_pattern_element", downcast: true });
+
+class SVGPoint extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute float x; (getter)` */
+  get x() {
+    return _c.margen_svg_point_x(rt.self(this));
+  }
+
+  set x(value) {
+    rt.check(_c.margen_svg_point_set_x(rt.self(this), Number(value)));
+  }
+
+  /** `attribute float y; (getter)` */
+  get y() {
+    return _c.margen_svg_point_y(rt.self(this));
+  }
+
+  set y(value) {
+    rt.check(_c.margen_svg_point_set_y(rt.self(this), Number(value)));
+  }
+
+  /** `SVGPoint matrixTransform(SVGMatrix matrix)` */
+  matrixTransform(matrix) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_point_matrix_transform(rt.self(this), rt.handle(matrix, SVGMatrix), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+}
+rt.define(SVGPoint, _c, { c: "margen_svg_point" });
+
+class SVGPointList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned long length; (getter)` */
+  get length() {
+    return _c.margen_svg_point_list_length(rt.self(this));
+  }
+
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  get numberOfItems() {
+    return _c.margen_svg_point_list_number_of_items(rt.self(this));
+  }
+
+  /** `undefined clear()` */
+  clear() {
+    rt.check(_c.margen_svg_point_list_clear(rt.self(this)));
+  }
+
+  /** `SVGPoint initialize(SVGPoint newItem)` */
+  initialize(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_point_list_initialize(rt.self(this), rt.handle(newItem, SVGPoint), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `SVGPoint getItem(unsigned long index)` */
+  getItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_point_list_get_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `SVGPoint insertItemBefore(SVGPoint newItem, unsigned long index)` */
+  insertItemBefore(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_point_list_insert_item_before(rt.self(this), rt.handle(newItem, SVGPoint), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `SVGPoint replaceItem(SVGPoint newItem, unsigned long index)` */
+  replaceItem(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_point_list_replace_item(rt.self(this), rt.handle(newItem, SVGPoint), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `SVGPoint removeItem(unsigned long index)` */
+  removeItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_point_list_remove_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `SVGPoint appendItem(SVGPoint newItem)` */
+  appendItem(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_point_list_append_item(rt.self(this), rt.handle(newItem, SVGPoint), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `undefined setItem(unsigned long index, SVGPoint newItem)` */
+  setItem(index, newItem) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_point_list_set_item(rt.self(this), index >>> 0, rt.handle(newItem, SVGPoint)));
+  }
+}
+rt.define(SVGPointList, _c, { c: "margen_svg_point_list", list: true });
+
+class SVGPolygonElement extends SVGGeometryElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGPointList points; (getter)` */
+  get points() {
+    return rt.wrap(_c.margen_svg_polygon_element_points(rt.self(this)), SVGPointList);
+  }
+
+  /** `attribute SVGPointList animatedPoints; (getter)` */
+  get animatedPoints() {
+    return rt.wrap(_c.margen_svg_polygon_element_animated_points(rt.self(this)), SVGPointList);
+  }
+}
+rt.define(SVGPolygonElement, _c, { c: "margen_svg_polygon_element", downcast: true });
+
+class SVGPolylineElement extends SVGGeometryElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGPointList points; (getter)` */
+  get points() {
+    return rt.wrap(_c.margen_svg_polyline_element_points(rt.self(this)), SVGPointList);
+  }
+
+  /** `attribute SVGPointList animatedPoints; (getter)` */
+  get animatedPoints() {
+    return rt.wrap(_c.margen_svg_polyline_element_animated_points(rt.self(this)), SVGPointList);
+  }
+}
+rt.define(SVGPolylineElement, _c, { c: "margen_svg_polyline_element", downcast: true });
+
+class SVGPreserveAspectRatio extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned short align; (getter)` */
+  get align() {
+    return _c.margen_svg_preserve_aspect_ratio_align(rt.self(this));
+  }
+
+  set align(value) {
+    rt.check(_c.margen_svg_preserve_aspect_ratio_set_align(rt.self(this), value & 0xffff));
+  }
+
+  /** `attribute unsigned short meetOrSlice; (getter)` */
+  get meetOrSlice() {
+    return _c.margen_svg_preserve_aspect_ratio_meet_or_slice(rt.self(this));
+  }
+
+  set meetOrSlice(value) {
+    rt.check(_c.margen_svg_preserve_aspect_ratio_set_meet_or_slice(rt.self(this), value & 0xffff));
+  }
+}
+rt.define(SVGPreserveAspectRatio, _c, { c: "margen_svg_preserve_aspect_ratio", constants: { SVG_PRESERVEASPECTRATIO_UNKNOWN: 0, SVG_PRESERVEASPECTRATIO_NONE: 1, SVG_PRESERVEASPECTRATIO_XMINYMIN: 2, SVG_PRESERVEASPECTRATIO_XMIDYMIN: 3, SVG_PRESERVEASPECTRATIO_XMAXYMIN: 4, SVG_PRESERVEASPECTRATIO_XMINYMID: 5, SVG_PRESERVEASPECTRATIO_XMIDYMID: 6, SVG_PRESERVEASPECTRATIO_XMAXYMID: 7, SVG_PRESERVEASPECTRATIO_XMINYMAX: 8, SVG_PRESERVEASPECTRATIO_XMIDYMAX: 9, SVG_PRESERVEASPECTRATIO_XMAXYMAX: 10, SVG_MEETORSLICE_UNKNOWN: 0, SVG_MEETORSLICE_MEET: 1, SVG_MEETORSLICE_SLICE: 2 } });
+
+class SVGRadialGradientElement extends SVGGradientElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength cx; (getter)` */
+  get cx() {
+    return rt.wrap(_c.margen_svg_radial_gradient_element_cx(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength cy; (getter)` */
+  get cy() {
+    return rt.wrap(_c.margen_svg_radial_gradient_element_cy(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength r; (getter)` */
+  get r() {
+    return rt.wrap(_c.margen_svg_radial_gradient_element_r(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength fx; (getter)` */
+  get fx() {
+    return rt.wrap(_c.margen_svg_radial_gradient_element_fx(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength fy; (getter)` */
+  get fy() {
+    return rt.wrap(_c.margen_svg_radial_gradient_element_fy(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength fr; (getter)` */
+  get fr() {
+    return rt.wrap(_c.margen_svg_radial_gradient_element_fr(rt.self(this)), SVGAnimatedLength);
+  }
+}
+rt.define(SVGRadialGradientElement, _c, { c: "margen_svg_radial_gradient_element", downcast: true });
+
+class SVGRect extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute float x; (getter)` */
+  get x() {
+    return _c.margen_svg_rect_x(rt.self(this));
+  }
+
+  set x(value) {
+    rt.check(_c.margen_svg_rect_set_x(rt.self(this), Number(value)));
+  }
+
+  /** `attribute float y; (getter)` */
+  get y() {
+    return _c.margen_svg_rect_y(rt.self(this));
+  }
+
+  set y(value) {
+    rt.check(_c.margen_svg_rect_set_y(rt.self(this), Number(value)));
+  }
+
+  /** `attribute float width; (getter)` */
+  get width() {
+    return _c.margen_svg_rect_width(rt.self(this));
+  }
+
+  set width(value) {
+    rt.check(_c.margen_svg_rect_set_width(rt.self(this), Number(value)));
+  }
+
+  /** `attribute float height; (getter)` */
+  get height() {
+    return _c.margen_svg_rect_height(rt.self(this));
+  }
+
+  set height(value) {
+    rt.check(_c.margen_svg_rect_set_height(rt.self(this), Number(value)));
+  }
+}
+rt.define(SVGRect, _c, { c: "margen_svg_rect" });
+
+class SVGRectElement extends SVGGeometryElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_rect_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_rect_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_rect_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_rect_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength rx; (getter)` */
+  get rx() {
+    return rt.wrap(_c.margen_svg_rect_element_rx(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength ry; (getter)` */
+  get ry() {
+    return rt.wrap(_c.margen_svg_rect_element_ry(rt.self(this)), SVGAnimatedLength);
+  }
+}
+rt.define(SVGRectElement, _c, { c: "margen_svg_rect_element", downcast: true });
+
+class SVGSVGElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_svg_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_svg_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_svg_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_svg_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute float currentScale; (getter)` */
+  get currentScale() {
+    return _c.margen_svg_svg_element_current_scale(rt.self(this));
+  }
+
+  set currentScale(value) {
+    rt.check(_c.margen_svg_svg_element_set_current_scale(rt.self(this), Number(value)));
+  }
+
+  /** `attribute SVGPoint currentTranslate; (getter)` */
+  get currentTranslate() {
+    return rt.wrap(_c.margen_svg_svg_element_current_translate(rt.self(this)), SVGPoint);
+  }
+
+  /** `attribute boolean useCurrentView; (getter)` */
+  get useCurrentView() {
+    return _c.margen_svg_svg_element_use_current_view(rt.self(this));
+  }
+
+  /** `attribute SVGViewSpec currentView; (getter)` */
+  get currentView() {
+    return rt.wrap(_c.margen_svg_svg_element_current_view(rt.self(this)), SVGViewSpec);
+  }
+
+  /** `NodeList getIntersectionList(SVGRect rect, SVGElement? referenceElement)` */
+  getIntersectionList(rect, referenceElement) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_svg_element_get_intersection_list(rt.self(this), rt.handle(rect, SVGRect), rt.optionalHandle(referenceElement, SVGElement), rt.out.address));
+    return rt.wrap(rt.out.ptr(), NodeList);
+  }
+
+  /** `NodeList getEnclosureList(SVGRect rect, SVGElement? referenceElement)` */
+  getEnclosureList(rect, referenceElement) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_svg_element_get_enclosure_list(rt.self(this), rt.handle(rect, SVGRect), rt.optionalHandle(referenceElement, SVGElement), rt.out.address));
+    return rt.wrap(rt.out.ptr(), NodeList);
+  }
+
+  /** `boolean checkIntersection(SVGElement element, SVGRect rect)` */
+  checkIntersection(element, rect) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_svg_element_check_intersection(rt.self(this), rt.handle(element, SVGElement), rt.handle(rect, SVGRect), rt.out.address));
+    return rt.out.bool();
+  }
+
+  /** `boolean checkEnclosure(SVGElement element, SVGRect rect)` */
+  checkEnclosure(element, rect) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_svg_element_check_enclosure(rt.self(this), rt.handle(element, SVGElement), rt.handle(rect, SVGRect), rt.out.address));
+    return rt.out.bool();
+  }
+
+  /** `undefined deselectAll()` */
+  deselectAll() {
+    rt.check(_c.margen_svg_svg_element_deselect_all(rt.self(this)));
+  }
+
+  /** `SVGNumber createSVGNumber()` */
+  createSVGNumber() {
+    rt.check(_c.margen_svg_svg_element_create_svg_number(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGNumber);
+  }
+
+  /** `SVGLength createSVGLength()` */
+  createSVGLength() {
+    rt.check(_c.margen_svg_svg_element_create_svg_length(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGLength);
+  }
+
+  /** `SVGAngle createSVGAngle()` */
+  createSVGAngle() {
+    rt.check(_c.margen_svg_svg_element_create_svg_angle(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGAngle);
+  }
+
+  /** `SVGPoint createSVGPoint()` */
+  createSVGPoint() {
+    rt.check(_c.margen_svg_svg_element_create_svg_point(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `SVGMatrix createSVGMatrix()` */
+  createSVGMatrix() {
+    rt.check(_c.margen_svg_svg_element_create_svg_matrix(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGMatrix);
+  }
+
+  /** `SVGRect createSVGRect()` */
+  createSVGRect() {
+    rt.check(_c.margen_svg_svg_element_create_svg_rect(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGRect);
+  }
+
+  /** `SVGTransform createSVGTransform()` */
+  createSVGTransform() {
+    rt.check(_c.margen_svg_svg_element_create_svg_transform(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+
+  /** `Element? getElementById(DOMString elementId)` */
+  getElementById(elementId) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_svg_element_get_element_by_id(rt.self(this), rt.str(elementId), rt.out.address));
+    return rt.wrap(rt.out.ptr(), Element);
+  }
+
+  /** `unsigned long suspendRedraw(unsigned long maxWaitMilliseconds)` */
+  suspendRedraw(maxWaitMilliseconds) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_svg_element_suspend_redraw(rt.self(this), maxWaitMilliseconds >>> 0, rt.out.address));
+    return rt.out.u32();
+  }
+
+  /** `undefined unsuspendRedraw(unsigned long suspendHandleId)` */
+  unsuspendRedraw(suspendHandleId) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_svg_element_unsuspend_redraw(rt.self(this), suspendHandleId >>> 0));
+  }
+
+  /** `undefined unsuspendRedrawAll()` */
+  unsuspendRedrawAll() {
+    rt.check(_c.margen_svg_svg_element_unsuspend_redraw_all(rt.self(this)));
+  }
+
+  /** `undefined forceRedraw()` */
+  forceRedraw() {
+    rt.check(_c.margen_svg_svg_element_force_redraw(rt.self(this)));
+  }
+
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  get viewBox() {
+    return rt.wrap(_c.margen_svg_svg_element_view_box(rt.self(this)), SVGAnimatedRect);
+  }
+
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  get preserveAspectRatio() {
+    return rt.wrap(_c.margen_svg_svg_element_preserve_aspect_ratio(rt.self(this)), SVGAnimatedPreserveAspectRatio);
+  }
+
+  /** `attribute unsigned short zoomAndPan; (getter)` */
+  get zoomAndPan() {
+    return _c.margen_svg_svg_element_zoom_and_pan(rt.self(this));
+  }
+
+  set zoomAndPan(value) {
+    rt.check(_c.margen_svg_svg_element_set_zoom_and_pan(rt.self(this), value & 0xffff));
+  }
+
+  /** `SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})` */
+  createSVGTransformFromMatrix(matrix) {
+    rt.check(_c.margen_svg_svg_element_create_svg_transform_from_matrix(rt.self(this), DOM_MATRIX_2D_INIT.arg(matrix), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+}
+rt.define(SVGSVGElement, _c, { c: "margen_svg_svg_element", downcast: true, constants: { SVG_ZOOMANDPAN_UNKNOWN: 0, SVG_ZOOMANDPAN_DISABLE: 1, SVG_ZOOMANDPAN_MAGNIFY: 2 } });
+
+class SVGScriptElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute DOMString type; (getter)` */
+  get type() {
+    return rt.text(_c.margen_svg_script_element_type(rt.self(this)));
+  }
+
+  set type(value) {
+    rt.check(_c.margen_svg_script_element_set_type(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_script_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGScriptElement, _c, { c: "margen_svg_script_element", downcast: true });
+
+class SVGSetElement extends SVGAnimationElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGSetElement, _c, { c: "margen_svg_set_element", downcast: true });
+
+class SVGStopElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedNumber offset; (getter)` */
+  get offset() {
+    return rt.wrap(_c.margen_svg_stop_element_offset(rt.self(this)), SVGAnimatedNumber);
+  }
+}
+rt.define(SVGStopElement, _c, { c: "margen_svg_stop_element", downcast: true });
+
+class SVGStringList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned long length; (getter)` */
+  get length() {
+    return _c.margen_svg_string_list_length(rt.self(this));
+  }
+
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  get numberOfItems() {
+    return _c.margen_svg_string_list_number_of_items(rt.self(this));
+  }
+
+  /** `undefined clear()` */
+  clear() {
+    rt.check(_c.margen_svg_string_list_clear(rt.self(this)));
+  }
+
+  /** `DOMString initialize(DOMString newItem)` */
+  initialize(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_string_list_initialize(rt.self(this), rt.str(newItem), rt.out.address));
+    return rt.text(rt.out.string());
+  }
+
+  /** `DOMString getItem(unsigned long index)` */
+  getItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_string_list_get_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.text(rt.out.string());
+  }
+
+  /** `DOMString insertItemBefore(DOMString newItem, unsigned long index)` */
+  insertItemBefore(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_string_list_insert_item_before(rt.self(this), rt.str(newItem), index >>> 0, rt.out.address));
+    return rt.text(rt.out.string());
+  }
+
+  /** `DOMString replaceItem(DOMString newItem, unsigned long index)` */
+  replaceItem(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_string_list_replace_item(rt.self(this), rt.str(newItem), index >>> 0, rt.out.address));
+    return rt.text(rt.out.string());
+  }
+
+  /** `DOMString removeItem(unsigned long index)` */
+  removeItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_string_list_remove_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.text(rt.out.string());
+  }
+
+  /** `DOMString appendItem(DOMString newItem)` */
+  appendItem(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_string_list_append_item(rt.self(this), rt.str(newItem), rt.out.address));
+    return rt.text(rt.out.string());
+  }
+
+  /** `undefined setItem(unsigned long index, DOMString newItem)` */
+  setItem(index, newItem) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_string_list_set_item(rt.self(this), index >>> 0, rt.str(newItem)));
+  }
+}
+rt.define(SVGStringList, _c, { c: "margen_svg_string_list", list: true });
+
+class SVGStyleElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute boolean disabled; (getter)` */
+  get disabled() {
+    return _c.margen_svg_style_element_disabled(rt.self(this));
+  }
+
+  set disabled(value) {
+    rt.check(_c.margen_svg_style_element_set_disabled(rt.self(this), Boolean(value)));
+  }
+
+  /** `attribute DOMString type; (getter)` */
+  get type() {
+    return rt.text(_c.margen_svg_style_element_type(rt.self(this)));
+  }
+
+  set type(value) {
+    rt.check(_c.margen_svg_style_element_set_type(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute DOMString media; (getter)` */
+  get media() {
+    return rt.text(_c.margen_svg_style_element_media(rt.self(this)));
+  }
+
+  set media(value) {
+    rt.check(_c.margen_svg_style_element_set_media(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute DOMString title; (getter)` */
+  get title() {
+    return rt.text(_c.margen_svg_style_element_title(rt.self(this)));
+  }
+
+  set title(value) {
+    rt.check(_c.margen_svg_style_element_set_title(rt.self(this), rt.str(value)));
+  }
+
+  /** `attribute CSSStyleSheet? sheet; (getter)` */
+  get sheet() {
+    return rt.wrap(_c.margen_svg_style_element_sheet(rt.self(this)), CSSStyleSheet);
+  }
+}
+rt.define(SVGStyleElement, _c, { c: "margen_svg_style_element", downcast: true });
+
+class SVGSwitchElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGSwitchElement, _c, { c: "margen_svg_switch_element", downcast: true });
+
+class SVGSymbolElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  get viewBox() {
+    return rt.wrap(_c.margen_svg_symbol_element_view_box(rt.self(this)), SVGAnimatedRect);
+  }
+
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  get preserveAspectRatio() {
+    return rt.wrap(_c.margen_svg_symbol_element_preserve_aspect_ratio(rt.self(this)), SVGAnimatedPreserveAspectRatio);
+  }
+}
+rt.define(SVGSymbolElement, _c, { c: "margen_svg_symbol_element", downcast: true });
+
+class SVGTextContentElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength textLength; (getter)` */
+  get textLength() {
+    return rt.wrap(_c.margen_svg_text_content_element_text_length(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedEnumeration lengthAdjust; (getter)` */
+  get lengthAdjust() {
+    return rt.wrap(_c.margen_svg_text_content_element_length_adjust(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `long getNumberOfChars()` */
+  getNumberOfChars() {
+    rt.check(_c.margen_svg_text_content_element_get_number_of_chars(rt.self(this), rt.out.address));
+    return rt.out.i32();
+  }
+
+  /** `float getComputedTextLength()` */
+  getComputedTextLength() {
+    rt.check(_c.margen_svg_text_content_element_get_computed_text_length(rt.self(this), rt.out.address));
+    return rt.out.f64();
+  }
+
+  /** `float getSubStringLength(unsigned long charnum, unsigned long nchars)` */
+  getSubStringLength(charnum, nchars) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_text_content_element_get_sub_string_length(rt.self(this), charnum >>> 0, nchars >>> 0, rt.out.address));
+    return rt.out.f64();
+  }
+
+  /** `SVGPoint getStartPositionOfChar(unsigned long charnum)` */
+  getStartPositionOfChar(charnum) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_text_content_element_get_start_position_of_char(rt.self(this), charnum >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `SVGPoint getEndPositionOfChar(unsigned long charnum)` */
+  getEndPositionOfChar(charnum) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_text_content_element_get_end_position_of_char(rt.self(this), charnum >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGPoint);
+  }
+
+  /** `SVGRect getExtentOfChar(unsigned long charnum)` */
+  getExtentOfChar(charnum) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_text_content_element_get_extent_of_char(rt.self(this), charnum >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGRect);
+  }
+
+  /** `float getRotationOfChar(unsigned long charnum)` */
+  getRotationOfChar(charnum) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_text_content_element_get_rotation_of_char(rt.self(this), charnum >>> 0, rt.out.address));
+    return rt.out.f64();
+  }
+
+  /** `undefined selectSubString(unsigned long charnum, unsigned long nchars)` */
+  selectSubString(charnum, nchars) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_text_content_element_select_sub_string(rt.self(this), charnum >>> 0, nchars >>> 0));
+  }
+
+  /** `long getCharNumAtPosition(optional DOMPointInit point = {})` */
+  getCharNumAtPosition(point) {
+    rt.check(_c.margen_svg_text_content_element_get_char_num_at_position(rt.self(this), DOM_POINT_INIT.arg(point), rt.out.address));
+    return rt.out.i32();
+  }
+}
+rt.define(SVGTextContentElement, _c, { c: "margen_svg_text_content_element", downcast: true, constants: { LENGTHADJUST_UNKNOWN: 0, LENGTHADJUST_SPACING: 1, LENGTHADJUST_SPACINGANDGLYPHS: 2 } });
+
+class SVGTextPositioningElement extends SVGTextContentElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLengthList x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_text_positioning_element_x(rt.self(this)), SVGAnimatedLengthList);
+  }
+
+  /** `attribute SVGAnimatedLengthList y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_text_positioning_element_y(rt.self(this)), SVGAnimatedLengthList);
+  }
+
+  /** `attribute SVGAnimatedLengthList dx; (getter)` */
+  get dx() {
+    return rt.wrap(_c.margen_svg_text_positioning_element_dx(rt.self(this)), SVGAnimatedLengthList);
+  }
+
+  /** `attribute SVGAnimatedLengthList dy; (getter)` */
+  get dy() {
+    return rt.wrap(_c.margen_svg_text_positioning_element_dy(rt.self(this)), SVGAnimatedLengthList);
+  }
+
+  /** `attribute SVGAnimatedNumberList rotate; (getter)` */
+  get rotate() {
+    return rt.wrap(_c.margen_svg_text_positioning_element_rotate(rt.self(this)), SVGAnimatedNumberList);
+  }
+}
+rt.define(SVGTextPositioningElement, _c, { c: "margen_svg_text_positioning_element", downcast: true });
+
+class SVGTRefElement extends SVGTextPositioningElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_tref_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGTRefElement, _c, { c: "margen_svg_tref_element", downcast: true });
+
+class SVGTSpanElement extends SVGTextPositioningElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGTSpanElement, _c, { c: "margen_svg_tspan_element", downcast: true });
+
+class SVGTextElement extends SVGTextPositioningElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGTextElement, _c, { c: "margen_svg_text_element", downcast: true });
+
+class SVGTextPathElement extends SVGTextContentElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength startOffset; (getter)` */
+  get startOffset() {
+    return rt.wrap(_c.margen_svg_text_path_element_start_offset(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedEnumeration method; (getter)` */
+  get method() {
+    return rt.wrap(_c.margen_svg_text_path_element_method(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedEnumeration spacing; (getter)` */
+  get spacing() {
+    return rt.wrap(_c.margen_svg_text_path_element_spacing(rt.self(this)), SVGAnimatedEnumeration);
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_text_path_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGTextPathElement, _c, { c: "margen_svg_text_path_element", downcast: true, constants: { TEXTPATH_METHODTYPE_UNKNOWN: 0, TEXTPATH_METHODTYPE_ALIGN: 1, TEXTPATH_METHODTYPE_STRETCH: 2, TEXTPATH_SPACINGTYPE_UNKNOWN: 0, TEXTPATH_SPACINGTYPE_AUTO: 1, TEXTPATH_SPACINGTYPE_EXACT: 2 } });
+
+class SVGTitleElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGTitleElement, _c, { c: "margen_svg_title_element", downcast: true });
+
+class SVGTransform extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned short type; (getter)` */
+  get type() {
+    return _c.margen_svg_transform_type(rt.self(this));
+  }
+
+  /** `attribute SVGMatrix matrix; (getter)` */
+  get matrix() {
+    return rt.wrap(_c.margen_svg_transform_matrix(rt.self(this)), SVGMatrix);
+  }
+
+  /** `attribute float angle; (getter)` */
+  get angle() {
+    return _c.margen_svg_transform_angle(rt.self(this));
+  }
+
+  /** `undefined setTranslate(float tx, float ty)` */
+  setTranslate(tx, ty) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_transform_set_translate(rt.self(this), Number(tx), Number(ty)));
+  }
+
+  /** `undefined setScale(float sx, float sy)` */
+  setScale(sx, sy) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_transform_set_scale(rt.self(this), Number(sx), Number(sy)));
+  }
+
+  /** `undefined setRotate(float angle, float cx, float cy)` */
+  setRotate(angle, cx, cy) {
+    rt.need(arguments, 3);
+    rt.check(_c.margen_svg_transform_set_rotate(rt.self(this), Number(angle), Number(cx), Number(cy)));
+  }
+
+  /** `undefined setSkewX(float angle)` */
+  setSkewX(angle) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_transform_set_skew_x(rt.self(this), Number(angle)));
+  }
+
+  /** `undefined setSkewY(float angle)` */
+  setSkewY(angle) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_transform_set_skew_y(rt.self(this), Number(angle)));
+  }
+
+  /** `undefined setMatrix(optional DOMMatrix2DInit matrix = {})` */
+  setMatrix(matrix) {
+    rt.check(_c.margen_svg_transform_set_matrix(rt.self(this), DOM_MATRIX_2D_INIT.arg(matrix)));
+  }
+}
+rt.define(SVGTransform, _c, { c: "margen_svg_transform", constants: { SVG_TRANSFORM_UNKNOWN: 0, SVG_TRANSFORM_MATRIX: 1, SVG_TRANSFORM_TRANSLATE: 2, SVG_TRANSFORM_SCALE: 3, SVG_TRANSFORM_ROTATE: 4, SVG_TRANSFORM_SKEWX: 5, SVG_TRANSFORM_SKEWY: 6 } });
+
+class SVGTransformList extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute unsigned long length; (getter)` */
+  get length() {
+    return _c.margen_svg_transform_list_length(rt.self(this));
+  }
+
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  get numberOfItems() {
+    return _c.margen_svg_transform_list_number_of_items(rt.self(this));
+  }
+
+  /** `undefined clear()` */
+  clear() {
+    rt.check(_c.margen_svg_transform_list_clear(rt.self(this)));
+  }
+
+  /** `SVGTransform initialize(SVGTransform newItem)` */
+  initialize(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_transform_list_initialize(rt.self(this), rt.handle(newItem, SVGTransform), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+
+  /** `SVGTransform getItem(unsigned long index)` */
+  getItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_transform_list_get_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+
+  /** `SVGTransform insertItemBefore(SVGTransform newItem, unsigned long index)` */
+  insertItemBefore(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_transform_list_insert_item_before(rt.self(this), rt.handle(newItem, SVGTransform), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+
+  /** `SVGTransform replaceItem(SVGTransform newItem, unsigned long index)` */
+  replaceItem(newItem, index) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_transform_list_replace_item(rt.self(this), rt.handle(newItem, SVGTransform), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+
+  /** `SVGTransform removeItem(unsigned long index)` */
+  removeItem(index) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_transform_list_remove_item(rt.self(this), index >>> 0, rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+
+  /** `SVGTransform appendItem(SVGTransform newItem)` */
+  appendItem(newItem) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_svg_transform_list_append_item(rt.self(this), rt.handle(newItem, SVGTransform), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+
+  /** `undefined setItem(unsigned long index, SVGTransform newItem)` */
+  setItem(index, newItem) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_svg_transform_list_set_item(rt.self(this), index >>> 0, rt.handle(newItem, SVGTransform)));
+  }
+
+  /** `SVGTransform? consolidate()` */
+  consolidate() {
+    rt.check(_c.margen_svg_transform_list_consolidate(rt.self(this), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+
+  /** `SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})` */
+  createSVGTransformFromMatrix(matrix) {
+    rt.check(_c.margen_svg_transform_list_create_svg_transform_from_matrix(rt.self(this), DOM_MATRIX_2D_INIT.arg(matrix), rt.out.address));
+    return rt.wrap(rt.out.ptr(), SVGTransform);
+  }
+}
+rt.define(SVGTransformList, _c, { c: "margen_svg_transform_list", list: true });
+
+class SVGUnitTypes extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+}
+rt.define(SVGUnitTypes, _c, { c: "margen_svg_unit_types", constants: { SVG_UNIT_TYPE_UNKNOWN: 0, SVG_UNIT_TYPE_USERSPACEONUSE: 1, SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: 2 } });
+
+class SVGUseElement extends SVGGraphicsElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  get x() {
+    return rt.wrap(_c.margen_svg_use_element_x(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  get y() {
+    return rt.wrap(_c.margen_svg_use_element_y(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  get width() {
+    return rt.wrap(_c.margen_svg_use_element_width(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  get height() {
+    return rt.wrap(_c.margen_svg_use_element_height(rt.self(this)), SVGAnimatedLength);
+  }
+
+  /** `attribute SVGAnimatedString href; (getter)` */
+  get href() {
+    return rt.wrap(_c.margen_svg_use_element_href(rt.self(this)), SVGAnimatedString);
+  }
+}
+rt.define(SVGUseElement, _c, { c: "margen_svg_use_element", downcast: true });
+
+class SVGViewElement extends SVGElement {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  get viewBox() {
+    return rt.wrap(_c.margen_svg_view_element_view_box(rt.self(this)), SVGAnimatedRect);
+  }
+
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  get preserveAspectRatio() {
+    return rt.wrap(_c.margen_svg_view_element_preserve_aspect_ratio(rt.self(this)), SVGAnimatedPreserveAspectRatio);
+  }
+
+  /** `attribute unsigned short zoomAndPan; (getter)` */
+  get zoomAndPan() {
+    return _c.margen_svg_view_element_zoom_and_pan(rt.self(this));
+  }
+
+  set zoomAndPan(value) {
+    rt.check(_c.margen_svg_view_element_set_zoom_and_pan(rt.self(this), value & 0xffff));
+  }
+}
+rt.define(SVGViewElement, _c, { c: "margen_svg_view_element", downcast: true, constants: { SVG_ZOOMANDPAN_UNKNOWN: 0, SVG_ZOOMANDPAN_DISABLE: 1, SVG_ZOOMANDPAN_MAGNIFY: 2 } });
+
+class SVGViewSpec extends rt.Handle {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute SVGTransformList transform; (getter)` */
+  get transform() {
+    return rt.wrap(_c.margen_svg_view_spec_transform(rt.self(this)), SVGTransformList);
+  }
+
+  /** `attribute DOMString viewBoxString; (getter)` */
+  get viewBoxString() {
+    return rt.text(_c.margen_svg_view_spec_view_box_string(rt.self(this)));
+  }
+
+  /** `attribute DOMString preserveAspectRatioString; (getter)` */
+  get preserveAspectRatioString() {
+    return rt.text(_c.margen_svg_view_spec_preserve_aspect_ratio_string(rt.self(this)));
+  }
+
+  /** `attribute DOMString transformString; (getter)` */
+  get transformString() {
+    return rt.text(_c.margen_svg_view_spec_transform_string(rt.self(this)));
+  }
+
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  get viewBox() {
+    return rt.wrap(_c.margen_svg_view_spec_view_box(rt.self(this)), SVGAnimatedRect);
+  }
+
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  get preserveAspectRatio() {
+    return rt.wrap(_c.margen_svg_view_spec_preserve_aspect_ratio(rt.self(this)), SVGAnimatedPreserveAspectRatio);
+  }
+
+  /** `attribute unsigned short zoomAndPan; (getter)` */
+  get zoomAndPan() {
+    return _c.margen_svg_view_spec_zoom_and_pan(rt.self(this));
+  }
+
+  set zoomAndPan(value) {
+    rt.check(_c.margen_svg_view_spec_set_zoom_and_pan(rt.self(this), value & 0xffff));
+  }
+}
+rt.define(SVGViewSpec, _c, { c: "margen_svg_view_spec", constants: { SVG_ZOOMANDPAN_UNKNOWN: 0, SVG_ZOOMANDPAN_DISABLE: 1, SVG_ZOOMANDPAN_MAGNIFY: 2 } });
+
 class CSSRule extends rt.Handle {
   constructor() {
     throw rt.illegalConstructor(new.target);
@@ -10184,6 +13722,106 @@ module.exports = {
   ProcessingInstruction,
   RadioNodeList,
   Range,
+  SVGAElement,
+  SVGAngle,
+  SVGAnimateElement,
+  SVGAnimateMotionElement,
+  SVGAnimateTransformElement,
+  SVGAnimatedAngle,
+  SVGAnimatedBoolean,
+  SVGAnimatedEnumeration,
+  SVGAnimatedInteger,
+  SVGAnimatedLength,
+  SVGAnimatedLengthList,
+  SVGAnimatedNumber,
+  SVGAnimatedNumberList,
+  SVGAnimatedPreserveAspectRatio,
+  SVGAnimatedRect,
+  SVGAnimatedString,
+  SVGAnimatedTransformList,
+  SVGAnimationElement,
+  SVGCircleElement,
+  SVGClipPathElement,
+  SVGComponentTransferFunctionElement,
+  SVGDefsElement,
+  SVGDescElement,
+  SVGElement,
+  SVGEllipseElement,
+  SVGFEBlendElement,
+  SVGFEColorMatrixElement,
+  SVGFEComponentTransferElement,
+  SVGFECompositeElement,
+  SVGFEConvolveMatrixElement,
+  SVGFEDiffuseLightingElement,
+  SVGFEDisplacementMapElement,
+  SVGFEDistantLightElement,
+  SVGFEDropShadowElement,
+  SVGFEFloodElement,
+  SVGFEFuncAElement,
+  SVGFEFuncBElement,
+  SVGFEFuncGElement,
+  SVGFEFuncRElement,
+  SVGFEGaussianBlurElement,
+  SVGFEImageElement,
+  SVGFEMergeElement,
+  SVGFEMergeNodeElement,
+  SVGFEMorphologyElement,
+  SVGFEOffsetElement,
+  SVGFEPointLightElement,
+  SVGFESpecularLightingElement,
+  SVGFESpotLightElement,
+  SVGFETileElement,
+  SVGFETurbulenceElement,
+  SVGFilterElement,
+  SVGFontElement,
+  SVGForeignObjectElement,
+  SVGGElement,
+  SVGGeometryElement,
+  SVGGradientElement,
+  SVGGraphicsElement,
+  SVGImageElement,
+  SVGLength,
+  SVGLengthList,
+  SVGLineElement,
+  SVGLinearGradientElement,
+  SVGMPathElement,
+  SVGMarkerElement,
+  SVGMaskElement,
+  SVGMatrix,
+  SVGMetadataElement,
+  SVGNumber,
+  SVGNumberList,
+  SVGPathElement,
+  SVGPatternElement,
+  SVGPoint,
+  SVGPointList,
+  SVGPolygonElement,
+  SVGPolylineElement,
+  SVGPreserveAspectRatio,
+  SVGRadialGradientElement,
+  SVGRect,
+  SVGRectElement,
+  SVGSVGElement,
+  SVGScriptElement,
+  SVGSetElement,
+  SVGStopElement,
+  SVGStringList,
+  SVGStyleElement,
+  SVGSwitchElement,
+  SVGSymbolElement,
+  SVGTRefElement,
+  SVGTSpanElement,
+  SVGTextContentElement,
+  SVGTextElement,
+  SVGTextPathElement,
+  SVGTextPositioningElement,
+  SVGTitleElement,
+  SVGTransform,
+  SVGTransformList,
+  SVGUnitTypes,
+  SVGUseElement,
+  SVGViewElement,
+  SVGViewSpec,
   ScrollTimeline,
   ShadowRoot,
   StaticRange,

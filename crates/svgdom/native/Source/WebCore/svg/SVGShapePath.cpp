@@ -25,7 +25,9 @@
 #include "DOMSVGLayers.h"
 #include "NodeName.h"
 #include "Path.h"
+#include "SVGCircleElement.h"
 #include "SVGElementTypeHelpers.h"
+#include "SVGEllipseElement.h"
 #include "SVGLengthContext.h"
 #include "SVGLineElement.h"
 #include "SVGNames.h"
@@ -34,9 +36,120 @@
 #include "SVGPointList.h"
 #include "SVGPolygonElement.h"
 #include "SVGPolylineElement.h"
+#include "SVGRectElement.h"
 #include "SVGUseElement.h"
+#include "StyleComputedStyle+GettersInlines.h"
 
 namespace WebCore {
+
+static Path pathFromCircleElement(const SVGCircleElement& element, const Style::ComputedStyle& style)
+{
+    Path path;
+    auto usedZoom = style.usedZoomForLength();
+    SVGLengthContext lengthContext(&element);
+    float r = lengthContext.valueForLength(style.r(), usedZoom);
+    if (r > 0) {
+        float cx = lengthContext.valueForLength(style.cx(), usedZoom, SVGLengthMode::Width);
+        float cy = lengthContext.valueForLength(style.cy(), usedZoom, SVGLengthMode::Height);
+        path.addEllipseInRect(FloatRect(cx - r, cy - r, r * 2, r * 2));
+    }
+    return path;
+}
+
+static Path pathFromEllipseElement(const SVGEllipseElement& element, const Style::ComputedStyle& style)
+{
+    SVGLengthContext lengthContext(&element);
+
+    // Per SVG 2 §10.4: an `auto` value for either rx or ry is converted to the
+    // used value of the other property. If both are auto, both used values are 0.
+    auto& rxStyle = style.rx();
+    auto& ryStyle = style.ry();
+    if (rxStyle.isAuto() && ryStyle.isAuto())
+        return { };
+
+    auto usedZoom = style.usedZoomForLength();
+
+    float rx, ry;
+    if (rxStyle.isAuto())
+        rx = ry = lengthContext.valueForLength(ryStyle, usedZoom, SVGLengthMode::Height);
+    else if (ryStyle.isAuto())
+        ry = rx = lengthContext.valueForLength(rxStyle, usedZoom, SVGLengthMode::Width);
+    else {
+        rx = lengthContext.valueForLength(rxStyle, usedZoom, SVGLengthMode::Width);
+        ry = lengthContext.valueForLength(ryStyle, usedZoom, SVGLengthMode::Height);
+    }
+
+    if (rx <= 0 || ry <= 0)
+        return { };
+
+    Path path;
+    float cx = lengthContext.valueForLength(style.cx(), usedZoom, SVGLengthMode::Width);
+    float cy = lengthContext.valueForLength(style.cy(), usedZoom, SVGLengthMode::Height);
+    path.addEllipseInRect(FloatRect(cx - rx, cy - ry, rx * 2, ry * 2));
+    return path;
+}
+
+static Path pathFromRectElement(const SVGRectElement& element, const Style::ComputedStyle& style)
+{
+    auto usedZoom = style.usedZoomForLength();
+    SVGLengthContext lengthContext(&element);
+    auto size = FloatSize {
+        lengthContext.valueForLength(style.width(), usedZoom, SVGLengthMode::Width),
+        lengthContext.valueForLength(style.height(), usedZoom, SVGLengthMode::Height)
+    };
+
+    if (size.isEmpty())
+        return { };
+
+    auto location = FloatPoint {
+        lengthContext.valueForLength(style.x(), usedZoom, SVGLengthMode::Width),
+        lengthContext.valueForLength(style.y(), usedZoom, SVGLengthMode::Height)
+    };
+
+    auto radii = FloatSize {
+        lengthContext.valueForLength(style.rx(), usedZoom, SVGLengthMode::Width),
+        lengthContext.valueForLength(style.ry(), usedZoom, SVGLengthMode::Height)
+    };
+
+    // Per SVG spec: if one of radii.x() and radii.y() is auto or negative, then the other corner
+    // radius value is used. If both are auto or negative, then they are both set to 0.
+    if (style.rx().isAuto() || radii.width() < 0)
+        radii.setWidth(std::max(0.f, radii.height()));
+    if (style.ry().isAuto() || radii.height() < 0)
+        radii.setHeight(std::max(0.f, radii.width()));
+
+    Path path;
+    if (radii.width() <= 0 && radii.height() <= 0) {
+        path.addRect({ location, size });
+        return path;
+    }
+
+    // The used values of ‘rx’ and 'ry' for a ‘rect’ are never more than 50% of the used
+    // value of width for the same shape.
+    radii.constrainedBetween(radii, size / 2);
+
+    // FIXME: We currently enforce using beziers here, as at least on CoreGraphics/Lion, as
+    // the native method uses a different line dash origin, causing svg/custom/dashOrigin.svg to fail.
+    // See bug https://bugs.webkit.org/show_bug.cgi?id=79932 which tracks this issue.
+    path.addRoundedRect(FloatRect { location, size }, radii, PathRoundedRect::Strategy::PreferBezier);
+    return path;
+}
+
+Path styledShapeElementPath(const SVGElement& element, const Style::ComputedStyle& style)
+{
+    switch (element.tagQName().nodeName()) {
+    case ElementNames::SVG::circle:
+        return pathFromCircleElement(uncheckedDowncast<SVGCircleElement>(element), style);
+    case ElementNames::SVG::ellipse:
+        return pathFromEllipseElement(uncheckedDowncast<SVGEllipseElement>(element), style);
+    case ElementNames::SVG::rect:
+        return pathFromRectElement(uncheckedDowncast<SVGRectElement>(element), style);
+    default:
+        break;
+    }
+
+    return { };
+}
 
 static Path pathFromLineElement(const SVGLineElement& element)
 {
@@ -123,6 +236,78 @@ Path shapeElementPath(const SVGElement& element)
     }
 
     return { };
+}
+
+static Path pathFromCircleAttributes(const SVGCircleElement& element)
+{
+    SVGLengthContext lengthContext(&element);
+    auto r = element.r().value(lengthContext);
+    if (r <= 0)
+        return { };
+
+    Path path;
+    path.addEllipseInRect(FloatRect(element.cx().value(lengthContext) - r, element.cy().value(lengthContext) - r, r * 2, r * 2));
+    return path;
+}
+
+// `rx` and `ry` of an ellipse or a rect. One that is missing or negative is `auto`: it takes the value of the other.
+template<typename ShapeElement> static FloatSize radiiFromAttributes(const ShapeElement& element, const SVGLengthContext& lengthContext)
+{
+    auto rx = element.hasAttributeWithoutSynchronization(SVGNames::rxAttr) ? element.rx().value(lengthContext) : -1;
+    auto ry = element.hasAttributeWithoutSynchronization(SVGNames::ryAttr) ? element.ry().value(lengthContext) : -1;
+    if (rx < 0)
+        rx = std::max(0.f, ry);
+    if (ry < 0)
+        ry = rx;
+    return { rx, ry };
+}
+
+static Path pathFromEllipseAttributes(const SVGEllipseElement& element)
+{
+    SVGLengthContext lengthContext(&element);
+    auto radii = radiiFromAttributes(element, lengthContext);
+    if (radii.isEmpty())
+        return { };
+
+    Path path;
+    auto center = FloatPoint { element.cx().value(lengthContext), element.cy().value(lengthContext) };
+    path.addEllipseInRect(FloatRect { center - radii, radii * 2 });
+    return path;
+}
+
+static Path pathFromRectAttributes(const SVGRectElement& element)
+{
+    SVGLengthContext lengthContext(&element);
+    auto rect = FloatRect { element.x().value(lengthContext), element.y().value(lengthContext), element.width().value(lengthContext), element.height().value(lengthContext) };
+    if (rect.isEmpty())
+        return { };
+
+    Path path;
+    auto radii = radiiFromAttributes(element, lengthContext);
+    if (radii.isEmpty())
+        path.addRect(rect);
+    else
+        path.addRoundedRect(rect, radii.shrunkTo(rect.size() / 2), PathRoundedRect::Strategy::PreferBezier);
+    return path;
+}
+
+Path shapeElementPathWithoutRenderer(const SVGElement& element)
+{
+    auto name = element.tagQName().nodeName();
+    if (name != ElementNames::SVG::circle && name != ElementNames::SVG::ellipse && name != ElementNames::SVG::rect)
+        return shapeElementPath(element);
+
+    if (CheckedPtr style = const_cast<SVGElement&>(element).computedStyle())
+        return styledShapeElementPath(element, *style);
+
+    switch (name) {
+    case ElementNames::SVG::circle:
+        return pathFromCircleAttributes(uncheckedDowncast<SVGCircleElement>(element));
+    case ElementNames::SVG::ellipse:
+        return pathFromEllipseAttributes(uncheckedDowncast<SVGEllipseElement>(element));
+    default:
+        return pathFromRectAttributes(uncheckedDowncast<SVGRectElement>(element));
+    }
 }
 
 } // namespace WebCore

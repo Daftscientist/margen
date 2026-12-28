@@ -466,6 +466,8 @@ native/Source/WebCore/svg/SVGPathAbsoluteConverter.h	webkit/Source/WebCore/svg/S
 native/Source/WebCore/svg/SVGPathBlender.cpp	webkit/Source/WebCore/svg/SVGPathBlender.cpp	identical	-	-
 native/Source/WebCore/svg/SVGPathBlender.h	webkit/Source/WebCore/svg/SVGPathBlender.h	identical	-	-
 native/Source/WebCore/svg/SVGPathByteStreamOperations.cpp	webkit/Source/WebCore/svg/SVGPathByteStreamOperations.cpp	added	-	be6ec138 R2b: path data include fixes and the split of SVGPathUtilities.cpp (G2 R step 2, S10)
+native/Source/WebCore/svg/SVGPathData.cpp	-	added	-	-
+native/Source/WebCore/svg/SVGPathData.h	-	added	-	-
 native/Source/WebCore/svg/SVGPathElement.cpp	webkit/Source/WebCore/svg/SVGPathElement.cpp	modified	webkit/Source/WebCore/svg/SVGPathElement.cpp	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements); c2327d27 G3 SV2: SVG element renderer and style calls go through the DOMSVG interfaces; c7bda289 G3 SV2: route remaining DOM geometry and renderer guards through SVG services; 810884c1 G3 SV2: preserve SVG notifications, checked lifetimes and supplied filter paint
 native/Source/WebCore/svg/SVGPathElement.h	webkit/Source/WebCore/svg/SVGPathElement.h	modified	webkit/Source/WebCore/svg/SVGPathElement.h	96da779f G3 SV2: SVG renderer creation moves into the render layer (26 elements)
 native/Source/WebCore/svg/SVGPathSegImpl.h	webkit/Source/WebCore/svg/SVGPathSegImpl.h	identical	-	-
