@@ -90,7 +90,7 @@ public:
     WTF_EXPORT_PRIVATE void NODELETE setMemoryFootprintPollIntervalForTesting(Seconds);
     WTF_EXPORT_PRIVATE void setShouldUsePeriodicMemoryMonitor(bool);
 
-#if OS(LINUX)
+#if OS(LINUX) || USE(MARGEN_PLATFORM)
     WTF_EXPORT_PRIVATE void triggerMemoryPressureEvent(bool isCritical);
 #endif
 
@@ -236,7 +236,7 @@ private:
 
     Configuration m_configuration;
 
-#if OS(LINUX)
+#if OS(LINUX) || USE(MARGEN_PLATFORM)
     RunLoop::Timer m_holdOffTimer;
     void holdOffTimerFired();
 #endif

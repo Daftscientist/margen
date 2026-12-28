@@ -106,7 +106,7 @@ Trees and objects can be used from any thread: every native call runs on the pro
 |---|---|
 | Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md) (WTF), [`cssparse`](../cssparse/README.md) (the CSS model), [`domtree`](../domtree/README.md) (the DOM), [`markdom`](../markdom/README.md) and [`svgdom`](../svgdom/README.md) (the HTML and SVG elements), [`cssstyle`](../cssstyle/README.md) (computed style), [`animtimeline`](../animtimeline/README.md), [`rendertree`](../rendertree/README.md) (what is displayed, and the text of it), [`fontcore`](../support/fontcore/README.md) and [`resload`](../support/resload/README.md) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). |
+| System libraries | Those of `margen-wtf` (ICU). |
 
 ## Inside: the C++ it owns
 

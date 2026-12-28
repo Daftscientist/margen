@@ -31,6 +31,7 @@
 #include "HitTestResult.h"
 #include "InlineIteratorLineBoxInlines.h"
 #include "RenderBoxInlines.h"
+#include "RenderElementStyleInlines.h"
 #include "RenderMultiColumnSpannerPlaceholder.h"
 #include "RenderView.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"

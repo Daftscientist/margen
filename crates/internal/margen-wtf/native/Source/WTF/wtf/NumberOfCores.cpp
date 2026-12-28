@@ -31,7 +31,9 @@
 #include <wtf/text/ASCIILiteral.h>
 #include <wtf/text/StringToIntegerConversion.h>
 
-#if OS(LINUX)
+#if USE(MARGEN_PLATFORM)
+#include <margen/platform.h>
+#elif OS(LINUX)
 #include <unistd.h>
 #endif
 
@@ -59,7 +61,10 @@ int numberOfProcessorCores()
         SAFE_FPRINTF(stderr, "WARNING: failed to parse %s=%s\n", coresEnvName, coresEnv);
     }
 
-#if OS(LINUX)
+#if USE(MARGEN_PLATFORM)
+    UNUSED_PARAM(defaultIfUnavailable);
+    s_numberOfCores = static_cast<int>(margen_platform_processor_count());
+#elif OS(LINUX)
     long sysconfResult = sysconf(_SC_NPROCESSORS_ONLN);
 
     s_numberOfCores = sysconfResult < 0 ? defaultIfUnavailable : static_cast<int>(sysconfResult);

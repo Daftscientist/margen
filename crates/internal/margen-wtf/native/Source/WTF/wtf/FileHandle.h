@@ -46,7 +46,11 @@ enum class MappedFileMode : bool;
 
 typedef int PlatformFileHandle;
 const PlatformFileHandle invalidPlatformFileHandle = -1;
+#if USE(MARGEN_PLATFORM)
+typedef uint64_t PlatformFileID;
+#else
 typedef ino_t PlatformFileID;
+#endif
 using PlatformHandleTraits = IntegralMarkableTraits<int, invalidPlatformFileHandle>;
 
 enum class FileSeekOrigin {

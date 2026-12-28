@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Measure release products on Depot and compare their byte counts. See docs/SIZE.md."""
+"""Compare the byte counts of release products with their budget. See docs/SIZE.md."""
 import argparse
 import graphlib
 import json
@@ -16,12 +16,15 @@ BUDGET = ROOT / "scripts/size-budget.tsv"
 ENGINE = "margen_render"
 
 
-def packages():
-    """Order workspace packages after their libraries to make build times easier to read."""
+def workspace():
     metadata = subprocess.check_output(
         ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"], cwd=ROOT
     )
-    members = json.loads(metadata)["packages"]
+    return json.loads(metadata)["packages"]
+
+
+def packages(members):
+    """Order workspace packages after their libraries to make build times easier to read."""
     names = {package["name"] for package in members}
     graph = graphlib.TopologicalSorter()
     for package in sorted(members, key=lambda p: p["name"]):
@@ -34,37 +37,10 @@ def packages():
     return list(graph.static_order())
 
 
-# margen-build exports only /out. Add a measurement step after all of its
-# builds and tests. The secret and compiler cache mounts end before this RUN.
-MEASURE = r"""
-RUN set -eu; cd target/release; \
-    for c in $CRATES; do \
-      if [ "$c" = html-to-png ]; then \
-        strip -o /tmp/stripped "$c"; file=/tmp/stripped; \
-      else \
-        file="lib$(echo "$c" | tr - _).rlib"; \
-      fi; \
-      bytes=$(stat -c %s "$file"); printf '%s\t%s\n' "$c" "$bytes"; \
-    done > /out/sizes.tsv; \
-    rustc --version > /out/toolchain.txt; clang++-20 --version >> /out/toolchain.txt
-"""
-
-
-def measure_with_depot(args):
-    """DEPOT_BIN hook for scripts/margen-build. Keep the original context allowlist."""
-    recipe = Path(".depot/cargo.Dockerfile")
-    index = args.index("-f") + 1
-    if args[index] != str(recipe):
-        raise ValueError("expected the margen-build Cargo recipe")
-    before, marker, after = recipe.read_text().partition("\nFROM scratch\n")
-    if not marker:
-        raise ValueError("cannot find the Cargo export stage")
-    with tempfile.TemporaryDirectory(dir=".margen-build") as directory:
-        measured = Path(directory) / recipe.name
-        measured.write_text(before + MEASURE + marker + after)
-        shutil.copyfile(str(recipe) + ".dockerignore", str(measured) + ".dockerignore")
-        args[index] = str(measured)
-        return subprocess.call(["depot", *args])
+def measured(members):
+    """The packages that scripts/gha-build/crates.sh measures: all with a library. margen-examples has none: it is many
+    small programs around the library that is measured already."""
+    return {package["name"] for package in members for target in package["targets"] if set(target["kind"]) & {"lib", "rlib"}}
 
 
 def byte_counts(lines, expected, source):
@@ -195,16 +171,18 @@ def main():
     if args.icu:
         return measure_icu(args.icu, args.output_dir)
 
-    names = packages()
+    members = workspace()
+    names = packages(members)
+    products = [name for name in names if name in measured(members)]
     if args.packages:
         print(*names)
         return
-    limits = byte_counts(args.budget.read_text().splitlines(), names + [ENGINE], args.budget)
+    limits = byte_counts(args.budget.read_text().splitlines(), products + [ENGINE], args.budget)
     if args.selftest:
         return selftest()
     if args.check_crates:
         directory = args.check_crates
-        sizes = byte_counts((directory / "sizes.tsv").read_text().splitlines(), names, "sizes.tsv")
+        sizes = byte_counts((directory / "sizes.tsv").read_text().splitlines(), products, "sizes.tsv")
         times = crate_times((directory / "results.txt").read_text().splitlines(), names)
     else:
         directory = args.check_engine
@@ -215,8 +193,6 @@ def main():
 
 if __name__ == "__main__":
     try:
-        if sys.argv[1:2] == ["build"]:
-            sys.exit(measure_with_depot(sys.argv[1:]))
         sys.exit(main())
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         sys.exit(f"size-report: {error}")

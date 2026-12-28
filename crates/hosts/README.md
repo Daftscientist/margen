@@ -1,6 +1,6 @@
 # Hosts
 
-What the engine takes from the operating system, implemented outside the engine. The crates under [`crates/`](../) know no operating system: they ask [`margen-platform`](../internal/margen-platform/README.md) for threads, locks, clocks, memory pages, stack bounds, fonts and random bytes, and a host answers. Window, input and drawing adapters are hosts too, in the wider sense of [ARCHITECTURE.md](../../docs/ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside); the ones here are the platform hosts.
+What the engine takes from the operating system, implemented outside the engine. The crates under [`crates/`](../) know no operating system: they ask [`margen-platform`](../internal/margen-platform/README.md) for threads, locks, clocks, memory pages, stack bounds, fonts, files, the time zone and random bytes, and a host answers. Window, input and drawing adapters are hosts too, in the wider sense of [ARCHITECTURE.md](../../docs/ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside); the ones here are the platform hosts.
 
 | Crate | What it does |
 |---|---|

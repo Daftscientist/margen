@@ -6,7 +6,7 @@ Margen supports five languages: Rust, C, C++, Python and JavaScript on Bun. Each
 
 **What you get.** The `Window` and the web API (the DOM, the HTML elements, the CSS object model, events) with the `Style` engine, which gives `getComputedStyle()`, and the `Layout` engine, which gives the geometry of elements (`getBoundingClientRect()`, `offsetTop`). Pictures and the other crates' own APIs (parsing, layout, painting on their own) are not in the packages. All five languages have the same API ([what is left](STUBS.md#bindings-on-the-real-engine-2026-12-22)). Nothing is fetched and no script runs.
 
-**Platform.** Linux on x86-64 with glibc 2.38 or newer (Ubuntu 24.04, Debian 13, Fedora 39 and newer). macOS, Windows and ARM Linux are not built yet; use [the source build](#from-source) where the engine builds, which today is Linux only.
+**Platform.** Linux on x86-64 with glibc 2.38 or newer (Ubuntu 24.04, Debian 13, Fedora 39 and newer). macOS, Windows and ARM Linux have no packages yet; [build from source](#from-source) there: the engine builds on macOS (Apple silicon) and on Windows, where you have to set [a linker option](PLATFORMS.md#the-linker-option-on-windows), but no package uses those builds yet ([PLATFORMS.md](PLATFORMS.md)).
 
 | Language | Install | Needs on the machine |
 |---|---|---|
@@ -142,7 +142,7 @@ These are not supported languages ([BINDINGS.md](BINDINGS.md#supported-languages
 
 ## From source
 
-For a platform without a prebuilt engine, for working on Margen, or to use only some of the crates (the DOM without style, say), build from the repository. This is the slow path: it compiles WebKit's C++, and needs Linux, clang 20, Python 3 and the engine's system libraries ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+For a platform without a prebuilt engine, for working on Margen, or to use only some of the crates (the DOM without style, say), build from the repository. This is the slow path: it compiles WebKit's C++, and needs clang 20, Python 3 and the engine's system libraries, on Linux, or on macOS or Windows as [PLATFORMS.md](PLATFORMS.md) describes ([CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 ```sh
 git clone https://github.com/Daftscientist/margen && cd margen

@@ -8,6 +8,9 @@ repository.workspace = true
 links = "margen_skia"
 build = "build.rs"
 
+[dependencies]
+margen-platform = { path = "../margen-platform" }
+
 [build-dependencies]
 margen-build = { path = "../margen-build" }
 cc = { version = "1", features = ["parallel"] }
