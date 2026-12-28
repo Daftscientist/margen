@@ -277,9 +277,9 @@ fn a_select_on_a_page_that_is_laid_out_takes_many_options() {
 
     let start = std::time::Instant::now();
     for _ in 0..10_000 {
-        select.append_child(&document.create_element("option").unwrap()).unwrap();
+        select.append_child(&document.create_element("option", None).unwrap()).unwrap();
     }
-    let last = document.create_element("option").unwrap();
+    let last = document.create_element("option", None).unwrap();
     last.set_text_content(Some("a much longer option"));
     select.append_child(&last).unwrap();
     assert!(start.elapsed().as_secs() < 5, "{:?}", start.elapsed());
