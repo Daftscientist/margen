@@ -28,6 +28,7 @@
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPropertyOwnerRegistry.h"
@@ -67,20 +68,20 @@ void SVGFEDropShadowElement::setStdDeviation(float x, float y)
 void SVGFEDropShadowElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)
 {
     switch (name.nodeName()) {
-    case AttributeNames::stdDeviationAttr:
-        if (auto result = parseNumberOptionalNumber(newValue)) {
-            m_stdDeviationX->setBaseValInternal(result->first);
-            m_stdDeviationY->setBaseValInternal(result->second);
-        }
+    case AttributeNames::stdDeviationAttr: {
+        auto [x, y] = numberPairOrInitialValue(newValue, 2);
+        m_stdDeviationX->setBaseValInternal(x);
+        m_stdDeviationY->setBaseValInternal(y);
         break;
+    }
     case AttributeNames::inAttr:
         Ref { m_in1 }->setBaseValInternal(newValue);
         break;
     case AttributeNames::dxAttr:
-        m_dx->setBaseValInternal(newValue.toFloat());
+        m_dx->setBaseValInternal(numberOrInitialValue(newValue, 2));
         break;
     case AttributeNames::dyAttr:
-        m_dy->setBaseValInternal(newValue.toFloat());
+        m_dy->setBaseValInternal(numberOrInitialValue(newValue, 2));
         break;
     default:
         break;

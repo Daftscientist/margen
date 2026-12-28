@@ -30,6 +30,7 @@
 #include "ElementRendererKind.h"
 #include "NodeDocument.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"
 #include "Settings.h"
@@ -73,15 +74,14 @@ void SVGMarkerElement::attributeChanged(const QualifiedName& name, const AtomStr
     auto parseError = SVGParsingError::None;
     switch (name.nodeName()) {
     case AttributeNames::markerUnitsAttr: {
-        auto propertyValue = SVGPropertyTraits<SVGMarkerUnitsType>::fromString(*this, newValue);
-        if (propertyValue != SVGMarkerUnitsType::Unknown)
-            Ref { m_markerUnits }->setBaseValInternal<SVGMarkerUnitsType>(propertyValue);
+        Ref { m_markerUnits }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGMarkerUnitsType::StrokeWidth));
         break;
     }
     case AttributeNames::orientAttr: {
         auto pair = SVGPropertyTraits<std::pair<SVGAngleValue, SVGMarkerOrientType>>::fromString(*this, newValue);
         m_orientAngle->setBaseValInternal(pair.first);
-        Ref { m_orientType }->setBaseValInternal(pair.second);
+        // A wrong value is the initial one, an angle of 0.
+        Ref { m_orientType }->setBaseValInternal(pair.second == SVGMarkerOrientUnknown ? SVGMarkerOrientAngle : pair.second);
         break;
     }
     case AttributeNames::refXAttr:

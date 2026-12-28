@@ -215,8 +215,9 @@ pub fn extra_headers(_g: Group, group: &str) -> &'static [&'static str] {
             "ShadowRoot.h",
         ],
         "html" | "ui_events" => &["EventInterfaces.h", "HTMLNames.h"],
-        // SVGAnimatedLength and the other animated attributes are names for templates.
-        "svg" => &["SVGAnimatedPropertyImpl.h"],
+        // SVGAnimatedLength and the other animated attributes are names for templates. The path data types are ours, and
+        // SVGPathElement.h only names them.
+        "svg" => &["SVGAnimatedPropertyImpl.h", "SVGPathData.h"],
         "web_animations" => &["CSSNumericValue.h", "NodeDocument.h", "WebAnimationTime.h"],
         _ => &[],
     }

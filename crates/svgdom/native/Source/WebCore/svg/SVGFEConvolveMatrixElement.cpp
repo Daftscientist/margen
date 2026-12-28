@@ -24,6 +24,7 @@
 #include "CommonAtomStrings.h"
 #include "NodeDocument.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
@@ -90,10 +91,8 @@ void SVGFEConvolveMatrixElement::attributeChanged(const QualifiedName& name, con
         break;
     }
     case AttributeNames::edgeModeAttr: {
-        EdgeModeType propertyValue = SVGPropertyTraits<EdgeModeType>::fromString(*this, newValue);
-        if (propertyValue != EdgeModeType::Unknown)
-            Ref { m_edgeMode }->setBaseValInternal<EdgeModeType>(propertyValue);
-        else
+        Ref { m_edgeMode }->setBaseValInternal(keywordOrInitialValue(*this, newValue, EdgeModeType::Duplicate));
+        if (!newValue.isNull() && SVGPropertyTraits<EdgeModeType>::fromString(*this, newValue) == EdgeModeType::Unknown)
             protect(protect(document())->svgExtensions())->reportWarning(makeString("feConvolveMatrix: problem parsing edgeMode=\""_s, newValue, "\". Filtered element will not be displayed."_s));
         break;
     }
@@ -113,7 +112,7 @@ void SVGFEConvolveMatrixElement::attributeChanged(const QualifiedName& name, con
         break;
     }
     case AttributeNames::biasAttr:
-        m_bias->setBaseValInternal(newValue.toFloat());
+        m_bias->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::targetXAttr:
         m_targetX->setBaseValInternal(parseInteger<unsigned>(newValue).value_or(0));
@@ -136,11 +135,8 @@ void SVGFEConvolveMatrixElement::attributeChanged(const QualifiedName& name, con
         break;
     }
     case AttributeNames::preserveAlphaAttr:
-        if (newValue == trueAtom())
-            m_preserveAlpha->setBaseValInternal(true);
-        else if (newValue == falseAtom())
-            m_preserveAlpha->setBaseValInternal(false);
-        else
+        m_preserveAlpha->setBaseValInternal(newValue == trueAtom());
+        if (!newValue.isNull() && newValue != trueAtom() && newValue != falseAtom())
             protect(protect(document())->svgExtensions())->reportWarning(makeString("feConvolveMatrix: problem parsing preserveAlphaAttr=\""_s, newValue, "\". Filtered element will not be displayed."_s));
         break;
     default:

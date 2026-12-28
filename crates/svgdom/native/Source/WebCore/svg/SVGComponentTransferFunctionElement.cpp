@@ -23,6 +23,7 @@
 #include "SVGComponentTransferFunctionElement.h"
 
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGComponentTransferFunctionElementInlines.h"
 #include "SVGFEComponentTransferElement.h"
 #include "SVGNames.h"
@@ -54,28 +55,26 @@ void SVGComponentTransferFunctionElement::attributeChanged(const QualifiedName& 
 {
     switch (name.nodeName()) {
     case AttributeNames::typeAttr: {
-        ComponentTransferType propertyValue = SVGPropertyTraits<ComponentTransferType>::fromString(*this, newValue);
-        if (std::to_underlying(propertyValue))
-            m_type->setBaseValInternal<ComponentTransferType>(propertyValue);
+        m_type->setBaseValInternal(keywordOrInitialValue(*this, newValue, ComponentTransferType::FECOMPONENTTRANSFER_TYPE_IDENTITY));
         break;
     }
     case AttributeNames::tableValuesAttr:
         protect(m_tableValues)->baseVal()->parse(newValue);
         break;
     case AttributeNames::slopeAttr:
-        m_slope->setBaseValInternal(newValue.toFloat());
+        m_slope->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
     case AttributeNames::interceptAttr:
-        m_intercept->setBaseValInternal(newValue.toFloat());
+        m_intercept->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::amplitudeAttr:
-        m_amplitude->setBaseValInternal(newValue.toFloat());
+        m_amplitude->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
     case AttributeNames::exponentAttr:
-        m_exponent->setBaseValInternal(newValue.toFloat());
+        m_exponent->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
     case AttributeNames::offsetAttr:
-        m_offset->setBaseValInternal(newValue.toFloat());
+        m_offset->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     default:
         break;

@@ -28,6 +28,7 @@
 #include "ContainerNodeInlines.h"
 #include "Document.h"
 #include "ElementRendererKind.h"
+#include "SVGAttributeValues.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
@@ -60,9 +61,7 @@ Ref<SVGClipPathElement> SVGClipPathElement::create(const QualifiedName& tagName,
 void SVGClipPathElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)
 {
     if (name == SVGNames::clipPathUnitsAttr) {
-        auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            m_clipPathUnits->setBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
+        m_clipPathUnits->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE));
     }
 
     SVGGraphicsElement::attributeChanged(name, oldValue, newValue, attributeModificationReason);

@@ -21,7 +21,7 @@ The 2,733 script results that are not a pass, by what stands in their way:
 | 234 | The CSS property `d` | off, as in WebKit |
 | 167 | The Window's Layout engine cannot lay out an `<svg>` | `window-treelayout` |
 | 140 | One or a few tests each: `attributeStyleMap` (about 60), presentation attributes for `transform`, computed sizes of elements without a box, script elements that would have to run | see the table |
-| 90 | The SVG 2 path data API (`getPathData()` and the rest) | see the table |
+| 90 | The SVG 2 path data API (`getPathData()` and the rest) | this package |
 | 50 | Tests that wait for a load, a navigation or a server | `loader-2`, `pagerun` |
 | 50 | What is at a point (`elementFromPoint`) | `window-treelayout` |
 | 14 | Interfaces of the page (`MouseEvent`, `Selection`) and the SMIL clock | `pagerun`; SMIL is off |
@@ -32,14 +32,14 @@ The 2,733 script results that are not a pass, by what stands in their way:
 
 | Limit | Where it was written | Cause | Result |
 |---|---|---|---|
-| The SVG DOM is missing from Rust, C, C++, Python and Bun | script tests, BINDINGS.md section 17 | `margen-bindgen` had no group for the SVG interfaces | in work: the `svg` group |
-| Filter primitives build no effect without a render layer | crate README, STUBS | The effect classes draw, and live in `paintlist`, which `svgdom` may not use | in work |
-| SMIL animations do not run | crate README, STUBS | Scope of the project | left out by decision ([svgdom.md](svgdom.md)) |
-| The CSS property `d` | crate README, engine and script tests | WebKit has it switched off | left out by decision; the switch belongs to `crate-settings` |
+| The SVG DOM is missing from Rust, C, C++, Python and Bun | script tests, BINDINGS.md section 17 | `margen-bindgen` had no group for the SVG interfaces | **Fixed**: the `svg` group, in all five languages |
+| Filter primitives build no effect without a render layer | crate README, STUBS | The effect classes draw, and live in `paintlist`, which `svgdom` may not use | Belongs to painting ([decision](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete)). `svgdom` is complete without it, see [below](#the-filter-primitives) |
+| SMIL animations do not run | crate README, STUBS | Scope of the project | Left out by [decision](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete) |
+| The CSS property `d` | crate README, engine and script tests | WebKit has it switched off | Left out by [decision](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete); the switch belongs to `crate-settings` |
 | SVG documents by URL (`<use>`, gradients and patterns from another file) | STUBS, 7 engine tests | `CachedSVGDocument.cpp` is in no crate | `loader-2` |
 | SVG through the `Window`: layout | STUBS, 167 script results | The Layout engine refuses `<svg>` | `window-treelayout` |
 | SVG through the `Window`: drawing | STUBS | `record` is not on the `Window` | `paintcompose` |
-| `<tref>` before its text | STUBS | DOM mutation events are off | left out by decision; SVG 2 has no `<tref>` |
+| `<tref>` before its text | STUBS | DOM mutation events are off | Left out by [decision](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete); SVG 2 has no `<tref>` |
 | SVG elements outside an `<svg>` take no part in animations | STUBS | They have no computed style there | `animtimeline` |
 | `color-interpolation-filters` without the composer | STUBS | The value comes from the style layer | `stylecompose` |
 | `param()` and `link-parameters` (23 engine tests) | svgdom.md | CSS values and functions that WebKit does not have | `cssparse` |
@@ -47,11 +47,27 @@ The 2,733 script results that are not a pass, by what stands in their way:
 | `<foreignObject>` as a stacking context, isolation at the outermost `<svg>` (13 engine tests) | svgdom.md | Decided where layers are made | `rendertree`, outside `rendering/svg` |
 | `context-fill` and `context-stroke` (about 12) | svgdom.md | New CSS values, then the painters | `cssparse`, `paintcompose` |
 | SVG images with a size of their own in `<image>` (5) | svgdom.md | Layout of the image | `boxlayout`, `paintcompose` |
-| The path command `B` (3) | svgdom.md | The path parser does not know it | to decide |
-| `getPathData()`, `setPathData()`, `getPathSegmentAtLength()` (90 script results) | script tests | WebKit does not have them | to decide |
+| The path command `B` (3) | svgdom.md | The path parser does not know it | Left out by [decision](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete): no browser has it |
+| `getPathData()`, `setPathData()`, `getPathSegmentAtLength()` (90 script results) | script tests | WebKit does not have them | **Fixed**: new code in `svgdom` |
 
-## Order
+## The filter primitives
 
-1. The `svg` group of the C interface and of the four languages above it.
-2. The filter primitives.
-3. Failing tests of `svgdom`, the ones that fix most first.
+`feBlend`, `feFlood` and the others do two things. They hold what the author wrote, and they build an effect that draws. The first is `svgdom`'s and is complete. The second is painting:
+
+- The effect classes (`FEBlend` and the rest) work on image buffers and are in `paintlist`. `svgdom` is two layers below it.
+- WebKit's `SVGFilterEffectBuilder.cpp` and Margen's `FilterPainting.cpp`, which make the effects, are in no crate yet. They go with the other painters to `paintcompose`.
+- A change of an attribute reaches the effect: `svgdom` tells the render layer, which updates the effect or has it built again.
+
+The evidence:
+
+- The crate's test `filter_primitives_hold_what_an_effect_is_built_from` reads and changes the primitives through the API in a program without layout or painting.
+- In the whole engine, where the effects are built, 303 of 313 web-platform-tests in `css/filter-effects` pass, and the filter tests of WebKit's own suite that are listed in `tests/layouttests/pass.txt`.
+
+## What the SVG DOM has
+
+Every interface of WebKit's `svg/` folder: all elements, their animated attributes, lengths, angles, points, transforms, matrices and the lists of them, in C (`margen/svg.h`), C++, Rust, Python and Bun. New besides WebKit's own:
+
+- `getPathData()`, `setPathData()` and `getPathSegmentAtLength()`.
+- `getTotalLength()` and `getPointAtLength()` answer for shapes that are not displayed.
+
+What needs layout (`getBBox()`, `getCTM()`, the text metrics) is refused until the Window's Layout engine lays out SVG (`window-treelayout`). Hit tests of a path (`isPointInFill()`) need the drawing library. Not in the API, by decision: the clock of SMIL, `SVGPathSeg`, `decode()`.

@@ -23,6 +23,7 @@
 #include "SVGFEColorMatrixElement.h"
 
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -54,9 +55,7 @@ void SVGFEColorMatrixElement::attributeChanged(const QualifiedName& name, const 
 {
     switch (name.nodeName()) {
     case AttributeNames::typeAttr: {
-        auto propertyValue = SVGPropertyTraits<ColorMatrixType>::fromString(*this, newValue);
-        if (std::to_underlying(propertyValue))
-            Ref { m_type }->setBaseValInternal<ColorMatrixType>(propertyValue);
+        Ref { m_type }->setBaseValInternal(keywordOrInitialValue(*this, newValue, ColorMatrixType::FECOLORMATRIX_TYPE_MATRIX));
         break;
     }
     case AttributeNames::inAttr:

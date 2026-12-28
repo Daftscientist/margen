@@ -29,6 +29,7 @@
 #include "NodeName.h"
 #include "RenderElement.h"
 #include "RenderObject.h"
+#include "SVGAttributeValues.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGFEDiffuseLightingElement.h"
 #include "SVGFEDistantLightElement.h"
@@ -76,34 +77,34 @@ void SVGFELightElement::attributeChanged(const QualifiedName& name, const AtomSt
 {
     switch (name.nodeName()) {
     case AttributeNames::azimuthAttr:
-        m_azimuth->setBaseValInternal(newValue.toFloat());
+        m_azimuth->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::elevationAttr:
-        m_elevation->setBaseValInternal(newValue.toFloat());
+        m_elevation->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::xAttr:
-        m_x->setBaseValInternal(newValue.toFloat());
+        m_x->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::yAttr:
-        m_y->setBaseValInternal(newValue.toFloat());
+        m_y->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::zAttr:
-        m_z->setBaseValInternal(newValue.toFloat());
+        m_z->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::pointsAtXAttr:
-        m_pointsAtX->setBaseValInternal(newValue.toFloat());
+        m_pointsAtX->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::pointsAtYAttr:
-        m_pointsAtY->setBaseValInternal(newValue.toFloat());
+        m_pointsAtY->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::pointsAtZAttr:
-        m_pointsAtZ->setBaseValInternal(newValue.toFloat());
+        m_pointsAtZ->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::specularExponentAttr:
-        m_specularExponent->setBaseValInternal(newValue.toFloat());
+        m_specularExponent->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
     case AttributeNames::limitingConeAngleAttr:
-        m_limitingConeAngle->setBaseValInternal(newValue.toFloat());
+        m_limitingConeAngle->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     default:
         break;
