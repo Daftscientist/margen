@@ -9,6 +9,7 @@ import { NAMES } from "margen";
 import { Animations } from "margen/animtimeline";
 import { Layout } from "margen/boxlayout";
 import { Style } from "margen/cssstyle";
+import { Cache, Controls, Load, Recording } from "margen/loader";
 
 const reference = await Bun.file("reference.html").text();
 const boxes = await Bun.file("boxes.html").text();
@@ -17,11 +18,11 @@ const animated = await Bun.file("animated.html").text();
 const runBoxes = (name, example) => run(name, example, boxes, [new Style(), new Layout()]);
 const runAnimated = (name, example) => run(name, example, animated, [new Style(), new Animations()]);
 
-function run(name, example, html = reference, engines = [new Style()]) {
+async function run(name, example, html = reference, engines = [new Style()]) {
   console.log("==", name);
   const window = new Window({ html, engines });
   try {
-    example(window);
+    await example(window);
   } catch (error) {
     console.log("!", error.message);
   }

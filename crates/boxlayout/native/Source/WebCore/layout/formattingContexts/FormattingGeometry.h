@@ -66,6 +66,11 @@ public:
     ContentHeightAndMargin inlineReplacedContentHeightAndMargin(const ElementBox&, const HorizontalConstraints&, std::optional<VerticalConstraints>, const OverriddenVerticalValues&) const;
     ContentWidthAndMargin inlineReplacedContentWidthAndMargin(const ElementBox&, const HorizontalConstraints&, std::optional<VerticalConstraints>, const OverriddenHorizontalValues&) const;
 
+    // The used width and height of a replaced box's content, with its minimum and maximum sizes applied.
+    LayoutSize usedReplacedContentSize(const ElementBox&, LayoutUnit containingBlockWidth, std::optional<LayoutUnit> containingBlockHeight = std::nullopt) const;
+    // What a replaced box's content adds to the width of a container that is as wide as its content.
+    IntrinsicWidthConstraints replacedContentIntrinsicWidthConstraints(const ElementBox&) const;
+
     LayoutSize inFlowPositionedPositionOffset(const Box&, const HorizontalConstraints&) const;
 
     ContentHeightAndMargin complicatedCases(const Box&, const HorizontalConstraints&, const OverriddenVerticalValues&) const;
@@ -117,6 +122,9 @@ private:
 
     LayoutUnit staticVerticalPositionForOutOfFlowPositioned(const Box&, const VerticalConstraints&) const;
     LayoutUnit staticHorizontalPositionForOutOfFlowPositioned(const Box&, const HorizontalConstraints&) const;
+
+    // Without the containing block's width (measuring a container that is as wide as its content), percentages of it do not count.
+    LayoutSize replacedContentSize(const ElementBox&, std::optional<LayoutUnit> containingBlockWidth, std::optional<LayoutUnit> containingBlockHeight) const;
 
     enum class HeightType { Min, Max, Normal };
     template<HeightType> std::optional<LayoutUnit> computedHeightValue(const Box&, std::optional<LayoutUnit> containingBlockHeight) const;
