@@ -1,6 +1,6 @@
 # Documentation
 
-These documents are for people who work on Margen. To use it, read [the docs site](https://daftscientist.github.io/margen/): guides, examples and a reference for each language. The [README](../README.md) says what Margen is, and shows that [CSS animations and transitions run](../README.md#it-moves) in a `Window`.
+These documents are for people who work on Margen. To use Margen, read [the docs site](https://daftscientist.github.io/margen/): guides, examples and a reference for each language. The [README](../README.md) says what Margen is.
 
 ## Read these first
 

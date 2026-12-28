@@ -47,7 +47,7 @@ card.add_event_listener("click", on_click, {"once": True})
 card.click()
 ```
 
-[`examples/python`](../../examples/python) has five programs to copy from. The wheel from PyPI carries the library and finds it itself. For a library you built, point `MARGEN_LIBRARY` at it, or call `margen.load("/path/to/libmargen.so")` once at the start.
+[`examples/python`](../../examples/python) has five programs to copy from. A released wheel carries the library and finds it itself (none is published yet). For a library you built, point `MARGEN_LIBRARY` at it, or call `margen.load("/path/to/libmargen.so")` once at the start.
 
 ### How the web platform maps to Python
 
