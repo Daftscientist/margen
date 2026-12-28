@@ -448,8 +448,12 @@ void LineBoxBuilder::constructInlineLevelBoxes(LineBox& lineBox)
         if (run.isText()) {
             auto& parentInlineBox = lineBox.parentInlineBox(run);
             parentInlineBox.setHasContent();
-            if (!layoutState().inStandardsMode())
-                InlineQuirks::markAncestorsOfDisplayContentsText(lineBox, parentInlineBox);
+            if (!layoutState().inStandardsMode()) {
+                for (auto* inlineBox = &parentInlineBox; !inlineBox->isRootInlineBox() && InlineQuirks::contentCountsForParentInlineBox(inlineBox->layoutBox());) {
+                    inlineBox = &lineBox.parentInlineBox(*inlineBox);
+                    inlineBox->setHasContent();
+                }
+            }
             if (auto fallbackFonts = collectFallbackFonts(parentInlineBox, run, style); !fallbackFonts.isEmptyIgnoringNullReferences()) {
                 // Adjust non-empty inline box height when glyphs from the non-primary font stretch the box.
                 if (parentInlineBox.isPreferredLineHeightFontMetricsBased()) {
