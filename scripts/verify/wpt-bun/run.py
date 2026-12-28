@@ -5,7 +5,8 @@
 
 Which pages: every testharness.js test file (WPT's rule, scripts/verify/wpt-scope.py) in a directory that
 tests/wpt/scope.tsv marks "in", except the pages the rest of the subset already reads (scripts/verify/wpt_cases.py), so
-that no test is enrolled twice, and pages that cannot run without WPT's server (`.sub.` files, which the server fills in).
+that no test is enrolled twice, and pages that cannot run without WPT's server (`.sub.` files, which the server fills in;
+page.js does it for the pages about loading).
 
 How: gen.py writes the thunks and the API description from the C headers, the thunks are compiled and linked to
 libmargen.so, and each page runs in its own Bun process (page.js), several at a time.
@@ -50,7 +51,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts", "verify"))
 sys.path.insert(0, HERE)
 
 PAGE_TIMEOUT = 90.0   # seconds of real time for one page, the Bun process included
-INCLUDES = ["crates/internal/margen-abi/include", "crates/domtree/webapi", "crates/markdom/webapi",
+INCLUDES = ["crates/loader/include", "crates/internal/margen-abi/include", "crates/domtree/webapi", "crates/markdom/webapi",
             "crates/cssstyle/webapi", "crates/boxlayout/webapi", "crates/animtimeline/webapi", "crates/margen/include"]
 
 
@@ -60,6 +61,17 @@ NOT_THE_ENGINE = [
     ("dom/abort/", "AbortController and AbortSignal are Bun's own here (page.js, KEEP_BUN)"),
     ("css/css-font-loading/", "document.fonts is a stand-in of page.js, with nothing to load"),
 ]
+
+# Directories about the style sheets, fonts and images a page loads. Their windows have the load engine, answered from the
+# checkout (page.js, --load), which the other pages' windows do not have. Their server-filled pages (`.sub.`) run too.
+LOADING = ("content-security-policy/", "html/infrastructure/fetching-resources/", "html/semantics/document-metadata/the-link-element/",
+           "html/semantics/document-metadata/the-style-element/", "html/semantics/embedded-content/the-img-element/")
+
+# The pages of those directories whose windows still load nothing: each says that an image waits until it is scrolled into
+# view, or never loads. A window is never scrolled, so with the load engine it loads such images at once (docs/STUBS.md).
+WAITS_FOR_SCROLLING = tuple("html/semantics/embedded-content/the-img-element/" + name for name in (
+    "move-element-and-scroll.html", "remove-element-and-scroll.html", "not-rendered-below-viewport-image-loading-lazy.html",
+    "not-rendered-image-loading-lazy.html", "image-loading-lazy-relevant-mutations.html"))
 
 # Why an enrolled test did not pass: the first cause whose pattern is found in "<test name> \n <message>".
 ANIMATIONS = "An animation or a transition gives another answer than the test expects"
@@ -110,6 +122,13 @@ def is_testharness(relpath, text):
         and not re.search(r"<link\b[^>]*\brel\s*=\s*[\"']?(?:match|mismatch)\b", text, re.I))
 
 
+def policy_in_headers(file):
+    """Whether WPT's server sends the page with a Content-Security-Policy header. A window takes a page's text only, so it
+    would test the page without its policy."""
+    beside = [file + ending for ending in (".headers", ".sub.headers") if os.path.exists(file + ending)]
+    return any(re.search(r"^content-security-policy(-report-only)?:", open(name, encoding="utf-8").read(), re.I | re.M) for name in beside)
+
+
 def select_pages(wpt, already_read):
     """The testharness.js pages of the "in" directories, sorted, minus `already_read` and the server-filled ones."""
     scope = _scope_module()
@@ -127,10 +146,12 @@ def select_pages(wpt, already_read):
             subdirs[:] = sorted(d for d in subdirs if d != ".git" and "%s/%s" % (rel_dir, d) not in by_path)
             for name in sorted(files):
                 relpath = "%s/%s" % (rel_dir, name)
-                if relpath in already_read or ".sub." in name or not name.endswith((".html", ".htm", ".xhtml", ".xht", ".svg", ".js")):
+                if relpath in already_read or (".sub." in name and not relpath.startswith(LOADING)) or not name.endswith((".html", ".htm", ".xhtml", ".xht", ".svg", ".js")):
                     continue
                 with open(os.path.join(directory, name), encoding="utf-8", errors="replace") as f:
                     text = f.read()
+                if relpath.startswith(LOADING) and policy_in_headers(os.path.join(directory, name)):
+                    continue
                 if scope.is_test(relpath, text) and is_testharness(relpath, text):
                     pages.append(relpath)
     return sorted(pages)
@@ -154,13 +175,32 @@ def trace_name(page):
     return page.replace("/", "__") + ".jsonl"
 
 
+def loads_files(page):
+    """Whether the page's window has the load engine (LOADING)."""
+    return page.startswith(LOADING) and page not in WAITS_FOR_SCROLLING
+
+
 def run_page(page, thunks, api, wpt, traces, bun, out):
+    """The result of one page. With `traces`, its calls are left there for the replay in the other languages."""
+    trace = traces and os.path.join(traces, trace_name(page))
+    if not loads_files(page):
+        return run_once(page, thunks, api, wpt, bun, out, trace=trace)
+    # A replay has no files to give to its window. So the calls of a page that loads are traced in a run of its own, which
+    # loads nothing, as its replay does; that run's results are of no interest.
+    if trace:
+        run_once(page, thunks, api, wpt, bun, out, trace=trace)
+    return run_once(page, thunks, api, wpt, bun, out, load=True)
+
+
+def run_once(page, thunks, api, wpt, bun, out, load=False, trace=None):
     result_file = os.path.join(out, "pages", page.replace("/", "__") + ".json")
     os.makedirs(os.path.dirname(result_file), exist_ok=True)
     cmd = [bun, os.path.join(HERE, "page.js"), "--thunks", thunks, "--api", api, "--wpt", wpt, "--page", page,
            "--timeout-ms", str(int(PAGE_TIMEOUT * 1000 * 0.8)), "--result", result_file]
-    if traces:
-        cmd += ["--trace", os.path.join(traces, trace_name(page))]
+    if load:
+        cmd += ["--load"]
+    if trace:
+        cmd += ["--trace", trace]
     env = dict(os.environ, LC_ALL="C.UTF-8", GSETTINGS_BACKEND="memory")
     try:
         proc = subprocess.run(cmd, capture_output=True, timeout=PAGE_TIMEOUT, env=env)
@@ -344,6 +384,9 @@ def selftest():
     # So the causes add up to the rows that did not pass, a page's own row included.
     late = dict(page, harness="TIMEOUT")
     assert sum(n for _, n, _ in count_causes([late])) == sum(s != "PASS" for s in rows_of(late).values()) == 8
+    # Pages about loading get files, but for those that wait for scrolling.
+    assert loads_files("html/semantics/embedded-content/the-img-element/a.html") and not loads_files("dom/a.html")
+    assert WAITS_FOR_SCROLLING[0].startswith(LOADING) and not loads_files(WAITS_FOR_SCROLLING[0])
     # The parts of a sharded run are all the pages, each once.
     pages = ["%d.html" % i for i in range(11)]
     assert sorted(p for i in range(1, 5) for p in shard_of(pages, i, 4)) == sorted(pages) and parse_shard("2/4") == (2, 4)

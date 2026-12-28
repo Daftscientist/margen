@@ -553,3 +553,172 @@ static void animation_effect_update_timing(margen::Window& window)
     // [example end]
     show_finished();
 }
+
+static const std::string html = "<link rel=stylesheet href='https://example.com/a.css'><h1>Hello</h1>";
+
+static margen::load::Response answer(const margen::load::Request&)
+{
+    return margen::load::Response(200).header("Content-Type", "text/css").body("h1 { color: green }");
+}
+
+static margen::Window open_page()
+{
+    return margen::Window({ .html = html, .engines = { margen::Engine::Style, margen::Load(answer) } });
+}
+
+static margen::load::Recording make_recording()
+{
+    margen::load::Recording recording;
+    margen::load::Controls controls { margen::load::Hook(answer) };
+    controls.record(recording);
+    margen::Window({ .html = html, .engines = { margen::Load(controls.hook()) } }).loaded();
+    return recording;
+}
+
+static void window_loaded(margen::Window&)
+{
+    margen::Window window = open_page();
+    // [example Window.loaded]
+    window.loaded();
+    bool complete = window.document().get_ready_state() == margen::DocumentReadyState::Complete;
+    show_flag("complete", complete);
+    // [example end]
+    show_finished();
+}
+
+static void window_poll_loaded(margen::Window&)
+{
+    margen::Window window = open_page();
+    // [example Window.pollLoaded]
+    while (!window.poll_loaded())
+        std::this_thread::yield(); // your event loop's turn
+    bool complete = window.document().get_ready_state() == margen::DocumentReadyState::Complete;
+    show_flag("complete", complete);
+    // [example end]
+    show_finished();
+}
+
+static void window_event_target(margen::Window&)
+{
+    margen::Window window = open_page();
+    // [example Window.eventTarget]
+    auto listener = margen::EventListener::create([](const margen::Event& event) {
+        std::cout << event.type() << '\n';
+    });
+    window.event_target().add_event_listener("load", &listener);
+    window.loaded();
+    // [example end]
+    show_finished();
+}
+
+static void load_constructor(margen::Window&)
+{
+    // [example Load.constructor]
+    margen::Load load([](const margen::load::Request& request) {
+        if (request.url() != "https://example.com/a.css")
+            return margen::load::Response(404);
+        return margen::load::Response(200).header("Content-Type", "text/css").body("h1 { color: green }");
+    });
+    margen::Window window({
+        .html = "<link rel=stylesheet href='https://example.com/a.css'><h1>Hello</h1>",
+        .engines = { margen::Engine::Style, load },
+    });
+    window.loaded();
+    auto heading = window.document().query_selector("h1").value();
+    auto color = window.get_computed_style(heading).get_property_value("color");
+    show_text("color", color);
+    // [example end]
+    show_finished();
+}
+
+static void controls_constructor(margen::Window&)
+{
+    // [example Controls.constructor]
+    margen::load::Controls controls { margen::load::Hook(answer) };
+    controls.allow(margen::load::Rule().host("*.my-site.example"));
+    controls.limit(MARGEN_LOAD_LIMIT_REQUESTS, 100);
+    margen::Window window({ .html = html, .engines = { margen::Engine::Style, margen::Load(controls.hook()) } });
+    window.loaded();
+    bool loaded = controls.log().at(0).loaded;
+    show_flag("loaded", loaded);
+    // [example end]
+    show_finished();
+}
+
+static void controls_log(margen::Window&)
+{
+    margen::load::Controls controls { margen::load::Hook(answer) };
+    margen::Window window({ .html = html, .engines = { margen::Load(controls.hook()) } });
+    // [example Controls.log]
+    window.loaded();
+    auto entry = controls.log().at(0);
+    auto url = entry.url;
+    auto status = entry.status;
+    show_text("url", url);
+    show_whole("status", status);
+    // [example end]
+    show_finished();
+}
+
+static void recording_constructor(margen::Window&)
+{
+    // [example Recording.constructor]
+    margen::load::Recording recording;
+    margen::load::Controls controls { margen::load::Hook(answer) };
+    controls.record(recording);
+    margen::Window window({ .html = html, .engines = { margen::Engine::Style, margen::Load(controls.hook()) } });
+    window.loaded();
+    size_t answers = recording.size();
+    show_whole("answers", answers);
+    // [example end]
+    show_finished();
+}
+
+static void recording_save(margen::Window&)
+{
+    margen::load::Recording recording = make_recording();
+    // [example Recording.save]
+    std::vector<uint8_t> bytes = recording.save();
+    std::ofstream file("page.recording", std::ios::binary);
+    file.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
+    // [example end]
+    show_finished();
+}
+
+static void recording_load(margen::Window&)
+{
+    std::vector<uint8_t> bytes = make_recording().save();
+    // [example Recording.load]
+    auto recording = margen::load::Recording::load(bytes);
+    size_t answers = recording.size();
+    show_whole("answers", answers);
+    // [example end]
+    show_finished();
+}
+
+static void recording_replay(margen::Window&)
+{
+    margen::load::Recording recording = make_recording();
+    // [example Recording.replay]
+    margen::Window window({ .html = html, .engines = { margen::Engine::Style, margen::Load(recording.replay()) } });
+    window.loaded();
+    // [example end]
+    show_text("color", window.get_computed_style(window.document().query_selector("h1").value()).get_property_value("color"));
+    show_finished();
+}
+
+static void cache_constructor(margen::Window&)
+{
+    // [example Cache.constructor]
+    margen::load::Cache cache(10'000'000);
+    for (int n = 0; n < 2; ++n) {
+        margen::load::Controls controls { margen::load::Hook(answer) };
+        controls.cache(cache);
+        margen::Window window({ .html = html, .engines = { margen::Engine::Style, margen::Load(controls.hook()) } });
+        window.loaded();
+    }
+    size_t responses = cache.size();
+    show_whole("responses", responses);
+    // [example end]
+    show_finished();
+}

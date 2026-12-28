@@ -164,6 +164,7 @@ AREA_ORDER = [
     "CSS cascade, values and syntax", "CSS block and inline layout", "CSS flexbox, grid, tables and columns",
     "CSS text and fonts", "CSS painting and effects", "Animations and transitions", "CSSOM and CSSOM View", "SVG",
     "Events, selection and observers", "Images",
+    "Loading of style sheets, fonts and images",
 ]
 
 

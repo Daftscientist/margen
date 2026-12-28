@@ -7,7 +7,7 @@
  * of JSON.
  *
  *   bun page.js --thunks libwptthunks.so --api api.json --wpt WPT_ROOT --page dom/nodes/Node-cloneNode.html
- *               [--trace FILE] [--timeout-ms 60000]
+ *               [--load] [--trace FILE] [--timeout-ms 60000]
  *
  * The page is parsed into a Margen window (the style, layout and animations engines on, nothing loaded), and its `window` and `document` are
  * Bun's globals, with every interface of the web API (runtime.js). Elements with an id are window properties, and
@@ -32,6 +32,13 @@
  *     the harness timeout, or when nothing but frames was left for QUIET_MS. `animation.ready` and `animation.finished`
  *     are JavaScript's: animations.js has them.
  *
+ * A page or script with `.sub.` in its name is filled in first, as WPT's server does (files.js).
+ *
+ * With --load the window has the load engine too, and its style sheets, fonts and images come from the checkout, answered as
+ * WPT's static file server does: every host name of the test server serves the same files, a `.headers` file beside a
+ * file has its headers. Requests for the server's Python handlers fail. The page asks for what it needs whenever nothing else is left
+ * to run at a moment of the virtual clock, and `load` waits for it.
+ *
  * With --trace, every call into Margen's C interface (and every callback out of it, and what only JavaScript did) is
  * written to FILE as JSON lines: the trace the binding replayers read (docs/TESTING.md, "One test suite, five
  * languages").
@@ -43,6 +50,7 @@ const vm = require('vm');
 const { load } = require('./runtime.js');
 const { rewrite } = require('./classic.js');
 const events = require('./events.js');
+const { serve, fillIn } = require('./files.js');
 const animations = require('./animations.js');
 
 const STATUS = ['PASS', 'FAIL', 'TIMEOUT', 'NOTRUN', 'PRECONDITION_FAILED'];
@@ -64,6 +72,7 @@ function parseArgs(argv) {
     else if (a === '--api') out.api = v();
     else if (a === '--wpt') out.wpt = v();
     else if (a === '--page') out.page = v();
+    else if (a === '--load') out.load = true;
     else if (a === '--trace') out.trace = v();
     else if (a === '--timeout-ms') out.timeoutMs = Number(v());
     else if (a === '--result') out.result = v();
@@ -103,10 +112,12 @@ async function main() {
 
   const pageFile = path.join(args.wpt, args.page);
   const isWrapped = /\.(any|window)\.js$/.test(args.page);
-  const source = fs.readFileSync(pageFile, 'utf8');
+  const written = fs.readFileSync(pageFile, 'utf8');
+  const source = args.page.includes('.sub.') ? fillIn(written, new URL(args.page, ORIGIN + '/')) : written;
   const html = isWrapped ? wrapperFor(args.page, source) : source;
   const pageUrl = new URL(isWrapped ? args.page.replace(/\.js$/, '.html') : args.page, ORIGIN + '/');
-  const { windowPointer, document } = rt.createWindow(html, pageUrl.href, isWrapped ? 'text/html' : contentTypeOf(args.page));
+  const { windowPointer, document } = rt.createWindow(html, pageUrl.href, isWrapped ? 'text/html' : contentTypeOf(args.page),
+    { load: args.load ? rt.loadHook(giveFile) : null });
 
   // ---- The clock -------------------------------------------------------------------------------------------------
   let now = 0;
@@ -248,14 +259,27 @@ async function main() {
 
   // Whether the page's own scripts ever call the engine: the first web API call with one of them on the stack, not
   // counting what this file and testharness.js call for themselves. A page that never does has tested nothing of
-  // Margen's, whatever its tests say (run.py, is_enrolled).
+  // Margen's, whatever its tests say (run.py, is_enrolled). A page that loads also tests it by asking for a file (giveFile).
   let callsEngine = false;
   rt.watchCalls(() => {
     // "at name (file:line:column)"; the frames of this layer and of Bun itself are passed over.
     const script = new Error().stack.split('\n').slice(1).find((frame) => !frame.includes(__dirname) && !/\(?native\b/.test(frame));
-    callsEngine = script !== undefined && !script.includes('/resources/testharness.js');
+    callsEngine ||= script !== undefined && !script.includes('/resources/testharness.js');
     return callsEngine;
   });
+
+  // `new Image(width, height)`: the bindings of a browser make an <img> of the page's document. Only a window that loads has
+  // a use for it: elsewhere the image would never arrive.
+  if (args.load) {
+    g.Image = function Image(width, height) {
+      if (!new.target) throw new TypeError("Constructor Image requires 'new'");
+      const image = document.createElement('img');
+      if (width !== undefined) image.width = width;
+      if (height !== undefined) image.height = height;
+      return image;
+    };
+    g.Image.prototype = rt.classes.get('margen_html_image_element').prototype;
+  }
 
   // ---- Scripts ---------------------------------------------------------------------------------------------------
   // document.currentScript is the script element that is running (the engine runs none, so it would say null).
@@ -278,6 +302,7 @@ async function main() {
         const file = path.join(args.wpt, decodeURIComponent(resolved.pathname));
         if (!file.startsWith(path.resolve(args.wpt)) || !fs.existsSync(file)) { ran.push('missing ' + src); continue; }
         code = fs.readFileSync(file, 'utf8');
+        if (file.includes('.sub.')) code = fillIn(code, resolved);
         name = resolved.pathname;
       }
     } else {
@@ -302,6 +327,7 @@ async function main() {
     document.dispatchEvent(new PageEvent('DOMContentLoaded', { bubbles: true }));
   } catch (e) { reportError(e); }
   await settle();
+  if (args.load) await loadFiles();
   let loadEvent;
   try { loadEvent = new PageEvent('load'); } catch (e) { loadEvent = { type: 'load' }; }
   eventLayer.dispatchToWindow(loadEvent);
@@ -311,6 +337,7 @@ async function main() {
   let quietUntil = now + QUIET_MS;
   while (!done && Date.now() < realDeadline) {
     await settle();
+    if (args.load) await loadFiles();
     if (done) break;
     let next = null;
     for (const [id, t] of timers) if (!next || t.at < next[1].at || (t.at === next[1].at && t.order < next[1].order)) next = [id, t];
@@ -344,6 +371,21 @@ async function main() {
   writeResult(args, result);
   rt.releaseWindow(windowPointer);
   process.exit(0);
+
+  /** The answer to one request of the page. Asking for a file is the engine's work, so it is under test from here on. */
+  function giveFile(url) {
+    callsEngine = true;
+    return serve(args.wpt, url);
+  }
+
+  /** Gives the page the files it asks for, until it asks for none. Its events' listeners may add more. */
+  async function loadFiles() {
+    for (let round = 0; round < 100 && !done; round++) {
+      if (rt.pollLoaded(windowPointer)) break;
+      await settle();
+    }
+    await settle();
+  }
 
   /**
    * One frame, in the order of the HTML standard's "update the rendering": the animations and their events, then the

@@ -17,9 +17,9 @@ css-writing-modes css-multicol css-images css-animations css-transitions css-con
 css-logical css-pseudo css-shapes css-ui css-contain css-cascade css-masking css-conditional mediaqueries cssom
 selectors"
 
-# html/resources and wai-aria/scripts hold helper scripts that in-scope testharness.js pages load.
+# html/resources, wai-aria/scripts and content-security-policy/support hold files that in-scope testharness.js pages load.
 DIRS=(fonts common resources images html/rendering svg css/reference css/support css/filter-effects web-animations
-  html/resources wai-aria/scripts)
+  html/resources wai-aria/scripts content-security-policy/support)
 for m in $CSS_MODULES; do DIRS+=("css/$m"); done
 
 mkdir -p "$ROOT/third_party"
