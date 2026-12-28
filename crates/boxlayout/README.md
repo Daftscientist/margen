@@ -6,7 +6,7 @@
 [![Status: works on its own](https://img.shields.io/badge/status-works_on_its_own-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: Document › Style › **Layout** › Paint (it reads the styles from [`cssstyle`](../cssstyle/README.md) and lays out the tree of [`rendertree`](../rendertree/README.md)). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › Style › **Layout** › Paint (it reads the styles from [`cssstyle`](../cssstyle/README.md) and lays out the tree of [`rendertree`](../rendertree/README.md)). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 Layout turns computed style into geometry: how wide each box is, where it goes, how its margins collapse with its neighbours', where lines of text break and how floats push them aside, how a flex container shares its space and a grid sizes its tracks. This crate is the C++ that does it in WebKit, and nothing else: no painting, page or window. Stop here when you want box geometry for your own renderer: games, terminals, GPU interfaces.
 
@@ -68,7 +68,7 @@ cargo test -p boxlayout
 | | The line boxes of each block that holds inline content |
 | | The geometry each element reports to script: client rects, the bounding rectangle, the offset parent and offsets, the client and scroll sizes |
 
-Text is measured with the fonts of [`fontcore`](../support/fontcore/README.md), which read font files through the font backend your program installs: `textshape::install()` for the fonts on the machine. Without a backend every font is empty and text has no width. After a change to the document, call `TreeLayout::update()`, or `layout()` again. Until then, a `Layout` from `layout()` describes the document as it was. A `TreeLayout` describes it as it was only as long as its boxes are still there: once the change has taken a box away or marked one for layout, it gives no geometry at all until `update()`.
+Text is measured with the fonts of [`fontcore`](../support/fontcore/README.md), which read font files through the font backend your program installs: `textshape::install()` for the [bundled fonts](../../docs/FONTS.md). Without a backend every font is empty and text has no width. After a change to the document, call `TreeLayout::update()`, or `layout()` again. Until then, a `Layout` from `layout()` describes the document as it was. A `TreeLayout` describes it as it was only as long as its boxes are still there: once the change has taken a box away or marked one for layout, it gives no geometry at all until `update()`.
 
 ## What works today, and what is planned
 
