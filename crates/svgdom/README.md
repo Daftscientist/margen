@@ -74,7 +74,7 @@ The crate registers the SVG namespace (the SVG element factory and document exte
 |---|---|
 | Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`cssparse`](../cssparse/README.md), [`domtree`](../domtree/README.md), [`markdom`](../markdom/README.md) (its test build only) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
+| System libraries | That of `margen-wtf` (ICU). HarfBuzz and libxml2 headers must be installed. |
 
 ## Inside: the C++ it compiles
 
@@ -102,7 +102,7 @@ cargo build -p svgdom   # compiles
 cargo test -p svgdom    # links and passes
 ```
 
-Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
+Setup (clang 20 and the ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests: [tests/svg.rs](tests/svg.rs) covers element classes and serialization, `viewBox`, `transform` and length resolution. The example above runs as a documentation test. How SVG is drawn is tested on the whole engine, in the "SVG" area of the [web-platform-tests](../../tests/wpt/README.md).
 

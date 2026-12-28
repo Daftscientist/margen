@@ -40,9 +40,8 @@ fn main() {
     ffi.generate();
 
     // libmargen exports the C API and nothing else. The C functions live in the static libraries of the crates below,
-    // which a linker only takes from when something asks for a symbol, so every public function is named as undefined
-    // (a response file of --undefined options) and then exported by a version script; everything else in the library
-    // stays local. -z defs makes a symbol that nothing defines an error when the library is linked, not when it is loaded.
+    // which a linker only takes from when something asks for a symbol, so the linker is told the name of every public
+    // function (export_c_api, below).
     let mut headers = vec![abi.join("margen/abi.h"), manifest.join("include/margen/margen.h"), manifest.join("include/margen/window.h")];
     headers.push(webapi[2].join("margen/common.h"));
     headers.push(webapi[2].join("margen/dom.h"));
@@ -55,19 +54,7 @@ fn main() {
     names.dedup();
     let list = names.join("\n") + "\n";
     fs::write(out.join("exports.txt"), &list).unwrap();
-    let script = format!("{{\n  global:\n{}  local: *;\n}};\n", names.iter().map(|n| format!("    {n};\n")).collect::<String>());
-    fs::write(out.join("exports.map"), script).unwrap();
-    let undefined: String = names.iter().map(|n| format!("--undefined={n}\n")).collect();
-    fs::write(out.join("undefined.rsp"), undefined).unwrap();
-    println!("cargo:rustc-cdylib-link-arg=-Wl,--version-script={}", out.join("exports.map").display());
-    println!("cargo:rustc-cdylib-link-arg=-Wl,@{}", out.join("undefined.rsp").display());
-    // A sanitizer build (scripts/margen-sanitize) is the exception: it leaves the sanitizer runtime's symbols for the
-    // program that loads a shared library to provide, so they are undefined here by design.
-    let sanitized = std::env::var("CARGO_ENCODED_RUSTFLAGS").is_ok_and(|flags| flags.contains("-fsanitize="));
-    if !sanitized {
-        println!("cargo:rustc-cdylib-link-arg=-Wl,-z,defs");
-    }
-    println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,libmargen.so");
+    export_c_api(&names, &out);
     // The tests compare the library's exports with this list.
     println!("cargo:rustc-env=MARGEN_EXPORTS={}", out.join("exports.txt").display());
 
@@ -76,6 +63,43 @@ fn main() {
     println!("cargo:rerun-if-changed=include");
     for header in &headers {
         println!("cargo:rerun-if-changed={}", header.display());
+    }
+}
+
+/// Tells the linker to take every function of the C API into the shared library and to export those only. Each system's
+/// linker has its own options for it; the names go in files, because there are too many for a command line.
+fn export_c_api(names: &[String], out: &Path) {
+    let lines = |line: &dyn Fn(&str) -> String| names.iter().map(|name| line(name)).collect::<String>();
+    let write = |file: &str, text: String| {
+        let path = out.join(file);
+        fs::write(&path, text).unwrap();
+        // In a response file and on every linker's command line, a forward slash works on Windows too.
+        path.display().to_string().replace('\\', "/")
+    };
+    let link_arg = |arg: String| println!("cargo:rustc-cdylib-link-arg=-Wl,{arg}");
+    match std::env::var("CARGO_CFG_TARGET_OS").unwrap().as_str() {
+        // C names have an underscore in front. A symbol that nothing defines is an error already.
+        "macos" => {
+            link_arg(format!("-exported_symbols_list,{}", write("exports.list", lines(&|name| format!("_{name}\n")))));
+            link_arg(format!("@{}", write("undefined.rsp", lines(&|name| format!("-u\n_{name}\n")))));
+            link_arg("-install_name,@rpath/libmargen.dylib".to_owned());
+        }
+        // An exported name is asked for as well.
+        "windows" => link_arg(format!("@{}", write("exports.rsp", lines(&|name| format!("-Xlink=-export:{name}\n"))))),
+        // Everything but the exported names stays local. -z defs makes a symbol that nothing defines an error when the
+        // library is linked, not when it is loaded.
+        _ => {
+            let script = format!("{{\n  global:\n{}  local: *;\n}};\n", lines(&|name| format!("    {name};\n")));
+            link_arg(format!("--version-script={}", write("exports.map", script)));
+            link_arg(format!("@{}", write("undefined.rsp", lines(&|name| format!("--undefined={name}\n")))));
+            // A sanitizer build (scripts/margen-sanitize) is the exception: it leaves the sanitizer runtime's symbols for
+            // the program that loads a shared library to provide, so they are undefined here by design.
+            let sanitized = std::env::var("CARGO_ENCODED_RUSTFLAGS").is_ok_and(|flags| flags.contains("-fsanitize="));
+            if !sanitized {
+                link_arg("-z,defs".to_owned());
+            }
+            link_arg("-soname,libmargen.so".to_owned());
+        }
     }
 }
 

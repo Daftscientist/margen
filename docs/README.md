@@ -16,6 +16,7 @@ These documents are for people who work on Margen. To use it, read [the docs sit
 | [BINDINGS.md](BINDINGS.md) | The web APIs as a C ABI and the language packages on top of it: the design, the supported languages, the public API |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Setup, building, testing, changing engine code, branches and reviews |
 | [BUILDING.md](BUILDING.md) | Building on GitHub's runners from your checkout, and how long it takes |
+| [PLATFORMS.md](PLATFORMS.md) | Which systems the crates build and run on, what a system has to provide, building for one with no operating system |
 | [DISTRIBUTION.md](DISTRIBUTION.md) | How a release is made |
 
 ## Reference

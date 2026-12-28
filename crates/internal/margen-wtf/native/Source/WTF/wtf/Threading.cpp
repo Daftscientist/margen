@@ -28,7 +28,9 @@
 #include <wtf/Threading.h>
 
 #include <bmalloc/BPlatform.h>
+#if BUSE(LIBPAS)
 #include <bmalloc/pas_process.h>
+#endif
 #include <cstring>
 #include <wtf/DateMath.h>
 #include <wtf/FastMalloc.h>
@@ -271,8 +273,10 @@ Ref<Thread> Thread::create(ASCIILiteral name, Function<void()>&& entryPoint, Thr
 
 void Thread::didExit()
 {
+#if BUSE(LIBPAS)
     if (pas_process_is_shutting_down())
         return;
+#endif
 
     allThreads().remove(*this);
 

@@ -38,6 +38,10 @@ const PRIVATE_DEFINES: &[(&str, Option<&str>)] = &[
     ("SK_GAMMA_APPLY_TO_A8", None),
     ("SK_USER_CONFIG_HEADER", Some("\"./WebKitSkiaConfig.h\"")),
     ("SK_TYPEFACE_FACTORY_FREETYPE", None),
+    // Skia calls the FreeType it is built with, rather than looking for newer functions in a library loaded at run time.
+    ("SK_FREETYPE_MINIMUM_RUNTIME_VERSION_IS_BUILD_VERSION", None),
+    // The number of processors comes from the platform host (src/core/SkExecutor.cpp).
+    ("SK_USE_MARGEN_PLATFORM", None),
     // USE_SKIA_OPENTYPE_SVG, on in the engine: SVG glyphs in OpenType fonts, with the shaper on HarfBuzz.
     ("SK_ENABLE_SVG", None),
     ("SK_DISABLE_LEGACY_SKSHAPER_FUNCTIONS", None),
@@ -146,6 +150,17 @@ fn main() {
         assert!(cmake.contains(source), "{source} is no longer in Skia's CMakeLists.txt; update CONFIGURED_SOURCES");
         sources.insert(source.to_string());
     }
+    // Skia's files that call the operating system. Windows has its own file functions; with no operating system,
+    // shim/no_os.cpp does the work of all of them through the platform host.
+    let no_os = margen_build::no_os();
+    if no_os {
+        for source in ["src/ports/SkOSFile_posix.cpp", "src/core/SkSemaphore.cpp", "src/core/SkThreadID.cpp"] {
+            assert!(sources.remove(source), "{source} is no longer among Skia's sources; update shim/no_os.cpp");
+        }
+    } else if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        assert!(sources.remove("src/ports/SkOSFile_posix.cpp"), "src/ports/SkOSFile_posix.cpp is no longer among Skia's sources");
+        sources.insert("src/ports/SkOSFile_win.cpp".to_string());
+    }
     let x86 = matches!(std::env::var("CARGO_CFG_TARGET_ARCH").as_deref(), Ok("x86_64" | "x86"));
     let per_file_flags: Vec<(&str, &[&str])> = if x86 { vec![SKCMS_HSW, SKCMS_SKX] } else { Vec::new() };
     for (source, _) in &per_file_flags {
@@ -173,20 +188,37 @@ fn main() {
         // Skia's own target flags: exact floating point (no fused multiply-add), and strict aliasing.
         .flag("-ffp-contract=off")
         .flag("-fstrict-aliasing");
+    margen_build::one_struct_layout(&mut base);
     if std::env::var("PROFILE").map(|p| p == "release").unwrap_or(false) {
         base.define("NDEBUG", None);
     }
     base.include(&tree);
     // With cross-language LTO, Skia is compiled to ThinLTO bitcode like the engine's C++.
     margen_build::lto::apply(&mut base);
-    for (name, value) in PUBLIC_DEFINES {
+    let mut public_defines = PUBLIC_DEFINES.to_vec();
+    if margen_build::no_os() {
+        // Skia takes a system it does not know for macOS. This selects the plain C library functions.
+        public_defines.push(("SK_BUILD_FOR_UNIX", None));
+    }
+    for (name, value) in &public_defines {
         base.define(name, *value);
     }
+    // The headers of the libraries, which are not on the compiler's own path on every system.
+    for library in SYSTEM_LIBRARIES {
+        for dir in pkg_config::Config::new().cargo_metadata(false).probe(library).unwrap_or_else(|e| panic!("{library}: {e}")).include_paths {
+            base.include(dir);
+        }
+    }
     // The shim below is a user of Skia and is compiled the way a dependent compiles: the published include
-    // directories and definitions only.
+    // directories and definitions, and the libraries' headers.
     let mut shim = base.clone();
 
     let mut skia = base;
+    // The platform host (margen/platform.h), for the number of processors and for shim/no_os.cpp.
+    skia.include(std::env::var("DEP_MARGEN_PLATFORM_INCLUDE").expect("margen-platform publishes its include directory"));
+    if no_os {
+        skia.file(manifest.join("shim/no_os.cpp"));
+    }
     for (name, value) in PRIVATE_DEFINES {
         skia.define(name, *value);
     }
@@ -195,11 +227,6 @@ fn main() {
     } else {
         // What the engine does when the extra instruction sets are not available.
         skia.define("SKCMS_DISABLE_HSW", None).define("SKCMS_DISABLE_SKX", None);
-    }
-    for library in ["fontconfig", "freetype2", "harfbuzz"] {
-        for dir in pkg_config::Config::new().cargo_metadata(false).probe(library).unwrap_or_else(|e| panic!("{library}: {e}")).include_paths {
-            skia.include(dir);
-        }
     }
     let mut objects = Vec::new();
     for (source, flags) in &per_file_flags {
@@ -239,7 +266,7 @@ fn main() {
     // margen_build::Native::headers takes the first two (and forwards them to the crates above).
     let include = vec![headers, tree.clone()];
     println!("cargo:include={}", std::env::join_paths(&include).expect("include path list").to_string_lossy());
-    println!("cargo:defines={}", margen_build::defines_value(PUBLIC_DEFINES));
+    println!("cargo:defines={}", margen_build::defines_value(&public_defines));
     println!("cargo:lib_dir={}", out.display());
 
     println!("cargo:rerun-if-changed=build.rs");

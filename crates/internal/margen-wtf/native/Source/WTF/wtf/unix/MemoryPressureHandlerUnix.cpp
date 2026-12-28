@@ -28,8 +28,10 @@
 #include "config.h"
 #include <wtf/MemoryPressureHandler.h>
 
+#if HAVE(MALLOC_TRIM)
 #include <malloc.h>
-#include <unistd.h>
+#endif
+#include <wtf/AvailableMemory.h>
 #include <wtf/Logging.h>
 #include <wtf/MainThread.h>
 #include <wtf/MemoryFootprint.h>
@@ -104,7 +106,9 @@ void MemoryPressureHandler::holdOff(Seconds seconds)
 
 static size_t processMemoryUsage()
 {
-#if OS(LINUX)
+#if USE(MARGEN_PLATFORM)
+    return memoryStatus().memoryFootprint;
+#elif OS(LINUX)
     ProcessMemoryStatus memoryStatus;
     currentProcessMemoryStatus(memoryStatus);
     return (memoryStatus.resident - memoryStatus.shared);
@@ -141,8 +145,15 @@ std::optional<MemoryPressureHandler::ReliefLogger::MemoryUsage> MemoryPressureHa
     currentProcessMemoryStatus(memoryStatus);
     return MemoryUsage { memoryStatus.resident - memoryStatus.shared, memoryStatus.resident };
 #else
-    return MemoryUsage {processMemoryUsage(), memoryFootprint()};
+    return MemoryUsage { processMemoryUsage(), memoryFootprint() };
 #endif
 }
+
+#if USE(MARGEN_PLATFORM)
+size_t memoryFootprint()
+{
+    return processMemoryUsage();
+}
+#endif
 
 } // namespace WTF

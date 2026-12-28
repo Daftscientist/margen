@@ -141,7 +141,7 @@ The stage contract, in the module `rendertree::stage` ([src/stage.rs](src/stage.
 |---|---|
 | Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md) (WTF), [`cssparse`](../cssparse/README.md) (the CSS model), [`domtree`](../domtree/README.md) (the DOM), [`svgdom`](../svgdom/README.md) (SVG elements and the headers of the render objects), [`cssstyle`](../cssstyle/README.md) (computed style), [`animtimeline`](../animtimeline/README.md) (a renderer that goes away tells the animations of its element), [`fontcore`](../support/fontcore/README.md) and [`resload`](../support/resload/README.md) (the fonts and images of a style). [`markdom`](../markdom/README.md) in the tests |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). |
+| System libraries | That of `margen-wtf` (ICU). |
 
 ## Inside: the C++ it owns
 
