@@ -6,7 +6,7 @@
 [![Status: builds, walks and updates a document's tree](https://img.shields.io/badge/status-builds%2C_walks_and_updates_a_tree-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-owns)
 
-Where it sits: Document › Style › **Layout** › Paint, between computed style ([`cssstyle`](../cssstyle/README.md)) and the layout engine ([`boxlayout`](../boxlayout/README.md)). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › Style › **Layout** › Paint, between computed style ([`cssstyle`](../cssstyle/README.md)) and the layout engine ([`boxlayout`](../boxlayout/README.md)). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 A render tree is the tree of boxes the engine builds from the DOM and computed style: a block for a `<div>`, an inline for a `<span>`, a text box for each text node, a table with its sections, rows and cells, a list item with its marker, a form control, an SVG shape. Where the DOM and the box model disagree, the tree adds boxes of its own (an anonymous block around text next to a block, the missing row and cell of a table). The tree does not lay itself out or paint itself: other parts of the engine do that (layout, painting, compositing, invalidation, form-control metrics), and each plugs into a tree through one switchboard, WebKit's `RenderStageServices`, the stage contract.
 

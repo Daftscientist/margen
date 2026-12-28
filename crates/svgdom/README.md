@@ -6,7 +6,7 @@
 [![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: **Document** › Style › Layout › Paint (the SVG elements; the whole engine draws them, a program built from the crates cannot yet). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: **Document** › Style › Layout › Paint (the SVG elements; the whole engine draws them, a program built from the crates cannot yet). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 An SVG element is more than a node with attributes. `<svg viewBox="0 0 100 50">` has a parsed `viewBox`, `<rect transform="rotate(45)">` has a transform matrix, and `width="50%"` means a number that depends on the element's context. WebKit implements each SVG element as its own C++ class that parses and exposes these values. This crate contains those classes, so you can build SVG trees and read their geometry without a renderer. Where an SVG element would normally ask the rendering or style code something, it asks the layer registry that [`domtree`](../domtree/README.md) provides, and gets a neutral answer when no rendering crate is linked.
 

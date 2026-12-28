@@ -6,7 +6,7 @@
 [![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: Document › **Style** › Layout › Paint (the first crate of the Style step, with no document needed). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › **Style** › Layout › Paint (the first crate of the Style step, with no document needed). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 This is the code WebKit uses to read CSS: the tokenizer from the CSS Syntax specification, the parsers for property values, declaration lists, selectors and whole style sheets, and the serializer that turns a parsed value back into canonical CSS text (so `RED` becomes `red` and `calc(1px + 2px)` becomes `calc(3px)`). To parse values correctly the parser needs WebKit's CSS object model and value types, so the crate carries those too. It carries nothing that needs a document: nothing here matches selectors against elements, computes styles or loads files. An `@import` is reported as a rule and never fetched.
 
