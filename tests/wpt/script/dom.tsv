@@ -2651,7 +2651,10 @@ ranges/Range-deleteContents.html	1/126	ixg4
 	N	Resulting cursor positio…tElement, 2]~mDyt
 	N	Resulting cursor positio…truction, 4]~LsGI
 ranges/Range-detach.html	1/1	gPRo
-ranges/Range-expand-shadow.tentative.html	0/13	ADL4AJwVCghcDre3N6yRPMpUWNCOWW4yZ3dydGtVk_5PqplhrT5E
+ranges/Range-expand-shadow.tentative.html	10/13	ADL4AJwVCghcDre3PMpUWNCOWW4yZ3dydGtVrT5E
+	F	Range.expand("word") whe…es not crash~qplh
+	F	Range.expand('document')… to document~k_5P
+	F	Range.expand('sentence')… shadow tree~N6yR
 ranges/Range-extractContents-around-shadow.html	44/44	-vOE0flf32Ce8ffd9iInAAdnBricCXX2DQDUDelEFUQUH2ccIJibJCqnLVJZLsrlM-nVNVT_NWw6QMR6QUPiR6raUBJqW0zFWeHmYW8dZZYx_Gxfb3-1cwgleyGdhwKtl841mlwPmmSGt7BYtjOMtzv7ufXkuvZpvkpKvuCMyp7Bzs33
 ranges/Range-extractContents-around-shadow.tentative.html	5/7	HZauWLBWYmtgiNnzoO7X
 	F	Range.extractContents() …abc]def</p>"~wbOG

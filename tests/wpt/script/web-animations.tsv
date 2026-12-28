@@ -4,7 +4,7 @@ animation-model/animation-types/discrete.html	5/5	EaKrTSbjrY7ss0BluP5c
 animation-model/animation-types/display.tentative.html	1/1	7YIu
 animation-model/animation-types/scrollbar-interpolation.html	1/1	3_SL
 animation-model/animation-types/visibility.html	2/2	4qbz6vP0
-animation-model/combining-effects/applying-interpolated-transform.html	0/1	tuxf
+animation-model/combining-effects/applying-interpolated-transform.html	1/1	tuxf
 animation-model/combining-effects/applying-the-composited-result.html	1/1	ku8M
 animation-model/combining-effects/clamping-001.tentative.html	4/12	7gEeATpVWNK1bScS
 	F	1. opacity keyframes sho… + add 1 = 0~Ihlk
@@ -17,19 +17,10 @@ animation-model/combining-effects/clamping-001.tentative.html	4/12	7gEeATpVWNK1b
 	F	9. opacity keyframes sho…add 200% = 0~1_zC
 animation-model/keyframe-effects/background-shorthand.html	1/1	xI8G
 animation-model/keyframe-effects/computed-keyframes-shorthands.html	1/1	IQzy
-animation-model/keyframe-effects/effect-value-iteration-composite-operation.html	26/38	-3DD3JldCrLxLDgaQNxIS3CDWYOmWbqWXyeZYTyofJW_forMggzLlIDZmbXPnKq-pX_PqQM6s5MCt1TwtBdputUmwH1ax0usxznUztAk
-	F	iteration composition of… ] animation~UhI4
-	F	iteration composition of… ] animation~mPiB
-	F	iteration composition of…'tbe reduced~igVR
-	F	iteration composition of…2) animation~_6Qh
-	F	iteration composition of…e) animation~IiDO
-	F	iteration composition of…e3d function~Wivc
+animation-model/keyframe-effects/effect-value-iteration-composite-operation.html	35/38	-3DD3JldCrLxIiDOLDgaLZOoQNxIS3CDUhI4WYOmWbqWWivcXyeZYTyo_6Qha-LCfJW_forMggzLigVRjSMulIDZmPiBmbXPnKq-pX_PqQM6s5MCt1TwtBdputUmwH1ax0usxznUztAk
 	F	iteration composition of…owed at 50%)~6KQk
 	F	iteration composition of…owed at 50%)~hmcP
-	F	iteration composition of…pe animation~a-LC
 	F	iteration composition of…perand order~QYOJ
-	F	iteration composition of…st animation~jSMu
-	F	iteration composition of…to translate~LZOo
 animation-model/keyframe-effects/effect-value-overlapping-keyframes.html	2/2	X3qUdfqr
 animation-model/keyframe-effects/effect-value-replaced-animations.html	5/5	3FaNaPyrcWkwih6VtxvU
 animation-model/keyframe-effects/effect-value-transformed-distance.html	28/28	0Hcp3TX44Quy600975HF7Kyu8MDOFN-2GcshI4ChKTG1KrX4MVNWMdwjNc1jPJX7SGZsSiMdaNNSo2WzpLhCs-SIwl5mxBH5y9boySziylSmzgzW
@@ -46,10 +37,8 @@ interfaces/Animatable/getAnimations.html	29/34	0qUP1l8Q4X8X4r1L5ENz6rdq74bC7lN39
 	F	Throws SyntaxError for a…ent selector~GZp_
 interfaces/Animation/animation-range-invalid.html	0/11	0Zr82XQ05vbSAfYVCwyuIheESsGA_prubKWSnWaIpN7r
 interfaces/Animation/cancel-event-on-element-removal.html	1/1	Uqyt
-interfaces/Animation/commitStyles.html	33/36	2VGY3UR561_h7eT_AkkhIFH-KAe5KjC_PvduPwJHS2BUSWV5TdxFUQqiUirE_Jwx_zYvbzusgCYulKPglYgymISWoMFaoot4p8Nmq6giqIXUrnHUtLnnu8g5x-7myzg4zGjn
+interfaces/Animation/commitStyles.html	35/36	2VGY3UR561_h7eT_AkkhFTjXIFH-IZ78KAe5KjC_PvduPwJHS2BUSWV5TdxFUQqiUirE_Jwx_zYvbzusgCYulKPglYgymISWoMFaoot4p8Nmq6giqIXUrnHUtLnnu8g5x-7myzg4zGjn
 	F	Commits matrix-interpola…e transforms~vcVz
-	F	Commits relative line-height
-	F	Commits transforms
 interfaces/Animation/constructor.html	8/10	140V4F5YCPr1IIFXZZuJmTxws5d1wtmQ
 	T	
 	T	Animation constructed wi…is in iframe~-glr
@@ -246,8 +235,7 @@ interfaces/KeyframeEffect/target.html	23/28	0sfE5yjZ8x3LA1nMAiqCGA2PL8k0N-cjNTpy
 	F	Changing pseudoElement t…t(camelCase)~_8Tl
 interfaces/TimelineTrigger/constructor.html	0/9	4JHc4v2UGXSSH5jZRLfW_b65gDxriZrfnFHY
 responsive/animation-on-pseudo-to-display-none.html	1/1	So1X
-responsive/assorted-lengths.html	9/10	3owkCX8nEEiiHyV4I7vDLo2zWcJKmU3mrSyy
-	F	marginRight allows percentages
+responsive/assorted-lengths.html	10/10	3owkCX8nEEiiHyV4I7vDLo2zWcJKkcjUmU3mrSyy
 responsive/background-position-responsive.html	2/2	8CWXkcEF
 responsive/backgroundPosition.html	1/1	rZqq
 responsive/backgroundSize.html	1/1	Qlng
@@ -283,14 +271,11 @@ responsive/to-color-change.html	11/13	O9_oP84bcSiGkdi1njtur2s_tr_qwZqUxF--xXTxyv
 	F	Fill color responsive to…olor changes~itcQ
 	F	Stroke color responsive …olor changes~jvOr
 responsive/to-inherited-change.html	3/3	FNEOZgc7qTgR
-responsive/to-style-change.html	1/3	YBrU
-	F	Numbers responsive to style changes
-	F	Percentages responsive t…tyle changes~kudg
-responsive/transform.html	0/1	i7fM
+responsive/to-style-change.html	3/3	YBrUeBBUkudg
+responsive/transform.html	1/1	i7fM
 responsive/translate.html	1/1	6Nl9
 responsive/verticalAlign.html	1/1	6-Nb
-responsive/width.html	3/4	-9tZKRqroBdc
-	F	width responsive to inhe…from keyword~uJXU
+responsive/width.html	4/4	-9tZKRqroBdcuJXU
 timing-model/animation-effects/current-iteration.html	51/51	2_Fj45QY46Qy5dHm9h8TA2LOAPLmAxK9DhbnEXCQF5r6GmV0IFOpI_a6JFadJzebP6hbPI3JQmSMQrUGQxQVRKeAR_dHSBWFSUloTyG6UORZXsW9_IZx_LnA_bOna53jaEPBa_g4auCIbJNkbJR-czaJfODNiGS3iJBwjl0QkYVSm0FUmObwoF5lqGO_qIHwr0vZsVVLxJMP
 timing-model/animation-effects/phases-and-states.html	11/11	-YDy6nvfGJd5IHcFQK2TVNlJeIY6mQG9nklJp1EmpneR
 timing-model/animation-effects/simple-iteration-progress.html	49/49	2_Fj45QY46Qy9h8TA2LOAPLmAxK9DhbnEXCQF5r6GmV0IFOpI_a6JFadJzebP6hbPI3JQmSMQrUGQxQVRKeAR_dHSBWFSUloTyG6UORZXsW9_IZx_LnA_bOna53jaEPBa_g4auCIbJNkbJR-czaJfODNiJBwjl0QkYVSm0FUmObwoF5lqGO_qIHwr0vZsVVLxJMP

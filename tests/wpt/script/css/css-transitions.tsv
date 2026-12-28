@@ -8,16 +8,12 @@ CSSTransition-not-canceling.tentative.html	2/2	XFE__o2-
 CSSTransition-ready.tentative.html	2/2	pcgFwSiB
 CSSTransition-startTime.tentative.html	5/5	0UvjgY1jpTwLz9_LzMd3
 CSSTransition-transitionProperty.tentative.html	1/1	OT_p
-Document-getAnimations.tentative.html	5/7	C6jEQKCQRum8cypYyIKP
-	F	CSS Transitions targetti…fter sorting~B3TN
-	F	CSS Transitions targetti…g (::marker)~SiX2
+Document-getAnimations.tentative.html	7/7	B3TNC6jEQKCQRum8SiX2cypYyIKP
 Element-getAnimations.tentative.html	7/7	1JtM3t923tt2JoYlc3GAeuJ3t8Au
 KeyframeEffect-getKeyframes-width-and-height-transition.tentative.html	2/2	OPpBfNa1
 KeyframeEffect-getKeyframes.tentative.html	5/5	255B5z6uZFlzl9JJlupB
 KeyframeEffect-setKeyframes.tentative.html	8/8	3sY14HV488wWIr1jWZ2md3hlevqsniGy
-KeyframeEffect-target.tentative.html	1/3	uEUQ
-	F	effect.target from the s…d transition~EQk5
-	F	effect.target should ret…ct each time~bG99
+KeyframeEffect-target.tentative.html	3/3	EQk5bG99uEUQ
 after-change-style-inherited-try-fallback.html	0/1	CMIj
 after-change-style-inherited.html	1/6	zMyX
 	F	@container rules apply t…change style~_Ptu
@@ -29,7 +25,7 @@ all-interpolates-same-as-explicit-property.html	32/32	3BYA6WDB6gqO7Pd-A-enA7xBD3
 animations/animate-with-color-mix.html	6/6	4duT9hi6EDe4F5qnaC85i86D
 animations/change-duration-during-transition.html	1/1	EuKc
 animations/color-transition-premultiplied.html	1/1	jQii
-animations/move-after-transition.html	0/1	1qrD
+animations/move-after-transition.html	1/1	1qrD
 animations/text-shadow-composition.html	60/60	03wH1Gl31je52Xi-2lwP3Uw03Wss5LnN5hxn6a0d7ALD7GXo830p8B2e961VABlUCJktG81xH6DCHjqQHvf-Iq2FJn63KuOLLLOKLSuEOSqbQPZLREg3RGpdV3gNWtaWX7Q0Y8tzYMmEZMJk_Lk3aO4cbKApdP_xebz5egNGf4YEgBMQip3dj1exkWUflve9m3Pyq-XnrEkUrG6dsBI8tARAtvtvu5-quUP1xOx0ymMDz2B6
 animations/text-shadow-interpolation.html	168/168	
 	+	--ze4Ao5eORID
@@ -269,13 +265,7 @@ currentcolor-animation-001.html	1/1	8FJB
 custom-property-and-allow-discrete.html	2/2	CJchlQWa
 disconnected-element-001.html	6/6	8tDcY35HbuM6fIdBo_wZwBFY
 display-none-no-animations.html	1/1	P8KF
-display-none-transition-finished.html	1/7	_V2P
-	F	Closing dialog allow-dis…ut canceling~yykb
-	F	Completed display transi…tion cancels~vGw7
-	F	Hiding popover allow-dis…ut canceling~1o4V
-	F	Light-dismissing popover…ut canceling~-PWo
-	F	On-demand style flush to… cancel them~reuC
-	F	On-demand style flush to… cancel them~vzsY
+display-none-transition-finished.html	0/8	-PWo1o4V47DE_V2PreuCvGw7vzsYyykb
 dynamic-root-element.html	0/1	XdpH
 event-dispatch.tentative.html	30/30	0_TW2KnD3kHA4CbZ4S_H6rQSBY-1Dw68FzhXKozFLFfFLhU4PTN2QxH8RRr2UOWMV4PXWz1zXZi2Z_LR_nnUfDf1gsPBiiSmlW8PmN0ynN-ApgetuGCVzd_-
 events-001.html	9/9	6una7irBJ1m-RmD-e3VbiLINlCPCnR48uZC7
@@ -283,6 +273,7 @@ events-002.html	2/2	QQuElBvS
 events-003.html	1/1	83F_
 events-004.html	2/2	32qu4x4D
 events-005.html	3/3	5ZNGUg11cvZ1
+events-006.html	2/2	0gLzsDjD
 events-007.html	1/1	6FMC
 events-008.html	3/3	2qFDOYq6rn1u
 inert-while-transitioning-to-display-none.html	0/1	eGfJ
@@ -290,6 +281,8 @@ inherit-height-transition.html	1/1	tdPB
 inheritance.html	8/8	CwHiG3vFLpQ1fAbfj_1fwgAgwj6bzVJG
 no-transition-for-unchanged-pointer-valued-properties.html	1/1	1qyH
 non-rendered-element-001.html	4/4	1-pm3K5qQdI-YjZw
+non-rendered-element-002.html	1/1	YnDR
+non-rendered-element-004.tentative.html	1/1	YPRb
 parsing/starting-style-parsing.html	5/5	6j1rMei4Uwlnp4-zz_b4
 parsing/transition-shorthand.html	18/18	1Yyq2x-k5I_AATadC_t0D8_4DrMIL7SINp_8PI95UNAxa811b03nexEDfR6lh8JMkXAFvQ0i
 properties-value-001.html	576/580	
@@ -364,8 +357,8 @@ properties-value-001.html	576/580
 properties-value-002.html	16/18	-0lf5r0V6OnM9lOvN69CTVR3VFz0VrnHcTL8e1ZDeWT0jyaUmZrsnKAircTFv-OH
 	F	vertical-align vertical(keyword) / events
 	F	vertical-align vertical(keyword) / values
-properties-value-003.html	0/122	
-	+	--JRHFJ
+properties-value-003.html	100/122	
+	+	--JR
 	+	00yjzuJ
 	+	1vS_
 	+	2HZG
@@ -374,52 +367,72 @@ properties-value-003.html	0/122
 	+	5dLciu1wt3
 	+	6Q8m
 	+	7KFlnhk
-	+	802f870cMwvzH
+	+	8870cMw
 	+	99frI0DwNt
 	+	A2EBJVvhSR
 	+	BLExUvt
-	+	CDetYq2adZd3d
+	+	CDetadZd3d
 	+	DGcnP_U
 	+	GL0ti9W
-	+	HCR3Iof
+	+	HCR3
 	+	IYpSbQv
 	+	JxPk
-	+	KEbsiwSk20
+	+	KEbsk20
 	+	Ob6e
 	+	P03Xq6L
-	+	Q-llaorbUN
+	+	Q-llbUN
 	+	R6jFoNA
-	+	SHHR
 	+	TJfehPW
 	+	U6RyjnOtGs
 	+	VHkkVZ5ZTXb-edBE
 	+	WaI4
 	+	XBCu
-	+	YKAhfwYoBlpA8
+	+	YKAhfwYoBl
 	+	ZPWmbe9
-	+	_dJFqLAvTj
-	+	aA8eAyG
+	+	_dJFvTj
+	+	aAyG
 	+	cx8j
 	+	d8jnjGu
 	+	e_lPk54mVWsE1
-	+	f9EbJj8m6Z
+	+	f9Ebm6Z
 	+	g31O4AY
-	+	h7i7
 	+	iLJS
-	+	j3my4dgff8rlt
-	+	k1tGa3j
+	+	jff8rlt
+	+	k1tG
 	+	lc8r
-	+	nagBjruyMh
+	+	njru
 	+	owPs
 	+	p8Agilev7sxMX
 	+	qCXaoa_
-	+	r6gIIhakLH
+	+	r6gIIha
 	+	sHoE
-	+	tUCeXYx
+	+	tXYx
 	+	uFYPr7x
-	+	vEtCRzoTVUwTB
+	+	vRzowTB
 	+	xQU8iCU
 	+	zyyD
+	F	background-image image(data) / values
+	F	background-image image(url) / values
+	F	background-size backgrou…rd) / events~j4dg
+	F	background-size backgrou…rd) / values~nagB
+	F	display display(block to…ck) / events~ka3j
+	F	display display(block to…ck) / values~aA8e
+	F	display display(static t…te) / events~8vzH
+	F	display display(static t…te) / values~YpA8
+	F	font-stretch font-stretc…rd) / events~SHHR
+	F	object-view-box object-v…ct) / events~fJj8
+	F	object-view-box object-v…ct) / values~j3my
+	F	object-view-box object-v…et) / events~h7i7
+	F	object-view-box object-v…et) / values~-HFJ
+	F	object-view-box object-v…wh) / events~vEtC
+	F	object-view-box object-v…wh) / values~CYq2
+	F	position position(absolu…ed) / events~vTVU
+	F	position position(absolu…ed) / values~_qLA
+	F	position position(relati…te) / events~KiwS
+	F	position position(relati…te) / values~rkLH
+	F	position position(static…te) / events~802f
+	F	position position(static…te) / values~Qaor
+	F	transform-origin horizon…rd) / events~tUCe
 properties-value-implicit-001.html	62/62	-x1N00IP1PZg4pCj5C-d5FY16I9T6IEx72ZY7Aig7i6e7pll9lpC9u0BB-0dD30XGQJdI3c8ITr7IgOdInghJmFrJuXoKcr3PP23QEo2QZvZS8dVSM7JSNB5T5xtTf-gWVm5Xa84Xjg1Y41cd0SKf8umfXPlgUwbgtqQhi4PikQRiomZkKFzknjYl0t2m3Jvo7iPpXidrIqosGhOsOe2sRyWtmGlttz-u9xRvorhvup2w3t-wKLizfLM
 properties-value-inherit-001.html	575/580	
 	+	-DWvSOYWLzl2Eqg6unLwDlzhi
@@ -561,23 +574,20 @@ properties-value-inherit-002.html	576/580
 	F	text-decoration-inset pe…(%) / events~rTdM
 	F	text-decoration-inset pe…(%) / values~fMFV
 properties-value-inherit-003.html	62/62	-x1N00IP1PZg4pCj5C-d5FY16I9T6IEx72ZY7Aig7i6e7pll9lpC9u0BB-0dD30XGQJdI3c8ITr7IgOdInghJmFrJuXoKcr3PP23QEo2QZvZS8dVSM7JSNB5T5xtTf-gWVm5Xa84Xjg1Y41cd0SKf8umfXPlgUwbgtqQhi4PikQRiomZkKFzknjYl0t2m3Jvo7iPpXidrIqosGhOsOe2sRyWtmGlttz-u9xRvorhvup2w3t-wKLizfLM
-pseudo-elements-001.html	0/4	30txDOXGqaQnv7rY
+pseudo-elements-001.html	4/4	30txDOXGqaQnv7rY
 pseudo-elements-002.html	1/1	Zx5h
-retargetted-transition-with-box-sizing.html	0/1	vURW
+retargetted-transition-with-box-sizing.html	1/1	vURW
 shadow-root-insertion.html	1/1	bbFs
 starting-of-transitions-001.html	1/1	Zx4M
 starting-style-adjustment.html	1/1	4IAU
-starting-style-cascade.html	5/6	BN5lWnphmDSBnEo9oz97
-	F	Starting style inheritin…ransitioning~1XYn
+starting-style-cascade.html	6/6	1XYnBN5lWnphmDSBnEo9oz97
 starting-style-name-defining-rules.html	1/2	ZPZU
 	F	Load @font-face from @starting-style rule
 starting-style-revert-layer-cascade.html	0/2	G6tWNE-M
 starting-style-rule-basic.html	3/3	8S58HF3Yp3oa
 starting-style-rule-none.html	1/1	tMw5
-starting-style-rule-pseudo-elements.html	1/3	8S58
-	F	Triggered transition fro…isplay:block~HF3Y
-	F	Triggered transition on DOM insertion
-starting-style-size-container.html	0/2	Hqm7zcjr
+starting-style-rule-pseudo-elements.html	3/3	8S58HF3Yp3oa
+starting-style-size-container.html	2/2	Hqm7zcjr
 transition-001.html	13/13	22Dy2ybc57sZ6-5iGlmDLTyRPH14PQASS6S4V-fan2wSszRbz1JE
 transition-after-animation-001.html	1/1	KFox
 transition-background-position-with-edge-offset.html	1/1	yB0p

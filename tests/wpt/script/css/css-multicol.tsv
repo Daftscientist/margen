@@ -1,6 +1,7 @@
 # Expected results of the script tests in css/css-multicol/ (scripts/verify/wpt_script_baseline.py has the format).
 abspos-in-inline-containing-block-after-spanner.html	0/2	ImACZu7W
-abspos-in-inline-containing-block-fragmentation.html	0/2	GNt1w59U
+abspos-in-inline-containing-block-fragmentation.html	1/2	w59U
+	F	Lines of an absolutely p…umn boundary~GNt1
 abspos-in-multicol-with-spanner-crash.html	1/1	vX1a
 abspos-size-contained-in-inline-containing-block-balanced.html	0/2	bJ8ixlRv
 animation/column-count-interpolation.html	198/198	
@@ -376,23 +377,59 @@ animation/discrete-no-interpolation.html	168/168
 	+	x-GjQjxYnrjYkvs6
 	+	y1xO4c_xc2
 	+	zOJdQkubXmfULimM
-balance-grid-001.html	0/1	0ENC
+balance-grid-001.html	1/1	0ENC
 block-in-inline-after-column-break-001.html	0/1	Oho1
 columns-shorthand-reset-wrap.html	3/3	04SEkjkFpfnf
 filter-with-abspos.html	0/1	bF75
 getclientrects-000.html	0/6	DNAaL0E8NSzrWN1FZkbKgReA
 getclientrects-001.html	0/10	4fq5DNAaL0E8NSzrWN1FZkbKgReArty8sToVtNuH
+getclientrects-002.html	1/9	NKI0
+	F	#0 height
+	F	#0 left
+	F	#0 top
+	F	#0 width
+	F	#1 height
+	F	#1 left
+	F	#1 top
+	F	#1 width
+getclientrects-003.html	1/13	NKI0
+	F	#0 height
+	F	#0 left
+	F	#0 top
+	F	#0 width
+	F	#1 height
+	F	#1 left
+	F	#1 top
+	F	#1 width
+	F	#2 height
+	F	#2 left
+	F	#2 top
+	F	#2 width
+getclientrects-004.html	1/13	NKI0
+	F	#0 height
+	F	#0 left
+	F	#0 top
+	F	#0 width
+	F	#1 height
+	F	#1 left
+	F	#1 top
+	F	#1 width
+	F	#2 height
+	F	#2 left
+	F	#2 top
+	F	#2 width
 getclientrects-005.html	0/5	8JUubIW9cUPik0voqhER
 getclientrects-006.html	0/5	8JUubIW9cUPik0voqhER
 getclientrects-007.html	0/5	8JUubIW9cUPik0voqhER
 getclientrects-008.html	0/4	ERnWb-Jzrz7ZzaKs
-going-out-of-flow-after-spanner.html	0/1	1L7X
-hit-test-child-under-perspective.html	0/1	n4bQ
+going-out-of-flow-after-spanner.html	1/1	1L7X
+hit-test-child-under-perspective.html	1/1	n4bQ
 hit-test-fragmented-overflow.html	0/4	OCU_snVSx6jfyQGl
 hit-test-in-vertical-rl.html	0/1	hN_U
-hit-test-transformed-child.html	0/2	EGsIMSB6
+hit-test-transformed-child.html	1/2	MSB6
+	F	inside
 inheritance.html	14/14	--EC4bcy53sG9G-6DW9dDXj7G1VsXJkkc0-ziu51mzz4wTV3x1UeypqO
-multicol-fill-balance-007.html	0/1	0ENC
+multicol-fill-balance-007.html	1/1	0ENC
 multicol-fill-balance-008.html	0/1	0ENC
 multicol-fill-balance-009.html	0/1	0ENC
 multicol-fill-balance-010.html	0/1	0ENC
@@ -400,12 +437,13 @@ multicol-fill-balance-011.html	0/1	0ENC
 multicol-fill-balance-012.html	0/1	0ENC
 multicol-fill-balance-013.html	0/1	0ENC
 multicol-fill-balance-014.html	0/1	R9z2
-multicol-fill-balance-015.html	0/1	c2XD
-multicol-fill-balance-016.html	0/1	1IHN
-multicol-fill-balance-019.html	0/1	bBhd
-multicol-fill-balance-020.html	0/1	egoS
+multicol-fill-balance-015.html	1/1	c2XD
+multicol-fill-balance-016.html	1/1	1IHN
+multicol-fill-balance-019.html	1/1	bBhd
+multicol-fill-balance-020.html	1/1	egoS
 multicol-fill-balance-021.html	0/1	k0XB
-multicol-fill-balance-022.html	0/2	_aUggA-J
+multicol-fill-balance-022.html	1/2	gA-J
+	F	Nested balancing outer height
 multicol-fill-balance-023.html	0/1	oDfj
 multicol-fill-balance-025.html	0/1	xf9i
 multicol-fill-balance-027.html	0/1	qVbn
@@ -413,16 +451,19 @@ multicol-fill-balance-028.html	0/1	qVbn
 multicol-gap-animation-001.html	1/1	A8DK
 multicol-gap-animation-002.html	1/1	U9Do
 multicol-gap-animation-003.html	1/1	VdEs
-multicol-gap-percentage-001.html	0/12	2UMq68K_9nOGHNR9HsGwXxSJ_Ypm_eP-_gsqjsOZkO4Pm2a4
-multicol-nested-006.html	0/1	vPMG
-multicol-nested-012.html	0/1	69fI
-multicol-overflow-positioned-transform-001.html	0/3	5KYaS_-CoV5d
-multicol-overflow-transform-001.html	0/3	5KYaS_-CoV5d
-multicol-percent-height-in-flex-item-001.html	0/1	gL0U
-multicol-span-all-016.html	0/1	0ENC
-nested-non-auto-inline-size-offset-top.html	0/1	riPy
-offsetProps-001.html	0/4	5Qo_BU79Vg4-pIiK
-offsetProps-002.html	0/1	0qP8
+multicol-gap-percentage-001.html	12/12	2UMq68K_9nOGHNR9HsGwXxSJ_Ypm_eP-_gsqjsOZkO4Pm2a4
+multicol-nested-006.html	1/1	vPMG
+multicol-nested-012.html	1/1	69fI
+multicol-overflow-positioned-transform-001.html	3/3	5KYaS_-CoV5d
+multicol-overflow-transform-001.html	3/3	5KYaS_-CoV5d
+multicol-percent-height-in-flex-item-001.html	1/1	gL0U
+multicol-span-all-016.html	1/1	0ENC
+nested-non-auto-inline-size-offset-top.html	1/1	riPy
+offsetProps-001.html	1/4	BU79
+	F	inner2
+	F	middle
+	F	outer
+offsetProps-002.html	1/1	0qP8
 parsing/column-count-computed.html	4/4	HqFK_ObVgVsvmTk8
 parsing/column-count-invalid.html	6/6	-v2l6vAK8O3wI3D_pP1NpVgU
 parsing/column-count-valid.html	3/3	Az4kDwm6QWcv
@@ -457,9 +498,10 @@ parsing/column-width-valid.html	3/3	Z4IqtK2Supa7
 parsing/columns-computed.html	27/27	-GWa-TRl1ARd1CkP6Uk9Ez7-G9w5JFvdMBBdMql6WOjWYoq1aK7rd26Zfbc8j5HnkQdsogSHp7HUpT7fsc9btRN4vPo0vhWevn7BzPtHzdpj
 parsing/columns-invalid.html	17/17	88SYCm6WE4HxGCiXI3WiJ6rdTldlUC9aZB-MZa2H_PTIa9wcb5k-gTe2iVszjVOftScX
 parsing/columns-valid.html	24/24	0exg1IBn1LDo4-jz4OV18IGG8hIy9I1KB9sHBGTGJYWsTPzfUTX8WO0S_jXogcJ2hDa1j7MLkBWQlMx9lbGIm-J0r7-jyqj5
-resize-multicol-with-fixed-size-children-003.html	0/1	mez3
-scroll-width-height.tentative.html	0/6	28Yi8F9HFiWRVxeIx758yBwW
+resize-multicol-with-fixed-size-children-003.html	1/1	mez3
+scroll-width-height.tentative.html	6/6	28Yi8F9HFiWRVxeIx758yBwW
 subpixel-column-progression.html	0/4	1RLaEL7EGKzCwUfT
-table/balance-table-with-border-spacing.html	0/1	sLpS
-table/balance-table-with-fractional-height-row.html	0/1	ZcDF
+table/balance-table-with-border-spacing.html	1/1	sLpS
+table/balance-table-with-fractional-height-row.html	1/1	ZcDF
+with-custom-layout-on-same-element-crash.https.html	1/1	vX1a
 zero-column-width-computed-style.html	1/1	xMoh

@@ -1,10 +1,5 @@
 # Expected results of the script tests in css/css-sizing/ (scripts/verify/wpt_script_baseline.py has the format).
-abspos-intrinsic-height-inset-percentage-child.html	1/6	sRFo
-	F	fit-content + inset:0: c…s to content~E7rb
-	F	height:auto + inset:0: c…inite height~nI3X
-	F	height:stretch + inset:0…ssion check)~1nxL
-	F	max-content + inset:0: c…s to content~Xplq
-	F	min-content + inset:0: c…s to content~-l0-
+abspos-intrinsic-height-inset-percentage-child.html	6/6	-l0-1nxLE7rbXplqnI3XsRFo
 animation/aspect-ratio-interpolation-degenerate.html	9/12	5I7KRhzXSn7AVhWm_8U9f3wIo1mbpmDZwwe3
 	F	aspect-ratio animates di…[auto 2 / 1]~6ViE
 	F	aspect-ratio animates di…[auto 2 / 1]~BovO
@@ -457,21 +452,15 @@ animation/stretch-function-interpolation.html	0/120
 	+	xOvRiPnwKG
 	+	yBI9
 	+	z3kr
-animation/width-composition.html	54/60	08gK0UOS1qhp282E2ELC2dnC3C1A4fq75pUd7jMN7s2e8TgADAtaEWQAHQttHgaWIBLGIHwSLTF-N7YvNgHdO-8nOrrLPW4dPZeYQh0kS-p1SPMPT1NCTkB0WQfEXaZuYbva_fPGayT_b-MqbX0bd55bd6a4eV25eiXxgQF9hVRDi3BUljezljofvUAHvY-Nvpw2wR2mxh9uz0K5zYw3zcRD
-	F	Compositing CSS Animatio…ld be [75px]~FEPW
-	F	Compositing CSS Animatio…ld be [75px]~Iwqm
-	F	Compositing CSS Animatio…ld be [75px]~wyVR
-	F	Compositing Web Animatio…ld be [75px]~1Jk0
-	F	Compositing Web Animatio…ld be [75px]~99bm
-	F	Compositing Web Animatio…ld be [75px]~LSnB
-animation/width-interpolation.html	432/456	
-	+	-1wv85VN_eXUKc4oeOXfMmmcV
+animation/width-composition.html	60/60	08gK0UOS1Jk01qhp282E2ELC2dnC3C1A4fq75pUd7jMN7s2e8TgA99bmDAtaEWQAFEPWHQttHgaWIBLGIHwSIwqmLSnBLTF-N7YvNgHdO-8nOrrLPW4dPZeYQh0kS-p1SPMPT1NCTkB0WQfEXaZuYbva_fPGayT_b-MqbX0bd55bd6a4eV25eiXxgQF9hVRDi3BUljezljofvUAHvY-Nvpw2wR2mwyVRxh9uz0K5zYw3zcRD
+animation/width-interpolation.html	456/456	
+	+	-1wv85V8lAN_eXUKc4oeOXfMmmcV
 	+	0-R_056LGaQBAW9-cEEeLNg6bqknv9z
 	+	1MVrXKhdDCzzG
-	+	20ltBbNSpdSqLtNm
+	+	20lt8sRBbNSpdSqLtNm
 	+	32jnABnGeZeDNqR9x7Tz3U
-	+	43X79lYOtXPTxYAa_4sn41
-	+	50wlKI3KLdMO2Re6TTHU8DZHyb2xhSKzBC
+	+	43X75aZ9lYOtXPTxVTuYAa_4sn41
+	+	50wlKI3KLdMO2Re6TTHU8DUB5ZHyb2xhSKzBC
 	+	6Gi_IlDIrcLi-PfqSwAY50YJyr7A
 	+	7AxKEDuX-VZtk_fOqspsSszY6
 	+	8NIzShZuSTyn6
@@ -482,25 +471,25 @@ animation/width-interpolation.html	432/456
 	+	D4yc8OpCDHCGrM39QfYRPGSm9lQ2
 	+	EB5eFxmTrSXjNsretEt
 	+	F0tq1zkPDPQpZd20lvdpcBqb5
-	+	G54D7avIqWP-LRPmqN5
+	+	G3Hj54D7avIqWP-LRPmYTAqN5
 	+	H97GHg8I3qQxEVtA_a9gPJkPzl-h
-	+	ILWmNCAXugY8lfD7
-	+	J6xJE5QIcXXo0_3CeJTlgUmGnn6gtUtwd8
-	+	KDqVIJgPcKfqpiNfk0nsB7
+	+	ILWmNCAUWSXugY8lfD7
+	+	J6xJ7lPE5QE5SIcXXo0_3CeJTlgUmGnn6gtUtwd8
+	+	K9YwDqVEpYIJgPcKfqpiNfk0nnPrsB7
 	+	L7Vp8ol8x8GNlTNTjTrl0qmm1n3JrGs
-	+	M3hX5R4HYOZHoi7R
+	+	M3hX5R4COiHYOZHoi7RlWb
 	+	N3w568Qb2ue2ut9XumU
 	+	OHVaLRSPdigf6
 	+	P2FE9qDCs9Morb8u
-	+	Q3RBAOpF75GKQekW
+	+	Q3RBAOpF75GKQHG5ekW
 	+	R09kEXgjKY
 	+	S1D36P4ByJafApGjq3zrnB
 	+	T1fCL7kTpikM1ogdwTs
-	+	U-1zD73T8cgjrlCcwvJ
+	+	U-1zD73T8cgjrlCcuiywvJ
 	+	V0cC6RhNpJOy9Yd0fjJjm5
 	+	W1ez9WXMfblmx
-	+	X4qL7-yTj0a9Fg6at-X
-	+	YQ3uYWLoAK
+	+	X4qL7-yTj0a9Fg6at-XuH6
+	+	YQ3uYWLcwvoAK
 	+	ZFvdJrkdUOjNmkKwlGluFhveK
 	+	_1GzSzZeZpmdgore
 	+	a46AGeAMaFYNvaIUkJAvshz3F
@@ -515,228 +504,145 @@ animation/width-interpolation.html	432/456
 	+	j6pm8MvAz_DwTK03OYNdc0dcfmYzzpo
 	+	k0Od3hkUsIV7FpAX
 	+	l-2-0K86XLLs0OqtWxwbmseUcn5YqoP
-	+	mK5AhCRiHIk2RouCtlOtyTy-l
+	+	mK5AhCRiHIjXlk2RouCtlOtyTy-l
 	+	n4156j2
-	+	oAWqLPVMvuQ_afCikREp9yrDG
+	+	oAWqKmZLPVMvuQ_afCikREp9yrDG
 	+	p-QH0aY1pr2QR3upDk9Nf9NmGngNtuOvP9yEk
 	+	q-uL6GsBsmVJMehYmHtmP_
 	+	rD3YN9BSIKudM
 	+	s13A8MBEllR_t_l0c3ffG6x21z4S
 	+	t0cJS5A_CUa3leDx
-	+	uFGdHluIJeNVObFA
-	+	v7NCGHmKi1
+	+	u0o9FGdHluIJeNVObFA
+	+	v7NCGHmKi1kAD
 	+	w-FGBZ1NvtUHyUdSV_9iOdtgO
 	+	x1X9QQCTWDa9IlV_qFBshw
 	+	y1xhLQoWPLhnLku3poOwcMx15
-	+	zBhlCy2WMUo5Ez3m
-	F	CSS Animations: property…d be [100px]~KEpY
-	F	CSS Animations: property…d be [145px]~G3Hj
-	F	CSS Animations: property…ld be [10px]~5UB5
-	F	CSS Animations: property…ld be [37px]~GYTA
-	F	CSS Animations: property…ld be [64px]~MCOi
-	F	CSS Animations: property…uld be [0px]~-8lA
-	F	CSS Transitions with tra…d be [100px]~mjXl
-	F	CSS Transitions with tra…d be [145px]~u0o9
-	F	CSS Transitions with tra…ld be [10px]~J7lP
-	F	CSS Transitions with tra…ld be [37px]~oKmZ
-	F	CSS Transitions with tra…ld be [64px]~QHG5
-	F	CSS Transitions with tra…uld be [0px]~K9Yw
-	F	CSS Transitions: propert…d be [100px]~IUWS
-	F	CSS Transitions: propert…d be [145px]~28sR
-	F	CSS Transitions: propert…ld be [10px]~Ycwv
-	F	CSS Transitions: propert…ld be [37px]~Uuiy
-	F	CSS Transitions: propert…ld be [64px]~MlWb
-	F	CSS Transitions: propert…uld be [0px]~KnPr
-	F	Web Animations: property…d be [100px]~zgz7
-	F	Web Animations: property…d be [145px]~45aZ
-	F	Web Animations: property…ld be [10px]~4VTu
-	F	Web Animations: property…ld be [37px]~XuH6
-	F	Web Animations: property…ld be [64px]~JE5S
-	F	Web Animations: property…uld be [0px]~vkAD
-aspect-ratio-affects-container-width-when-height-changes.html	0/2	47DEeYXh
-aspect-ratio-automatic-minimum.html	1/2	Af4V
-	F	min-width:0 disables automatic minimum
+	+	zBhlCy2WMUgz7o5Ez3m
+aspect-ratio-affects-container-width-when-height-changes.html	1/2	eYXh
+	F	#container 1
+aspect-ratio-automatic-minimum.html	2/2	Af4VYKiW
 aspect-ratio.html	11/11	-RlO1vMZAD8cEohvL_F_ODz7V2YJj_6UkpJgmyXfx6J9
-aspect-ratio/abspos-aspect-ratio-border.html	0/6	0THi43zgPQhgRdjXZcIuzqRJ
-aspect-ratio/abspos-intrinsic-block-size.html	0/32	-LmR2d0M6pOM8N7F9Apw9GANABcZCMXiDKDEH9M7UmmTUnneWVk9YgGu_Uw7aF0SdgbfeFsWe_Ydf_UzfsRog3JilcKZnGIEntHkpdNsqAI4vGrTz4ebzHrxzPArzSHw
-aspect-ratio/aspect-ratio-minimum-size-single-axis-scroll-container.html	2/4	-FuY7oOa
-	F	.target 1
-	F	.target 3
-aspect-ratio/box-sizing-aspect-ratio-positioned.html	0/1	v5OS
-aspect-ratio/box-sizing-dimensions.html	0/8	DgsR_LMg_uj6aJpsbN7feWdhj9w6zeX7
-aspect-ratio/box-sizing-squashed.html	0/16	75E0D7-KDgsRIRtvLmRcOPivWN_KXoHs_LMg_uj6aJpsbN7feWdhj9w6m72vzeX7
-aspect-ratio/flex-aspect-ratio-orthogonal-percentage-child.html	0/4	MQVkOXVAYLyCjreW
-aspect-ratio/flex-aspect-ratio-row-percentage-height-child.html	0/1	F4fO
-aspect-ratio/flex-aspect-ratio-shrink-to-fit-ancestor-relayout.html	0/8	J1PkMiSzZXtu_Y73f94SvgSUwacXxUuV
-aspect-ratio/fractional-aspect-ratio.html	0/2	_mXLf9oz
+aspect-ratio/abspos-aspect-ratio-border.html	6/6	0THi43zgPQhgRdjXZcIuzqRJ
+aspect-ratio/abspos-intrinsic-block-size.html	11/32	-LmRABcZH9M7WVk9YgGu_Uw7dgbfeFsWnGIEpdNszHrx
+	F	height: fit-content; wid… content box~zPAr
+	F	height: fit-content; wid…e border box~z4eb
+	F	height: fit-content; wid…ex container~zSHw
+	F	height: fit-content; wid…nt overflows~6pOM
+	F	height: fit-content; wid…om the ratio~vGrT
+	F	height: fit-content; wid…r the insets~9Apw
+	F	height: max-content; wid… content box~CMXi
+	F	height: max-content; wid…e border box~fsRo
+	F	height: max-content; wid…ex container~ntHk
+	F	height: max-content; wid…nt overflows~g3Ji
+	F	height: max-content; wid…om the ratio~DKDE
+	F	height: max-content; wid…r the insets~9GAN
+	F	height: min-content; wid… content box~Unne
+	F	height: min-content; wid…e border box~e_Yd
+	F	height: min-content; wid…ex container~8N7F
+	F	height: min-content; wid…nt overflows~2d0M
+	F	height: min-content; wid…om the ratio~UmmT
+	F	height: min-content; wid…r the insets~qAI4
+	F	width: fit-content; heig…writing mode~lcKZ
+	F	width: max-content; heig…writing mode~aF0S
+	F	width: min-content; heig…writing mode~f_Uz
+aspect-ratio/aspect-ratio-minimum-size-single-axis-scroll-container.html	2/4	WjXfjw5c
+	F	.target 2
+	F	.target 4
+aspect-ratio/box-sizing-aspect-ratio-positioned.html	1/1	v5OS
+aspect-ratio/box-sizing-dimensions.html	6/8	DgsRaJpsbN7feWdhj9w6zeX7
+	F	.item 3
+	F	.item 4
+aspect-ratio/box-sizing-squashed.html	16/16	75E0D7-KDgsRIRtvLmRcOPivWN_KXoHs_LMg_uj6aJpsbN7feWdhj9w6m72vzeX7
+aspect-ratio/flex-aspect-ratio-orthogonal-percentage-child.html	4/4	MQVkOXVAYLyCjreW
+aspect-ratio/flex-aspect-ratio-row-percentage-height-child.html	1/1	F4fO
+aspect-ratio/flex-aspect-ratio-shrink-to-fit-ancestor-relayout.html	4/8	ZXtu_Y73wacXxUuV
+	F	float ancestor, item box
+	F	inline-block ancestor, item box
+	F	inline-grid ancestor, item box
+	F	table-cell ancestor, item box
+aspect-ratio/fractional-aspect-ratio.html	2/2	_mXLf9oz
 aspect-ratio/inheritance.html	2/2	OQMQoWg0
+aspect-ratio/intrinsic-contribution-transferred-min-width-001.html	2/3	LNprYpZF
+	F	.container 3
 aspect-ratio/parsing/aspect-ratio-computed.html	13/13	494c4mNv8UolC6FHL_2FLyH3UzpucijLfR7BtPiuu97swN-Tx4ay
 aspect-ratio/parsing/aspect-ratio-invalid.html	11/11	BsUxLUR8LkchPXG7YxmifhWph42UmPJynq_ZsTTVxYek
 aspect-ratio/parsing/aspect-ratio-valid.html	14/14	-bIm47Zd8urOFEhpKfvHVTaYZNd3g2pGkJ7vkitElz4hmQwSpg0Oq2XS
-aspect-ratio/quirks-mode-001.html	0/1	qNMz
-aspect-ratio/quirks-mode-002.html	0/1	vUxv
+aspect-ratio/quirks-mode-001.html	1/1	qNMz
+aspect-ratio/quirks-mode-002.html	1/1	vUxv
 aspect-ratio/quirks-mode-003.html	1/1	DAAa
 aspect-ratio/replaced-element-028.html	0/1	HklT
-aspect-ratio/replaced-element-036.html	0/2	hVm7j-I2
+aspect-ratio/replaced-element-036.html	2/2	hVm7j-I2
 aspect-ratio/replaced-element-042.html	0/4	-uHkNKIX_NyHf2np
-aspect-ratio/replaced-element-043.html	34/180	-uHk0yZv1Fh02PHJ6SS59P-Y9a7VE9X5IxcWLaIyNvj8NzXNQopJStJ3UiTqXK7jYJPIYdlhYmjnbFgMb_Dlja96oBJ7pbXGrSEzrpjvryX7u2LaviTxvjquwBkDxNOmxoBdymKD
-	F	canvas 10
-	F	canvas 101
-	F	canvas 102
-	F	canvas 107
-	F	canvas 108
-	F	canvas 109
-	F	canvas 11
-	F	canvas 110
-	F	canvas 111
-	F	canvas 115
-	F	canvas 116
-	F	canvas 117
-	F	canvas 12
-	F	canvas 121
-	F	canvas 122
-	F	canvas 123
-	F	canvas 124
-	F	canvas 125
-	F	canvas 126
-	F	canvas 127
-	F	canvas 128
-	F	canvas 129
-	F	canvas 13
-	F	canvas 130
-	F	canvas 131
-	F	canvas 132
-	F	canvas 133
-	F	canvas 134
-	F	canvas 135
-	F	canvas 136
-	F	canvas 137
-	F	canvas 138
-	F	canvas 139
-	F	canvas 14
-	F	canvas 140
-	F	canvas 141
-	F	canvas 142
-	F	canvas 143
-	F	canvas 144
-	F	canvas 146
-	F	canvas 147
-	F	canvas 148
-	F	canvas 149
-	F	canvas 15
-	F	canvas 150
-	F	canvas 151
-	F	canvas 153
-	F	canvas 154
-	F	canvas 155
-	F	canvas 156
-	F	canvas 157
-	F	canvas 158
-	F	canvas 159
-	F	canvas 160
-	F	canvas 161
-	F	canvas 162
-	F	canvas 163
-	F	canvas 164
-	F	canvas 165
-	F	canvas 166
-	F	canvas 167
-	F	canvas 168
-	F	canvas 169
-	F	canvas 17
-	F	canvas 170
-	F	canvas 171
-	F	canvas 172
-	F	canvas 173
-	F	canvas 174
-	F	canvas 175
-	F	canvas 176
-	F	canvas 177
-	F	canvas 178
-	F	canvas 179
-	F	canvas 18
-	F	canvas 180
-	F	canvas 19
-	F	canvas 2
-	F	canvas 20
-	F	canvas 21
-	F	canvas 22
-	F	canvas 23
-	F	canvas 24
-	F	canvas 25
-	F	canvas 26
-	F	canvas 27
-	F	canvas 28
-	F	canvas 29
-	F	canvas 3
-	F	canvas 30
-	F	canvas 31
-	F	canvas 32
-	F	canvas 33
-	F	canvas 34
-	F	canvas 35
-	F	canvas 36
-	F	canvas 37
-	F	canvas 38
-	F	canvas 39
-	F	canvas 4
-	F	canvas 40
-	F	canvas 41
-	F	canvas 42
-	F	canvas 43
-	F	canvas 44
-	F	canvas 45
-	F	canvas 46
-	F	canvas 47
-	F	canvas 48
-	F	canvas 49
-	F	canvas 5
-	F	canvas 50
-	F	canvas 51
-	F	canvas 52
-	F	canvas 53
-	F	canvas 54
-	F	canvas 59
-	F	canvas 6
-	F	canvas 60
-	F	canvas 61
-	F	canvas 62
-	F	canvas 63
-	F	canvas 64
-	F	canvas 66
-	F	canvas 67
-	F	canvas 68
-	F	canvas 69
-	F	canvas 70
-	F	canvas 71
-	F	canvas 73
-	F	canvas 74
-	F	canvas 75
-	F	canvas 76
-	F	canvas 77
-	F	canvas 78
-	F	canvas 79
-	F	canvas 8
-	F	canvas 80
-	F	canvas 81
-	F	canvas 82
-	F	canvas 83
-	F	canvas 84
-	F	canvas 88
-	F	canvas 89
-	F	canvas 9
-	F	canvas 90
+aspect-ratio/replaced-element-043.html	0/180	
+	+	-liyuHk
+	+	0GbcyZv
+	+	13ZhFh0VsYZY-gVHjVK
+	+	255NPHJ
+	+	34db
+	+	4sqc
+	+	517U57q
+	+	6R1iSS5
+	+	76vuCWKLxsWXShmj
+	+	8pep
+	+	9A1QOiQP-YYRQa7VrMR
+	+	AGaHKpBVyq
+	+	BHJMwr2
+	+	CLzv_xO
+	+	Ddy1uv8w1ywB7xEr
+	+	E9X5
+	+	FQJ1nyqzbQ
+	+	GohL
+	+	I85DxcW
+	+	JjVh
+	+	KZu7
+	+	LBj9aIyojeqAd
+	+	M5QHQw2VDQgb2
+	+	NDuhKIXVldWJlf9ovj8zXN
+	+	OGfSZ4L
+	+	P58G
+	+	QLtEUQ-X-qopJ
+	+	R9_PpCx
+	+	S3dVtJ3
+	+	TqjJ
+	+	U-Xx3GNBzYUPYiTqkGt
+	+	VG5Ex7U
+	+	W0vK
+	+	XK7jMp-
+	+	YETlJPIRg0dlhemXmjn
+	+	ZDTqa23
+	+	_NyHVTg_Po
+	+	a2OQ5sq6TeJ6bRhv
+	+	b0WdFgM_DlcR7sqd
+	+	cf-4pzm
+	+	d69D
+	+	eJyw
+	+	f2npmXa
+	+	g6Ej8WG
+	+	hPefTPsWEyc7f
+	+	i4FZMuZspHxOX
+	+	jISNTvJa96enc
+	+	kdO2l2S
+	+	lediqt_rUGuQR
+	+	nUljg5Irpx
+	+	oBJ7EZ9
+	+	pE-LXySbXGhJf
+	+	qmQL
+	+	r6Kp9c-CX_SEzpjvyX7
+	+	sIEw_wm
+	+	t-NY1AV2fSZCUdWm
+	+	u2LaiTF
+	+	v5sFG-VHJoiTxjqu
+	+	wBkDUFSZBMiY8yNl
+	+	xGQINOmdNsoBd
+	+	y1dCB26mKDob1
+	+	zVS9
 aspect-ratio/replaced-element-044.html	0/4	-uHkNKIX_NyHf2np
 aspect-ratio/replaced-element-intrinsic-contribution-transferred-min-width-001.html	0/3	LNprYpZFvc1c
 aspect-ratio/sign-function-aspect-ratio.html	1/1	xyzW
-aspect-ratio/table-element-002.html	1/5	Bx2G
-	F	table 1
-	F	table 2
-	F	table 3
-	F	table 4
+aspect-ratio/table-element-002.html	0/5	5PRgAhclBx2GCAEtjJfE
 aspect-ratio/table-element-intrinsic-contribution-001.html	0/1	YpZF
-available-height-for-replaced-content-001.html	0/1	URxe
-button-min-width.html	0/1	U59d
+available-height-for-replaced-content-001.html	1/1	URxe
+button-min-width.html	1/1	U59d
 contain-intrinsic-size/animation/contain-intrinsic-size-interpolation.html	432/432	
 	+	-0pYLxFfGAtbMvHuvwj
 	+	13sZhAwiIErRJ
@@ -807,32 +713,64 @@ contain-intrinsic-size/auto-010.html	0/2	MpAnz_pF
 contain-intrinsic-size/auto-011.html	0/2	HIGZM-tn
 contain-intrinsic-size/auto-012.html	0/7	-b3RWExFd3KcdrYIgK0lnDL1weXE
 contain-intrinsic-size/auto-013.html	0/1	6M_u
-contain-intrinsic-size/contain-intrinsic-size-028.html	0/48	-F071jI32__M3Hta47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4yQmfNRtbcSZpeWJYOXNloXbTKY1SGYppD_V9wa2CQbpvichBMdKvddQydeed-faZthfP8hrcEig6kkUSwlgeSqhomr5q1sK2auzujw8MQwD4KyGeWykYuyyzHzP-5
-contain-intrinsic-size/contain-intrinsic-size-029.html	0/8	2__M7OU0LcLNXNlo_V9whrcEw8MQykYu
-contain-intrinsic-size/contain-intrinsic-size-030.html	0/24	1jI32__M4Ywg6UHB7OU0JCzxKt6XLcLNSZpeWJYOXNloY1SG_V9wa2CQchBMeed-faZthrcEqhomuzujw8MQwD4KykYuyyzH
-contain-intrinsic-size/contain-intrinsic-size-031.html	0/12	2__M6UHB7OU0LcLNXNlo_V9weed-hrcEqhomw8MQwD4KykYu
-contain-intrinsic-size/contain-intrinsic-size-logical-003.html	0/48	-F071jI32__M3Hta47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4yQmfNRtbcSZpeWJYOXNloXbTKY1SGYppD_V9wa2CQbpvichBMdKvddQydeed-faZthfP8hrcEig6kkUSwlgeSqhomr5q1sK2auzujw8MQwD4KyGeWykYuyyzHzP-5
+contain-intrinsic-size/contain-intrinsic-size-009.html	7/7	2__M7OU0LcLNXNlo_V9whrcEw8MQ
+contain-intrinsic-size/contain-intrinsic-size-028.html	24/48	1jI32__M6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNWJYOXNloY1SGYppD_V9wa2CQdQydfaZthrcEkUSwr5q1w8MQykYuyyzH
+	F	.test 10
+	F	.test 11
+	F	.test 12
+	F	.test 13
+	F	.test 14
+	F	.test 15
+	F	.test 16
+	F	.test 33
+	F	.test 34
+	F	.test 35
+	F	.test 36
+	F	.test 37
+	F	.test 38
+	F	.test 39
+	F	.test 40
+	F	.test 41
+	F	.test 42
+	F	.test 43
+	F	.test 44
+	F	.test 45
+	F	.test 46
+	F	.test 47
+	F	.test 48
+	F	.test 9
+contain-intrinsic-size/contain-intrinsic-size-029.html	8/8	2__M7OU0LcLNXNlo_V9whrcEw8MQykYu
+contain-intrinsic-size/contain-intrinsic-size-030.html	24/24	1jI32__M4Ywg6UHB7OU0JCzxKt6XLcLNSZpeWJYOXNloY1SG_V9wa2CQchBMeed-faZthrcEqhomuzujw8MQwD4KykYuyyzH
+contain-intrinsic-size/contain-intrinsic-size-031.html	12/12	2__M6UHB7OU0LcLNXNlo_V9weed-hrcEqhomw8MQwD4KykYu
+contain-intrinsic-size/contain-intrinsic-size-032.html	9/9	2__M7OU0LcLNXNlo_V9whrcEw8MQwD4KykYu
+contain-intrinsic-size/contain-intrinsic-size-logical-003.html	48/48	-F071jI32__M3Hta47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4yQmfNRtbcSZpeWJYOXNloXbTKY1SGYppD_V9wa2CQbpvichBMdKvddQydeed-faZthfP8hrcEig6kkUSwlgeSqhomr5q1sK2auzujw8MQwD4KyGeWykYuyyzHzP-5
 contain-intrinsic-size/forget-on-disconnect-in-iframe.html	0/1	ohul
 contain-intrinsic-size/parsing/contain-intrinsic-size-computed.html	21/21	0GGg32h04meHA7y6DzJlEvrTJUAWN4bqVn7NX_qlYZo9cMrBek_hg7pegK6XgNtEqoKRs70LtYyryb3qzoDz
 contain-intrinsic-size/parsing/contain-intrinsic-size-invalid.html	40/40	04wu1TyA1dyM5ALJ5xWR8HSEBCjUBTn5G6BHH06AH_2hJA7VMeI6N1ATP0uVPAUGSJ2TTRpRWINYWn2kZlan_NA6bhStbks0g0e9g7JuhbgWhmVfideIiul7kHG3lc7wmynHnFRrrqX0u5WKum-rwuqexxJEzfVY
 contain-intrinsic-size/parsing/contain-intrinsic-size-valid.html	27/27	2xpo3uzD4CSF6biE7I7bBQJDFF4SKXEtKw8nP7bNPDeUTmT6VJSm_xpmbWAid4IadGNmgqD3h3kimPdkmpErnBUjoJhoq26tygsqylWtzhYP
 fieldset-intrinsic-size-percent.html	0/12	7McfI6HWIumsXzT4ZYkxZvQ5_v2-mKanoDPUssKstMNNvCJN
+fit-content-percentage-padding.html	3/3	avDQhVe6jm-V
+form-control-in-inline-content-intrinsic-size-001.html	7/9	-vZo5Y9aKfEpWru7saj1yhtkyk2O
+	F	The container of a form …AddedOption)~Y0ki
+	F	The container of a form …AddedOption)~q7s2
 inheritance-001.html	10/10	-0a7CBYsD7DwKVEMZ22wao-Gdzt0gnuFksZhl-Tg
-inheritance-002.html	2/4	K6JNYqUW
-	F	Property height has initial value 0px
-	F	Property width has initial value 0px
+inheritance-002.html	4/4	HurEK6JNYqUWd-0W
 intrinsic-percent-non-replaced-006.html	5/5	Fh0QQkO4X6s3av2ckvGt
-intrinsic-percent-replaced-028.html	4/8	8B6GPR17aIEVnttX
-	F	.wrapper 5
-	F	.wrapper 6
-	F	.wrapper 7
-	F	.wrapper 8
+intrinsic-percent-replaced-028.html	8/8	1bt68B6G9kF1PR17SdmxaIEVg8NgnttX
 intrinsic-percent-replaced-033.html	0/9	6XYSHnH9LKxILUweVfKnhCV5hnROpkbZxn_M
-intrinsic-size-fallback-replaced.html	0/8	2__M7OU0LcLNXNlo_V9whrcEw8MQykYu
+intrinsic-size-fallback-replaced.html	2/8	7OU0XNlo
+	F	.test 1
+	F	.test 2
+	F	.test 4
+	F	.test 5
+	F	.test 6
+	F	.test 8
 intrinsic-size-fallback-video.html	0/4	8B6GPR17aIEVnttX
-keyword-min-max-width-with-fixed-width-contribution.html	0/3	LNprYpZFvc1c
+keyword-min-max-width-with-fixed-width-contribution.html	1/3	vc1c
+	F	.container 1
+	F	.container 2
 keyword-sizes-for-intrinsic-contributions-002.html	0/8	2__M7OU0LcLNXNlo_V9whrcEw8MQykYu
-keyword-sizes-for-intrinsic-contributions.html	18/36	2__M4Ywg6UHB7OU0HA4dLcLNM4QHXNloYppD_V9weed-faZthrcEqhomw8MQwD4KykYuyyzH
+keyword-sizes-for-intrinsic-contributions.html	21/36	2__M47jR4Ywg6UHB7OU0DinrHA4dLcLNM4QHXNloYppD_V9weed-faZthrcEkUSwqhomw8MQwD4KykYuyyzH
 	F	.test 13
 	F	.test 14
 	F	.test 15
@@ -842,219 +780,302 @@ keyword-sizes-for-intrinsic-contributions.html	18/36	2__M4Ywg6UHB7OU0HA4dLcLNM4Q
 	F	.test 21
 	F	.test 22
 	F	.test 23
-	F	.test 25
 	F	.test 26
 	F	.test 27
-	F	.test 29
 	F	.test 30
 	F	.test 31
-	F	.test 33
 	F	.test 34
 	F	.test 35
-keyword-sizes-on-abspos.html	28/60	2__M4Ywg6UHB6eDLBFTYJCzxLcLNM4QHMFAFOkBmQmfNWJYOXNlo_V9wa2CQchBMdMH1dQydfbE2hrcEokPzqS7hqhomr5q1w8MQwD4KyOwAyyzH
-	F	.test 10
-	F	.test 13
-	F	.test 15
+keyword-sizes-on-abspos.html	34/60	-F072__M3Hta47jR6UHB6eDL7OU0HA4dJCzxLcLNM4QHPl4yQmfNRtbcSZpeWJYOXNlo_V9wa2CQbpvichBMdKvddQydeed-hfP8hrcEig6kqhomsK2auzujw8MQwD4KyGeWykYu
+	F	.test 16
 	F	.test 18
 	F	.test 19
+	F	.test 20
 	F	.test 23
 	F	.test 24
 	F	.test 25
+	F	.test 26
 	F	.test 28
 	F	.test 29
-	F	.test 3
 	F	.test 30
-	F	.test 32
-	F	.test 33
-	F	.test 34
-	F	.test 35
-	F	.test 37
-	F	.test 38
-	F	.test 39
-	F	.test 40
-	F	.test 42
-	F	.test 43
-	F	.test 44
-	F	.test 45
 	F	.test 46
 	F	.test 47
 	F	.test 48
 	F	.test 49
 	F	.test 50
+	F	.test 51
+	F	.test 52
+	F	.test 53
+	F	.test 54
 	F	.test 55
-	F	.test 60
-	F	.test 8
-keyword-sizes-on-flex-item-001.html	0/74	
-	+	-F07
-	+	0PiM
-	+	1jI3
-	+	2__M
-	+	3Hta
-	+	47jRYwg
-	+	5Csc
-	+	6UHBeDL
-	+	7OU0OYE
-	+	BFTY
-	+	Cv88
-	+	Dinr
-	+	FSDv
-	+	HA4ddpP
-	+	I0dB
-	+	JCzx
-	+	KWC6t6X
-	+	LcLN
-	+	M4QHFAFhKR
-	+	OkBm
-	+	Pl4y
-	+	QmfN
-	+	Rtbc
-	+	SZpe
-	+	VI1z
-	+	WJYO
-	+	XNlobTK
-	+	Y1SGppD
-	+	_V9w
-	+	a-tU2CQc8auDT
-	+	bds6pvi
-	+	chBM
-	+	dKvdMH1Qyd
-	+	eed-
-	+	faZtbE2x7F
-	+	hfP8rcE
-	+	iNGyg6k
-	+	kUSw
-	+	lgeS
-	+	okPz
-	+	qS7hhomq35
-	+	r5q1
-	+	sK2a
-	+	uzuj
-	+	w8MQD4K
-	+	xxSW
-	+	yGeWOwAkYuyzH
-	+	zP-5Yxg
-keyword-sizes-on-flex-item-002.html	0/74	
-	+	-F07
-	+	0PiM
-	+	1jI3
-	+	2__M
-	+	3Hta
-	+	47jRYwg
-	+	5Csc
-	+	6UHBeDL
-	+	7OU0OYE
-	+	BFTY
-	+	Cv88
-	+	Dinr
-	+	FSDv
-	+	HA4ddpP
-	+	I0dB
-	+	JCzx
-	+	KWC6t6X
-	+	LcLN
-	+	M4QHFAFhKR
-	+	OkBm
-	+	Pl4y
-	+	QmfN
-	+	Rtbc
-	+	SZpe
-	+	VI1z
-	+	WJYO
-	+	XNlobTK
-	+	Y1SGppD
-	+	_V9w
-	+	a-tU2CQc8auDT
-	+	bds6pvi
-	+	chBM
-	+	dKvdMH1Qyd
-	+	eed-
-	+	faZtbE2x7F
-	+	hfP8rcE
-	+	iNGyg6k
-	+	kUSw
-	+	lgeS
-	+	okPz
-	+	qS7hhomq35
-	+	r5q1
-	+	sK2a
-	+	uzuj
-	+	w8MQD4K
-	+	xxSW
-	+	yGeWOwAkYuyzH
-	+	zP-5Yxg
-keyword-sizes-on-floated-element.html	41/74	0PiM1jI33Hta4Ywg6UHB7OU07OYECv88DinrFSDvHdpPJCzxKWC6LcLNMFAFSZpeVI1zWJYOXNloY1SGYppD_V9wa-tUa2CQac8abds6dMH1dQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KyOwAykYuyyzHzYxg
-	F	.test 14
-	F	.test 23
-	F	.test 31
-	F	.test 32
-	F	.test 33
-	F	.test 34
-	F	.test 35
-	F	.test 36
-	F	.test 37
-	F	.test 39
-	F	.test 40
-	F	.test 41
-	F	.test 42
-	F	.test 43
-	F	.test 44
-	F	.test 45
-	F	.test 46
-	F	.test 47
-	F	.test 48
-	F	.test 49
-	F	.test 5
-	F	.test 50
-	F	.test 51
-	F	.test 52
-	F	.test 53
-	F	.test 54
+	F	.test 56
 	F	.test 57
-	F	.test 69
-	F	.test 70
-	F	.test 71
-	F	.test 72
-	F	.test 73
-	F	.test 74
-keyword-sizes-on-inline-block.html	42/74	0PiM1jI33Hta4Ywg6UHB7OU07OYEBFTYCv88DinrFSDvHdpPJCzxKWC6LcLNMFAFSZpeVI1zWJYOXNloY1SGYppD_V9wa-tUa2CQac8abds6dMH1dQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KyOwAykYuyyzHzYxg
-	F	.test 14
-	F	.test 23
+	F	.test 58
+	F	.test 59
+	F	.test 60
+keyword-sizes-on-flex-item-001.html	72/74	
+	+	-F07
+	+	0PiM
+	+	1jI3
+	+	2__M
+	+	3Hta
+	+	4Ywg
+	+	5Csc
+	+	6UHB
+	+	7OU0OYE
+	+	BFTY
+	+	Cv88
+	+	Dinr
+	+	FSDv
+	+	HA4ddpP
+	+	I0dB
+	+	JCzx
+	+	KWC6t6X
+	+	LcLN
+	+	M4QHFAFhKR
+	+	OkBm
+	+	Pl4y
+	+	QmfN
+	+	Rtbc
+	+	SZpe
+	+	VI1z
+	+	WJYO
+	+	XNlobTK
+	+	Y1SGppD
+	+	_V9w
+	+	a-tU2CQc8auDT
+	+	bds6pvi
+	+	chBM
+	+	dKvdMH1Qyd
+	+	eed-
+	+	faZtbE2x7F
+	+	hfP8rcE
+	+	iNGyg6k
+	+	kUSw
+	+	lgeS
+	+	okPz
+	+	qS7hhomq35
+	+	r5q1
+	+	sK2a
+	+	uzuj
+	+	w8MQD4K
+	+	xxSW
+	+	yGeWOwAkYuyzH
+	+	zP-5Yxg
+	F	.test 31
+	F	.test 33
+keyword-sizes-on-flex-item-002.html	68/74	
+	+	-F07
+	+	0PiM
+	+	1jI3
+	+	2__M
+	+	3Hta
+	+	4Ywg
+	+	5Csc
+	+	6UHB
+	+	7OU0OYE
+	+	BFTY
+	+	Cv88
+	+	Dinr
+	+	FSDv
+	+	HdpP
+	+	I0dB
+	+	JCzx
+	+	KWC6t6X
+	+	LcLN
+	+	M4QHFAFhKR
+	+	OkBm
+	+	Pl4y
+	+	QmfN
+	+	Rtbc
+	+	SZpe
+	+	VI1z
+	+	WJYO
+	+	XNlobTK
+	+	Y1SGppD
+	+	_V9w
+	+	a-tU2CQc8a
+	+	bds6pvi
+	+	chBM
+	+	dKvdMH1Qyd
+	+	eed-
+	+	faZtbE2
+	+	hfP8rcE
+	+	ig6k
+	+	kUSw
+	+	lgeS
+	+	okPz
+	+	qS7hhomq35
+	+	r5q1
+	+	sK2a
+	+	uzuj
+	+	w8MQD4K
+	+	xxSW
+	+	yGeWOwAkYuyzH
+	+	zP-5Yxg
 	F	.test 31
 	F	.test 32
 	F	.test 33
-	F	.test 34
-	F	.test 35
-	F	.test 36
-	F	.test 37
-	F	.test 39
-	F	.test 40
-	F	.test 41
-	F	.test 42
-	F	.test 43
-	F	.test 44
-	F	.test 45
-	F	.test 46
-	F	.test 47
-	F	.test 48
-	F	.test 49
-	F	.test 5
-	F	.test 50
-	F	.test 51
-	F	.test 52
-	F	.test 53
-	F	.test 54
 	F	.test 69
 	F	.test 70
 	F	.test 71
-	F	.test 72
-	F	.test 73
-	F	.test 74
-min-max-content-orthogonal-flow-crash-001.html	0/1	ea5E
-min-max-width-contribution-box-sizing.html	1/4	vc1c
-	F	.container 1
-	F	.container 2
-	F	.container 4
-min-width-max-width-precedence.html	0/1	b4Mf
+keyword-sizes-on-floated-element.html	72/74	
+	+	-F07
+	+	0PiM
+	+	1jI3
+	+	2__M
+	+	3Hta
+	+	4Ywg
+	+	5Csc
+	+	6UHB
+	+	7OU0OYE
+	+	BFTY
+	+	Cv88
+	+	Dinr
+	+	FSDv
+	+	HA4ddpP
+	+	I0dB
+	+	JCzx
+	+	KWC6t6X
+	+	LcLN
+	+	M4QHFAFhKR
+	+	OkBm
+	+	Pl4y
+	+	QmfN
+	+	Rtbc
+	+	SZpe
+	+	VI1z
+	+	WJYO
+	+	XNlobTK
+	+	Y1SGppD
+	+	_V9w
+	+	a-tU2CQc8auDT
+	+	bds6pvi
+	+	chBM
+	+	dKvdMH1Qyd
+	+	eed-
+	+	faZtbE2x7F
+	+	hfP8rcE
+	+	iNGyg6k
+	+	kUSw
+	+	lgeS
+	+	okPz
+	+	qS7hhomq35
+	+	r5q1
+	+	sK2a
+	+	uzuj
+	+	w8MQD4K
+	+	xxSW
+	+	yGeWOwAkYuyzH
+	+	zP-5Yxg
+	F	.test 31
+	F	.test 33
+keyword-sizes-on-inline-block.html	72/74	
+	+	-F07
+	+	0PiM
+	+	1jI3
+	+	2__M
+	+	3Hta
+	+	4Ywg
+	+	5Csc
+	+	6UHB
+	+	7OU0OYE
+	+	BFTY
+	+	Cv88
+	+	Dinr
+	+	FSDv
+	+	HA4ddpP
+	+	I0dB
+	+	JCzx
+	+	KWC6t6X
+	+	LcLN
+	+	M4QHFAFhKR
+	+	OkBm
+	+	Pl4y
+	+	QmfN
+	+	Rtbc
+	+	SZpe
+	+	VI1z
+	+	WJYO
+	+	XNlobTK
+	+	Y1SGppD
+	+	_V9w
+	+	a-tU2CQc8auDT
+	+	bds6pvi
+	+	chBM
+	+	dKvdMH1Qyd
+	+	eed-
+	+	faZtbE2x7F
+	+	hfP8rcE
+	+	iNGyg6k
+	+	kUSw
+	+	lgeS
+	+	okPz
+	+	qS7hhomq35
+	+	r5q1
+	+	sK2a
+	+	uzuj
+	+	w8MQD4K
+	+	xxSW
+	+	yGeWOwAkYuyzH
+	+	zP-5Yxg
+	F	.test 31
+	F	.test 33
+keyword-sizes-on-replaced-element.html	0/84	
+	+	-F07
+	+	0PiM
+	+	1K_fjI3
+	+	2__M
+	+	3HtadJR
+	+	47jRYwg
+	+	5Csc
+	+	6UHBeDL
+	+	7OU0OYE
+	+	BFTY
+	+	Cv88
+	+	Dinr
+	+	FSDv
+	+	G6IB
+	+	HA4ddpP
+	+	I0dB
+	+	JCzx
+	+	KWC6t6X
+	+	LZQOcLN
+	+	M4QHFAFhKR
+	+	OkBm
+	+	Pl4y
+	+	Q9QamfN
+	+	RSB1tbc
+	+	SZpe
+	+	VI1z
+	+	WJYO
+	+	XNlobTK
+	+	Y1SGppD
+	+	_V9w
+	+	a-tU2CQPTUc8auDT
+	+	bds6pvi
+	+	chBM
+	+	dKvdMH1QydYmQ
+	+	eed-kVE
+	+	faZtbE2x7F
+	+	hfP8rcE
+	+	iNGyg6k
+	+	kUSw
+	+	lgeS
+	+	okPz
+	+	qS7hhomq35
+	+	r5q1
+	+	sK2a
+	+	uzuj
+	+	w8MQD4K
+	+	xxSW
+	+	yGeWOwAkYuqmfyzH
+	+	zP-5Yxg
+min-max-content-orthogonal-flow-crash-001.html	1/1	ea5E
+min-max-width-contribution-box-sizing.html	4/4	JSfQLNprYpZFvc1c
+min-width-max-width-precedence.html	1/1	b4Mf
+min-width-min-content-contribution.html	5/6	-MhZCj4GF58JnZ-spYRj
+	F	shrink-to-fit parent, wi…content size~FC-w
 parsing/max-size-shorthand.html	15/15	4SrDEaPSEyttIkLJLs6hO5dQPwjbY1UkYrzfePxqkULVlQEkqaLWsAruujSD
 parsing/min-size-shorthand.html	15/15	4D0o7AFYBgguCNVoH4tXI0HaJUJiOEzsYXTcaI_InflMqWwaqn_QsyZBt_5t
 parsing/size-shorthand.html	12/12	0pW83bbF3gS08i1NDT_TGFX8JWq4TULgeZKdfksxh41QmzLj
@@ -1112,12 +1133,14 @@ parsing/stretch-function.html	48/100	-J3V2Q5h3R934uJa8l2f9Efv9UamAFt6BjMSD-lvD8t
 	F	e.style['width'] = "stre…operty value~Oo0T
 	F	e.style['width'] = "stre…operty value~VAj9
 percentage-height-in-flexbox.html	0/2	5kZHy8yJ
+percentage-height-replaced-content-in-auto-cb.html	0/1	URxe
+percentage-min-width.html	1/1	0ENC
 replaced-element-max-content-contribution-transferred-size.html	0/5	2ygRCNEFKZqEvlGKxCiL
 replaced-element-transferred-size-flex.html	0/3	XVX2_FILqZqR
 replaced-fractional-height-from-aspect-ratio-2.html	0/1	-uHk
 replaced-fractional-height-from-aspect-ratio.html	1/1	hmlg
 replaced-keyword-max-width-contribution.html	0/3	LNprYpZFvc1c
-replaced-min-width-greater-than-max-width.html	0/1	0ENC
+replaced-min-width-greater-than-max-width.html	1/1	0ENC
 responsive-iframe/parsing/frame-sizing-computed.html	0/5	-jNA9f-LG3lOPuACckQ1
 responsive-iframe/parsing/frame-sizing-valid.html	0/5	-7Iu5JHSGzJFQTfnogyC
 responsive-iframe/responsive-iframe-icb.html	0/1	9iRg
@@ -1131,35 +1154,16 @@ size-shorthand-serialization.tentative.html	9/15	6tz_MU10N05ENbnD__e7a0z1aRZ3inE
 	F	max-width and max-height… serializing~--uE
 	F	min-width and min-height… serializing~WdIU
 stretch/abspos-inline-containing-block.html	2/2	9_A9_MAQ
-stretch/aspect-ratio-1.html	0/4	0Kwj8_zpK2dLvMGR
-stretch/auto-margins-1.html	1/2	IJjy
-	F	[data-expected-width] 2
-stretch/auto-margins-2.html	5/6	K3IbY_1KcDfqgUcjiQ5R
-	F	.outer>div 6
-stretch/block-height-001.html	0/18	32pR4yXA5Nd07w7B7xIy85so9CRLDtqQFBGWNHr2T6WB_8fLh_ODjeTzl4KAqLsirkIRyibv
-stretch/block-height-002.html	3/4	1e5z93j6pFnU
-	F	main > div > div 1
-stretch/block-height-004.html	0/8	0m3k9gf2O92BR2PYYVxWdzoXfJBhnZbC
-stretch/block-height-005.html	0/4	AN3QcyaGiWNark3S
-stretch/block-height-007.html	3/20	UXR3YKZlwe4p
-	F	.child 1
-	F	.child 10
-	F	.child 11
-	F	.child 12
-	F	.child 13
-	F	.child 14
-	F	.child 15
-	F	.child 16
-	F	.child 17
-	F	.child 18
-	F	.child 19
-	F	.child 20
-	F	.child 5
-	F	.child 6
-	F	.child 7
-	F	.child 8
-	F	.child 9
-stretch/block-height-008.html	0/160	
+stretch/aspect-ratio-1.html	4/4	0Kwj8_zpK2dLvMGR
+stretch/aspect-ratio-2.html	0/18	-uHk1Fh06R1i7CWKNKIXNVldNWJlStJ3W0vKXMp-Za23_NyH_VTgb0Wdf2npixOXv5sFwZBM
+stretch/auto-margins-1.html	2/2	IJjyNYqc
+stretch/auto-margins-2.html	6/6	3BDGK3IbY_1KcDfqgUcjiQ5R
+stretch/block-height-001.html	18/18	32pR4yXA5Nd07w7B7xIy85so9CRLDtqQFBGWNHr2T6WB_8fLh_ODjeTzl4KAqLsirkIRyibv
+stretch/block-height-002.html	4/4	1e5z8aLm93j6pFnU
+stretch/block-height-004.html	8/8	0m3k9gf2O92BR2PYYVxWdzoXfJBhnZbC
+stretch/block-height-005.html	4/4	AN3QcyaGiWNark3S
+stretch/block-height-007.html	20/20	-3no-wQx3zRr81ldAi8-BTZmFKRRJ8lNMtucNTqqRnQ1UXR3V06DX4IVYKZlc7KopRJxrTqTwe4pzEl9
+stretch/block-height-008.html	160/160	
 	+	--h83noluzwQx
 	+	0F7NRF2fAR
 	+	2-xW8VzE4SQBO
@@ -1220,106 +1224,299 @@ stretch/block-height-008.html	0/160
 	+	xGWTUocdPDmIH
 	+	yImA
 	+	zEl9u5DuZ2
-stretch/block-height-011.html	0/8	2__M7OU0LcLNXNlo_V9whrcEw8MQykYu
-stretch/flex-basis-1.html	0/5	DgsR_LMg_uj6bN7feWdh
-stretch/flex-item-height-001.html	0/2	HuQlPwp_
-stretch/flex-item-height-002.html	0/1	LUiI
+stretch/block-height-011.html	5/8	2__M7OU0LcLNhrcEw8MQ
+	F	.test 6
+	F	.test 7
+	F	.test 8
+stretch/content-contribution-001.html	5/5	2__M7OU0LcLNhrcEw8MQ
+stretch/flex-basis-1.html	5/5	DgsR_LMg_uj6bN7feWdh
+stretch/flex-item-height-001.html	2/2	HuQlPwp_
+stretch/flex-item-height-002.html	1/1	LUiI
 stretch/flex-item-height-003.html	0/1	HuQl
-stretch/flex-line-001.html	0/4	Xc09YL4fcCSvdGLM
-stretch/flex-line-002.html	0/4	Xc09YL4fcCSvdGLM
-stretch/flex-line-003.html	0/4	Xc09YL4fcCSvdGLM
-stretch/flex-line-004.html	0/4	Xc09YL4fcCSvdGLM
-stretch/flex-line-005.html	0/1	YL4f
-stretch/flex-stretch-min-max-cross-001.html	0/1	qLsi
-stretch/grid-item-height-001.html	0/2	DtqQqLsi
+stretch/flex-line-001.html	4/4	Xc09YL4fcCSvdGLM
+stretch/flex-line-002.html	4/4	Xc09YL4fcCSvdGLM
+stretch/flex-line-003.html	4/4	Xc09YL4fcCSvdGLM
+stretch/flex-line-004.html	4/4	Xc09YL4fcCSvdGLM
+stretch/flex-line-005.html	1/1	YL4f
+stretch/flex-stretch-min-max-cross-001.html	1/1	qLsi
+stretch/grid-item-height-001.html	2/2	DtqQqLsi
 stretch/indefinite-1.html	2/2	HuQlPwp_
 stretch/indefinite-2.html	1/1	HuQl
 stretch/indefinite-3.html	1/1	HuQl
-stretch/indefinite-4.html	0/1	HuQl
-stretch/indefinite-5.html	0/2	HuQlPwp_
-stretch/indefinite-6.html	0/2	HuQlPwp_
+stretch/indefinite-4.html	1/1	HuQl
+stretch/indefinite-5.html	2/2	HuQlPwp_
+stretch/indefinite-6.html	2/2	HuQlPwp_
 stretch/parsing.html	17/17	ATPCApkJDfmAI9emK5PTQJd8ShB6XRjc_aJc_uicb6ldi6aHjJm8n6gcpFP1s7gNxpVD
 stretch/replaced-stretch-height-001.html	0/1	GWFV
-stretch/stretch-alias-block-size-001.tentative.html	0/46	-b46032d2Rm22l2N32pR4UXo4yXA5Nd07w7B7xIy85so9CRLDtqQEIqYFBGWFaIxGXK-Gf5lHYYbHwC_J9pAJMU6JvSZK_O5NHr2R1a8T6WBW_dP_8fLeFDdf-wKhSzbh_ODjL2bjeTzjtp6l4KAlknqofmxpoS9qLsirkIRtjGSudVjx9x_yibv
-stretch/stretch-alias-inline-size-001.tentative.html	0/46	1o461uOI2kuA2pIy5NRU6Qh-6_FE73xd75l78pJ_8sTi9gfFDPS9GXU8IJjyIPNXIQSxJE_ZJsMYMVUUNYqcPM50VUqYWMKgXXYd_WSMadOwd2sTeFTLeYPAhNq5ingpjL-jjQ4ukSR-kn6El4RimfPLn9pinNzsnzNuooBXsEL7uxB_xLkgxqQg
-stretch/stretch-alias-max-block-size-001.tentative.html	0/45	-b4632pR3Mhk4k7C4yXA5Nd05l106_4_7w7B7xIy85so9CRLAhSFBNowDDaJDtqQFBGWFRxMGf5lH33VHY6bMXc2NHr2OxzWT6WBYN2q_8fLb1-UbFzwbwt3cWG6e50weFDdeVo0h_ODjeTzl4KAlknqoIt2ofmxqLsirkIRtoZHuKPayibv
-stretch/stretch-alias-max-inline-size-001.tentative.html	0/45	0MxJ0qNx2pIy2t9F5hrN5vRN6Qh-6_FE73xd75l77Om88pJ_8sTi9gfFAUj3DPS9IJjyIQSxJE_ZKsrqNYqcQ0MxQmRgR-hIUF8EV21uVUqYXXYd_WSMcWCchNq5huaaiidlingpjQ4ukSR-kejWlWPKmfPLnNzsvT4PxLkgxo4wzPERzppU
-stretch/stretch-alias-min-block-size-001.tentative.html	0/46	-b46032d2Rm22l2N32pR4UXo4yXA5Nd07w7B7xIy85so9CRLDtqQEIqYFBGWFaIxGXK-Gf5lHYYbHwC_J9pAJMU6JvSZK_O5NHr2R1a8T6WBW_dP_8fLeFDdf-wKhSzbh_ODjL2bjeTzjtp6l4KAlknqofmxpoS9qLsirkIRtjGSudVjx9x_yibv
-stretch/stretch-alias-min-inline-size-001.tentative.html	0/46	1o461uOI2kuA2pIy5NRU6Qh-6_FE73xd75l78pJ_8sTi9gfFDPS9GXU8IJjyIPNXIQSxJE_ZJsMYMVUUNYqcPM50VUqYWMKgXXYd_WSMadOwd2sTeFTLeYPAhNq5ingpjL-jjQ4ukSR-kn6El4RimfPLn9pinNzsnzNuooBXsEL7uxB_xLkgxqQg
-stretch/stretch-block-size-001.html	0/46	-b46032d2Rm22l2N32pR4UXo4yXA5Nd07w7B7xIy85so9CRLDtqQEIqYFBGWFaIxGXK-Gf5lHYYbHwC_J9pAJMU6JvSZK_O5NHr2R1a8T6WBW_dP_8fLeFDdf-wKhSzbh_ODjL2bjeTzjtp6l4KAlknqofmxpoS9qLsirkIRtjGSudVjx9x_yibv
-stretch/stretch-block-size-002.html	0/36	1jI32__M47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4ySZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KykYuyyzH
-stretch/stretch-block-size-003.html	0/36	1jI32__M47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4ySZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KykYuyyzH
-stretch/stretch-inline-size-001.html	0/46	1o461uOI2kuA2pIy5NRU6Qh-6_FE73xd75l78pJ_8sTi9gfFDPS9GXU8IJjyIPNXIQSxJE_ZJsMYMVUUNYqcPM50VUqYWMKgXXYd_WSMadOwd2sTeFTLeYPAhNq5ingpjL-jjQ4ukSR-kn6El4RimfPLn9pinNzsnzNuooBXsEL7uxB_xLkgxqQg
-stretch/stretch-inline-size-002.html	0/36	1jI32__M47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4ySZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KykYuyyzH
-stretch/stretch-inline-size-003.html	0/36	1jI32__M47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4ySZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KykYuyyzH
-stretch/stretch-max-block-size-001.html	0/45	-b4632pR3Mhk4k7C4yXA5Nd05l106_4_7w7B7xIy85so9CRLAhSFBNowDDaJDtqQFBGWFRxMGf5lH33VHY6bMXc2NHr2OxzWT6WBYN2q_8fLb1-UbFzwbwt3cWG6e50weFDdeVo0h_ODjeTzl4KAlknqoIt2ofmxqLsirkIRtoZHuKPayibv
-stretch/stretch-max-inline-size-001.html	0/45	0MxJ0qNx2pIy2t9F5hrN5vRN6Qh-6_FE73xd75l77Om88pJ_8sTi9gfFAUj3DPS9IJjyIQSxJE_ZKsrqNYqcQ0MxQmRgR-hIUF8EV21uVUqYXXYd_WSMcWCchNq5huaaiidlingpjQ4ukSR-kejWlWPKmfPLnNzsvT4PxLkgxo4wzPERzppU
-stretch/stretch-min-block-size-001.html	0/46	-b46032d2Rm22l2N32pR4UXo4yXA5Nd07w7B7xIy85so9CRLDtqQEIqYFBGWFaIxGXK-Gf5lHYYbHwC_J9pAJMU6JvSZK_O5NHr2R1a8T6WBW_dP_8fLeFDdf-wKhSzbh_ODjL2bjeTzjtp6l4KAlknqofmxpoS9qLsirkIRtjGSudVjx9x_yibv
-stretch/stretch-min-inline-size-001.html	0/46	1o461uOI2kuA2pIy5NRU6Qh-6_FE73xd75l78pJ_8sTi9gfFDPS9GXU8IJjyIPNXIQSxJE_ZJsMYMVUUNYqcPM50VUqYWMKgXXYd_WSMadOwd2sTeFTLeYPAhNq5ingpjL-jjQ4ukSR-kn6El4RimfPLn9pinNzsnzNuooBXsEL7uxB_xLkgxqQg
-stretch/stretch-table-001.html	0/7	5pymXc09YL4fcCSvdGLMe-YAwGWR
-stretch/stretch-with-huge-padding-avoiding-float.html	0/1	csZ4
-svg-intrinsic-size-001.html	0/5	2IG2ES2iWmEah7kKxkJH
-svg-intrinsic-size-002.html	0/5	2IG2ES2iWmEah7kKxkJH
-svg-intrinsic-size-003.html	0/5	2IG2ES2iWmEah7kKxkJH
-svg-intrinsic-size-004.html	0/5	2IG2ES2iWmEah7kKxkJH
-svg-intrinsic-size-008.html	0/5	2IG2ES2iWmEah7kKxkJH
-svg-intrinsic-size-009.html	0/12	2nIT4fgW7gDmE6nLM4x8gG0TpyehukrMvB0Avyr-x4PFxLcu
-svg-intrinsic-size-010.html	0/12	2nIT4fgW7gDmE6nLM4x8gG0TpyehukrMvB0Avyr-x4PFxLcu
-svg-intrinsic-size-011.html	0/4	2IG2ES2ih7kKxkJH
-svg-intrinsic-size-012.html	0/120	
-	+	-1aDIl9
-	+	03ljC9xElv
-	+	2236
-	+	3FFk
-	+	4KhqZi-
-	+	5_R3c6n
-	+	6wjB
-	+	7YhG
-	+	9CL6nTJ
-	+	AQrEigE
-	+	BXXCg-G
-	+	C-JdZt8c61lH9
-	+	FAnN_5_ewO
-	+	H6ytGbIO0S
-	+	I0ynTMNZCyh3T
-	+	JUZZ
-	+	K37j
-	+	L40jSJ_
-	+	MNSdk7J
-	+	NJR4
-	+	OFublk0oVZ
-	+	Q5CIbmwcWfxHx
-	+	SOwg
-	+	T-sq8kTqO0
-	+	VuS3
-	+	WeHM
-	+	XQDKUEwdmFklJlFz
-	+	Y8RgTtK
-	+	Zh81qF4rnr
-	+	_X-dq7N
-	+	bsFY
-	+	cqJirvR
-	+	dpozxfC
-	+	e6CaalwlxYmLFp0h
-	+	fPxpjhg
-	+	grDxsYL
-	+	hWifgaD
-	+	iH0V
-	+	jHtD
-	+	kGvmMkFcrOlnKs9f
-	+	lYXAgYe
-	+	mRci
-	+	oE7fU5mgdNl1O
-	+	pHzEPDv
-	+	qDidLBo
-	+	rORf
-	+	sHZmUqnYzszHW
-	+	tftxih_
-	+	vJVW
-	+	wUzAgzYvkm
-	+	x5RsWUWoHA
-	+	y095GdKNvAhMu
-	+	z41HL5-ny6
+stretch/stretch-alias-block-size-001.tentative.html	9/46	-b46FaIxJMU6W_dPeFDdf-wKl4KAlknqofmx
+	F	[data-expected-height] 1
+	F	[data-expected-height] 10
+	F	[data-expected-height] 11
+	F	[data-expected-height] 12
+	F	[data-expected-height] 13
+	F	[data-expected-height] 14
+	F	[data-expected-height] 15
+	F	[data-expected-height] 16
+	F	[data-expected-height] 17
+	F	[data-expected-height] 18
+	F	[data-expected-height] 2
+	F	[data-expected-height] 23
+	F	[data-expected-height] 24
+	F	[data-expected-height] 25
+	F	[data-expected-height] 26
+	F	[data-expected-height] 27
+	F	[data-expected-height] 28
+	F	[data-expected-height] 29
+	F	[data-expected-height] 3
+	F	[data-expected-height] 30
+	F	[data-expected-height] 31
+	F	[data-expected-height] 32
+	F	[data-expected-height] 33
+	F	[data-expected-height] 34
+	F	[data-expected-height] 35
+	F	[data-expected-height] 36
+	F	[data-expected-height] 37
+	F	[data-expected-height] 38
+	F	[data-expected-height] 39
+	F	[data-expected-height] 4
+	F	[data-expected-height] 40
+	F	[data-expected-height] 41
+	F	[data-expected-height] 46
+	F	[data-expected-height] 5
+	F	[data-expected-height] 6
+	F	[data-expected-height] 7
+	F	[data-expected-height] 9
+stretch/stretch-alias-inline-size-001.tentative.html	44/46	1o461uOI2kuA2pIy5NRU6Qh-6_FE73xd75l78pJ_8sTi9gfFDPS9GXU8IJjyIPNXIQSxJE_ZJsMYMVUUPM50VUqYWMKgXXYd_WSMadOwd2sTeFTLeYPAhNq5ingpjL-jjQ4ukSR-kn6El4RimfPLn9pinNzsnzNuooBXuxB_xLkgxqQg
+	F	[data-expected-width] 2
+	F	[data-expected-width] 25
+stretch/stretch-alias-max-block-size-001.tentative.html	7/45	-b46DDaJbwt3cWG6eFDdl4KAofmx
+	F	[data-expected-height] 1
+	F	[data-expected-height] 10
+	F	[data-expected-height] 11
+	F	[data-expected-height] 12
+	F	[data-expected-height] 13
+	F	[data-expected-height] 14
+	F	[data-expected-height] 15
+	F	[data-expected-height] 16
+	F	[data-expected-height] 17
+	F	[data-expected-height] 18
+	F	[data-expected-height] 2
+	F	[data-expected-height] 22
+	F	[data-expected-height] 23
+	F	[data-expected-height] 3
+	F	[data-expected-height] 4
+	F	[data-expected-height] 5
+	F	[data-expected-height] 6
+	F	[data-expected-height] 7
+	F	[data-expected-height] 9
+	F	[data-expected-height]:n…nd-pass]) 24~3Mhk
+	F	[data-expected-height]:n…nd-pass]) 25~FRxM
+	F	[data-expected-height]:n…nd-pass]) 26~OxzW
+	F	[data-expected-height]:n…nd-pass]) 27~bFzw
+	F	[data-expected-height]:n…nd-pass]) 28~H33V
+	F	[data-expected-height]:n…nd-pass]) 29~e50w
+	F	[data-expected-height]:n…nd-pass]) 30~HY6b
+	F	[data-expected-height]:n…nd-pass]) 31~AhSF
+	F	[data-expected-height]:n…nd-pass]) 32~BNow
+	F	[data-expected-height]:n…nd-pass]) 33~uKPa
+	F	[data-expected-height]:n…nd-pass]) 34~5l10
+	F	[data-expected-height]:n…nd-pass]) 35~eVo0
+	F	[data-expected-height]:n…nd-pass]) 36~toZH
+	F	[data-expected-height]:n…nd-pass]) 37~4k7C
+	F	[data-expected-height]:n…nd-pass]) 38~oIt2
+	F	[data-expected-height]:n…nd-pass]) 39~YN2q
+	F	[data-expected-height]:n…nd-pass]) 40~6_4_
+	F	[data-expected-height]:n…nd-pass]) 41~b1-U
+	F	[data-expected-height]:n…nd-pass]) 45~MXc2
+stretch/stretch-alias-max-inline-size-001.tentative.html	43/45	0MxJ0qNx2pIy2t9F5hrN5vRN6Qh-6_FE73xd75l77Om88pJ_8sTi9gfFAUj3DPS9IJjyIQSxJE_ZKsrqQ0MxQmRgR-hIV21uVUqYXXYd_WSMcWCchNq5huaaiidlingpjQ4ukSR-kejWlWPKmfPLnNzsvT4PxLkgxo4wzPERzppU
+	F	[data-expected-width] 2
+	F	[data-expected-width]:no…nd-pass]) 25~UF8E
+stretch/stretch-alias-min-block-size-001.tentative.html	5/46	-b46W_dPeFDdf-wKl4KA
+	F	[data-expected-height] 1
+	F	[data-expected-height] 10
+	F	[data-expected-height] 11
+	F	[data-expected-height] 12
+	F	[data-expected-height] 13
+	F	[data-expected-height] 14
+	F	[data-expected-height] 15
+	F	[data-expected-height] 16
+	F	[data-expected-height] 17
+	F	[data-expected-height] 18
+	F	[data-expected-height] 2
+	F	[data-expected-height] 20
+	F	[data-expected-height] 22
+	F	[data-expected-height] 23
+	F	[data-expected-height] 24
+	F	[data-expected-height] 25
+	F	[data-expected-height] 26
+	F	[data-expected-height] 27
+	F	[data-expected-height] 28
+	F	[data-expected-height] 29
+	F	[data-expected-height] 3
+	F	[data-expected-height] 30
+	F	[data-expected-height] 31
+	F	[data-expected-height] 32
+	F	[data-expected-height] 33
+	F	[data-expected-height] 34
+	F	[data-expected-height] 35
+	F	[data-expected-height] 36
+	F	[data-expected-height] 37
+	F	[data-expected-height] 38
+	F	[data-expected-height] 39
+	F	[data-expected-height] 4
+	F	[data-expected-height] 40
+	F	[data-expected-height] 41
+	F	[data-expected-height] 43
+	F	[data-expected-height] 45
+	F	[data-expected-height] 46
+	F	[data-expected-height] 5
+	F	[data-expected-height] 6
+	F	[data-expected-height] 7
+	F	[data-expected-height] 9
+stretch/stretch-alias-min-inline-size-001.tentative.html	44/46	1o461uOI2kuA2pIy5NRU6Qh-6_FE73xd75l78pJ_8sTi9gfFDPS9GXU8IJjyIPNXIQSxJE_ZJsMYMVUUPM50VUqYWMKgXXYd_WSMadOwd2sTeFTLeYPAhNq5ingpjL-jjQ4ukSR-kn6El4RimfPLn9pinNzsnzNuooBXuxB_xLkgxqQg
+	F	[data-expected-width] 2
+	F	[data-expected-width] 25
+stretch/stretch-block-size-001.html	44/46	-b462Rm22l2N32pR4UXo4yXA5Nd07w7B7xIy85so9CRLEIqYFBGWFaIxGXK-Gf5lHYYbHwC_J9pAJMU6JvSZK_O5NHr2R1a8T6WBW_dP_8fLeFDdf-wKhSzbh_ODjL2bjeTzjtp6l4KAlknqofmxpoS9qLsirkIRtjGSudVjx9x_yibv
+	F	[data-expected-height] 2
+	F	[data-expected-height] 25
+stretch/stretch-block-size-002.html	36/36	1jI32__M47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4ySZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KykYuyyzH
+stretch/stretch-block-size-003.html	36/36	1jI32__M47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4ySZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KykYuyyzH
+stretch/stretch-inline-size-001.html	44/46	1o461uOI2kuA2pIy5NRU6Qh-6_FE73xd75l78pJ_8sTi9gfFDPS9GXU8IJjyIPNXIQSxJE_ZJsMYMVUUPM50VUqYWMKgXXYd_WSMadOwd2sTeFTLeYPAhNq5ingpjL-jjQ4ukSR-kn6El4RimfPLn9pinNzsnzNuooBXuxB_xLkgxqQg
+	F	[data-expected-width] 2
+	F	[data-expected-width] 25
+stretch/stretch-inline-size-002.html	36/36	1jI32__M47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4ySZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KykYuyyzH
+stretch/stretch-inline-size-003.html	36/36	1jI32__M47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4ySZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEkUSwqhomr5q1uzujw8MQwD4KykYuyyzH
+stretch/stretch-max-block-size-001.html	43/45	-b4632pR3Mhk4k7C4yXA5Nd05l106_4_7w7B7xIy85so9CRLAhSFBNowDDaJFBGWGf5lH33VHY6bMXc2NHr2OxzWT6WBYN2q_8fLb1-UbFzwbwt3cWG6e50weFDdeVo0h_ODjeTzl4KAlknqoIt2ofmxqLsirkIRtoZHuKPayibv
+	F	[data-expected-height] 2
+	F	[data-expected-height]:n…nd-pass]) 25~FRxM
+stretch/stretch-max-inline-size-001.html	43/45	0MxJ0qNx2pIy2t9F5hrN5vRN6Qh-6_FE73xd75l77Om88pJ_8sTi9gfFAUj3DPS9IJjyIQSxJE_ZKsrqQ0MxQmRgR-hIV21uVUqYXXYd_WSMcWCchNq5huaaiidlingpjQ4ukSR-kejWlWPKmfPLnNzsvT4PxLkgxo4wzPERzppU
+	F	[data-expected-width] 2
+	F	[data-expected-width]:no…nd-pass]) 25~UF8E
+stretch/stretch-min-block-size-001.html	44/46	-b462Rm22l2N32pR4UXo4yXA5Nd07w7B7xIy85so9CRLEIqYFBGWFaIxGXK-Gf5lHYYbHwC_J9pAJMU6JvSZK_O5NHr2R1a8T6WBW_dP_8fLeFDdf-wKhSzbh_ODjL2bjeTzjtp6l4KAlknqofmxpoS9qLsirkIRtjGSudVjx9x_yibv
+	F	[data-expected-height] 2
+	F	[data-expected-height] 25
+stretch/stretch-min-inline-size-001.html	44/46	1o461uOI2kuA2pIy5NRU6Qh-6_FE73xd75l78pJ_8sTi9gfFDPS9GXU8IJjyIPNXIQSxJE_ZJsMYMVUUPM50VUqYWMKgXXYd_WSMadOwd2sTeFTLeYPAhNq5ingpjL-jjQ4ukSR-kn6El4RimfPLn9pinNzsnzNuooBXuxB_xLkgxqQg
+	F	[data-expected-width] 2
+	F	[data-expected-width] 25
+stretch/stretch-table-001.html	7/7	5pymXc09YL4fcCSvdGLMe-YAwGWR
+stretch/stretch-with-huge-padding-avoiding-float.html	1/1	csZ4
+svg-intrinsic-size-001.html	5/5	2IG2ES2iWmEah7kKxkJH
+svg-intrinsic-size-002.html	5/5	2IG2ES2iWmEah7kKxkJH
+svg-intrinsic-size-003.html	5/5	2IG2ES2iWmEah7kKxkJH
+svg-intrinsic-size-004.html	5/5	2IG2ES2iWmEah7kKxkJH
+svg-intrinsic-size-008.html	5/5	2IG2ES2iWmEah7kKxkJH
+svg-intrinsic-size-009.html	12/12	2nIT4fgW7gDmE6nLM4x8gG0TpyehukrMvB0Avyr-x4PFxLcu
+svg-intrinsic-size-010.html	12/12	2nIT4fgW7gDmE6nLM4x8gG0TpyehukrMvB0Avyr-x4PFxLcu
+svg-intrinsic-size-011.html	1/4	ES2i
+	F	svg 1
+	F	svg 2
+	F	svg 3
+svg-intrinsic-size-012.html	15/120	03lj2236C-JdFAnNIZCyMk7JOlk0YTtKZrnr_X-dbsFYjHtDoE7fpPDvtih_
+	F	" " is NOT a valid natural size
+	F	"" is NOT a valid natural size
+	F	"-" is NOT a valid natural size
+	F	"-0" is a valid natural size
+	F	"-0cm" is a valid natural size
+	F	"-0px" is a valid natural size
+	F	"-1" is NOT a valid natural size
+	F	"-1%" is NOT a valid natural size
+	F	"-1cm" is NOT a valid natural size
+	F	"-1px" is NOT a valid natural size
+	F	"0" is a valid natural size
+	F	"0%" is NOT a valid natural size
+	F	"0cm" is a valid natural size
+	F	"0cqh" is NOT a valid natural size
+	F	"0cqw" is NOT a valid natural size
+	F	"0em" is NOT a valid natural size
+	F	"0px" is a valid natural size
+	F	"0rem" is NOT a valid natural size
+	F	"0svw" is NOT a valid natural size
+	F	"0vw" is NOT a valid natural size
+	F	"1%" is NOT a valid natural size
+	F	"1--l" is NOT a valid natural size
+	F	"1--n" is NOT a valid natural size
+	F	"100%" is NOT a valid natural size
+	F	"1cap" is NOT a valid natural size
+	F	"1ch" is NOT a valid natural size
+	F	"1cqb" is NOT a valid natural size
+	F	"1cqh" is NOT a valid natural size
+	F	"1cqi" is NOT a valid natural size
+	F	"1cqmax" is NOT a valid natural size
+	F	"1cqmin" is NOT a valid natural size
+	F	"1cqw" is NOT a valid natural size
+	F	"1dvb" is NOT a valid natural size
+	F	"1dvh" is NOT a valid natural size
+	F	"1dvi" is NOT a valid natural size
+	F	"1dvmax" is NOT a valid natural size
+	F	"1dvmin" is NOT a valid natural size
+	F	"1dvw" is NOT a valid natural size
+	F	"1em" is NOT a valid natural size
+	F	"1ex" is NOT a valid natural size
+	F	"1ic" is NOT a valid natural size
+	F	"1lh" is NOT a valid natural size
+	F	"1lvb" is NOT a valid natural size
+	F	"1lvh" is NOT a valid natural size
+	F	"1lvi" is NOT a valid natural size
+	F	"1lvmax" is NOT a valid natural size
+	F	"1lvmin" is NOT a valid natural size
+	F	"1lvw" is NOT a valid natural size
+	F	"1rcap" is NOT a valid natural size
+	F	"1rch" is NOT a valid natural size
+	F	"1rem" is NOT a valid natural size
+	F	"1rex" is NOT a valid natural size
+	F	"1ric" is NOT a valid natural size
+	F	"1rlh" is NOT a valid natural size
+	F	"1svb" is NOT a valid natural size
+	F	"1svh" is NOT a valid natural size
+	F	"1svi" is NOT a valid natural size
+	F	"1svmax" is NOT a valid natural size
+	F	"1svmin" is NOT a valid natural size
+	F	"1svw" is NOT a valid natural size
+	F	"1vb" is NOT a valid natural size
+	F	"1vh" is NOT a valid natural size
+	F	"1vi" is NOT a valid natural size
+	F	"1vmax" is NOT a valid natural size
+	F	"1vmin" is NOT a valid natural size
+	F	"1vw" is NOT a valid natural size
+	F	"abs(1)" is NOT a valid natural size
+	F	"abs(1px)" is NOT a valid natural size
+	F	"attr(data-l type(<lengt…natural size~F_5_
+	F	"attr(data-n number)" is…natural size~WeHM
+	F	"attr(data-n px)" is NOT…natural size~hgaD
+	F	"calc(-infinity)" is NOT…natural size~kGvm
+	F	"calc(1)" is NOT a valid natural size
+	F	"calc(1px)" is NOT a valid natural size
+	F	"calc(NaN)" is NOT a valid natural size
+	F	"calc(e)" is NOT a valid natural size
+	F	"calc(infinity)" is NOT …natural size~4Zi-
+	F	"calc(pi)" is NOT a valid natural size
+	F	"clamp(1, 1, 1)" is NOT …natural size~pHzE
+	F	"clamp(1px, 1px, 1px)" i…natural size~XQDK
+	F	"cos(0)" is NOT a valid natural size
+	F	"exp(1)" is NOT a valid natural size
+	F	"hypot(1)" is NOT a valid natural size
+	F	"hypot(1px)" is NOT a valid natural size
+	F	"inherit(--l)" is NOT a valid natural size
+	F	"inherit(--n)" is NOT a valid natural size
+	F	"log(1)" is NOT a valid natural size
+	F	"min(1)" is NOT a valid natural size
+	F	"min(1px)" is NOT a valid natural size
+	F	"mod(1, 1)" is NOT a valid natural size
+	F	"mod(1px, 1px)" is NOT a…natural size~wvkm
+	F	"pow(1, 1)" is NOT a valid natural size
+	F	"rem(1, 1)" is NOT a valid natural size
+	F	"rem(1px, 1px)" is NOT a…natural size~Zh81
+	F	"round(1, 1)" is NOT a valid natural size
+	F	"round(1px, 1px)" is NOT…natural size~sUqn
+	F	"sibling-index()" is NOT…natural size~BXXC
+	F	"sign(1)" is NOT a valid natural size
+	F	"sign(1px)" is NOT a valid natural size
+	F	"sin(0)" is NOT a valid natural size
+	F	"sqrt(1)" is NOT a valid natural size
+	F	"tan(0)" is NOT a valid natural size
+	F	"trash" is NOT a valid natural size
+	F	"var(--l)" is NOT a valid natural size
+	F	"var(--n)" is NOT a valid natural size
 table-percentage-max-width-beside-float.html	1/1	0ENC
 table-percentage-min-width-below-float.html	1/1	0ENC
 table-percentage-min-width-beside-float.html	1/1	0ENC

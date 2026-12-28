@@ -2,23 +2,31 @@
 bidi-inline-fragment-crash.html	1/1	pkue
 bidi-line-break-001.html	11/11	3s8C9oErGfi9XDc4aTddfsWsj_EXk3QqlGxntjz4yV8K
 forms/checkbox-switch-input-computed-style.tentative.html	0/3	N1pgZSp5bH05
-forms/file-input-computed-style.html	0/5	N1pgYJ_LYkcvZSp5bH05
-forms/input-range-block-size.html	0/5	B5VYIpey_CBlqKPeriu6
-forms/input-range-inline-size.html	0/5	B5VYIpey_CBlqKPeriu6
+forms/file-input-computed-style.html	5/5	N1pgYJ_LYkcvZSp5bH05
+forms/input-range-block-size.html	5/5	B5VYIpey_CBlqKPeriu6
+forms/input-range-inline-size.html	5/5	B5VYIpey_CBlqKPeriu6
 forms/select-multiple-keyboard-selection.optional.html	0/6	47DE7kTfY-UsYADrnbtPt77I
 forms/select-multiple-options-visual-order.html	0/5	7kNjHL2sI_CqjDYGmtUp
 forms/select-multiple-scrolling.optional.html	0/5	KKuQPN13V2fg_j1-h8qL
-forms/select-size-scrolling-and-sizing.optional.html	0/10	3JDdDsEyKMYwKiFfSponWjNogjigjsJvkI8MxVSo
-forms/text-input-baseline.html	0/21	-fNL2t7A522B5XHHFCzGKak4LdifNgmVRR51Wxsd_ysxaZjGcJvpcO9xfcQufxkFkR3Ula6Bnv7Rom_ZpQiG
-forms/text-input-block-size.optional.html	0/28	-rMT10rd3zEY4Uou5esK7C6Y85G0C2kECguZF0QcIK2CIgAQNtmaRBZ6Uva_Y3HbYetCd5_tdWJpkMrBqBhTs4Sduausv-r-x-nWxO7ZyRl3yq1e
+forms/select-size-scrolling-and-sizing.optional.html	5/10	3JDdDsEyKMYwgjigjsJv
+	F	select[size][style="writ…ls correctly~KiFf
+	F	select[size][style="writ…ls correctly~Spon
+	F	select[size][style="writ…ls correctly~WjNo
+	F	select[size][style="writ…ls correctly~kI8M
+	F	select[size][style="writ…ls correctly~xVSo
+forms/text-input-baseline.html	21/21	-fNL2t7A522B5XHHFCzGKak4LdifNgmVRR51Wxsd_ysxaZjGcJvpcO9xfcQufxkFkR3Ula6Bnv7Rom_ZpQiG
+forms/text-input-block-size.optional.html	28/28	-rMT10rd3zEY4Uou5esK7C6Y85G0C2kECguZF0QcIK2CIgAQNtmaRBZ6Uva_Y3HbYetCd5_tdWJpkMrBqBhTs4Sduausv-r-x-nWxO7ZyRl3yq1e
 forms/text-input-scroll-on-blur.html	0/10	9GJqA6oALDlPR4O1RmcmV1tZin-JsZX1uwaav-kh
 forms/text-input-vertical-overflow-no-scroll.html	0/16	--eF-Q7D85Gw8OliEJR1GHOIIMKxJgpoP_SpQdHHUgPJ_tw-kclVlkBvt4pIzWUR
-forms/textarea-rows-cols-sizing.html	0/10	1sGs2tvaA8wjWEZbYlwdbhThdlxakDI4lAyEniKD
+forms/textarea-rows-cols-sizing.html	10/10	1sGs2tvaA8wjWEZbYlwdbhThdlxakDI4lAyEniKD
 inheritance.html	10/10	89mm8i_Z9QG0EediH7_qNN46U_3xcBqjjRZAsg9d
-orthogonal-block-in-inline-block-axis-position-001.html	0/1	rM-e
+orthogonal-block-in-inline-block-axis-position-001.html	1/1	rM-e
 orthogonal-block-in-inline-inline-size-001.html	0/1	O3x4
-orthogonal-block-in-inline-inline-size-002.html	0/2	ZtLfyrui
-orthogonal-block-in-inline-line-height-001.html	0/5	VpCQkVIJmMD9nV7mvdmX
+orthogonal-block-in-inline-inline-size-002.html	2/2	ZtLfyrui
+orthogonal-block-in-inline-line-height-001.html	2/5	mMD9nV7m
+	F	An empty orthogonal bloc…ock (nested)~VpCQ
+	F	Text after an empty orth…ine (nested)~vdmX
+	F	The empty orthogonal box…line content~kVIJ
 orthogonal-parent-shrink-to-fit-001.html	0/24	-92Y5Ddc651k6voS8AcLEBXBFtSbKfbwLndTLqUtM2boMS0FNDO9OIXAPae_QpBcXPGVXp1zYz8da-3haXBPajGtawGiz4mE
 orthogonal-parent-shrink-to-fit-001a.html	0/1	LqUt
 orthogonal-parent-shrink-to-fit-001b.html	0/1	Kfbw

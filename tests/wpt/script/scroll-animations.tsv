@@ -15,6 +15,7 @@ animation-trigger/animation-trigger-removed-during-snapshot.tentative.html	0/3	F
 animation-trigger/animation-trigger-repeat.tentative.html	0/3	769chj_3jMpk
 animation-trigger/animation-trigger-replay.tentative.html	0/3	47DEl2Mhnchi
 animation-trigger/animation-trigger-state.tentative.html	0/3	0rwe3ZDvsEPn
+animation-trigger/animation-trigger-timeline-subject-removed.tentative.html	0/1	bVUl
 animation-trigger/animation-trigger-untriggered-animations-exposed.tentative.html	1/1	qhC4
 animation-trigger/parsing/animation-trigger-parsing.tentative.html	32/58	07Zg1yvr4r8f6C-i7Vxp99d0DcHJFC4lIA92JZ6XJbFiKUObMs-oMsEMOQ9iRk2CWelBWwpxXjRf_kGZjQGKju8gk2pLkkgQkm77l2manI07nSdSoUbZpspGr6VPvSU5
 	F	Property animation-trigger value 'none'
@@ -564,6 +565,7 @@ animation-trigger/parsing/trigger-scope.tentative.html	6/25	7ieUFBl6GigMTYiBVMI4
 	F	e.style['trigger-scope']…operty value~wjLl
 animation-trigger/timeline-trigger-none-auto.tentative.html	0/1	TwMD
 animation-trigger/timeline-trigger-source-starts-in-trigger-range.tentative.html	1/1	lhIt
+animation-trigger/timeline-trigger-toggle.tentative.html	0/1	qGUT
 animation-trigger/trigger-scope-add.tentative.html	0/3	47DEHKEBwnxD
 animation-trigger/trigger-scope-in-scope-source.tentative.html	0/1	kVCy
 animation-trigger/trigger-scope-named.tentative.html	0/1	2jzd
@@ -654,7 +656,9 @@ css/scroll-timeline-inactive.html	1/3	tmGi
 css/scroll-timeline-multi-pass.tentative.html	0/1	yxgl
 css/scroll-timeline-name-computed.html	13/13	2H2w8CxkEq6mGbUkJN3ZKxM5OP-NVVvIf85sqD9yqpP0zgkizpLV
 css/scroll-timeline-name-parsing.html	20/20	48-r4afLEjdhGAz9GOmZHcDqHpmmQzGxRS0qX7SVYwhqa0j7aE5rbDQUczJrhXIfiKU3mOorrPf9uCU7
-css/scroll-timeline-name-shadow.html	0/4	BZVQ_knGcDKOiPLA
+css/scroll-timeline-name-shadow.html	2/4	_knGcDKO
+	F	Outer animation can not …by ::slotted~BZVQ
+	F	Outer animation can not …ned by :host~iPLA
 css/scroll-timeline-nearest-dirty.html	0/1	VwVI
 css/scroll-timeline-nearest-with-absolute-positioned-element.html	0/1	zTw1
 css/scroll-timeline-on-pseudo-like-part.html	0/1	nvsD
@@ -692,7 +696,9 @@ css/view-timeline-lookup.html	1/7	NNrj
 	F	view-timeline on self
 css/view-timeline-name-computed.html	13/13	0Gar2TGW7zX2BSyIMJd_WtPU_41Pa1mQe0P7rF_drVHJx6bsyUcK
 css/view-timeline-name-parsing.html	20/20	0eQt3lo443pp9kYjBeBBEImXJjHEKw8mLeS1MU2hPcsdS3a4T62ra3jZl6g3lecvpuQ8qHgesnk0tWQl
-css/view-timeline-name-shadow.html	0/4	A3pyPYW9ax2lxhxh
+css/view-timeline-name-shadow.html	2/4	A3pyPYW9
+	F	Outer animation can not …by ::slotted~xhxh
+	F	Outer animation can not …ned by :host~ax2l
 css/view-timeline-on-pseudo.html	1/1	uOUx
 css/view-timeline-pseudo-on-scroller.html	0/1	6kvO
 css/view-timeline-scroll-range-source-content-resize.html	0/1	cq4k
@@ -821,7 +827,7 @@ scroll-timelines/finish-animation.html	1/22	2Qcs
 	N	Finishing running animat…e animation.~1fEp
 	N	Finishing running animat…inish event.~NTsf
 scroll-timelines/intrinsic-iteration-duration.tentative.html	0/6	CepTLbo4RZkClOm0lrWzxpd5
-scroll-timelines/null-scroll-source-crash.html	0/1	xlAX
+scroll-timelines/null-scroll-source-crash.html	1/1	xlAX
 scroll-timelines/reverse-animation.html	0/12	47DE58vZ7DLq7LRZAcuYF3YXVyZviZ51lRgtlwslnmC2vnxa
 scroll-timelines/scroll-animation-effect-fill-modes.tentative.html	1/27	IqU_
 	T	
@@ -869,7 +875,7 @@ scroll-timelines/setting-current-time.html	0/12	01X52Vh047DE4vwu55TB8Idv8J6JFCnO
 scroll-timelines/setting-effect.html	0/1	ujlG
 scroll-timelines/setting-playback-rate.html	0/15	47DE4VCP6Q0BC1rOK8LnMXoQQuH0Szqf_1a5dymLeIDtkV_WlrwppBXsvy23
 scroll-timelines/setting-start-time.html	0/15	3_ye47DE675f9eYOG-ZHJXohLiclRF0nWvcKXRfAfflrmVpuqiiqsy6IuLoW
-scroll-timelines/source-quirks-mode.html	0/1	ppdT
+scroll-timelines/source-quirks-mode.html	1/1	ppdT
 scroll-timelines/updating-the-finished-state.html	0/26	0NIu1qjT47DE5lyX8k-jLR8pPvaOQ3K1QyotSe57UPqNY-h7_WY2_ho5air_dqzhdvZxgoruj0-dlbP8oQpzrbiOsMwxtcoqvXh2xMIv
 view-timelines/animation-events.html	0/1	mH_j
 view-timelines/block-view-timeline-current-time-vertical-rl.tentative.html	0/1	V7kF
@@ -898,4 +904,3 @@ view-timelines/view-timeline-source-single-axis-inner.html	0/1	OQ5B
 view-timelines/view-timeline-source-single-axis-outer.html	0/1	Z8Ti
 view-timelines/view-timeline-source.tentative.html	0/3	IhG2OCTkrZF5
 view-timelines/view-timeline-sticky-inline-ancestor.html	0/3	7GJaDO8cS9NC
-view-timelines/view-timeline-sticky-subpixel-adjustment.html	0/2	Mx5aV3YV

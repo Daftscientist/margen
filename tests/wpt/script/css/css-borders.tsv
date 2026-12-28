@@ -703,10 +703,14 @@ border-shape/border-shape-circle-hit-test-siblings.html	0/3	CvwtRkq6fHXA
 border-shape/border-shape-circle-hit-test.html	0/1	iab2
 border-shape/border-shape-hit-test-overflow.html	0/1	b-If
 border-shape/border-shape-ignore-radius-computed.html	1/1	OK0S
-border-shape/border-shape-overflow-clip-margin-hit-test-ref-boxes.html	0/3	1qn0iwnXnjUA
-border-shape/border-shape-overflow-clip-margin-hit-test.html	0/1	TV6x
+border-shape/border-shape-overflow-clip-margin-hit-test-ref-boxes.html	3/3	1qn0iwnXnjUA
+border-shape/border-shape-overflow-clip-margin-hit-test.html	1/1	TV6x
 border-shape/border-shape-replaced-hit-test.html	0/1	M29l
-border-shape/border-shape-stacking-context-hit-test.html	0/6	-jGO5-TvEC_VkCnvrLcRywPj
+border-shape/border-shape-stacking-context-hit-test.html	2/6	5-TvEC_V
+	F	:hover not triggered at …shape circle~-jGO
+	F	:hover triggered at circle centre
+	F	bottom-right corner outs…t hit target~rLcR
+	F	point inside child bound…ld or target~ywPj
 border-shorthand-keyword.html	6/6	9SvSbkPqmZKyoXxErgRvt9sU
 border-shorthands.html	6/6	01YRZyQz_pA2aYVWbCauiAYT
 border-style-length.html	2/2	YMR6axsb
@@ -831,19 +835,51 @@ corner-shape/corner-shape-invalid.html	71/71
 	+	uS09
 	+	xey7
 	+	y6uJaoP
-corner-shape/corner-shape-outside-content-box.html	0/7	7-8O83d_JrFORuRgTrylelzlw_KR
+corner-shape/corner-shape-outside-content-box.html	1/7	JrFO
+	F	corner-shape: bevel with… content-box~RuRg
+	F	corner-shape: notch with… content-box~w_KR
+	F	corner-shape: scoop with… content-box~7-8O
+	F	corner-shape: square wit… content-box~83d_
+	F	corner-shape: superellip… content-box~Tryl
+	F	corner-shape: superellip… content-box~elzl
 corner-shape/corner-shape-outside-corners.html	0/5	GaNBHlk1Us2zdXoguAqw
-corner-shape/corner-shape-outside-left.html	0/8	1bLH1m5xE-HrEFnIHyz0Ta93hETDy8XE
-corner-shape/corner-shape-outside-margin-box.html	1/7	W7pW
+corner-shape/corner-shape-outside-left.html	1/8	E-Hr
+	F	corner-shape: bevel with shape-outside
+	F	corner-shape: notch beve…hape-outside~hETD
+	F	corner-shape: notch with shape-outside
+	F	corner-shape: scoop with shape-outside
+	F	corner-shape: square with shape-outside
+	F	corner-shape: superellip…hape-outside~1bLH
+	F	corner-shape: superellip…hape-outside~EFnI
+corner-shape/corner-shape-outside-margin-box.html	1/7	hlHD
 	F	corner-shape: bevel with…: margin-box~2-Zj
 	F	corner-shape: notch with…: margin-box~qTgh
-	F	corner-shape: round with…: margin-box~hlHD
 	F	corner-shape: scoop with…: margin-box~xAvi
+	F	corner-shape: square wit…: margin-box~W7pW
 	F	corner-shape: superellip…: margin-box~9qC8
 	F	corner-shape: superellip…: margin-box~TsWp
-corner-shape/corner-shape-outside-padding-box.html	0/7	Dg1IUbRsY8Kqdeyhe_9_ep8WwA7J
-corner-shape/corner-shape-outside-right.html	0/8	1bLH1m5xE-HrEFnIHyz0Ta93hETDy8XE
-corner-shape/corner-shape-outside-shape-margin.html	0/7	-GMF5T_P8zHrI5ajKcCMTUwGpzn5
+corner-shape/corner-shape-outside-padding-box.html	1/7	UbRs
+	F	corner-shape: bevel with… padding-box~Y8Kq
+	F	corner-shape: notch with… padding-box~ep8W
+	F	corner-shape: scoop with… padding-box~deyh
+	F	corner-shape: square wit… padding-box~e_9_
+	F	corner-shape: superellip… padding-box~Dg1I
+	F	corner-shape: superellip… padding-box~wA7J
+corner-shape/corner-shape-outside-right.html	1/8	E-Hr
+	F	corner-shape: bevel with shape-outside
+	F	corner-shape: notch beve…hape-outside~hETD
+	F	corner-shape: notch with shape-outside
+	F	corner-shape: scoop with shape-outside
+	F	corner-shape: square with shape-outside
+	F	corner-shape: superellip…hape-outside~1bLH
+	F	corner-shape: superellip…hape-outside~EFnI
+corner-shape/corner-shape-outside-shape-margin.html	1/7	I5aj
+	F	corner-shape: bevel with shape-margin
+	F	corner-shape: notch with shape-margin
+	F	corner-shape: scoop with shape-margin
+	F	corner-shape: square with shape-margin
+	F	corner-shape: superellip…shape-margin~-GMF
+	F	corner-shape: superellip…shape-margin~pzn5
 corner-shape/corner-shape-valid.html	241/241	
 	+	-C07C3hGAcJOYQh_X9B_dspOkwxWyGr
 	+	0LiXtR2
@@ -989,17 +1025,13 @@ parsing/border-color-invalid.html	3/3	KyJTLF1cVw1D
 parsing/border-color-shorthand.html	20/20	2ZMP3F9D3nmA5Tho7fJ6CnVPD5hUIbYoNb9aUA83UdZRX9YAXL-4dVDbfSSCfjpTgSR5iBCInU0jqPyW
 parsing/border-color-valid.html	7/7	7zUeDCLkK0JdOXpsUhi6o6lrs7sZ
 parsing/border-image-invalid.html	17/17	1X5i4ZnS81Nf8uspC7UvPhc9SDqLT3SPT9sJV06PVdkfX8bp_-iZ_sa6cw9te1NQgtbE
-parsing/border-image-outset-computed.html	5/7	21q7DwJ5IRyDUy9YqV40
-	F	Property border-image-ou…0px) * 5px)'~NJdp
-	F	Property border-image-ou…10px) * 5))'~0tUM
+parsing/border-image-outset-computed.html	7/7	0tUM21q7DwJ5IRyDNJdpUy9YqV40
 parsing/border-image-outset-invalid.html	5/5	4O659ohdKHl_hAqCjwF7
 parsing/border-image-outset-valid.html	3/3	XxhnexWDpbFi
 parsing/border-image-repeat-computed.html	3/3	07H6dbFvxsqY
 parsing/border-image-repeat-invalid.html	2/2	0OtN5vGa
 parsing/border-image-repeat-valid.html	3/3	AKI8dtQHjI4l
-parsing/border-image-slice-computed.html	5/7	0imGB69-PVVfY1cd_KUT
-	F	Property border-image-sl…0px) * 5%))'~qtVq
-	F	Property border-image-sl…10px) * 5))'~BX0G
+parsing/border-image-slice-computed.html	7/7	0imGB69-BX0GPVVfY1cd_KUTqtVq
 parsing/border-image-slice-invalid.html	6/6	5prJE1E6WyvVX6hNgzP-tuFq
 parsing/border-image-slice-valid.html	4/4	FQ1iFWYXNUmENcAR
 parsing/border-image-source-invalid.html	2/2	VYJjYJZ_
