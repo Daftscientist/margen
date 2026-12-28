@@ -773,6 +773,7 @@ void LocalFrameViewLayoutContext::popLayoutState()
         return;
 
     auto currentLineClamp = layoutState()->legacyLineClamp();
+    auto currentMaxLines = layoutState()->lineClamp();
 
     m_layoutStateStack.removeLast();
 
@@ -782,6 +783,13 @@ void LocalFrameViewLayoutContext::popLayoutState()
             ASSERT(layoutState->legacyLineClamp()->maximumLineCount == currentLineClamp->maximumLineCount);
             layoutState->setLegacyLineClamp(currentLineClamp);
         }
+    }
+
+    // The same goes for the lines that 'max-lines' leaves for the boxes after this one. A layout with a full repaint, such as the first one, has a single
+    // state for all boxes and needs no copy.
+    if (currentMaxLines) {
+        if (auto* layoutState = this->layoutState(); layoutState && layoutState->lineClamp())
+            layoutState->setLineClamp(currentMaxLines);
     }
 }
 

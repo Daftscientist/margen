@@ -55,9 +55,8 @@ python_tests() {
     for tests in test_conformance test_threads test_semantics test_web_conformance test_web test_native; do
         python3 -X faulthandler -m unittest discover -s tests -p "$tests.py" || return 1
     done
-    # Geometry (geometry.json) and animations (animations.json), which only the engine has.
-    python3 -X faulthandler tests/engine_geometry.py || return 1
-    python3 -X faulthandler tests/engine_animations.py
+    # Geometry (geometry.json), which only the engine has.
+    python3 -X faulthandler tests/engine_geometry.py
 }
 in_a_shell() { (python_tests "$1"); }
 run python in_a_shell 1
@@ -81,13 +80,13 @@ run "c++ geometry" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/c
     && '$here/cpp/build/geometry' '$geometry'"
 run "bun geometry" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/geometry.mjs'"
 
-# Animations (animations.json), which only the engine has too. Python ran them above, and Rust runs them in
-# crates/margen/tests/web_animations.rs.
+# Animations (animations.json), which only the engine has too. Rust runs the same cases in crates/margen/tests/web_animations.rs.
 animations=$here/conformance/animations.json
 run "c animations" sh -c "\${CC:-cc} -std=c11 $warnings $include -o '$here/c/build/animations' '$here/c/test/animations.c' $link -lm \
     && '$here/c/build/animations' '$animations'"
 run "c++ animations" sh -c "\${CXX:-c++} -std=c++20 $warnings $include -o '$here/cpp/build/animations' '$here/cpp/test/animations.cpp' $link \
     && '$here/cpp/build/animations' '$animations'"
+run "python animations" sh -c "env $pytest_env python3 -X faulthandler '$here/python/tests/engine_animations.py'"
 run "bun animations" sh -c "MARGEN_LIBRARY='$library' bun '$here/js/test/animations.mjs'"
 
 # The languages that are not supported yet (docs/STUBS.md).
