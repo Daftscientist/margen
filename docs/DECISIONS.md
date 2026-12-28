@@ -2601,7 +2601,23 @@ Considered for Bun:
 - **`.foo-*` needs a class name with something after the prefix.** It matches `foo-bar`, and neither `foo-` nor `foo--bar`, as the present draft and its tests have it. This replaces "starts with the prefix" in the decision of gap-selectors (2026-12-22).
 - **Numbers are written as short as the engine stores them.** Computed style holds most numbers as floats. 20.7 in a float, read back as a double, was written `20.700001`; now the shortest number that gives the same float is written, `20.7`.
 - **A powerless colour component is missing, and a missing hue counts as 0.** The hue of a grey is `none` after a conversion, as CSS Color 4 asks and the tests check. `hsl()` and `hwb()` with `none` keep their percent signs.
-- **Four ways of writing a value stay as they are, though a few tests want others:** `scaleX(7)` with its capital (the page that wants `scalex(7)` wants `translateX(-4px)`), `flex: 0` as `0 1 0%` (with a length, such an item has no height in a column without a definite height), an arc `of 10px 10px` in its shorter form `of 10px`, and a custom property from its tokens and not from its source text, which the engine does not keep.
+- **Some ways of writing a value stay as they are, though a few tests want others:**
+  - `scaleX(7)` keeps its capital: the page that wants `scalex(7)` wants `translateX(-4px)`.
+  - `flex: 0` is `0 1 0%`. With a length, such an item has no height in a column without a definite height.
+  - An arc `of 10px 10px` has its shorter form `of 10px`.
+  - A custom property is written from its tokens and not from its source text, which the engine does not keep.
+  - `inline grid-lanes` is `inline-grid-lanes`, the one-word form, as `inline grid` is `inline-grid`.
+  - `margin-inline` is written as one, also where `margin-block` stands between its two sides, because the two set different sides and the order between them changes nothing.
+  - A font family has the name it has in WebKit. There is no `generic(fangsong)`. The parser keeps `system-ui` as a plain name, so with and without quotes it is the same and is written without. `-webkit-body` is computed to the standard font of the settings, which a `Window` leaves empty.
+  - An angle is written with six decimals, as every other number. One test wants fewer after a conversion from radians.
+  - `perspective(1000)` in `transform` is taken as pixels, as WebKit always did. The standard takes a number in `-webkit-transform` only, which is an alias, and the parser sees one property for both.
+- **`text-box-edge: alphabetic` is taken alone, and `text alphabetic` is written that way**, as the present draft of CSS Inline 3 has it. A number in `-webkit-perspective` is kept as pixels, and `calc(1000)` is refused there.
+- **Three details of the DOM stay as they are.**
+  - The placeholder of a required `<select>` is not looked at again when text changes that is deeper inside an option. An option hears of its own children only, and to look for an option above every text that changes would cost every page.
+  - A `popover=hint` does not close with the `auto` popover it was opened over. That part of the standard is newer than WebKit 2.54.3.
+  - A script cannot see a declarative shadow tree half read, because a `Window` parses its HTML at once.
+- **`DOMParser`, `XMLSerializer` and XPath stay out.** They went with the script engine in November 2026, and no document said so. A program parses HTML, XHTML and XML with a `Window`, or in Rust with `markdom`, writes a tree with `outerHTML`, and searches it with selectors, so the first two would be second names for what is there. XPath would be a language of its own to keep, for 19 tests.
+- **`symbols()` takes strings and no images.** The marker of a list draws text, so an image would be read and then not shown.
 
 **Alternatives.**
 

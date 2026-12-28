@@ -2,7 +2,7 @@
 
 Groups 300 to 346 of the [conformance gap list](../conformance-gaps.md#script-tests-of-the-dom-and-html). Opened by the package `script-gaps-dom` on 2026-12-23.
 
-The [script tests](../../TESTING.md#running-a-page-under-bun) are sorted by the message of the failure. The largest cause, "The engine gave another answer than the test expects", does not say what to do. This page does, for `dom/`, `html/syntax/`, `html/dom/`, `html/semantics/`, `domparsing/` and `shadow-dom/`: every such failure is in one group, and each group has one owner.
+The [script tests](../../TESTING.md#running-a-page-under-bun) are sorted by the message of the failure. The largest cause, "The engine gave another answer than the test expects", does not say what to do. This page does, for `dom/`, `html/syntax/`, `html/dom/`, `html/semantics/`, `domparsing/` and `shadow-dom/`: every such failure is in one group, and each group has one owner. The failures with another message, in the first four of these directories and `domparsing/`, are in [script-dom-members.md](script-dom-members.md).
 
 ## The groups
 
@@ -76,7 +76,7 @@ What is left, 3 tests: the placeholder option of a required `<select>`, when tex
 
 ### 302
 
-**`popover="hint"` is a setting that WebKit has off.** The feature is complete in WebKit 2.54.3 and in the standard. **Done:** the window turns it on.
+**`popover="hint"` is a setting that WebKit has off.** **Done:** the window turns it on. The 2 tests that are left need the newest part of the standard: a hint belongs to the `auto` popover it was opened over (its "hint stack parent"), and closes with it. WebKit 2.54.3 closes hints by their place in the document only.
 
 ### 303
 

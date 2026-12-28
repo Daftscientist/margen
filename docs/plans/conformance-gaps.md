@@ -322,6 +322,8 @@ The groups above are failures of the engine tests. Groups 300 to 346 are failure
 | **All** | | **4,200** |
 <!-- script-groups:end -->
 
+The tests of `dom/`, `domparsing/`, `html/syntax/` and `html/dom/` that stop before they reach the engine, at a member, a frame or a setting that is not there, are in groups 425 to 431 and some of the groups above: [gaps/script-dom-members.md](gaps/script-dom-members.md).
+
 ## Script tests of animations
 
 Groups 380 to 395 do the same for the script tests of animations, transitions and the Web Animations API, which run since 2026-12-24. [gaps/script-animations.md](gaps/script-animations.md) has the counts and the causes. Most of these failures are a value or a property that WebKit 2.54.3 does not have; each makes many tests fail, because a page checks it at several moments and in up to five ways.
