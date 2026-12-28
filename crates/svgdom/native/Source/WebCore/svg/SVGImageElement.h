@@ -46,6 +46,8 @@ public:
 
     void setCrossOrigin(const AtomString&);
     String crossOrigin() const;
+    String referrerPolicyForBindings() const;
+    String fetchPriorityForBindings() const;
 
     SVGAnimatedLength& xAnimated() { return m_x; }
     SVGAnimatedLength& yAnimated() { return m_y; }

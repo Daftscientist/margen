@@ -14,6 +14,8 @@
 #include "Document.h"
 #include "DocumentInlines.h"
 #include "DocumentSVG.h"
+#include "DocumentSettingsValues.h"
+#include "HTMLNames.h"
 #include "SVGAElement.h"
 #include "SVGAngle.h"
 #include "SVGAnimateElement.h"
@@ -57,7 +59,6 @@
 #include "SVGFETileElement.h"
 #include "SVGFETurbulenceElement.h"
 #include "SVGFilterElement.h"
-#include "SVGFontElement.h"
 #include "SVGForeignObjectElement.h"
 #include "SVGGElement.h"
 #include "SVGGeometryElement.h"
@@ -95,7 +96,6 @@
 #include "SVGStyleElement.h"
 #include "SVGSwitchElement.h"
 #include "SVGSymbolElement.h"
-#include "SVGTRefElement.h"
 #include "SVGTSpanElement.h"
 #include "SVGTextContentElement.h"
 #include "SVGTextElement.h"
@@ -108,7 +108,6 @@
 #include "SVGUnitTypes.h"
 #include "SVGUseElement.h"
 #include "SVGViewElement.h"
-#include "SVGViewSpec.h"
 // Not found in the engine sources (the types come from the headers above): SVGAnimatedAngle.h, SVGAnimatedBoolean.h, SVGAnimatedEnumeration.h, SVGAnimatedInteger.h, SVGAnimatedLength.h, SVGAnimatedLengthList.h, SVGAnimatedNumber.h, SVGAnimatedNumberList.h, SVGAnimatedPreserveAspectRatio.h, SVGAnimatedRect.h, SVGAnimatedTransformList.h, SVGPathDataSettings.h, SVGPathSegment.h
 #include <cmath>
 #include <cstring>
@@ -421,12 +420,6 @@ template<> struct HandleTraits<margen_svg_filter_element> {
 };
 template<> struct Out<margen_svg_filter_element*> : HandleOut<margen_svg_filter_element> { };
 
-template<> struct HandleTraits<margen_svg_font_element> {
-    using Type = WebCore::SVGFontElement;
-    using Root = WebCore::EventTarget;
-};
-template<> struct Out<margen_svg_font_element*> : HandleOut<margen_svg_font_element> { };
-
 template<> struct HandleTraits<margen_svg_foreign_object_element> {
     using Type = WebCore::SVGForeignObjectElement;
     using Root = WebCore::EventTarget;
@@ -637,12 +630,6 @@ template<> struct HandleTraits<margen_svg_symbol_element> {
 };
 template<> struct Out<margen_svg_symbol_element*> : HandleOut<margen_svg_symbol_element> { };
 
-template<> struct HandleTraits<margen_svg_tref_element> {
-    using Type = WebCore::SVGTRefElement;
-    using Root = WebCore::EventTarget;
-};
-template<> struct Out<margen_svg_tref_element*> : HandleOut<margen_svg_tref_element> { };
-
 template<> struct HandleTraits<margen_svg_tspan_element> {
     using Type = WebCore::SVGTSpanElement;
     using Root = WebCore::EventTarget;
@@ -708,12 +695,6 @@ template<> struct HandleTraits<margen_svg_view_element> {
     using Root = WebCore::EventTarget;
 };
 template<> struct Out<margen_svg_view_element*> : HandleOut<margen_svg_view_element> { };
-
-template<> struct HandleTraits<margen_svg_view_spec> {
-    using Type = WebCore::SVGViewSpec;
-    using Root = WebCore::SVGViewSpec;
-};
-template<> struct Out<margen_svg_view_spec*> : HandleOut<margen_svg_view_spec> { };
 
 template<> struct Out<margen_svg_path_segment_array> : ArrayOut<margen_svg_path_segment_array, margen_svg_path_segment_result> { };
 

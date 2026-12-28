@@ -74,6 +74,9 @@ fn every_element_has_its_own_interface() {
     let unknown = element(&document, "unknown", &[]);
     assert!(SvgElement::downcast(&target(&unknown)).is_some());
     assert!(SvgGraphicsElement::downcast(&target(&unknown)).is_none());
+    // In WebCore's classes a <clipPath> is a graphics element. In the interfaces it is not.
+    assert!(SvgGraphicsElement::downcast(&target(&element(&document, "clipPath", &[]))).is_none());
+    assert!(SvgGraphicsElement::downcast(&target(&element(&document, "g", &[]))).is_some());
     // An HTML element of the same name is another interface.
     assert!(SvgElement::downcast(&target(&document.create_element("a").unwrap())).is_none());
 }
@@ -123,6 +126,111 @@ fn an_svg_element_makes_detached_values() {
     let point = svg.create_svg_point().unwrap();
     point.set_x(3.0).unwrap();
     assert_eq!(point.matrix_transform(&matrix).unwrap().x(), 16.0);
+}
+
+#[test]
+fn an_outermost_svg_element_keeps_its_scale() {
+    let document = document();
+    let node = element(&document, "svg", &[]);
+    let outer = view!(node, SvgSvgElement);
+    assert_eq!(outer.current_scale(), 1.0);
+    outer.set_current_scale(2.0).unwrap();
+    assert_eq!(outer.current_scale(), 2.0);
+    // An <svg> inside another one has no scale of its own (SVG 2, "Interface SVGSVGElement").
+    let nested = element(&document, "svg", &[]);
+    node.append_child(&nested).unwrap();
+    let nested = view!(nested, SvgSvgElement);
+    nested.set_current_scale(3.0).unwrap();
+    assert_eq!([nested.current_scale(), outer.current_scale()], [1.0, 2.0]);
+}
+
+#[test]
+fn an_svg_element_inside_another_one_has_a_fixed_translation() {
+    let document = document();
+    let node = element(&document, "svg", &[]);
+    let outer = view!(node, SvgSvgElement);
+    outer.current_translate().set_x(5.0).unwrap();
+    assert_eq!(outer.current_translate().x(), 5.0);
+    let nested = element(&document, "svg", &[]);
+    node.append_child(&nested).unwrap();
+    let nested = view!(nested, SvgSvgElement);
+    assert_eq!(nested.current_translate().set_x(5.0).unwrap_err().name, "NoModificationAllowedError");
+    assert_eq!((nested.current_translate().x(), nested.current_translate().y()), (0.0, 0.0));
+}
+
+#[test]
+fn a_link_takes_its_address_apart() {
+    let document = document();
+    let node = element(&document, "a", &[("href", "http://me:secret@example.test:81/a/b?q#top"), ("referrerpolicy", "ORIGIN"), ("ping", "/count")]);
+    let link = view!(node, SvgAElement);
+    assert_eq!(
+        [link.origin(), link.protocol(), link.username(), link.password(), link.host(), link.hostname(), link.port(), link.pathname(), link.search(), link.hash()],
+        ["http://example.test:81", "http:", "me", "secret", "example.test:81", "example.test", "81", "/a/b", "?q", "#top"]
+    );
+    link.set_hash("end").unwrap();
+    link.set_port("").unwrap();
+    assert_eq!(attribute(&node, "href").as_deref(), Some("http://me:secret@example.test/a/b?q#end"));
+    assert_eq!((link.referrer_policy().as_str(), link.ping().as_str()), ("origin", "/count"));
+    link.set_referrer_policy("nonsense").unwrap();
+    assert_eq!((link.referrer_policy().as_str(), attribute(&node, "referrerpolicy").as_deref()), ("", Some("nonsense")));
+
+    // No address: nothing to take apart, and nothing to change.
+    let node = element(&document, "a", &[]);
+    let link = view!(node, SvgAElement);
+    link.set_protocol("https").unwrap();
+    assert_eq!((link.origin().as_str(), link.host().as_str(), attribute(&node, "href")), ("", "", None));
+}
+
+#[test]
+fn an_address_is_written_to_the_attribute_that_holds_it() {
+    const XLINK: Option<&str> = Some("http://www.w3.org/1999/xlink");
+    let document = document();
+    let node = element(&document, "use", &[]);
+    let (instance, markup) = (view!(node, SvgUseElement), Element::downcast(&target(&node)).unwrap());
+    markup.set_attribute_ns(XLINK, "xlink:href", "#old").unwrap();
+    instance.href().set_base_val("#new").unwrap();
+    assert_eq!((markup.get_attribute_ns(XLINK, "href").unwrap().as_deref(), attribute(&node, "href")), (Some("#new"), None));
+    // With both, `href` counts and the other one stays as it is.
+    node.set_attribute("href", "#a").unwrap();
+    instance.href().set_base_val("#b").unwrap();
+    assert_eq!((markup.get_attribute_ns(XLINK, "href").unwrap().as_deref(), attribute(&node, "href").as_deref()), (Some("#new"), Some("#b")));
+}
+
+#[test]
+fn images_and_scripts_say_how_they_would_be_fetched() {
+    let document = document();
+    let image = view!(element(&document, "image", &[("fetchpriority", "HIGH"), ("referrerpolicy", "bad")]), SvgImageElement);
+    assert_eq!((image.fetch_priority().as_str(), image.referrer_policy().as_str()), ("high", ""));
+    let script = view!(element(&document, "script", &[]), SvgScriptElement);
+    assert_eq!((script.fetch_priority().as_str(), script.cross_origin()), ("auto", None));
+    script.set_cross_origin(Some("whatever")).unwrap();
+    assert_eq!(script.cross_origin().as_deref(), Some("anonymous"));
+    script.set_cross_origin(None).unwrap();
+    assert_eq!(script.cross_origin(), None);
+}
+
+#[test]
+fn a_length_that_only_the_cascade_knows_reads_as_zero() {
+    let document = document();
+    let node = element(&document, "rect", &[("width", "var(--w)"), ("height", "-5")]);
+    let rect = view!(node, SvgRectElement);
+    let width = rect.width().base_val();
+    assert_eq!((width.value(), width.unit_type(), width.value_as_string().as_str()), (0.0, 0, "var(--w)"));
+    assert_eq!(width.convert_to_specified_units(6).unwrap_err().name, "NotSupportedError");
+    width.set_value(120.0).unwrap();
+    assert_eq!((width.unit_type(), attribute(&node, "width").as_deref()), (1, Some("120")));
+    // A negative number where none is allowed is an error, so it counts as no value at all.
+    assert_eq!(rect.height().base_val().value(), 0.0);
+}
+
+#[test]
+fn a_tab_index_that_is_no_number_counts_as_none() {
+    let document = document();
+    let node = element(&document, "g", &[("tabindex", "3")]);
+    let group = view!(node, SvgElement);
+    assert_eq!(group.tab_index(), 3);
+    node.set_attribute("tabindex", "invalid").unwrap();
+    assert_eq!(group.tab_index(), -1);
 }
 
 #[test]

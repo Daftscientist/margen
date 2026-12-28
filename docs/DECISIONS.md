@@ -2593,12 +2593,17 @@ Considered for Bun:
 - **Building filter effects is painting.** An effect such as `feBlend` is an object that draws, in `paintlist`, two layers above `svgdom`; a dependency on it would point up. `svgdom` holds what an effect is built from: the attributes, their defaults and their changes. When an attribute changes it tells the render layer, which updates the effect or has it built again. A program without painting has nothing that could use an effect.
 - **A shape knows its own geometry.** `getTotalLength()` and `getPointAtLength()` answer for a shape that is not displayed, not in a document, or in a program without layout. The size of a circle, an ellipse or a rectangle then comes from its computed style, or from its attributes where there are no styles. WebKit answered with 0 or an error, and SVG 2 asks for the length. Clip paths still take the shape of displayed elements only.
 - **The path data API of SVG 2 is new code in `svgdom`**: `getPathData()`, `setPathData()` and `getPathSegmentAtLength()`. WebKit does not have it. It works on the `d` attribute and uses WebKit's path parser.
+- **Links, images and scripts of SVG have the members of HTML's.** SVG 2 gives `<a>` the parts of its address (`protocol`, `host`, `hash` and the rest), `download`, `ping` and `referrerPolicy`, and `<image>` and `<script>` `referrerPolicy` and `fetchPriority`. WebKit lacks them. `svgdom` has them, over the same code as the elements of HTML.
+- **`href` counts before `xlink:href`, also when it is written.** `element.href.baseVal = ...` changes `href`, unless the element has only `xlink:href`. WebKit wrote both.
+- **A value that only the cascade can know reads as 0.** `width="var(--w)"` is a length of unknown type with the text as written (SVG 2). The drawing gets the real value through the style, as before.
+- **An `<svg>` in an HTML page has a scale and a translation of its own** (`currentScale`, `currentTranslate`). In a standalone document the scale is the zoom of the page, as in WebKit.
 - **A dictionary that a function may return as null is a struct of zeros in C.** `getPathSegmentAtLength()` is the first. The other languages give their own null.
 
 **Left out.**
 
 - **SMIL.** The scope says no ([PROJECT.md](PROJECT.md)). The animation elements have their interfaces and attributes; the members that start, stop or read their clock are not in the API, because they would seem to work and do nothing.
-- **`SVGPathSeg` and its lists**, which SVG 2 removed.
+- **What SVG 2 removed**: `SVGPathSeg` and its lists, `getPathSegAtLength()`, `SVGViewSpec` with `currentView` and `useCurrentView`, `SVGFontElement` and `SVGTRefElement`. No browser but Safari has them, and a new API should not start with them. The elements `<font>` and `<tref>` are plain `SVGElement`s.
+- **The attributes `transform`, `gradientTransform` and `patternTransform` in the computed style.** They transform the drawing, but `getComputedStyle(g).transform` does not show them, except on an outermost `<svg>`. SVG 2 makes them presentation attributes. Their syntax is not that of the CSS property and the renderer reads the attribute itself, so the change belongs in the renderer and the style together, and only five web-platform-tests ask for it.
 - **The path command `B`.** The specification marks it as at risk and no browser has it. Three web-platform-tests ask for it.
 - **The CSS property `d`** stays off, as WebKit ships it. Switching such features on or off is the job of `crate-settings`.
 - **`<tref>` before its text** and `SVGImageElement.decode()`: see [STUBS.md](STUBS.md#svg-dom-2026-12-28).

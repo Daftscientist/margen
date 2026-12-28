@@ -1132,7 +1132,9 @@ What the package `svgdom-complete` leaves out of the SVG DOM. Every open limit, 
 | `isPointInFill()` and `isPointInStroke()` in a `Window` | Refused with `NotSupportedError`. Whether a point is inside a path is known to the drawing library only, which a program without painting does not have. They answer in the whole engine |
 | `getBBox()`, `getCTM()`, `getScreenCTM()` and the text metrics (`getComputedTextLength()` and the like) without the Layout engine | Refused with `NotSupportedError`: the answers come from layout |
 | The clock of SVG's own animations (`pauseAnimations()`, `beginElement()` and the like) | Not in the API: SMIL is off ([PROJECT.md](PROJECT.md)), so the calls could do nothing |
-| `SVGPathSeg` and the lists of them | Not in the API: SVG 2 removed them. `getPathData()` and `setPathData()` take their place |
+| `SVGPathSeg` and the lists of them, `SVGViewSpec`, `SVGFontElement`, `SVGTRefElement` | Not in the API: SVG 2 removed them. `getPathData()` and `setPathData()` take the place of the first |
+| `transform`, `gradientTransform` and `patternTransform` in the computed style | The attributes transform the drawing, but the computed `transform` does not show them, except on an outermost `<svg>` |
+| The `referrerpolicy` of an SVG `<image>` | The API reads and writes it. The image loader does not look at it yet: it asks HTML images only (`ImageLoader.cpp` in `domtree`; loading belongs to `loader-2`) |
 | `SVGImageElement.decode()` | Not in the API: it gives a promise ([BINDINGS.md](BINDINGS.md#14-promise-returning-members)) |
 | The path command `B` (bearing) | An error in the path data, as in every browser |
 | An arc with a radius of 0 in `getPathData()` | Comes back as the line it draws: WebKit's path parser reads it as one |

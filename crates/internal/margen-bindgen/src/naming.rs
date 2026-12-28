@@ -21,7 +21,7 @@ pub fn words(name: &str) -> Vec<String> {
 }
 
 /// The SVG elements whose interface has two capitals at the start of the element's name (`<tspan>`, `<tref>`, `<mpath>`).
-const SVG_ELEMENTS_IN_ONE_WORD: &[&str] = &["TSpan", "TRef", "MPath"];
+const SVG_ELEMENTS_IN_ONE_WORD: &[&str] = &["TSpan", "MPath"];
 
 fn split_words(name: &str) -> Vec<String> {
     // `getBBox` is `get BBox` (bounding box), not `get B Box`.

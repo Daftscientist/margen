@@ -41,7 +41,7 @@ MARGEN_API margen_svg_a_element* margen_svg_a_element_downcast(margen_event_targ
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGAElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -440,7 +440,7 @@ MARGEN_API margen_svg_circle_element* margen_svg_circle_element_downcast(margen_
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGeometryElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -546,7 +546,7 @@ MARGEN_API margen_svg_defs_element* margen_svg_defs_element_downcast(margen_even
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGDefsElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -648,7 +648,7 @@ MARGEN_API margen_svg_ellipse_element* margen_svg_ellipse_element_downcast(marge
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGeometryElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -1549,40 +1549,6 @@ MARGEN_API margen_svg_filter_element* margen_svg_filter_element_downcast(margen_
     return borrowHandle<margen_svg_filter_element>(static_cast<const WebCore::SVGFilterElement&>(root));
 }
 
-MARGEN_API void margen_svg_font_element_release(margen_svg_font_element* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_font_element_release, self);
-    releaseHandle(self);
-}
-
-MARGEN_API margen_svg_font_element* margen_svg_font_element_retain(margen_svg_font_element* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_font_element_retain, self);
-    return retainHandle(self);
-}
-
-MARGEN_API void margen_svg_font_element_release_later(margen_svg_font_element* self)
-{
-    margen_release_later(self, releaseUntyped<margen_svg_font_element>);
-}
-
-MARGEN_API margen_svg_font_element* margen_svg_font_element_downcast(margen_event_target* object)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_font_element_downcast, object);
-    if (!object)
-        return nullptr;
-    auto& root = fromHandle<margen_event_target>(object);
-    if (!(WTF::is<WebCore::Node>(root)))
-        return nullptr;
-    if (!(WTF::is<WebCore::Element>(static_cast<const WebCore::Node&>(root))))
-        return nullptr;
-    if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
-        return nullptr;
-    if (!(WTF::is<WebCore::SVGFontElement>(static_cast<const WebCore::SVGElement&>(root))))
-        return nullptr;
-    return borrowHandle<margen_svg_font_element>(static_cast<const WebCore::SVGFontElement&>(root));
-}
-
 MARGEN_API void margen_svg_foreign_object_element_release(margen_svg_foreign_object_element* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_foreign_object_element_release, self);
@@ -1612,7 +1578,7 @@ MARGEN_API margen_svg_foreign_object_element* margen_svg_foreign_object_element_
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGForeignObjectElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -1648,7 +1614,7 @@ MARGEN_API margen_svg_g_element* margen_svg_g_element_downcast(margen_event_targ
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -1684,7 +1650,7 @@ MARGEN_API margen_svg_geometry_element* margen_svg_geometry_element_downcast(mar
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGeometryElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -1754,7 +1720,7 @@ MARGEN_API margen_svg_graphics_element* margen_svg_graphics_element_downcast(mar
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     return borrowHandle<margen_svg_graphics_element>(static_cast<const WebCore::SVGGraphicsElement&>(root));
 }
@@ -1788,7 +1754,7 @@ MARGEN_API margen_svg_image_element* margen_svg_image_element_downcast(margen_ev
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGImageElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -1858,7 +1824,7 @@ MARGEN_API margen_svg_line_element* margen_svg_line_element_downcast(margen_even
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGeometryElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2119,7 +2085,7 @@ MARGEN_API margen_svg_path_element* margen_svg_path_element_downcast(margen_even
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGeometryElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2225,7 +2191,7 @@ MARGEN_API margen_svg_polygon_element* margen_svg_polygon_element_downcast(marge
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGeometryElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2263,7 +2229,7 @@ MARGEN_API margen_svg_polyline_element* margen_svg_polyline_element_downcast(mar
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGeometryElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2371,7 +2337,7 @@ MARGEN_API margen_svg_rect_element* margen_svg_rect_element_downcast(margen_even
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGGeometryElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2409,7 +2375,7 @@ MARGEN_API margen_svg_svg_element* margen_svg_svg_element_downcast(margen_event_
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGSVGElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2600,7 +2566,7 @@ MARGEN_API margen_svg_switch_element* margen_svg_switch_element_downcast(margen_
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGSwitchElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2636,51 +2602,11 @@ MARGEN_API margen_svg_symbol_element* margen_svg_symbol_element_downcast(margen_
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGSymbolElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
     return borrowHandle<margen_svg_symbol_element>(static_cast<const WebCore::SVGSymbolElement&>(root));
-}
-
-MARGEN_API void margen_svg_tref_element_release(margen_svg_tref_element* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_tref_element_release, self);
-    releaseHandle(self);
-}
-
-MARGEN_API margen_svg_tref_element* margen_svg_tref_element_retain(margen_svg_tref_element* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_tref_element_retain, self);
-    return retainHandle(self);
-}
-
-MARGEN_API void margen_svg_tref_element_release_later(margen_svg_tref_element* self)
-{
-    margen_release_later(self, releaseUntyped<margen_svg_tref_element>);
-}
-
-MARGEN_API margen_svg_tref_element* margen_svg_tref_element_downcast(margen_event_target* object)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_tref_element_downcast, object);
-    if (!object)
-        return nullptr;
-    auto& root = fromHandle<margen_event_target>(object);
-    if (!(WTF::is<WebCore::Node>(root)))
-        return nullptr;
-    if (!(WTF::is<WebCore::Element>(static_cast<const WebCore::Node&>(root))))
-        return nullptr;
-    if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
-        return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
-        return nullptr;
-    if (!(WTF::is<WebCore::SVGTextContentElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
-        return nullptr;
-    if (!(WTF::is<WebCore::SVGTextPositioningElement>(static_cast<const WebCore::SVGTextContentElement&>(root))))
-        return nullptr;
-    if (!(WTF::is<WebCore::SVGTRefElement>(static_cast<const WebCore::SVGTextPositioningElement&>(root))))
-        return nullptr;
-    return borrowHandle<margen_svg_tref_element>(static_cast<const WebCore::SVGTRefElement&>(root));
 }
 
 MARGEN_API void margen_svg_tspan_element_release(margen_svg_tspan_element* self)
@@ -2712,7 +2638,7 @@ MARGEN_API margen_svg_tspan_element* margen_svg_tspan_element_downcast(margen_ev
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGTextContentElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2752,7 +2678,7 @@ MARGEN_API margen_svg_text_content_element* margen_svg_text_content_element_down
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGTextContentElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2788,7 +2714,7 @@ MARGEN_API margen_svg_text_element* margen_svg_text_element_downcast(margen_even
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGTextContentElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2828,7 +2754,7 @@ MARGEN_API margen_svg_text_path_element* margen_svg_text_path_element_downcast(m
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGTextContentElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2866,7 +2792,7 @@ MARGEN_API margen_svg_text_positioning_element* margen_svg_text_positioning_elem
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGTextContentElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -2989,7 +2915,7 @@ MARGEN_API margen_svg_use_element* margen_svg_use_element_downcast(margen_event_
         return nullptr;
     if (!(WTF::is<WebCore::SVGElement>(static_cast<const WebCore::Element&>(root))))
         return nullptr;
-    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root))))
+    if (!(WTF::is<WebCore::SVGGraphicsElement>(static_cast<const WebCore::SVGElement&>(root)) && !WTF::is<WebCore::SVGClipPathElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     if (!(WTF::is<WebCore::SVGUseElement>(static_cast<const WebCore::SVGGraphicsElement&>(root))))
         return nullptr;
@@ -3028,23 +2954,6 @@ MARGEN_API margen_svg_view_element* margen_svg_view_element_downcast(margen_even
     if (!(WTF::is<WebCore::SVGViewElement>(static_cast<const WebCore::SVGElement&>(root))))
         return nullptr;
     return borrowHandle<margen_svg_view_element>(static_cast<const WebCore::SVGViewElement&>(root));
-}
-
-MARGEN_API void margen_svg_view_spec_release(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_release, self);
-    releaseHandle(self);
-}
-
-MARGEN_API margen_svg_view_spec* margen_svg_view_spec_retain(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_retain, self);
-    return retainHandle(self);
-}
-
-MARGEN_API void margen_svg_view_spec_release_later(margen_svg_view_spec* self)
-{
-    margen_release_later(self, releaseUntyped<margen_svg_view_spec>);
 }
 
 MARGEN_API void margen_svg_path_segment_array_free(margen_svg_path_segment_array array)
@@ -3149,6 +3058,215 @@ MARGEN_API margen_status margen_svg_a_element_set_type(margen_svg_a_element* sel
     auto& impl = fromHandle<margen_svg_a_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::SVGNames::typeAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_svg_a_element_download(margen_svg_a_element* self, margen_string* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_download, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    if (!(impl.document().settingsValues().downloadAttributeEnabled))
+        return settingOff("SVGAElement.download");
+    if (!result)
+        return nullArgument("result");
+    if (auto s = callResult<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::downloadAttr); }, result))
+        return s;
+    *result = nonNull(*result);
+    return MARGEN_OK;
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_download(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_download, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    if (!(impl.document().settingsValues().downloadAttributeEnabled))
+        return settingOff("SVGAElement.download");
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::downloadAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_ping(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_ping, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.attributeWithoutSynchronization(WebCore::HTMLNames::pingAttr); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_ping(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_ping, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::pingAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_referrer_policy(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_referrer_policy, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.referrerPolicyForBindings(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_referrer_policy(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_referrer_policy, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::referrerpolicyAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_origin(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_origin, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.origin(); }));
+}
+
+MARGEN_API margen_string margen_svg_a_element_protocol(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_protocol, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.protocol(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_protocol(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_protocol, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setProtocol(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_username(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_username, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.username(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_username(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_username, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setUsername(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_password(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_password, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.password(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_password(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_password, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setPassword(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_host(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_host, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.host(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_host(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_host, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setHost(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_hostname(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_hostname, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.hostname(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_hostname(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_hostname, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setHostname(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_port(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_port, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.port(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_port(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_port, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setPort(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_pathname(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_pathname, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.pathname(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_pathname(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_pathname, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setPathname(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_search(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_search, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.search(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_search(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_search, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setSearch(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_a_element_hash(margen_svg_a_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_hash, self);
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.hash(); }));
+}
+
+MARGEN_API margen_status margen_svg_a_element_set_hash(margen_svg_a_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_a_element_set_hash, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_a_element>(self);
+    auto v_1 = fromC(value);
+    return call([&]() -> decltype(auto) { return impl.setHash(WTF::move(v_1)); });
 }
 
 MARGEN_API margen_svg_animated_string* margen_svg_a_element_href(margen_svg_a_element* self)
@@ -5107,6 +5225,38 @@ MARGEN_API margen_status margen_svg_image_element_set_cross_origin(margen_svg_im
     return call([&]() -> decltype(auto) { return impl.setCrossOrigin(WTF::move(v_2)); });
 }
 
+MARGEN_API margen_string margen_svg_image_element_referrer_policy(margen_svg_image_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_image_element_referrer_policy, self);
+    auto& impl = fromHandle<margen_svg_image_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.referrerPolicyForBindings(); }));
+}
+
+MARGEN_API margen_status margen_svg_image_element_set_referrer_policy(margen_svg_image_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_image_element_set_referrer_policy, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_image_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::referrerpolicyAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_image_element_fetch_priority(margen_svg_image_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_image_element_fetch_priority, self);
+    auto& impl = fromHandle<margen_svg_image_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.fetchPriorityForBindings(); }));
+}
+
+MARGEN_API margen_status margen_svg_image_element_set_fetch_priority(margen_svg_image_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_image_element_set_fetch_priority, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_image_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::fetchpriorityAttr, WTF::move(v_1)); });
+}
+
 MARGEN_API margen_svg_animated_string* margen_svg_image_element_href(margen_svg_image_element* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_image_element_href, self);
@@ -5868,17 +6018,6 @@ MARGEN_API margen_status margen_svg_number_list_set_item(margen_svg_number_list*
     return call([&]() -> decltype(auto) { return impl.setItem(v_1, v_2); });
 }
 
-MARGEN_API margen_status margen_svg_path_element_get_path_seg_at_length(margen_svg_path_element* self, float distance, uint32_t* result)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_path_element_get_path_seg_at_length, self, distance, result);
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_svg_path_element>(self);
-    auto v_1 = distance;
-    if (!result)
-        return nullArgument("result");
-    return callResult<uint32_t>([&]() -> decltype(auto) { return impl.getPathSegAtLength(v_1); }, result);
-}
-
 MARGEN_API margen_status margen_svg_path_element_get_path_data(margen_svg_path_element* self, const margen_svg_path_data_settings* settings, margen_svg_path_segment_array* result)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_path_element_get_path_data, self, settings, result);
@@ -6418,20 +6557,6 @@ MARGEN_API margen_svg_point* margen_svg_svg_element_current_translate(margen_svg
     return callDirect<margen_svg_point*>([&]() -> decltype(auto) { return impl.currentTranslate(); });
 }
 
-MARGEN_API bool margen_svg_svg_element_use_current_view(margen_svg_svg_element* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_svg_element_use_current_view, self);
-    auto& impl = fromHandle<margen_svg_svg_element>(self);
-    return callDirect<bool>([&]() -> decltype(auto) { return impl.useCurrentView(); });
-}
-
-MARGEN_API margen_svg_view_spec* margen_svg_svg_element_current_view(margen_svg_svg_element* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_svg_element_current_view, self);
-    auto& impl = fromHandle<margen_svg_svg_element>(self);
-    return callDirect<margen_svg_view_spec*>([&]() -> decltype(auto) { return impl.currentView(); });
-}
-
 MARGEN_API margen_status margen_svg_svg_element_get_intersection_list(margen_svg_svg_element* self, margen_svg_rect* rect, margen_svg_element* reference_element, margen_node_list** result)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_svg_element_get_intersection_list, self, rect, reference_element, result);
@@ -6669,6 +6794,54 @@ MARGEN_API margen_status margen_svg_script_element_set_type(margen_svg_script_el
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::SVGNames::typeAttr, WTF::move(v_1)); });
 }
 
+MARGEN_API margen_string margen_svg_script_element_cross_origin(margen_svg_script_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_script_element_cross_origin, self);
+    auto& impl = fromHandle<margen_svg_script_element>(self);
+    return callDirect<margen_string>([&]() -> decltype(auto) { return impl.crossOrigin(); });
+}
+
+MARGEN_API margen_status margen_svg_script_element_set_cross_origin(margen_svg_script_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_script_element_set_cross_origin, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_script_element>(self);
+    auto v_2 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setCrossOrigin(WTF::move(v_2)); });
+}
+
+MARGEN_API margen_string margen_svg_script_element_referrer_policy(margen_svg_script_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_script_element_referrer_policy, self);
+    auto& impl = fromHandle<margen_svg_script_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.referrerPolicyForBindings(); }));
+}
+
+MARGEN_API margen_status margen_svg_script_element_set_referrer_policy(margen_svg_script_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_script_element_set_referrer_policy, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_script_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::referrerpolicyAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_string margen_svg_script_element_fetch_priority(margen_svg_script_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_script_element_fetch_priority, self);
+    auto& impl = fromHandle<margen_svg_script_element>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.fetchPriorityForBindings(); }));
+}
+
+MARGEN_API margen_status margen_svg_script_element_set_fetch_priority(margen_svg_script_element* self, margen_str value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_script_element_set_fetch_priority, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_script_element>(self);
+    auto v_1 = WTF::AtomString { fromC(value) };
+    return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::fetchpriorityAttr, WTF::move(v_1)); });
+}
+
 MARGEN_API margen_svg_animated_string* margen_svg_script_element_href(margen_svg_script_element* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_script_element_href, self);
@@ -6877,13 +7050,6 @@ MARGEN_API margen_svg_animated_preserve_aspect_ratio* margen_svg_symbol_element_
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_symbol_element_preserve_aspect_ratio, self);
     auto& impl = fromHandle<margen_svg_symbol_element>(self);
     return callDirect<margen_svg_animated_preserve_aspect_ratio*>([&]() -> decltype(auto) { return impl.preserveAspectRatioAnimated(); });
-}
-
-MARGEN_API margen_svg_animated_string* margen_svg_tref_element_href(margen_svg_tref_element* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_tref_element_href, self);
-    auto& impl = fromHandle<margen_svg_tref_element>(self);
-    return callDirect<margen_svg_animated_string*>([&]() -> decltype(auto) { return impl.hrefAnimated(); });
 }
 
 MARGEN_API margen_svg_animated_length* margen_svg_text_content_element_text_length(margen_svg_text_content_element* self)
@@ -7325,64 +7491,6 @@ MARGEN_API margen_status margen_svg_view_element_set_zoom_and_pan(margen_svg_vie
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_element_set_zoom_and_pan, self, value);
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_svg_view_element>(self);
-    auto v_1 = value;
-    return call([&]() -> decltype(auto) { return impl.setZoomAndPan(v_1); });
-}
-
-MARGEN_API margen_svg_transform_list* margen_svg_view_spec_transform(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_transform, self);
-    auto& impl = fromHandle<margen_svg_view_spec>(self);
-    return callDirect<margen_svg_transform_list*>([&]() -> decltype(auto) { return impl.transform(); });
-}
-
-MARGEN_API margen_string margen_svg_view_spec_view_box_string(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_view_box_string, self);
-    auto& impl = fromHandle<margen_svg_view_spec>(self);
-    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.viewBoxString(); }));
-}
-
-MARGEN_API margen_string margen_svg_view_spec_preserve_aspect_ratio_string(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_preserve_aspect_ratio_string, self);
-    auto& impl = fromHandle<margen_svg_view_spec>(self);
-    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.preserveAspectRatioString(); }));
-}
-
-MARGEN_API margen_string margen_svg_view_spec_transform_string(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_transform_string, self);
-    auto& impl = fromHandle<margen_svg_view_spec>(self);
-    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.transformString(); }));
-}
-
-MARGEN_API margen_svg_animated_rect* margen_svg_view_spec_view_box(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_view_box, self);
-    auto& impl = fromHandle<margen_svg_view_spec>(self);
-    return callDirect<margen_svg_animated_rect*>([&]() -> decltype(auto) { return impl.viewBoxAnimated(); });
-}
-
-MARGEN_API margen_svg_animated_preserve_aspect_ratio* margen_svg_view_spec_preserve_aspect_ratio(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_preserve_aspect_ratio, self);
-    auto& impl = fromHandle<margen_svg_view_spec>(self);
-    return callDirect<margen_svg_animated_preserve_aspect_ratio*>([&]() -> decltype(auto) { return impl.preserveAspectRatioAnimated(); });
-}
-
-MARGEN_API uint16_t margen_svg_view_spec_zoom_and_pan(margen_svg_view_spec* self)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_zoom_and_pan, self);
-    auto& impl = fromHandle<margen_svg_view_spec>(self);
-    return callDirect<uint16_t>([&]() -> decltype(auto) { return impl.zoomAndPan(); });
-}
-
-MARGEN_API margen_status margen_svg_view_spec_set_zoom_and_pan(margen_svg_view_spec* self, uint16_t value)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_view_spec_set_zoom_and_pan, self, value);
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_svg_view_spec>(self);
     auto v_1 = value;
     return call([&]() -> decltype(auto) { return impl.setZoomAndPan(v_1); });
 }

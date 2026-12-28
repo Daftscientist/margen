@@ -290,7 +290,14 @@ const NOT_IN_ENGINE: &[(&str, &str, &str)] = &[
     ("SVGAnimationElement", "beginElementAt", NO_SMIL),
     ("SVGAnimationElement", "endElement", NO_SMIL),
     ("SVGAnimationElement", "endElementAt", NO_SMIL),
+    // Members of SVG 1.1 that SVG 2 took out. They go with interfaces that this API does not have either: SVGPathSeg,
+    // SVGViewSpec, SVGFontElement and SVGTRefElement (docs/DECISIONS.md, "The SVG DOM is complete").
+    ("SVGPathElement", "getPathSegAtLength", GONE_IN_SVG_2),
+    ("SVGSVGElement", "currentView", GONE_IN_SVG_2),
+    ("SVGSVGElement", "useCurrentView", GONE_IN_SVG_2),
 ];
+
+const GONE_IN_SVG_2: &str = "SVG 2 removed it, and browsers do not have it";
 
 const NO_SMIL: &str = "SVG's own animations (SMIL) do not run in Margen, so they have no clock";
 
@@ -657,7 +664,9 @@ fn content_attribute(iface: &str, ext: &ExtAttrs, attr: &str, setter: bool) -> O
         name = attr.to_lowercase();
     }
     let name = name.replace('-', "_");
-    let ns = if iface.starts_with("SVG") { "SVGNames" } else { "HTMLNames" };
+    // The attributes of links and of fetching are HTML's, in the elements of SVG too.
+    const NAMES_OF_HTML: &[&str] = &["crossorigin", "download", "fetchpriority", "ping", "referrerpolicy"];
+    let ns = if iface.starts_with("SVG") && !NAMES_OF_HTML.contains(&name.as_str()) { "SVGNames" } else { "HTMLNames" };
     Some(format!("WebCore::{ns}::{name}Attr"))
 }
 

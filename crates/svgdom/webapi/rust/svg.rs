@@ -227,10 +227,6 @@ pub mod ffi {
         _private: [u8; 0],
     }
     #[repr(C)]
-    pub struct margen_svg_font_element {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
     pub struct margen_svg_foreign_object_element {
         _private: [u8; 0],
     }
@@ -371,10 +367,6 @@ pub mod ffi {
         _private: [u8; 0],
     }
     #[repr(C)]
-    pub struct margen_svg_tref_element {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
     pub struct margen_svg_tspan_element {
         _private: [u8; 0],
     }
@@ -416,10 +408,6 @@ pub mod ffi {
     }
     #[repr(C)]
     pub struct margen_svg_view_element {
-        _private: [u8; 0],
-    }
-    #[repr(C)]
-    pub struct margen_svg_view_spec {
         _private: [u8; 0],
     }
     #[repr(C)]
@@ -657,10 +645,6 @@ pub mod ffi {
         pub fn margen_svg_filter_element_retain(handle: *mut margen_svg_filter_element) -> *mut margen_svg_filter_element;
         pub fn margen_svg_filter_element_release_later(handle: *mut margen_svg_filter_element);
         pub fn margen_svg_filter_element_downcast(object: *mut margen_event_target) -> *mut margen_svg_filter_element;
-        pub fn margen_svg_font_element_release(handle: *mut margen_svg_font_element);
-        pub fn margen_svg_font_element_retain(handle: *mut margen_svg_font_element) -> *mut margen_svg_font_element;
-        pub fn margen_svg_font_element_release_later(handle: *mut margen_svg_font_element);
-        pub fn margen_svg_font_element_downcast(object: *mut margen_event_target) -> *mut margen_svg_font_element;
         pub fn margen_svg_foreign_object_element_release(handle: *mut margen_svg_foreign_object_element);
         pub fn margen_svg_foreign_object_element_retain(handle: *mut margen_svg_foreign_object_element) -> *mut margen_svg_foreign_object_element;
         pub fn margen_svg_foreign_object_element_release_later(handle: *mut margen_svg_foreign_object_element);
@@ -791,10 +775,6 @@ pub mod ffi {
         pub fn margen_svg_symbol_element_retain(handle: *mut margen_svg_symbol_element) -> *mut margen_svg_symbol_element;
         pub fn margen_svg_symbol_element_release_later(handle: *mut margen_svg_symbol_element);
         pub fn margen_svg_symbol_element_downcast(object: *mut margen_event_target) -> *mut margen_svg_symbol_element;
-        pub fn margen_svg_tref_element_release(handle: *mut margen_svg_tref_element);
-        pub fn margen_svg_tref_element_retain(handle: *mut margen_svg_tref_element) -> *mut margen_svg_tref_element;
-        pub fn margen_svg_tref_element_release_later(handle: *mut margen_svg_tref_element);
-        pub fn margen_svg_tref_element_downcast(object: *mut margen_event_target) -> *mut margen_svg_tref_element;
         pub fn margen_svg_tspan_element_release(handle: *mut margen_svg_tspan_element);
         pub fn margen_svg_tspan_element_retain(handle: *mut margen_svg_tspan_element) -> *mut margen_svg_tspan_element;
         pub fn margen_svg_tspan_element_release_later(handle: *mut margen_svg_tspan_element);
@@ -836,9 +816,6 @@ pub mod ffi {
         pub fn margen_svg_view_element_retain(handle: *mut margen_svg_view_element) -> *mut margen_svg_view_element;
         pub fn margen_svg_view_element_release_later(handle: *mut margen_svg_view_element);
         pub fn margen_svg_view_element_downcast(object: *mut margen_event_target) -> *mut margen_svg_view_element;
-        pub fn margen_svg_view_spec_release(handle: *mut margen_svg_view_spec);
-        pub fn margen_svg_view_spec_retain(handle: *mut margen_svg_view_spec) -> *mut margen_svg_view_spec;
-        pub fn margen_svg_view_spec_release_later(handle: *mut margen_svg_view_spec);
         pub fn margen_document_root_element(self_: *mut margen_document) -> *mut margen_svg_svg_element;
         pub fn margen_svg_a_element_target(self_: *mut margen_svg_a_element) -> *mut margen_svg_animated_string;
         pub fn margen_svg_a_element_hreflang(self_: *mut margen_svg_a_element) -> margen_string;
@@ -848,6 +825,31 @@ pub mod ffi {
         pub fn margen_svg_a_element_rel_list(self_: *mut margen_svg_a_element) -> *mut margen_dom_token_list;
         pub fn margen_svg_a_element_type(self_: *mut margen_svg_a_element) -> margen_string;
         pub fn margen_svg_a_element_set_type(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_download(self_: *mut margen_svg_a_element, result: *mut margen_string) -> margen_status;
+        pub fn margen_svg_a_element_set_download(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_ping(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_ping(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_referrer_policy(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_referrer_policy(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_origin(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_protocol(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_protocol(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_username(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_username(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_password(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_password(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_host(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_host(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_hostname(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_hostname(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_port(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_port(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_pathname(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_pathname(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_search(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_search(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_a_element_hash(self_: *mut margen_svg_a_element) -> margen_string;
+        pub fn margen_svg_a_element_set_hash(self_: *mut margen_svg_a_element, value: margen_str) -> margen_status;
         pub fn margen_svg_a_element_href(self_: *mut margen_svg_a_element) -> *mut margen_svg_animated_string;
         pub fn margen_svg_angle_unit_type(self_: *mut margen_svg_angle) -> u16;
         pub fn margen_svg_angle_value(self_: *mut margen_svg_angle) -> f32;
@@ -1117,6 +1119,10 @@ pub mod ffi {
         pub fn margen_svg_image_element_preserve_aspect_ratio(self_: *mut margen_svg_image_element) -> *mut margen_svg_animated_preserve_aspect_ratio;
         pub fn margen_svg_image_element_cross_origin(self_: *mut margen_svg_image_element) -> margen_string;
         pub fn margen_svg_image_element_set_cross_origin(self_: *mut margen_svg_image_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_image_element_referrer_policy(self_: *mut margen_svg_image_element) -> margen_string;
+        pub fn margen_svg_image_element_set_referrer_policy(self_: *mut margen_svg_image_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_image_element_fetch_priority(self_: *mut margen_svg_image_element) -> margen_string;
+        pub fn margen_svg_image_element_set_fetch_priority(self_: *mut margen_svg_image_element, value: margen_str) -> margen_status;
         pub fn margen_svg_image_element_href(self_: *mut margen_svg_image_element) -> *mut margen_svg_animated_string;
         pub fn margen_svg_length_unit_type(self_: *mut margen_svg_length) -> u16;
         pub fn margen_svg_length_value(self_: *mut margen_svg_length) -> f32;
@@ -1202,7 +1208,6 @@ pub mod ffi {
         pub fn margen_svg_number_list_remove_item(self_: *mut margen_svg_number_list, index: u32, result: *mut *mut margen_svg_number) -> margen_status;
         pub fn margen_svg_number_list_append_item(self_: *mut margen_svg_number_list, new_item: *mut margen_svg_number, result: *mut *mut margen_svg_number) -> margen_status;
         pub fn margen_svg_number_list_set_item(self_: *mut margen_svg_number_list, index: u32, new_item: *mut margen_svg_number) -> margen_status;
-        pub fn margen_svg_path_element_get_path_seg_at_length(self_: *mut margen_svg_path_element, distance: f32, result: *mut u32) -> margen_status;
         pub fn margen_svg_path_element_get_path_data(self_: *mut margen_svg_path_element, settings: *const margen_svg_path_data_settings, result: *mut margen_svg_path_segment_array) -> margen_status;
         pub fn margen_svg_path_element_set_path_data(self_: *mut margen_svg_path_element, path_data: margen_svg_path_segment_slice) -> margen_status;
         pub fn margen_svg_path_element_get_path_segment_at_length(self_: *mut margen_svg_path_element, distance: f32, result: *mut margen_svg_path_segment_result) -> margen_status;
@@ -1268,8 +1273,6 @@ pub mod ffi {
         pub fn margen_svg_svg_element_current_scale(self_: *mut margen_svg_svg_element) -> f32;
         pub fn margen_svg_svg_element_set_current_scale(self_: *mut margen_svg_svg_element, value: f32) -> margen_status;
         pub fn margen_svg_svg_element_current_translate(self_: *mut margen_svg_svg_element) -> *mut margen_svg_point;
-        pub fn margen_svg_svg_element_use_current_view(self_: *mut margen_svg_svg_element) -> bool;
-        pub fn margen_svg_svg_element_current_view(self_: *mut margen_svg_svg_element) -> *mut margen_svg_view_spec;
         pub fn margen_svg_svg_element_get_intersection_list(self_: *mut margen_svg_svg_element, rect: *mut margen_svg_rect, reference_element: *mut margen_svg_element, result: *mut *mut margen_node_list) -> margen_status;
         pub fn margen_svg_svg_element_get_enclosure_list(self_: *mut margen_svg_svg_element, rect: *mut margen_svg_rect, reference_element: *mut margen_svg_element, result: *mut *mut margen_node_list) -> margen_status;
         pub fn margen_svg_svg_element_check_intersection(self_: *mut margen_svg_svg_element, element: *mut margen_svg_element, rect: *mut margen_svg_rect, result: *mut bool) -> margen_status;
@@ -1293,6 +1296,12 @@ pub mod ffi {
         pub fn margen_svg_svg_element_set_zoom_and_pan(self_: *mut margen_svg_svg_element, value: u16) -> margen_status;
         pub fn margen_svg_script_element_type(self_: *mut margen_svg_script_element) -> margen_string;
         pub fn margen_svg_script_element_set_type(self_: *mut margen_svg_script_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_script_element_cross_origin(self_: *mut margen_svg_script_element) -> margen_string;
+        pub fn margen_svg_script_element_set_cross_origin(self_: *mut margen_svg_script_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_script_element_referrer_policy(self_: *mut margen_svg_script_element) -> margen_string;
+        pub fn margen_svg_script_element_set_referrer_policy(self_: *mut margen_svg_script_element, value: margen_str) -> margen_status;
+        pub fn margen_svg_script_element_fetch_priority(self_: *mut margen_svg_script_element) -> margen_string;
+        pub fn margen_svg_script_element_set_fetch_priority(self_: *mut margen_svg_script_element, value: margen_str) -> margen_status;
         pub fn margen_svg_script_element_href(self_: *mut margen_svg_script_element) -> *mut margen_svg_animated_string;
         pub fn margen_svg_stop_element_offset(self_: *mut margen_svg_stop_element) -> *mut margen_svg_animated_number;
         pub fn margen_svg_string_list_length(self_: *mut margen_svg_string_list) -> u32;
@@ -1315,7 +1324,6 @@ pub mod ffi {
         pub fn margen_svg_style_element_set_title(self_: *mut margen_svg_style_element, value: margen_str) -> margen_status;
         pub fn margen_svg_symbol_element_view_box(self_: *mut margen_svg_symbol_element) -> *mut margen_svg_animated_rect;
         pub fn margen_svg_symbol_element_preserve_aspect_ratio(self_: *mut margen_svg_symbol_element) -> *mut margen_svg_animated_preserve_aspect_ratio;
-        pub fn margen_svg_tref_element_href(self_: *mut margen_svg_tref_element) -> *mut margen_svg_animated_string;
         pub fn margen_svg_text_content_element_text_length(self_: *mut margen_svg_text_content_element) -> *mut margen_svg_animated_length;
         pub fn margen_svg_text_content_element_length_adjust(self_: *mut margen_svg_text_content_element) -> *mut margen_svg_animated_enumeration;
         pub fn margen_svg_text_content_element_get_number_of_chars(self_: *mut margen_svg_text_content_element, result: *mut i32) -> margen_status;
@@ -1363,14 +1371,6 @@ pub mod ffi {
         pub fn margen_svg_view_element_preserve_aspect_ratio(self_: *mut margen_svg_view_element) -> *mut margen_svg_animated_preserve_aspect_ratio;
         pub fn margen_svg_view_element_zoom_and_pan(self_: *mut margen_svg_view_element) -> u16;
         pub fn margen_svg_view_element_set_zoom_and_pan(self_: *mut margen_svg_view_element, value: u16) -> margen_status;
-        pub fn margen_svg_view_spec_transform(self_: *mut margen_svg_view_spec) -> *mut margen_svg_transform_list;
-        pub fn margen_svg_view_spec_view_box_string(self_: *mut margen_svg_view_spec) -> margen_string;
-        pub fn margen_svg_view_spec_preserve_aspect_ratio_string(self_: *mut margen_svg_view_spec) -> margen_string;
-        pub fn margen_svg_view_spec_transform_string(self_: *mut margen_svg_view_spec) -> margen_string;
-        pub fn margen_svg_view_spec_view_box(self_: *mut margen_svg_view_spec) -> *mut margen_svg_animated_rect;
-        pub fn margen_svg_view_spec_preserve_aspect_ratio(self_: *mut margen_svg_view_spec) -> *mut margen_svg_animated_preserve_aspect_ratio;
-        pub fn margen_svg_view_spec_zoom_and_pan(self_: *mut margen_svg_view_spec) -> u16;
-        pub fn margen_svg_view_spec_set_zoom_and_pan(self_: *mut margen_svg_view_spec, value: u16) -> margen_status;
     }
 }
 
@@ -4914,76 +4914,6 @@ impl core::ops::Deref for SvgFilterElement {
     }
 }
 
-/// interface `SVGFontElement`: a counted reference to an engine object.
-#[repr(transparent)]
-pub struct SvgFontElement(core::ptr::NonNull<ffi::margen_svg_font_element>);
-
-// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
-// section 18), so a handle may be used from any thread, and from several at once.
-unsafe impl Send for SvgFontElement {}
-unsafe impl Sync for SvgFontElement {}
-
-unsafe impl Handle for SvgFontElement {
-    type Raw = ffi::margen_svg_font_element;
-    unsafe fn from_owned(raw: *mut ffi::margen_svg_font_element) -> Option<Self> {
-        core::ptr::NonNull::new(raw).map(SvgFontElement)
-    }
-    unsafe fn from_borrowed(raw: *mut ffi::margen_svg_font_element) -> Option<Self> {
-        core::ptr::NonNull::new(ffi::margen_svg_font_element_retain(raw)).map(SvgFontElement)
-    }
-    fn as_raw(&self) -> *mut ffi::margen_svg_font_element {
-        self.0.as_ptr()
-    }
-}
-
-impl SvgFontElement {
-    pub unsafe fn from_owned(raw: *mut ffi::margen_svg_font_element) -> Option<Self> {
-        <Self as Handle>::from_owned(raw)
-    }
-    pub unsafe fn from_borrowed(raw: *mut ffi::margen_svg_font_element) -> Option<Self> {
-        <Self as Handle>::from_borrowed(raw)
-    }
-    pub fn as_raw(&self) -> *mut ffi::margen_svg_font_element {
-        self.0.as_ptr()
-    }
-    /// `object` as a `SVGFontElement`, or `None` if it is not one.
-    pub fn downcast(object: &EventTarget) -> Option<Self> {
-        unsafe { Self::from_borrowed(ffi::margen_svg_font_element_downcast(object.as_raw())) }
-    }
-}
-
-impl Drop for SvgFontElement {
-    fn drop(&mut self) {
-        unsafe { ffi::margen_svg_font_element_release(self.0.as_ptr()) }
-    }
-}
-
-impl Clone for SvgFontElement {
-    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
-    /// a copy that took no reference would release one too many.
-    fn clone(&self) -> Self {
-        let second = unsafe { ffi::margen_svg_font_element_retain(self.0.as_ptr()) };
-        assert!(!second.is_null(), "SvgFontElement cloned on a thread the engine cannot be reached from");
-        SvgFontElement(self.0)
-    }
-}
-
-impl PartialEq for SvgFontElement {
-    fn eq(&self, other: &Self) -> bool {
-        self.0 == other.0
-    }
-}
-
-impl Eq for SvgFontElement {}
-
-impl core::ops::Deref for SvgFontElement {
-    type Target = SvgElement;
-    fn deref(&self) -> &SvgElement {
-        // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
-        unsafe { &*(self as *const SvgFontElement as *const SvgElement) }
-    }
-}
-
 /// interface `SVGForeignObjectElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct SvgForeignObjectElement(core::ptr::NonNull<ffi::margen_svg_foreign_object_element>);
@@ -7392,76 +7322,6 @@ impl core::ops::Deref for SvgSymbolElement {
     }
 }
 
-/// interface `SVGTRefElement`: a counted reference to an engine object.
-#[repr(transparent)]
-pub struct SvgTrefElement(core::ptr::NonNull<ffi::margen_svg_tref_element>);
-
-// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
-// section 18), so a handle may be used from any thread, and from several at once.
-unsafe impl Send for SvgTrefElement {}
-unsafe impl Sync for SvgTrefElement {}
-
-unsafe impl Handle for SvgTrefElement {
-    type Raw = ffi::margen_svg_tref_element;
-    unsafe fn from_owned(raw: *mut ffi::margen_svg_tref_element) -> Option<Self> {
-        core::ptr::NonNull::new(raw).map(SvgTrefElement)
-    }
-    unsafe fn from_borrowed(raw: *mut ffi::margen_svg_tref_element) -> Option<Self> {
-        core::ptr::NonNull::new(ffi::margen_svg_tref_element_retain(raw)).map(SvgTrefElement)
-    }
-    fn as_raw(&self) -> *mut ffi::margen_svg_tref_element {
-        self.0.as_ptr()
-    }
-}
-
-impl SvgTrefElement {
-    pub unsafe fn from_owned(raw: *mut ffi::margen_svg_tref_element) -> Option<Self> {
-        <Self as Handle>::from_owned(raw)
-    }
-    pub unsafe fn from_borrowed(raw: *mut ffi::margen_svg_tref_element) -> Option<Self> {
-        <Self as Handle>::from_borrowed(raw)
-    }
-    pub fn as_raw(&self) -> *mut ffi::margen_svg_tref_element {
-        self.0.as_ptr()
-    }
-    /// `object` as a `SVGTRefElement`, or `None` if it is not one.
-    pub fn downcast(object: &EventTarget) -> Option<Self> {
-        unsafe { Self::from_borrowed(ffi::margen_svg_tref_element_downcast(object.as_raw())) }
-    }
-}
-
-impl Drop for SvgTrefElement {
-    fn drop(&mut self) {
-        unsafe { ffi::margen_svg_tref_element_release(self.0.as_ptr()) }
-    }
-}
-
-impl Clone for SvgTrefElement {
-    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
-    /// a copy that took no reference would release one too many.
-    fn clone(&self) -> Self {
-        let second = unsafe { ffi::margen_svg_tref_element_retain(self.0.as_ptr()) };
-        assert!(!second.is_null(), "SvgTrefElement cloned on a thread the engine cannot be reached from");
-        SvgTrefElement(self.0)
-    }
-}
-
-impl PartialEq for SvgTrefElement {
-    fn eq(&self, other: &Self) -> bool {
-        self.0 == other.0
-    }
-}
-
-impl Eq for SvgTrefElement {}
-
-impl core::ops::Deref for SvgTrefElement {
-    type Target = SvgTextPositioningElement;
-    fn deref(&self) -> &SvgTextPositioningElement {
-        // Handles of an interface and its ancestors are the same pointer (docs/BINDINGS.md, section 12).
-        unsafe { &*(self as *const SvgTrefElement as *const SvgTextPositioningElement) }
-    }
-}
-
 /// interface `SVGTSpanElement`: a counted reference to an engine object.
 #[repr(transparent)]
 pub struct SvgTspanElement(core::ptr::NonNull<ffi::margen_svg_tspan_element>);
@@ -8240,70 +8100,6 @@ impl core::ops::Deref for SvgViewElement {
     }
 }
 
-/// interface `SVGViewSpec`: a counted reference to an engine object.
-#[repr(transparent)]
-pub struct SvgViewSpec(core::ptr::NonNull<ffi::margen_svg_view_spec>);
-
-// SAFETY: every C function hands a call made on another thread to the document thread and waits for it (docs/BINDINGS.md,
-// section 18), so a handle may be used from any thread, and from several at once.
-unsafe impl Send for SvgViewSpec {}
-unsafe impl Sync for SvgViewSpec {}
-
-unsafe impl Handle for SvgViewSpec {
-    type Raw = ffi::margen_svg_view_spec;
-    unsafe fn from_owned(raw: *mut ffi::margen_svg_view_spec) -> Option<Self> {
-        core::ptr::NonNull::new(raw).map(SvgViewSpec)
-    }
-    unsafe fn from_borrowed(raw: *mut ffi::margen_svg_view_spec) -> Option<Self> {
-        core::ptr::NonNull::new(ffi::margen_svg_view_spec_retain(raw)).map(SvgViewSpec)
-    }
-    fn as_raw(&self) -> *mut ffi::margen_svg_view_spec {
-        self.0.as_ptr()
-    }
-}
-
-impl SvgViewSpec {
-    pub unsafe fn from_owned(raw: *mut ffi::margen_svg_view_spec) -> Option<Self> {
-        <Self as Handle>::from_owned(raw)
-    }
-    pub unsafe fn from_borrowed(raw: *mut ffi::margen_svg_view_spec) -> Option<Self> {
-        <Self as Handle>::from_borrowed(raw)
-    }
-    pub fn as_raw(&self) -> *mut ffi::margen_svg_view_spec {
-        self.0.as_ptr()
-    }
-    /// `SVGViewSpec.SVG_ZOOMANDPAN_UNKNOWN`
-    pub const SVG_ZOOMANDPAN_UNKNOWN: u16 = 0;
-    /// `SVGViewSpec.SVG_ZOOMANDPAN_DISABLE`
-    pub const SVG_ZOOMANDPAN_DISABLE: u16 = 1;
-    /// `SVGViewSpec.SVG_ZOOMANDPAN_MAGNIFY`
-    pub const SVG_ZOOMANDPAN_MAGNIFY: u16 = 2;
-}
-
-impl Drop for SvgViewSpec {
-    fn drop(&mut self) {
-        unsafe { ffi::margen_svg_view_spec_release(self.0.as_ptr()) }
-    }
-}
-
-impl Clone for SvgViewSpec {
-    /// Panics on a thread the engine cannot be reached from (another thread of the program is the document thread):
-    /// a copy that took no reference would release one too many.
-    fn clone(&self) -> Self {
-        let second = unsafe { ffi::margen_svg_view_spec_retain(self.0.as_ptr()) };
-        assert!(!second.is_null(), "SvgViewSpec cloned on a thread the engine cannot be reached from");
-        SvgViewSpec(self.0)
-    }
-}
-
-impl PartialEq for SvgViewSpec {
-    fn eq(&self, other: &Self) -> bool {
-        self.0 == other.0
-    }
-}
-
-impl Eq for SvgViewSpec {}
-
 /// dictionary `SVGPathDataSettings`. `Default` gives the IDL defaults.
 #[derive(Clone)]
 pub struct SvgPathDataSettings {
@@ -8460,6 +8256,212 @@ impl SvgAElement {
     pub fn set_type(&self, value: &str) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_svg_a_element_set_type(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute DOMString download; (getter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn download(&self) -> Result<String, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_svg_a_element_download(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result).unwrap_or_default())
+        }
+    }
+
+    /// `SVGAElement.attribute DOMString download; (setter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn set_download(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_download(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString ping; (getter)`
+    pub fn ping(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_ping(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString ping; (setter)`
+    pub fn set_ping(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_ping(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute DOMString referrerPolicy; (getter)`
+    pub fn referrer_policy(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_referrer_policy(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute DOMString referrerPolicy; (setter)`
+    pub fn set_referrer_policy(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_referrer_policy(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString origin; (getter)`
+    pub fn origin(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_origin(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString protocol; (getter)`
+    pub fn protocol(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_protocol(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString protocol; (setter)`
+    pub fn set_protocol(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_protocol(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString username; (getter)`
+    pub fn username(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_username(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString username; (setter)`
+    pub fn set_username(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_username(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString password; (getter)`
+    pub fn password(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_password(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString password; (setter)`
+    pub fn set_password(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_password(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString host; (getter)`
+    pub fn host(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_host(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString host; (setter)`
+    pub fn set_host(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_host(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString hostname; (getter)`
+    pub fn hostname(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_hostname(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString hostname; (setter)`
+    pub fn set_hostname(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_hostname(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString port; (getter)`
+    pub fn port(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_port(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString port; (setter)`
+    pub fn set_port(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_port(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString pathname; (getter)`
+    pub fn pathname(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_pathname(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString pathname; (setter)`
+    pub fn set_pathname(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_pathname(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString search; (getter)`
+    pub fn search(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_search(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString search; (setter)`
+    pub fn set_search(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_search(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGAElement.attribute USVString hash; (getter)`
+    pub fn hash(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_a_element_hash(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGAElement.attribute USVString hash; (setter)`
+    pub fn set_hash(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_a_element_set_hash(self.as_raw(), str_arg(value)))?;
             Ok(())
         }
     }
@@ -10766,6 +10768,38 @@ impl SvgImageElement {
         }
     }
 
+    /// `SVGImageElement.attribute DOMString referrerPolicy; (getter)`
+    pub fn referrer_policy(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_image_element_referrer_policy(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGImageElement.attribute DOMString referrerPolicy; (setter)`
+    pub fn set_referrer_policy(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_image_element_set_referrer_policy(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGImageElement.attribute DOMString fetchPriority; (getter)`
+    pub fn fetch_priority(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_image_element_fetch_priority(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGImageElement.attribute DOMString fetchPriority; (setter)`
+    pub fn set_fetch_priority(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_image_element_set_fetch_priority(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
     /// `SVGImageElement.attribute SVGAnimatedString href; (getter)`
     pub fn href(&self) -> SvgAnimatedString {
         unsafe {
@@ -11525,16 +11559,6 @@ impl SvgNumberList {
 }
 
 impl SvgPathElement {
-    /// `SVGPathElement.unsigned long getPathSegAtLength(optional unrestricted float distance = NaN)`
-    pub fn get_path_seg_at_length(&self, distance: f32) -> Result<u32, DomException> {
-        unsafe {
-            let mut result = core::mem::MaybeUninit::<u32>::uninit();
-            check(ffi::margen_svg_path_element_get_path_seg_at_length(self.as_raw(), distance, result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
-        }
-    }
-
     /// `SVGPathElement.sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {})`
     pub fn get_path_data(&self, settings: Option<&SvgPathDataSettings>) -> Result<Vec<SvgPathSegment>, DomException> {
         unsafe {
@@ -12107,22 +12131,6 @@ impl SvgSvgElement {
         }
     }
 
-    /// `SVGSVGElement.attribute boolean useCurrentView; (getter)`
-    pub fn use_current_view(&self) -> bool {
-        unsafe {
-            let result = ffi::margen_svg_svg_element_use_current_view(self.as_raw());
-            result
-        }
-    }
-
-    /// `SVGSVGElement.attribute SVGViewSpec currentView; (getter)`
-    pub fn current_view(&self) -> SvgViewSpec {
-        unsafe {
-            let result = ffi::margen_svg_svg_element_current_view(self.as_raw());
-            SvgViewSpec::from_owned(result).expect("the engine returned null for a non-nullable object")
-        }
-    }
-
     /// `SVGSVGElement.NodeList getIntersectionList(SVGRect rect, SVGElement? referenceElement)`
     pub fn get_intersection_list(&self, rect: &SvgRect, reference_element: Option<&SvgElement>) -> Result<NodeList, DomException> {
         unsafe {
@@ -12336,6 +12344,54 @@ impl SvgScriptElement {
         }
     }
 
+    /// `SVGScriptElement.attribute DOMString? crossOrigin; (getter)`
+    pub fn cross_origin(&self) -> Option<String> {
+        unsafe {
+            let result = ffi::margen_svg_script_element_cross_origin(self.as_raw());
+            take_string(result)
+        }
+    }
+
+    /// `SVGScriptElement.attribute DOMString? crossOrigin; (setter)`
+    pub fn set_cross_origin(&self, value: Option<&str>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_script_element_set_cross_origin(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGScriptElement.attribute DOMString referrerPolicy; (getter)`
+    pub fn referrer_policy(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_script_element_referrer_policy(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGScriptElement.attribute DOMString referrerPolicy; (setter)`
+    pub fn set_referrer_policy(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_script_element_set_referrer_policy(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `SVGScriptElement.attribute DOMString fetchPriority; (getter)`
+    pub fn fetch_priority(&self) -> String {
+        unsafe {
+            let result = ffi::margen_svg_script_element_fetch_priority(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
+    /// `SVGScriptElement.attribute DOMString fetchPriority; (setter)`
+    pub fn set_fetch_priority(&self, value: &str) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_script_element_set_fetch_priority(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
     /// `SVGScriptElement.attribute SVGAnimatedString href; (getter)`
     pub fn href(&self) -> SvgAnimatedString {
         unsafe {
@@ -12533,17 +12589,6 @@ impl SvgSymbolElement {
         unsafe {
             let result = ffi::margen_svg_symbol_element_preserve_aspect_ratio(self.as_raw());
             SvgAnimatedPreserveAspectRatio::from_owned(result).expect("the engine returned null for a non-nullable object")
-        }
-    }
-
-}
-
-impl SvgTrefElement {
-    /// `SVGTRefElement.attribute SVGAnimatedString href; (getter)`
-    pub fn href(&self) -> SvgAnimatedString {
-        unsafe {
-            let result = ffi::margen_svg_tref_element_href(self.as_raw());
-            SvgAnimatedString::from_owned(result).expect("the engine returned null for a non-nullable object")
         }
     }
 
@@ -12968,73 +13013,6 @@ impl SvgViewElement {
     pub fn set_zoom_and_pan(&self, value: u16) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_svg_view_element_set_zoom_and_pan(self.as_raw(), value))?;
-            Ok(())
-        }
-    }
-
-}
-
-impl SvgViewSpec {
-    /// `SVGViewSpec.attribute SVGTransformList transform; (getter)`
-    pub fn transform(&self) -> SvgTransformList {
-        unsafe {
-            let result = ffi::margen_svg_view_spec_transform(self.as_raw());
-            SvgTransformList::from_owned(result).expect("the engine returned null for a non-nullable object")
-        }
-    }
-
-    /// `SVGViewSpec.attribute DOMString viewBoxString; (getter)`
-    pub fn view_box_string(&self) -> String {
-        unsafe {
-            let result = ffi::margen_svg_view_spec_view_box_string(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    /// `SVGViewSpec.attribute DOMString preserveAspectRatioString; (getter)`
-    pub fn preserve_aspect_ratio_string(&self) -> String {
-        unsafe {
-            let result = ffi::margen_svg_view_spec_preserve_aspect_ratio_string(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    /// `SVGViewSpec.attribute DOMString transformString; (getter)`
-    pub fn transform_string(&self) -> String {
-        unsafe {
-            let result = ffi::margen_svg_view_spec_transform_string(self.as_raw());
-            take_string(result).unwrap_or_default()
-        }
-    }
-
-    /// `SVGViewSpec.attribute SVGAnimatedRect viewBox; (getter)`
-    pub fn view_box(&self) -> SvgAnimatedRect {
-        unsafe {
-            let result = ffi::margen_svg_view_spec_view_box(self.as_raw());
-            SvgAnimatedRect::from_owned(result).expect("the engine returned null for a non-nullable object")
-        }
-    }
-
-    /// `SVGViewSpec.attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`
-    pub fn preserve_aspect_ratio(&self) -> SvgAnimatedPreserveAspectRatio {
-        unsafe {
-            let result = ffi::margen_svg_view_spec_preserve_aspect_ratio(self.as_raw());
-            SvgAnimatedPreserveAspectRatio::from_owned(result).expect("the engine returned null for a non-nullable object")
-        }
-    }
-
-    /// `SVGViewSpec.attribute unsigned short zoomAndPan; (getter)`
-    pub fn zoom_and_pan(&self) -> u16 {
-        unsafe {
-            let result = ffi::margen_svg_view_spec_zoom_and_pan(self.as_raw());
-            result
-        }
-    }
-
-    /// `SVGViewSpec.attribute unsigned short zoomAndPan; (setter)`
-    pub fn set_zoom_and_pan(&self, value: u16) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_svg_view_spec_set_zoom_and_pan(self.as_raw(), value))?;
             Ok(())
         }
     }

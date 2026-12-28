@@ -10,7 +10,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 |---|---|---|---|---|
 | `dom` | `margen/dom.h` | `domtree` | 32 | 403 |
 | `html` | `margen/html.h` | `markdom` | 70 | 920 |
-| `svg` | `margen/svg.h` | `svgdom` | 100 | 532 |
+| `svg` | `margen/svg.h` | `svgdom` | 97 | 555 |
 | `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 129 |
 | `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 73 |
 | `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 185 |
@@ -21,7 +21,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `resize_observer` | `margen/resize_observer.h` | `pagerun` | 3 | 10 |
 | `intersection_observer` | `margen/intersection_observer.h` | `pagerun` | 2 | 17 |
 
-In total 2394 functions for 281 interfaces; 1092 members skipped; 0 interfaces not generated.
+In total 2417 functions for 278 interfaces; 1095 members skipped; 0 interfaces not generated.
 
 ### Skipped members by reason
 
@@ -39,7 +39,7 @@ In total 2394 functions for 281 interfaces; 1092 members skipped; 0 interfaces n
 | not exposed in the C ABI by design | 8 |
 | declared in a file outside the bound API set | 131 |
 | CSS property shortcut (use getPropertyValue / setProperty) | 107 |
-| declared in the IDL but not implemented by Margen's engine | 35 |
+| declared in the IDL but not implemented by Margen's engine | 38 |
 
 ## Overloads and renamed functions
 
@@ -804,7 +804,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 
 ### Group `svg` (`svgdom`)
 
-- **`SVGAElement`** (`svg/SVGAElement.idl`): 9 generated; nothing skipped.
+- **`SVGAElement`** (`svg/SVGAElement.idl`): 34 generated; nothing skipped.
 - **`SVGAngle`** (`svg/SVGAngle.idl`): 9 generated, 5 constants; nothing skipped.
 - **`SVGAnimateElement`** (`svg/SVGAnimateElement.idl`): 0 generated; nothing skipped.
 - **`SVGAnimateMotionElement`** (`svg/SVGAnimateMotionElement.idl`): 0 generated; nothing skipped.
@@ -1080,13 +1080,12 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`SVGFETileElement`** (`svg/SVGFETileElement.idl`): 6 generated; nothing skipped.
 - **`SVGFETurbulenceElement`** (`svg/SVGFETurbulenceElement.idl`): 11 generated, 6 constants; nothing skipped.
 - **`SVGFilterElement`** (`svg/SVGFilterElement.idl`): 7 generated; nothing skipped.
-- **`SVGFontElement`** (`svg/SVGFontElement.idl`): 0 generated; nothing skipped.
 - **`SVGForeignObjectElement`** (`svg/SVGForeignObjectElement.idl`): 4 generated; nothing skipped.
 - **`SVGGElement`** (`svg/SVGGElement.idl`): 0 generated; nothing skipped.
 - **`SVGGeometryElement`** (`svg/SVGGeometryElement.idl`): 5 generated (3 here, 2 in `cssom_view` (`boxlayout`)); nothing skipped.
 - **`SVGGradientElement`** (`svg/SVGGradientElement.idl`): 4 generated, 4 constants; nothing skipped.
 - **`SVGGraphicsElement`** (`svg/SVGGraphicsElement.idl`): 6 generated; nothing skipped.
-- **`SVGImageElement`** (`svg/SVGImageElement.idl`): 8 generated; 1 skipped:
+- **`SVGImageElement`** (`svg/SVGImageElement.idl`): 12 generated; 1 skipped:
   - `decode()`: returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) (Promise<undefined>)
 - **`SVGLength`** (`svg/SVGLength.idl`): 9 generated, 11 constants; nothing skipped.
 - **`SVGLengthList`** (`svg/SVGLengthList.idl`): 10 generated; nothing skipped.
@@ -1099,7 +1098,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`SVGMetadataElement`** (`svg/SVGMetadataElement.idl`): 0 generated; nothing skipped.
 - **`SVGNumber`** (`svg/SVGNumber.idl`): 2 generated; nothing skipped.
 - **`SVGNumberList`** (`svg/SVGNumberList.idl`): 10 generated; nothing skipped.
-- **`SVGPathElement`** (`svg/SVGPathElement.idl`): 4 generated; 21 skipped:
+- **`SVGPathElement`** (`svg/SVGPathElement.idl`): 3 generated; 22 skipped:
+  - `getPathSegAtLength(distance)`: declared in the IDL but not implemented by Margen's engine (SVG 2 removed it, and browsers do not have it)
   - `createSVGPathSegClosePath()`: uses a type outside the bound API set (SVGPathSegClosePath (svg/SVGPathSegClosePath.idl))
   - `createSVGPathSegMovetoAbs(x, y)`: uses a type outside the bound API set (SVGPathSegMovetoAbs (svg/SVGPathSegMovetoAbs.idl))
   - `createSVGPathSegMovetoRel(x, y)`: uses a type outside the bound API set (SVGPathSegMovetoRel (svg/SVGPathSegMovetoRel.idl))
@@ -1130,13 +1130,15 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`SVGRadialGradientElement`** (`svg/SVGRadialGradientElement.idl`): 6 generated; nothing skipped.
 - **`SVGRect`** (`svg/SVGRect.idl`): 8 generated; nothing skipped.
 - **`SVGRectElement`** (`svg/SVGRectElement.idl`): 6 generated; nothing skipped.
-- **`SVGSVGElement`** (`svg/SVGSVGElement.idl`): 31 generated (30 here, 1 in `cssom_view` (`boxlayout`)), 3 constants; 5 skipped:
+- **`SVGSVGElement`** (`svg/SVGSVGElement.idl`): 29 generated (28 here, 1 in `cssom_view` (`boxlayout`)), 3 constants; 7 skipped:
+  - `readonly attribute useCurrentView`: declared in the IDL but not implemented by Margen's engine (SVG 2 removed it, and browsers do not have it)
+  - `readonly attribute currentView`: declared in the IDL but not implemented by Margen's engine (SVG 2 removed it, and browsers do not have it)
   - `pauseAnimations()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
   - `unpauseAnimations()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
   - `animationsPaused()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
   - `getCurrentTime()`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
   - `setCurrentTime(seconds)`: declared in the IDL but not implemented by Margen's engine (SVG's own animations (SMIL) do not run in Margen, so they have no clock)
-- **`SVGScriptElement`** (`svg/SVGScriptElement.idl`): 3 generated; 1 skipped:
+- **`SVGScriptElement`** (`svg/SVGScriptElement.idl`): 9 generated; 1 skipped:
   - `attribute async`: declared in the IDL but not implemented by Margen's engine (scripts do not run, so nothing says when one would; the content attribute can be read)
 - **`SVGSetElement`** (`svg/SVGSetElement.idl`): 0 generated; nothing skipped.
 - **`SVGStopElement`** (`svg/SVGStopElement.idl`): 1 generated; nothing skipped.
@@ -1144,7 +1146,6 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`SVGStyleElement`** (`svg/SVGStyleElement.idl`): 9 generated (8 here, 1 in `cssom` (`cssstyle`)); nothing skipped.
 - **`SVGSwitchElement`** (`svg/SVGSwitchElement.idl`): 0 generated; nothing skipped.
 - **`SVGSymbolElement`** (`svg/SVGSymbolElement.idl`): 2 generated; nothing skipped.
-- **`SVGTRefElement`** (`svg/SVGTRefElement.idl`): 1 generated; nothing skipped.
 - **`SVGTSpanElement`** (`svg/SVGTSpanElement.idl`): 0 generated; nothing skipped.
 - **`SVGTextContentElement`** (`svg/SVGTextContentElement.idl`): 11 generated (10 here, 1 in `cssom_view` (`boxlayout`)), 3 constants; nothing skipped.
 - **`SVGTextElement`** (`svg/SVGTextElement.idl`): 0 generated; nothing skipped.
@@ -1156,7 +1157,6 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`SVGUnitTypes`** (`svg/SVGUnitTypes.idl`): 0 generated, 3 constants; nothing skipped.
 - **`SVGUseElement`** (`svg/SVGUseElement.idl`): 5 generated; nothing skipped.
 - **`SVGViewElement`** (`svg/SVGViewElement.idl`): 4 generated, 3 constants; nothing skipped.
-- **`SVGViewSpec`** (`svg/SVGViewSpec.idl`): 8 generated, 3 constants; nothing skipped.
 
 ### Group `cssom` (`cssstyle`)
 

@@ -1,6 +1,7 @@
 ==== SVGPathElement: coverage ====
 
-- **`SVGPathElement`** (`svg/SVGPathElement.idl`): 4 generated; 21 skipped:
+- **`SVGPathElement`** (`svg/SVGPathElement.idl`): 3 generated; 22 skipped:
+  - `getPathSegAtLength(distance)`: declared in the IDL but not implemented by Margen's engine (SVG 2 removed it, and browsers do not have it)
   - `createSVGPathSegClosePath()`: uses a type outside the bound API set (SVGPathSegClosePath (svg/SVGPathSegClosePath.idl))
   - `createSVGPathSegMovetoAbs(x, y)`: uses a type outside the bound API set (SVGPathSegMovetoAbs (svg/SVGPathSegMovetoAbs.idl))
   - `createSVGPathSegMovetoRel(x, y)`: uses a type outside the bound API set (SVGPathSegMovetoRel (svg/SVGPathSegMovetoRel.idl))
@@ -40,11 +41,6 @@ MARGEN_INLINE margen_node* margen_svg_path_element_as_node(margen_svg_path_eleme
 MARGEN_INLINE margen_event_target* margen_svg_path_element_as_event_target(margen_svg_path_element* self) { return (margen_event_target*)self; }
 
 /* in margen/svg.h */
-/* SVGPathElement.unsigned long getPathSegAtLength(optional unrestricted float distance = NaN);
- */
-MARGEN_API margen_status margen_svg_path_element_get_path_seg_at_length(margen_svg_path_element* self, float distance /* optional, default: NaN */, uint32_t* result);
-
-/* in margen/svg.h */
 /* SVGPathElement.sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {});
  */
 MARGEN_API margen_status margen_svg_path_element_get_path_data(margen_svg_path_element* self, const margen_svg_path_data_settings* settings /* optional */, margen_svg_path_segment_array* result);
@@ -60,17 +56,6 @@ MARGEN_API margen_status margen_svg_path_element_set_path_data(margen_svg_path_e
 MARGEN_API margen_status margen_svg_path_element_get_path_segment_at_length(margen_svg_path_element* self, float distance, margen_svg_path_segment_result* result);
 
 ==== SVGPathElement: C++ glue ====
-
-MARGEN_API margen_status margen_svg_path_element_get_path_seg_at_length(margen_svg_path_element* self, float distance, uint32_t* result)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_path_element_get_path_seg_at_length, self, distance, result);
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_svg_path_element>(self);
-    auto v_1 = distance;
-    if (!result)
-        return nullArgument("result");
-    return callResult<uint32_t>([&]() -> decltype(auto) { return impl.getPathSegAtLength(v_1); }, result);
-}
 
 MARGEN_API margen_status margen_svg_path_element_get_path_data(margen_svg_path_element* self, const margen_svg_path_data_settings* settings, margen_svg_path_segment_array* result)
 {
@@ -113,19 +98,6 @@ MARGEN_API margen_status margen_svg_path_element_get_path_segment_at_length(marg
 }
 
 ==== SVGPathElement: Rust ====
-
-impl SvgPathElement {
-    /// `SVGPathElement.unsigned long getPathSegAtLength(optional unrestricted float distance = NaN)`
-    pub fn get_path_seg_at_length(&self, distance: f32) -> Result<u32, DomException> {
-        unsafe {
-            let mut result = core::mem::MaybeUninit::<u32>::uninit();
-            check(ffi::margen_svg_path_element_get_path_seg_at_length(self.as_raw(), distance, result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(result)
-        }
-    }
-
-}
 
 impl SvgPathElement {
     /// `SVGPathElement.sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {})`

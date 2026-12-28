@@ -43,6 +43,7 @@ cargo test -p svgdom
 
 - The SVG element classes, their serialization, `viewBox`, `transform` and length resolution.
 - **The SVG DOM**, the interfaces of SVG 2 that a browser gives JavaScript: every element's own interface, attributes as objects that follow the markup and change it (`SVGLength`, `SVGTransformList`, `SVGNumberList` and the others), and the values an `<svg>` element makes. It is in the API of Rust, C, C++, Python and Bun, as the group `svg`.
+- **Links** (`<a>`) with the parts of their address, as in HTML: `protocol`, `host`, `pathname`, `hash` and the others.
 - **Geometry without a renderer**: `getTotalLength()` and `getPointAtLength()` of every shape, also of one that is not in a document.
 - **Path data** as a list of commands: `getPathData()`, `setPathData()` and `getPathSegmentAtLength()`.
 - **Filter primitives** (`feBlend`, `feFlood` and the rest) as data: everything a filter effect is built from, with its defaults, as text and as objects. The effects draw, so painting builds them.
@@ -54,7 +55,8 @@ cargo test -p svgdom
 
 - SVG's own animation elements (`<animate>`, `<set>` and the others) do not run. CSS animations of SVG elements do, in the whole engine.
 - The CSS property `d` is off, as in WebKit. The attribute works.
-- `SVGPathSeg`, which SVG 2 removed.
+- What SVG 2 removed: `SVGPathSeg`, `SVGViewSpec`, `SVGFontElement` and `SVGTRefElement`.
+- The computed style does not show the `transform` attribute, except on an outermost `<svg>`. The drawing does.
 
 What needs layout (`getBBox()`, `getScreenCTM()`, the text metrics) or the drawing library (`isPointInFill()`) says so with an error when the program does not have it.
 
@@ -114,7 +116,7 @@ cargo test -p svgdom    # links and passes
 
 Setup (clang 20 and the ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/svg.rs](tests/svg.rs) covers element classes and serialization, `viewBox`, `transform` and length resolution; [tests/web_api.rs](tests/web_api.rs) covers the SVG DOM: every interface, animated attributes, the geometry of shapes, path data and the filter primitives. The example above runs as a documentation test. How SVG is drawn is tested on the whole engine, in the "SVG" area of the [web-platform-tests](../../tests/wpt/README.md).
+Tests: [tests/svg.rs](tests/svg.rs) covers element classes and serialization, `viewBox`, `transform` and length resolution; [tests/web_api.rs](tests/web_api.rs) covers the SVG DOM: every interface, animated attributes, links, the geometry of shapes, path data and the filter primitives. The example above runs as a documentation test. How SVG is drawn is tested on the whole engine, in the "SVG" area of the [web-platform-tests](../../tests/wpt/README.md).
 
 ## License
 

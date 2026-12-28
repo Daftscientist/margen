@@ -69,7 +69,6 @@ typedef struct margen_svg_fe_spot_light_element margen_svg_fe_spot_light_element
 typedef struct margen_svg_fe_tile_element margen_svg_fe_tile_element;
 typedef struct margen_svg_fe_turbulence_element margen_svg_fe_turbulence_element;
 typedef struct margen_svg_filter_element margen_svg_filter_element;
-typedef struct margen_svg_font_element margen_svg_font_element;
 typedef struct margen_svg_foreign_object_element margen_svg_foreign_object_element;
 typedef struct margen_svg_g_element margen_svg_g_element;
 typedef struct margen_svg_geometry_element margen_svg_geometry_element;
@@ -105,7 +104,6 @@ typedef struct margen_svg_string_list margen_svg_string_list;
 typedef struct margen_svg_style_element margen_svg_style_element;
 typedef struct margen_svg_switch_element margen_svg_switch_element;
 typedef struct margen_svg_symbol_element margen_svg_symbol_element;
-typedef struct margen_svg_tref_element margen_svg_tref_element;
 typedef struct margen_svg_tspan_element margen_svg_tspan_element;
 typedef struct margen_svg_text_content_element margen_svg_text_content_element;
 typedef struct margen_svg_text_element margen_svg_text_element;
@@ -117,7 +115,6 @@ typedef struct margen_svg_transform_list margen_svg_transform_list;
 typedef struct margen_svg_unit_types margen_svg_unit_types;
 typedef struct margen_svg_use_element margen_svg_use_element;
 typedef struct margen_svg_view_element margen_svg_view_element;
-typedef struct margen_svg_view_spec margen_svg_view_spec;
 
 typedef struct margen_svg_path_data_settings margen_svg_path_data_settings;
 typedef struct margen_svg_path_segment margen_svg_path_segment;
@@ -699,18 +696,6 @@ MARGEN_INLINE margen_element* margen_svg_filter_element_as_element(margen_svg_fi
 MARGEN_INLINE margen_node* margen_svg_filter_element_as_node(margen_svg_filter_element* self) { return (margen_node*)self; }
 MARGEN_INLINE margen_event_target* margen_svg_filter_element_as_event_target(margen_svg_filter_element* self) { return (margen_event_target*)self; }
 
-/* SVGFontElement: reference counting and casts (sections 2 and 12). */
-MARGEN_API void margen_svg_font_element_release(margen_svg_font_element* self);
-MARGEN_API margen_svg_font_element* margen_svg_font_element_retain(margen_svg_font_element* self);
-/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
-MARGEN_API void margen_svg_font_element_release_later(margen_svg_font_element* self);
-/* Returns object as a SVGFontElement, or NULL if it is not one. Does not change the reference count. */
-MARGEN_API margen_svg_font_element* margen_svg_font_element_downcast(margen_event_target* object);
-MARGEN_INLINE margen_svg_element* margen_svg_font_element_as_svg_element(margen_svg_font_element* self) { return (margen_svg_element*)self; }
-MARGEN_INLINE margen_element* margen_svg_font_element_as_element(margen_svg_font_element* self) { return (margen_element*)self; }
-MARGEN_INLINE margen_node* margen_svg_font_element_as_node(margen_svg_font_element* self) { return (margen_node*)self; }
-MARGEN_INLINE margen_event_target* margen_svg_font_element_as_event_target(margen_svg_font_element* self) { return (margen_event_target*)self; }
-
 /* SVGForeignObjectElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_svg_foreign_object_element_release(margen_svg_foreign_object_element* self);
 MARGEN_API margen_svg_foreign_object_element* margen_svg_foreign_object_element_retain(margen_svg_foreign_object_element* self);
@@ -1091,21 +1076,6 @@ MARGEN_INLINE margen_element* margen_svg_symbol_element_as_element(margen_svg_sy
 MARGEN_INLINE margen_node* margen_svg_symbol_element_as_node(margen_svg_symbol_element* self) { return (margen_node*)self; }
 MARGEN_INLINE margen_event_target* margen_svg_symbol_element_as_event_target(margen_svg_symbol_element* self) { return (margen_event_target*)self; }
 
-/* SVGTRefElement: reference counting and casts (sections 2 and 12). */
-MARGEN_API void margen_svg_tref_element_release(margen_svg_tref_element* self);
-MARGEN_API margen_svg_tref_element* margen_svg_tref_element_retain(margen_svg_tref_element* self);
-/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
-MARGEN_API void margen_svg_tref_element_release_later(margen_svg_tref_element* self);
-/* Returns object as a SVGTRefElement, or NULL if it is not one. Does not change the reference count. */
-MARGEN_API margen_svg_tref_element* margen_svg_tref_element_downcast(margen_event_target* object);
-MARGEN_INLINE margen_svg_text_positioning_element* margen_svg_tref_element_as_svg_text_positioning_element(margen_svg_tref_element* self) { return (margen_svg_text_positioning_element*)self; }
-MARGEN_INLINE margen_svg_text_content_element* margen_svg_tref_element_as_svg_text_content_element(margen_svg_tref_element* self) { return (margen_svg_text_content_element*)self; }
-MARGEN_INLINE margen_svg_graphics_element* margen_svg_tref_element_as_svg_graphics_element(margen_svg_tref_element* self) { return (margen_svg_graphics_element*)self; }
-MARGEN_INLINE margen_svg_element* margen_svg_tref_element_as_svg_element(margen_svg_tref_element* self) { return (margen_svg_element*)self; }
-MARGEN_INLINE margen_element* margen_svg_tref_element_as_element(margen_svg_tref_element* self) { return (margen_element*)self; }
-MARGEN_INLINE margen_node* margen_svg_tref_element_as_node(margen_svg_tref_element* self) { return (margen_node*)self; }
-MARGEN_INLINE margen_event_target* margen_svg_tref_element_as_event_target(margen_svg_tref_element* self) { return (margen_event_target*)self; }
-
 /* SVGTSpanElement: reference counting and casts (sections 2 and 12). */
 MARGEN_API void margen_svg_tspan_element_release(margen_svg_tspan_element* self);
 MARGEN_API margen_svg_tspan_element* margen_svg_tspan_element_retain(margen_svg_tspan_element* self);
@@ -1232,12 +1202,6 @@ MARGEN_INLINE margen_element* margen_svg_view_element_as_element(margen_svg_view
 MARGEN_INLINE margen_node* margen_svg_view_element_as_node(margen_svg_view_element* self) { return (margen_node*)self; }
 MARGEN_INLINE margen_event_target* margen_svg_view_element_as_event_target(margen_svg_view_element* self) { return (margen_event_target*)self; }
 
-/* SVGViewSpec: reference counting and casts (sections 2 and 12). */
-MARGEN_API void margen_svg_view_spec_release(margen_svg_view_spec* self);
-MARGEN_API margen_svg_view_spec* margen_svg_view_spec_retain(margen_svg_view_spec* self);
-/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
-MARGEN_API void margen_svg_view_spec_release_later(margen_svg_view_spec* self);
-
 /* Constants. */
 #define MARGEN_SVG_ANGLE_SVG_ANGLETYPE_UNKNOWN ((uint16_t)0) /* SVGAngle.SVG_ANGLETYPE_UNKNOWN */
 #define MARGEN_SVG_ANGLE_SVG_ANGLETYPE_UNSPECIFIED ((uint16_t)1) /* SVGAngle.SVG_ANGLETYPE_UNSPECIFIED */
@@ -1363,9 +1327,6 @@ MARGEN_API void margen_svg_view_spec_release_later(margen_svg_view_spec* self);
 #define MARGEN_SVG_VIEW_ELEMENT_SVG_ZOOMANDPAN_UNKNOWN ((uint16_t)0) /* SVGViewElement.SVG_ZOOMANDPAN_UNKNOWN */
 #define MARGEN_SVG_VIEW_ELEMENT_SVG_ZOOMANDPAN_DISABLE ((uint16_t)1) /* SVGViewElement.SVG_ZOOMANDPAN_DISABLE */
 #define MARGEN_SVG_VIEW_ELEMENT_SVG_ZOOMANDPAN_MAGNIFY ((uint16_t)2) /* SVGViewElement.SVG_ZOOMANDPAN_MAGNIFY */
-#define MARGEN_SVG_VIEW_SPEC_SVG_ZOOMANDPAN_UNKNOWN ((uint16_t)0) /* SVGViewSpec.SVG_ZOOMANDPAN_UNKNOWN */
-#define MARGEN_SVG_VIEW_SPEC_SVG_ZOOMANDPAN_DISABLE ((uint16_t)1) /* SVGViewSpec.SVG_ZOOMANDPAN_DISABLE */
-#define MARGEN_SVG_VIEW_SPEC_SVG_ZOOMANDPAN_MAGNIFY ((uint16_t)2) /* SVGViewSpec.SVG_ZOOMANDPAN_MAGNIFY */
 
 /* ---- Document ---- */
 
@@ -1406,6 +1367,108 @@ MARGEN_API margen_string margen_svg_a_element_type(margen_svg_a_element* self);
 /* SVGAElement.attribute DOMString type; (setter)
  */
 MARGEN_API margen_status margen_svg_a_element_set_type(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute DOMString download; (getter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_svg_a_element_download(margen_svg_a_element* self, margen_string* result);
+
+/* SVGAElement.attribute DOMString download; (setter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_svg_a_element_set_download(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString ping; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_ping(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString ping; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_ping(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute DOMString referrerPolicy; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_referrer_policy(margen_svg_a_element* self);
+
+/* SVGAElement.attribute DOMString referrerPolicy; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_referrer_policy(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString origin; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_origin(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString protocol; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_protocol(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString protocol; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_protocol(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString username; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_username(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString username; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_username(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString password; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_password(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString password; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_password(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString host; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_host(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString host; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_host(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString hostname; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_hostname(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString hostname; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_hostname(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString port; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_port(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString port; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_port(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString pathname; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_pathname(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString pathname; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_pathname(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString search; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_search(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString search; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_search(margen_svg_a_element* self, margen_str value);
+
+/* SVGAElement.attribute USVString hash; (getter)
+ */
+MARGEN_API margen_string margen_svg_a_element_hash(margen_svg_a_element* self);
+
+/* SVGAElement.attribute USVString hash; (setter)
+ */
+MARGEN_API margen_status margen_svg_a_element_set_hash(margen_svg_a_element* self, margen_str value);
 
 /* SVGAElement.attribute SVGAnimatedString href; (getter)
  */
@@ -2575,6 +2638,22 @@ MARGEN_API margen_string margen_svg_image_element_cross_origin(margen_svg_image_
  */
 MARGEN_API margen_status margen_svg_image_element_set_cross_origin(margen_svg_image_element* self, margen_str value);
 
+/* SVGImageElement.attribute DOMString referrerPolicy; (getter)
+ */
+MARGEN_API margen_string margen_svg_image_element_referrer_policy(margen_svg_image_element* self);
+
+/* SVGImageElement.attribute DOMString referrerPolicy; (setter)
+ */
+MARGEN_API margen_status margen_svg_image_element_set_referrer_policy(margen_svg_image_element* self, margen_str value);
+
+/* SVGImageElement.attribute DOMString fetchPriority; (getter)
+ */
+MARGEN_API margen_string margen_svg_image_element_fetch_priority(margen_svg_image_element* self);
+
+/* SVGImageElement.attribute DOMString fetchPriority; (setter)
+ */
+MARGEN_API margen_status margen_svg_image_element_set_fetch_priority(margen_svg_image_element* self, margen_str value);
+
 /* SVGImageElement.attribute SVGAnimatedString href; (getter)
  */
 MARGEN_API margen_svg_animated_string* margen_svg_image_element_href(margen_svg_image_element* self);
@@ -2937,10 +3016,6 @@ MARGEN_API margen_status margen_svg_number_list_set_item(margen_svg_number_list*
 
 /* ---- SVGPathElement ---- */
 
-/* SVGPathElement.unsigned long getPathSegAtLength(optional unrestricted float distance = NaN);
- */
-MARGEN_API margen_status margen_svg_path_element_get_path_seg_at_length(margen_svg_path_element* self, float distance /* optional, default: NaN */, uint32_t* result);
-
 /* SVGPathElement.sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {});
  */
 MARGEN_API margen_status margen_svg_path_element_get_path_data(margen_svg_path_element* self, const margen_svg_path_data_settings* settings /* optional */, margen_svg_path_segment_array* result);
@@ -3221,14 +3296,6 @@ MARGEN_API margen_status margen_svg_svg_element_set_current_scale(margen_svg_svg
  */
 MARGEN_API margen_svg_point* margen_svg_svg_element_current_translate(margen_svg_svg_element* self);
 
-/* SVGSVGElement.attribute boolean useCurrentView; (getter)
- */
-MARGEN_API bool margen_svg_svg_element_use_current_view(margen_svg_svg_element* self);
-
-/* SVGSVGElement.attribute SVGViewSpec currentView; (getter)
- */
-MARGEN_API margen_svg_view_spec* margen_svg_svg_element_current_view(margen_svg_svg_element* self);
-
 /* SVGSVGElement.NodeList getIntersectionList(SVGRect rect, SVGElement? referenceElement);
  */
 MARGEN_API margen_status margen_svg_svg_element_get_intersection_list(margen_svg_svg_element* self, margen_svg_rect* rect, margen_svg_element* reference_element, margen_node_list** result);
@@ -3322,6 +3389,30 @@ MARGEN_API margen_string margen_svg_script_element_type(margen_svg_script_elemen
 /* SVGScriptElement.attribute DOMString type; (setter)
  */
 MARGEN_API margen_status margen_svg_script_element_set_type(margen_svg_script_element* self, margen_str value);
+
+/* SVGScriptElement.attribute DOMString? crossOrigin; (getter)
+ */
+MARGEN_API margen_string margen_svg_script_element_cross_origin(margen_svg_script_element* self);
+
+/* SVGScriptElement.attribute DOMString? crossOrigin; (setter)
+ */
+MARGEN_API margen_status margen_svg_script_element_set_cross_origin(margen_svg_script_element* self, margen_str value);
+
+/* SVGScriptElement.attribute DOMString referrerPolicy; (getter)
+ */
+MARGEN_API margen_string margen_svg_script_element_referrer_policy(margen_svg_script_element* self);
+
+/* SVGScriptElement.attribute DOMString referrerPolicy; (setter)
+ */
+MARGEN_API margen_status margen_svg_script_element_set_referrer_policy(margen_svg_script_element* self, margen_str value);
+
+/* SVGScriptElement.attribute DOMString fetchPriority; (getter)
+ */
+MARGEN_API margen_string margen_svg_script_element_fetch_priority(margen_svg_script_element* self);
+
+/* SVGScriptElement.attribute DOMString fetchPriority; (setter)
+ */
+MARGEN_API margen_status margen_svg_script_element_set_fetch_priority(margen_svg_script_element* self, margen_str value);
 
 /* SVGScriptElement.attribute SVGAnimatedString href; (getter)
  */
@@ -3418,12 +3509,6 @@ MARGEN_API margen_svg_animated_rect* margen_svg_symbol_element_view_box(margen_s
 /* SVGSymbolElement.attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)
  */
 MARGEN_API margen_svg_animated_preserve_aspect_ratio* margen_svg_symbol_element_preserve_aspect_ratio(margen_svg_symbol_element* self);
-
-/* ---- SVGTRefElement ---- */
-
-/* SVGTRefElement.attribute SVGAnimatedString href; (getter)
- */
-MARGEN_API margen_svg_animated_string* margen_svg_tref_element_href(margen_svg_tref_element* self);
 
 /* ---- SVGTextContentElement ---- */
 
@@ -3626,40 +3711,6 @@ MARGEN_API uint16_t margen_svg_view_element_zoom_and_pan(margen_svg_view_element
 /* SVGViewElement.attribute unsigned short zoomAndPan; (setter)
  */
 MARGEN_API margen_status margen_svg_view_element_set_zoom_and_pan(margen_svg_view_element* self, uint16_t value);
-
-/* ---- SVGViewSpec ---- */
-
-/* SVGViewSpec.attribute SVGTransformList transform; (getter)
- */
-MARGEN_API margen_svg_transform_list* margen_svg_view_spec_transform(margen_svg_view_spec* self);
-
-/* SVGViewSpec.attribute DOMString viewBoxString; (getter)
- */
-MARGEN_API margen_string margen_svg_view_spec_view_box_string(margen_svg_view_spec* self);
-
-/* SVGViewSpec.attribute DOMString preserveAspectRatioString; (getter)
- */
-MARGEN_API margen_string margen_svg_view_spec_preserve_aspect_ratio_string(margen_svg_view_spec* self);
-
-/* SVGViewSpec.attribute DOMString transformString; (getter)
- */
-MARGEN_API margen_string margen_svg_view_spec_transform_string(margen_svg_view_spec* self);
-
-/* SVGViewSpec.attribute SVGAnimatedRect viewBox; (getter)
- */
-MARGEN_API margen_svg_animated_rect* margen_svg_view_spec_view_box(margen_svg_view_spec* self);
-
-/* SVGViewSpec.attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)
- */
-MARGEN_API margen_svg_animated_preserve_aspect_ratio* margen_svg_view_spec_preserve_aspect_ratio(margen_svg_view_spec* self);
-
-/* SVGViewSpec.attribute unsigned short zoomAndPan; (getter)
- */
-MARGEN_API uint16_t margen_svg_view_spec_zoom_and_pan(margen_svg_view_spec* self);
-
-/* SVGViewSpec.attribute unsigned short zoomAndPan; (setter)
- */
-MARGEN_API margen_status margen_svg_view_spec_set_zoom_and_pan(margen_svg_view_spec* self, uint16_t value);
 
 #ifdef __cplusplus
 }
