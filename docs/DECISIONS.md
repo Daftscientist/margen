@@ -2584,3 +2584,22 @@ Considered for Bun:
 
 - Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
 - Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
+
+## 2026-12-28: cssstyle is complete: what it does, and what it leaves out (cssstyle-complete)
+
+**Decided.** Every limit of `cssstyle` was read again; [plans/cssstyle-complete.md](plans/cssstyle-complete.md) has the list. These are the choices behind it.
+
+- **The user's preferences and pointers are fields of `Environment`.** Contrast, reduced motion, forced colours and one or two pointing devices, next to the colour scheme that was there. A new document has no preference and no pointer, as before. This is the Rust API of the crate; the `Window` did not change.
+- **Forced colours change what media queries answer, and nothing else.** Replacing the page's colours with the system's belongs to the program that paints, which knows the system.
+- **A listener of `matchMedia()` stays until it is removed, or the document is gone.** That is what the web does. It used to go with the last handle to its list, which no page expects.
+- **A typed value follows CSS Typed OM level 1.** A value that the specification gives no type is `TypedValue::Other` with its text. A type of our own for colours or lists was rejected: it would be a second value model beside the web's.
+- **Shadow roots are attached with the calls of `domtree`.** `cssstyle` takes a shadow root wherever it takes a document's tree, and has no call of its own to make one.
+
+**Left out.**
+
+- **No bucket for `.foo-*` rules.** The matching is right and a class change restyles; only pages with very many such rules would be faster. The buckets are looked up by one name, so a bucket by prefix means a second lookup for every prefix of every class name of every element, which slows down the pages that do not use the selector.
+- **`sibling-index()` and `sibling-count()` in a rule from an outer tree give 0**, for example in a `::part()` rule. CSS Values 5 says so, because the number would tell the outer page about the inside of the component. One web-platform-test expects the number.
+- **`@property` in the style sheet of a shadow tree is ignored,** as WebKit does and the first text of the specification said. Today's text registers it for the whole document. The registry is built from the document's sheets and cleared when they change, so rules from shadow trees would need an order over all trees and a rebuild whenever a component comes or goes. One web-platform-test covers it (`at-property-shadow.html`); a page can put the rule in the document or call `CSS.registerProperty()`.
+- **Default values that the web-platform-tests take from older specifications** (`variable-presentation-attribute.html`): Margen follows the current ones.
+
+**A cycle of `revert-rule` and `revert-layer` is `unset`.** With `!important` the two can point at each other: the important declaration of an earlier layer reverts to a normal one of a later layer, which reverts to the earlier layer. The specification does not say what that means. `unset` is what it says for a cycle of custom properties without a value.

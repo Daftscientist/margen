@@ -44,7 +44,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 [gaps/script-style.md](gaps/script-style.md) sorts the 6,998 script tests of the style directories that failed at the start into groups 430 to 453, each with its owner. The groups that `cssstyle` can change, alone or with the parser, are 440 to 453: 850 tests.
 
-Of the groups of [script-css-parsing.md](gaps/script-css-parsing.md) (package `document-crates`), 421 is `cssstyle`'s, and 418 to 420 need the parser first.
+Of the groups of `gaps/script-css-parsing.md`, which package `document-crates` adds, 421 is `cssstyle`'s, and 418 to 420 need the parser first.
 
 ## The engine tests
 

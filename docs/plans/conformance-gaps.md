@@ -326,8 +326,6 @@ The groups above are failures of the engine tests. Groups 300 to 346 are failure
 
 Groups 380 to 395 do the same for the script tests of animations, transitions and the Web Animations API, which run since 2026-12-24. [gaps/script-animations.md](gaps/script-animations.md) has the counts and the causes. Most of these failures are a value or a property that WebKit 2.54.3 does not have; each makes many tests fail, because a page checks it at several moments and in up to five ways.
 
-Groups 430 to 453 do the same for the script tests of style (custom properties, the cascade, values, selectors, media queries). [gaps/script-style.md](gaps/script-style.md) has the counts, the causes and the owners.
-
 <!-- script-groups-animations:begin -->
 | Whose | Groups | Tests failing |
 |---|---|---|
@@ -339,6 +337,10 @@ Groups 430 to 453 do the same for the script tests of style (custom properties, 
 | Left out on purpose | 393 | 9 |
 | **All** | | **10,182** |
 <!-- script-groups-animations:end -->
+
+## Script tests of style
+
+Groups 430 to 453 do the same for the script tests of style (custom properties, the cascade, values, selectors, media queries). [gaps/script-style.md](gaps/script-style.md) has the counts, the causes and the owners.
 
 ## By stage
 
