@@ -4,7 +4,7 @@
 import margen
 
 window = margen.Window(
-    html="<!doctype html><div style='display: flex'>Lemon</div>",
+    html="<!doctype html><div style='content-visibility: auto'>Lemon</div>",
     engines=[margen.Style(), margen.Layout()],
 )
 try:

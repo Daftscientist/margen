@@ -60,6 +60,7 @@
 #include "UserAgentParts.h"
 #endif
 #include <ranges>
+#include <wtf/Scope.h>
 #include <wtf/SetForScope.h>
 
 namespace WebCore {
@@ -795,6 +796,8 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
                             appendIfMatch(previousScopingRoot);
                     }
                 }
+                // Whether a scoping root matches can change with its children and siblings, as for any other element.
+                m_styleRelations.appendVector(subContext.styleRelations);
 
                 ++distance;
                 ancestor = ancestor->parentOrShadowHostElement();
@@ -809,6 +812,9 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
             auto match = [&] (const auto* scopingRoot, const auto& selector) {
                 auto subContext = context;
                 subContext.scope = scopingRoot;
+                auto keepStyleRelations = makeScopeExit([&] {
+                    m_styleRelations.appendVector(subContext.styleRelations);
+                });
                 const auto* ancestor = &element();
                 while (ancestor) {
                     auto match = checker.match(selector, *ancestor, subContext);

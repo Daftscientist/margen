@@ -83,6 +83,14 @@ bool InlineQuirks::lineBreakBoxAffectsParentInlineBox(const LineBox& lineBox)
     return true;
 }
 
+bool InlineQuirks::contentCountsForParentInlineBox(const Box& inlineBox)
+{
+    ASSERT(inlineBox.isInlineBox());
+    // Text in an element with "display: contents" sits in an anonymous inline box that only carries the style of the element.
+    // It is the content of the box around that one: <div><span style="display: contents">text</span></div>
+    return inlineBox.isAnonymous() && !inlineBox.isRubyBase() && !inlineBox.style().pseudoElementType();
+}
+
 bool InlineQuirks::inlineBoxAffectsLineBox(const InlineLevelBox& inlineLevelBox) const
 {
     ASSERT(!formattingContext().layoutState().inStandardsMode());
