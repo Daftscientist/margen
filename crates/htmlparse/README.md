@@ -6,7 +6,7 @@
 [![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: **Document** › Style › Layout › Paint (the first stage of reading HTML). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: **Document** › Style › Layout › Paint (the first stage of reading HTML). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 The HTML Standard parses a page in two stages. First a tokenizer turns the text into tokens (start tags with their attributes, end tags, text, comments, processing instructions, doctypes), decoding character references such as `&amp;` along the way. Then a tree builder turns the tokens into a DOM tree, fixing up broken markup as it goes. This crate is the first stage only, taken from WebKit. It is small: the tokenizer, the table of named character references and the input buffer it reads from. There is no DOM and no tree building. If you want a tree, use [`markdom`](../markdom/README.md), which builds on this crate.
 

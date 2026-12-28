@@ -6,7 +6,7 @@
 [![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Pure Rust](https://img.shields.io/badge/pure-Rust-353C2D?labelColor=181B17)](#build-and-test)
 
-Where it sits: Document › Style › Layout › **Paint** (the step before the pixels). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › Style › Layout › **Paint** (the step before the pixels). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 Painting a page has two halves. One knows CSS: which box is in front of which, where a background stops, how a border's corners join, which boxes an `overflow: hidden` cuts. The other knows pixels: how to fill a rectangle or draw a glyph. This crate is the first half, as a function from plain data to plain data:
 

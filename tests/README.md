@@ -8,6 +8,9 @@ Tests for a single crate do not live here. They sit next to the crate, in `crate
 
 | Directory | What it is | Run by |
 |---|---|---|
+| [`wpt/`](wpt/README.md) | The web-platform-tests behind the published results, and the result each one is expected to give | The engine job |
+| [`layouttests/`](layouttests/README.md) | WebKit's own reference tests and render tree dumps | [`scripts/verify/layouttests.py`](../scripts/verify/layouttests.py), in the engine job |
+| [`fonts/`](fonts/README.md) | The fonts the test runners use, and the page that shows two machines shape text the same | The engine job and `cargo test -p textshape` |
 | [`reftests/`](reftests/) | Which web-platform-tests reference tests to run, and at which revision | [`scripts/run-reftests.sh`](../scripts/run-reftests.sh) |
 | [`golden/`](golden/) | The lists of tests that are known to pass. A run fails if any of them stops passing. | [`scripts/ratchet.py`](../scripts/ratchet.py), called by the check scripts |
 | [`samples/`](samples/) | Small hand-written pages and scripted input sessions for the demo viewer | [`scripts/check-viewer.sh`](../scripts/check-viewer.sh) |
