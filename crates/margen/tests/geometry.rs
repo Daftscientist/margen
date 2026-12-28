@@ -516,6 +516,34 @@ fn a_rectangle_has_the_transforms_in_three_dimensions() {
     assert_eq!((width("#space").round(), width("#flat").round()), (200.0, 50.0));
 }
 
+/// Text in an element with `display: contents` is content of the box around that element, so the line has at least the height
+/// that box gives it, also in a page without a doctype, where a box without text of its own gives none.
+#[test]
+fn text_in_display_contents_is_content_of_the_box_around_it() {
+    for doctype in ["<!doctype html>", ""] {
+        let page = format!(
+            "{doctype}<style>body {{ line-height: 60px }}</style><p id=short><i style='display: contents; line-height: 4px'>x</i></p>\
+             <p id=inner><b><i style='display: contents; line-height: 4px'>x</i></b></p><p id=nested><i style='line-height: 4px'>x</i></p>"
+        );
+        let window = window(&page, LAYOUT);
+        let height = |selector| html_element(&window.document(), selector).offset_height().unwrap();
+        assert_eq!((height("#short"), height("#inner")), (60, 60), "{doctype}");
+        // An inline box is no "display: contents": without a doctype its own line height counts alone.
+        assert_eq!(height("#nested") < 60, doctype.is_empty());
+    }
+}
+
+/// `line-clamp` has no effect on a box with columns, whatever clamps the lines around it.
+#[test]
+fn columns_do_not_clamp_their_lines() {
+    let page = "<!doctype html><style>body { line-height: 20px } div { columns: 1 }</style><div id=t style='STYLE'>one<br>two<br>three</div>";
+    let height = |style: &str| {
+        let window = window(&page.replace("STYLE", style), LAYOUT);
+        html_element(&window.document(), "#t").offset_height().unwrap()
+    };
+    assert_eq!((height("line-clamp: 2"), height("line-clamp: 2; columns: auto")), (60, 40));
+}
+
 /// `display: ruby` arranges the content of an inline box or a block container. A form control, a fieldset and an `<svg>`
 /// arrange their own content whatever `display` says, so the ruby types are to them what `inline` is. Their children still get an
 /// inline `display`, like all children of an element with a ruby type, which a slider's track and a `<legend>` show in their size.
