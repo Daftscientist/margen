@@ -3496,6 +3496,118 @@ margen_status margen_range_get_client_rects(margen_range* self, margen_dom_rect_
  */
 margen_status margen_range_get_bounding_client_rect(margen_range* self, margen_dom_rect** result);
 
+/**
+ * Whether a point is inside the shape.
+ *
+ * Not finished: it answers without the layout, also in a window with the Layout engine.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note point is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: only the code that paints knows this.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/SVGGeometryElement.html#isPointInFill
+ * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-ispointinfill
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/isPointInFill
+ */
+margen_status margen_svg_geometry_element_is_point_in_fill(margen_svg_geometry_element* self, const margen_dom_point_init* point, bool* result);
+
+/**
+ * Whether a point is on the line, as wide as it is drawn.
+ *
+ * Not finished: it answers without the layout, also in a window with the Layout engine.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note point is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR`: only the code that paints knows this.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/SVGGeometryElement.html#isPointInStroke
+ * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-ispointinstroke
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/isPointInStroke
+ */
+margen_status margen_svg_geometry_element_is_point_in_stroke(margen_svg_geometry_element* self, const margen_dom_point_init* point, bool* result);
+
+/**
+ * The `createSVGTransformFromMatrix` method of `SVGSVGElement`, as the specification defines it.
+ *
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note matrix is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a new reference you own: release it with margen_svg_transform_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/SVGSVGElement.html#createSVGTransformFromMatrix
+ * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgtransformfrommatrix
+ */
+margen_status margen_svg_svg_element_create_svg_transform_from_matrix(margen_svg_svg_element* self, const margen_dom_matrix_2d_init* matrix, margen_svg_transform** result);
+
+/**
+ * The position of the letter at a point, or -1.
+ *
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note point is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` as long as the Layout engine does not lay out drawings.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/SVGTextContentElement.html#getCharNumAtPosition
+ * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getcharnumatposition
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getCharNumAtPosition
+ */
+margen_status margen_svg_text_content_element_get_char_num_at_position(margen_svg_text_content_element* self, const margen_dom_point_init* point, int32_t* result);
+
+/**
+ * The `setMatrix` method of `SVGTransform`, as the specification defines it.
+ *
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note matrix is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/SVGTransform.html#setMatrix
+ * @see https://dom.spec.whatwg.org/#dom-svgtransform-setmatrix
+ */
+margen_status margen_svg_transform_set_matrix(margen_svg_transform* self, const margen_dom_matrix_2d_init* matrix);
+
+/**
+ * The `createSVGTransformFromMatrix` method of `SVGTransformList`, as the specification defines it.
+ *
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note matrix is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a new reference you own: release it with margen_svg_transform_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/SVGTransformList.html#createSVGTransformFromMatrix
+ * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-createsvgtransformfrommatrix
+ */
+margen_status margen_svg_transform_list_create_svg_transform_from_matrix(margen_svg_transform_list* self, const margen_dom_matrix_2d_init* matrix, margen_svg_transform** result);
+
 #ifdef __cplusplus
 } /* extern "C" */
 #endif

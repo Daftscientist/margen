@@ -470,6 +470,7 @@ fn cpp_default(api: &Api, p: &Param) -> Option<String> {
         (Ty::Enum(e), Value::Str(s)) => format!("{}::{}", cpp_ty(e), naming::enum_value_rust(s)),
         (_, Value::Str(s)) => format!("\"{s}\""),
         (Ty::Float { .. }, Value::Int(i)) => format!("{i}.0"),
+        (Ty::Float { .. }, Value::Ident(i)) if i == "NaN" => "NAN".into(),
         (_, v) => v.to_string(),
     })
 }
@@ -585,6 +586,7 @@ pub fn py_value(v: &Value) -> String {
         Value::Str(s) => format!("\"{s}\""),
         Value::EmptySeq => "()".into(),
         Value::EmptyDict => "None".into(),
+        Value::Ident(i) if i == "NaN" => "float(\"nan\")".into(),
         other => other.to_string(),
     }
 }

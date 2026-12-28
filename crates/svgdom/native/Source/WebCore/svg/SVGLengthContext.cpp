@@ -348,7 +348,16 @@ double SVGLengthContext::convertValueFromPercentageToUserUnits(double value, SVG
     return value * dimensionForLengthMode(lengthMode, viewportSize);
 }
 
-static inline const Style::ComputedStyle* NODELETE renderStyleForLengthResolving(const SVGElement* context)
+// The style of an element that has no renderer: it is not displayed, or the program has no render layer. Null while styles are
+// being resolved, which must not start again from here, and where there is no style.
+static const Style::ComputedStyle* computedStyleWithoutRenderer(const Element& element)
+{
+    if (element.document().inStyleRecalc())
+        return nullptr;
+    return const_cast<Element&>(element).computedStyle();
+}
+
+static const Style::ComputedStyle* styleForLengthResolving(const SVGElement* context)
 {
     if (!context)
         return nullptr;
@@ -360,19 +369,21 @@ static inline const Style::ComputedStyle* NODELETE renderStyleForLengthResolving
         currentContext = currentContext->parentNode();
     } while (currentContext);
 
-    return nullptr;
+    return computedStyleWithoutRenderer(*context);
 }
 
-static inline const Style::ComputedStyle* NODELETE rootRenderStyleForLengthResolving(const SVGElement* svgElement)
+static const Style::ComputedStyle* rootStyleForLengthResolving(const SVGElement* svgElement)
 {
     if (!svgElement)
         return nullptr;
 
     auto* rootElement = svgElement->document().documentElement();
-    if (!rootElement || !rootElement->renderer())
+    if (!rootElement)
         return nullptr;
 
-    return &rootElement->renderer()->style();
+    if (rootElement->renderer())
+        return &rootElement->renderer()->style();
+    return computedStyleWithoutRenderer(*rootElement);
 }
 
 std::optional<CSSToLengthConversionData> SVGLengthContext::cssConversionData() const
@@ -381,11 +392,11 @@ std::optional<CSSToLengthConversionData> SVGLengthContext::cssConversionData() c
     if (!element)
         return std::nullopt;
 
-    auto* currentStyle = renderStyleForLengthResolving(element.get());
+    auto* currentStyle = styleForLengthResolving(element.get());
     if (!currentStyle)
         return std::nullopt;
 
-    auto* rootStyle = rootRenderStyleForLengthResolving(element.get());
+    auto* rootStyle = rootStyleForLengthResolving(element.get());
 
     const Style::ComputedStyle* parentStyle = nullptr;
     if (auto* renderer = element->renderer())
@@ -396,7 +407,7 @@ std::optional<CSSToLengthConversionData> SVGLengthContext::cssConversionData() c
 
 ExceptionOr<float> SVGLengthContext::convertValueFromUserUnitsToEXS(float value) const
 {
-    auto* style = renderStyleForLengthResolving(m_context.get());
+    auto* style = styleForLengthResolving(m_context.get());
     if (!style) {
         // No associated element: x-height falls back to 0.5em per CSS Values spec.
         if (m_context)
@@ -416,7 +427,7 @@ ExceptionOr<float> SVGLengthContext::convertValueFromUserUnitsToEXS(float value)
 
 ExceptionOr<float> SVGLengthContext::convertValueFromEXSToUserUnits(float value) const
 {
-    auto* style = renderStyleForLengthResolving(m_context.get());
+    auto* style = styleForLengthResolving(m_context.get());
     if (!style) {
         // No associated element: x-height falls back to 0.5em per CSS Values spec.
         if (m_context)

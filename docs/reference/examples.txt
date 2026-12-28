@@ -682,3 +682,251 @@ ScrollTimeline.constructor
 
 ViewTimeline.constructor
   clock = new ViewTimeline()
+
+SVGAngle.convertToSpecifiedUnits
+  angle.valueAsString = "180deg"
+  angle.convertToSpecifiedUnits(3)
+  text = angle.valueAsString
+
+SVGAngle.newValueSpecifiedUnits
+  angle.newValueSpecifiedUnits(2, 45)
+  text = angle.valueAsString
+
+SVGFEDropShadowElement.setStdDeviation
+  effect.setStdDeviation(4, 1)
+  across = effect.stdDeviationX
+  value = across.baseVal
+
+SVGFEGaussianBlurElement.setStdDeviation
+  effect.setStdDeviation(4, 1)
+  across = effect.stdDeviationX
+  value = across.baseVal
+
+SVGGeometryElement.getPointAtLength
+  point = shape.getPointAtLength(25)
+  x = point.x
+  y = point.y
+
+SVGLength.convertToSpecifiedUnits
+  length.valueAsString = "2cm"
+  length.convertToSpecifiedUnits(7)
+  text = length.valueAsString
+
+SVGLength.newValueSpecifiedUnits
+  length.newValueSpecifiedUnits(6, 2)
+  text = length.valueAsString
+
+SVGLengthList.appendItem
+  lengths.appendItem(length)
+  count = lengths.length
+
+SVGLengthList.getItem
+  first = lengths.getItem(0)
+  value = first.valueAsString
+
+SVGLengthList.initialize
+  lengths.initialize(length)
+  count = lengths.length
+
+SVGLengthList.insertItemBefore
+  lengths.insertItemBefore(length, 0)
+  count = lengths.length
+
+SVGLengthList.removeItem
+  old = lengths.removeItem(0)
+  count = lengths.length
+
+SVGLengthList.replaceItem
+  lengths.replaceItem(length, 0)
+  count = lengths.length
+
+SVGLengthList.setItem
+  lengths.setItem(0, length)
+  count = lengths.length
+
+SVGMarkerElement.setOrientToAngle
+  marker.setOrientToAngle(angle)
+  text = marker.getAttribute("orient")
+
+SVGMatrix.multiply
+  moved = matrix.translate(10, 0)
+  both = matrix.multiply(moved)
+  e = both.e
+
+SVGMatrix.rotate
+  result = matrix.rotate(90)
+  b = result.b
+
+SVGMatrix.rotateFromVector
+  result = matrix.rotateFromVector(0, 1)
+  b = result.b
+
+SVGMatrix.scale
+  result = matrix.scale(2)
+  a = result.a
+
+SVGMatrix.scaleNonUniform
+  result = matrix.scaleNonUniform(2, 3)
+  d = result.d
+
+SVGMatrix.skewX
+  result = matrix.skewX(45)
+  c = result.c
+
+SVGMatrix.skewY
+  result = matrix.skewY(45)
+  b = result.b
+
+SVGMatrix.translate
+  result = matrix.translate(10, 20)
+  e = result.e
+
+SVGNumberList.appendItem
+  numbers.appendItem(number)
+  count = numbers.length
+
+SVGNumberList.getItem
+  first = numbers.getItem(0)
+  value = first.value
+
+SVGNumberList.initialize
+  numbers.initialize(number)
+  count = numbers.length
+
+SVGNumberList.insertItemBefore
+  numbers.insertItemBefore(number, 0)
+  count = numbers.length
+
+SVGNumberList.removeItem
+  old = numbers.removeItem(0)
+  count = numbers.length
+
+SVGNumberList.replaceItem
+  numbers.replaceItem(number, 0)
+  count = numbers.length
+
+SVGNumberList.setItem
+  numbers.setItem(0, number)
+  count = numbers.length
+
+SVGPoint.matrixTransform
+  point.x = 10
+  moved = point.matrixTransform(matrix)
+  x = moved.x
+
+SVGPointList.appendItem
+  points.appendItem(point)
+  count = points.length
+
+SVGPointList.getItem
+  first = points.getItem(0)
+  value = first.x
+
+SVGPointList.initialize
+  points.initialize(point)
+  count = points.length
+
+SVGPointList.insertItemBefore
+  points.insertItemBefore(point, 0)
+  count = points.length
+
+SVGPointList.removeItem
+  old = points.removeItem(0)
+  count = points.length
+
+SVGPointList.replaceItem
+  points.replaceItem(point, 0)
+  count = points.length
+
+SVGPointList.setItem
+  points.setItem(0, point)
+  count = points.length
+
+SVGSVGElement.getElementById
+  wave = drawing.getElementById("wave")
+  name = wave.tagName
+
+SVGSVGElement.suspendRedraw
+  handle = drawing.suspendRedraw(100)
+
+SVGSVGElement.unsuspendRedraw
+  drawing.unsuspendRedraw(1)
+
+SVGStringList.appendItem
+  words.appendItem("en")
+  count = words.length
+
+SVGStringList.getItem
+  words.initialize("en")
+  word = words.getItem(0)
+
+SVGStringList.initialize
+  words.initialize("en")
+  count = words.length
+
+SVGStringList.insertItemBefore
+  words.insertItemBefore("en", 0)
+  count = words.length
+
+SVGStringList.removeItem
+  words.initialize("en")
+  old = words.removeItem(0)
+  count = words.length
+
+SVGStringList.replaceItem
+  words.initialize("en")
+  words.replaceItem("fr", 0)
+  word = words.getItem(0)
+
+SVGStringList.setItem
+  words.initialize("en")
+  words.setItem(0, "fr")
+  word = words.getItem(0)
+
+SVGTransform.setRotate
+  transform.setRotate(90, 0, 0)
+  kind = transform.type
+
+SVGTransform.setScale
+  transform.setScale(2, 2)
+  kind = transform.type
+
+SVGTransform.setSkewX
+  transform.setSkewX(45)
+  kind = transform.type
+
+SVGTransform.setSkewY
+  transform.setSkewY(45)
+  kind = transform.type
+
+SVGTransform.setTranslate
+  transform.setTranslate(10, 20)
+  kind = transform.type
+
+SVGTransformList.appendItem
+  transforms.appendItem(transform)
+  count = transforms.length
+
+SVGTransformList.getItem
+  first = transforms.getItem(0)
+  value = first.type
+
+SVGTransformList.initialize
+  transforms.initialize(transform)
+  count = transforms.length
+
+SVGTransformList.insertItemBefore
+  transforms.insertItemBefore(transform, 0)
+  count = transforms.length
+
+SVGTransformList.removeItem
+  old = transforms.removeItem(0)
+  count = transforms.length
+
+SVGTransformList.replaceItem
+  transforms.replaceItem(transform, 0)
+  count = transforms.length
+
+SVGTransformList.setItem
+  transforms.setItem(0, transform)
+  count = transforms.length

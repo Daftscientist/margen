@@ -106,7 +106,7 @@ int margen_svg_view_box(Node* node, float* out)
 }
 
 // The local transform of a graphics element (its transform attribute, the matrix of the list): 1 and a b c d e f, 0 when it is not one.
-int margen_svg_transform(Node* node, double* out)
+int margen_svg_transform_attribute(Node* node, double* out)
 {
     auto* graphics = dynamicDowncast<SVGGraphicsElement>(*node);
     if (!graphics)

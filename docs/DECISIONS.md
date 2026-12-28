@@ -2584,3 +2584,26 @@ Considered for Bun:
 
 - Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
 - Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
+
+## 2026-12-28: The SVG DOM is complete (svgdom-complete)
+
+**Decided.** `svgdom` has no open part of its own any more. The SVG DOM is in the API of the five languages, and what SVG still cannot do belongs to another package or is left out on purpose. The list is in [plans/svgdom-complete.md](plans/svgdom-complete.md).
+
+- **The SVG interfaces are one group of the web API, `svg`, compiled by `svgdom`.** They are generated like the rest: `margen/svg.h` in C, and from it Rust, C++, Python and Bun. An element of a document comes as the class of its name (`SVGRectElement`), as an HTML element does.
+- **Building filter effects is painting.** An effect such as `feBlend` is an object that draws, in `paintlist`, two layers above `svgdom`; a dependency on it would point up. `svgdom` holds what an effect is built from: the attributes, their defaults and their changes. When an attribute changes it tells the render layer, which updates the effect or has it built again. A program without painting has nothing that could use an effect.
+- **A shape knows its own geometry.** `getTotalLength()` and `getPointAtLength()` answer for a shape that is not displayed, not in a document, or in a program without layout. The size of a circle, an ellipse or a rectangle then comes from its computed style, or from its attributes where there are no styles. WebKit answered with 0 or an error, and SVG 2 asks for the length. Clip paths still take the shape of displayed elements only.
+- **The path data API of SVG 2 is new code in `svgdom`**: `getPathData()`, `setPathData()` and `getPathSegmentAtLength()`. WebKit does not have it. It works on the `d` attribute and uses WebKit's path parser.
+- **A dictionary that a function may return as null is a struct of zeros in C.** `getPathSegmentAtLength()` is the first. The other languages give their own null.
+
+**Left out.**
+
+- **SMIL.** The scope says no ([PROJECT.md](PROJECT.md)). The animation elements have their interfaces and attributes; the members that start, stop or read their clock are not in the API, because they would seem to work and do nothing.
+- **`SVGPathSeg` and its lists**, which SVG 2 removed.
+- **The path command `B`.** The specification marks it as at risk and no browser has it. Three web-platform-tests ask for it.
+- **The CSS property `d`** stays off, as WebKit ships it. Switching such features on or off is the job of `crate-settings`.
+- **`<tref>` before its text** and `SVGImageElement.decode()`: see [STUBS.md](STUBS.md#svg-dom-2026-12-28).
+
+**Alternatives.**
+
+- Moving the effect classes down into `svgdom`. Rejected: they need the image buffers and the drawing library, and the DOM would no longer build without them.
+- Classes for effects without pictures, so that `filterEffect()` is not null in the DOM. Rejected: nothing could use them.

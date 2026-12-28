@@ -70,7 +70,7 @@ run bun sh -c "MARGEN_LIBRARY='$library' MARGEN_CONFORMANCE_REPORT='$reports/bun
 # Geometry (geometry.json), which only the engine has: the test double has no layout. Python ran them above, and Rust
 # runs them in crates/margen/tests/geometry.rs.
 geometry=$here/conformance/geometry.json
-include="-I$here/../crates/margen/include -I$here/../crates/margen/webapi -I$here/../crates/domtree/webapi -I$here/../crates/markdom/webapi"
+include="-I$here/../crates/margen/include -I$here/../crates/margen/webapi -I$here/../crates/domtree/webapi -I$here/../crates/markdom/webapi -I$here/../crates/svgdom/webapi"
 include="$include -I$here/../crates/cssstyle/webapi -I$here/../crates/boxlayout/webapi -I$here/../crates/animtimeline/webapi -I$here/../crates/internal/margen-abi/include"
 warnings="-O1 -g -Wall -Wextra -Werror -pedantic"
 link="'$library' -lpthread -Wl,-rpath,'$(dirname "$library")'"

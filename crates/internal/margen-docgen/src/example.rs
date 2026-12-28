@@ -713,6 +713,7 @@ fn omitted_rust(p: &Param) -> Option<String> {
     p.default.as_ref().map(|v| match (&p.ty, v) {
         (Ty::Enum(e), Value::Str(s)) => format!("{}::{}", naming::rust_type(e), naming::enum_value_rust(s)),
         (Ty::Float { .. }, Value::Int(i)) => format!("{i}.0"),
+        (Ty::Float { .. }, Value::Ident(i)) if i == "NaN" => "f32::NAN".into(),
         (_, v) => v.to_string(),
     })
 }
