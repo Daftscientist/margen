@@ -9,7 +9,7 @@ is what the web platform specifies. An options dictionary at the end of a call i
 A failing call raises `margen.DOMException` or a subclass. The types are in web.pyi.
 """
 
-from ctypes import byref, c_bool, c_double, c_int16, c_int32, c_uint16, c_uint32, c_void_p
+from ctypes import byref, c_bool, c_double, c_float, c_int16, c_int32, c_uint16, c_uint32, c_void_p
 from typing import Callable, Literal
 
 from . import _web_abi as abi
@@ -20,7 +20,7 @@ from ._runtime import (
     optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
 )
 from ._keyframes import ComputedKeyframe, Keyframe, PropertyIndexedKeyframes, keyframes_arg, keyframes_from
-from ._results import ResultDictionary, copy_nullable_string, copy_string, copy_union, dictionary_slice_arg, value_or_members
+from ._results import ResultDictionary, copy_nullable_string, copy_numbers, copy_string, copy_union, dictionary_slice_arg, value_or_members
 
 _c = Library(abi.SIGNATURES)
 
@@ -137,6 +137,14 @@ class ComputedEffectTiming(dict):
 
 class DOMCSSCustomPropertyDescriptor(dict):
     """`dictionary DOMCSSCustomPropertyDescriptor`"""
+
+    __slots__ = ()
+
+
+
+
+class DOMMatrix2DInit(dict):
+    """`dictionary DOMMatrix2DInit`"""
 
     __slots__ = ()
 
@@ -295,6 +303,22 @@ class OptionalEffectTiming(dict):
 
 
 
+class SVGPathDataSettings(dict):
+    """`dictionary SVGPathDataSettings`"""
+
+    __slots__ = ()
+
+
+
+
+class SVGPathSegment(dict):
+    """`dictionary SVGPathSegment`"""
+
+    __slots__ = ()
+
+
+
+
 class ScrollIntoViewOptions(dict):
     """`dictionary ScrollIntoViewOptions`"""
 
@@ -442,6 +466,20 @@ DOMCSS_CUSTOM_PROPERTY_DESCRIPTOR = Dictionary(_c, "DOMCSSCustomPropertyDescript
     "inherits": ("inherits", bool, True, None, False, False),
     "initial_value": ("initial_value", str_arg, False, None, False, False),
 })
+DOM_MATRIX_2D_INIT = Dictionary(_c, "DOMMatrix2DInit", abi.DomMatrix2dInitC, "margen_dom_matrix_2d_init_default", {
+    "a": ("a", number, False, "has_a", False, False),
+    "b": ("b", number, False, "has_b", False, False),
+    "c": ("c", number, False, "has_c", False, False),
+    "d": ("d", number, False, "has_d", False, False),
+    "e": ("e", number, False, "has_e", False, False),
+    "f": ("f", number, False, "has_f", False, False),
+    "m11": ("m11", number, False, "has_m11", False, False),
+    "m12": ("m12", number, False, "has_m12", False, False),
+    "m21": ("m21", number, False, "has_m21", False, False),
+    "m22": ("m22", number, False, "has_m22", False, False),
+    "m41": ("m41", number, False, "has_m41", False, False),
+    "m42": ("m42", number, False, "has_m42", False, False),
+})
 DOM_MATRIX_INIT = Dictionary(_c, "DOMMatrixInit", abi.DomMatrixInitC, "margen_dom_matrix_init_default", {
     "a": ("a", number, False, "has_a", False, False),
     "b": ("b", number, False, "has_b", False, False),
@@ -581,6 +619,13 @@ OPTIONAL_EFFECT_TIMING = Dictionary(_c, "OptionalEffectTiming", abi.OptionalEffe
     "duration": ("duration", lambda x: F64_OR_STRING.arg(x), False, None, False, True),
     "direction": ("direction", PLAYBACK_DIRECTION.arg, False, "has_direction", False, False),
     "easing": ("easing", str_arg, False, None, False, False),
+})
+SVG_PATH_DATA_SETTINGS = Dictionary(_c, "SVGPathDataSettings", abi.SVGPathDataSettingsC, "margen_svg_path_data_settings_default", {
+    "normalize": ("normalize", bool, False, None, False, False),
+})
+SVG_PATH_SEGMENT = Dictionary(_c, "SVGPathSegment", abi.SVGPathSegmentC, "margen_svg_path_segment_default", {
+    "type": ("type", str_arg, True, None, False, False),
+    "values": ("values", lambda x: number_slice_arg(x, c_double), True, None, False, False),
 })
 SCROLL_INTO_VIEW_OPTIONS = Dictionary(_c, "ScrollIntoViewOptions", abi.ScrollIntoViewOptionsC, "margen_scroll_into_view_options_default", {
     "behavior": ("behavior", SCROLL_BEHAVIOR.arg, False, None, False, False),
@@ -775,6 +820,10 @@ EFFECT_TIMING_RESULT = ResultDictionary(_c, "margen_effect_timing_result_clear",
 KEYFRAME_PROPERTY_RESULT = ResultDictionary(_c, "margen_keyframe_property_result_clear", {
     "name": ("name", copy_string, False),
     "value": ("value", copy_string, False),
+})
+SVG_PATH_SEGMENT_RESULT = ResultDictionary(_c, "margen_svg_path_segment_result_clear", {
+    "type": ("type", copy_string, False),
+    "values": ("values", copy_numbers, False),
 })
 
 
@@ -1930,6 +1979,11 @@ class Document(Node):
     def release_events(self):
         """`undefined releaseEvents()`"""
         check(_c.margen_document_release_events(self._ptr))
+
+    @property
+    def root_element(self):
+        """`attribute SVGSVGElement? rootElement; (getter)`"""
+        return wrap(_c.margen_document_root_element(self._ptr), SVGSVGElement)
 
     @property
     def style_sheets(self):
@@ -8386,6 +8440,3776 @@ class ValidityState(Handle):
         return _c.margen_validity_state_valid(self._ptr)
 
 
+class SVGElement(Element):
+    """`interface SVGElement : Element`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_element"
+    _downcast_name = "margen_svg_element_downcast"
+
+    @property
+    def class_name(self):
+        """`attribute SVGAnimatedString className; (getter)`"""
+        return wrap(_c.margen_svg_element_class_name(self._ptr), SVGAnimatedString)
+
+    @property
+    def owner_svg_element(self):
+        """`attribute SVGSVGElement? ownerSVGElement; (getter)`"""
+        return wrap(_c.margen_svg_element_owner_svg_element(self._ptr), SVGSVGElement)
+
+    @property
+    def viewport_element(self):
+        """`attribute SVGElement? viewportElement; (getter)`"""
+        return wrap(_c.margen_svg_element_viewport_element(self._ptr), SVGElement)
+
+    @property
+    def dataset(self):
+        """`attribute DOMStringMap dataset; (getter)`"""
+        return wrap(_c.margen_svg_element_dataset(self._ptr), DOMStringMap)
+
+    @property
+    def nonce(self):
+        """`attribute DOMString nonce; (getter)`"""
+        return take_string(_c.margen_svg_element_nonce(self._ptr))
+
+    @nonce.setter
+    def nonce(self, value):
+        check(_c.margen_svg_element_set_nonce(self._ptr, str_arg(value)))
+
+    @property
+    def autofocus(self):
+        """`attribute boolean autofocus; (getter)`"""
+        return _c.margen_svg_element_autofocus(self._ptr)
+
+    @autofocus.setter
+    def autofocus(self, value):
+        check(_c.margen_svg_element_set_autofocus(self._ptr, bool(value)))
+
+    @property
+    def tab_index(self):
+        """`attribute long tabIndex; (getter)`"""
+        return _c.margen_svg_element_tab_index(self._ptr)
+
+    @tab_index.setter
+    def tab_index(self, value):
+        check(_c.margen_svg_element_set_tab_index(self._ptr, integer(value)))
+
+    def focus(self, **options):
+        """`undefined focus(optional FocusOptions options = {})`"""
+        check(_c.margen_svg_element_focus(self._ptr, FOCUS_OPTIONS.optional_arg(options)))
+
+    def blur(self):
+        """`undefined blur()`"""
+        check(_c.margen_svg_element_blur(self._ptr))
+
+    @property
+    def style(self):
+        """`attribute CSSStyleProperties style; (getter)`"""
+        return wrap(_c.margen_svg_element_style(self._ptr), CSSStyleProperties)
+
+    @style.setter
+    def style(self, value):
+        self.style.css_text = value
+
+
+class SVGGraphicsElement(SVGElement):
+    """`interface SVGGraphicsElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_graphics_element"
+    _downcast_name = "margen_svg_graphics_element_downcast"
+
+    @property
+    def transform(self):
+        """`attribute SVGAnimatedTransformList transform; (getter)`"""
+        return wrap(_c.margen_svg_graphics_element_transform(self._ptr), SVGAnimatedTransformList)
+
+    def get_bbox(self):
+        """`SVGRect getBBox()`"""
+        result = c_void_p()
+        check(_c.margen_svg_graphics_element_get_bbox(self._ptr, byref(result)))
+        return wrap(result.value, SVGRect)
+
+    def get_ctm(self):
+        """`SVGMatrix? getCTM()`"""
+        result = c_void_p()
+        check(_c.margen_svg_graphics_element_get_ctm(self._ptr, byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def get_screen_ctm(self):
+        """`SVGMatrix? getScreenCTM()`"""
+        result = c_void_p()
+        check(_c.margen_svg_graphics_element_get_screen_ctm(self._ptr, byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    @property
+    def required_extensions(self):
+        """`attribute SVGStringList requiredExtensions; (getter)`"""
+        return wrap(_c.margen_svg_graphics_element_required_extensions(self._ptr), SVGStringList)
+
+    @property
+    def system_language(self):
+        """`attribute SVGStringList systemLanguage; (getter)`"""
+        return wrap(_c.margen_svg_graphics_element_system_language(self._ptr), SVGStringList)
+
+
+class SVGAElement(SVGGraphicsElement):
+    """`interface SVGAElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_a_element"
+    _downcast_name = "margen_svg_a_element_downcast"
+
+    @property
+    def target(self):
+        """`attribute SVGAnimatedString target; (getter)`"""
+        return wrap(_c.margen_svg_a_element_target(self._ptr), SVGAnimatedString)
+
+    @property
+    def hreflang(self):
+        """`attribute DOMString hreflang; (getter)`"""
+        return take_string(_c.margen_svg_a_element_hreflang(self._ptr))
+
+    @hreflang.setter
+    def hreflang(self, value):
+        check(_c.margen_svg_a_element_set_hreflang(self._ptr, str_arg(value)))
+
+    @property
+    def rel(self):
+        """`attribute DOMString rel; (getter)`"""
+        return take_string(_c.margen_svg_a_element_rel(self._ptr))
+
+    @rel.setter
+    def rel(self, value):
+        check(_c.margen_svg_a_element_set_rel(self._ptr, str_arg(value)))
+
+    @property
+    def rel_list(self):
+        """`attribute DOMTokenList relList; (getter)`"""
+        return wrap(_c.margen_svg_a_element_rel_list(self._ptr), DOMTokenList)
+
+    @rel_list.setter
+    def rel_list(self, value):
+        self.rel_list.value = value
+
+    @property
+    def type(self):
+        """`attribute DOMString type; (getter)`"""
+        return take_string(_c.margen_svg_a_element_type(self._ptr))
+
+    @type.setter
+    def type(self, value):
+        check(_c.margen_svg_a_element_set_type(self._ptr, str_arg(value)))
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_a_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGAngle(Handle):
+    """`interface SVGAngle`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_angle"
+
+    SVG_ANGLETYPE_UNKNOWN = 0
+    SVG_ANGLETYPE_UNSPECIFIED = 1
+    SVG_ANGLETYPE_DEG = 2
+    SVG_ANGLETYPE_RAD = 3
+    SVG_ANGLETYPE_GRAD = 4
+
+    @property
+    def unit_type(self):
+        """`attribute unsigned short unitType; (getter)`"""
+        return _c.margen_svg_angle_unit_type(self._ptr)
+
+    @property
+    def value(self):
+        """`attribute float value; (getter)`"""
+        return _c.margen_svg_angle_value(self._ptr)
+
+    @value.setter
+    def value(self, value):
+        check(_c.margen_svg_angle_set_value(self._ptr, number(value)))
+
+    @property
+    def value_in_specified_units(self):
+        """`attribute float valueInSpecifiedUnits; (getter)`"""
+        return _c.margen_svg_angle_value_in_specified_units(self._ptr)
+
+    @value_in_specified_units.setter
+    def value_in_specified_units(self, value):
+        check(_c.margen_svg_angle_set_value_in_specified_units(self._ptr, number(value)))
+
+    @property
+    def value_as_string(self):
+        """`attribute DOMString valueAsString; (getter)`"""
+        return take_string(_c.margen_svg_angle_value_as_string(self._ptr))
+
+    @value_as_string.setter
+    def value_as_string(self, value):
+        check(_c.margen_svg_angle_set_value_as_string(self._ptr, str_arg(value)))
+
+    def new_value_specified_units(self, unit_type, value_in_specified_units):
+        """`undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits)`"""
+        check(_c.margen_svg_angle_new_value_specified_units(self._ptr, integer(unit_type), number(value_in_specified_units)))
+
+    def convert_to_specified_units(self, unit_type):
+        """`undefined convertToSpecifiedUnits(unsigned short unitType)`"""
+        check(_c.margen_svg_angle_convert_to_specified_units(self._ptr, integer(unit_type)))
+
+
+class SVGAnimationElement(SVGElement):
+    """`interface SVGAnimationElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animation_element"
+    _downcast_name = "margen_svg_animation_element_downcast"
+
+    @property
+    def target_element(self):
+        """`attribute SVGElement? targetElement; (getter)`"""
+        return wrap(_c.margen_svg_animation_element_target_element(self._ptr), SVGElement)
+
+    @property
+    def required_extensions(self):
+        """`attribute SVGStringList requiredExtensions; (getter)`"""
+        return wrap(_c.margen_svg_animation_element_required_extensions(self._ptr), SVGStringList)
+
+    @property
+    def system_language(self):
+        """`attribute SVGStringList systemLanguage; (getter)`"""
+        return wrap(_c.margen_svg_animation_element_system_language(self._ptr), SVGStringList)
+
+
+class SVGAnimateElement(SVGAnimationElement):
+    """`interface SVGAnimateElement : SVGAnimationElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animate_element"
+    _downcast_name = "margen_svg_animate_element_downcast"
+
+
+class SVGAnimateMotionElement(SVGAnimationElement):
+    """`interface SVGAnimateMotionElement : SVGAnimationElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animate_motion_element"
+    _downcast_name = "margen_svg_animate_motion_element_downcast"
+
+
+class SVGAnimateTransformElement(SVGAnimationElement):
+    """`interface SVGAnimateTransformElement : SVGAnimationElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animate_transform_element"
+    _downcast_name = "margen_svg_animate_transform_element_downcast"
+
+
+class SVGAnimatedAngle(Handle):
+    """`interface SVGAnimatedAngle`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_angle"
+
+    @property
+    def base_val(self):
+        """`attribute SVGAngle baseVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_angle_base_val(self._ptr), SVGAngle)
+
+    @property
+    def anim_val(self):
+        """`attribute SVGAngle animVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_angle_anim_val(self._ptr), SVGAngle)
+
+
+class SVGAnimatedBoolean(Handle):
+    """`interface SVGAnimatedBoolean`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_boolean"
+
+    @property
+    def base_val(self):
+        """`attribute boolean baseVal; (getter)`"""
+        return _c.margen_svg_animated_boolean_base_val(self._ptr)
+
+    @base_val.setter
+    def base_val(self, value):
+        check(_c.margen_svg_animated_boolean_set_base_val(self._ptr, bool(value)))
+
+    @property
+    def anim_val(self):
+        """`attribute boolean animVal; (getter)`"""
+        return _c.margen_svg_animated_boolean_anim_val(self._ptr)
+
+
+class SVGAnimatedEnumeration(Handle):
+    """`interface SVGAnimatedEnumeration`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_enumeration"
+
+    @property
+    def base_val(self):
+        """`attribute unsigned short baseVal; (getter)`"""
+        return _c.margen_svg_animated_enumeration_base_val(self._ptr)
+
+    @base_val.setter
+    def base_val(self, value):
+        check(_c.margen_svg_animated_enumeration_set_base_val(self._ptr, integer(value)))
+
+    @property
+    def anim_val(self):
+        """`attribute unsigned short animVal; (getter)`"""
+        return _c.margen_svg_animated_enumeration_anim_val(self._ptr)
+
+
+class SVGAnimatedInteger(Handle):
+    """`interface SVGAnimatedInteger`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_integer"
+
+    @property
+    def base_val(self):
+        """`attribute long baseVal; (getter)`"""
+        return _c.margen_svg_animated_integer_base_val(self._ptr)
+
+    @base_val.setter
+    def base_val(self, value):
+        check(_c.margen_svg_animated_integer_set_base_val(self._ptr, integer(value)))
+
+    @property
+    def anim_val(self):
+        """`attribute long animVal; (getter)`"""
+        return _c.margen_svg_animated_integer_anim_val(self._ptr)
+
+
+class SVGAnimatedLength(Handle):
+    """`interface SVGAnimatedLength`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_length"
+
+    @property
+    def base_val(self):
+        """`attribute SVGLength baseVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_length_base_val(self._ptr), SVGLength)
+
+    @property
+    def anim_val(self):
+        """`attribute SVGLength animVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_length_anim_val(self._ptr), SVGLength)
+
+
+class SVGAnimatedLengthList(Handle):
+    """`interface SVGAnimatedLengthList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_length_list"
+
+    @property
+    def base_val(self):
+        """`attribute SVGLengthList baseVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_length_list_base_val(self._ptr), SVGLengthList)
+
+    @property
+    def anim_val(self):
+        """`attribute SVGLengthList animVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_length_list_anim_val(self._ptr), SVGLengthList)
+
+
+class SVGAnimatedNumber(Handle):
+    """`interface SVGAnimatedNumber`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_number"
+
+    @property
+    def base_val(self):
+        """`attribute float baseVal; (getter)`"""
+        return _c.margen_svg_animated_number_base_val(self._ptr)
+
+    @base_val.setter
+    def base_val(self, value):
+        check(_c.margen_svg_animated_number_set_base_val(self._ptr, number(value)))
+
+    @property
+    def anim_val(self):
+        """`attribute float animVal; (getter)`"""
+        return _c.margen_svg_animated_number_anim_val(self._ptr)
+
+
+class SVGAnimatedNumberList(Handle):
+    """`interface SVGAnimatedNumberList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_number_list"
+
+    @property
+    def base_val(self):
+        """`attribute SVGNumberList baseVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_number_list_base_val(self._ptr), SVGNumberList)
+
+    @property
+    def anim_val(self):
+        """`attribute SVGNumberList animVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_number_list_anim_val(self._ptr), SVGNumberList)
+
+
+class SVGAnimatedPreserveAspectRatio(Handle):
+    """`interface SVGAnimatedPreserveAspectRatio`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_preserve_aspect_ratio"
+
+    @property
+    def base_val(self):
+        """`attribute SVGPreserveAspectRatio baseVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_preserve_aspect_ratio_base_val(self._ptr), SVGPreserveAspectRatio)
+
+    @property
+    def anim_val(self):
+        """`attribute SVGPreserveAspectRatio animVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_preserve_aspect_ratio_anim_val(self._ptr), SVGPreserveAspectRatio)
+
+
+class SVGAnimatedRect(Handle):
+    """`interface SVGAnimatedRect`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_rect"
+
+    @property
+    def base_val(self):
+        """`attribute SVGRect baseVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_rect_base_val(self._ptr), SVGRect)
+
+    @property
+    def anim_val(self):
+        """`attribute SVGRect animVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_rect_anim_val(self._ptr), SVGRect)
+
+
+class SVGAnimatedString(Handle):
+    """`interface SVGAnimatedString`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_string"
+
+    @property
+    def base_val(self):
+        """`attribute (DOMString or TrustedScriptURL) baseVal; (getter)`"""
+        return take_string(_c.margen_svg_animated_string_base_val(self._ptr))
+
+    @base_val.setter
+    def base_val(self, value):
+        check(_c.margen_svg_animated_string_set_base_val(self._ptr, str_arg(value)))
+
+    @property
+    def anim_val(self):
+        """`attribute DOMString animVal; (getter)`"""
+        return take_string(_c.margen_svg_animated_string_anim_val(self._ptr))
+
+
+class SVGAnimatedTransformList(Handle):
+    """`interface SVGAnimatedTransformList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_animated_transform_list"
+
+    @property
+    def base_val(self):
+        """`attribute SVGTransformList baseVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_transform_list_base_val(self._ptr), SVGTransformList)
+
+    @property
+    def anim_val(self):
+        """`attribute SVGTransformList animVal; (getter)`"""
+        return wrap(_c.margen_svg_animated_transform_list_anim_val(self._ptr), SVGTransformList)
+
+
+class SVGGeometryElement(SVGGraphicsElement):
+    """`interface SVGGeometryElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_geometry_element"
+    _downcast_name = "margen_svg_geometry_element_downcast"
+
+    @property
+    def path_length(self):
+        """`attribute SVGAnimatedNumber pathLength; (getter)`"""
+        return wrap(_c.margen_svg_geometry_element_path_length(self._ptr), SVGAnimatedNumber)
+
+    def get_total_length(self):
+        """`unrestricted float getTotalLength()`"""
+        result = c_float()
+        check(_c.margen_svg_geometry_element_get_total_length(self._ptr, byref(result)))
+        return result.value
+
+    def get_point_at_length(self, distance):
+        """`SVGPoint getPointAtLength(float distance)`"""
+        result = c_void_p()
+        check(_c.margen_svg_geometry_element_get_point_at_length(self._ptr, number(distance), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def is_point_in_fill(self, **options):
+        """`boolean isPointInFill(optional DOMPointInit point = {})`"""
+        result = c_bool()
+        check(_c.margen_svg_geometry_element_is_point_in_fill(self._ptr, DOM_POINT_INIT.optional_arg(options), byref(result)))
+        return result.value
+
+    def is_point_in_stroke(self, **options):
+        """`boolean isPointInStroke(optional DOMPointInit point = {})`"""
+        result = c_bool()
+        check(_c.margen_svg_geometry_element_is_point_in_stroke(self._ptr, DOM_POINT_INIT.optional_arg(options), byref(result)))
+        return result.value
+
+
+class SVGCircleElement(SVGGeometryElement):
+    """`interface SVGCircleElement : SVGGeometryElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_circle_element"
+    _downcast_name = "margen_svg_circle_element_downcast"
+
+    @property
+    def cx(self):
+        """`attribute SVGAnimatedLength cx; (getter)`"""
+        return wrap(_c.margen_svg_circle_element_cx(self._ptr), SVGAnimatedLength)
+
+    @property
+    def cy(self):
+        """`attribute SVGAnimatedLength cy; (getter)`"""
+        return wrap(_c.margen_svg_circle_element_cy(self._ptr), SVGAnimatedLength)
+
+    @property
+    def r(self):
+        """`attribute SVGAnimatedLength r; (getter)`"""
+        return wrap(_c.margen_svg_circle_element_r(self._ptr), SVGAnimatedLength)
+
+
+class SVGClipPathElement(SVGElement):
+    """`interface SVGClipPathElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_clip_path_element"
+    _downcast_name = "margen_svg_clip_path_element_downcast"
+
+    @property
+    def clip_path_units(self):
+        """`attribute SVGAnimatedEnumeration clipPathUnits; (getter)`"""
+        return wrap(_c.margen_svg_clip_path_element_clip_path_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def transform(self):
+        """`attribute SVGAnimatedTransformList transform; (getter)`"""
+        return wrap(_c.margen_svg_clip_path_element_transform(self._ptr), SVGAnimatedTransformList)
+
+
+class SVGComponentTransferFunctionElement(SVGElement):
+    """`interface SVGComponentTransferFunctionElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_component_transfer_function_element"
+    _downcast_name = "margen_svg_component_transfer_function_element_downcast"
+
+    SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN = 0
+    SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY = 1
+    SVG_FECOMPONENTTRANSFER_TYPE_TABLE = 2
+    SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE = 3
+    SVG_FECOMPONENTTRANSFER_TYPE_LINEAR = 4
+    SVG_FECOMPONENTTRANSFER_TYPE_GAMMA = 5
+
+    @property
+    def type(self):
+        """`attribute SVGAnimatedEnumeration type; (getter)`"""
+        return wrap(_c.margen_svg_component_transfer_function_element_type(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def table_values(self):
+        """`attribute SVGAnimatedNumberList tableValues; (getter)`"""
+        return wrap(_c.margen_svg_component_transfer_function_element_table_values(self._ptr), SVGAnimatedNumberList)
+
+    @property
+    def slope(self):
+        """`attribute SVGAnimatedNumber slope; (getter)`"""
+        return wrap(_c.margen_svg_component_transfer_function_element_slope(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def intercept(self):
+        """`attribute SVGAnimatedNumber intercept; (getter)`"""
+        return wrap(_c.margen_svg_component_transfer_function_element_intercept(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def amplitude(self):
+        """`attribute SVGAnimatedNumber amplitude; (getter)`"""
+        return wrap(_c.margen_svg_component_transfer_function_element_amplitude(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def exponent(self):
+        """`attribute SVGAnimatedNumber exponent; (getter)`"""
+        return wrap(_c.margen_svg_component_transfer_function_element_exponent(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def offset(self):
+        """`attribute SVGAnimatedNumber offset; (getter)`"""
+        return wrap(_c.margen_svg_component_transfer_function_element_offset(self._ptr), SVGAnimatedNumber)
+
+
+class SVGDefsElement(SVGGraphicsElement):
+    """`interface SVGDefsElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_defs_element"
+    _downcast_name = "margen_svg_defs_element_downcast"
+
+
+class SVGDescElement(SVGElement):
+    """`interface SVGDescElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_desc_element"
+    _downcast_name = "margen_svg_desc_element_downcast"
+
+
+class SVGEllipseElement(SVGGeometryElement):
+    """`interface SVGEllipseElement : SVGGeometryElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_ellipse_element"
+    _downcast_name = "margen_svg_ellipse_element_downcast"
+
+    @property
+    def cx(self):
+        """`attribute SVGAnimatedLength cx; (getter)`"""
+        return wrap(_c.margen_svg_ellipse_element_cx(self._ptr), SVGAnimatedLength)
+
+    @property
+    def cy(self):
+        """`attribute SVGAnimatedLength cy; (getter)`"""
+        return wrap(_c.margen_svg_ellipse_element_cy(self._ptr), SVGAnimatedLength)
+
+    @property
+    def rx(self):
+        """`attribute SVGAnimatedLength rx; (getter)`"""
+        return wrap(_c.margen_svg_ellipse_element_rx(self._ptr), SVGAnimatedLength)
+
+    @property
+    def ry(self):
+        """`attribute SVGAnimatedLength ry; (getter)`"""
+        return wrap(_c.margen_svg_ellipse_element_ry(self._ptr), SVGAnimatedLength)
+
+
+class SVGFEBlendElement(SVGElement):
+    """`interface SVGFEBlendElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_blend_element"
+    _downcast_name = "margen_svg_fe_blend_element_downcast"
+
+    SVG_FEBLEND_MODE_UNKNOWN = 0
+    SVG_FEBLEND_MODE_NORMAL = 1
+    SVG_FEBLEND_MODE_MULTIPLY = 2
+    SVG_FEBLEND_MODE_SCREEN = 3
+    SVG_FEBLEND_MODE_DARKEN = 4
+    SVG_FEBLEND_MODE_LIGHTEN = 5
+    SVG_FEBLEND_MODE_OVERLAY = 6
+    SVG_FEBLEND_MODE_COLOR_DODGE = 7
+    SVG_FEBLEND_MODE_COLOR_BURN = 8
+    SVG_FEBLEND_MODE_HARD_LIGHT = 9
+    SVG_FEBLEND_MODE_SOFT_LIGHT = 10
+    SVG_FEBLEND_MODE_DIFFERENCE = 11
+    SVG_FEBLEND_MODE_EXCLUSION = 12
+    SVG_FEBLEND_MODE_HUE = 13
+    SVG_FEBLEND_MODE_SATURATION = 14
+    SVG_FEBLEND_MODE_COLOR = 15
+    SVG_FEBLEND_MODE_LUMINOSITY = 16
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_blend_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def in2(self):
+        """`attribute SVGAnimatedString in2; (getter)`"""
+        return wrap(_c.margen_svg_fe_blend_element_in2(self._ptr), SVGAnimatedString)
+
+    @property
+    def mode(self):
+        """`attribute SVGAnimatedEnumeration mode; (getter)`"""
+        return wrap(_c.margen_svg_fe_blend_element_mode(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_blend_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_blend_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_blend_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_blend_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_blend_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEColorMatrixElement(SVGElement):
+    """`interface SVGFEColorMatrixElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_color_matrix_element"
+    _downcast_name = "margen_svg_fe_color_matrix_element_downcast"
+
+    SVG_FECOLORMATRIX_TYPE_UNKNOWN = 0
+    SVG_FECOLORMATRIX_TYPE_MATRIX = 1
+    SVG_FECOLORMATRIX_TYPE_SATURATE = 2
+    SVG_FECOLORMATRIX_TYPE_HUEROTATE = 3
+    SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA = 4
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_color_matrix_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def type(self):
+        """`attribute SVGAnimatedEnumeration type; (getter)`"""
+        return wrap(_c.margen_svg_fe_color_matrix_element_type(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def values(self):
+        """`attribute SVGAnimatedNumberList values; (getter)`"""
+        return wrap(_c.margen_svg_fe_color_matrix_element_values(self._ptr), SVGAnimatedNumberList)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_color_matrix_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_color_matrix_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_color_matrix_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_color_matrix_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_color_matrix_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEComponentTransferElement(SVGElement):
+    """`interface SVGFEComponentTransferElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_component_transfer_element"
+    _downcast_name = "margen_svg_fe_component_transfer_element_downcast"
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_component_transfer_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_component_transfer_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_component_transfer_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_component_transfer_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_component_transfer_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_component_transfer_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFECompositeElement(SVGElement):
+    """`interface SVGFECompositeElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_composite_element"
+    _downcast_name = "margen_svg_fe_composite_element_downcast"
+
+    SVG_FECOMPOSITE_OPERATOR_UNKNOWN = 0
+    SVG_FECOMPOSITE_OPERATOR_OVER = 1
+    SVG_FECOMPOSITE_OPERATOR_IN = 2
+    SVG_FECOMPOSITE_OPERATOR_OUT = 3
+    SVG_FECOMPOSITE_OPERATOR_ATOP = 4
+    SVG_FECOMPOSITE_OPERATOR_XOR = 5
+    SVG_FECOMPOSITE_OPERATOR_ARITHMETIC = 6
+    SVG_FECOMPOSITE_OPERATOR_LIGHTER = 7
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def in2(self):
+        """`attribute SVGAnimatedString in2; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_in2(self._ptr), SVGAnimatedString)
+
+    @property
+    def operator(self):
+        """`attribute SVGAnimatedEnumeration operator; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_operator(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def k1(self):
+        """`attribute SVGAnimatedNumber k1; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_k1(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def k2(self):
+        """`attribute SVGAnimatedNumber k2; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_k2(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def k3(self):
+        """`attribute SVGAnimatedNumber k3; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_k3(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def k4(self):
+        """`attribute SVGAnimatedNumber k4; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_k4(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_composite_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEConvolveMatrixElement(SVGElement):
+    """`interface SVGFEConvolveMatrixElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_convolve_matrix_element"
+    _downcast_name = "margen_svg_fe_convolve_matrix_element_downcast"
+
+    SVG_EDGEMODE_UNKNOWN = 0
+    SVG_EDGEMODE_DUPLICATE = 1
+    SVG_EDGEMODE_WRAP = 2
+    SVG_EDGEMODE_NONE = 3
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def order_x(self):
+        """`attribute SVGAnimatedInteger orderX; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_order_x(self._ptr), SVGAnimatedInteger)
+
+    @property
+    def order_y(self):
+        """`attribute SVGAnimatedInteger orderY; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_order_y(self._ptr), SVGAnimatedInteger)
+
+    @property
+    def kernel_matrix(self):
+        """`attribute SVGAnimatedNumberList kernelMatrix; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_kernel_matrix(self._ptr), SVGAnimatedNumberList)
+
+    @property
+    def divisor(self):
+        """`attribute SVGAnimatedNumber divisor; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_divisor(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def bias(self):
+        """`attribute SVGAnimatedNumber bias; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_bias(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def target_x(self):
+        """`attribute SVGAnimatedInteger targetX; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_target_x(self._ptr), SVGAnimatedInteger)
+
+    @property
+    def target_y(self):
+        """`attribute SVGAnimatedInteger targetY; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_target_y(self._ptr), SVGAnimatedInteger)
+
+    @property
+    def edge_mode(self):
+        """`attribute SVGAnimatedEnumeration edgeMode; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_edge_mode(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def kernel_unit_length_x(self):
+        """`attribute SVGAnimatedNumber kernelUnitLengthX; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_kernel_unit_length_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def kernel_unit_length_y(self):
+        """`attribute SVGAnimatedNumber kernelUnitLengthY; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_kernel_unit_length_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def preserve_alpha(self):
+        """`attribute SVGAnimatedBoolean preserveAlpha; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_preserve_alpha(self._ptr), SVGAnimatedBoolean)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_convolve_matrix_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEDiffuseLightingElement(SVGElement):
+    """`interface SVGFEDiffuseLightingElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_diffuse_lighting_element"
+    _downcast_name = "margen_svg_fe_diffuse_lighting_element_downcast"
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def surface_scale(self):
+        """`attribute SVGAnimatedNumber surfaceScale; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_surface_scale(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def diffuse_constant(self):
+        """`attribute SVGAnimatedNumber diffuseConstant; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_diffuse_constant(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def kernel_unit_length_x(self):
+        """`attribute SVGAnimatedNumber kernelUnitLengthX; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_kernel_unit_length_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def kernel_unit_length_y(self):
+        """`attribute SVGAnimatedNumber kernelUnitLengthY; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_kernel_unit_length_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_diffuse_lighting_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEDisplacementMapElement(SVGElement):
+    """`interface SVGFEDisplacementMapElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_displacement_map_element"
+    _downcast_name = "margen_svg_fe_displacement_map_element_downcast"
+
+    SVG_CHANNEL_UNKNOWN = 0
+    SVG_CHANNEL_R = 1
+    SVG_CHANNEL_G = 2
+    SVG_CHANNEL_B = 3
+    SVG_CHANNEL_A = 4
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def in2(self):
+        """`attribute SVGAnimatedString in2; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_in2(self._ptr), SVGAnimatedString)
+
+    @property
+    def scale(self):
+        """`attribute SVGAnimatedNumber scale; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_scale(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def x_channel_selector(self):
+        """`attribute SVGAnimatedEnumeration xChannelSelector; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_x_channel_selector(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def y_channel_selector(self):
+        """`attribute SVGAnimatedEnumeration yChannelSelector; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_y_channel_selector(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_displacement_map_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEDistantLightElement(SVGElement):
+    """`interface SVGFEDistantLightElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_distant_light_element"
+    _downcast_name = "margen_svg_fe_distant_light_element_downcast"
+
+    @property
+    def azimuth(self):
+        """`attribute SVGAnimatedNumber azimuth; (getter)`"""
+        return wrap(_c.margen_svg_fe_distant_light_element_azimuth(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def elevation(self):
+        """`attribute SVGAnimatedNumber elevation; (getter)`"""
+        return wrap(_c.margen_svg_fe_distant_light_element_elevation(self._ptr), SVGAnimatedNumber)
+
+
+class SVGFEDropShadowElement(SVGElement):
+    """`interface SVGFEDropShadowElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_drop_shadow_element"
+    _downcast_name = "margen_svg_fe_drop_shadow_element_downcast"
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def dx(self):
+        """`attribute SVGAnimatedNumber dx; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_dx(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def dy(self):
+        """`attribute SVGAnimatedNumber dy; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_dy(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def std_deviation_x(self):
+        """`attribute SVGAnimatedNumber stdDeviationX; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_std_deviation_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def std_deviation_y(self):
+        """`attribute SVGAnimatedNumber stdDeviationY; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_std_deviation_y(self._ptr), SVGAnimatedNumber)
+
+    def set_std_deviation(self, std_deviation_x, std_deviation_y):
+        """`undefined setStdDeviation(float stdDeviationX, float stdDeviationY)`"""
+        check(_c.margen_svg_fe_drop_shadow_element_set_std_deviation(self._ptr, number(std_deviation_x), number(std_deviation_y)))
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_drop_shadow_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEFloodElement(SVGElement):
+    """`interface SVGFEFloodElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_flood_element"
+    _downcast_name = "margen_svg_fe_flood_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_flood_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_flood_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_flood_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_flood_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_flood_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEFuncAElement(SVGComponentTransferFunctionElement):
+    """`interface SVGFEFuncAElement : SVGComponentTransferFunctionElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_func_a_element"
+    _downcast_name = "margen_svg_fe_func_a_element_downcast"
+
+
+class SVGFEFuncBElement(SVGComponentTransferFunctionElement):
+    """`interface SVGFEFuncBElement : SVGComponentTransferFunctionElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_func_b_element"
+    _downcast_name = "margen_svg_fe_func_b_element_downcast"
+
+
+class SVGFEFuncGElement(SVGComponentTransferFunctionElement):
+    """`interface SVGFEFuncGElement : SVGComponentTransferFunctionElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_func_g_element"
+    _downcast_name = "margen_svg_fe_func_g_element_downcast"
+
+
+class SVGFEFuncRElement(SVGComponentTransferFunctionElement):
+    """`interface SVGFEFuncRElement : SVGComponentTransferFunctionElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_func_r_element"
+    _downcast_name = "margen_svg_fe_func_r_element_downcast"
+
+
+class SVGFEGaussianBlurElement(SVGElement):
+    """`interface SVGFEGaussianBlurElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_gaussian_blur_element"
+    _downcast_name = "margen_svg_fe_gaussian_blur_element_downcast"
+
+    SVG_EDGEMODE_UNKNOWN = 0
+    SVG_EDGEMODE_DUPLICATE = 1
+    SVG_EDGEMODE_WRAP = 2
+    SVG_EDGEMODE_NONE = 3
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def std_deviation_x(self):
+        """`attribute SVGAnimatedNumber stdDeviationX; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_std_deviation_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def std_deviation_y(self):
+        """`attribute SVGAnimatedNumber stdDeviationY; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_std_deviation_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def edge_mode(self):
+        """`attribute SVGAnimatedEnumeration edgeMode; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_edge_mode(self._ptr), SVGAnimatedEnumeration)
+
+    def set_std_deviation(self, std_deviation_x, std_deviation_y):
+        """`undefined setStdDeviation(float stdDeviationX, float stdDeviationY)`"""
+        check(_c.margen_svg_fe_gaussian_blur_element_set_std_deviation(self._ptr, number(std_deviation_x), number(std_deviation_y)))
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_gaussian_blur_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEImageElement(SVGElement):
+    """`interface SVGFEImageElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_image_element"
+    _downcast_name = "margen_svg_fe_image_element_downcast"
+
+    @property
+    def preserve_aspect_ratio(self):
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+        return wrap(_c.margen_svg_fe_image_element_preserve_aspect_ratio(self._ptr), SVGAnimatedPreserveAspectRatio)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_image_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_image_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_image_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_image_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_image_element_result(self._ptr), SVGAnimatedString)
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_fe_image_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGFEMergeElement(SVGElement):
+    """`interface SVGFEMergeElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_merge_element"
+    _downcast_name = "margen_svg_fe_merge_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_merge_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_merge_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_merge_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_merge_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_merge_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEMergeNodeElement(SVGElement):
+    """`interface SVGFEMergeNodeElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_merge_node_element"
+    _downcast_name = "margen_svg_fe_merge_node_element_downcast"
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_merge_node_element_in1(self._ptr), SVGAnimatedString)
+
+
+class SVGFEMorphologyElement(SVGElement):
+    """`interface SVGFEMorphologyElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_morphology_element"
+    _downcast_name = "margen_svg_fe_morphology_element_downcast"
+
+    SVG_MORPHOLOGY_OPERATOR_UNKNOWN = 0
+    SVG_MORPHOLOGY_OPERATOR_ERODE = 1
+    SVG_MORPHOLOGY_OPERATOR_DILATE = 2
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def operator(self):
+        """`attribute SVGAnimatedEnumeration operator; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_operator(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def radius_x(self):
+        """`attribute SVGAnimatedNumber radiusX; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_radius_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def radius_y(self):
+        """`attribute SVGAnimatedNumber radiusY; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_radius_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_morphology_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEOffsetElement(SVGElement):
+    """`interface SVGFEOffsetElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_offset_element"
+    _downcast_name = "margen_svg_fe_offset_element_downcast"
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_offset_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def dx(self):
+        """`attribute SVGAnimatedNumber dx; (getter)`"""
+        return wrap(_c.margen_svg_fe_offset_element_dx(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def dy(self):
+        """`attribute SVGAnimatedNumber dy; (getter)`"""
+        return wrap(_c.margen_svg_fe_offset_element_dy(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_offset_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_offset_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_offset_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_offset_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_offset_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFEPointLightElement(SVGElement):
+    """`interface SVGFEPointLightElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_point_light_element"
+    _downcast_name = "margen_svg_fe_point_light_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedNumber x; (getter)`"""
+        return wrap(_c.margen_svg_fe_point_light_element_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedNumber y; (getter)`"""
+        return wrap(_c.margen_svg_fe_point_light_element_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def z(self):
+        """`attribute SVGAnimatedNumber z; (getter)`"""
+        return wrap(_c.margen_svg_fe_point_light_element_z(self._ptr), SVGAnimatedNumber)
+
+
+class SVGFESpecularLightingElement(SVGElement):
+    """`interface SVGFESpecularLightingElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_specular_lighting_element"
+    _downcast_name = "margen_svg_fe_specular_lighting_element_downcast"
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def surface_scale(self):
+        """`attribute SVGAnimatedNumber surfaceScale; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_surface_scale(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def specular_constant(self):
+        """`attribute SVGAnimatedNumber specularConstant; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_specular_constant(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def specular_exponent(self):
+        """`attribute SVGAnimatedNumber specularExponent; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_specular_exponent(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def kernel_unit_length_x(self):
+        """`attribute SVGAnimatedNumber kernelUnitLengthX; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_kernel_unit_length_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def kernel_unit_length_y(self):
+        """`attribute SVGAnimatedNumber kernelUnitLengthY; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_kernel_unit_length_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_specular_lighting_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFESpotLightElement(SVGElement):
+    """`interface SVGFESpotLightElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_spot_light_element"
+    _downcast_name = "margen_svg_fe_spot_light_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedNumber x; (getter)`"""
+        return wrap(_c.margen_svg_fe_spot_light_element_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedNumber y; (getter)`"""
+        return wrap(_c.margen_svg_fe_spot_light_element_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def z(self):
+        """`attribute SVGAnimatedNumber z; (getter)`"""
+        return wrap(_c.margen_svg_fe_spot_light_element_z(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def points_at_x(self):
+        """`attribute SVGAnimatedNumber pointsAtX; (getter)`"""
+        return wrap(_c.margen_svg_fe_spot_light_element_points_at_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def points_at_y(self):
+        """`attribute SVGAnimatedNumber pointsAtY; (getter)`"""
+        return wrap(_c.margen_svg_fe_spot_light_element_points_at_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def points_at_z(self):
+        """`attribute SVGAnimatedNumber pointsAtZ; (getter)`"""
+        return wrap(_c.margen_svg_fe_spot_light_element_points_at_z(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def specular_exponent(self):
+        """`attribute SVGAnimatedNumber specularExponent; (getter)`"""
+        return wrap(_c.margen_svg_fe_spot_light_element_specular_exponent(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def limiting_cone_angle(self):
+        """`attribute SVGAnimatedNumber limitingConeAngle; (getter)`"""
+        return wrap(_c.margen_svg_fe_spot_light_element_limiting_cone_angle(self._ptr), SVGAnimatedNumber)
+
+
+class SVGFETileElement(SVGElement):
+    """`interface SVGFETileElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_tile_element"
+    _downcast_name = "margen_svg_fe_tile_element_downcast"
+
+    @property
+    def in1(self):
+        """`attribute SVGAnimatedString in1; (getter)`"""
+        return wrap(_c.margen_svg_fe_tile_element_in1(self._ptr), SVGAnimatedString)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_tile_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_tile_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_tile_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_tile_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_tile_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFETurbulenceElement(SVGElement):
+    """`interface SVGFETurbulenceElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_fe_turbulence_element"
+    _downcast_name = "margen_svg_fe_turbulence_element_downcast"
+
+    SVG_TURBULENCE_TYPE_UNKNOWN = 0
+    SVG_TURBULENCE_TYPE_FRACTALNOISE = 1
+    SVG_TURBULENCE_TYPE_TURBULENCE = 2
+    SVG_STITCHTYPE_UNKNOWN = 0
+    SVG_STITCHTYPE_STITCH = 1
+    SVG_STITCHTYPE_NOSTITCH = 2
+
+    @property
+    def base_frequency_x(self):
+        """`attribute SVGAnimatedNumber baseFrequencyX; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_base_frequency_x(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def base_frequency_y(self):
+        """`attribute SVGAnimatedNumber baseFrequencyY; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_base_frequency_y(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def num_octaves(self):
+        """`attribute SVGAnimatedInteger numOctaves; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_num_octaves(self._ptr), SVGAnimatedInteger)
+
+    @property
+    def seed(self):
+        """`attribute SVGAnimatedNumber seed; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_seed(self._ptr), SVGAnimatedNumber)
+
+    @property
+    def stitch_tiles(self):
+        """`attribute SVGAnimatedEnumeration stitchTiles; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_stitch_tiles(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def type(self):
+        """`attribute SVGAnimatedEnumeration type; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_type(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def result(self):
+        """`attribute SVGAnimatedString result; (getter)`"""
+        return wrap(_c.margen_svg_fe_turbulence_element_result(self._ptr), SVGAnimatedString)
+
+
+class SVGFilterElement(SVGElement):
+    """`interface SVGFilterElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_filter_element"
+    _downcast_name = "margen_svg_filter_element_downcast"
+
+    @property
+    def filter_units(self):
+        """`attribute SVGAnimatedEnumeration filterUnits; (getter)`"""
+        return wrap(_c.margen_svg_filter_element_filter_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def primitive_units(self):
+        """`attribute SVGAnimatedEnumeration primitiveUnits; (getter)`"""
+        return wrap(_c.margen_svg_filter_element_primitive_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_filter_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_filter_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_filter_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_filter_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_filter_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGFontElement(SVGElement):
+    """`interface SVGFontElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_font_element"
+    _downcast_name = "margen_svg_font_element_downcast"
+
+
+class SVGForeignObjectElement(SVGGraphicsElement):
+    """`interface SVGForeignObjectElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_foreign_object_element"
+    _downcast_name = "margen_svg_foreign_object_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_foreign_object_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_foreign_object_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_foreign_object_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_foreign_object_element_height(self._ptr), SVGAnimatedLength)
+
+
+class SVGGElement(SVGGraphicsElement):
+    """`interface SVGGElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_g_element"
+    _downcast_name = "margen_svg_g_element_downcast"
+
+
+class SVGGradientElement(SVGElement):
+    """`interface SVGGradientElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_gradient_element"
+    _downcast_name = "margen_svg_gradient_element_downcast"
+
+    SVG_SPREADMETHOD_UNKNOWN = 0
+    SVG_SPREADMETHOD_PAD = 1
+    SVG_SPREADMETHOD_REFLECT = 2
+    SVG_SPREADMETHOD_REPEAT = 3
+
+    @property
+    def gradient_units(self):
+        """`attribute SVGAnimatedEnumeration gradientUnits; (getter)`"""
+        return wrap(_c.margen_svg_gradient_element_gradient_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def gradient_transform(self):
+        """`attribute SVGAnimatedTransformList gradientTransform; (getter)`"""
+        return wrap(_c.margen_svg_gradient_element_gradient_transform(self._ptr), SVGAnimatedTransformList)
+
+    @property
+    def spread_method(self):
+        """`attribute SVGAnimatedEnumeration spreadMethod; (getter)`"""
+        return wrap(_c.margen_svg_gradient_element_spread_method(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_gradient_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGImageElement(SVGGraphicsElement):
+    """`interface SVGImageElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_image_element"
+    _downcast_name = "margen_svg_image_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_image_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_image_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_image_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_image_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def preserve_aspect_ratio(self):
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+        return wrap(_c.margen_svg_image_element_preserve_aspect_ratio(self._ptr), SVGAnimatedPreserveAspectRatio)
+
+    @property
+    def cross_origin(self):
+        """`attribute DOMString? crossOrigin; (getter)`"""
+        return take_nullable_string(_c.margen_svg_image_element_cross_origin(self._ptr))
+
+    @cross_origin.setter
+    def cross_origin(self, value):
+        check(_c.margen_svg_image_element_set_cross_origin(self._ptr, optional_str_arg(value)))
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_image_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGLength(Handle):
+    """`interface SVGLength`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_length"
+
+    SVG_LENGTHTYPE_UNKNOWN = 0
+    SVG_LENGTHTYPE_NUMBER = 1
+    SVG_LENGTHTYPE_PERCENTAGE = 2
+    SVG_LENGTHTYPE_EMS = 3
+    SVG_LENGTHTYPE_EXS = 4
+    SVG_LENGTHTYPE_PX = 5
+    SVG_LENGTHTYPE_CM = 6
+    SVG_LENGTHTYPE_MM = 7
+    SVG_LENGTHTYPE_IN = 8
+    SVG_LENGTHTYPE_PT = 9
+    SVG_LENGTHTYPE_PC = 10
+
+    @property
+    def unit_type(self):
+        """`attribute unsigned short unitType; (getter)`"""
+        return _c.margen_svg_length_unit_type(self._ptr)
+
+    @property
+    def value(self):
+        """`attribute float value; (getter)`"""
+        return _c.margen_svg_length_value(self._ptr)
+
+    @value.setter
+    def value(self, value):
+        check(_c.margen_svg_length_set_value(self._ptr, number(value)))
+
+    @property
+    def value_in_specified_units(self):
+        """`attribute float valueInSpecifiedUnits; (getter)`"""
+        return _c.margen_svg_length_value_in_specified_units(self._ptr)
+
+    @value_in_specified_units.setter
+    def value_in_specified_units(self, value):
+        check(_c.margen_svg_length_set_value_in_specified_units(self._ptr, number(value)))
+
+    @property
+    def value_as_string(self):
+        """`attribute DOMString valueAsString; (getter)`"""
+        return take_string(_c.margen_svg_length_value_as_string(self._ptr))
+
+    @value_as_string.setter
+    def value_as_string(self, value):
+        check(_c.margen_svg_length_set_value_as_string(self._ptr, str_arg(value)))
+
+    def new_value_specified_units(self, unit_type, value_in_specified_units):
+        """`undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits)`"""
+        check(_c.margen_svg_length_new_value_specified_units(self._ptr, integer(unit_type), number(value_in_specified_units)))
+
+    def convert_to_specified_units(self, unit_type):
+        """`undefined convertToSpecifiedUnits(unsigned short unitType)`"""
+        check(_c.margen_svg_length_convert_to_specified_units(self._ptr, integer(unit_type)))
+
+
+class SVGLengthList(Handle):
+    """`interface SVGLengthList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_length_list"
+
+    @property
+    def length(self):
+        """`attribute unsigned long length; (getter)`"""
+        return _c.margen_svg_length_list_length(self._ptr)
+
+    @property
+    def number_of_items(self):
+        """`attribute unsigned long numberOfItems; (getter)`"""
+        return _c.margen_svg_length_list_number_of_items(self._ptr)
+
+    def clear(self):
+        """`undefined clear()`"""
+        check(_c.margen_svg_length_list_clear(self._ptr))
+
+    def initialize(self, new_item):
+        """`SVGLength initialize(SVGLength newItem)`"""
+        result = c_void_p()
+        check(_c.margen_svg_length_list_initialize(self._ptr, handle_arg(new_item, SVGLength), byref(result)))
+        return wrap(result.value, SVGLength)
+
+    def get_item(self, index):
+        """`SVGLength getItem(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_length_list_get_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, SVGLength)
+
+    def insert_item_before(self, new_item, index):
+        """`SVGLength insertItemBefore(SVGLength newItem, unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_length_list_insert_item_before(self._ptr, handle_arg(new_item, SVGLength), integer(index), byref(result)))
+        return wrap(result.value, SVGLength)
+
+    def replace_item(self, new_item, index):
+        """`SVGLength replaceItem(SVGLength newItem, unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_length_list_replace_item(self._ptr, handle_arg(new_item, SVGLength), integer(index), byref(result)))
+        return wrap(result.value, SVGLength)
+
+    def remove_item(self, index):
+        """`SVGLength removeItem(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_length_list_remove_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, SVGLength)
+
+    def append_item(self, new_item):
+        """`SVGLength appendItem(SVGLength newItem)`"""
+        result = c_void_p()
+        check(_c.margen_svg_length_list_append_item(self._ptr, handle_arg(new_item, SVGLength), byref(result)))
+        return wrap(result.value, SVGLength)
+
+    def set_item(self, index, new_item):
+        """`undefined setItem(unsigned long index, SVGLength newItem)`"""
+        check(_c.margen_svg_length_list_set_item(self._ptr, integer(index), handle_arg(new_item, SVGLength)))
+
+    def __len__(self):
+        return self.length
+
+    def __getitem__(self, position):
+        return list_item(self, position)
+
+    def __iter__(self):
+        return list_iter(self)
+
+
+class SVGLineElement(SVGGeometryElement):
+    """`interface SVGLineElement : SVGGeometryElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_line_element"
+    _downcast_name = "margen_svg_line_element_downcast"
+
+    @property
+    def x1(self):
+        """`attribute SVGAnimatedLength x1; (getter)`"""
+        return wrap(_c.margen_svg_line_element_x1(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y1(self):
+        """`attribute SVGAnimatedLength y1; (getter)`"""
+        return wrap(_c.margen_svg_line_element_y1(self._ptr), SVGAnimatedLength)
+
+    @property
+    def x2(self):
+        """`attribute SVGAnimatedLength x2; (getter)`"""
+        return wrap(_c.margen_svg_line_element_x2(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y2(self):
+        """`attribute SVGAnimatedLength y2; (getter)`"""
+        return wrap(_c.margen_svg_line_element_y2(self._ptr), SVGAnimatedLength)
+
+
+class SVGLinearGradientElement(SVGGradientElement):
+    """`interface SVGLinearGradientElement : SVGGradientElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_linear_gradient_element"
+    _downcast_name = "margen_svg_linear_gradient_element_downcast"
+
+    @property
+    def x1(self):
+        """`attribute SVGAnimatedLength x1; (getter)`"""
+        return wrap(_c.margen_svg_linear_gradient_element_x1(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y1(self):
+        """`attribute SVGAnimatedLength y1; (getter)`"""
+        return wrap(_c.margen_svg_linear_gradient_element_y1(self._ptr), SVGAnimatedLength)
+
+    @property
+    def x2(self):
+        """`attribute SVGAnimatedLength x2; (getter)`"""
+        return wrap(_c.margen_svg_linear_gradient_element_x2(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y2(self):
+        """`attribute SVGAnimatedLength y2; (getter)`"""
+        return wrap(_c.margen_svg_linear_gradient_element_y2(self._ptr), SVGAnimatedLength)
+
+
+class SVGMPathElement(SVGElement):
+    """`interface SVGMPathElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_mpath_element"
+    _downcast_name = "margen_svg_mpath_element_downcast"
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_mpath_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGMarkerElement(SVGElement):
+    """`interface SVGMarkerElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_marker_element"
+    _downcast_name = "margen_svg_marker_element_downcast"
+
+    SVG_MARKERUNITS_UNKNOWN = 0
+    SVG_MARKERUNITS_USERSPACEONUSE = 1
+    SVG_MARKERUNITS_STROKEWIDTH = 2
+    SVG_MARKER_ORIENT_UNKNOWN = 0
+    SVG_MARKER_ORIENT_AUTO = 1
+    SVG_MARKER_ORIENT_ANGLE = 2
+    SVG_MARKER_ORIENT_AUTO_START_REVERSE = 3
+
+    @property
+    def ref_x(self):
+        """`attribute SVGAnimatedLength refX; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_ref_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def ref_y(self):
+        """`attribute SVGAnimatedLength refY; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_ref_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def marker_units(self):
+        """`attribute SVGAnimatedEnumeration markerUnits; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_marker_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def marker_width(self):
+        """`attribute SVGAnimatedLength markerWidth; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_marker_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def marker_height(self):
+        """`attribute SVGAnimatedLength markerHeight; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_marker_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def orient_type(self):
+        """`attribute SVGAnimatedEnumeration orientType; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_orient_type(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def orient_angle(self):
+        """`attribute SVGAnimatedAngle orientAngle; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_orient_angle(self._ptr), SVGAnimatedAngle)
+
+    @property
+    def orient(self):
+        """`attribute DOMString orient; (getter)`"""
+        return take_string(_c.margen_svg_marker_element_orient(self._ptr))
+
+    @orient.setter
+    def orient(self, value):
+        check(_c.margen_svg_marker_element_set_orient(self._ptr, str_arg(value)))
+
+    def set_orient_to_auto(self):
+        """`undefined setOrientToAuto()`"""
+        check(_c.margen_svg_marker_element_set_orient_to_auto(self._ptr))
+
+    def set_orient_to_angle(self, angle):
+        """`undefined setOrientToAngle(SVGAngle angle)`"""
+        check(_c.margen_svg_marker_element_set_orient_to_angle(self._ptr, handle_arg(angle, SVGAngle)))
+
+    @property
+    def view_box(self):
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_view_box(self._ptr), SVGAnimatedRect)
+
+    @property
+    def preserve_aspect_ratio(self):
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+        return wrap(_c.margen_svg_marker_element_preserve_aspect_ratio(self._ptr), SVGAnimatedPreserveAspectRatio)
+
+
+class SVGMaskElement(SVGElement):
+    """`interface SVGMaskElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_mask_element"
+    _downcast_name = "margen_svg_mask_element_downcast"
+
+    @property
+    def mask_units(self):
+        """`attribute SVGAnimatedEnumeration maskUnits; (getter)`"""
+        return wrap(_c.margen_svg_mask_element_mask_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def mask_content_units(self):
+        """`attribute SVGAnimatedEnumeration maskContentUnits; (getter)`"""
+        return wrap(_c.margen_svg_mask_element_mask_content_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_mask_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_mask_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_mask_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_mask_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def required_extensions(self):
+        """`attribute SVGStringList requiredExtensions; (getter)`"""
+        return wrap(_c.margen_svg_mask_element_required_extensions(self._ptr), SVGStringList)
+
+    @property
+    def system_language(self):
+        """`attribute SVGStringList systemLanguage; (getter)`"""
+        return wrap(_c.margen_svg_mask_element_system_language(self._ptr), SVGStringList)
+
+
+class SVGMatrix(Handle):
+    """`interface SVGMatrix`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_matrix"
+
+    @property
+    def a(self):
+        """`attribute double a; (getter)`"""
+        return _c.margen_svg_matrix_a(self._ptr)
+
+    @a.setter
+    def a(self, value):
+        check(_c.margen_svg_matrix_set_a(self._ptr, number(value)))
+
+    @property
+    def b(self):
+        """`attribute double b; (getter)`"""
+        return _c.margen_svg_matrix_b(self._ptr)
+
+    @b.setter
+    def b(self, value):
+        check(_c.margen_svg_matrix_set_b(self._ptr, number(value)))
+
+    @property
+    def c(self):
+        """`attribute double c; (getter)`"""
+        return _c.margen_svg_matrix_c(self._ptr)
+
+    @c.setter
+    def c(self, value):
+        check(_c.margen_svg_matrix_set_c(self._ptr, number(value)))
+
+    @property
+    def d(self):
+        """`attribute double d; (getter)`"""
+        return _c.margen_svg_matrix_d(self._ptr)
+
+    @d.setter
+    def d(self, value):
+        check(_c.margen_svg_matrix_set_d(self._ptr, number(value)))
+
+    @property
+    def e(self):
+        """`attribute double e; (getter)`"""
+        return _c.margen_svg_matrix_e(self._ptr)
+
+    @e.setter
+    def e(self, value):
+        check(_c.margen_svg_matrix_set_e(self._ptr, number(value)))
+
+    @property
+    def f(self):
+        """`attribute double f; (getter)`"""
+        return _c.margen_svg_matrix_f(self._ptr)
+
+    @f.setter
+    def f(self, value):
+        check(_c.margen_svg_matrix_set_f(self._ptr, number(value)))
+
+    def multiply(self, second_matrix):
+        """`SVGMatrix multiply(SVGMatrix secondMatrix)`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_multiply(self._ptr, handle_arg(second_matrix, SVGMatrix), byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def inverse(self):
+        """`SVGMatrix inverse()`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_inverse(self._ptr, byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def translate(self, x, y):
+        """`SVGMatrix translate(float x, float y)`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_translate(self._ptr, number(x), number(y), byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def scale(self, scale_factor):
+        """`SVGMatrix scale(float scaleFactor)`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_scale(self._ptr, number(scale_factor), byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def scale_non_uniform(self, scale_factor_x, scale_factor_y):
+        """`SVGMatrix scaleNonUniform(float scaleFactorX, float scaleFactorY)`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_scale_non_uniform(self._ptr, number(scale_factor_x), number(scale_factor_y), byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def rotate(self, angle):
+        """`SVGMatrix rotate(float angle)`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_rotate(self._ptr, number(angle), byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def rotate_from_vector(self, x, y):
+        """`SVGMatrix rotateFromVector(float x, float y)`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_rotate_from_vector(self._ptr, number(x), number(y), byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def flip_x(self):
+        """`SVGMatrix flipX()`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_flip_x(self._ptr, byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def flip_y(self):
+        """`SVGMatrix flipY()`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_flip_y(self._ptr, byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def skew_x(self, angle):
+        """`SVGMatrix skewX(float angle)`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_skew_x(self._ptr, number(angle), byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def skew_y(self, angle):
+        """`SVGMatrix skewY(float angle)`"""
+        result = c_void_p()
+        check(_c.margen_svg_matrix_skew_y(self._ptr, number(angle), byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+
+class SVGMetadataElement(SVGElement):
+    """`interface SVGMetadataElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_metadata_element"
+    _downcast_name = "margen_svg_metadata_element_downcast"
+
+
+class SVGNumber(Handle):
+    """`interface SVGNumber`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_number"
+
+    @property
+    def value(self):
+        """`attribute float value; (getter)`"""
+        return _c.margen_svg_number_value(self._ptr)
+
+    @value.setter
+    def value(self, value):
+        check(_c.margen_svg_number_set_value(self._ptr, number(value)))
+
+
+class SVGNumberList(Handle):
+    """`interface SVGNumberList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_number_list"
+
+    @property
+    def length(self):
+        """`attribute unsigned long length; (getter)`"""
+        return _c.margen_svg_number_list_length(self._ptr)
+
+    @property
+    def number_of_items(self):
+        """`attribute unsigned long numberOfItems; (getter)`"""
+        return _c.margen_svg_number_list_number_of_items(self._ptr)
+
+    def clear(self):
+        """`undefined clear()`"""
+        check(_c.margen_svg_number_list_clear(self._ptr))
+
+    def initialize(self, new_item):
+        """`SVGNumber initialize(SVGNumber newItem)`"""
+        result = c_void_p()
+        check(_c.margen_svg_number_list_initialize(self._ptr, handle_arg(new_item, SVGNumber), byref(result)))
+        return wrap(result.value, SVGNumber)
+
+    def get_item(self, index):
+        """`SVGNumber getItem(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_number_list_get_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, SVGNumber)
+
+    def insert_item_before(self, new_item, index):
+        """`SVGNumber insertItemBefore(SVGNumber newItem, unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_number_list_insert_item_before(self._ptr, handle_arg(new_item, SVGNumber), integer(index), byref(result)))
+        return wrap(result.value, SVGNumber)
+
+    def replace_item(self, new_item, index):
+        """`SVGNumber replaceItem(SVGNumber newItem, unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_number_list_replace_item(self._ptr, handle_arg(new_item, SVGNumber), integer(index), byref(result)))
+        return wrap(result.value, SVGNumber)
+
+    def remove_item(self, index):
+        """`SVGNumber removeItem(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_number_list_remove_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, SVGNumber)
+
+    def append_item(self, new_item):
+        """`SVGNumber appendItem(SVGNumber newItem)`"""
+        result = c_void_p()
+        check(_c.margen_svg_number_list_append_item(self._ptr, handle_arg(new_item, SVGNumber), byref(result)))
+        return wrap(result.value, SVGNumber)
+
+    def set_item(self, index, new_item):
+        """`undefined setItem(unsigned long index, SVGNumber newItem)`"""
+        check(_c.margen_svg_number_list_set_item(self._ptr, integer(index), handle_arg(new_item, SVGNumber)))
+
+    def __len__(self):
+        return self.length
+
+    def __getitem__(self, position):
+        return list_item(self, position)
+
+    def __iter__(self):
+        return list_iter(self)
+
+
+class SVGPathElement(SVGGeometryElement):
+    """`interface SVGPathElement : SVGGeometryElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_path_element"
+    _downcast_name = "margen_svg_path_element_downcast"
+
+    def get_path_seg_at_length(self, distance=float("nan")):
+        """`unsigned long getPathSegAtLength(optional unrestricted float distance = NaN)`"""
+        result = c_uint32()
+        check(_c.margen_svg_path_element_get_path_seg_at_length(self._ptr, number(distance), byref(result)))
+        return result.value
+
+    def get_path_data(self, **options):
+        """`sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {})`"""
+        result = Array()
+        check(_c.margen_svg_path_element_get_path_data(self._ptr, SVG_PATH_DATA_SETTINGS.optional_arg(options), byref(result)))
+        return SVG_PATH_SEGMENT_RESULT.take_list(result, _c.margen_svg_path_segment_array_free)
+
+    def set_path_data(self, path_data):
+        """`undefined setPathData(sequence<SVGPathSegment> pathData)`"""
+        check(_c.margen_svg_path_element_set_path_data(self._ptr, dictionary_slice_arg(SVG_PATH_SEGMENT, path_data)))
+
+    def get_path_segment_at_length(self, distance):
+        """`SVGPathSegment? getPathSegmentAtLength(float distance)`"""
+        result = abi.SVGPathSegmentResultC()
+        check(_c.margen_svg_path_element_get_path_segment_at_length(self._ptr, number(distance), byref(result)))
+        return SVG_PATH_SEGMENT_RESULT.take(result) if result.type.data else None
+
+
+class SVGPatternElement(SVGElement):
+    """`interface SVGPatternElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_pattern_element"
+    _downcast_name = "margen_svg_pattern_element_downcast"
+
+    @property
+    def pattern_units(self):
+        """`attribute SVGAnimatedEnumeration patternUnits; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_pattern_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def pattern_content_units(self):
+        """`attribute SVGAnimatedEnumeration patternContentUnits; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_pattern_content_units(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def pattern_transform(self):
+        """`attribute SVGAnimatedTransformList patternTransform; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_pattern_transform(self._ptr), SVGAnimatedTransformList)
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def view_box(self):
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_view_box(self._ptr), SVGAnimatedRect)
+
+    @property
+    def preserve_aspect_ratio(self):
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_preserve_aspect_ratio(self._ptr), SVGAnimatedPreserveAspectRatio)
+
+    @property
+    def required_extensions(self):
+        """`attribute SVGStringList requiredExtensions; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_required_extensions(self._ptr), SVGStringList)
+
+    @property
+    def system_language(self):
+        """`attribute SVGStringList systemLanguage; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_system_language(self._ptr), SVGStringList)
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_pattern_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGPoint(Handle):
+    """`interface SVGPoint`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_point"
+
+    @property
+    def x(self):
+        """`attribute float x; (getter)`"""
+        return _c.margen_svg_point_x(self._ptr)
+
+    @x.setter
+    def x(self, value):
+        check(_c.margen_svg_point_set_x(self._ptr, number(value)))
+
+    @property
+    def y(self):
+        """`attribute float y; (getter)`"""
+        return _c.margen_svg_point_y(self._ptr)
+
+    @y.setter
+    def y(self, value):
+        check(_c.margen_svg_point_set_y(self._ptr, number(value)))
+
+    def matrix_transform(self, matrix):
+        """`SVGPoint matrixTransform(SVGMatrix matrix)`"""
+        result = c_void_p()
+        check(_c.margen_svg_point_matrix_transform(self._ptr, handle_arg(matrix, SVGMatrix), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+
+class SVGPointList(Handle):
+    """`interface SVGPointList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_point_list"
+
+    @property
+    def length(self):
+        """`attribute unsigned long length; (getter)`"""
+        return _c.margen_svg_point_list_length(self._ptr)
+
+    @property
+    def number_of_items(self):
+        """`attribute unsigned long numberOfItems; (getter)`"""
+        return _c.margen_svg_point_list_number_of_items(self._ptr)
+
+    def clear(self):
+        """`undefined clear()`"""
+        check(_c.margen_svg_point_list_clear(self._ptr))
+
+    def initialize(self, new_item):
+        """`SVGPoint initialize(SVGPoint newItem)`"""
+        result = c_void_p()
+        check(_c.margen_svg_point_list_initialize(self._ptr, handle_arg(new_item, SVGPoint), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def get_item(self, index):
+        """`SVGPoint getItem(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_point_list_get_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def insert_item_before(self, new_item, index):
+        """`SVGPoint insertItemBefore(SVGPoint newItem, unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_point_list_insert_item_before(self._ptr, handle_arg(new_item, SVGPoint), integer(index), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def replace_item(self, new_item, index):
+        """`SVGPoint replaceItem(SVGPoint newItem, unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_point_list_replace_item(self._ptr, handle_arg(new_item, SVGPoint), integer(index), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def remove_item(self, index):
+        """`SVGPoint removeItem(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_point_list_remove_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def append_item(self, new_item):
+        """`SVGPoint appendItem(SVGPoint newItem)`"""
+        result = c_void_p()
+        check(_c.margen_svg_point_list_append_item(self._ptr, handle_arg(new_item, SVGPoint), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def set_item(self, index, new_item):
+        """`undefined setItem(unsigned long index, SVGPoint newItem)`"""
+        check(_c.margen_svg_point_list_set_item(self._ptr, integer(index), handle_arg(new_item, SVGPoint)))
+
+    def __len__(self):
+        return self.length
+
+    def __getitem__(self, position):
+        return list_item(self, position)
+
+    def __iter__(self):
+        return list_iter(self)
+
+
+class SVGPolygonElement(SVGGeometryElement):
+    """`interface SVGPolygonElement : SVGGeometryElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_polygon_element"
+    _downcast_name = "margen_svg_polygon_element_downcast"
+
+    @property
+    def points(self):
+        """`attribute SVGPointList points; (getter)`"""
+        return wrap(_c.margen_svg_polygon_element_points(self._ptr), SVGPointList)
+
+    @property
+    def animated_points(self):
+        """`attribute SVGPointList animatedPoints; (getter)`"""
+        return wrap(_c.margen_svg_polygon_element_animated_points(self._ptr), SVGPointList)
+
+
+class SVGPolylineElement(SVGGeometryElement):
+    """`interface SVGPolylineElement : SVGGeometryElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_polyline_element"
+    _downcast_name = "margen_svg_polyline_element_downcast"
+
+    @property
+    def points(self):
+        """`attribute SVGPointList points; (getter)`"""
+        return wrap(_c.margen_svg_polyline_element_points(self._ptr), SVGPointList)
+
+    @property
+    def animated_points(self):
+        """`attribute SVGPointList animatedPoints; (getter)`"""
+        return wrap(_c.margen_svg_polyline_element_animated_points(self._ptr), SVGPointList)
+
+
+class SVGPreserveAspectRatio(Handle):
+    """`interface SVGPreserveAspectRatio`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_preserve_aspect_ratio"
+
+    SVG_PRESERVEASPECTRATIO_UNKNOWN = 0
+    SVG_PRESERVEASPECTRATIO_NONE = 1
+    SVG_PRESERVEASPECTRATIO_XMINYMIN = 2
+    SVG_PRESERVEASPECTRATIO_XMIDYMIN = 3
+    SVG_PRESERVEASPECTRATIO_XMAXYMIN = 4
+    SVG_PRESERVEASPECTRATIO_XMINYMID = 5
+    SVG_PRESERVEASPECTRATIO_XMIDYMID = 6
+    SVG_PRESERVEASPECTRATIO_XMAXYMID = 7
+    SVG_PRESERVEASPECTRATIO_XMINYMAX = 8
+    SVG_PRESERVEASPECTRATIO_XMIDYMAX = 9
+    SVG_PRESERVEASPECTRATIO_XMAXYMAX = 10
+    SVG_MEETORSLICE_UNKNOWN = 0
+    SVG_MEETORSLICE_MEET = 1
+    SVG_MEETORSLICE_SLICE = 2
+
+    @property
+    def align(self):
+        """`attribute unsigned short align; (getter)`"""
+        return _c.margen_svg_preserve_aspect_ratio_align(self._ptr)
+
+    @align.setter
+    def align(self, value):
+        check(_c.margen_svg_preserve_aspect_ratio_set_align(self._ptr, integer(value)))
+
+    @property
+    def meet_or_slice(self):
+        """`attribute unsigned short meetOrSlice; (getter)`"""
+        return _c.margen_svg_preserve_aspect_ratio_meet_or_slice(self._ptr)
+
+    @meet_or_slice.setter
+    def meet_or_slice(self, value):
+        check(_c.margen_svg_preserve_aspect_ratio_set_meet_or_slice(self._ptr, integer(value)))
+
+
+class SVGRadialGradientElement(SVGGradientElement):
+    """`interface SVGRadialGradientElement : SVGGradientElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_radial_gradient_element"
+    _downcast_name = "margen_svg_radial_gradient_element_downcast"
+
+    @property
+    def cx(self):
+        """`attribute SVGAnimatedLength cx; (getter)`"""
+        return wrap(_c.margen_svg_radial_gradient_element_cx(self._ptr), SVGAnimatedLength)
+
+    @property
+    def cy(self):
+        """`attribute SVGAnimatedLength cy; (getter)`"""
+        return wrap(_c.margen_svg_radial_gradient_element_cy(self._ptr), SVGAnimatedLength)
+
+    @property
+    def r(self):
+        """`attribute SVGAnimatedLength r; (getter)`"""
+        return wrap(_c.margen_svg_radial_gradient_element_r(self._ptr), SVGAnimatedLength)
+
+    @property
+    def fx(self):
+        """`attribute SVGAnimatedLength fx; (getter)`"""
+        return wrap(_c.margen_svg_radial_gradient_element_fx(self._ptr), SVGAnimatedLength)
+
+    @property
+    def fy(self):
+        """`attribute SVGAnimatedLength fy; (getter)`"""
+        return wrap(_c.margen_svg_radial_gradient_element_fy(self._ptr), SVGAnimatedLength)
+
+    @property
+    def fr(self):
+        """`attribute SVGAnimatedLength fr; (getter)`"""
+        return wrap(_c.margen_svg_radial_gradient_element_fr(self._ptr), SVGAnimatedLength)
+
+
+class SVGRect(Handle):
+    """`interface SVGRect`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_rect"
+
+    @property
+    def x(self):
+        """`attribute float x; (getter)`"""
+        return _c.margen_svg_rect_x(self._ptr)
+
+    @x.setter
+    def x(self, value):
+        check(_c.margen_svg_rect_set_x(self._ptr, number(value)))
+
+    @property
+    def y(self):
+        """`attribute float y; (getter)`"""
+        return _c.margen_svg_rect_y(self._ptr)
+
+    @y.setter
+    def y(self, value):
+        check(_c.margen_svg_rect_set_y(self._ptr, number(value)))
+
+    @property
+    def width(self):
+        """`attribute float width; (getter)`"""
+        return _c.margen_svg_rect_width(self._ptr)
+
+    @width.setter
+    def width(self, value):
+        check(_c.margen_svg_rect_set_width(self._ptr, number(value)))
+
+    @property
+    def height(self):
+        """`attribute float height; (getter)`"""
+        return _c.margen_svg_rect_height(self._ptr)
+
+    @height.setter
+    def height(self, value):
+        check(_c.margen_svg_rect_set_height(self._ptr, number(value)))
+
+
+class SVGRectElement(SVGGeometryElement):
+    """`interface SVGRectElement : SVGGeometryElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_rect_element"
+    _downcast_name = "margen_svg_rect_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_rect_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_rect_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_rect_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_rect_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def rx(self):
+        """`attribute SVGAnimatedLength rx; (getter)`"""
+        return wrap(_c.margen_svg_rect_element_rx(self._ptr), SVGAnimatedLength)
+
+    @property
+    def ry(self):
+        """`attribute SVGAnimatedLength ry; (getter)`"""
+        return wrap(_c.margen_svg_rect_element_ry(self._ptr), SVGAnimatedLength)
+
+
+class SVGSVGElement(SVGGraphicsElement):
+    """`interface SVGSVGElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_svg_element"
+    _downcast_name = "margen_svg_svg_element_downcast"
+
+    SVG_ZOOMANDPAN_UNKNOWN = 0
+    SVG_ZOOMANDPAN_DISABLE = 1
+    SVG_ZOOMANDPAN_MAGNIFY = 2
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_svg_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_svg_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_svg_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_svg_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def current_scale(self):
+        """`attribute float currentScale; (getter)`"""
+        return _c.margen_svg_svg_element_current_scale(self._ptr)
+
+    @current_scale.setter
+    def current_scale(self, value):
+        check(_c.margen_svg_svg_element_set_current_scale(self._ptr, number(value)))
+
+    @property
+    def current_translate(self):
+        """`attribute SVGPoint currentTranslate; (getter)`"""
+        return wrap(_c.margen_svg_svg_element_current_translate(self._ptr), SVGPoint)
+
+    @property
+    def use_current_view(self):
+        """`attribute boolean useCurrentView; (getter)`"""
+        return _c.margen_svg_svg_element_use_current_view(self._ptr)
+
+    @property
+    def current_view(self):
+        """`attribute SVGViewSpec currentView; (getter)`"""
+        return wrap(_c.margen_svg_svg_element_current_view(self._ptr), SVGViewSpec)
+
+    def get_intersection_list(self, rect, reference_element):
+        """`NodeList getIntersectionList(SVGRect rect, SVGElement? referenceElement)`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_get_intersection_list(self._ptr, handle_arg(rect, SVGRect), optional_handle_arg(reference_element, SVGElement), byref(result)))
+        return wrap(result.value, NodeList)
+
+    def get_enclosure_list(self, rect, reference_element):
+        """`NodeList getEnclosureList(SVGRect rect, SVGElement? referenceElement)`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_get_enclosure_list(self._ptr, handle_arg(rect, SVGRect), optional_handle_arg(reference_element, SVGElement), byref(result)))
+        return wrap(result.value, NodeList)
+
+    def check_intersection(self, element, rect):
+        """`boolean checkIntersection(SVGElement element, SVGRect rect)`"""
+        result = c_bool()
+        check(_c.margen_svg_svg_element_check_intersection(self._ptr, handle_arg(element, SVGElement), handle_arg(rect, SVGRect), byref(result)))
+        return result.value
+
+    def check_enclosure(self, element, rect):
+        """`boolean checkEnclosure(SVGElement element, SVGRect rect)`"""
+        result = c_bool()
+        check(_c.margen_svg_svg_element_check_enclosure(self._ptr, handle_arg(element, SVGElement), handle_arg(rect, SVGRect), byref(result)))
+        return result.value
+
+    def deselect_all(self):
+        """`undefined deselectAll()`"""
+        check(_c.margen_svg_svg_element_deselect_all(self._ptr))
+
+    def create_svg_number(self):
+        """`SVGNumber createSVGNumber()`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_create_svg_number(self._ptr, byref(result)))
+        return wrap(result.value, SVGNumber)
+
+    def create_svg_length(self):
+        """`SVGLength createSVGLength()`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_create_svg_length(self._ptr, byref(result)))
+        return wrap(result.value, SVGLength)
+
+    def create_svg_angle(self):
+        """`SVGAngle createSVGAngle()`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_create_svg_angle(self._ptr, byref(result)))
+        return wrap(result.value, SVGAngle)
+
+    def create_svg_point(self):
+        """`SVGPoint createSVGPoint()`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_create_svg_point(self._ptr, byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def create_svg_matrix(self):
+        """`SVGMatrix createSVGMatrix()`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_create_svg_matrix(self._ptr, byref(result)))
+        return wrap(result.value, SVGMatrix)
+
+    def create_svg_rect(self):
+        """`SVGRect createSVGRect()`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_create_svg_rect(self._ptr, byref(result)))
+        return wrap(result.value, SVGRect)
+
+    def create_svg_transform(self):
+        """`SVGTransform createSVGTransform()`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_create_svg_transform(self._ptr, byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def get_element_by_id(self, element_id):
+        """`Element? getElementById(DOMString elementId)`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_get_element_by_id(self._ptr, str_arg(element_id), byref(result)))
+        return wrap(result.value, Element)
+
+    def suspend_redraw(self, max_wait_milliseconds):
+        """`unsigned long suspendRedraw(unsigned long maxWaitMilliseconds)`"""
+        result = c_uint32()
+        check(_c.margen_svg_svg_element_suspend_redraw(self._ptr, integer(max_wait_milliseconds), byref(result)))
+        return result.value
+
+    def unsuspend_redraw(self, suspend_handle_id):
+        """`undefined unsuspendRedraw(unsigned long suspendHandleId)`"""
+        check(_c.margen_svg_svg_element_unsuspend_redraw(self._ptr, integer(suspend_handle_id)))
+
+    def unsuspend_redraw_all(self):
+        """`undefined unsuspendRedrawAll()`"""
+        check(_c.margen_svg_svg_element_unsuspend_redraw_all(self._ptr))
+
+    def force_redraw(self):
+        """`undefined forceRedraw()`"""
+        check(_c.margen_svg_svg_element_force_redraw(self._ptr))
+
+    @property
+    def view_box(self):
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+        return wrap(_c.margen_svg_svg_element_view_box(self._ptr), SVGAnimatedRect)
+
+    @property
+    def preserve_aspect_ratio(self):
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+        return wrap(_c.margen_svg_svg_element_preserve_aspect_ratio(self._ptr), SVGAnimatedPreserveAspectRatio)
+
+    @property
+    def zoom_and_pan(self):
+        """`attribute unsigned short zoomAndPan; (getter)`"""
+        return _c.margen_svg_svg_element_zoom_and_pan(self._ptr)
+
+    @zoom_and_pan.setter
+    def zoom_and_pan(self, value):
+        check(_c.margen_svg_svg_element_set_zoom_and_pan(self._ptr, integer(value)))
+
+    def create_svg_transform_from_matrix(self, **options):
+        """`SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})`"""
+        result = c_void_p()
+        check(_c.margen_svg_svg_element_create_svg_transform_from_matrix(self._ptr, DOM_MATRIX_2D_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, SVGTransform)
+
+
+class SVGScriptElement(SVGElement):
+    """`interface SVGScriptElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_script_element"
+    _downcast_name = "margen_svg_script_element_downcast"
+
+    @property
+    def type(self):
+        """`attribute DOMString type; (getter)`"""
+        return take_string(_c.margen_svg_script_element_type(self._ptr))
+
+    @type.setter
+    def type(self, value):
+        check(_c.margen_svg_script_element_set_type(self._ptr, str_arg(value)))
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_script_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGSetElement(SVGAnimationElement):
+    """`interface SVGSetElement : SVGAnimationElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_set_element"
+    _downcast_name = "margen_svg_set_element_downcast"
+
+
+class SVGStopElement(SVGElement):
+    """`interface SVGStopElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_stop_element"
+    _downcast_name = "margen_svg_stop_element_downcast"
+
+    @property
+    def offset(self):
+        """`attribute SVGAnimatedNumber offset; (getter)`"""
+        return wrap(_c.margen_svg_stop_element_offset(self._ptr), SVGAnimatedNumber)
+
+
+class SVGStringList(Handle):
+    """`interface SVGStringList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_string_list"
+
+    @property
+    def length(self):
+        """`attribute unsigned long length; (getter)`"""
+        return _c.margen_svg_string_list_length(self._ptr)
+
+    @property
+    def number_of_items(self):
+        """`attribute unsigned long numberOfItems; (getter)`"""
+        return _c.margen_svg_string_list_number_of_items(self._ptr)
+
+    def clear(self):
+        """`undefined clear()`"""
+        check(_c.margen_svg_string_list_clear(self._ptr))
+
+    def initialize(self, new_item):
+        """`DOMString initialize(DOMString newItem)`"""
+        result = OwnedString()
+        check(_c.margen_svg_string_list_initialize(self._ptr, str_arg(new_item), byref(result)))
+        return take_string(result)
+
+    def get_item(self, index):
+        """`DOMString getItem(unsigned long index)`"""
+        result = OwnedString()
+        check(_c.margen_svg_string_list_get_item(self._ptr, integer(index), byref(result)))
+        return take_string(result)
+
+    def insert_item_before(self, new_item, index):
+        """`DOMString insertItemBefore(DOMString newItem, unsigned long index)`"""
+        result = OwnedString()
+        check(_c.margen_svg_string_list_insert_item_before(self._ptr, str_arg(new_item), integer(index), byref(result)))
+        return take_string(result)
+
+    def replace_item(self, new_item, index):
+        """`DOMString replaceItem(DOMString newItem, unsigned long index)`"""
+        result = OwnedString()
+        check(_c.margen_svg_string_list_replace_item(self._ptr, str_arg(new_item), integer(index), byref(result)))
+        return take_string(result)
+
+    def remove_item(self, index):
+        """`DOMString removeItem(unsigned long index)`"""
+        result = OwnedString()
+        check(_c.margen_svg_string_list_remove_item(self._ptr, integer(index), byref(result)))
+        return take_string(result)
+
+    def append_item(self, new_item):
+        """`DOMString appendItem(DOMString newItem)`"""
+        result = OwnedString()
+        check(_c.margen_svg_string_list_append_item(self._ptr, str_arg(new_item), byref(result)))
+        return take_string(result)
+
+    def set_item(self, index, new_item):
+        """`undefined setItem(unsigned long index, DOMString newItem)`"""
+        check(_c.margen_svg_string_list_set_item(self._ptr, integer(index), str_arg(new_item)))
+
+    def __len__(self):
+        return self.length
+
+    def __getitem__(self, position):
+        return list_item(self, position)
+
+    def __iter__(self):
+        return list_iter(self)
+
+
+class SVGStyleElement(SVGElement):
+    """`interface SVGStyleElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_style_element"
+    _downcast_name = "margen_svg_style_element_downcast"
+
+    @property
+    def disabled(self):
+        """`attribute boolean disabled; (getter)`"""
+        return _c.margen_svg_style_element_disabled(self._ptr)
+
+    @disabled.setter
+    def disabled(self, value):
+        check(_c.margen_svg_style_element_set_disabled(self._ptr, bool(value)))
+
+    @property
+    def type(self):
+        """`attribute DOMString type; (getter)`"""
+        return take_string(_c.margen_svg_style_element_type(self._ptr))
+
+    @type.setter
+    def type(self, value):
+        check(_c.margen_svg_style_element_set_type(self._ptr, str_arg(value)))
+
+    @property
+    def media(self):
+        """`attribute DOMString media; (getter)`"""
+        return take_string(_c.margen_svg_style_element_media(self._ptr))
+
+    @media.setter
+    def media(self, value):
+        check(_c.margen_svg_style_element_set_media(self._ptr, str_arg(value)))
+
+    @property
+    def title(self):
+        """`attribute DOMString title; (getter)`"""
+        return take_string(_c.margen_svg_style_element_title(self._ptr))
+
+    @title.setter
+    def title(self, value):
+        check(_c.margen_svg_style_element_set_title(self._ptr, str_arg(value)))
+
+    @property
+    def sheet(self):
+        """`attribute CSSStyleSheet? sheet; (getter)`"""
+        return wrap(_c.margen_svg_style_element_sheet(self._ptr), CSSStyleSheet)
+
+
+class SVGSwitchElement(SVGGraphicsElement):
+    """`interface SVGSwitchElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_switch_element"
+    _downcast_name = "margen_svg_switch_element_downcast"
+
+
+class SVGSymbolElement(SVGGraphicsElement):
+    """`interface SVGSymbolElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_symbol_element"
+    _downcast_name = "margen_svg_symbol_element_downcast"
+
+    @property
+    def view_box(self):
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+        return wrap(_c.margen_svg_symbol_element_view_box(self._ptr), SVGAnimatedRect)
+
+    @property
+    def preserve_aspect_ratio(self):
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+        return wrap(_c.margen_svg_symbol_element_preserve_aspect_ratio(self._ptr), SVGAnimatedPreserveAspectRatio)
+
+
+class SVGTextContentElement(SVGGraphicsElement):
+    """`interface SVGTextContentElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_text_content_element"
+    _downcast_name = "margen_svg_text_content_element_downcast"
+
+    LENGTHADJUST_UNKNOWN = 0
+    LENGTHADJUST_SPACING = 1
+    LENGTHADJUST_SPACINGANDGLYPHS = 2
+
+    @property
+    def text_length(self):
+        """`attribute SVGAnimatedLength textLength; (getter)`"""
+        return wrap(_c.margen_svg_text_content_element_text_length(self._ptr), SVGAnimatedLength)
+
+    @property
+    def length_adjust(self):
+        """`attribute SVGAnimatedEnumeration lengthAdjust; (getter)`"""
+        return wrap(_c.margen_svg_text_content_element_length_adjust(self._ptr), SVGAnimatedEnumeration)
+
+    def get_number_of_chars(self):
+        """`long getNumberOfChars()`"""
+        result = c_int32()
+        check(_c.margen_svg_text_content_element_get_number_of_chars(self._ptr, byref(result)))
+        return result.value
+
+    def get_computed_text_length(self):
+        """`float getComputedTextLength()`"""
+        result = c_float()
+        check(_c.margen_svg_text_content_element_get_computed_text_length(self._ptr, byref(result)))
+        return result.value
+
+    def get_sub_string_length(self, charnum, nchars):
+        """`float getSubStringLength(unsigned long charnum, unsigned long nchars)`"""
+        result = c_float()
+        check(_c.margen_svg_text_content_element_get_sub_string_length(self._ptr, integer(charnum), integer(nchars), byref(result)))
+        return result.value
+
+    def get_start_position_of_char(self, charnum):
+        """`SVGPoint getStartPositionOfChar(unsigned long charnum)`"""
+        result = c_void_p()
+        check(_c.margen_svg_text_content_element_get_start_position_of_char(self._ptr, integer(charnum), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def get_end_position_of_char(self, charnum):
+        """`SVGPoint getEndPositionOfChar(unsigned long charnum)`"""
+        result = c_void_p()
+        check(_c.margen_svg_text_content_element_get_end_position_of_char(self._ptr, integer(charnum), byref(result)))
+        return wrap(result.value, SVGPoint)
+
+    def get_extent_of_char(self, charnum):
+        """`SVGRect getExtentOfChar(unsigned long charnum)`"""
+        result = c_void_p()
+        check(_c.margen_svg_text_content_element_get_extent_of_char(self._ptr, integer(charnum), byref(result)))
+        return wrap(result.value, SVGRect)
+
+    def get_rotation_of_char(self, charnum):
+        """`float getRotationOfChar(unsigned long charnum)`"""
+        result = c_float()
+        check(_c.margen_svg_text_content_element_get_rotation_of_char(self._ptr, integer(charnum), byref(result)))
+        return result.value
+
+    def select_sub_string(self, charnum, nchars):
+        """`undefined selectSubString(unsigned long charnum, unsigned long nchars)`"""
+        check(_c.margen_svg_text_content_element_select_sub_string(self._ptr, integer(charnum), integer(nchars)))
+
+    def get_char_num_at_position(self, **options):
+        """`long getCharNumAtPosition(optional DOMPointInit point = {})`"""
+        result = c_int32()
+        check(_c.margen_svg_text_content_element_get_char_num_at_position(self._ptr, DOM_POINT_INIT.optional_arg(options), byref(result)))
+        return result.value
+
+
+class SVGTextPositioningElement(SVGTextContentElement):
+    """`interface SVGTextPositioningElement : SVGTextContentElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_text_positioning_element"
+    _downcast_name = "margen_svg_text_positioning_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLengthList x; (getter)`"""
+        return wrap(_c.margen_svg_text_positioning_element_x(self._ptr), SVGAnimatedLengthList)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLengthList y; (getter)`"""
+        return wrap(_c.margen_svg_text_positioning_element_y(self._ptr), SVGAnimatedLengthList)
+
+    @property
+    def dx(self):
+        """`attribute SVGAnimatedLengthList dx; (getter)`"""
+        return wrap(_c.margen_svg_text_positioning_element_dx(self._ptr), SVGAnimatedLengthList)
+
+    @property
+    def dy(self):
+        """`attribute SVGAnimatedLengthList dy; (getter)`"""
+        return wrap(_c.margen_svg_text_positioning_element_dy(self._ptr), SVGAnimatedLengthList)
+
+    @property
+    def rotate(self):
+        """`attribute SVGAnimatedNumberList rotate; (getter)`"""
+        return wrap(_c.margen_svg_text_positioning_element_rotate(self._ptr), SVGAnimatedNumberList)
+
+
+class SVGTRefElement(SVGTextPositioningElement):
+    """`interface SVGTRefElement : SVGTextPositioningElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_tref_element"
+    _downcast_name = "margen_svg_tref_element_downcast"
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_tref_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGTSpanElement(SVGTextPositioningElement):
+    """`interface SVGTSpanElement : SVGTextPositioningElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_tspan_element"
+    _downcast_name = "margen_svg_tspan_element_downcast"
+
+
+class SVGTextElement(SVGTextPositioningElement):
+    """`interface SVGTextElement : SVGTextPositioningElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_text_element"
+    _downcast_name = "margen_svg_text_element_downcast"
+
+
+class SVGTextPathElement(SVGTextContentElement):
+    """`interface SVGTextPathElement : SVGTextContentElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_text_path_element"
+    _downcast_name = "margen_svg_text_path_element_downcast"
+
+    TEXTPATH_METHODTYPE_UNKNOWN = 0
+    TEXTPATH_METHODTYPE_ALIGN = 1
+    TEXTPATH_METHODTYPE_STRETCH = 2
+    TEXTPATH_SPACINGTYPE_UNKNOWN = 0
+    TEXTPATH_SPACINGTYPE_AUTO = 1
+    TEXTPATH_SPACINGTYPE_EXACT = 2
+
+    @property
+    def start_offset(self):
+        """`attribute SVGAnimatedLength startOffset; (getter)`"""
+        return wrap(_c.margen_svg_text_path_element_start_offset(self._ptr), SVGAnimatedLength)
+
+    @property
+    def method(self):
+        """`attribute SVGAnimatedEnumeration method; (getter)`"""
+        return wrap(_c.margen_svg_text_path_element_method(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def spacing(self):
+        """`attribute SVGAnimatedEnumeration spacing; (getter)`"""
+        return wrap(_c.margen_svg_text_path_element_spacing(self._ptr), SVGAnimatedEnumeration)
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_text_path_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGTitleElement(SVGElement):
+    """`interface SVGTitleElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_title_element"
+    _downcast_name = "margen_svg_title_element_downcast"
+
+
+class SVGTransform(Handle):
+    """`interface SVGTransform`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_transform"
+
+    SVG_TRANSFORM_UNKNOWN = 0
+    SVG_TRANSFORM_MATRIX = 1
+    SVG_TRANSFORM_TRANSLATE = 2
+    SVG_TRANSFORM_SCALE = 3
+    SVG_TRANSFORM_ROTATE = 4
+    SVG_TRANSFORM_SKEWX = 5
+    SVG_TRANSFORM_SKEWY = 6
+
+    @property
+    def type(self):
+        """`attribute unsigned short type; (getter)`"""
+        return _c.margen_svg_transform_type(self._ptr)
+
+    @property
+    def matrix(self):
+        """`attribute SVGMatrix matrix; (getter)`"""
+        return wrap(_c.margen_svg_transform_matrix(self._ptr), SVGMatrix)
+
+    @property
+    def angle(self):
+        """`attribute float angle; (getter)`"""
+        return _c.margen_svg_transform_angle(self._ptr)
+
+    def set_translate(self, tx, ty):
+        """`undefined setTranslate(float tx, float ty)`"""
+        check(_c.margen_svg_transform_set_translate(self._ptr, number(tx), number(ty)))
+
+    def set_scale(self, sx, sy):
+        """`undefined setScale(float sx, float sy)`"""
+        check(_c.margen_svg_transform_set_scale(self._ptr, number(sx), number(sy)))
+
+    def set_rotate(self, angle, cx, cy):
+        """`undefined setRotate(float angle, float cx, float cy)`"""
+        check(_c.margen_svg_transform_set_rotate(self._ptr, number(angle), number(cx), number(cy)))
+
+    def set_skew_x(self, angle):
+        """`undefined setSkewX(float angle)`"""
+        check(_c.margen_svg_transform_set_skew_x(self._ptr, number(angle)))
+
+    def set_skew_y(self, angle):
+        """`undefined setSkewY(float angle)`"""
+        check(_c.margen_svg_transform_set_skew_y(self._ptr, number(angle)))
+
+    def set_matrix(self, **options):
+        """`undefined setMatrix(optional DOMMatrix2DInit matrix = {})`"""
+        check(_c.margen_svg_transform_set_matrix(self._ptr, DOM_MATRIX_2D_INIT.optional_arg(options)))
+
+
+class SVGTransformList(Handle):
+    """`interface SVGTransformList`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_transform_list"
+
+    @property
+    def length(self):
+        """`attribute unsigned long length; (getter)`"""
+        return _c.margen_svg_transform_list_length(self._ptr)
+
+    @property
+    def number_of_items(self):
+        """`attribute unsigned long numberOfItems; (getter)`"""
+        return _c.margen_svg_transform_list_number_of_items(self._ptr)
+
+    def clear(self):
+        """`undefined clear()`"""
+        check(_c.margen_svg_transform_list_clear(self._ptr))
+
+    def initialize(self, new_item):
+        """`SVGTransform initialize(SVGTransform newItem)`"""
+        result = c_void_p()
+        check(_c.margen_svg_transform_list_initialize(self._ptr, handle_arg(new_item, SVGTransform), byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def get_item(self, index):
+        """`SVGTransform getItem(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_transform_list_get_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def insert_item_before(self, new_item, index):
+        """`SVGTransform insertItemBefore(SVGTransform newItem, unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_transform_list_insert_item_before(self._ptr, handle_arg(new_item, SVGTransform), integer(index), byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def replace_item(self, new_item, index):
+        """`SVGTransform replaceItem(SVGTransform newItem, unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_transform_list_replace_item(self._ptr, handle_arg(new_item, SVGTransform), integer(index), byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def remove_item(self, index):
+        """`SVGTransform removeItem(unsigned long index)`"""
+        result = c_void_p()
+        check(_c.margen_svg_transform_list_remove_item(self._ptr, integer(index), byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def append_item(self, new_item):
+        """`SVGTransform appendItem(SVGTransform newItem)`"""
+        result = c_void_p()
+        check(_c.margen_svg_transform_list_append_item(self._ptr, handle_arg(new_item, SVGTransform), byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def set_item(self, index, new_item):
+        """`undefined setItem(unsigned long index, SVGTransform newItem)`"""
+        check(_c.margen_svg_transform_list_set_item(self._ptr, integer(index), handle_arg(new_item, SVGTransform)))
+
+    def consolidate(self):
+        """`SVGTransform? consolidate()`"""
+        result = c_void_p()
+        check(_c.margen_svg_transform_list_consolidate(self._ptr, byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def create_svg_transform_from_matrix(self, **options):
+        """`SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})`"""
+        result = c_void_p()
+        check(_c.margen_svg_transform_list_create_svg_transform_from_matrix(self._ptr, DOM_MATRIX_2D_INIT.optional_arg(options), byref(result)))
+        return wrap(result.value, SVGTransform)
+
+    def __len__(self):
+        return self.length
+
+    def __getitem__(self, position):
+        return list_item(self, position)
+
+    def __iter__(self):
+        return list_iter(self)
+
+
+class SVGUnitTypes(Handle):
+    """`interface SVGUnitTypes`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_unit_types"
+
+    SVG_UNIT_TYPE_UNKNOWN = 0
+    SVG_UNIT_TYPE_USERSPACEONUSE = 1
+    SVG_UNIT_TYPE_OBJECTBOUNDINGBOX = 2
+
+
+class SVGUseElement(SVGGraphicsElement):
+    """`interface SVGUseElement : SVGGraphicsElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_use_element"
+    _downcast_name = "margen_svg_use_element_downcast"
+
+    @property
+    def x(self):
+        """`attribute SVGAnimatedLength x; (getter)`"""
+        return wrap(_c.margen_svg_use_element_x(self._ptr), SVGAnimatedLength)
+
+    @property
+    def y(self):
+        """`attribute SVGAnimatedLength y; (getter)`"""
+        return wrap(_c.margen_svg_use_element_y(self._ptr), SVGAnimatedLength)
+
+    @property
+    def width(self):
+        """`attribute SVGAnimatedLength width; (getter)`"""
+        return wrap(_c.margen_svg_use_element_width(self._ptr), SVGAnimatedLength)
+
+    @property
+    def height(self):
+        """`attribute SVGAnimatedLength height; (getter)`"""
+        return wrap(_c.margen_svg_use_element_height(self._ptr), SVGAnimatedLength)
+
+    @property
+    def href(self):
+        """`attribute SVGAnimatedString href; (getter)`"""
+        return wrap(_c.margen_svg_use_element_href(self._ptr), SVGAnimatedString)
+
+
+class SVGViewElement(SVGElement):
+    """`interface SVGViewElement : SVGElement`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_view_element"
+    _downcast_name = "margen_svg_view_element_downcast"
+
+    SVG_ZOOMANDPAN_UNKNOWN = 0
+    SVG_ZOOMANDPAN_DISABLE = 1
+    SVG_ZOOMANDPAN_MAGNIFY = 2
+
+    @property
+    def view_box(self):
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+        return wrap(_c.margen_svg_view_element_view_box(self._ptr), SVGAnimatedRect)
+
+    @property
+    def preserve_aspect_ratio(self):
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+        return wrap(_c.margen_svg_view_element_preserve_aspect_ratio(self._ptr), SVGAnimatedPreserveAspectRatio)
+
+    @property
+    def zoom_and_pan(self):
+        """`attribute unsigned short zoomAndPan; (getter)`"""
+        return _c.margen_svg_view_element_zoom_and_pan(self._ptr)
+
+    @zoom_and_pan.setter
+    def zoom_and_pan(self, value):
+        check(_c.margen_svg_view_element_set_zoom_and_pan(self._ptr, integer(value)))
+
+
+class SVGViewSpec(Handle):
+    """`interface SVGViewSpec`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_svg_view_spec"
+
+    SVG_ZOOMANDPAN_UNKNOWN = 0
+    SVG_ZOOMANDPAN_DISABLE = 1
+    SVG_ZOOMANDPAN_MAGNIFY = 2
+
+    @property
+    def transform(self):
+        """`attribute SVGTransformList transform; (getter)`"""
+        return wrap(_c.margen_svg_view_spec_transform(self._ptr), SVGTransformList)
+
+    @property
+    def view_box_string(self):
+        """`attribute DOMString viewBoxString; (getter)`"""
+        return take_string(_c.margen_svg_view_spec_view_box_string(self._ptr))
+
+    @property
+    def preserve_aspect_ratio_string(self):
+        """`attribute DOMString preserveAspectRatioString; (getter)`"""
+        return take_string(_c.margen_svg_view_spec_preserve_aspect_ratio_string(self._ptr))
+
+    @property
+    def transform_string(self):
+        """`attribute DOMString transformString; (getter)`"""
+        return take_string(_c.margen_svg_view_spec_transform_string(self._ptr))
+
+    @property
+    def view_box(self):
+        """`attribute SVGAnimatedRect viewBox; (getter)`"""
+        return wrap(_c.margen_svg_view_spec_view_box(self._ptr), SVGAnimatedRect)
+
+    @property
+    def preserve_aspect_ratio(self):
+        """`attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)`"""
+        return wrap(_c.margen_svg_view_spec_preserve_aspect_ratio(self._ptr), SVGAnimatedPreserveAspectRatio)
+
+    @property
+    def zoom_and_pan(self):
+        """`attribute unsigned short zoomAndPan; (getter)`"""
+        return _c.margen_svg_view_spec_zoom_and_pan(self._ptr)
+
+    @zoom_and_pan.setter
+    def zoom_and_pan(self, value):
+        check(_c.margen_svg_view_spec_set_zoom_and_pan(self._ptr, integer(value)))
+
+
 class CSSRule(Handle):
     """`interface CSSRule`"""
 
@@ -10762,6 +14586,7 @@ __all__ = [
     "DOMCSSCustomPropertyDescriptor",
     "DOMImplementation",
     "DOMMatrix",
+    "DOMMatrix2DInit",
     "DOMMatrixInit",
     "DOMMatrixReadOnly",
     "DOMPoint",
@@ -10881,6 +14706,108 @@ __all__ = [
     "ProcessingInstruction",
     "RadioNodeList",
     "Range",
+    "SVGAElement",
+    "SVGAngle",
+    "SVGAnimateElement",
+    "SVGAnimateMotionElement",
+    "SVGAnimateTransformElement",
+    "SVGAnimatedAngle",
+    "SVGAnimatedBoolean",
+    "SVGAnimatedEnumeration",
+    "SVGAnimatedInteger",
+    "SVGAnimatedLength",
+    "SVGAnimatedLengthList",
+    "SVGAnimatedNumber",
+    "SVGAnimatedNumberList",
+    "SVGAnimatedPreserveAspectRatio",
+    "SVGAnimatedRect",
+    "SVGAnimatedString",
+    "SVGAnimatedTransformList",
+    "SVGAnimationElement",
+    "SVGCircleElement",
+    "SVGClipPathElement",
+    "SVGComponentTransferFunctionElement",
+    "SVGDefsElement",
+    "SVGDescElement",
+    "SVGElement",
+    "SVGEllipseElement",
+    "SVGFEBlendElement",
+    "SVGFEColorMatrixElement",
+    "SVGFEComponentTransferElement",
+    "SVGFECompositeElement",
+    "SVGFEConvolveMatrixElement",
+    "SVGFEDiffuseLightingElement",
+    "SVGFEDisplacementMapElement",
+    "SVGFEDistantLightElement",
+    "SVGFEDropShadowElement",
+    "SVGFEFloodElement",
+    "SVGFEFuncAElement",
+    "SVGFEFuncBElement",
+    "SVGFEFuncGElement",
+    "SVGFEFuncRElement",
+    "SVGFEGaussianBlurElement",
+    "SVGFEImageElement",
+    "SVGFEMergeElement",
+    "SVGFEMergeNodeElement",
+    "SVGFEMorphologyElement",
+    "SVGFEOffsetElement",
+    "SVGFEPointLightElement",
+    "SVGFESpecularLightingElement",
+    "SVGFESpotLightElement",
+    "SVGFETileElement",
+    "SVGFETurbulenceElement",
+    "SVGFilterElement",
+    "SVGFontElement",
+    "SVGForeignObjectElement",
+    "SVGGElement",
+    "SVGGeometryElement",
+    "SVGGradientElement",
+    "SVGGraphicsElement",
+    "SVGImageElement",
+    "SVGLength",
+    "SVGLengthList",
+    "SVGLineElement",
+    "SVGLinearGradientElement",
+    "SVGMPathElement",
+    "SVGMarkerElement",
+    "SVGMaskElement",
+    "SVGMatrix",
+    "SVGMetadataElement",
+    "SVGNumber",
+    "SVGNumberList",
+    "SVGPathDataSettings",
+    "SVGPathElement",
+    "SVGPathSegment",
+    "SVGPatternElement",
+    "SVGPoint",
+    "SVGPointList",
+    "SVGPolygonElement",
+    "SVGPolylineElement",
+    "SVGPreserveAspectRatio",
+    "SVGRadialGradientElement",
+    "SVGRect",
+    "SVGRectElement",
+    "SVGSVGElement",
+    "SVGScriptElement",
+    "SVGSetElement",
+    "SVGStopElement",
+    "SVGStringList",
+    "SVGStyleElement",
+    "SVGSwitchElement",
+    "SVGSymbolElement",
+    "SVGTRefElement",
+    "SVGTSpanElement",
+    "SVGTextContentElement",
+    "SVGTextElement",
+    "SVGTextPathElement",
+    "SVGTextPositioningElement",
+    "SVGTitleElement",
+    "SVGTransform",
+    "SVGTransformList",
+    "SVGUnitTypes",
+    "SVGUseElement",
+    "SVGViewElement",
+    "SVGViewSpec",
     "ScrollAxis",
     "ScrollBehavior",
     "ScrollIntoViewOptions",

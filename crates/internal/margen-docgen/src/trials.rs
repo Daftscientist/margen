@@ -148,6 +148,18 @@ fn noun(interface: &str) -> String {
         "DOMPoint" | "DOMPointReadOnly" => return "point".into(),
         "DOMQuad" => return "quad".into(),
         "DOMMatrix" | "DOMMatrixReadOnly" => return "matrix".into(),
+        "SVGSVGElement" => return "drawing".into(),
+        "SVGElement" | "SVGGraphicsElement" => return "shape".into(),
+        "SVGGeometryElement" => return "shape".into(),
+        "SVGAElement" => return "link".into(),
+        "SVGImageElement" => return "picture".into(),
+        "SVGTextContentElement" | "SVGTextPositioningElement" => return "text".into(),
+        "SVGLengthList" => return "lengths".into(),
+        "SVGNumberList" => return "numbers".into(),
+        "SVGPointList" => return "points".into(),
+        "SVGStringList" => return "words".into(),
+        "SVGTransformList" => return "transforms".into(),
+        "SVGPreserveAspectRatio" => return "fit".into(),
         _ => {}
     }
     if interface.starts_with("CSS") && interface.ends_with("Rule") {
@@ -156,7 +168,13 @@ fn noun(interface: &str) -> String {
     if interface.ends_with("StyleSheet") {
         return "sheet".into();
     }
-    let word = interface.strip_prefix("HTML").unwrap_or(interface);
+    if interface.starts_with("SVGAnimated") {
+        return "attribute".into();
+    }
+    if interface.starts_with("SVGFE") {
+        return "effect".into();
+    }
+    let word = interface.strip_prefix("HTML").or_else(|| interface.strip_prefix("SVG")).unwrap_or(interface);
     let word = word.strip_suffix("Element").filter(|w| !w.is_empty()).unwrap_or(word);
     let snake = naming::snake(word);
     let mut parts = snake.split('_');

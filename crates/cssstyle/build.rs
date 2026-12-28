@@ -43,7 +43,7 @@ fn main() {
     let webapi = manifest.join("webapi");
     let webapi_of = |links: &str| PathBuf::from(std::env::var(format!("DEP_{links}_WEBAPI")).unwrap_or_else(|_| panic!("{links} publishes its web API include root")));
     let abi_include = PathBuf::from(std::env::var("DEP_MARGEN_ABI_INCLUDE").expect("margen-abi publishes its include directory"));
-    build.include(&webapi).include(webapi_of("MARGEN_MARKDOM")).include(webapi_of("MARGEN_DOMTREE")).include(&abi_include);
+    build.include(&webapi).include(webapi_of("MARGEN_SVGDOM")).include(webapi_of("MARGEN_MARKDOM")).include(webapi_of("MARGEN_DOMTREE")).include(&abi_include);
     build.file(webapi.join("glue/cssom.cpp"));
     build.compile("margen_cssstyle");
     ffi.generate();
