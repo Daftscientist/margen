@@ -386,6 +386,8 @@ public:
     ComputedStyleHandle styleForElementIgnoringPendingStylesheets(Element& element, const Style::ComputedStyle* parentStyleArg, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier) final;
     bool updateLayoutIfDimensionsOutOfDate(Element& element, OptionSet<DimensionsCheck> dimensionsCheck, OptionSet<LayoutOptions> layoutOptions) final;
     void createRenderTree() final;
+    // The root of a render tree without the rest, which the next style update makes.
+    void createRenderView();
     void destroyRenderTree() final;
     bool isPageBoxVisible(int pageIndex) final;
     void pageSizeAndMarginsInPixels(int pageIndex, IntSize& pageSize, int& marginTop, int& marginRight, int& marginBottom, int& marginLeft) final;
@@ -1178,6 +1180,13 @@ bool RenderDocumentUpdateDriver::updateLayoutIfDimensionsOutOfDate(Element& elem
 
 void RenderDocumentUpdateDriver::createRenderTree()
 {
+    createRenderView();
+    if (renderViewOf(m_document))
+        resolveStyle(Document::ResolveStyleType::Rebuild);
+}
+
+void RenderDocumentUpdateDriver::createRenderView()
+{
     auto& document = m_document;
     auto& renderState = RenderDocumentExtension::ensure(document);
     ASSERT(!document.renderView());
@@ -1192,8 +1201,6 @@ void RenderDocumentUpdateDriver::createRenderTree()
     document.Node::setRenderer(renderView);
 
     renderView->setIsInWindow(true);
-
-    resolveStyle(Document::ResolveStyleType::Rebuild);
 }
 
 void RenderDocumentUpdateDriver::destroyRenderTree()
@@ -1782,6 +1789,8 @@ void StyleCompose::registerUpdateDriverForComposedDocuments()
         return RendererFreeDocumentUpdateDriver::singleton();
     });
     registerAnimationCanceller();
+    // getComputedStyle() of a composed document asks its renderers. For the others the extractor answers as before.
+    registerComputedStyleServices();
 }
 
 // Drops the styles that were resolved and kept on the elements themselves, in shadow trees too. The renderer-free driver
@@ -1795,14 +1804,19 @@ static void forgetComputedStyles(ContainerNode& root)
     }
 }
 
-void StyleCompose::startComposingDocument(Document& document)
+void StyleCompose::startComposingDocument(Document& document, FirstStyleUpdate firstUpdate)
 {
     RELEASE_ASSERT(document.frameView() && !renderViewOf(document));
     auto& renderState = RenderDocumentExtension::ensure(document);
     if (!renderState.driver)
         attachDriver(renderState, document);
     forgetComputedStyles(document);
-    renderState.driver->createRenderTree();
+    if (firstUpdate == FirstStyleUpdate::Now) {
+        renderState.driver->createRenderTree();
+        return;
+    }
+    renderState.driver->createRenderView();
+    renderState.driver->scheduleFullStyleRebuild();
 }
 
 void StyleCompose::stopComposingDocument(Document& document)

@@ -20,6 +20,8 @@
 #include "StyleResolver.h"
 #include "StyleTreeResolver.h"
 #include "StyleUpdate.h"
+#include <wtf/NeverDestroyed.h>
+#include <wtf/WeakHashMap.h>
 
 namespace WebCore::StyleCompose {
 
@@ -87,13 +89,38 @@ ComputedStyle StylePipeline::resolveDocumentStyle(const Document& document)
     return documentStyle;
 }
 
+// The writing mode that style sheets give the document element of each document, for documents where they give one. The style of
+// the element does not say it any more once the writing mode of the body has replaced it.
+static WeakHashMap<Document, StyleWritingMode, WeakPtrImplWithEventTargetData>& writingModesOfDocumentElements()
+{
+    static MainThreadNeverDestroyed<WeakHashMap<Document, StyleWritingMode, WeakPtrImplWithEventTargetData>> map;
+    return map.get();
+}
+
+std::unique_ptr<ComputedStyle> StylePipeline::computedDocumentElementStyle(const Document& document, const ComputedStyle& usedStyle)
+{
+    auto computedStyle = Adjuster::restoreUsedDocumentElementStyleToComputed(usedStyle);
+    if (!usedStyle.hasExplicitlySetWritingMode())
+        return computedStyle;
+
+    auto& writingModes = writingModesOfDocumentElements();
+    auto writingMode = writingModes.find(document);
+    if (writingMode == writingModes.end() || writingMode->value == usedStyle.writingMode().computedWritingMode())
+        return computedStyle;
+    if (!computedStyle)
+        computedStyle = ComputedStyle::clonePtr(usedStyle);
+    computedStyle->setWritingMode(writingMode->value);
+    return computedStyle;
+}
+
 // T-P1-adjuster: reads the pending Update and the live box tree, runs the lower calculation and records its changes in
 // the Update in the order the old function did (initial containing block first, then the document element).
 void StylePipeline::propagateRootToUpdate(Update& update, const Document& document, const StyleViewportInputs& viewport)
 {
     RefPtr body = document.body();
     auto* bodyStyle = body ? update.elementStyle(*body) : nullptr;
-    auto* documentElementStyle = update.elementStyle(*document.documentElement());
+    Ref documentElement = *document.documentElement();
+    auto* documentElementStyle = update.elementStyle(documentElement.get());
 
     if (!documentElementStyle)
         return;
@@ -102,8 +129,20 @@ void StylePipeline::propagateRootToUpdate(Update& update, const Document& docume
     // The propagation reads the view's own writing mode and style; a document that has a living render tree always reports both.
     RELEASE_ASSERT(viewport.rootWritingMode && viewport.renderViewStyle);
 
+    // A style in the update has just been resolved, so it has the element's own writing mode. Another one is the style in use.
+    auto* documentElementUpdate = update.elementUpdate(documentElement.get());
+    std::unique_ptr<ComputedStyle> restoredStyle;
+    if (documentElementUpdate) {
+        if (documentElementStyle->hasExplicitlySetWritingMode())
+            writingModesOfDocumentElements().set(document, documentElementStyle->writingMode().computedWritingMode());
+        else
+            writingModesOfDocumentElements().remove(document);
+    } else
+        restoredStyle = computedDocumentElementStyle(document, *documentElementStyle);
+    auto& computedStyle = restoredStyle ? *restoredStyle : *documentElementStyle;
+
     auto changes = Adjuster::computeRootPropagation({
-        *documentElementStyle,
+        computedStyle,
         bodyStyle,
         *viewport.rootWritingMode,
         *viewport.renderViewStyle,
@@ -113,16 +152,22 @@ void StylePipeline::propagateRootToUpdate(Update& update, const Document& docume
     if (changes.initialContainingBlockUpdate)
         update.addInitialContainingBlockUpdate(WTF::move(changes.initialContainingBlockUpdate));
 
-    if (changes.documentElement) {
-        auto* documentElementUpdate = update.elementUpdate(*document.documentElement());
-        if (!documentElementUpdate) {
-            update.addElement(protect(*document.documentElement()), nullptr, { Style::ComputedStyle::clonePtr(*documentElementStyle) });
-            documentElementUpdate = update.elementUpdate(*document.documentElement());
-        }
-        documentElementUpdate->style->setWritingMode(changes.documentElement->writingMode);
-        documentElementUpdate->style->setDirection(changes.documentElement->direction);
-        documentElementUpdate->changes.add(Change::Inherited);
+    // The element gets the writing mode of the page, and gets its own one back when the body no longer has one.
+    auto pageWritingMode = changes.documentElement.value_or(DocumentElementWritingModeChange { computedStyle.writingMode().computedWritingMode(), computedStyle.writingMode().computedTextDirection() });
+    auto isPageWritingMode = [&](const ComputedStyle& style) {
+        return style.writingMode().computedWritingMode() == pageWritingMode.writingMode && style.writingMode().computedTextDirection() == pageWritingMode.direction;
+    };
+    auto* styleInUse = documentElement->renderOrDisplayContentsStyle();
+    if (isPageWritingMode(*documentElementStyle) && (!styleInUse || isPageWritingMode(*styleInUse)))
+        return;
+
+    if (!documentElementUpdate) {
+        update.addElement(documentElement.get(), nullptr, { ComputedStyle::clonePtr(*documentElementStyle) });
+        documentElementUpdate = update.elementUpdate(documentElement.get());
     }
+    documentElementUpdate->style->setWritingMode(pageWritingMode.writingMode);
+    documentElementUpdate->style->setDirection(pageWritingMode.direction);
+    documentElementUpdate->changes.add(Change::Inherited);
 }
 
 } // namespace WebCore::StyleCompose
