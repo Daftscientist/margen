@@ -508,6 +508,99 @@
         {"op": "StyleSheet.disabled", "on": "$sheet", "set": false},
         {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["color"], "is": "rgb(255, 0, 0)"}
       ]
+    },
+    {
+      "id": "svg.elements-have-their-own-interface",
+      "area": "svg",
+      "summary": "An SVG element has the interface of its name and those above it, and is no HTML element of the same name.",
+      "steps": [
+        {"op": "Document.createElementNS", "on": "$document", "args": ["http://www.w3.org/2000/svg", "rect"], "as": "$rectElement"},
+        {"op": "downcast", "on": "$rectElement", "args": ["SVGRectElement"], "as": "$rect"},
+        {"op": "downcast", "on": "$rectElement", "args": ["SVGGeometryElement"], "as": "$shape"},
+        {"op": "downcast", "on": "$rectElement", "args": ["SVGElement"], "as": "$svg"},
+        {"op": "downcast", "on": "$rectElement", "args": ["HTMLElement"], "is": null},
+        {"op": "downcast", "on": "$rectElement", "args": ["SVGCircleElement"], "is": null},
+        {"op": "Document.querySelector", "on": "$document", "args": ["a"], "as": "$link"},
+        {"op": "downcast", "on": "$link", "args": ["SVGAElement"], "is": null}
+      ]
+    },
+    {
+      "id": "svg.lengths-follow-the-markup-and-change-it",
+      "area": "svg",
+      "summary": "A length attribute is an object: it reads the markup, converts units, and writes the markup.",
+      "steps": [
+        {"op": "Document.createElementNS", "on": "$document", "args": ["http://www.w3.org/2000/svg", "rect"], "as": "$rectElement"},
+        {"op": "downcast", "on": "$rectElement", "args": ["SVGRectElement"], "as": "$rect"},
+        {"op": "Element.setAttribute", "on": "$rectElement", "args": ["width", "2in"]},
+        {"op": "SVGRectElement.width", "on": "$rect", "as": "$animated"},
+        {"op": "SVGAnimatedLength.baseVal", "on": "$animated", "as": "$width"},
+        {"op": "SVGLength.value", "on": "$width", "is": 192},
+        {"op": "SVGLength.valueAsString", "on": "$width", "is": "2in"},
+        {"op": "SVGLength.value", "on": "$width", "set": 96},
+        {"op": "Element.getAttribute", "on": "$rectElement", "args": ["width"], "is": "1in"},
+        {"op": "SVGLength.valueAsString", "on": "$width", "set": "5px"},
+        {"op": "Element.getAttribute", "on": "$rectElement", "args": ["width"], "is": "5px"},
+        {"op": "SVGLength.valueAsString", "on": "$width", "set": "wide", "throws": {"name": "SyntaxError", "code": 12}},
+        {"op": "SVGAnimatedLength.animVal", "on": "$animated", "as": "$animatedValue"},
+        {"op": "SVGLength.value", "on": "$animatedValue", "set": 1, "throws": {"name": "NoModificationAllowedError", "code": 7}}
+      ]
+    },
+    {
+      "id": "svg.transforms-are-a-list",
+      "area": "svg",
+      "summary": "A transform attribute is a list of transforms, and changing one changes the attribute.",
+      "steps": [
+        {"op": "Document.createElementNS", "on": "$document", "args": ["http://www.w3.org/2000/svg", "g"], "as": "$groupElement"},
+        {"op": "downcast", "on": "$groupElement", "args": ["SVGGElement"], "as": "$group"},
+        {"op": "Element.setAttribute", "on": "$groupElement", "args": ["transform", "translate(1 2) scale(3)"]},
+        {"op": "SVGGraphicsElement.transform", "on": "$group", "as": "$animated"},
+        {"op": "SVGAnimatedTransformList.baseVal", "on": "$animated", "as": "$list"},
+        {"op": "SVGTransformList.numberOfItems", "on": "$list", "is": 2},
+        {"op": "SVGTransformList.getItem", "on": "$list", "args": [0], "as": "$first"},
+        {"op": "SVGTransform.type", "on": "$first", "is": 2},
+        {"op": "SVGTransform.setTranslate", "on": "$first", "args": [5, 6]},
+        {"op": "Element.getAttribute", "on": "$groupElement", "args": ["transform"], "is": "translate(5 6) scale(3)"},
+        {"op": "SVGTransformList.getItem", "on": "$list", "args": [2], "throws": {"name": "IndexSizeError", "code": 1}},
+        {"op": "SVGTransformList.consolidate", "on": "$list", "as": "$whole"},
+        {"op": "SVGTransform.matrix", "on": "$whole", "as": "$matrix"},
+        {"op": "SVGMatrix.a", "on": "$matrix", "is": 3},
+        {"op": "SVGMatrix.e", "on": "$matrix", "is": 5},
+        {"op": "SVGMatrix.f", "on": "$matrix", "is": 6}
+      ]
+    },
+    {
+      "id": "svg.shapes-measure-themselves",
+      "area": "svg",
+      "summary": "A shape knows the length of its outline and the point at a distance along it, before it is in a page.",
+      "steps": [
+        {"op": "Document.createElementNS", "on": "$document", "args": ["http://www.w3.org/2000/svg", "line"], "as": "$lineElement"},
+        {"op": "downcast", "on": "$lineElement", "args": ["SVGLineElement"], "as": "$line"},
+        {"op": "Element.setAttribute", "on": "$lineElement", "args": ["x2", "30"]},
+        {"op": "Element.setAttribute", "on": "$lineElement", "args": ["y2", "40"]},
+        {"op": "SVGGeometryElement.getTotalLength", "on": "$line", "is": 50},
+        {"op": "SVGGeometryElement.getPointAtLength", "on": "$line", "args": [25], "as": "$middle"},
+        {"op": "SVGPoint.x", "on": "$middle", "is": 15},
+        {"op": "SVGPoint.y", "on": "$middle", "is": 20},
+        {"op": "Document.createElementNS", "on": "$document", "args": ["http://www.w3.org/2000/svg", "path"], "as": "$pathElement"},
+        {"op": "downcast", "on": "$pathElement", "args": ["SVGPathElement"], "as": "$path"},
+        {"op": "SVGGeometryElement.getPointAtLength", "on": "$path", "args": [1], "throws": {"name": "InvalidStateError", "code": 11}}
+      ]
+    },
+    {
+      "id": "svg.a-filter-primitive-is-data",
+      "area": "svg",
+      "summary": "A filter primitive holds its inputs and settings, as text and as objects.",
+      "steps": [
+        {"op": "Document.createElementNS", "on": "$document", "args": ["http://www.w3.org/2000/svg", "feBlend"], "as": "$blendElement"},
+        {"op": "downcast", "on": "$blendElement", "args": ["SVGFEBlendElement"], "as": "$blend"},
+        {"op": "Element.setAttribute", "on": "$blendElement", "args": ["in2", "backdrop"]},
+        {"op": "SVGFEBlendElement.in2", "on": "$blend", "as": "$input"},
+        {"op": "SVGAnimatedString.baseVal", "on": "$input", "is": "backdrop"},
+        {"op": "SVGFEBlendElement.mode", "on": "$blend", "as": "$mode"},
+        {"op": "SVGAnimatedEnumeration.baseVal", "on": "$mode", "is": 1},
+        {"op": "SVGAnimatedEnumeration.baseVal", "on": "$mode", "set": 3},
+        {"op": "Element.getAttribute", "on": "$blendElement", "args": ["mode"], "is": "screen"}
+      ]
     }
   ]
 }

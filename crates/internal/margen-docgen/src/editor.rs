@@ -862,7 +862,7 @@ pub fn cpp_header(docs: &Docs) -> String {
         "/*\n * Margen's C++ API: the declarations of the header-only C++20 layer over the C ABI (docs/BINDINGS.md), for Doxygen,\n * editors and checking examples. The C++ layer implements exactly these declarations.\n *\n * Handles release themselves (RAII), failing calls throw margen::DomException, strings go in as std::string_view and\n * come out as std::string, and null is std::optional or a null pointer.\n *\n",
     );
     let _ = writeln!(o, "{C_LICENSE}\n */\n\n#pragma once\n");
-    for h in ["cstdint", "functional", "initializer_list", "optional", "span", "stdexcept", "string", "string_view", "variant", "vector"] {
+    for h in ["cmath", "cstdint", "functional", "initializer_list", "optional", "span", "stdexcept", "string", "string_view", "variant", "vector"] {
         let _ = writeln!(o, "#include <{h}>");
     }
     let _ = writeln!(

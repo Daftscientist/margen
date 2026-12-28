@@ -224,6 +224,7 @@ pub(crate) fn literal(v: &Value) -> String {
         "true" => "True".into(),
         "false" => "False".into(),
         "null" | "{}" => "None".into(),
+        "NaN" => "float(\"nan\")".into(),
         "[]" => "()".into(),
         s => s.to_string(),
     }
@@ -496,7 +497,7 @@ fn converter(t: &Ty) -> String {
 fn abi_module(s: &Scope) -> String {
     let mut o = String::new();
     let _ = writeln!(o, "\"\"\"The C ABI of the web APIs for ctypes: the structs of the web API's headers (margen/dom.h and the others) and the signature of\nevery function.\n\n{}\n\"\"\"\n", emit_c::BANNER);
-    o.push_str("import ctypes\nfrom ctypes import c_bool, c_double, c_int16, c_int32, c_size_t, c_uint16, c_uint32, c_void_p\n\n");
+    o.push_str("import ctypes\nfrom ctypes import c_bool, c_double, c_float, c_int16, c_int32, c_size_t, c_uint16, c_uint32, c_void_p\n\n");
     o.push_str("from ._runtime import Array, OptionalBool, OptionalF64, OptionalU32, OwnedString, Slice, Str\n");
     let mut structs: BTreeMap<String, String> = BTreeMap::new();
     let mut unions: Vec<(String, Vec<(String, String)>)> = Vec::new();
@@ -646,7 +647,7 @@ is what the web platform specifies. An options dictionary at the end of a call i
 A failing call raises `margen.DOMException` or a subclass. The types are in web.pyi.
 """
 
-from ctypes import byref, c_bool, c_double, c_int16, c_int32, c_uint16, c_uint32, c_void_p
+from ctypes import byref, c_bool, c_double, c_float, c_int16, c_int32, c_uint16, c_uint32, c_void_p
 from typing import Callable, Literal
 
 from . import _web_abi as abi

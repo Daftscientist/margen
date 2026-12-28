@@ -899,6 +899,7 @@ inline margen_status dictFromC(const margen_view_timeline_options* in, WebCore::
 }
 
 template<> struct Out<margen_computed_effect_timing_result> {
+    template<typename D> static margen_computed_effect_timing_result from(const std::optional<D>& value) { return value ? from(*value) : margen_computed_effect_timing_result { }; }
     template<typename D> static margen_computed_effect_timing_result from(const D& value)
     {
         margen_computed_effect_timing_result result { };
@@ -920,6 +921,7 @@ template<> struct Out<margen_computed_effect_timing_result> {
 };
 
 template<> struct Out<margen_computed_keyframe_result> {
+    template<typename D> static margen_computed_keyframe_result from(const std::optional<D>& value) { return value ? from(*value) : margen_computed_keyframe_result { }; }
     template<typename D> static margen_computed_keyframe_result from(const D& value)
     {
         margen_computed_keyframe_result result { };
@@ -933,6 +935,7 @@ template<> struct Out<margen_computed_keyframe_result> {
 };
 
 template<> struct Out<margen_effect_timing_result> {
+    template<typename D> static margen_effect_timing_result from(const std::optional<D>& value) { return value ? from(*value) : margen_effect_timing_result { }; }
     template<typename D> static margen_effect_timing_result from(const D& value)
     {
         margen_effect_timing_result result { };
@@ -949,6 +952,7 @@ template<> struct Out<margen_effect_timing_result> {
 };
 
 template<> struct Out<margen_keyframe_property_result> {
+    template<typename D> static margen_keyframe_property_result from(const std::optional<D>& value) { return value ? from(*value) : margen_keyframe_property_result { }; }
     template<typename D> static margen_keyframe_property_result from(const D& value)
     {
         margen_keyframe_property_result result { };
