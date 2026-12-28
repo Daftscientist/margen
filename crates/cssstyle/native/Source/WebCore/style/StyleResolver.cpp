@@ -55,6 +55,7 @@
 #include "NodeInlinesLight.h"
 #include "NodeRenderStyle.h"
 #include "PageRuleCollector.h"
+#include "PseudoElementUtilities.h"
 #include "RenderStyleConstants.h"
 #include "ResolvedStyle.h"
 #include "RuleSet.h"
@@ -578,6 +579,8 @@ std::optional<ResolvedStyle> Resolver::styleForPseudoElement(Element& element, c
         return { };
 
     state.style()->setPseudoElementIdentifier(pseudoElementRequest.identifier());
+    if (state.parentStyle()->pseudoElementIdentifier() && isHighlightPseudoElement(pseudoElementRequest.type()))
+        inheritNonInheritedHighlightProperties(*state.style(), *state.parentStyle());
 
     applyMatchedProperties(state, collector.matchResult(), PropertyCascade::normalProperties());
 

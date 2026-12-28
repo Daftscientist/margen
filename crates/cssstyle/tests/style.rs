@@ -389,6 +389,8 @@ mod visited_links {
         a:nth-child(1 of :link) { text-indent: 11px }\
         a:nth-child(1 of :visited) { text-decoration-color: rgb(255, 0, 6); letter-spacing: 12px }\
         @scope (:visited) { :is(:link, a):scope { outline-color: rgb(255, 0, 7); outline-offset: 13px } }\
+        @scope (:is(:visited)) { :scope { text-emphasis-color: rgb(255, 0, 8); word-spacing: 14px } }\
+        @scope (:is(:link)) { :scope { caret-color: rgb(0, 128, 4); perspective: 15px } }\
         :is(a:visited > span) { color: rgb(255, 0, 5); margin-bottom: 8px }\
         :is(a:link > span) { background-color: rgb(0, 128, 2); padding-left: 9px }\
         :is(a:is(:link, :visited) > :where(span)) { border-top-color: rgb(0, 128, 3); padding-top: 10px }\
@@ -417,6 +419,10 @@ mod visited_links {
         ("text-decoration-color", "rgb(0, 0, 1)"),
         ("letter-spacing", "normal"),
         ("outline-offset", "0px"),
+        ("text-emphasis-color", "rgb(0, 0, 1)"),
+        ("word-spacing", "0px"),
+        ("caret-color", "rgb(0, 128, 4)"),
+        ("perspective", "15px"),
     ];
 
     /// What the span inside an unvisited link gets from `STYLE`.

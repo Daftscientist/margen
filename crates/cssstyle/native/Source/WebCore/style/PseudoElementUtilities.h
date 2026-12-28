@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "CSSPropertyNames.h"
 #include "PseudoElementIdentifier.h"
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
@@ -48,6 +49,21 @@ ResolvedComputedPseudoElement resolveComputedPseudoElement(Element&, const WTF::
 bool pseudoElementRendererIsNeeded(const Style::ComputedStyle&);
 // Whether an element with this style can have ::first-line and ::first-letter styles (a block container).
 bool supportsFirstLineAndLetterPseudoElement(const Style::ComputedStyle&);
+
+// Whether a declaration of the property has an effect on ::first-line and ::first-letter, which take only some
+// properties. True for every other pseudo-element: those with a list of their own have it as a PropertyAllowlist.
+bool propertyAppliesToPseudoElement(PseudoElementType, CSSPropertyID);
+
+// Highlight pseudo-elements (::selection, ::highlight() and others) take their own properties from the same
+// pseudo-element of the parent in the flat tree, and every other property from the element that they belong to
+// (css-pseudo-4, "Highlight Inheritance").
+
+// The style that the highlight pseudo-element of an element inherits from. The parent's highlight style is null for the
+// root. The result has the identifier of the pseudo-element, which is how the resolver tells it from an element's style.
+// Not covered: fill and stroke, and a parent's `color` that names currentcolor, which is inherited as resolved there.
+std::unique_ptr<ComputedStyle> parentStyleForHighlight(const ComputedStyle& elementStyle, const ComputedStyle* parentHighlightStyle, const PseudoElementIdentifier&);
+// Copies the highlight properties that inheritFrom() leaves out because elements do not inherit them.
+void inheritNonInheritedHighlightProperties(ComputedStyle&, const ComputedStyle& parentStyle);
 
 } // namespace Style
 } // namespace WebCore

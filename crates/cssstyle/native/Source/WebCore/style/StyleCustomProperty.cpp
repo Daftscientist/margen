@@ -164,7 +164,12 @@ void CustomProperty::propertyValueSerialization(StringBuilder& builder, const CS
             builder.append(emptyString());
         },
         [&](const Ref<CSSVariableData>& value) {
-            builder.append(value->serialize());
+            // A property that has a value, but an empty one, is written as a space: the empty string means that it has none.
+            // https://drafts.csswg.org/css-variables-2/#serializing-custom-props
+            if (value->tokens().isEmpty())
+                builder.append(' ');
+            else
+                builder.append(value->serialize());
         },
         [&](const Value& value) {
             serializeValue(builder, value);

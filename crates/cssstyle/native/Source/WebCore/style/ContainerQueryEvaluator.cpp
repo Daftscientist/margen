@@ -102,7 +102,8 @@ auto ContainerQueryEvaluator::featureEvaluationContextForQuery(const CQ::Contain
     CheckedPtr containerParentStyle = containerParent ? CheckedPtr { styleForContainer(*containerParent, containerQuery.requirements, m_evaluationState) } : containerStyle;
 
     Ref document = element->document();
-    CheckedPtr rootStyle = document->documentElement()->renderStyle();
+    // For rem and the other units of the root element, in a document without a renderer too.
+    CheckedPtr rootStyle = styleForContainer(*protect(document->documentElement()), containerQuery.requirements, m_evaluationState);
     auto* session = m_evaluationState ? m_evaluationState->session : nullptr;
 
     return MQ::FeatureEvaluationContext {

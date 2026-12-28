@@ -42,11 +42,13 @@
 #include "CSSPropertyParserState.h"
 #include "ComputedStyleDependencies.h"
 #include "ContainerQueryEvaluator.h"
+#include "CSSRegisteredCustomProperty.h"
 #include "GenericMediaQueryParser.h"
 #include "StyleBuilder.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomProperty.h"
 #include "StyleCustomPropertyRegistry.h"
+#include "StyleLocalPropertyRegistry.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleResolutionContexts.h"
@@ -141,6 +143,9 @@ static std::optional<StyleRangeValue> evaluateStyleRangeValue(const Vector<CSSPa
 
     auto& conversionData = context.conversionData;
     auto parserState = CSS::PropertyParserState { .context = protect(context.document.get())->cssParserContext() };
+    // In if() the values are part of a declaration for the element, where sibling-index() and sibling-count() count.
+    if (conversionData.context() && conversionData.context()->hasBuilderState())
+        parserState.currentProperty = CSSPropertyCustom;
 
     auto isFullyConsumed = [](CSSParserTokenRange consumed) {
         consumed.consumeWhitespace();
@@ -268,6 +273,15 @@ static EvaluationResult evaluateStyle(const MQ::Feature& feature, const FeatureE
             containerElement(context)
         };
 
+        // In a custom function the queried property can be a local one, with the type of the function's parameter.
+        Style::LocalPropertyRegistry localRegistrations;
+        auto* builderState = lengthResolutionContext(context)->styleBuilderState();
+        if (builderState && builderState->callingContextBuilder()) {
+            if (auto* registered = builderState->registeredPropertyForStyleQuery(feature.name))
+                localRegistrations.add(CSSRegisteredCustomProperty { *registered });
+            builderContext.localPropertyRegistry = &localRegistrations;
+        }
+
         auto dummyStyle = Style::ComputedStyle::clone(*style);
         auto dummyMatchResult = Style::MatchResult::create();
 
@@ -276,6 +290,12 @@ static EvaluationResult evaluateStyle(const MQ::Feature& feature, const FeatureE
     }();
 
     if (!resolvedFeatureValue)
+        return EvaluationResult::False;
+
+    // In if() a reference without a value does not match, not even a property without a value.
+    auto& featureValue = std::get<Ref<CSSCustomPropertyValue>>(*feature.rightComparison->value);
+    bool isInIf = lengthResolutionContext(context)->styleBuilderState();
+    if (isInIf && resolvedFeatureValue->isGuaranteedInvalid() && std::holds_alternative<Ref<CSSSubstitutionValue>>(featureValue->value()))
         return EvaluationResult::False;
 
     // Guaranteed-invalid values match guaranteed-invalid values.

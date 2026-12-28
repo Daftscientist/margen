@@ -698,7 +698,12 @@ void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDa
             unsigned specificity;
             unsigned linkMatchType;
             auto distance = scopingRootWithDistance ? scopingRootWithDistance->distance : std::numeric_limits<unsigned>::max();
-            if (ruleMatches(ruleData, specificity, linkMatchType, matchRequest.styleScopeOrdinal, scopingRootWithDistance))
+            if (!ruleMatches(ruleData, specificity, linkMatchType, matchRequest.styleScopeOrdinal, scopingRootWithDistance))
+                return;
+            // What a visited link brings about must not reach the unvisited style, which is the one script reads.
+            if (scopingRootWithDistance && scopingRootWithDistance->matchesVisited)
+                linkMatchType &= SelectorChecker::MatchVisited;
+            if (linkMatchType)
                 addMatchedRule(ruleData, specificity, distance, linkMatchType, matchRequest);
         };
 
@@ -785,14 +790,33 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
                         subContext.scopingRootMatchesVisited = false;
                         subContext.isEvaluatingScopingRoot = true;
                         auto match = checker.match(selector, *ancestor, subContext);
+                        auto matchesVisited = subContext.scopingRootMatchesVisited;
+                        if (subContext.linkStateUsedInFunctionalPseudoClass) {
+                            // :link or :visited in :is(), :where() or :not(): match once per link state, as for the
+                            // selector of a rule. A root that only a visited link is limits its rules to the visited style.
+                            subContext.linkMatchPass = SelectorChecker::LinkMatchPass::Unvisited;
+                            match = checker.match(selector, *ancestor, subContext);
+                            matchesVisited = false;
+                            if (!match) {
+                                subContext.linkMatchPass = SelectorChecker::LinkMatchPass::Visited;
+                                match = checker.match(selector, *ancestor, subContext);
+                                matchesVisited = true;
+                            }
+                            subContext.linkMatchPass = SelectorChecker::LinkMatchPass::Unrestricted;
+                            subContext.linkStateUsedInFunctionalPseudoClass = false;
+                        }
                         if (match)
-                            scopingRoots.append({ ancestor, distance, subContext.scopingRootMatchesVisited });
+                            scopingRoots.append({ ancestor, distance, matchesVisited });
                     };
                     if (previousScopingRoots.isEmpty())
                         appendIfMatch();
                     else {
-                        for (const auto& previousScopingRoot : previousScopingRoots)
-                            appendIfMatch(previousScopingRoot);
+                        for (const auto& previousScopingRoot : previousScopingRoots) {
+                            // A scoping root of a nested @scope is itself in the outer scope: not above its root. (It is
+                            // not beyond a scoping limit either, because then the element would be.)
+                            if (distance <= previousScopingRoot.distance)
+                                appendIfMatch(previousScopingRoot);
+                        }
                     }
                 }
 
@@ -878,13 +902,14 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
                     addScopingRootWithDistance(implicitParentNode);
                 } else {
                     // Constructed stylesheet without owner node.
-                    // Check if it's adopted by shadow roots and use the shadow host as scoping root.
+                    // The scoping root is the root of the tree that adopted it: the root element, or the shadow host.
                     for (const auto& adoptingTreeScope : client->adoptingTreeScopes()) {
                         if (auto* shadowRoot = dynamicDowncast<ShadowRoot>(adoptingTreeScope)) {
                             const auto* shadowHost = shadowRoot->host();
                             if (shadowHost && &shadowHost->document() == &this->element().document())
                                 addScopingRootWithDistance(shadowHost);
-                        }
+                        } else if (RefPtr rootElement = element().document().documentElement(); rootElement && !element().containingShadowRoot())
+                            addScopingRootWithDistance(rootElement.get());
                     }
                 }
             };
