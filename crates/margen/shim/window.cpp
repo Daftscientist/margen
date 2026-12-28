@@ -18,10 +18,12 @@ typedef WebCore::Node margen_dom_node;
 #include <margen/cssstyle.h>
 
 #include <margen/margen.h>
+#include <margen/window_layout.h>
 
 #include "CSSComputedStyleDeclaration.h"
 #include "Document.h"
 #include "Element.h"
+#include "EventLoop.h"
 #include "HTMLDocument.h"
 #include "ParserContentPolicy.h"
 #include "PseudoElementUtilities.h"
@@ -55,6 +57,20 @@ struct margen_window {
 };
 
 namespace {
+
+// The Layout engine of windows (src/layout.rs). margen_init() connects it before the first window opens.
+margen_window_layout layoutEngine { };
+
+// What the document queued for later (the toggle event of a <details>, for example) never runs once its window is closed, as in
+// a page that was closed. The tasks hold the document and its elements, so they would keep them alive for ever.
+void dropWaitingTasks(Document& document)
+{
+    auto& tasks = document.eventLoop();
+    tasks.markAsReadyToStop();
+    // The step above stops them only when every document of the same origin is ready.
+    if (!tasks.isStoppedPermanently())
+        tasks.stopAndDiscardAllTasks();
+}
 
 margen_status notSupported(ASCIILiteral message)
 {
@@ -116,6 +132,11 @@ Ref<Settings> createWindowSettings()
 } // namespace
 
 extern "C" {
+
+void margen_window_set_layout(const margen_window_layout* layout)
+{
+    layoutEngine = *layout;
+}
 
 void margen_window_init_default(margen_window_init* out)
 {
@@ -214,10 +235,12 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
         document->setMarkupUnsafe(fromC(values.html), DefaultParserContentPolicy);
 
     // Geometry comes from the layout engine margen_init registered, for a window that asked for it. Without it the geometry
-    // members fail and say so.
-    margen_dom_set_document_layout(document.get(), layout ? MARGEN_DOM_LAYOUT_KEPT : MARGEN_DOM_LAYOUT_OFF);
-    if (layout && animations)
-        margen_animtimeline_set_keeps_layout(document.get(), 1);
+    // members fail and say so. The DOM asks the engine before each answer, and the engine keeps the layout of an open window: it
+    // brings that up to date, which is no work when nothing changed. The DOM must not keep the answer itself, because it cannot
+    // tell every change that needs a new one (whether a check box is checked, for example).
+    margen_dom_set_document_layout(document.get(), layout ? MARGEN_DOM_LAYOUT_PER_CALL : MARGEN_DOM_LAYOUT_OFF);
+    if (layout)
+        layoutEngine.opened(document.get());
 
     // The first frame, at time 0: the animations the style sheets ask for start here.
     if (animations)
@@ -242,10 +265,11 @@ void margen_window_release(margen_window* self)
     MARGEN_ASSERT_DOCUMENT_THREAD();
     if (!self || --self->references)
         return;
-    // A kept layout holds the document, so it goes with the window. A document the program still has is laid out for each
-    // call from now on.
+    // A layout holds the document, so it goes with the window. A document the program still has is laid out for each call from
+    // now on.
     if (self->layout)
-        margen_dom_set_document_layout(self->document.ptr(), MARGEN_DOM_LAYOUT_PER_CALL);
+        layoutEngine.closed(self->document.ptr());
+    dropWaitingTasks(self->document);
     delete self;
 }
 

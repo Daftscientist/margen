@@ -364,7 +364,13 @@ Parts 2 to 6 of this plan, as far as they can go without the style composer and 
 
 **Next.**
 
-1. The `Window` uses `TreeLayout` for its `Layout` engine (`crates/margen/src/layout.rs`, which calls `layout()` today), and `Element.getBoundingClientRect()` and the rest answer from it. The queries work as they are: the render tree answers them once it is laid out.
-2. A tree kept up to date by `stylecompose` instead of `RenderTree::update`, laid out here. That brings anchor positioning, size container queries and updates that visit only what changed. `RenderTreeDocumentLayout` does not care who built the tree; what is missing is the loop of style and layout that `LocalFrameViewLayoutContext` and the composer run together in the whole engine.
+1. ~~The `Window` uses `TreeLayout` for its `Layout` engine.~~ Done 2026-12-24 (below).
+2. ~~A tree kept up to date by `stylecompose` instead of `RenderTree::update`, laid out here.~~ Done 2026-12-24 (below).
 3. `boxpaint` and the examples read a `TreeLayout`; then `layout()` and `RendererFreeDocumentLayout` can go.
 4. The layout and compositing of a page that scrolls: a frame view for the crates with scrollbars and scroll positions.
+
+## Status, 2026-12-24 (package window-treelayout): the style composer, and the Window
+
+`TreeLayout` keeps its tree with `stylecompose::Composer`, so size container queries and anchor positioning work and an update styles only what changed. The `Window` keeps a `TreeLayout` for as long as it is open; `layout()` is not in its path any more. The decisions are in [DECISIONS.md](../DECISIONS.md), "the Window lays out a render tree that stays up to date"; the limits are in [STUBS.md](../STUBS.md), "The Layout engine on the Window" and "boxlayout, part 3".
+
+**What still uses `layout()`:** [`examples/html-to-png`](../../examples/html-to-png/README.md) and the example of [`boxpaint`](../../crates/boxpaint/README.md), which paint from its boxes; two programs of the docs site (`docs/site/programs/rust/src/bin/home-size.rs` and `layout-crate.rs`); and this crate's own tests, which compare it with `TreeLayout`. It goes when the two painting examples read a `TreeLayout` or use `paintcompose`.
