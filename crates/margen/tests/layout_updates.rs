@@ -6,6 +6,7 @@ use margen::cssom::HtmlElementCssom;
 use margen::cssom_view::{ElementCssomView, HtmlElementCssomView};
 use margen::dom::{Document, Element};
 use margen::html::{ElementHtml, HtmlElement, HtmlImageElement, HtmlInputElement};
+use margen::web_animations::DocumentWebAnimations;
 use margen::{Engine, Window, WindowInit};
 
 const LAYOUT: &[Engine] = &[Engine::Style, Engine::Layout];
