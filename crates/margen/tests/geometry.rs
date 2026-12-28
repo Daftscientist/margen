@@ -8,7 +8,7 @@ use std::sync::{Arc, Weak};
 use margen::cssom::HtmlElementCssom;
 use margen::cssom_view::{DocumentCssomView, ElementCssomView, HtmlElementCssomView, RangeCssomView};
 use margen::dom::{Document, Element, EventListener, ShadowRootInit, ShadowRootMode};
-use margen::html::{DomImplementationHtml, HtmlElement, HtmlInputElement};
+use margen::html::{DomImplementationHtml, HtmlElement, HtmlInputElement, ShadowRootHtml};
 use margen::{Engine, Window, WindowInit};
 use serde_json::Value as Json;
 
@@ -184,16 +184,16 @@ fn an_element_that_moves_is_laid_out_with_the_styles_of_its_new_place() {
 }
 
 #[test]
-fn a_shadow_root_ends_the_layout_that_was_kept() {
-    let window = window("<!doctype html><div id=host><p style='height: 30px'></p></div>", LAYOUT);
+fn a_shadow_root_shows_its_own_content() {
+    let window = window("<!doctype html><style>body { margin: 0 }</style><div id=host><p style='height: 30px; margin: 0'></p></div>", LAYOUT);
     let document = window.document();
-    let child = html_element(&document, "p");
-    assert_eq!(child.offset_height().unwrap(), 30);
-    // The child is not displayed any more. Shadow trees are not laid out yet, so the answer is an error, not the old height.
-    element(&document, "#host").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
-    let error = child.offset_height().unwrap_err();
-    assert_eq!(error.name, "NotSupportedError");
-    assert!(error.message.contains("shadow tree"), "{}", error.message);
+    let (host, child) = (html_element(&document, "#host"), html_element(&document, "p"));
+    assert_eq!((host.offset_height().unwrap(), child.offset_height().unwrap()), (30, 30));
+    // The child has no slot, so it is not displayed any more.
+    let root = element(&document, "#host").attach_shadow(&ShadowRootInit { mode: ShadowRootMode::Open, ..Default::default() }).unwrap();
+    assert_eq!((host.offset_height().unwrap(), child.offset_height().unwrap()), (0, 0));
+    root.set_inner_html("<div style='height: 12px'></div><slot></slot>").unwrap();
+    assert_eq!((host.offset_height().unwrap(), child.offset_height().unwrap(), child.offset_top().unwrap()), (42, 30, 12));
 }
 
 #[test]
@@ -229,6 +229,19 @@ fn a_document_that_outlives_its_window_still_has_geometry_and_is_freed() {
     drop(p);
     drop(window);
     assert!(watch.upgrade().is_none(), "the window's layout kept the document alive");
+
+    // What waits for the event loop (the toggle event of an element that opened) goes with the window too.
+    let alive = Arc::new(());
+    let watch = Arc::downgrade(&alive);
+    let window = self::window("<!doctype html><details><summary></summary><p>text</p></details>", LAYOUT);
+    let details = html_element(&window.document(), "details");
+    details.add_event_listener("x", Some(&EventListener::new(move |_| drop(alive.clone()))), None).unwrap();
+    let closed = details.offset_height().unwrap();
+    details.set_attribute("open", "").unwrap();
+    assert!(details.offset_height().unwrap() > closed);
+    drop(details);
+    drop(window);
+    assert!(watch.upgrade().is_none(), "a waiting event kept the document alive");
 }
 
 #[test]
@@ -281,4 +294,127 @@ fn what_layout_does_not_answer_is_an_error_that_says_so() {
     let other = document.implementation().create_html_document(Some("another")).unwrap();
     let body = html_element(&other, "body");
     assert_eq!((body.offset_width().unwrap(), body.get_client_rects().unwrap().length()), (0, 0));
+}
+
+/// Boxes that ended the program in the layout without a render tree, which a window used before (KI-72).
+#[test]
+fn sizes_from_the_content_and_tables_with_missing_cells() {
+    let window = window(
+        "<!doctype html><style>body { margin: 0; font: 20px/20px Ahem } table { border-collapse: collapse } td { padding: 0; border: 2px solid; \
+         width: 20px; height: 20px }</style><div id=min style='width: min-content'>XX X</div><div id=max style='width: max-content'>XX X</div>\
+         <div id=fit style='max-width: fit-content; height: 10px'></div><div id=floor style='width: 0; min-width: min-content'>XX X</div>\
+         <table id=table><tr><td><td rowspan=2><tr><td><tr><td></table>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let width = |selector| html_element(&document, selector).offset_width().unwrap();
+    let words = |selector| html_element(&document, selector).client_height().unwrap() / 20;
+    assert!(width("#min") > 0 && width("#min") < width("#max"), "{} {}", width("#min"), width("#max"));
+    assert_eq!(width("#floor"), width("#min"));
+    assert_eq!((words("#min"), words("#max")), (2, 1));
+    assert_eq!(html_element(&document, "#fit").offset_height().unwrap(), 10);
+    assert_eq!(html_element(&document, "#table").offset_height().unwrap(), 3 * 20 + 4 * 2, "three rows and their shared borders");
+    assert_eq!(width("#table"), 2 * 20 + 3 * 2);
+}
+
+#[test]
+fn a_rectangle_has_the_transforms_in_three_dimensions() {
+    let page = "<!doctype html><style>body { margin: 0 } div { width: 200px; height: 200px } .turned { transform: rotateY(-60deg) } \
+        .back { transform: rotateY(60deg) }</style>\
+        <div class=turned style='transform-style: preserve-3d'><div class=back id=space></div></div><div class=turned><div class=back id=flat></div></div>";
+    let window = window(page, LAYOUT);
+    let width = |selector| element(&window.document(), selector).get_bounding_client_rect().unwrap().width();
+    // Turned there and back in the same space it is as wide as it was; flat, each turn halves it.
+    assert_eq!((width("#space").round(), width("#flat").round()), (200.0, 50.0));
+}
+
+/// Text in an element with `display: contents` is content of the box around that element, so the line has at least the height
+/// that box gives it, also in a page without a doctype, where a box without text of its own gives none.
+#[test]
+fn text_in_display_contents_is_content_of_the_box_around_it() {
+    for doctype in ["<!doctype html>", ""] {
+        let page = format!(
+            "{doctype}<style>body {{ line-height: 60px }}</style><p id=short><i style='display: contents; line-height: 4px'>x</i></p>\
+             <p id=inner><b><i style='display: contents; line-height: 4px'>x</i></b></p><p id=nested><i style='line-height: 4px'>x</i></p>"
+        );
+        let window = window(&page, LAYOUT);
+        let height = |selector| html_element(&window.document(), selector).offset_height().unwrap();
+        assert_eq!((height("#short"), height("#inner")), (60, 60), "{doctype}");
+        // An inline box is no "display: contents": without a doctype its own line height counts alone.
+        assert_eq!(height("#nested") < 60, doctype.is_empty());
+    }
+}
+
+/// `line-clamp` has no effect on a box with columns, whatever clamps the lines around it.
+#[test]
+fn columns_do_not_clamp_their_lines() {
+    let page = "<!doctype html><style>body { line-height: 20px } div { columns: 1 }</style><div id=t style='STYLE'>one<br>two<br>three</div>";
+    let height = |style: &str| {
+        let window = window(&page.replace("STYLE", style), LAYOUT);
+        html_element(&window.document(), "#t").offset_height().unwrap()
+    };
+    assert_eq!((height("line-clamp: 2"), height("line-clamp: 2; columns: auto")), (60, 40));
+}
+
+/// `display: ruby` arranges the content of an inline box or a block container. A form control, a fieldset and an `<svg>`
+/// arrange their own content whatever `display` says, so the ruby types are to them what `inline` is. Their children still get an
+/// inline `display`, like all children of an element with a ruby type, which a slider's track and a `<legend>` show in their size.
+#[test]
+fn a_control_with_a_ruby_display_type_is_still_a_control() {
+    let elements = [
+        "<button id=t style='display: DISPLAY'>two<b>words</b></button>",
+        "<input id=t type=reset style='display: DISPLAY'>",
+        "<input id=t value=text style='display: DISPLAY'>",
+        "<input id=t type=range style='display: DISPLAY'>",
+        "<input id=t type=file style='display: DISPLAY'>",
+        "<select id=t style='display: DISPLAY'><option>one</select>",
+        "<textarea id=t style='display: DISPLAY'>text</textarea>",
+        "<fieldset id=t style='display: DISPLAY'><legend>name</legend>text</fieldset>",
+        "<svg id=t style='display: DISPLAY'><text>text</text></svg>",
+    ];
+    let places = ["PAGE", "<ruby>PAGE</ruby>", "<ruby>PAGE<rt>note</rt></ruby>", "<ruby>base<rt>PAGE</rt></ruby>", "<ruby style='display: block ruby'>PAGE base</ruby>"];
+    let size = |page: &str| {
+        let window = window(page, LAYOUT);
+        let rect = element(&window.document(), "#t").get_bounding_client_rect().unwrap();
+        (rect.width(), rect.height())
+    };
+    let mut wrong = String::new();
+    for element in elements {
+        for place in places {
+            let page = |display: &str| format!("<!DOCTYPE html>{}", place.replace("PAGE", &element.replace("DISPLAY", display)));
+            let expected = size(&page("inline"));
+            assert!(expected.0 > 0.0 && expected.1 > 0.0, "{}", page("inline"));
+            for display in ["ruby", "ruby-base"] {
+                let found = size(&page(display));
+                let children_show_it = element.contains("type=range") || element.starts_with("<fieldset");
+                if children_show_it {
+                    assert!(found.0 > 0.0 && found.1 > 0.0, "{}", page(display));
+                } else if found != expected {
+                    wrong += &format!("{}\n  {found:?}, with display: inline {expected:?}\n", page(display));
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong}");
+}
+
+/// Layout scrolls a container to a snap position by itself: "content must come to rest on a snap position" (CSS Scroll
+/// Snap 1, `mandatory`). A window has no mouse and no painter to tell about it.
+#[test]
+fn a_scroll_container_comes_to_rest_on_its_snap_position() {
+    let window = window(
+        "<!DOCTYPE html><style>body { margin: 0 } #box { display: flex; width: 100px; height: 50px; overflow: hidden; scroll-snap-type: x mandatory }
+         #box > * { flex: none; width: 300px; height: 10px } #box > .snap { width: 60px; scroll-snap-align: center }</style>
+         <div id=box><div></div><div class=snap></div><div></div></div>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let (container, item) = (element(&document, "#box"), element(&document, ".snap"));
+    // The middle of the item, at 330px, is in the middle of the container, which is 100px wide.
+    assert_eq!(container.scroll_left().unwrap(), 280);
+    assert_eq!(item.get_bounding_client_rect().unwrap().x(), 20.0);
+    // The item keeps its place in the container when the content before it grows.
+    element(&document, "#box > div").set_attribute("style", "width: 400px").unwrap();
+    assert_eq!(item.get_bounding_client_rect().unwrap().x(), 20.0);
+    assert_eq!(container.scroll_left().unwrap(), 380);
 }

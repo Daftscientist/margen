@@ -6,6 +6,7 @@
 #include <WebCore/DocumentGeometry.h>
 #include <WebCore/LayoutSize.h>
 #include <memory>
+#include <optional>
 #include <wtf/Ref.h>
 #include <wtf/TZoneMalloc.h>
 #include <wtf/text/WTFString.h>
@@ -22,8 +23,11 @@ namespace Layout {
 // renderer (layout/algorithms/g5), LineLayout, and the frame view's layout driver.
 //
 // Renderers do not know that code. They ask the layout services of their document for it (rendering/stage), and bind to the
-// services they find when they are created. So the services come first: create this object, then the document's render tree,
-// then call layout(). Destroy the tree before this object, which shuts the services down.
+// services they find when they are created. So the services come first: create this object, then have the style composer build
+// the document's render tree, then call layout(). Destroy the tree before this object, which shuts the services down.
+//
+// The composer drives layout: while it resolves style it lays out what a style depends on (the size of a query container, the
+// place of an anchor). It finds this layout through the services too, so neither includes the other.
 //
 // In the whole engine every document gets these services, with those of painting and compositing, by itself
 // (registerIntegratedRenderStageInstaller); there this class is not used.
@@ -38,11 +42,12 @@ public:
         Ok,
         // The document has no render tree.
         NoRenderTree,
-        // The tree has a box that cannot be laid out without the style composer or a painter; `detail` names it and why.
+        // The tree has a box that cannot be laid out without a page or a painter; `detail` names it and why.
         Unsupported,
     };
 
-    // Lays out what changed in the render tree since the last call: all of it the first time.
+    // Brings the styles, the render tree and the layout up to date with the document. Only what changed since the last call is
+    // done again; the first time, that is everything.
     Status layout(String& detail);
 
     // The geometry of the last layout. There is none after a call to layout() that failed, while a box waits for layout because
@@ -66,7 +71,10 @@ private:
 
     const Ref<Document> m_document;
     const std::unique_ptr<RenderTreeStageScope> m_services;
-    IntSize m_viewportSize;
+    std::optional<IntSize> m_viewportSize;
+    // What the last look for unsupported content found, and how often style had been resolved then.
+    String m_unsupported;
+    std::optional<unsigned> m_checkedStyleUpdates;
     bool m_isLaidOut { false };
 };
 
