@@ -331,6 +331,28 @@ fn an_animation_ends_when_its_pseudo_element_goes() {
     assert_eq!(animations().len(), 0);
 }
 
+/// Each new option changes what is in the select's slot. The time for all of them must not grow with their square: 10,000 options
+/// took 10 seconds, and take a few milliseconds.
+#[test]
+fn a_select_on_a_page_that_is_laid_out_takes_many_options() {
+    let window = window("<!doctype html><select><option>a</select>", LAYOUT);
+    let document = window.document();
+    let select = html_element(&document, "select");
+    let width = select.offset_width().unwrap();
+
+    let start = std::time::Instant::now();
+    for _ in 0..10_000 {
+        select.append_child(&document.create_element("option", None).unwrap()).unwrap();
+    }
+    let last = document.create_element("option", None).unwrap();
+    last.set_text_content(Some("a much longer option"));
+    select.append_child(&last).unwrap();
+    assert!(start.elapsed().as_secs() < 5, "{:?}", start.elapsed());
+
+    assert!(select.offset_width().unwrap() > width);
+    assert_eq!(document.query_selector_all("option").unwrap().length(), 10_002);
+}
+
 #[test]
 fn a_window_goes_on_when_what_it_cannot_lay_out_is_gone() {
     let window = window("<!doctype html><style>p { margin: 0; height: 10px } .auto { content-visibility: auto }</style><section><p></p></section>", LAYOUT);
