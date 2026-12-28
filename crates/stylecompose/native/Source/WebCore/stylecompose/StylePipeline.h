@@ -57,6 +57,10 @@ public:
     // then the document element. (Was Adjuster::propagateToDocumentElementAndInitialContainingBlock, T-P1-adjuster.)
     static void propagateRootToUpdate(Style::Update&, const Document&, const Style::StyleViewportInputs&);
 
+    // The computed style of the document element. The writing mode of the page, which can come from the body, is written into the
+    // style that the element's renderer uses, and "inherit" and getComputedStyle() must not see it. Null when the two are the same.
+    static std::unique_ptr<Style::ComputedStyle> computedDocumentElementStyle(const Document&, const Style::ComputedStyle& usedStyle);
+
     // Counters since process start, for checks and for the crate's Rust API, which reports what one update did: every tree
     // resolution that went through the pipeline, the updates it applied between interleaved layouts, the elements whose
     // style was resolved (again), and the renderers made for elements, their ::before and ::after, and text nodes.

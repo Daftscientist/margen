@@ -6,7 +6,7 @@
 
 int main() {
     margen::Window window({
-        .html = "<!doctype html><div style='display: flex'>Lemon</div>",
+        .html = "<!doctype html><div style='content-visibility: auto'>Lemon</div>",
         .engines = { margen::Engine::Style, margen::Engine::Layout },
     });
     auto div = window.document().query_selector("div").value();

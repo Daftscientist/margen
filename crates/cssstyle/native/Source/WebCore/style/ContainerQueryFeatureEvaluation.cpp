@@ -83,27 +83,33 @@ static EvaluationResult evaluateSizeFeature(const Feature& feature, const Featur
     return evaluate(feature, *context.container, context.conversionData);
 }
 
+// A container's size keeps its fraction, unlike the whole pixels that script gets for a box.
+static LayoutUnit adjustSizeForAbsoluteZoom(LayoutUnit size, float absoluteZoom)
+{
+    return absoluteZoom == 1 ? size : LayoutUnit { size / absoluteZoom };
+}
+
 static EvaluationResult evaluateWidth(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    auto width = Style::adjustForAbsoluteZoomFactor(container.contentBoxSize->width(), container.absoluteZoom);
+    auto width = adjustSizeForAbsoluteZoom(container.contentBoxSize->width(), container.absoluteZoom);
     return evaluateLengthFeature(feature, width, conversionData);
 }
 
 static EvaluationResult evaluateHeight(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    auto height = Style::adjustForAbsoluteZoomFactor(container.contentBoxSize->height(), container.absoluteZoom);
+    auto height = adjustSizeForAbsoluteZoom(container.contentBoxSize->height(), container.absoluteZoom);
     return evaluateLengthFeature(feature, height, conversionData);
 }
 
 static EvaluationResult evaluateInlineSize(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    auto logicalWidth = Style::adjustForAbsoluteZoomFactor(*container.contentBoxLogicalWidth, container.absoluteZoom);
+    auto logicalWidth = adjustSizeForAbsoluteZoom(*container.contentBoxLogicalWidth, container.absoluteZoom);
     return evaluateLengthFeature(feature, logicalWidth, conversionData);
 }
 
 static EvaluationResult evaluateBlockSize(const MQ::Feature& feature, const Style::ContainerQueryFacts& container, const CSSToLengthConversionData& conversionData)
 {
-    auto logicalHeight = Style::adjustForAbsoluteZoomFactor(*container.contentBoxLogicalHeight, container.absoluteZoom);
+    auto logicalHeight = adjustSizeForAbsoluteZoom(*container.contentBoxLogicalHeight, container.absoluteZoom);
     return evaluateLengthFeature(feature, logicalHeight, conversionData);
 }
 
