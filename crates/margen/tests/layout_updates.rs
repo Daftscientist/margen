@@ -5,7 +5,7 @@ use boxlayout::TreeLayout;
 use margen::cssom::HtmlElementCssom;
 use margen::cssom_view::{ElementCssomView, HtmlElementCssomView};
 use margen::dom::{Document, Element};
-use margen::html::{ElementHtml, HtmlElement, HtmlImageElement, HtmlInputElement};
+use margen::html::{ElementHtml, HtmlElement, HtmlImageElement, HtmlInputElement, HtmlOptionElement, HtmlSelectElement};
 use margen::{Engine, Window, WindowInit};
 
 const LAYOUT: &[Engine] = &[Engine::Style, Engine::Layout];
@@ -268,6 +268,32 @@ fn a_change_reaches_what_is_far_from_it() {
         assert_ne!(before, expected, "{name}: the change does nothing");
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn a_container_query_sees_the_fraction_of_a_size() {
+    let page = "<!doctype html><style>#c { container-type: size; width: 100.5px; height: 50.5px } @container (width > 100px) and (height = 50.5px) \
+        { p { order: 1 } }</style><div id=c><p></p></div><div id=c style='zoom: 2'><p></p></div>";
+    let window = window(page, LAYOUT);
+    let all = window.document().query_selector_all("p").unwrap();
+    for index in 0..2 {
+        let p = Element::downcast(&all.item(index).unwrap().unwrap()).unwrap();
+        assert_eq!(window.get_computed_style(&p, None).unwrap().get_property_value("order").unwrap(), "1", "{index}");
+    }
+}
+
+#[test]
+fn a_select_goes_back_to_its_first_option() {
+    for style in ["", "<style>select, select::picker(select) { appearance: base-select }</style>"] {
+        let page = format!("<!doctype html>{style}<select><option disabled>none<optgroup><option>a<option>b</optgroup></select>");
+        let window = window(&page, LAYOUT);
+        let select = HtmlSelectElement::downcast(&element(&window.document(), "select")).unwrap();
+        html_element(&window.document(), "select").offset_width().unwrap();
+        select.set_value("b").unwrap();
+        let options = window.document().query_selector_all("option").unwrap();
+        HtmlOptionElement::downcast(&options.item(2).unwrap().unwrap()).unwrap().set_selected(false).unwrap();
+        assert_eq!(select.value(), "a", "{style}");
+    }
 }
 
 #[test]
