@@ -165,7 +165,7 @@ Two results, which test different things and are not added together:
 | Loading of style sheets, fonts and images | none | n/a | 72 of 134 | 53.7% | 54 of 90 | 60.0% |
 | **All** | **33,032 of 35,268** | **93.7%** | **260,955 of 324,048** | **80.5%** | **32,736 of 41,578** | **78.7%** |
 
-Measured on 2026-12-25 at commit [`5f33d845`](https://github.com/Daftscientist/margen/commit/5f33d845d7212ea82abbc502e05fb448b2af64d3), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-25 at commit [`e7ecfbeb`](https://github.com/Daftscientist/margen/commit/e7ecfbeb6b1d622032609625d5ad09aeea194709), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -231,7 +231,7 @@ Video, audio, WebGL, WebRTC, service workers and storage are not part of it.
 
 ## Build it
 
-You need Linux, clang 20 and a few system libraries. Each crate builds and tests on its own:
+You need clang 20 and a few system libraries. The core crates build and pass their tests on [Linux, macOS and Windows](docs/PLATFORMS.md), each on its own:
 
 ```bash
 cargo test -p cssparse     # a small one to start with

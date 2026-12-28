@@ -41,7 +41,12 @@ void exitProcess(int status)
 
 void terminateProcess(int status)
 {
+#if USE(MARGEN_PLATFORM)
+    // The C standard's name for it.
+    _Exit(status);
+#else
     _exit(status);
+#endif
 }
 
 }

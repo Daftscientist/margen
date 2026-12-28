@@ -60,7 +60,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 |---|---|
 | Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`webnames`](../internal/webnames/README.md) (headers only: the HTML name table and `QualifiedName`) |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
+| System libraries | That of `margen-wtf` (ICU). HarfBuzz and libxml2 headers must be installed. |
 
 ## Inside: the C++ it compiles
 
@@ -86,7 +86,7 @@ The C functions that Rust calls in the C++ are declared once, in [include/margen
 cargo test -p htmlparse
 ```
 
-Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
+Setup (clang 20 and the ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
 Tests: [tests/tokenize.rs](tests/tokenize.rs) covers doctypes and tags, attributes, character references, comments, processing instructions and their lookalikes, raw text in `<script>` and `<style>`, `<title>` and empty input. The example above runs as a documentation test.
 

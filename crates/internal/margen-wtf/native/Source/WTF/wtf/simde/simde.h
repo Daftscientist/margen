@@ -27,7 +27,8 @@
 #include <wtf/Compiler.h>
 #include <wtf/Platform.h>
 
-#if CPU(ARM64) && OS(DARWIN)
+/* Margen: on margen-platform (no OS(), see PlatformOS.h) every ARM64 target uses the compiler's NEON types directly. */
+#if CPU(ARM64) && (OS(DARWIN) || USE(MARGEN_PLATFORM))
 
 // Use the built-in precompiled module to avoid parsing ~170k LoC
 // in every translation unit.
@@ -4378,7 +4379,7 @@ ALWAYS_INLINE void simde_mm_pause()
     asm volatile("isb\n");
 }
 
-#else // !(CPU(ARM64) && OS(DARWIN))
+#else // !(CPU(ARM64) && (OS(DARWIN) || USE(MARGEN_PLATFORM)))
 
 #if !CPU(ARM64)
 #ifndef SIMDE_ARM_NEON_A32V8_NO_NATIVE
@@ -4398,6 +4399,10 @@ ALWAYS_INLINE void simde_mm_pause()
 
 IGNORE_WARNINGS_BEGIN("constant-conversion")
 IGNORE_WARNINGS_BEGIN("uninitialized")
+#if defined(__wasm__)
+// Clang has no _Float16 for WebAssembly, which SIMDe only knows about Emscripten's.
+#define SIMDE_FLOAT16_API SIMDE_FLOAT16_API_PORTABLE
+#endif
 #include <wtf/simde/arm/neon.h>
 #include <wtf/simde/arm/sve.h>
 IGNORE_WARNINGS_END
@@ -4407,4 +4412,4 @@ IGNORE_WARNINGS_END
 #pragma pop_macro("_MSC_VER")
 #endif
 
-#endif // CPU(ARM64) && OS(DARWIN)
+#endif // CPU(ARM64) && (OS(DARWIN) || USE(MARGEN_PLATFORM))

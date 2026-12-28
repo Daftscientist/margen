@@ -134,7 +134,7 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 - The output functions `boxes`, `record` and `rasterize`, when the painting crates join the window.
 - A choice of `fonts` (today the bundled ones, and those a page loads with `@font-face` through the `Load` engine).
 - One package per crate, as the design asks; today `margen` holds everything.
-- Windows and macOS builds of the library.
+- Windows and macOS packages of the library. The crate builds it there and its tests pass ([docs/PLATFORMS.md](../../docs/PLATFORMS.md)), on Windows only with [a linker option](../../docs/PLATFORMS.md#the-linker-option-on-windows) that you set; no package or other language uses those builds yet.
 
 ## What is in the crate
 

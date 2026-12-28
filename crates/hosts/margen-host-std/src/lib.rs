@@ -10,6 +10,8 @@
 //! | Memory pages | the global allocator, page-aligned and zeroed |
 //! | Stack bounds | the threads this host starts know their stack; other threads assume [`FOREIGN_STACK_SIZE`] |
 //! | Threads, thread-local slots, locks | `std::thread`, `thread_local!`, `std::sync` |
+//! | Files | `std::fs` |
+//! | Time zone, memory use | the C library's local time; `/proc`, `proc_pid_rusage` or the Windows memory calls |
 //! | Fonts | the system's font directories, read with a small OpenType name reader (see [`fonts`]) |
 //!
 //! # Installing
@@ -25,9 +27,11 @@
 //! assert!(margen_platform::time::monotonic_nanos() >= now);
 //! ```
 
+mod files;
 mod pages;
 mod stack;
 mod sync;
+mod system;
 mod threads;
 
 pub mod fonts;
@@ -36,7 +40,7 @@ use std::ptr::NonNull;
 use std::sync::OnceLock;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use margen_platform::{AlreadyInstalled, Fonts, Platform, StackRange, Threads, Unavailable};
+use margen_platform::{AlreadyInstalled, Files, Fonts, LocalTimeOffset, MemoryStatus, Platform, StackRange, Threads, Unavailable};
 
 pub use stack::FOREIGN_STACK_SIZE;
 
@@ -121,6 +125,26 @@ impl Platform for StdHost {
 
     fn fonts(&self) -> Option<&dyn Fonts> {
         Some(&self.fonts)
+    }
+
+    fn files(&self) -> Option<&dyn Files> {
+        Some(&files::SystemFiles)
+    }
+
+    fn local_time_offset(&self, unix_seconds: i64) -> LocalTimeOffset {
+        system::local_time_offset(unix_seconds)
+    }
+
+    fn memory_status(&self) -> Option<MemoryStatus> {
+        system::memory_status()
+    }
+
+    fn processor_count(&self) -> usize {
+        std::thread::available_parallelism().map_or(1, |count| count.get())
+    }
+
+    fn process_id(&self) -> u32 {
+        std::process::id()
     }
 }
 

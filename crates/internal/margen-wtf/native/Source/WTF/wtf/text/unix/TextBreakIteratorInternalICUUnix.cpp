@@ -24,16 +24,23 @@
 
 namespace WTF {
 
+// LC_MESSAGES is POSIX's; on margen-platform only the C standard's categories are assumed.
+#if USE(MARGEN_PLATFORM)
+static constexpr int localeCategory = LC_CTYPE;
+#else
+static constexpr int localeCategory = LC_MESSAGES;
+#endif
+
 const char* currentSearchLocaleID()
 {
-    if (auto* localeDefault = setlocale(LC_MESSAGES, nullptr))
+    if (auto* localeDefault = setlocale(localeCategory, nullptr))
         return localeDefault;
     return "";
 }
 
 const char* currentTextBreakLocaleID()
 {
-    if (auto* localeDefault = setlocale(LC_MESSAGES, nullptr))
+    if (auto* localeDefault = setlocale(localeCategory, nullptr))
         return localeDefault;
     return "en_us";
 }

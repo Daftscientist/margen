@@ -87,7 +87,7 @@ crates() {
   # instead of reading the old one's.
   docker run --rm -v "$PWD:/src" -w /src -v "$WORK/target:/src/target" -v "$WORK/cargo-registry:/root/.cargo/registry" \
     -v "$WORK/out:/out" -e CRATES -e JOBS -e OUT=/out \
-    -e SCCACHE_GHA_ENABLED=true -e SCCACHE_GHA_VERSION="margen-cargo-$IMAGE_TAG-$CACHE_NAME" "${args[@]}" \
+    -e SCCACHE_GHA_ENABLED=true -e SCCACHE_GHA_RW_MODE -e SCCACHE_GHA_VERSION="margen-cargo-$IMAGE_TAG-$CACHE_NAME" "${args[@]}" \
     "$IMAGE" bash scripts/gha-build/crates.sh
   echo "--- results"; cat "$WORK/out/results.txt" 2>/dev/null
   echo "--- compiler cache"; cat "$WORK/out/sccache.txt" 2>/dev/null

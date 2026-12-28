@@ -25,13 +25,9 @@
 #![no_std]
 
 extern crate alloc;
-// A form's file entries name their file by its path on the host's file system, which only `std` can spell (the
-// engine reads the file when the form is sent; docs/STUBS.md, "FormData file lengths"). The one use of `std` here.
-extern crate std;
 
 use alloc::{borrow::ToOwned, string::String, vec::Vec};
 use core::ffi::c_char;
-use std::path::{Path, PathBuf};
 
 // The native code needs WTF and the WebCore base; make sure their static library is part of the link.
 extern crate margen_wtf;
@@ -580,16 +576,16 @@ pub fn sanitize_suggested_filename(name: &str) -> String {
 pub enum FormEntry {
     Text { name: String, value: String },
     /// A file: its name, its content type (empty for `application/octet-stream`) and the path its contents come
-    /// from (`None` for an empty file).
-    File { name: String, filename: String, content_type: String, path: Option<PathBuf> },
+    /// from (`None` for an empty file), as the platform host spells paths: UTF-8, read when the form is sent.
+    File { name: String, filename: String, content_type: String, path: Option<String> },
 }
 
 impl FormEntry {
     pub fn text(name: &str, value: &str) -> FormEntry {
         FormEntry::Text { name: name.into(), value: value.into() }
     }
-    pub fn file(name: &str, filename: &str, content_type: &str, path: Option<&Path>) -> FormEntry {
-        FormEntry::File { name: name.into(), filename: filename.into(), content_type: content_type.into(), path: path.map(Path::to_path_buf) }
+    pub fn file(name: &str, filename: &str, content_type: &str, path: Option<&str>) -> FormEntry {
+        FormEntry::File { name: name.into(), filename: filename.into(), content_type: content_type.into(), path: path.map(ToOwned::to_owned) }
     }
 }
 
@@ -620,7 +616,7 @@ impl FormData {
             let paths: Vec<String> = entries
                 .iter()
                 .map(|entry| match entry {
-                    FormEntry::File { path: Some(path), .. } => path.to_string_lossy().into_owned(),
+                    FormEntry::File { path: Some(path), .. } => path.clone(),
                     _ => String::new(),
                 })
                 .collect();

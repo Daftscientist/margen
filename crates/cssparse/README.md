@@ -82,7 +82,7 @@ Everything is in [src/lib.rs](src/lib.rs).
 |---|---|
 | Margen crates | [`margen-wtf`](../internal/margen-wtf/README.md), [`webnames`](../internal/webnames/README.md), [`webdata`](../internal/webdata/README.md), [`gfxtypes`](../internal/gfxtypes/README.md), [`resload`](../support/resload/README.md) (loader options and cached resources), [`fontvalues`](../internal/fontvalues/README.md) (font values). No Skia, paint crate, font backend or fontconfig |
 | Build | [`margen-build`](../internal/margen-build/README.md), `cc` |
-| System libraries | Those of `margen-wtf` (GLib, ICU). GLib, HarfBuzz and libxml2 headers must be installed. |
+| System libraries | That of `margen-wtf` (ICU). HarfBuzz and libxml2 headers must be installed. |
 
 ## Inside: the C++ it compiles
 
@@ -112,7 +112,7 @@ The C functions that Rust calls in the C++ are declared once, in [include/margen
 cargo test -p cssparse
 ```
 
-Setup (clang 20 and the GLib, ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build). The first build compiles several hundred WebKit files and takes a while.
+Setup (clang 20 and the ICU, HarfBuzz and libxml2 development packages) is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build). The first build compiles several hundred WebKit files and takes a while.
 
 Tests: [tests/tokenize.rs](tests/tokenize.rs) covers the tokenizer, and [tests/parse.rs](tests/parse.rs) covers value and declaration serialization, selectors, rule order, and `@import`, `@namespace` and `@layer` handling. The example above runs as a documentation test.
 
