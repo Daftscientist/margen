@@ -6,7 +6,7 @@
 [![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: Document › **Style** › Layout › Paint. See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Document › **Style** › Layout › Paint. The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 A style sheet says what should apply; computing style decides what does. For every element, this crate collects the rules whose selectors match, orders the declarations by origin, importance, specificity and order, substitutes custom properties, and turns each value into a computed value: `2em` becomes `32px`, `color: inherit` becomes the parent's colour, and a media query decides whether its rules count at all. It is the same C++ that WebKit runs, working on a document from [`domtree`](../domtree/README.md) and [`markdom`](../markdom/README.md).
 

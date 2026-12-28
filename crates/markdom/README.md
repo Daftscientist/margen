@@ -6,7 +6,7 @@
 [![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: **Document** › Style › Layout › Paint (turns text into the document that later steps read). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: **Document** › Style › Layout › Paint (turns text into the document that later steps read). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 Turning HTML into a DOM tree takes more than tokenizing. The HTML Standard's tree builder decides where every token goes: it adds the `<html>`, `<head>` and `<body>` you left out, closes a `<p>` when the next one starts, puts table rows inside an implied `<tbody>`, and repairs misnested tags like `<b><i>x</b>y</i>`. This crate is WebKit's tree builder, fed by the tokenizer from [`htmlparse`](../htmlparse/README.md), and it fills a [`domtree`](../domtree/README.md) document. It also includes the fragment parser behind `innerHTML`, and WebKit's XML parser (built on libxml2) for XML and XHTML. Unlike HTML, XML keeps the case of names and treats well-formedness errors as fatal; like a browser, the parser then produces an error document instead.
 

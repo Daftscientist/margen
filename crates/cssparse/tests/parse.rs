@@ -975,3 +975,20 @@ fn gap_rule_insets() {
         }
     }
 }
+
+#[test]
+fn alphabetic_alone_is_a_text_edge() {
+    assert_round_trips("text-box-edge", &["alphabetic", "cap alphabetic", "ideographic alphabetic", "text"]);
+    assert_serializes("text-box-edge", &[("text alphabetic", "alphabetic")]);
+    assert_rejects("text-box-edge", &["alphabetic text", "alphabetic alphabetic", "alphabetic cap"]);
+    assert_serializes("text-box", &[("trim-both alphabetic", "alphabetic"), ("text alphabetic trim-end", "trim-end alphabetic")]);
+    assert_rejects("text-box", &["cap trim-both alphabetic", "alphabetic text"]);
+}
+
+#[test]
+fn a_number_in_webkit_perspective_is_in_pixels() {
+    assert_serializes("-webkit-perspective", &[("1000", "1000px"), ("0", "0px"), ("25px", "25px"), ("none", "none")]);
+    assert_rejects("-webkit-perspective", &["-10", "calc(1000)", "10 10", "10%"]);
+    // the standard property takes lengths only
+    assert_rejects("perspective", &["1000", "calc(1000)"]);
+}

@@ -6,7 +6,7 @@
 [![Status: done](https://img.shields.io/badge/status-done-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
-Where it sits: **Document** › Style › Layout › Paint (the document every later step reads). See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: **Document** › Style › Layout › Paint (the document every later step reads). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 The DOM is the tree of nodes a browser builds from a page and that scripts change through calls like `appendChild`, `setAttribute` and `querySelector`. This crate is WebKit's implementation of that tree, cut away from everything above it. No style computation, no layout, no painting, no loading.
 

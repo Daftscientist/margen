@@ -32,6 +32,7 @@ namespace Style {
 
 // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
 //               [ text | alphabetic | ideographic | ideographic-ink ]?
+//             | alphabetic
 // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
 
 struct TextEdgePair {
@@ -41,6 +42,10 @@ struct TextEdgePair {
     template<typename... F> constexpr  decltype(auto) switchOn(F&&... f) const
     {
         auto visitor = WTF::makeVisitor(std::forward<F>(f)...);
+
+        // `alphabetic` alone is the shortest form of `text alphabetic`.
+        if (over == TextEdgeOver::Text && under == TextEdgeUnder::Alphabetic)
+            return visitor(under);
 
         switch (over) {
         case TextEdgeOver::Text:

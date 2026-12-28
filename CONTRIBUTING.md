@@ -15,10 +15,13 @@ Everyone taking part is expected to follow the [code of conduct](CODE_OF_CONDUCT
 
 ## Setup
 
-You need Rust (stable), clang 20 and the development packages for ICU, HarfBuzz and libxml2. On Linux:
+You need Rust (stable), clang 20 and the development packages of the libraries Margen links. On Ubuntu 24.04:
 
 ```bash
-sudo apt install clang-20 lld-20 pkg-config libicu-dev libharfbuzz-dev libxml2-dev
+sudo apt install build-essential clang-20 lld-20 pkg-config \
+  libicu-dev libharfbuzz-dev libxml2-dev libfontconfig-dev \
+  libfreetype-dev libexpat1-dev zlib1g-dev libpng-dev \
+  libjpeg-turbo8-dev libwebp-dev liblcms2-dev
 ```
 
 The crates also build on macOS and Windows; [docs/PLATFORMS.md](docs/PLATFORMS.md) says with what, and which [linker option](docs/PLATFORMS.md#the-linker-option-on-windows) Windows needs.
