@@ -57,6 +57,7 @@
 #include "StyleDocumentScope.h"
 #include "StyleExtractorGenerated.h"
 #include "StyleInterpolation.h"
+#include "StylePipeline.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePropertyShorthand.h"
 #include "StyleResolver.h"
@@ -617,8 +618,14 @@ static RefPtr<CSSValue> usedValue(UsedValueState& state, CSSPropertyID property)
     }
 }
 
-template<typename F> static decltype(auto) withUsedValues(const ComputedStyle& style, CSSPropertyID property, CSSValuePool& pool, const RenderElement* renderer, ExtractorState::PropertyValueType valueType, Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudo, bool allowVisited, F&& consume)
+template<typename F> static decltype(auto) withUsedValues(const ComputedStyle& usedStyle, CSSPropertyID property, CSSValuePool& pool, const RenderElement* renderer, ExtractorState::PropertyValueType valueType, Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudo, bool allowVisited, F&& consume)
 {
+    // The root's style has the writing mode of the page, which can be the body's.
+    std::unique_ptr<ComputedStyle> documentElementStyle;
+    if (property == CSSPropertyWritingMode && !pseudo && &element == element.document().documentElement())
+        documentElementStyle = StylePipeline::computedDocumentElementStyle(protect(element.document()), usedStyle);
+    auto& style = documentElementStyle ? *documentElementStyle : usedStyle;
+
     HashMap<CSSPropertyID, Ref<CSSValue>> values;
     ExtractorState lower { .valueType = valueType, .style = style, .usedValues = &values, .isDocumentElement = &element == element.document().documentElement(), .allowVisitedStyle = allowVisited, .pool = pool };
     UsedValueState state { lower, renderer, element };

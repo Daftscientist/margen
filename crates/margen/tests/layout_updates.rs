@@ -172,6 +172,18 @@ const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
     ("the number of lines of a line clamp",
         "<div id=c style='line-clamp: 2'><p>one<br>two</p><p>three</p></div>",
         |doc| element(doc, "#c").set_attribute("style", "line-clamp: 1").unwrap()),
+    ("the writing mode of the body, which the page takes",
+        "<html style='writing-mode: horizontal-tb'><body style='writing-mode: vertical-rl'><div>words</div>",
+        |doc| element(doc, "body").set_attribute("style", "").unwrap()),
+    ("containment of the body, which keeps its writing mode from the page",
+        "<html style='writing-mode: horizontal-tb'><body style='writing-mode: vertical-rl'><div>words</div>",
+        |doc| element(doc, "body").set_attribute("style", "writing-mode: vertical-rl; contain: layout").unwrap()),
+    ("the writing mode of the body, when the page has its own",
+        "<html style='writing-mode: vertical-lr'><body style='writing-mode: horizontal-tb'><div>words</div>",
+        |doc| element(doc, "body").set_attribute("style", "color: red").unwrap()),
+    ("something small in a page that has the writing mode of the body",
+        "<html style='writing-mode: horizontal-tb'><body style='writing-mode: vertical-rl'><div id=t>words</div>",
+        |doc| element(doc, "#t").set_attribute("style", "padding: 5px").unwrap()),
     ("where counters start",
         "<style>#c { counter-reset: n 9 } #t { counter-increment: n 991 } u::after { content: counters(n, '.') }</style>\
          <div id=c><div id=d><i id=t></i></div><u></u></div>",
@@ -217,6 +229,38 @@ fn a_change_reaches_what_is_far_from_it() {
         assert_ne!(before, expected, "{name}: the change does nothing");
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn the_root_element_answers_with_its_own_writing_mode() {
+    let page = "<!doctype html><html style='writing-mode: horizontal-tb; line-height: 20px'><body style='writing-mode: vertical-rl; margin: 0'><p style='margin: 0'>words</p>";
+    let window = window(page, LAYOUT);
+    let document = window.document();
+    let writing_mode = |selector| window.get_computed_style(&element(&document, selector), None).unwrap().get_property_value("writing-mode").unwrap();
+    let p = html_element(&document, "p");
+    // The page is laid out with the one of the body: the line stands at the right edge.
+    assert_eq!((writing_mode("html"), writing_mode("body")), ("horizontal-tb".into(), "vertical-rl".into()));
+    assert_eq!((p.offset_left().unwrap(), p.offset_width().unwrap()), (780, 20));
+    element(&document, "body").set_attribute("style", "margin: 0").unwrap();
+    assert_eq!((writing_mode("html"), writing_mode("body")), ("horizontal-tb".into(), "horizontal-tb".into()));
+    assert_eq!((p.offset_left().unwrap(), p.offset_height().unwrap()), (0, 20));
+}
+
+#[test]
+fn an_animation_ends_when_its_pseudo_element_goes() {
+    let page = "<!doctype html><style>@keyframes vanish { to { opacity: 0; display: none } }\
+        div::before { content: 'x'; animation: vanish 1s forwards } .gone::before { display: none }</style><div></div>";
+    let window = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    let document = window.document();
+    let animations = || document.get_animations().unwrap();
+    assert_eq!(animations().len(), 1);
+    animations()[0].finish().unwrap();
+    let before = window.get_computed_style(&element(&document, "div"), Some("::before")).unwrap();
+    assert_eq!(before.get_property_value("display").unwrap(), "none");
+    assert_eq!(animations().len(), 1);
+    // Now the rules hide it, not the animation.
+    element(&document, "div").set_attribute("class", "gone").unwrap();
+    assert_eq!(animations().len(), 0);
 }
 
 #[test]

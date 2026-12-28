@@ -952,8 +952,11 @@ ElementUpdate TreeResolver::createAnimatedElementUpdate(ResolvedStyle&& resolved
     // to use CSS Animations as defined in the previous style change event. As such, we update CSS Animations after CSS Transitions
     // such that when CSS Transitions are updated the CSS Animations data is the same as during the previous style change event.
     if (m_runsAnimations && document->backForwardCacheState() == Document::NotInBackForwardCache && !skipAnimationForAnchorPosition) {
+        // An element with "display: none" has no old style here, and so its animations end. A pseudo-element always has one, which an
+        // animation can have given "display: none" before the rules did.
+        auto* styleBeforeAnimations = styleable.pseudoElementIdentifier && unanimatedDisplay == DisplayType::None ? nullptr : oldStyle;
         if ((oldStyle && !oldStyle->animations().isInitial()) || !resolvedStyle.style->animations().isInitial())
-            StyleAnimationCoordinator::updateCSSAnimations(styleable, oldStyle, *resolvedStyle.style, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
+            StyleAnimationCoordinator::updateCSSAnimations(styleable, styleBeforeAnimations, *resolvedStyle.style, resolutionContext, newStyleOriginatedAnimations, isInDisplayNoneTree);
     }
 
     // Now we can update all Web animations, which will include CSS Animations as well
@@ -1460,7 +1463,7 @@ const Style::ComputedStyle* TreeResolver::existingStyle(const Element& element)
 
     if (style && &element == m_document->documentElement()) {
         // Document element style may have got adjusted based on body style but we don't want to inherit those adjustments.
-        m_computedDocumentElementStyle = Adjuster::restoreUsedDocumentElementStyleToComputed(*style);
+        m_computedDocumentElementStyle = StyleCompose::StylePipeline::computedDocumentElementStyle(m_document, *style);
         if (m_computedDocumentElementStyle)
             style = m_computedDocumentElementStyle.get();
     }
