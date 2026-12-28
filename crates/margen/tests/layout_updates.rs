@@ -303,13 +303,15 @@ fn the_root_element_answers_with_its_own_writing_mode() {
     let window = window(page, LAYOUT);
     let document = window.document();
     let writing_mode = |selector| window.get_computed_style(&element(&document, selector), None).unwrap().get_property_value("writing-mode").unwrap();
-    let p = html_element(&document, "p");
+    let p = element(&document, "p");
     // The page is laid out with the one of the body: the line stands at the right edge.
     assert_eq!((writing_mode("html"), writing_mode("body")), ("horizontal-tb".into(), "vertical-rl".into()));
-    assert_eq!((p.offset_left().unwrap(), p.offset_width().unwrap()), (780, 20));
+    let rect = p.get_bounding_client_rect().unwrap();
+    assert_eq!((rect.x(), rect.width()), (780.0, 20.0));
     element(&document, "body").set_attribute("style", "margin: 0").unwrap();
     assert_eq!((writing_mode("html"), writing_mode("body")), ("horizontal-tb".into(), "horizontal-tb".into()));
-    assert_eq!((p.offset_left().unwrap(), p.offset_height().unwrap()), (0, 20));
+    let rect = p.get_bounding_client_rect().unwrap();
+    assert_eq!((rect.x(), rect.height()), (0.0, 20.0));
 }
 
 #[test]
