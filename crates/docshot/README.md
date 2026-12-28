@@ -6,7 +6,7 @@
 [![Status: first part works](https://img.shields.io/badge/status-first_part_works-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
 [![Pure Rust](https://img.shields.io/badge/pure-Rust-353C2D?labelColor=181B17)](#build-and-test)
 
-Where it sits: Extras, beside the pipeline: it records what [`boxlayout`](../boxlayout/README.md) and the crates before it produced. See the [pipeline graphic](../../README.md) at the top of the main README.
+Where it sits: Extras, beside the pipeline: it records what [`boxlayout`](../boxlayout/README.md) and the crates before it produced. The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
 
 Pure Rust, no dependencies and no engine code. A snapshot answers "what was on the page, and where did it end up?" It holds, for one document laid out at one viewport size:
 

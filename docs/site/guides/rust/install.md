@@ -11,9 +11,13 @@ You need Linux on a 64-bit Intel or AMD computer and [Rust](https://rustup.rs).
 
 ## 1. Get the tools
 
+On Ubuntu 24.04:
+
 ```sh
-sudo apt install clang-20 lld-20 pkg-config \
-  libicu-dev libharfbuzz-dev libxml2-dev
+sudo apt install build-essential clang-20 lld-20 pkg-config \
+  libicu-dev libharfbuzz-dev libxml2-dev libfontconfig-dev \
+  libfreetype-dev libexpat1-dev zlib1g-dev libpng-dev \
+  libjpeg-turbo8-dev libwebp-dev liblcms2-dev
 ```
 
 ## 2. Get Margen
