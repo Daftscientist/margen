@@ -13,18 +13,18 @@ The [script tests](../../TESTING.md#running-a-page-under-bun) of `css/css-syntax
 | [411](#411) | `adoptedStyleSheets` and `CSSStyleSheet.replace()` | C interface | 83 |
 | [412](#412) | Interfaces and members of the CSSOM that are not in the C interface | C interface | 35 |
 | [413](#413) | Values that `getComputedStyle()` takes from the layout | layout | 300 |
-| [414](#414) | Gap decorations: lists, insets, breaks and visibility of rules | not in WebKit 2.54.3 | 1,392 |
+| [414](#414) | Gap decorations: lists, insets, breaks and visibility of rules | done: `gap-decorations` | 0 |
 | [415](#415) | Border radius of a side, `border-clip`, `border-shape`, longhands of `box-shadow` | not in WebKit 2.54.3 | 234 |
 | [416](#416) | `color-layers()` | `crate-settings` | 170 |
 | [417](#417) | Colours: the last digits of a conversion | `gfxtypes` | 15 |
-| [418](#418) | Properties and keywords that WebKit's property table does not have | `cssparse` and `cssstyle` | 351 |
+| [418](#418) | Properties and keywords that WebKit's property table does not have | `cssparse` and `cssstyle` | 324 |
 | [419](#419) | `::scroll-button()`, `::column`, `::search-text`, `::marker` of generated content | `cssparse` and `cssstyle` | 63 |
 | [420](#420) | Shape functions: `polygon(round)`, `path()` and `shape()` in `shape-outside` | `cssparse` and `cssstyle` | 61 |
 | [421](#421) | Computed values that `cssstyle` writes in another way | `cssstyle` | 70 |
 | [422](#422) | Container units in `calc()` with `sign()` | `cssstyle` ([group 52](css-math-container-units.md)) | 24 |
 | [423](#423) | How a value or a selector is written | `cssparse` | 45 |
 | [424](#424) | Frames, `matchMedia`, other realms and SVG pages under Bun | test layer | 34 |
-| | **All** | | **2,970** |
+| | **All** | | **1,551** |
 <!-- script-css-groups:end -->
 
 The table is made by [script-css-groups.py](script-css-groups.py) from the results of the engine workflow (artifact `script-test-results`). Run it again with a newer result and `--write`; it fails when a failure is in no group. `--list 418` prints the tests of a group.
@@ -47,7 +47,7 @@ The table is made by [script-css-groups.py](script-css-groups.py) from the resul
 
 ### 414
 
-**Gap decorations.** CSS Gaps 1: lists and `repeat()` in `column-rule` and `row-rule`, their insets, breaks and visibility. WebKit 2.54.3 has only `column-rule` for multi-column boxes. [Group 171](../wpt-coverage.md) and the package `gap-decorations` build it.
+**Gap decorations.** CSS Gaps 1: lists and `repeat()` in `column-rule` and `row-rule`, their insets, breaks and visibility. WebKit 2.54.3 has only `column-rule` for multi-column boxes. **Done:** the package `gap-decorations` built the rest ([group 171](../wpt-coverage.md)), and none of the 1,392 tests that were here fails any more.
 
 ### 415
 
