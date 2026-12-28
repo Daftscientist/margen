@@ -58,6 +58,7 @@ static struct {
     __typeof__(margen_node_node_type) *node_type;
     __typeof__(margen_element_local_name) *local_name;
     __typeof__(margen_html_element_downcast) *as_html_element;
+    __typeof__(margen_svg_element_downcast) *as_svg_element;
     __typeof__(margen_event_retain) *retain_event;
 } library;
 
@@ -65,7 +66,7 @@ static struct {
 static struct {
     PyObject *check;             // check(status): raises the error of a failed call
     PyObject *most_specific;     // _most_specific(address, cls): the class of an object, by the library's casts
-    PyObject *element_classes;   // {local name: class} of the HTML elements seen so far
+    PyObject *element_classes;   // {local name: class} of the HTML and SVG elements seen so far (see `_element_classes`)
     PyObject *callbacks;         // {number: (callable, ...)}: what the engine calls back
     PyObject *raised;            // {thread: exception} of callbacks whose result the engine waits for
     PyObject *collected;         // the queue of releases found by the cycle collector
@@ -353,13 +354,16 @@ static PyObject *adopt(void *object, const Class *root, PyTypeObject *type, bool
 // The class of an object
 // ---------------------------------------------------------------------------------------------------------------------
 
+// The namespaces whose elements have classes of their own.
+typedef enum { FAMILY_NONE, FAMILY_HTML, FAMILY_SVG } Family;
+
 // What the engine says about a node (and only a node: see `is_node`), read on its thread in one go.
 typedef struct {
     bool known;
     unsigned type;         // Node.nodeType
-    bool html;
+    Family family;         // of an element
     size_t name_length;
-    char name[64];         // the local name of an HTML element, if it fits
+    char name[64];         // the local name of an HTML or SVG element, if it fits
 } Description;
 
 static void describe(void *object, Description *description)
@@ -368,8 +372,14 @@ static void describe(void *object, Description *description)
     if (!description->known || !object)
         return;
     description->type = library.node_type(object);
-    description->html = description->type == MARGEN_NODE_ELEMENT_NODE && library.as_html_element(object);
-    if (description->html) {
+    description->family = FAMILY_NONE;
+    if (description->type == MARGEN_NODE_ELEMENT_NODE) {
+        if (library.as_html_element(object))
+            description->family = FAMILY_HTML;
+        else if (library.as_svg_element && library.as_svg_element(object))
+            description->family = FAMILY_SVG;
+    }
+    if (description->family != FAMILY_NONE) {
         margen_string name = library.local_name(object);
         description->name_length = name.len;
         if (name.len <= sizeof description->name)
@@ -379,7 +389,7 @@ static void describe(void *object, Description *description)
 }
 
 // The class that a node's type says without a cast, or -1. Documents and fragments have more specific classes, which are
-// looked for, and so do HTML elements.
+// looked for, and so do HTML and SVG elements.
 static int node_class(unsigned type)
 {
     switch (type) {
@@ -436,16 +446,21 @@ static PyTypeObject *class_of(void *object, const Class *class, const Descriptio
         return (PyTypeObject *)(Py_INCREF((PyObject *)class->type), (PyObject *)class->type);
     if (description->known) {
         int found = node_class(description->type);
-        if (description->html && description->name_length <= sizeof description->name) {
-            // Which interface an HTML element has depends on its local name alone (HTML, "Elements in the DOM").
+        if (description->family != FAMILY_NONE && description->name_length <= sizeof description->name) {
+            // Which interface an HTML or SVG element has depends on its local name alone (HTML, "Elements in the DOM").
             PyObject *name = PyUnicode_DecodeUTF8(description->name, (Py_ssize_t)description->name_length, "replace");
+            if (name && description->family == FAMILY_SVG) {
+                PyObject *of_svg = PyUnicode_FromFormat("svg %U", name);
+                Py_DECREF(name);
+                name = of_svg;
+            }
             PyObject *type = name ? PyDict_GetItemWithError(python.element_classes, name) : NULL;
             Py_XDECREF(name);
             if (type)
                 return (PyTypeObject *)(Py_INCREF(type), type);
             if (PyErr_Occurred())
                 return NULL;
-        } else if (found >= 0 && !description->html) {
+        } else if (found >= 0 && description->family == FAMILY_NONE) {
             PyObject *type = (PyObject *)classes[found].type;
             return (PyTypeObject *)(Py_INCREF(type), type);
         }
@@ -817,6 +832,7 @@ static PyObject *use_library(PyObject *module, PyObject *handle)
     FIND(node_type, margen_node_node_type);
     FIND(local_name, margen_element_local_name);
     FIND(as_html_element, margen_html_element_downcast);
+    FIND(as_svg_element, margen_svg_element_downcast);
     FIND(retain_event, margen_event_retain);
 #undef FIND
     if (!library.is_document_thread || !library.run_on_document_thread || !library.string_free || !library.last_error_message

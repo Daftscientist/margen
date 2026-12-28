@@ -964,6 +964,556 @@ fn make_range(window: &Window) -> Result<Range, DomException> {
     Ok(made)
 }
 
+fn make_svg_a_element(window: &Window) -> Result<SvgAElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg a")?;
+    let made = made.expect("an object");
+    Ok(SvgAElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_svg_element(window: &Window) -> Result<SvgSvgElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg")?;
+    let made = made.expect("an object");
+    Ok(SvgSvgElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_angle(window: &Window) -> Result<SvgAngle, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.create_svg_angle()?;
+    Ok(made)
+}
+
+fn make_svg_marker_element(window: &Window) -> Result<SvgMarkerElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("marker")?;
+    let made = made.expect("an object");
+    Ok(SvgMarkerElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_animated_angle(window: &Window) -> Result<SvgAnimatedAngle, DomException> {
+    let marker = make_svg_marker_element(window)?;
+    let made = marker.orient_angle();
+    Ok(made)
+}
+
+fn make_svg_fe_convolve_matrix_element(window: &Window) -> Result<SvgFeConvolveMatrixElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feConvolveMatrix")?;
+    let made = made.expect("an object");
+    Ok(SvgFeConvolveMatrixElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_animated_boolean(window: &Window) -> Result<SvgAnimatedBoolean, DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    let made = effect.preserve_alpha();
+    Ok(made)
+}
+
+fn make_svg_animated_enumeration(window: &Window) -> Result<SvgAnimatedEnumeration, DomException> {
+    let marker = make_svg_marker_element(window)?;
+    let made = marker.marker_units();
+    Ok(made)
+}
+
+fn make_svg_fe_turbulence_element(window: &Window) -> Result<SvgFeTurbulenceElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feTurbulence")?;
+    let made = made.expect("an object");
+    Ok(SvgFeTurbulenceElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_animated_integer(window: &Window) -> Result<SvgAnimatedInteger, DomException> {
+    let turbulence = make_svg_fe_turbulence_element(window)?;
+    let made = turbulence.num_octaves();
+    Ok(made)
+}
+
+fn make_svg_rect_element(window: &Window) -> Result<SvgRectElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg rect")?;
+    let made = made.expect("an object");
+    Ok(SvgRectElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_animated_length(window: &Window) -> Result<SvgAnimatedLength, DomException> {
+    let rect = make_svg_rect_element(window)?;
+    let made = rect.width();
+    Ok(made)
+}
+
+fn make_svg_text_positioning_element(window: &Window) -> Result<SvgTextPositioningElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg text")?;
+    let made = made.expect("an object");
+    Ok(SvgTextPositioningElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_animated_length_list(window: &Window) -> Result<SvgAnimatedLengthList, DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    let made = text.x();
+    Ok(made)
+}
+
+fn make_svg_stop_element(window: &Window) -> Result<SvgStopElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("stop")?;
+    let made = made.expect("an object");
+    Ok(SvgStopElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_animated_number(window: &Window) -> Result<SvgAnimatedNumber, DomException> {
+    let stop = make_svg_stop_element(window)?;
+    let made = stop.offset();
+    Ok(made)
+}
+
+fn make_svg_animated_number_list(window: &Window) -> Result<SvgAnimatedNumberList, DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    let made = text.rotate();
+    Ok(made)
+}
+
+fn make_svg_animated_preserve_aspect_ratio(window: &Window) -> Result<SvgAnimatedPreserveAspectRatio, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.preserve_aspect_ratio();
+    Ok(made)
+}
+
+fn make_svg_animated_rect(window: &Window) -> Result<SvgAnimatedRect, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.view_box();
+    Ok(made)
+}
+
+fn make_svg_element(window: &Window) -> Result<SvgElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg rect")?;
+    let made = made.expect("an object");
+    Ok(SvgElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_animated_string(window: &Window) -> Result<SvgAnimatedString, DomException> {
+    let shape = make_svg_element(window)?;
+    let made = shape.class_name();
+    Ok(made)
+}
+
+fn make_svg_graphics_element(window: &Window) -> Result<SvgGraphicsElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg g")?;
+    let made = made.expect("an object");
+    Ok(SvgGraphicsElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_animated_transform_list(window: &Window) -> Result<SvgAnimatedTransformList, DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    let made = shape.transform();
+    Ok(made)
+}
+
+fn make_svg_animation_element(window: &Window) -> Result<SvgAnimationElement, DomException> {
+    let document = window.document();
+    let made = document.create_element_ns(Some("http://www.w3.org/2000/svg"), "set", None)?;
+    Ok(SvgAnimationElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_circle_element(window: &Window) -> Result<SvgCircleElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("circle")?;
+    let made = made.expect("an object");
+    Ok(SvgCircleElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_clip_path_element(window: &Window) -> Result<SvgClipPathElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("clipPath")?;
+    let made = made.expect("an object");
+    Ok(SvgClipPathElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_component_transfer_function_element(window: &Window) -> Result<SvgComponentTransferFunctionElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feFuncR")?;
+    let made = made.expect("an object");
+    Ok(SvgComponentTransferFunctionElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_ellipse_element(window: &Window) -> Result<SvgEllipseElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("ellipse")?;
+    let made = made.expect("an object");
+    Ok(SvgEllipseElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_blend_element(window: &Window) -> Result<SvgFeBlendElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feBlend")?;
+    let made = made.expect("an object");
+    Ok(SvgFeBlendElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_color_matrix_element(window: &Window) -> Result<SvgFeColorMatrixElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feColorMatrix")?;
+    let made = made.expect("an object");
+    Ok(SvgFeColorMatrixElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_component_transfer_element(window: &Window) -> Result<SvgFeComponentTransferElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feComponentTransfer")?;
+    let made = made.expect("an object");
+    Ok(SvgFeComponentTransferElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_composite_element(window: &Window) -> Result<SvgFeCompositeElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feComposite")?;
+    let made = made.expect("an object");
+    Ok(SvgFeCompositeElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_diffuse_lighting_element(window: &Window) -> Result<SvgFeDiffuseLightingElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feDiffuseLighting")?;
+    let made = made.expect("an object");
+    Ok(SvgFeDiffuseLightingElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_displacement_map_element(window: &Window) -> Result<SvgFeDisplacementMapElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feDisplacementMap")?;
+    let made = made.expect("an object");
+    Ok(SvgFeDisplacementMapElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_distant_light_element(window: &Window) -> Result<SvgFeDistantLightElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feDistantLight")?;
+    let made = made.expect("an object");
+    Ok(SvgFeDistantLightElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_drop_shadow_element(window: &Window) -> Result<SvgFeDropShadowElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feDropShadow")?;
+    let made = made.expect("an object");
+    Ok(SvgFeDropShadowElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_flood_element(window: &Window) -> Result<SvgFeFloodElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feFlood")?;
+    let made = made.expect("an object");
+    Ok(SvgFeFloodElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_gaussian_blur_element(window: &Window) -> Result<SvgFeGaussianBlurElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feGaussianBlur")?;
+    let made = made.expect("an object");
+    Ok(SvgFeGaussianBlurElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_image_element(window: &Window) -> Result<SvgFeImageElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feImage")?;
+    let made = made.expect("an object");
+    Ok(SvgFeImageElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_merge_element(window: &Window) -> Result<SvgFeMergeElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feMerge")?;
+    let made = made.expect("an object");
+    Ok(SvgFeMergeElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_merge_node_element(window: &Window) -> Result<SvgFeMergeNodeElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feMergeNode")?;
+    let made = made.expect("an object");
+    Ok(SvgFeMergeNodeElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_morphology_element(window: &Window) -> Result<SvgFeMorphologyElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feMorphology")?;
+    let made = made.expect("an object");
+    Ok(SvgFeMorphologyElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_offset_element(window: &Window) -> Result<SvgFeOffsetElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feOffset")?;
+    let made = made.expect("an object");
+    Ok(SvgFeOffsetElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_point_light_element(window: &Window) -> Result<SvgFePointLightElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("fePointLight")?;
+    let made = made.expect("an object");
+    Ok(SvgFePointLightElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_specular_lighting_element(window: &Window) -> Result<SvgFeSpecularLightingElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feSpecularLighting")?;
+    let made = made.expect("an object");
+    Ok(SvgFeSpecularLightingElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_spot_light_element(window: &Window) -> Result<SvgFeSpotLightElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feSpotLight")?;
+    let made = made.expect("an object");
+    Ok(SvgFeSpotLightElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_fe_tile_element(window: &Window) -> Result<SvgFeTileElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("feTile")?;
+    let made = made.expect("an object");
+    Ok(SvgFeTileElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_filter_element(window: &Window) -> Result<SvgFilterElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("filter")?;
+    let made = made.expect("an object");
+    Ok(SvgFilterElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_foreign_object_element(window: &Window) -> Result<SvgForeignObjectElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("foreignObject")?;
+    let made = made.expect("an object");
+    Ok(SvgForeignObjectElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_geometry_element(window: &Window) -> Result<SvgGeometryElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("#wave")?;
+    let made = made.expect("an object");
+    Ok(SvgGeometryElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_gradient_element(window: &Window) -> Result<SvgGradientElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("linearGradient")?;
+    let made = made.expect("an object");
+    Ok(SvgGradientElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_image_element(window: &Window) -> Result<SvgImageElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg image")?;
+    let made = made.expect("an object");
+    Ok(SvgImageElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_length(window: &Window) -> Result<SvgLength, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.create_svg_length()?;
+    Ok(made)
+}
+
+fn make_svg_length_list(window: &Window) -> Result<SvgLengthList, DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    let places = text.x();
+    let made = places.base_val();
+    Ok(made)
+}
+
+fn make_svg_line_element(window: &Window) -> Result<SvgLineElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("line")?;
+    let made = made.expect("an object");
+    Ok(SvgLineElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_linear_gradient_element(window: &Window) -> Result<SvgLinearGradientElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("linearGradient")?;
+    let made = made.expect("an object");
+    Ok(SvgLinearGradientElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_mpath_element(window: &Window) -> Result<SvgMpathElement, DomException> {
+    let document = window.document();
+    let made = document.create_element_ns(Some("http://www.w3.org/2000/svg"), "mpath", None)?;
+    Ok(SvgMpathElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_mask_element(window: &Window) -> Result<SvgMaskElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("mask")?;
+    let made = made.expect("an object");
+    Ok(SvgMaskElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_matrix(window: &Window) -> Result<SvgMatrix, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.create_svg_matrix()?;
+    Ok(made)
+}
+
+fn make_svg_number(window: &Window) -> Result<SvgNumber, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.create_svg_number()?;
+    Ok(made)
+}
+
+fn make_svg_number_list(window: &Window) -> Result<SvgNumberList, DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    let turns = text.rotate();
+    let made = turns.base_val();
+    Ok(made)
+}
+
+fn make_svg_path_element(window: &Window) -> Result<SvgPathElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("#wave")?;
+    let made = made.expect("an object");
+    Ok(SvgPathElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_pattern_element(window: &Window) -> Result<SvgPatternElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("pattern")?;
+    let made = made.expect("an object");
+    Ok(SvgPatternElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_point(window: &Window) -> Result<SvgPoint, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.create_svg_point()?;
+    Ok(made)
+}
+
+fn make_svg_polygon_element(window: &Window) -> Result<SvgPolygonElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("polygon")?;
+    let made = made.expect("an object");
+    Ok(SvgPolygonElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_point_list(window: &Window) -> Result<SvgPointList, DomException> {
+    let polygon = make_svg_polygon_element(window)?;
+    let made = polygon.points();
+    Ok(made)
+}
+
+fn make_svg_polyline_element(window: &Window) -> Result<SvgPolylineElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("polyline")?;
+    let made = made.expect("an object");
+    Ok(SvgPolylineElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_preserve_aspect_ratio(window: &Window) -> Result<SvgPreserveAspectRatio, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let fit = drawing.preserve_aspect_ratio();
+    let made = fit.base_val();
+    Ok(made)
+}
+
+fn make_svg_radial_gradient_element(window: &Window) -> Result<SvgRadialGradientElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("radialGradient")?;
+    let made = made.expect("an object");
+    Ok(SvgRadialGradientElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_rect(window: &Window) -> Result<SvgRect, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let view_box = drawing.view_box();
+    let made = view_box.base_val();
+    Ok(made)
+}
+
+fn make_svg_script_element(window: &Window) -> Result<SvgScriptElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg script")?;
+    let made = made.expect("an object");
+    Ok(SvgScriptElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_string_list(window: &Window) -> Result<SvgStringList, DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    let made = shape.system_language();
+    Ok(made)
+}
+
+fn make_svg_style_element(window: &Window) -> Result<SvgStyleElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg style")?;
+    let made = made.expect("an object");
+    Ok(SvgStyleElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_symbol_element(window: &Window) -> Result<SvgSymbolElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("symbol")?;
+    let made = made.expect("an object");
+    Ok(SvgSymbolElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_tref_element(window: &Window) -> Result<SvgTrefElement, DomException> {
+    let document = window.document();
+    let made = document.create_element_ns(Some("http://www.w3.org/2000/svg"), "tref", None)?;
+    Ok(SvgTrefElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_text_content_element(window: &Window) -> Result<SvgTextContentElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("svg text")?;
+    let made = made.expect("an object");
+    Ok(SvgTextContentElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_text_path_element(window: &Window) -> Result<SvgTextPathElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("textPath")?;
+    let made = made.expect("an object");
+    Ok(SvgTextPathElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_transform(window: &Window) -> Result<SvgTransform, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.create_svg_transform()?;
+    Ok(made)
+}
+
+fn make_svg_transform_list(window: &Window) -> Result<SvgTransformList, DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    let transform = shape.transform();
+    let made = transform.base_val();
+    Ok(made)
+}
+
+fn make_svg_use_element(window: &Window) -> Result<SvgUseElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("use")?;
+    let made = made.expect("an object");
+    Ok(SvgUseElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_view_element(window: &Window) -> Result<SvgViewElement, DomException> {
+    let document = window.document();
+    let made = document.query_selector("view")?;
+    let made = made.expect("an object");
+    Ok(SvgViewElement::downcast(&made).expect("this kind of object"))
+}
+
+fn make_svg_view_spec(window: &Window) -> Result<SvgViewSpec, DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let made = drawing.current_view();
+    Ok(made)
+}
+
 fn make_scroll_timeline(window: &Window) -> Result<ScrollTimeline, DomException> {
     let document = window.document();
     let made = ScrollTimeline::new(&document, None)?;
@@ -4964,6 +5514,16 @@ fn document_replace_children(window: &Window) -> Result<(), DomException> {
     // [example Document.replaceChildren]
     let root = document.create_element("html", None)?;
     document.replace_children(&[NodeOrString::Node(Node::clone(&root))])?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn document_root_element(window: &Window) -> Result<(), DomException> {
+    let document = window.document();
+    // [example Document.rootElement]
+    let root_element = document.root_element();
+    show_maybe_node("root_element", root_element.as_ref().map(|node| Node::clone(node)));
     show_finished();
     // [example end]
     Ok(())
@@ -13038,6 +13598,5071 @@ fn range_to_string(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn svg_a_element_href(window: &Window) -> Result<(), DomException> {
+    let link = make_svg_a_element(window)?;
+    // [example SVGAElement.href]
+    let href = link.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_a_element_hreflang(window: &Window) -> Result<(), DomException> {
+    let link = make_svg_a_element(window)?;
+    // [example SVGAElement.hreflang]
+    link.set_hreflang("en")?;
+    let hreflang = link.hreflang();
+    show_text("hreflang", &hreflang);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_a_element_rel(window: &Window) -> Result<(), DomException> {
+    let link = make_svg_a_element(window)?;
+    // [example SVGAElement.rel]
+    link.set_rel("noopener")?;
+    let rel = link.rel();
+    show_text("rel", &rel);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_a_element_rel_list(window: &Window) -> Result<(), DomException> {
+    let link = make_svg_a_element(window)?;
+    // [example SVGAElement.relList]
+    let rel_list = link.rel_list();
+    show_object("rel_list", "DomTokenList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_a_element_target(window: &Window) -> Result<(), DomException> {
+    let link = make_svg_a_element(window)?;
+    // [example SVGAElement.target]
+    let target = link.target();
+    show_object("target", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_a_element_type(window: &Window) -> Result<(), DomException> {
+    let link = make_svg_a_element(window)?;
+    // [example SVGAElement.type]
+    let type_ = link.type_();
+    show_text("type_", &type_);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_angle_convert_to_specified_units(window: &Window) -> Result<(), DomException> {
+    let angle = make_svg_angle(window)?;
+    // [example SVGAngle.convertToSpecifiedUnits]
+    angle.set_value_as_string("180deg")?;
+    angle.convert_to_specified_units(3)?;
+    let text = angle.value_as_string();
+    show_text("text", &text);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_angle_new_value_specified_units(window: &Window) -> Result<(), DomException> {
+    let angle = make_svg_angle(window)?;
+    // [example SVGAngle.newValueSpecifiedUnits]
+    angle.new_value_specified_units(2, 45.0)?;
+    let text = angle.value_as_string();
+    show_text("text", &text);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_angle_unit_type(window: &Window) -> Result<(), DomException> {
+    let angle = make_svg_angle(window)?;
+    // [example SVGAngle.unitType]
+    let unit_type = angle.unit_type();
+    show_whole("unit_type", unit_type);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_angle_value(window: &Window) -> Result<(), DomException> {
+    let angle = make_svg_angle(window)?;
+    // [example SVGAngle.value]
+    angle.set_value(45.0)?;
+    let value = angle.value();
+    show_number("value", value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_angle_value_as_string(window: &Window) -> Result<(), DomException> {
+    let angle = make_svg_angle(window)?;
+    // [example SVGAngle.valueAsString]
+    angle.set_value_as_string("45deg")?;
+    let value_as_string = angle.value_as_string();
+    show_text("value_as_string", &value_as_string);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_angle_value_in_specified_units(window: &Window) -> Result<(), DomException> {
+    let angle = make_svg_angle(window)?;
+    // [example SVGAngle.valueInSpecifiedUnits]
+    angle.set_value_in_specified_units(45.0)?;
+    let value_in_specified_units = angle.value_in_specified_units();
+    show_number("value_in_specified_units", value_in_specified_units);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_angle_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_angle(window)?;
+    // [example SVGAnimatedAngle.animVal]
+    let anim_val = attribute.anim_val();
+    show_object("anim_val", "SvgAngle", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_angle_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_angle(window)?;
+    // [example SVGAnimatedAngle.baseVal]
+    let base_val = attribute.base_val();
+    show_object("base_val", "SvgAngle", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_boolean_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_boolean(window)?;
+    // [example SVGAnimatedBoolean.animVal]
+    let anim_val = attribute.anim_val();
+    show_flag("anim_val", anim_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_boolean_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_boolean(window)?;
+    // [example SVGAnimatedBoolean.baseVal]
+    attribute.set_base_val(true)?;
+    let base_val = attribute.base_val();
+    show_flag("base_val", base_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_enumeration_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_enumeration(window)?;
+    // [example SVGAnimatedEnumeration.animVal]
+    let anim_val = attribute.anim_val();
+    show_whole("anim_val", anim_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_enumeration_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_enumeration(window)?;
+    // [example SVGAnimatedEnumeration.baseVal]
+    attribute.set_base_val(1)?;
+    let base_val = attribute.base_val();
+    show_whole("base_val", base_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_integer_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_integer(window)?;
+    // [example SVGAnimatedInteger.animVal]
+    let anim_val = attribute.anim_val();
+    show_whole("anim_val", anim_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_integer_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_integer(window)?;
+    // [example SVGAnimatedInteger.baseVal]
+    attribute.set_base_val(3)?;
+    let base_val = attribute.base_val();
+    show_whole("base_val", base_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_length_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_length(window)?;
+    // [example SVGAnimatedLength.animVal]
+    let anim_val = attribute.anim_val();
+    show_object("anim_val", "SvgLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_length_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_length(window)?;
+    // [example SVGAnimatedLength.baseVal]
+    let base_val = attribute.base_val();
+    show_object("base_val", "SvgLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_length_list_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_length_list(window)?;
+    // [example SVGAnimatedLengthList.animVal]
+    let anim_val = attribute.anim_val();
+    show_object("anim_val", "SvgLengthList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_length_list_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_length_list(window)?;
+    // [example SVGAnimatedLengthList.baseVal]
+    let base_val = attribute.base_val();
+    show_object("base_val", "SvgLengthList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_number_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_number(window)?;
+    // [example SVGAnimatedNumber.animVal]
+    let anim_val = attribute.anim_val();
+    show_number("anim_val", anim_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_number_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_number(window)?;
+    // [example SVGAnimatedNumber.baseVal]
+    attribute.set_base_val(0.5)?;
+    let base_val = attribute.base_val();
+    show_number("base_val", base_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_number_list_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_number_list(window)?;
+    // [example SVGAnimatedNumberList.animVal]
+    let anim_val = attribute.anim_val();
+    show_object("anim_val", "SvgNumberList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_number_list_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_number_list(window)?;
+    // [example SVGAnimatedNumberList.baseVal]
+    let base_val = attribute.base_val();
+    show_object("base_val", "SvgNumberList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_preserve_aspect_ratio_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_preserve_aspect_ratio(window)?;
+    // [example SVGAnimatedPreserveAspectRatio.animVal]
+    let anim_val = attribute.anim_val();
+    show_object("anim_val", "SvgPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_preserve_aspect_ratio_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_preserve_aspect_ratio(window)?;
+    // [example SVGAnimatedPreserveAspectRatio.baseVal]
+    let base_val = attribute.base_val();
+    show_object("base_val", "SvgPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_rect_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_rect(window)?;
+    // [example SVGAnimatedRect.animVal]
+    let anim_val = attribute.anim_val();
+    show_object("anim_val", "SvgRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_rect_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_rect(window)?;
+    // [example SVGAnimatedRect.baseVal]
+    let base_val = attribute.base_val();
+    show_object("base_val", "SvgRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_string_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_string(window)?;
+    // [example SVGAnimatedString.animVal]
+    let anim_val = attribute.anim_val();
+    show_text("anim_val", &anim_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_string_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_string(window)?;
+    // [example SVGAnimatedString.baseVal]
+    attribute.set_base_val("ripe")?;
+    let base_val = attribute.base_val();
+    show_text("base_val", &base_val);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_transform_list_anim_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_transform_list(window)?;
+    // [example SVGAnimatedTransformList.animVal]
+    let anim_val = attribute.anim_val();
+    show_object("anim_val", "SvgTransformList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animated_transform_list_base_val(window: &Window) -> Result<(), DomException> {
+    let attribute = make_svg_animated_transform_list(window)?;
+    // [example SVGAnimatedTransformList.baseVal]
+    let base_val = attribute.base_val();
+    show_object("base_val", "SvgTransformList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animation_element_required_extensions(window: &Window) -> Result<(), DomException> {
+    let animation = make_svg_animation_element(window)?;
+    // [example SVGAnimationElement.requiredExtensions]
+    let required_extensions = animation.required_extensions();
+    show_object("required_extensions", "SvgStringList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animation_element_system_language(window: &Window) -> Result<(), DomException> {
+    let animation = make_svg_animation_element(window)?;
+    // [example SVGAnimationElement.systemLanguage]
+    let system_language = animation.system_language();
+    show_object("system_language", "SvgStringList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_animation_element_target_element(window: &Window) -> Result<(), DomException> {
+    let animation = make_svg_animation_element(window)?;
+    // [example SVGAnimationElement.targetElement]
+    let target_element = animation.target_element();
+    show_maybe_node("target_element", target_element.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_circle_element_cx(window: &Window) -> Result<(), DomException> {
+    let circle = make_svg_circle_element(window)?;
+    // [example SVGCircleElement.cx]
+    let cx = circle.cx();
+    show_object("cx", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_circle_element_cy(window: &Window) -> Result<(), DomException> {
+    let circle = make_svg_circle_element(window)?;
+    // [example SVGCircleElement.cy]
+    let cy = circle.cy();
+    show_object("cy", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_circle_element_r(window: &Window) -> Result<(), DomException> {
+    let circle = make_svg_circle_element(window)?;
+    // [example SVGCircleElement.r]
+    let r = circle.r();
+    show_object("r", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_clip_path_element_clip_path_units(window: &Window) -> Result<(), DomException> {
+    let clip_path = make_svg_clip_path_element(window)?;
+    // [example SVGClipPathElement.clipPathUnits]
+    let clip_path_units = clip_path.clip_path_units();
+    show_object("clip_path_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_clip_path_element_transform(window: &Window) -> Result<(), DomException> {
+    let clip_path = make_svg_clip_path_element(window)?;
+    // [example SVGClipPathElement.transform]
+    let transform = clip_path.transform();
+    show_object("transform", "SvgAnimatedTransformList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_component_transfer_function_element_amplitude(window: &Window) -> Result<(), DomException> {
+    let component_transfer_function = make_svg_component_transfer_function_element(window)?;
+    // [example SVGComponentTransferFunctionElement.amplitude]
+    let amplitude = component_transfer_function.amplitude();
+    show_object("amplitude", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_component_transfer_function_element_exponent(window: &Window) -> Result<(), DomException> {
+    let component_transfer_function = make_svg_component_transfer_function_element(window)?;
+    // [example SVGComponentTransferFunctionElement.exponent]
+    let exponent = component_transfer_function.exponent();
+    show_object("exponent", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_component_transfer_function_element_intercept(window: &Window) -> Result<(), DomException> {
+    let component_transfer_function = make_svg_component_transfer_function_element(window)?;
+    // [example SVGComponentTransferFunctionElement.intercept]
+    let intercept = component_transfer_function.intercept();
+    show_object("intercept", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_component_transfer_function_element_offset(window: &Window) -> Result<(), DomException> {
+    let component_transfer_function = make_svg_component_transfer_function_element(window)?;
+    // [example SVGComponentTransferFunctionElement.offset]
+    let offset = component_transfer_function.offset();
+    show_object("offset", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_component_transfer_function_element_slope(window: &Window) -> Result<(), DomException> {
+    let component_transfer_function = make_svg_component_transfer_function_element(window)?;
+    // [example SVGComponentTransferFunctionElement.slope]
+    let slope = component_transfer_function.slope();
+    show_object("slope", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_component_transfer_function_element_table_values(window: &Window) -> Result<(), DomException> {
+    let component_transfer_function = make_svg_component_transfer_function_element(window)?;
+    // [example SVGComponentTransferFunctionElement.tableValues]
+    let table_values = component_transfer_function.table_values();
+    show_object("table_values", "SvgAnimatedNumberList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_component_transfer_function_element_type(window: &Window) -> Result<(), DomException> {
+    let component_transfer_function = make_svg_component_transfer_function_element(window)?;
+    // [example SVGComponentTransferFunctionElement.type]
+    let type_ = component_transfer_function.type_();
+    show_object("type_", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_autofocus(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.autofocus]
+    let autofocus = shape.autofocus();
+    show_flag("autofocus", autofocus);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_blur(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.blur]
+    shape.blur()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_class_name(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.className]
+    let class_name = shape.class_name();
+    show_object("class_name", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_dataset(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.dataset]
+    let dataset = shape.dataset();
+    show_object("dataset", "DomStringMap", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_focus(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.focus]
+    shape.focus(None)?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_nonce(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.nonce]
+    shape.set_nonce("abc")?;
+    let nonce = shape.nonce();
+    show_text("nonce", &nonce);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_owner_svg_element(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.ownerSVGElement]
+    let owner_svg_element = shape.owner_svg_element();
+    show_maybe_node("owner_svg_element", owner_svg_element.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_style(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.style]
+    let value = shape.style();
+    show_object("value", "CssStyleProperties", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_tab_index(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.tabIndex]
+    let tab_index = shape.tab_index();
+    show_whole("tab_index", tab_index);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_element_viewport_element(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_element(window)?;
+    // [example SVGElement.viewportElement]
+    let viewport_element = shape.viewport_element();
+    show_maybe_node("viewport_element", viewport_element.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_ellipse_element_cx(window: &Window) -> Result<(), DomException> {
+    let ellipse = make_svg_ellipse_element(window)?;
+    // [example SVGEllipseElement.cx]
+    let cx = ellipse.cx();
+    show_object("cx", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_ellipse_element_cy(window: &Window) -> Result<(), DomException> {
+    let ellipse = make_svg_ellipse_element(window)?;
+    // [example SVGEllipseElement.cy]
+    let cy = ellipse.cy();
+    show_object("cy", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_ellipse_element_rx(window: &Window) -> Result<(), DomException> {
+    let ellipse = make_svg_ellipse_element(window)?;
+    // [example SVGEllipseElement.rx]
+    let rx = ellipse.rx();
+    show_object("rx", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_ellipse_element_ry(window: &Window) -> Result<(), DomException> {
+    let ellipse = make_svg_ellipse_element(window)?;
+    // [example SVGEllipseElement.ry]
+    let ry = ellipse.ry();
+    show_object("ry", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_blend_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_blend_element(window)?;
+    // [example SVGFEBlendElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_blend_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_blend_element(window)?;
+    // [example SVGFEBlendElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_blend_element_in2(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_blend_element(window)?;
+    // [example SVGFEBlendElement.in2]
+    let in2 = effect.in2();
+    show_object("in2", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_blend_element_mode(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_blend_element(window)?;
+    // [example SVGFEBlendElement.mode]
+    let mode = effect.mode();
+    show_object("mode", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_blend_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_blend_element(window)?;
+    // [example SVGFEBlendElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_blend_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_blend_element(window)?;
+    // [example SVGFEBlendElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_blend_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_blend_element(window)?;
+    // [example SVGFEBlendElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_blend_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_blend_element(window)?;
+    // [example SVGFEBlendElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_color_matrix_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_color_matrix_element(window)?;
+    // [example SVGFEColorMatrixElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_color_matrix_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_color_matrix_element(window)?;
+    // [example SVGFEColorMatrixElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_color_matrix_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_color_matrix_element(window)?;
+    // [example SVGFEColorMatrixElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_color_matrix_element_type(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_color_matrix_element(window)?;
+    // [example SVGFEColorMatrixElement.type]
+    let type_ = effect.type_();
+    show_object("type_", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_color_matrix_element_values(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_color_matrix_element(window)?;
+    // [example SVGFEColorMatrixElement.values]
+    let values = effect.values();
+    show_object("values", "SvgAnimatedNumberList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_color_matrix_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_color_matrix_element(window)?;
+    // [example SVGFEColorMatrixElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_color_matrix_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_color_matrix_element(window)?;
+    // [example SVGFEColorMatrixElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_color_matrix_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_color_matrix_element(window)?;
+    // [example SVGFEColorMatrixElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_component_transfer_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_component_transfer_element(window)?;
+    // [example SVGFEComponentTransferElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_component_transfer_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_component_transfer_element(window)?;
+    // [example SVGFEComponentTransferElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_component_transfer_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_component_transfer_element(window)?;
+    // [example SVGFEComponentTransferElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_component_transfer_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_component_transfer_element(window)?;
+    // [example SVGFEComponentTransferElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_component_transfer_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_component_transfer_element(window)?;
+    // [example SVGFEComponentTransferElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_component_transfer_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_component_transfer_element(window)?;
+    // [example SVGFEComponentTransferElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_in2(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.in2]
+    let in2 = effect.in2();
+    show_object("in2", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_k1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.k1]
+    let k1 = effect.k1();
+    show_object("k1", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_k2(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.k2]
+    let k2 = effect.k2();
+    show_object("k2", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_k3(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.k3]
+    let k3 = effect.k3();
+    show_object("k3", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_k4(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.k4]
+    let k4 = effect.k4();
+    show_object("k4", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_operator(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.operator]
+    let operator = effect.operator();
+    show_object("operator", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_composite_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_composite_element(window)?;
+    // [example SVGFECompositeElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_bias(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.bias]
+    let bias = effect.bias();
+    show_object("bias", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_divisor(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.divisor]
+    let divisor = effect.divisor();
+    show_object("divisor", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_edge_mode(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.edgeMode]
+    let edge_mode = effect.edge_mode();
+    show_object("edge_mode", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_kernel_matrix(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.kernelMatrix]
+    let kernel_matrix = effect.kernel_matrix();
+    show_object("kernel_matrix", "SvgAnimatedNumberList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_kernel_unit_length_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.kernelUnitLengthX]
+    let kernel_unit_length_x = effect.kernel_unit_length_x();
+    show_object("kernel_unit_length_x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_kernel_unit_length_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.kernelUnitLengthY]
+    let kernel_unit_length_y = effect.kernel_unit_length_y();
+    show_object("kernel_unit_length_y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_order_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.orderX]
+    let order_x = effect.order_x();
+    show_object("order_x", "SvgAnimatedInteger", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_order_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.orderY]
+    let order_y = effect.order_y();
+    show_object("order_y", "SvgAnimatedInteger", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_preserve_alpha(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.preserveAlpha]
+    let preserve_alpha = effect.preserve_alpha();
+    show_object("preserve_alpha", "SvgAnimatedBoolean", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_target_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.targetX]
+    let target_x = effect.target_x();
+    show_object("target_x", "SvgAnimatedInteger", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_target_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.targetY]
+    let target_y = effect.target_y();
+    show_object("target_y", "SvgAnimatedInteger", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_convolve_matrix_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_convolve_matrix_element(window)?;
+    // [example SVGFEConvolveMatrixElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_diffuse_constant(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.diffuseConstant]
+    let diffuse_constant = effect.diffuse_constant();
+    show_object("diffuse_constant", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_kernel_unit_length_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.kernelUnitLengthX]
+    let kernel_unit_length_x = effect.kernel_unit_length_x();
+    show_object("kernel_unit_length_x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_kernel_unit_length_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.kernelUnitLengthY]
+    let kernel_unit_length_y = effect.kernel_unit_length_y();
+    show_object("kernel_unit_length_y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_surface_scale(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.surfaceScale]
+    let surface_scale = effect.surface_scale();
+    show_object("surface_scale", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_diffuse_lighting_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_diffuse_lighting_element(window)?;
+    // [example SVGFEDiffuseLightingElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_in2(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.in2]
+    let in2 = effect.in2();
+    show_object("in2", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_scale(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.scale]
+    let scale = effect.scale();
+    show_object("scale", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_x_channel_selector(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.xChannelSelector]
+    let x_channel_selector = effect.x_channel_selector();
+    show_object("x_channel_selector", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_displacement_map_element_y_channel_selector(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_displacement_map_element(window)?;
+    // [example SVGFEDisplacementMapElement.yChannelSelector]
+    let y_channel_selector = effect.y_channel_selector();
+    show_object("y_channel_selector", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_distant_light_element_azimuth(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_distant_light_element(window)?;
+    // [example SVGFEDistantLightElement.azimuth]
+    let azimuth = effect.azimuth();
+    show_object("azimuth", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_distant_light_element_elevation(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_distant_light_element(window)?;
+    // [example SVGFEDistantLightElement.elevation]
+    let elevation = effect.elevation();
+    show_object("elevation", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_dx(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.dx]
+    let dx = effect.dx();
+    show_object("dx", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_dy(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.dy]
+    let dy = effect.dy();
+    show_object("dy", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_set_std_deviation(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.setStdDeviation]
+    effect.set_std_deviation(4.0, 1.0)?;
+    let across = effect.std_deviation_x();
+    let value = across.base_val();
+    show_number("value", value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_std_deviation_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.stdDeviationX]
+    let std_deviation_x = effect.std_deviation_x();
+    show_object("std_deviation_x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_std_deviation_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.stdDeviationY]
+    let std_deviation_y = effect.std_deviation_y();
+    show_object("std_deviation_y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_drop_shadow_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_drop_shadow_element(window)?;
+    // [example SVGFEDropShadowElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_flood_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_flood_element(window)?;
+    // [example SVGFEFloodElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_flood_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_flood_element(window)?;
+    // [example SVGFEFloodElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_flood_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_flood_element(window)?;
+    // [example SVGFEFloodElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_flood_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_flood_element(window)?;
+    // [example SVGFEFloodElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_flood_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_flood_element(window)?;
+    // [example SVGFEFloodElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_edge_mode(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.edgeMode]
+    let edge_mode = effect.edge_mode();
+    show_object("edge_mode", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_set_std_deviation(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.setStdDeviation]
+    effect.set_std_deviation(4.0, 1.0)?;
+    let across = effect.std_deviation_x();
+    let value = across.base_val();
+    show_number("value", value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_std_deviation_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.stdDeviationX]
+    let std_deviation_x = effect.std_deviation_x();
+    show_object("std_deviation_x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_std_deviation_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.stdDeviationY]
+    let std_deviation_y = effect.std_deviation_y();
+    show_object("std_deviation_y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_gaussian_blur_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_gaussian_blur_element(window)?;
+    // [example SVGFEGaussianBlurElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_image_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_image_element(window)?;
+    // [example SVGFEImageElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_image_element_href(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_image_element(window)?;
+    // [example SVGFEImageElement.href]
+    let href = effect.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_image_element_preserve_aspect_ratio(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_image_element(window)?;
+    // [example SVGFEImageElement.preserveAspectRatio]
+    let preserve_aspect_ratio = effect.preserve_aspect_ratio();
+    show_object("preserve_aspect_ratio", "SvgAnimatedPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_image_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_image_element(window)?;
+    // [example SVGFEImageElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_image_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_image_element(window)?;
+    // [example SVGFEImageElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_image_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_image_element(window)?;
+    // [example SVGFEImageElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_image_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_image_element(window)?;
+    // [example SVGFEImageElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_merge_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_merge_element(window)?;
+    // [example SVGFEMergeElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_merge_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_merge_element(window)?;
+    // [example SVGFEMergeElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_merge_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_merge_element(window)?;
+    // [example SVGFEMergeElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_merge_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_merge_element(window)?;
+    // [example SVGFEMergeElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_merge_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_merge_element(window)?;
+    // [example SVGFEMergeElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_merge_node_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_merge_node_element(window)?;
+    // [example SVGFEMergeNodeElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_operator(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.operator]
+    let operator = effect.operator();
+    show_object("operator", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_radius_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.radiusX]
+    let radius_x = effect.radius_x();
+    show_object("radius_x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_radius_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.radiusY]
+    let radius_y = effect.radius_y();
+    show_object("radius_y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_morphology_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_morphology_element(window)?;
+    // [example SVGFEMorphologyElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_offset_element_dx(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_offset_element(window)?;
+    // [example SVGFEOffsetElement.dx]
+    let dx = effect.dx();
+    show_object("dx", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_offset_element_dy(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_offset_element(window)?;
+    // [example SVGFEOffsetElement.dy]
+    let dy = effect.dy();
+    show_object("dy", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_offset_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_offset_element(window)?;
+    // [example SVGFEOffsetElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_offset_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_offset_element(window)?;
+    // [example SVGFEOffsetElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_offset_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_offset_element(window)?;
+    // [example SVGFEOffsetElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_offset_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_offset_element(window)?;
+    // [example SVGFEOffsetElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_offset_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_offset_element(window)?;
+    // [example SVGFEOffsetElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_offset_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_offset_element(window)?;
+    // [example SVGFEOffsetElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_point_light_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_point_light_element(window)?;
+    // [example SVGFEPointLightElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_point_light_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_point_light_element(window)?;
+    // [example SVGFEPointLightElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_point_light_element_z(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_point_light_element(window)?;
+    // [example SVGFEPointLightElement.z]
+    let z = effect.z();
+    show_object("z", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_kernel_unit_length_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.kernelUnitLengthX]
+    let kernel_unit_length_x = effect.kernel_unit_length_x();
+    show_object("kernel_unit_length_x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_kernel_unit_length_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.kernelUnitLengthY]
+    let kernel_unit_length_y = effect.kernel_unit_length_y();
+    show_object("kernel_unit_length_y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_specular_constant(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.specularConstant]
+    let specular_constant = effect.specular_constant();
+    show_object("specular_constant", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_specular_exponent(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.specularExponent]
+    let specular_exponent = effect.specular_exponent();
+    show_object("specular_exponent", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_surface_scale(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.surfaceScale]
+    let surface_scale = effect.surface_scale();
+    show_object("surface_scale", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_specular_lighting_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_specular_lighting_element(window)?;
+    // [example SVGFESpecularLightingElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_spot_light_element_limiting_cone_angle(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_spot_light_element(window)?;
+    // [example SVGFESpotLightElement.limitingConeAngle]
+    let limiting_cone_angle = effect.limiting_cone_angle();
+    show_object("limiting_cone_angle", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_spot_light_element_points_at_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_spot_light_element(window)?;
+    // [example SVGFESpotLightElement.pointsAtX]
+    let points_at_x = effect.points_at_x();
+    show_object("points_at_x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_spot_light_element_points_at_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_spot_light_element(window)?;
+    // [example SVGFESpotLightElement.pointsAtY]
+    let points_at_y = effect.points_at_y();
+    show_object("points_at_y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_spot_light_element_points_at_z(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_spot_light_element(window)?;
+    // [example SVGFESpotLightElement.pointsAtZ]
+    let points_at_z = effect.points_at_z();
+    show_object("points_at_z", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_spot_light_element_specular_exponent(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_spot_light_element(window)?;
+    // [example SVGFESpotLightElement.specularExponent]
+    let specular_exponent = effect.specular_exponent();
+    show_object("specular_exponent", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_spot_light_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_spot_light_element(window)?;
+    // [example SVGFESpotLightElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_spot_light_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_spot_light_element(window)?;
+    // [example SVGFESpotLightElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_spot_light_element_z(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_spot_light_element(window)?;
+    // [example SVGFESpotLightElement.z]
+    let z = effect.z();
+    show_object("z", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_tile_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_tile_element(window)?;
+    // [example SVGFETileElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_tile_element_in1(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_tile_element(window)?;
+    // [example SVGFETileElement.in1]
+    let in1 = effect.in1();
+    show_object("in1", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_tile_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_tile_element(window)?;
+    // [example SVGFETileElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_tile_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_tile_element(window)?;
+    // [example SVGFETileElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_tile_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_tile_element(window)?;
+    // [example SVGFETileElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_tile_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_tile_element(window)?;
+    // [example SVGFETileElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_base_frequency_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.baseFrequencyX]
+    let base_frequency_x = effect.base_frequency_x();
+    show_object("base_frequency_x", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_base_frequency_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.baseFrequencyY]
+    let base_frequency_y = effect.base_frequency_y();
+    show_object("base_frequency_y", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_height(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.height]
+    let height = effect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_num_octaves(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.numOctaves]
+    let num_octaves = effect.num_octaves();
+    show_object("num_octaves", "SvgAnimatedInteger", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_result(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.result]
+    let result = effect.result();
+    show_object("result", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_seed(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.seed]
+    let seed = effect.seed();
+    show_object("seed", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_stitch_tiles(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.stitchTiles]
+    let stitch_tiles = effect.stitch_tiles();
+    show_object("stitch_tiles", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_type(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.type]
+    let type_ = effect.type_();
+    show_object("type_", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_width(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.width]
+    let width = effect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_x(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.x]
+    let x = effect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_fe_turbulence_element_y(window: &Window) -> Result<(), DomException> {
+    let effect = make_svg_fe_turbulence_element(window)?;
+    // [example SVGFETurbulenceElement.y]
+    let y = effect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_filter_element_filter_units(window: &Window) -> Result<(), DomException> {
+    let filter = make_svg_filter_element(window)?;
+    // [example SVGFilterElement.filterUnits]
+    let filter_units = filter.filter_units();
+    show_object("filter_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_filter_element_height(window: &Window) -> Result<(), DomException> {
+    let filter = make_svg_filter_element(window)?;
+    // [example SVGFilterElement.height]
+    let height = filter.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_filter_element_href(window: &Window) -> Result<(), DomException> {
+    let filter = make_svg_filter_element(window)?;
+    // [example SVGFilterElement.href]
+    let href = filter.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_filter_element_primitive_units(window: &Window) -> Result<(), DomException> {
+    let filter = make_svg_filter_element(window)?;
+    // [example SVGFilterElement.primitiveUnits]
+    let primitive_units = filter.primitive_units();
+    show_object("primitive_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_filter_element_width(window: &Window) -> Result<(), DomException> {
+    let filter = make_svg_filter_element(window)?;
+    // [example SVGFilterElement.width]
+    let width = filter.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_filter_element_x(window: &Window) -> Result<(), DomException> {
+    let filter = make_svg_filter_element(window)?;
+    // [example SVGFilterElement.x]
+    let x = filter.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_filter_element_y(window: &Window) -> Result<(), DomException> {
+    let filter = make_svg_filter_element(window)?;
+    // [example SVGFilterElement.y]
+    let y = filter.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_foreign_object_element_height(window: &Window) -> Result<(), DomException> {
+    let foreign_object = make_svg_foreign_object_element(window)?;
+    // [example SVGForeignObjectElement.height]
+    let height = foreign_object.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_foreign_object_element_width(window: &Window) -> Result<(), DomException> {
+    let foreign_object = make_svg_foreign_object_element(window)?;
+    // [example SVGForeignObjectElement.width]
+    let width = foreign_object.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_foreign_object_element_x(window: &Window) -> Result<(), DomException> {
+    let foreign_object = make_svg_foreign_object_element(window)?;
+    // [example SVGForeignObjectElement.x]
+    let x = foreign_object.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_foreign_object_element_y(window: &Window) -> Result<(), DomException> {
+    let foreign_object = make_svg_foreign_object_element(window)?;
+    // [example SVGForeignObjectElement.y]
+    let y = foreign_object.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_geometry_element_get_point_at_length(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_geometry_element(window)?;
+    // [example SVGGeometryElement.getPointAtLength]
+    let point = shape.get_point_at_length(25.0)?;
+    let x = point.x();
+    show_number("x", x);
+    let y = point.y();
+    show_number("y", y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_geometry_element_get_total_length(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_geometry_element(window)?;
+    // [example SVGGeometryElement.getTotalLength]
+    let result = shape.get_total_length()?;
+    show_number("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_geometry_element_is_point_in_fill(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_geometry_element(window)?;
+    // [example SVGGeometryElement.isPointInFill]
+    let result = shape.is_point_in_fill(None)?;
+    show_flag("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_geometry_element_is_point_in_stroke(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_geometry_element(window)?;
+    // [example SVGGeometryElement.isPointInStroke]
+    let result = shape.is_point_in_stroke(None)?;
+    show_flag("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_geometry_element_path_length(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_geometry_element(window)?;
+    // [example SVGGeometryElement.pathLength]
+    let path_length = shape.path_length();
+    show_object("path_length", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_gradient_element_gradient_transform(window: &Window) -> Result<(), DomException> {
+    let gradient = make_svg_gradient_element(window)?;
+    // [example SVGGradientElement.gradientTransform]
+    let gradient_transform = gradient.gradient_transform();
+    show_object("gradient_transform", "SvgAnimatedTransformList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_gradient_element_gradient_units(window: &Window) -> Result<(), DomException> {
+    let gradient = make_svg_gradient_element(window)?;
+    // [example SVGGradientElement.gradientUnits]
+    let gradient_units = gradient.gradient_units();
+    show_object("gradient_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_gradient_element_href(window: &Window) -> Result<(), DomException> {
+    let gradient = make_svg_gradient_element(window)?;
+    // [example SVGGradientElement.href]
+    let href = gradient.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_gradient_element_spread_method(window: &Window) -> Result<(), DomException> {
+    let gradient = make_svg_gradient_element(window)?;
+    // [example SVGGradientElement.spreadMethod]
+    let spread_method = gradient.spread_method();
+    show_object("spread_method", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_graphics_element_get_bbox(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    // [example SVGGraphicsElement.getBBox]
+    let result = shape.get_bbox()?;
+    show_object("result", "SvgRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_graphics_element_get_ctm(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    // [example SVGGraphicsElement.getCTM]
+    let result = shape.get_ctm()?;
+    show_object("result", "SvgMatrix", result.is_some());
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_graphics_element_get_screen_ctm(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    // [example SVGGraphicsElement.getScreenCTM]
+    let result = shape.get_screen_ctm()?;
+    show_object("result", "SvgMatrix", result.is_some());
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_graphics_element_required_extensions(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    // [example SVGGraphicsElement.requiredExtensions]
+    let required_extensions = shape.required_extensions();
+    show_object("required_extensions", "SvgStringList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_graphics_element_system_language(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    // [example SVGGraphicsElement.systemLanguage]
+    let system_language = shape.system_language();
+    show_object("system_language", "SvgStringList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_graphics_element_transform(window: &Window) -> Result<(), DomException> {
+    let shape = make_svg_graphics_element(window)?;
+    // [example SVGGraphicsElement.transform]
+    let transform = shape.transform();
+    show_object("transform", "SvgAnimatedTransformList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_image_element_cross_origin(window: &Window) -> Result<(), DomException> {
+    let picture = make_svg_image_element(window)?;
+    // [example SVGImageElement.crossOrigin]
+    picture.set_cross_origin(Some("anonymous"))?;
+    let cross_origin = picture.cross_origin();
+    show_maybe_text("cross_origin", &cross_origin);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_image_element_height(window: &Window) -> Result<(), DomException> {
+    let picture = make_svg_image_element(window)?;
+    // [example SVGImageElement.height]
+    let height = picture.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_image_element_href(window: &Window) -> Result<(), DomException> {
+    let picture = make_svg_image_element(window)?;
+    // [example SVGImageElement.href]
+    let href = picture.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_image_element_preserve_aspect_ratio(window: &Window) -> Result<(), DomException> {
+    let picture = make_svg_image_element(window)?;
+    // [example SVGImageElement.preserveAspectRatio]
+    let preserve_aspect_ratio = picture.preserve_aspect_ratio();
+    show_object("preserve_aspect_ratio", "SvgAnimatedPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_image_element_width(window: &Window) -> Result<(), DomException> {
+    let picture = make_svg_image_element(window)?;
+    // [example SVGImageElement.width]
+    let width = picture.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_image_element_x(window: &Window) -> Result<(), DomException> {
+    let picture = make_svg_image_element(window)?;
+    // [example SVGImageElement.x]
+    let x = picture.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_image_element_y(window: &Window) -> Result<(), DomException> {
+    let picture = make_svg_image_element(window)?;
+    // [example SVGImageElement.y]
+    let y = picture.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_convert_to_specified_units(window: &Window) -> Result<(), DomException> {
+    let length = make_svg_length(window)?;
+    // [example SVGLength.convertToSpecifiedUnits]
+    length.set_value_as_string("2cm")?;
+    length.convert_to_specified_units(7)?;
+    let text = length.value_as_string();
+    show_text("text", &text);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_new_value_specified_units(window: &Window) -> Result<(), DomException> {
+    let length = make_svg_length(window)?;
+    // [example SVGLength.newValueSpecifiedUnits]
+    length.new_value_specified_units(6, 2.0)?;
+    let text = length.value_as_string();
+    show_text("text", &text);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_unit_type(window: &Window) -> Result<(), DomException> {
+    let length = make_svg_length(window)?;
+    // [example SVGLength.unitType]
+    let unit_type = length.unit_type();
+    show_whole("unit_type", unit_type);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_value(window: &Window) -> Result<(), DomException> {
+    let length = make_svg_length(window)?;
+    // [example SVGLength.value]
+    length.set_value(20.0)?;
+    let value = length.value();
+    show_number("value", value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_value_as_string(window: &Window) -> Result<(), DomException> {
+    let length = make_svg_length(window)?;
+    // [example SVGLength.valueAsString]
+    length.set_value_as_string("2cm")?;
+    let value_as_string = length.value_as_string();
+    show_text("value_as_string", &value_as_string);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_value_in_specified_units(window: &Window) -> Result<(), DomException> {
+    let length = make_svg_length(window)?;
+    // [example SVGLength.valueInSpecifiedUnits]
+    length.set_value_in_specified_units(2.0)?;
+    let value_in_specified_units = length.value_in_specified_units();
+    show_number("value_in_specified_units", value_in_specified_units);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_append_item(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    let length = make_svg_length(window)?;
+    // [example SVGLengthList.appendItem]
+    lengths.append_item(&length)?;
+    let count = lengths.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_clear(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    // [example SVGLengthList.clear]
+    lengths.clear()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_get_item(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    // [example SVGLengthList.getItem]
+    let first = lengths.get_item(0)?;
+    let value = first.value_as_string();
+    show_text("value", &value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_initialize(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    let length = make_svg_length(window)?;
+    // [example SVGLengthList.initialize]
+    lengths.initialize(&length)?;
+    let count = lengths.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_insert_item_before(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    let length = make_svg_length(window)?;
+    // [example SVGLengthList.insertItemBefore]
+    lengths.insert_item_before(&length, 0)?;
+    let count = lengths.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_length(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    // [example SVGLengthList.length]
+    let length = lengths.length();
+    show_whole("length", length);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_number_of_items(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    // [example SVGLengthList.numberOfItems]
+    let number_of_items = lengths.number_of_items();
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_remove_item(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    // [example SVGLengthList.removeItem]
+    let old = lengths.remove_item(0)?;
+    show_object("old", "SvgLength", true);
+    let count = lengths.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_replace_item(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    let length = make_svg_length(window)?;
+    // [example SVGLengthList.replaceItem]
+    lengths.replace_item(&length, 0)?;
+    let count = lengths.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_length_list_set_item(window: &Window) -> Result<(), DomException> {
+    let lengths = make_svg_length_list(window)?;
+    let length = make_svg_length(window)?;
+    // [example SVGLengthList.setItem]
+    lengths.set_item(0, &length)?;
+    let count = lengths.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_line_element_x1(window: &Window) -> Result<(), DomException> {
+    let line = make_svg_line_element(window)?;
+    // [example SVGLineElement.x1]
+    let x1 = line.x1();
+    show_object("x1", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_line_element_x2(window: &Window) -> Result<(), DomException> {
+    let line = make_svg_line_element(window)?;
+    // [example SVGLineElement.x2]
+    let x2 = line.x2();
+    show_object("x2", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_line_element_y1(window: &Window) -> Result<(), DomException> {
+    let line = make_svg_line_element(window)?;
+    // [example SVGLineElement.y1]
+    let y1 = line.y1();
+    show_object("y1", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_line_element_y2(window: &Window) -> Result<(), DomException> {
+    let line = make_svg_line_element(window)?;
+    // [example SVGLineElement.y2]
+    let y2 = line.y2();
+    show_object("y2", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_linear_gradient_element_x1(window: &Window) -> Result<(), DomException> {
+    let linear_gradient = make_svg_linear_gradient_element(window)?;
+    // [example SVGLinearGradientElement.x1]
+    let x1 = linear_gradient.x1();
+    show_object("x1", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_linear_gradient_element_x2(window: &Window) -> Result<(), DomException> {
+    let linear_gradient = make_svg_linear_gradient_element(window)?;
+    // [example SVGLinearGradientElement.x2]
+    let x2 = linear_gradient.x2();
+    show_object("x2", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_linear_gradient_element_y1(window: &Window) -> Result<(), DomException> {
+    let linear_gradient = make_svg_linear_gradient_element(window)?;
+    // [example SVGLinearGradientElement.y1]
+    let y1 = linear_gradient.y1();
+    show_object("y1", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_linear_gradient_element_y2(window: &Window) -> Result<(), DomException> {
+    let linear_gradient = make_svg_linear_gradient_element(window)?;
+    // [example SVGLinearGradientElement.y2]
+    let y2 = linear_gradient.y2();
+    show_object("y2", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mpath_element_href(window: &Window) -> Result<(), DomException> {
+    let m_path = make_svg_mpath_element(window)?;
+    // [example SVGMPathElement.href]
+    let href = m_path.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_marker_height(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.markerHeight]
+    let marker_height = marker.marker_height();
+    show_object("marker_height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_marker_units(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.markerUnits]
+    let marker_units = marker.marker_units();
+    show_object("marker_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_marker_width(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.markerWidth]
+    let marker_width = marker.marker_width();
+    show_object("marker_width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_orient(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.orient]
+    let orient = marker.orient();
+    show_text("orient", &orient);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_orient_angle(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.orientAngle]
+    let orient_angle = marker.orient_angle();
+    show_object("orient_angle", "SvgAnimatedAngle", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_orient_type(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.orientType]
+    let orient_type = marker.orient_type();
+    show_object("orient_type", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_preserve_aspect_ratio(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.preserveAspectRatio]
+    let preserve_aspect_ratio = marker.preserve_aspect_ratio();
+    show_object("preserve_aspect_ratio", "SvgAnimatedPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_ref_x(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.refX]
+    let ref_x = marker.ref_x();
+    show_object("ref_x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_ref_y(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.refY]
+    let ref_y = marker.ref_y();
+    show_object("ref_y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_set_orient_to_angle(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    let angle = make_svg_angle(window)?;
+    // [example SVGMarkerElement.setOrientToAngle]
+    marker.set_orient_to_angle(&angle)?;
+    let text = marker.get_attribute("orient")?;
+    show_maybe_text("text", &text);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_set_orient_to_auto(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.setOrientToAuto]
+    marker.set_orient_to_auto()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_marker_element_view_box(window: &Window) -> Result<(), DomException> {
+    let marker = make_svg_marker_element(window)?;
+    // [example SVGMarkerElement.viewBox]
+    let view_box = marker.view_box();
+    show_object("view_box", "SvgAnimatedRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mask_element_height(window: &Window) -> Result<(), DomException> {
+    let mask = make_svg_mask_element(window)?;
+    // [example SVGMaskElement.height]
+    let height = mask.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mask_element_mask_content_units(window: &Window) -> Result<(), DomException> {
+    let mask = make_svg_mask_element(window)?;
+    // [example SVGMaskElement.maskContentUnits]
+    let mask_content_units = mask.mask_content_units();
+    show_object("mask_content_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mask_element_mask_units(window: &Window) -> Result<(), DomException> {
+    let mask = make_svg_mask_element(window)?;
+    // [example SVGMaskElement.maskUnits]
+    let mask_units = mask.mask_units();
+    show_object("mask_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mask_element_required_extensions(window: &Window) -> Result<(), DomException> {
+    let mask = make_svg_mask_element(window)?;
+    // [example SVGMaskElement.requiredExtensions]
+    let required_extensions = mask.required_extensions();
+    show_object("required_extensions", "SvgStringList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mask_element_system_language(window: &Window) -> Result<(), DomException> {
+    let mask = make_svg_mask_element(window)?;
+    // [example SVGMaskElement.systemLanguage]
+    let system_language = mask.system_language();
+    show_object("system_language", "SvgStringList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mask_element_width(window: &Window) -> Result<(), DomException> {
+    let mask = make_svg_mask_element(window)?;
+    // [example SVGMaskElement.width]
+    let width = mask.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mask_element_x(window: &Window) -> Result<(), DomException> {
+    let mask = make_svg_mask_element(window)?;
+    // [example SVGMaskElement.x]
+    let x = mask.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_mask_element_y(window: &Window) -> Result<(), DomException> {
+    let mask = make_svg_mask_element(window)?;
+    // [example SVGMaskElement.y]
+    let y = mask.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_a(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.a]
+    matrix.set_a(2.0)?;
+    let a = matrix.a();
+    show_number("a", a);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_b(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.b]
+    matrix.set_b(0.5)?;
+    let b = matrix.b();
+    show_number("b", b);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_c(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.c]
+    matrix.set_c(0.5)?;
+    let c = matrix.c();
+    show_number("c", c);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_d(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.d]
+    matrix.set_d(2.0)?;
+    let d = matrix.d();
+    show_number("d", d);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_e(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.e]
+    matrix.set_e(10.0)?;
+    let e = matrix.e();
+    show_number("e", e);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_f(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.f]
+    matrix.set_f(20.0)?;
+    let f = matrix.f();
+    show_number("f", f);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_flip_x(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.flipX]
+    let result = matrix.flip_x()?;
+    show_object("result", "SvgMatrix", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_flip_y(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.flipY]
+    let result = matrix.flip_y()?;
+    show_object("result", "SvgMatrix", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_inverse(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.inverse]
+    let result = matrix.inverse()?;
+    show_object("result", "SvgMatrix", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_multiply(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.multiply]
+    let moved = matrix.translate(10.0, 0.0)?;
+    let both = matrix.multiply(&moved)?;
+    let e = both.e();
+    show_number("e", e);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_rotate(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.rotate]
+    let result = matrix.rotate(90.0)?;
+    let b = result.b();
+    show_number("b", b);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_rotate_from_vector(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.rotateFromVector]
+    let result = matrix.rotate_from_vector(0.0, 1.0)?;
+    let b = result.b();
+    show_number("b", b);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_scale(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.scale]
+    let result = matrix.scale(2.0)?;
+    let a = result.a();
+    show_number("a", a);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_scale_non_uniform(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.scaleNonUniform]
+    let result = matrix.scale_non_uniform(2.0, 3.0)?;
+    let d = result.d();
+    show_number("d", d);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_skew_x(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.skewX]
+    let result = matrix.skew_x(45.0)?;
+    let c = result.c();
+    show_number("c", c);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_skew_y(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.skewY]
+    let result = matrix.skew_y(45.0)?;
+    let b = result.b();
+    show_number("b", b);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_matrix_translate(window: &Window) -> Result<(), DomException> {
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGMatrix.translate]
+    let result = matrix.translate(10.0, 20.0)?;
+    let e = result.e();
+    show_number("e", e);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_value(window: &Window) -> Result<(), DomException> {
+    let number = make_svg_number(window)?;
+    // [example SVGNumber.value]
+    number.set_value(0.5)?;
+    let value = number.value();
+    show_number("value", value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_append_item(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    let number = make_svg_number(window)?;
+    // [example SVGNumberList.appendItem]
+    numbers.append_item(&number)?;
+    let count = numbers.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_clear(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    // [example SVGNumberList.clear]
+    numbers.clear()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_get_item(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    // [example SVGNumberList.getItem]
+    let first = numbers.get_item(0)?;
+    let value = first.value();
+    show_number("value", value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_initialize(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    let number = make_svg_number(window)?;
+    // [example SVGNumberList.initialize]
+    numbers.initialize(&number)?;
+    let count = numbers.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_insert_item_before(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    let number = make_svg_number(window)?;
+    // [example SVGNumberList.insertItemBefore]
+    numbers.insert_item_before(&number, 0)?;
+    let count = numbers.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_length(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    // [example SVGNumberList.length]
+    let length = numbers.length();
+    show_whole("length", length);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_number_of_items(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    // [example SVGNumberList.numberOfItems]
+    let number_of_items = numbers.number_of_items();
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_remove_item(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    // [example SVGNumberList.removeItem]
+    let old = numbers.remove_item(0)?;
+    show_object("old", "SvgNumber", true);
+    let count = numbers.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_replace_item(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    let number = make_svg_number(window)?;
+    // [example SVGNumberList.replaceItem]
+    numbers.replace_item(&number, 0)?;
+    let count = numbers.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_number_list_set_item(window: &Window) -> Result<(), DomException> {
+    let numbers = make_svg_number_list(window)?;
+    let number = make_svg_number(window)?;
+    // [example SVGNumberList.setItem]
+    numbers.set_item(0, &number)?;
+    let count = numbers.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_path_element_get_path_data(window: &Window) -> Result<(), DomException> {
+    let path = make_svg_path_element(window)?;
+    // [example SVGPathElement.getPathData]
+    let result = path.get_path_data(None)?;
+    show_count("result", result.len());
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_path_element_get_path_seg_at_length(window: &Window) -> Result<(), DomException> {
+    let path = make_svg_path_element(window)?;
+    // [example SVGPathElement.getPathSegAtLength]
+    let result = path.get_path_seg_at_length(f32::NAN)?;
+    show_whole("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_height(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.height]
+    let height = pattern.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_href(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.href]
+    let href = pattern.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_pattern_content_units(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.patternContentUnits]
+    let pattern_content_units = pattern.pattern_content_units();
+    show_object("pattern_content_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_pattern_transform(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.patternTransform]
+    let pattern_transform = pattern.pattern_transform();
+    show_object("pattern_transform", "SvgAnimatedTransformList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_pattern_units(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.patternUnits]
+    let pattern_units = pattern.pattern_units();
+    show_object("pattern_units", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_preserve_aspect_ratio(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.preserveAspectRatio]
+    let preserve_aspect_ratio = pattern.preserve_aspect_ratio();
+    show_object("preserve_aspect_ratio", "SvgAnimatedPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_required_extensions(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.requiredExtensions]
+    let required_extensions = pattern.required_extensions();
+    show_object("required_extensions", "SvgStringList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_system_language(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.systemLanguage]
+    let system_language = pattern.system_language();
+    show_object("system_language", "SvgStringList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_view_box(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.viewBox]
+    let view_box = pattern.view_box();
+    show_object("view_box", "SvgAnimatedRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_width(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.width]
+    let width = pattern.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_x(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.x]
+    let x = pattern.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_pattern_element_y(window: &Window) -> Result<(), DomException> {
+    let pattern = make_svg_pattern_element(window)?;
+    // [example SVGPatternElement.y]
+    let y = pattern.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_matrix_transform(window: &Window) -> Result<(), DomException> {
+    let point = make_svg_point(window)?;
+    let matrix = make_svg_matrix(window)?;
+    // [example SVGPoint.matrixTransform]
+    point.set_x(10.0)?;
+    let moved = point.matrix_transform(&matrix)?;
+    let x = moved.x();
+    show_number("x", x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_x(window: &Window) -> Result<(), DomException> {
+    let point = make_svg_point(window)?;
+    // [example SVGPoint.x]
+    point.set_x(10.0)?;
+    let x = point.x();
+    show_number("x", x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_y(window: &Window) -> Result<(), DomException> {
+    let point = make_svg_point(window)?;
+    // [example SVGPoint.y]
+    point.set_y(20.0)?;
+    let y = point.y();
+    show_number("y", y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_append_item(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    let point = make_svg_point(window)?;
+    // [example SVGPointList.appendItem]
+    points.append_item(&point)?;
+    let count = points.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_clear(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    // [example SVGPointList.clear]
+    points.clear()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_get_item(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    // [example SVGPointList.getItem]
+    let first = points.get_item(0)?;
+    let value = first.x();
+    show_number("value", value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_initialize(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    let point = make_svg_point(window)?;
+    // [example SVGPointList.initialize]
+    points.initialize(&point)?;
+    let count = points.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_insert_item_before(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    let point = make_svg_point(window)?;
+    // [example SVGPointList.insertItemBefore]
+    points.insert_item_before(&point, 0)?;
+    let count = points.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_length(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    // [example SVGPointList.length]
+    let length = points.length();
+    show_whole("length", length);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_number_of_items(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    // [example SVGPointList.numberOfItems]
+    let number_of_items = points.number_of_items();
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_remove_item(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    // [example SVGPointList.removeItem]
+    let old = points.remove_item(0)?;
+    show_object("old", "SvgPoint", true);
+    let count = points.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_replace_item(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    let point = make_svg_point(window)?;
+    // [example SVGPointList.replaceItem]
+    points.replace_item(&point, 0)?;
+    let count = points.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_point_list_set_item(window: &Window) -> Result<(), DomException> {
+    let points = make_svg_point_list(window)?;
+    let point = make_svg_point(window)?;
+    // [example SVGPointList.setItem]
+    points.set_item(0, &point)?;
+    let count = points.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_polygon_element_animated_points(window: &Window) -> Result<(), DomException> {
+    let polygon = make_svg_polygon_element(window)?;
+    // [example SVGPolygonElement.animatedPoints]
+    let animated_points = polygon.animated_points();
+    show_object("animated_points", "SvgPointList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_polygon_element_points(window: &Window) -> Result<(), DomException> {
+    let polygon = make_svg_polygon_element(window)?;
+    // [example SVGPolygonElement.points]
+    let points = polygon.points();
+    show_object("points", "SvgPointList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_polyline_element_animated_points(window: &Window) -> Result<(), DomException> {
+    let polyline = make_svg_polyline_element(window)?;
+    // [example SVGPolylineElement.animatedPoints]
+    let animated_points = polyline.animated_points();
+    show_object("animated_points", "SvgPointList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_polyline_element_points(window: &Window) -> Result<(), DomException> {
+    let polyline = make_svg_polyline_element(window)?;
+    // [example SVGPolylineElement.points]
+    let points = polyline.points();
+    show_object("points", "SvgPointList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_preserve_aspect_ratio_align(window: &Window) -> Result<(), DomException> {
+    let fit = make_svg_preserve_aspect_ratio(window)?;
+    // [example SVGPreserveAspectRatio.align]
+    fit.set_align(2)?;
+    let align = fit.align();
+    show_whole("align", align);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_preserve_aspect_ratio_meet_or_slice(window: &Window) -> Result<(), DomException> {
+    let fit = make_svg_preserve_aspect_ratio(window)?;
+    // [example SVGPreserveAspectRatio.meetOrSlice]
+    fit.set_meet_or_slice(2)?;
+    let meet_or_slice = fit.meet_or_slice();
+    show_whole("meet_or_slice", meet_or_slice);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_radial_gradient_element_cx(window: &Window) -> Result<(), DomException> {
+    let radial_gradient = make_svg_radial_gradient_element(window)?;
+    // [example SVGRadialGradientElement.cx]
+    let cx = radial_gradient.cx();
+    show_object("cx", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_radial_gradient_element_cy(window: &Window) -> Result<(), DomException> {
+    let radial_gradient = make_svg_radial_gradient_element(window)?;
+    // [example SVGRadialGradientElement.cy]
+    let cy = radial_gradient.cy();
+    show_object("cy", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_radial_gradient_element_fr(window: &Window) -> Result<(), DomException> {
+    let radial_gradient = make_svg_radial_gradient_element(window)?;
+    // [example SVGRadialGradientElement.fr]
+    let fr = radial_gradient.fr();
+    show_object("fr", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_radial_gradient_element_fx(window: &Window) -> Result<(), DomException> {
+    let radial_gradient = make_svg_radial_gradient_element(window)?;
+    // [example SVGRadialGradientElement.fx]
+    let fx = radial_gradient.fx();
+    show_object("fx", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_radial_gradient_element_fy(window: &Window) -> Result<(), DomException> {
+    let radial_gradient = make_svg_radial_gradient_element(window)?;
+    // [example SVGRadialGradientElement.fy]
+    let fy = radial_gradient.fy();
+    show_object("fy", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_radial_gradient_element_r(window: &Window) -> Result<(), DomException> {
+    let radial_gradient = make_svg_radial_gradient_element(window)?;
+    // [example SVGRadialGradientElement.r]
+    let r = radial_gradient.r();
+    show_object("r", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_height(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect(window)?;
+    // [example SVGRect.height]
+    rect.set_height(30.0)?;
+    let height = rect.height();
+    show_number("height", height);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_width(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect(window)?;
+    // [example SVGRect.width]
+    rect.set_width(50.0)?;
+    let width = rect.width();
+    show_number("width", width);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_x(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect(window)?;
+    // [example SVGRect.x]
+    let x = rect.x();
+    show_number("x", x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_y(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect(window)?;
+    // [example SVGRect.y]
+    let y = rect.y();
+    show_number("y", y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_element_height(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect_element(window)?;
+    // [example SVGRectElement.height]
+    let height = rect.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_element_rx(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect_element(window)?;
+    // [example SVGRectElement.rx]
+    let rx = rect.rx();
+    show_object("rx", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_element_ry(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect_element(window)?;
+    // [example SVGRectElement.ry]
+    let ry = rect.ry();
+    show_object("ry", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_element_width(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect_element(window)?;
+    // [example SVGRectElement.width]
+    let width = rect.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_element_x(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect_element(window)?;
+    // [example SVGRectElement.x]
+    let x = rect.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_rect_element_y(window: &Window) -> Result<(), DomException> {
+    let rect = make_svg_rect_element(window)?;
+    // [example SVGRectElement.y]
+    let y = rect.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_check_enclosure(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let element = make_svg_element(window)?;
+    let rect = make_svg_rect(window)?;
+    // [example SVGSVGElement.checkEnclosure]
+    let yes = drawing.check_enclosure(&element, &rect)?;
+    show_flag("yes", yes);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_check_intersection(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let element = make_svg_element(window)?;
+    let rect = make_svg_rect(window)?;
+    // [example SVGSVGElement.checkIntersection]
+    let yes = drawing.check_intersection(&element, &rect)?;
+    show_flag("yes", yes);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_create_svg_angle(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.createSVGAngle]
+    let result = drawing.create_svg_angle()?;
+    show_object("result", "SvgAngle", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_create_svg_length(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.createSVGLength]
+    let result = drawing.create_svg_length()?;
+    show_object("result", "SvgLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_create_svg_matrix(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.createSVGMatrix]
+    let result = drawing.create_svg_matrix()?;
+    show_object("result", "SvgMatrix", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_create_svg_number(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.createSVGNumber]
+    let result = drawing.create_svg_number()?;
+    show_object("result", "SvgNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_create_svg_point(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.createSVGPoint]
+    let result = drawing.create_svg_point()?;
+    show_object("result", "SvgPoint", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_create_svg_rect(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.createSVGRect]
+    let result = drawing.create_svg_rect()?;
+    show_object("result", "SvgRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_create_svg_transform(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.createSVGTransform]
+    let result = drawing.create_svg_transform()?;
+    show_object("result", "SvgTransform", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_create_svg_transform_from_matrix(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.createSVGTransformFromMatrix]
+    let result = drawing.create_svg_transform_from_matrix(None)?;
+    show_object("result", "SvgTransform", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_current_scale(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.currentScale]
+    drawing.set_current_scale(2.0)?;
+    let current_scale = drawing.current_scale();
+    show_number("current_scale", current_scale);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_current_translate(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.currentTranslate]
+    let current_translate = drawing.current_translate();
+    show_object("current_translate", "SvgPoint", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_current_view(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.currentView]
+    let current_view = drawing.current_view();
+    show_object("current_view", "SvgViewSpec", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_deselect_all(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.deselectAll]
+    drawing.deselect_all()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_force_redraw(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.forceRedraw]
+    drawing.force_redraw()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_get_element_by_id(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.getElementById]
+    let Some(wave) = drawing.get_element_by_id("wave")? else { return Ok(()) };
+    let name = wave.tag_name();
+    show_text("name", &name);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_get_enclosure_list(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let rect = make_svg_rect(window)?;
+    // [example SVGSVGElement.getEnclosureList]
+    let found = drawing.get_enclosure_list(&rect, None)?;
+    let count = found.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_get_intersection_list(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    let rect = make_svg_rect(window)?;
+    // [example SVGSVGElement.getIntersectionList]
+    let found = drawing.get_intersection_list(&rect, None)?;
+    let count = found.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_height(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.height]
+    let height = drawing.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_preserve_aspect_ratio(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.preserveAspectRatio]
+    let preserve_aspect_ratio = drawing.preserve_aspect_ratio();
+    show_object("preserve_aspect_ratio", "SvgAnimatedPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_suspend_redraw(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.suspendRedraw]
+    let handle = drawing.suspend_redraw(100)?;
+    show_whole("handle", handle);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_unsuspend_redraw(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.unsuspendRedraw]
+    drawing.unsuspend_redraw(1)?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_unsuspend_redraw_all(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.unsuspendRedrawAll]
+    drawing.unsuspend_redraw_all()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_use_current_view(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.useCurrentView]
+    let use_current_view = drawing.use_current_view();
+    show_flag("use_current_view", use_current_view);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_view_box(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.viewBox]
+    let view_box = drawing.view_box();
+    show_object("view_box", "SvgAnimatedRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_width(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.width]
+    let width = drawing.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_x(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.x]
+    let x = drawing.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_y(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.y]
+    let y = drawing.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_svg_element_zoom_and_pan(window: &Window) -> Result<(), DomException> {
+    let drawing = make_svg_svg_element(window)?;
+    // [example SVGSVGElement.zoomAndPan]
+    let zoom_and_pan = drawing.zoom_and_pan();
+    show_whole("zoom_and_pan", zoom_and_pan);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_script_element_href(window: &Window) -> Result<(), DomException> {
+    let script = make_svg_script_element(window)?;
+    // [example SVGScriptElement.href]
+    let href = script.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_script_element_type(window: &Window) -> Result<(), DomException> {
+    let script = make_svg_script_element(window)?;
+    // [example SVGScriptElement.type]
+    let type_ = script.type_();
+    show_text("type_", &type_);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_stop_element_offset(window: &Window) -> Result<(), DomException> {
+    let stop = make_svg_stop_element(window)?;
+    // [example SVGStopElement.offset]
+    let offset = stop.offset();
+    show_object("offset", "SvgAnimatedNumber", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_append_item(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.appendItem]
+    words.append_item("en")?;
+    let count = words.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_clear(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.clear]
+    words.clear()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_get_item(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.getItem]
+    words.initialize("en")?;
+    let word = words.get_item(0)?;
+    show_text("word", &word);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_initialize(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.initialize]
+    words.initialize("en")?;
+    let count = words.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_insert_item_before(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.insertItemBefore]
+    words.insert_item_before("en", 0)?;
+    let count = words.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_length(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.length]
+    let length = words.length();
+    show_whole("length", length);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_number_of_items(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.numberOfItems]
+    let number_of_items = words.number_of_items();
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_remove_item(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.removeItem]
+    words.initialize("en")?;
+    let old = words.remove_item(0)?;
+    show_text("old", &old);
+    let count = words.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_replace_item(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.replaceItem]
+    words.initialize("en")?;
+    words.replace_item("fr", 0)?;
+    let word = words.get_item(0)?;
+    show_text("word", &word);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_string_list_set_item(window: &Window) -> Result<(), DomException> {
+    let words = make_svg_string_list(window)?;
+    // [example SVGStringList.setItem]
+    words.initialize("en")?;
+    words.set_item(0, "fr")?;
+    let word = words.get_item(0)?;
+    show_text("word", &word);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_style_element_disabled(window: &Window) -> Result<(), DomException> {
+    let style = make_svg_style_element(window)?;
+    // [example SVGStyleElement.disabled]
+    style.set_disabled(true)?;
+    let disabled = style.disabled();
+    show_flag("disabled", disabled);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_style_element_media(window: &Window) -> Result<(), DomException> {
+    let style = make_svg_style_element(window)?;
+    // [example SVGStyleElement.media]
+    style.set_media("print")?;
+    let media = style.media();
+    show_text("media", &media);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_style_element_sheet(window: &Window) -> Result<(), DomException> {
+    let style = make_svg_style_element(window)?;
+    // [example SVGStyleElement.sheet]
+    let sheet = style.sheet();
+    show_object("sheet", "CssStyleSheet", sheet.is_some());
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_style_element_title(window: &Window) -> Result<(), DomException> {
+    let style = make_svg_style_element(window)?;
+    // [example SVGStyleElement.title]
+    style.set_title("Fresh")?;
+    let title = style.title();
+    show_text("title", &title);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_style_element_type(window: &Window) -> Result<(), DomException> {
+    let style = make_svg_style_element(window)?;
+    // [example SVGStyleElement.type]
+    let type_ = style.type_();
+    show_text("type_", &type_);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_symbol_element_preserve_aspect_ratio(window: &Window) -> Result<(), DomException> {
+    let symbol = make_svg_symbol_element(window)?;
+    // [example SVGSymbolElement.preserveAspectRatio]
+    let preserve_aspect_ratio = symbol.preserve_aspect_ratio();
+    show_object("preserve_aspect_ratio", "SvgAnimatedPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_symbol_element_view_box(window: &Window) -> Result<(), DomException> {
+    let symbol = make_svg_symbol_element(window)?;
+    // [example SVGSymbolElement.viewBox]
+    let view_box = symbol.view_box();
+    show_object("view_box", "SvgAnimatedRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_tref_element_href(window: &Window) -> Result<(), DomException> {
+    let t_ref = make_svg_tref_element(window)?;
+    // [example SVGTRefElement.href]
+    let href = t_ref.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_get_char_num_at_position(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.getCharNumAtPosition]
+    let result = text.get_char_num_at_position(None)?;
+    show_whole("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_get_computed_text_length(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.getComputedTextLength]
+    let result = text.get_computed_text_length()?;
+    show_number("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_get_end_position_of_char(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.getEndPositionOfChar]
+    let point = text.get_end_position_of_char(0)?;
+    let x = point.x();
+    show_number("x", x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_get_extent_of_char(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.getExtentOfChar]
+    let box_ = text.get_extent_of_char(0)?;
+    let width = box_.width();
+    show_number("width", width);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_get_number_of_chars(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.getNumberOfChars]
+    let result = text.get_number_of_chars()?;
+    show_whole("result", result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_get_rotation_of_char(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.getRotationOfChar]
+    let angle = text.get_rotation_of_char(0)?;
+    show_number("angle", angle);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_get_start_position_of_char(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.getStartPositionOfChar]
+    let point = text.get_start_position_of_char(0)?;
+    let x = point.x();
+    show_number("x", x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_get_sub_string_length(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.getSubStringLength]
+    let length = text.get_sub_string_length(0, 2)?;
+    show_number("length", length);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_length_adjust(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.lengthAdjust]
+    let length_adjust = text.length_adjust();
+    show_object("length_adjust", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_select_sub_string(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.selectSubString]
+    text.select_sub_string(0, 2)?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_content_element_text_length(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_content_element(window)?;
+    // [example SVGTextContentElement.textLength]
+    let text_length = text.text_length();
+    show_object("text_length", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_path_element_href(window: &Window) -> Result<(), DomException> {
+    let text_path = make_svg_text_path_element(window)?;
+    // [example SVGTextPathElement.href]
+    let href = text_path.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_path_element_method(window: &Window) -> Result<(), DomException> {
+    let text_path = make_svg_text_path_element(window)?;
+    // [example SVGTextPathElement.method]
+    let method = text_path.method();
+    show_object("method", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_path_element_spacing(window: &Window) -> Result<(), DomException> {
+    let text_path = make_svg_text_path_element(window)?;
+    // [example SVGTextPathElement.spacing]
+    let spacing = text_path.spacing();
+    show_object("spacing", "SvgAnimatedEnumeration", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_path_element_start_offset(window: &Window) -> Result<(), DomException> {
+    let text_path = make_svg_text_path_element(window)?;
+    // [example SVGTextPathElement.startOffset]
+    let start_offset = text_path.start_offset();
+    show_object("start_offset", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_positioning_element_dx(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    // [example SVGTextPositioningElement.dx]
+    let dx = text.dx();
+    show_object("dx", "SvgAnimatedLengthList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_positioning_element_dy(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    // [example SVGTextPositioningElement.dy]
+    let dy = text.dy();
+    show_object("dy", "SvgAnimatedLengthList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_positioning_element_rotate(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    // [example SVGTextPositioningElement.rotate]
+    let rotate = text.rotate();
+    show_object("rotate", "SvgAnimatedNumberList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_positioning_element_x(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    // [example SVGTextPositioningElement.x]
+    let x = text.x();
+    show_object("x", "SvgAnimatedLengthList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_text_positioning_element_y(window: &Window) -> Result<(), DomException> {
+    let text = make_svg_text_positioning_element(window)?;
+    // [example SVGTextPositioningElement.y]
+    let y = text.y();
+    show_object("y", "SvgAnimatedLengthList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_angle(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.angle]
+    let angle = transform.angle();
+    show_number("angle", angle);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_matrix(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.matrix]
+    let matrix = transform.matrix();
+    show_object("matrix", "SvgMatrix", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_set_matrix(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.setMatrix]
+    transform.set_matrix(None)?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_set_rotate(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.setRotate]
+    transform.set_rotate(90.0, 0.0, 0.0)?;
+    let kind = transform.type_();
+    show_whole("kind", kind);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_set_scale(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.setScale]
+    transform.set_scale(2.0, 2.0)?;
+    let kind = transform.type_();
+    show_whole("kind", kind);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_set_skew_x(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.setSkewX]
+    transform.set_skew_x(45.0)?;
+    let kind = transform.type_();
+    show_whole("kind", kind);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_set_skew_y(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.setSkewY]
+    transform.set_skew_y(45.0)?;
+    let kind = transform.type_();
+    show_whole("kind", kind);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_set_translate(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.setTranslate]
+    transform.set_translate(10.0, 20.0)?;
+    let kind = transform.type_();
+    show_whole("kind", kind);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_type(window: &Window) -> Result<(), DomException> {
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransform.type]
+    let type_ = transform.type_();
+    show_whole("type_", type_);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_append_item(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransformList.appendItem]
+    transforms.append_item(&transform)?;
+    let count = transforms.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_clear(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    // [example SVGTransformList.clear]
+    transforms.clear()?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_consolidate(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    // [example SVGTransformList.consolidate]
+    let result = transforms.consolidate()?;
+    show_object("result", "SvgTransform", result.is_some());
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_create_svg_transform_from_matrix(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    // [example SVGTransformList.createSVGTransformFromMatrix]
+    let result = transforms.create_svg_transform_from_matrix(None)?;
+    show_object("result", "SvgTransform", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_get_item(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    // [example SVGTransformList.getItem]
+    let first = transforms.get_item(0)?;
+    let value = first.type_();
+    show_whole("value", value);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_initialize(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransformList.initialize]
+    transforms.initialize(&transform)?;
+    let count = transforms.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_insert_item_before(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransformList.insertItemBefore]
+    transforms.insert_item_before(&transform, 0)?;
+    let count = transforms.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_length(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    // [example SVGTransformList.length]
+    let length = transforms.length();
+    show_whole("length", length);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_number_of_items(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    // [example SVGTransformList.numberOfItems]
+    let number_of_items = transforms.number_of_items();
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_remove_item(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    // [example SVGTransformList.removeItem]
+    let old = transforms.remove_item(0)?;
+    show_object("old", "SvgTransform", true);
+    let count = transforms.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_replace_item(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransformList.replaceItem]
+    transforms.replace_item(&transform, 0)?;
+    let count = transforms.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_transform_list_set_item(window: &Window) -> Result<(), DomException> {
+    let transforms = make_svg_transform_list(window)?;
+    let transform = make_svg_transform(window)?;
+    // [example SVGTransformList.setItem]
+    transforms.set_item(0, &transform)?;
+    let count = transforms.length();
+    show_whole("count", count);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_use_element_height(window: &Window) -> Result<(), DomException> {
+    let use_ = make_svg_use_element(window)?;
+    // [example SVGUseElement.height]
+    let height = use_.height();
+    show_object("height", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_use_element_href(window: &Window) -> Result<(), DomException> {
+    let use_ = make_svg_use_element(window)?;
+    // [example SVGUseElement.href]
+    let href = use_.href();
+    show_object("href", "SvgAnimatedString", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_use_element_width(window: &Window) -> Result<(), DomException> {
+    let use_ = make_svg_use_element(window)?;
+    // [example SVGUseElement.width]
+    let width = use_.width();
+    show_object("width", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_use_element_x(window: &Window) -> Result<(), DomException> {
+    let use_ = make_svg_use_element(window)?;
+    // [example SVGUseElement.x]
+    let x = use_.x();
+    show_object("x", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_use_element_y(window: &Window) -> Result<(), DomException> {
+    let use_ = make_svg_use_element(window)?;
+    // [example SVGUseElement.y]
+    let y = use_.y();
+    show_object("y", "SvgAnimatedLength", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_element_preserve_aspect_ratio(window: &Window) -> Result<(), DomException> {
+    let view = make_svg_view_element(window)?;
+    // [example SVGViewElement.preserveAspectRatio]
+    let preserve_aspect_ratio = view.preserve_aspect_ratio();
+    show_object("preserve_aspect_ratio", "SvgAnimatedPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_element_view_box(window: &Window) -> Result<(), DomException> {
+    let view = make_svg_view_element(window)?;
+    // [example SVGViewElement.viewBox]
+    let view_box = view.view_box();
+    show_object("view_box", "SvgAnimatedRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_element_zoom_and_pan(window: &Window) -> Result<(), DomException> {
+    let view = make_svg_view_element(window)?;
+    // [example SVGViewElement.zoomAndPan]
+    let zoom_and_pan = view.zoom_and_pan();
+    show_whole("zoom_and_pan", zoom_and_pan);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_spec_preserve_aspect_ratio(window: &Window) -> Result<(), DomException> {
+    let view_spec = make_svg_view_spec(window)?;
+    // [example SVGViewSpec.preserveAspectRatio]
+    let preserve_aspect_ratio = view_spec.preserve_aspect_ratio();
+    show_object("preserve_aspect_ratio", "SvgAnimatedPreserveAspectRatio", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_spec_preserve_aspect_ratio_string(window: &Window) -> Result<(), DomException> {
+    let view_spec = make_svg_view_spec(window)?;
+    // [example SVGViewSpec.preserveAspectRatioString]
+    let preserve_aspect_ratio_string = view_spec.preserve_aspect_ratio_string();
+    show_text("preserve_aspect_ratio_string", &preserve_aspect_ratio_string);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_spec_transform(window: &Window) -> Result<(), DomException> {
+    let view_spec = make_svg_view_spec(window)?;
+    // [example SVGViewSpec.transform]
+    let transform = view_spec.transform();
+    show_object("transform", "SvgTransformList", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_spec_transform_string(window: &Window) -> Result<(), DomException> {
+    let view_spec = make_svg_view_spec(window)?;
+    // [example SVGViewSpec.transformString]
+    let transform_string = view_spec.transform_string();
+    show_text("transform_string", &transform_string);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_spec_view_box(window: &Window) -> Result<(), DomException> {
+    let view_spec = make_svg_view_spec(window)?;
+    // [example SVGViewSpec.viewBox]
+    let view_box = view_spec.view_box();
+    show_object("view_box", "SvgAnimatedRect", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_spec_view_box_string(window: &Window) -> Result<(), DomException> {
+    let view_spec = make_svg_view_spec(window)?;
+    // [example SVGViewSpec.viewBoxString]
+    let view_box_string = view_spec.view_box_string();
+    show_text("view_box_string", &view_box_string);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn svg_view_spec_zoom_and_pan(window: &Window) -> Result<(), DomException> {
+    let view_spec = make_svg_view_spec(window)?;
+    // [example SVGViewSpec.zoomAndPan]
+    let zoom_and_pan = view_spec.zoom_and_pan();
+    show_whole("zoom_and_pan", zoom_and_pan);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn scroll_timeline_axis(window: &Window) -> Result<(), DomException> {
     let scroll_timeline = make_scroll_timeline(window)?;
     // [example ScrollTimeline.axis]
@@ -14099,6 +19724,7 @@ fn main() {
     run("Document.readyState", document_ready_state);
     run("Document.releaseEvents", document_release_events);
     run("Document.replaceChildren", document_replace_children);
+    run("Document.rootElement", document_root_element);
     run("Document.scripts", document_scripts);
     run("Document.scrollingElement", document_scrolling_element);
     run("Document.styleSheets", document_style_sheets);
@@ -14875,6 +20501,500 @@ fn main() {
     run("Range.setStartBefore", range_set_start_before);
     run("Range.surroundContents", range_surround_contents);
     run("Range.toString", range_to_string);
+    run("SVGAElement.href", svg_a_element_href);
+    run("SVGAElement.hreflang", svg_a_element_hreflang);
+    run("SVGAElement.rel", svg_a_element_rel);
+    run("SVGAElement.relList", svg_a_element_rel_list);
+    run("SVGAElement.target", svg_a_element_target);
+    run("SVGAElement.type", svg_a_element_type);
+    run("SVGAngle.convertToSpecifiedUnits", svg_angle_convert_to_specified_units);
+    run("SVGAngle.newValueSpecifiedUnits", svg_angle_new_value_specified_units);
+    run("SVGAngle.unitType", svg_angle_unit_type);
+    run("SVGAngle.value", svg_angle_value);
+    run("SVGAngle.valueAsString", svg_angle_value_as_string);
+    run("SVGAngle.valueInSpecifiedUnits", svg_angle_value_in_specified_units);
+    run("SVGAnimatedAngle.animVal", svg_animated_angle_anim_val);
+    run("SVGAnimatedAngle.baseVal", svg_animated_angle_base_val);
+    run("SVGAnimatedBoolean.animVal", svg_animated_boolean_anim_val);
+    run("SVGAnimatedBoolean.baseVal", svg_animated_boolean_base_val);
+    run("SVGAnimatedEnumeration.animVal", svg_animated_enumeration_anim_val);
+    run("SVGAnimatedEnumeration.baseVal", svg_animated_enumeration_base_val);
+    run("SVGAnimatedInteger.animVal", svg_animated_integer_anim_val);
+    run("SVGAnimatedInteger.baseVal", svg_animated_integer_base_val);
+    run("SVGAnimatedLength.animVal", svg_animated_length_anim_val);
+    run("SVGAnimatedLength.baseVal", svg_animated_length_base_val);
+    run("SVGAnimatedLengthList.animVal", svg_animated_length_list_anim_val);
+    run("SVGAnimatedLengthList.baseVal", svg_animated_length_list_base_val);
+    run("SVGAnimatedNumber.animVal", svg_animated_number_anim_val);
+    run("SVGAnimatedNumber.baseVal", svg_animated_number_base_val);
+    run("SVGAnimatedNumberList.animVal", svg_animated_number_list_anim_val);
+    run("SVGAnimatedNumberList.baseVal", svg_animated_number_list_base_val);
+    run("SVGAnimatedPreserveAspectRatio.animVal", svg_animated_preserve_aspect_ratio_anim_val);
+    run("SVGAnimatedPreserveAspectRatio.baseVal", svg_animated_preserve_aspect_ratio_base_val);
+    run("SVGAnimatedRect.animVal", svg_animated_rect_anim_val);
+    run("SVGAnimatedRect.baseVal", svg_animated_rect_base_val);
+    run("SVGAnimatedString.animVal", svg_animated_string_anim_val);
+    run("SVGAnimatedString.baseVal", svg_animated_string_base_val);
+    run("SVGAnimatedTransformList.animVal", svg_animated_transform_list_anim_val);
+    run("SVGAnimatedTransformList.baseVal", svg_animated_transform_list_base_val);
+    run("SVGAnimationElement.requiredExtensions", svg_animation_element_required_extensions);
+    run("SVGAnimationElement.systemLanguage", svg_animation_element_system_language);
+    run("SVGAnimationElement.targetElement", svg_animation_element_target_element);
+    run("SVGCircleElement.cx", svg_circle_element_cx);
+    run("SVGCircleElement.cy", svg_circle_element_cy);
+    run("SVGCircleElement.r", svg_circle_element_r);
+    run("SVGClipPathElement.clipPathUnits", svg_clip_path_element_clip_path_units);
+    run("SVGClipPathElement.transform", svg_clip_path_element_transform);
+    run("SVGComponentTransferFunctionElement.amplitude", svg_component_transfer_function_element_amplitude);
+    run("SVGComponentTransferFunctionElement.exponent", svg_component_transfer_function_element_exponent);
+    run("SVGComponentTransferFunctionElement.intercept", svg_component_transfer_function_element_intercept);
+    run("SVGComponentTransferFunctionElement.offset", svg_component_transfer_function_element_offset);
+    run("SVGComponentTransferFunctionElement.slope", svg_component_transfer_function_element_slope);
+    run("SVGComponentTransferFunctionElement.tableValues", svg_component_transfer_function_element_table_values);
+    run("SVGComponentTransferFunctionElement.type", svg_component_transfer_function_element_type);
+    run("SVGElement.autofocus", svg_element_autofocus);
+    run("SVGElement.blur", svg_element_blur);
+    run("SVGElement.className", svg_element_class_name);
+    run("SVGElement.dataset", svg_element_dataset);
+    run("SVGElement.focus", svg_element_focus);
+    run("SVGElement.nonce", svg_element_nonce);
+    run("SVGElement.ownerSVGElement", svg_element_owner_svg_element);
+    run("SVGElement.style", svg_element_style);
+    run("SVGElement.tabIndex", svg_element_tab_index);
+    run("SVGElement.viewportElement", svg_element_viewport_element);
+    run("SVGEllipseElement.cx", svg_ellipse_element_cx);
+    run("SVGEllipseElement.cy", svg_ellipse_element_cy);
+    run("SVGEllipseElement.rx", svg_ellipse_element_rx);
+    run("SVGEllipseElement.ry", svg_ellipse_element_ry);
+    run("SVGFEBlendElement.height", svg_fe_blend_element_height);
+    run("SVGFEBlendElement.in1", svg_fe_blend_element_in1);
+    run("SVGFEBlendElement.in2", svg_fe_blend_element_in2);
+    run("SVGFEBlendElement.mode", svg_fe_blend_element_mode);
+    run("SVGFEBlendElement.result", svg_fe_blend_element_result);
+    run("SVGFEBlendElement.width", svg_fe_blend_element_width);
+    run("SVGFEBlendElement.x", svg_fe_blend_element_x);
+    run("SVGFEBlendElement.y", svg_fe_blend_element_y);
+    run("SVGFEColorMatrixElement.height", svg_fe_color_matrix_element_height);
+    run("SVGFEColorMatrixElement.in1", svg_fe_color_matrix_element_in1);
+    run("SVGFEColorMatrixElement.result", svg_fe_color_matrix_element_result);
+    run("SVGFEColorMatrixElement.type", svg_fe_color_matrix_element_type);
+    run("SVGFEColorMatrixElement.values", svg_fe_color_matrix_element_values);
+    run("SVGFEColorMatrixElement.width", svg_fe_color_matrix_element_width);
+    run("SVGFEColorMatrixElement.x", svg_fe_color_matrix_element_x);
+    run("SVGFEColorMatrixElement.y", svg_fe_color_matrix_element_y);
+    run("SVGFEComponentTransferElement.height", svg_fe_component_transfer_element_height);
+    run("SVGFEComponentTransferElement.in1", svg_fe_component_transfer_element_in1);
+    run("SVGFEComponentTransferElement.result", svg_fe_component_transfer_element_result);
+    run("SVGFEComponentTransferElement.width", svg_fe_component_transfer_element_width);
+    run("SVGFEComponentTransferElement.x", svg_fe_component_transfer_element_x);
+    run("SVGFEComponentTransferElement.y", svg_fe_component_transfer_element_y);
+    run("SVGFECompositeElement.height", svg_fe_composite_element_height);
+    run("SVGFECompositeElement.in1", svg_fe_composite_element_in1);
+    run("SVGFECompositeElement.in2", svg_fe_composite_element_in2);
+    run("SVGFECompositeElement.k1", svg_fe_composite_element_k1);
+    run("SVGFECompositeElement.k2", svg_fe_composite_element_k2);
+    run("SVGFECompositeElement.k3", svg_fe_composite_element_k3);
+    run("SVGFECompositeElement.k4", svg_fe_composite_element_k4);
+    run("SVGFECompositeElement.operator", svg_fe_composite_element_operator);
+    run("SVGFECompositeElement.result", svg_fe_composite_element_result);
+    run("SVGFECompositeElement.width", svg_fe_composite_element_width);
+    run("SVGFECompositeElement.x", svg_fe_composite_element_x);
+    run("SVGFECompositeElement.y", svg_fe_composite_element_y);
+    run("SVGFEConvolveMatrixElement.bias", svg_fe_convolve_matrix_element_bias);
+    run("SVGFEConvolveMatrixElement.divisor", svg_fe_convolve_matrix_element_divisor);
+    run("SVGFEConvolveMatrixElement.edgeMode", svg_fe_convolve_matrix_element_edge_mode);
+    run("SVGFEConvolveMatrixElement.height", svg_fe_convolve_matrix_element_height);
+    run("SVGFEConvolveMatrixElement.in1", svg_fe_convolve_matrix_element_in1);
+    run("SVGFEConvolveMatrixElement.kernelMatrix", svg_fe_convolve_matrix_element_kernel_matrix);
+    run("SVGFEConvolveMatrixElement.kernelUnitLengthX", svg_fe_convolve_matrix_element_kernel_unit_length_x);
+    run("SVGFEConvolveMatrixElement.kernelUnitLengthY", svg_fe_convolve_matrix_element_kernel_unit_length_y);
+    run("SVGFEConvolveMatrixElement.orderX", svg_fe_convolve_matrix_element_order_x);
+    run("SVGFEConvolveMatrixElement.orderY", svg_fe_convolve_matrix_element_order_y);
+    run("SVGFEConvolveMatrixElement.preserveAlpha", svg_fe_convolve_matrix_element_preserve_alpha);
+    run("SVGFEConvolveMatrixElement.result", svg_fe_convolve_matrix_element_result);
+    run("SVGFEConvolveMatrixElement.targetX", svg_fe_convolve_matrix_element_target_x);
+    run("SVGFEConvolveMatrixElement.targetY", svg_fe_convolve_matrix_element_target_y);
+    run("SVGFEConvolveMatrixElement.width", svg_fe_convolve_matrix_element_width);
+    run("SVGFEConvolveMatrixElement.x", svg_fe_convolve_matrix_element_x);
+    run("SVGFEConvolveMatrixElement.y", svg_fe_convolve_matrix_element_y);
+    run("SVGFEDiffuseLightingElement.diffuseConstant", svg_fe_diffuse_lighting_element_diffuse_constant);
+    run("SVGFEDiffuseLightingElement.height", svg_fe_diffuse_lighting_element_height);
+    run("SVGFEDiffuseLightingElement.in1", svg_fe_diffuse_lighting_element_in1);
+    run("SVGFEDiffuseLightingElement.kernelUnitLengthX", svg_fe_diffuse_lighting_element_kernel_unit_length_x);
+    run("SVGFEDiffuseLightingElement.kernelUnitLengthY", svg_fe_diffuse_lighting_element_kernel_unit_length_y);
+    run("SVGFEDiffuseLightingElement.result", svg_fe_diffuse_lighting_element_result);
+    run("SVGFEDiffuseLightingElement.surfaceScale", svg_fe_diffuse_lighting_element_surface_scale);
+    run("SVGFEDiffuseLightingElement.width", svg_fe_diffuse_lighting_element_width);
+    run("SVGFEDiffuseLightingElement.x", svg_fe_diffuse_lighting_element_x);
+    run("SVGFEDiffuseLightingElement.y", svg_fe_diffuse_lighting_element_y);
+    run("SVGFEDisplacementMapElement.height", svg_fe_displacement_map_element_height);
+    run("SVGFEDisplacementMapElement.in1", svg_fe_displacement_map_element_in1);
+    run("SVGFEDisplacementMapElement.in2", svg_fe_displacement_map_element_in2);
+    run("SVGFEDisplacementMapElement.result", svg_fe_displacement_map_element_result);
+    run("SVGFEDisplacementMapElement.scale", svg_fe_displacement_map_element_scale);
+    run("SVGFEDisplacementMapElement.width", svg_fe_displacement_map_element_width);
+    run("SVGFEDisplacementMapElement.x", svg_fe_displacement_map_element_x);
+    run("SVGFEDisplacementMapElement.xChannelSelector", svg_fe_displacement_map_element_x_channel_selector);
+    run("SVGFEDisplacementMapElement.y", svg_fe_displacement_map_element_y);
+    run("SVGFEDisplacementMapElement.yChannelSelector", svg_fe_displacement_map_element_y_channel_selector);
+    run("SVGFEDistantLightElement.azimuth", svg_fe_distant_light_element_azimuth);
+    run("SVGFEDistantLightElement.elevation", svg_fe_distant_light_element_elevation);
+    run("SVGFEDropShadowElement.dx", svg_fe_drop_shadow_element_dx);
+    run("SVGFEDropShadowElement.dy", svg_fe_drop_shadow_element_dy);
+    run("SVGFEDropShadowElement.height", svg_fe_drop_shadow_element_height);
+    run("SVGFEDropShadowElement.in1", svg_fe_drop_shadow_element_in1);
+    run("SVGFEDropShadowElement.result", svg_fe_drop_shadow_element_result);
+    run("SVGFEDropShadowElement.setStdDeviation", svg_fe_drop_shadow_element_set_std_deviation);
+    run("SVGFEDropShadowElement.stdDeviationX", svg_fe_drop_shadow_element_std_deviation_x);
+    run("SVGFEDropShadowElement.stdDeviationY", svg_fe_drop_shadow_element_std_deviation_y);
+    run("SVGFEDropShadowElement.width", svg_fe_drop_shadow_element_width);
+    run("SVGFEDropShadowElement.x", svg_fe_drop_shadow_element_x);
+    run("SVGFEDropShadowElement.y", svg_fe_drop_shadow_element_y);
+    run("SVGFEFloodElement.height", svg_fe_flood_element_height);
+    run("SVGFEFloodElement.result", svg_fe_flood_element_result);
+    run("SVGFEFloodElement.width", svg_fe_flood_element_width);
+    run("SVGFEFloodElement.x", svg_fe_flood_element_x);
+    run("SVGFEFloodElement.y", svg_fe_flood_element_y);
+    run("SVGFEGaussianBlurElement.edgeMode", svg_fe_gaussian_blur_element_edge_mode);
+    run("SVGFEGaussianBlurElement.height", svg_fe_gaussian_blur_element_height);
+    run("SVGFEGaussianBlurElement.in1", svg_fe_gaussian_blur_element_in1);
+    run("SVGFEGaussianBlurElement.result", svg_fe_gaussian_blur_element_result);
+    run("SVGFEGaussianBlurElement.setStdDeviation", svg_fe_gaussian_blur_element_set_std_deviation);
+    run("SVGFEGaussianBlurElement.stdDeviationX", svg_fe_gaussian_blur_element_std_deviation_x);
+    run("SVGFEGaussianBlurElement.stdDeviationY", svg_fe_gaussian_blur_element_std_deviation_y);
+    run("SVGFEGaussianBlurElement.width", svg_fe_gaussian_blur_element_width);
+    run("SVGFEGaussianBlurElement.x", svg_fe_gaussian_blur_element_x);
+    run("SVGFEGaussianBlurElement.y", svg_fe_gaussian_blur_element_y);
+    run("SVGFEImageElement.height", svg_fe_image_element_height);
+    run("SVGFEImageElement.href", svg_fe_image_element_href);
+    run("SVGFEImageElement.preserveAspectRatio", svg_fe_image_element_preserve_aspect_ratio);
+    run("SVGFEImageElement.result", svg_fe_image_element_result);
+    run("SVGFEImageElement.width", svg_fe_image_element_width);
+    run("SVGFEImageElement.x", svg_fe_image_element_x);
+    run("SVGFEImageElement.y", svg_fe_image_element_y);
+    run("SVGFEMergeElement.height", svg_fe_merge_element_height);
+    run("SVGFEMergeElement.result", svg_fe_merge_element_result);
+    run("SVGFEMergeElement.width", svg_fe_merge_element_width);
+    run("SVGFEMergeElement.x", svg_fe_merge_element_x);
+    run("SVGFEMergeElement.y", svg_fe_merge_element_y);
+    run("SVGFEMergeNodeElement.in1", svg_fe_merge_node_element_in1);
+    run("SVGFEMorphologyElement.height", svg_fe_morphology_element_height);
+    run("SVGFEMorphologyElement.in1", svg_fe_morphology_element_in1);
+    run("SVGFEMorphologyElement.operator", svg_fe_morphology_element_operator);
+    run("SVGFEMorphologyElement.radiusX", svg_fe_morphology_element_radius_x);
+    run("SVGFEMorphologyElement.radiusY", svg_fe_morphology_element_radius_y);
+    run("SVGFEMorphologyElement.result", svg_fe_morphology_element_result);
+    run("SVGFEMorphologyElement.width", svg_fe_morphology_element_width);
+    run("SVGFEMorphologyElement.x", svg_fe_morphology_element_x);
+    run("SVGFEMorphologyElement.y", svg_fe_morphology_element_y);
+    run("SVGFEOffsetElement.dx", svg_fe_offset_element_dx);
+    run("SVGFEOffsetElement.dy", svg_fe_offset_element_dy);
+    run("SVGFEOffsetElement.height", svg_fe_offset_element_height);
+    run("SVGFEOffsetElement.in1", svg_fe_offset_element_in1);
+    run("SVGFEOffsetElement.result", svg_fe_offset_element_result);
+    run("SVGFEOffsetElement.width", svg_fe_offset_element_width);
+    run("SVGFEOffsetElement.x", svg_fe_offset_element_x);
+    run("SVGFEOffsetElement.y", svg_fe_offset_element_y);
+    run("SVGFEPointLightElement.x", svg_fe_point_light_element_x);
+    run("SVGFEPointLightElement.y", svg_fe_point_light_element_y);
+    run("SVGFEPointLightElement.z", svg_fe_point_light_element_z);
+    run("SVGFESpecularLightingElement.height", svg_fe_specular_lighting_element_height);
+    run("SVGFESpecularLightingElement.in1", svg_fe_specular_lighting_element_in1);
+    run("SVGFESpecularLightingElement.kernelUnitLengthX", svg_fe_specular_lighting_element_kernel_unit_length_x);
+    run("SVGFESpecularLightingElement.kernelUnitLengthY", svg_fe_specular_lighting_element_kernel_unit_length_y);
+    run("SVGFESpecularLightingElement.result", svg_fe_specular_lighting_element_result);
+    run("SVGFESpecularLightingElement.specularConstant", svg_fe_specular_lighting_element_specular_constant);
+    run("SVGFESpecularLightingElement.specularExponent", svg_fe_specular_lighting_element_specular_exponent);
+    run("SVGFESpecularLightingElement.surfaceScale", svg_fe_specular_lighting_element_surface_scale);
+    run("SVGFESpecularLightingElement.width", svg_fe_specular_lighting_element_width);
+    run("SVGFESpecularLightingElement.x", svg_fe_specular_lighting_element_x);
+    run("SVGFESpecularLightingElement.y", svg_fe_specular_lighting_element_y);
+    run("SVGFESpotLightElement.limitingConeAngle", svg_fe_spot_light_element_limiting_cone_angle);
+    run("SVGFESpotLightElement.pointsAtX", svg_fe_spot_light_element_points_at_x);
+    run("SVGFESpotLightElement.pointsAtY", svg_fe_spot_light_element_points_at_y);
+    run("SVGFESpotLightElement.pointsAtZ", svg_fe_spot_light_element_points_at_z);
+    run("SVGFESpotLightElement.specularExponent", svg_fe_spot_light_element_specular_exponent);
+    run("SVGFESpotLightElement.x", svg_fe_spot_light_element_x);
+    run("SVGFESpotLightElement.y", svg_fe_spot_light_element_y);
+    run("SVGFESpotLightElement.z", svg_fe_spot_light_element_z);
+    run("SVGFETileElement.height", svg_fe_tile_element_height);
+    run("SVGFETileElement.in1", svg_fe_tile_element_in1);
+    run("SVGFETileElement.result", svg_fe_tile_element_result);
+    run("SVGFETileElement.width", svg_fe_tile_element_width);
+    run("SVGFETileElement.x", svg_fe_tile_element_x);
+    run("SVGFETileElement.y", svg_fe_tile_element_y);
+    run("SVGFETurbulenceElement.baseFrequencyX", svg_fe_turbulence_element_base_frequency_x);
+    run("SVGFETurbulenceElement.baseFrequencyY", svg_fe_turbulence_element_base_frequency_y);
+    run("SVGFETurbulenceElement.height", svg_fe_turbulence_element_height);
+    run("SVGFETurbulenceElement.numOctaves", svg_fe_turbulence_element_num_octaves);
+    run("SVGFETurbulenceElement.result", svg_fe_turbulence_element_result);
+    run("SVGFETurbulenceElement.seed", svg_fe_turbulence_element_seed);
+    run("SVGFETurbulenceElement.stitchTiles", svg_fe_turbulence_element_stitch_tiles);
+    run("SVGFETurbulenceElement.type", svg_fe_turbulence_element_type);
+    run("SVGFETurbulenceElement.width", svg_fe_turbulence_element_width);
+    run("SVGFETurbulenceElement.x", svg_fe_turbulence_element_x);
+    run("SVGFETurbulenceElement.y", svg_fe_turbulence_element_y);
+    run("SVGFilterElement.filterUnits", svg_filter_element_filter_units);
+    run("SVGFilterElement.height", svg_filter_element_height);
+    run("SVGFilterElement.href", svg_filter_element_href);
+    run("SVGFilterElement.primitiveUnits", svg_filter_element_primitive_units);
+    run("SVGFilterElement.width", svg_filter_element_width);
+    run("SVGFilterElement.x", svg_filter_element_x);
+    run("SVGFilterElement.y", svg_filter_element_y);
+    run("SVGForeignObjectElement.height", svg_foreign_object_element_height);
+    run("SVGForeignObjectElement.width", svg_foreign_object_element_width);
+    run("SVGForeignObjectElement.x", svg_foreign_object_element_x);
+    run("SVGForeignObjectElement.y", svg_foreign_object_element_y);
+    run("SVGGeometryElement.getPointAtLength", svg_geometry_element_get_point_at_length);
+    run("SVGGeometryElement.getTotalLength", svg_geometry_element_get_total_length);
+    run("SVGGeometryElement.isPointInFill", svg_geometry_element_is_point_in_fill);
+    run("SVGGeometryElement.isPointInStroke", svg_geometry_element_is_point_in_stroke);
+    run("SVGGeometryElement.pathLength", svg_geometry_element_path_length);
+    run("SVGGradientElement.gradientTransform", svg_gradient_element_gradient_transform);
+    run("SVGGradientElement.gradientUnits", svg_gradient_element_gradient_units);
+    run("SVGGradientElement.href", svg_gradient_element_href);
+    run("SVGGradientElement.spreadMethod", svg_gradient_element_spread_method);
+    run_boxes("SVGGraphicsElement.getBBox", svg_graphics_element_get_bbox);
+    run_boxes("SVGGraphicsElement.getCTM", svg_graphics_element_get_ctm);
+    run_boxes("SVGGraphicsElement.getScreenCTM", svg_graphics_element_get_screen_ctm);
+    run("SVGGraphicsElement.requiredExtensions", svg_graphics_element_required_extensions);
+    run("SVGGraphicsElement.systemLanguage", svg_graphics_element_system_language);
+    run("SVGGraphicsElement.transform", svg_graphics_element_transform);
+    run("SVGImageElement.crossOrigin", svg_image_element_cross_origin);
+    run("SVGImageElement.height", svg_image_element_height);
+    run("SVGImageElement.href", svg_image_element_href);
+    run("SVGImageElement.preserveAspectRatio", svg_image_element_preserve_aspect_ratio);
+    run("SVGImageElement.width", svg_image_element_width);
+    run("SVGImageElement.x", svg_image_element_x);
+    run("SVGImageElement.y", svg_image_element_y);
+    run("SVGLength.convertToSpecifiedUnits", svg_length_convert_to_specified_units);
+    run("SVGLength.newValueSpecifiedUnits", svg_length_new_value_specified_units);
+    run("SVGLength.unitType", svg_length_unit_type);
+    run("SVGLength.value", svg_length_value);
+    run("SVGLength.valueAsString", svg_length_value_as_string);
+    run("SVGLength.valueInSpecifiedUnits", svg_length_value_in_specified_units);
+    run("SVGLengthList.appendItem", svg_length_list_append_item);
+    run("SVGLengthList.clear", svg_length_list_clear);
+    run("SVGLengthList.getItem", svg_length_list_get_item);
+    run("SVGLengthList.initialize", svg_length_list_initialize);
+    run("SVGLengthList.insertItemBefore", svg_length_list_insert_item_before);
+    run("SVGLengthList.length", svg_length_list_length);
+    run("SVGLengthList.numberOfItems", svg_length_list_number_of_items);
+    run("SVGLengthList.removeItem", svg_length_list_remove_item);
+    run("SVGLengthList.replaceItem", svg_length_list_replace_item);
+    run("SVGLengthList.setItem", svg_length_list_set_item);
+    run("SVGLineElement.x1", svg_line_element_x1);
+    run("SVGLineElement.x2", svg_line_element_x2);
+    run("SVGLineElement.y1", svg_line_element_y1);
+    run("SVGLineElement.y2", svg_line_element_y2);
+    run("SVGLinearGradientElement.x1", svg_linear_gradient_element_x1);
+    run("SVGLinearGradientElement.x2", svg_linear_gradient_element_x2);
+    run("SVGLinearGradientElement.y1", svg_linear_gradient_element_y1);
+    run("SVGLinearGradientElement.y2", svg_linear_gradient_element_y2);
+    run("SVGMPathElement.href", svg_mpath_element_href);
+    run("SVGMarkerElement.markerHeight", svg_marker_element_marker_height);
+    run("SVGMarkerElement.markerUnits", svg_marker_element_marker_units);
+    run("SVGMarkerElement.markerWidth", svg_marker_element_marker_width);
+    run("SVGMarkerElement.orient", svg_marker_element_orient);
+    run("SVGMarkerElement.orientAngle", svg_marker_element_orient_angle);
+    run("SVGMarkerElement.orientType", svg_marker_element_orient_type);
+    run("SVGMarkerElement.preserveAspectRatio", svg_marker_element_preserve_aspect_ratio);
+    run("SVGMarkerElement.refX", svg_marker_element_ref_x);
+    run("SVGMarkerElement.refY", svg_marker_element_ref_y);
+    run("SVGMarkerElement.setOrientToAngle", svg_marker_element_set_orient_to_angle);
+    run("SVGMarkerElement.setOrientToAuto", svg_marker_element_set_orient_to_auto);
+    run("SVGMarkerElement.viewBox", svg_marker_element_view_box);
+    run("SVGMaskElement.height", svg_mask_element_height);
+    run("SVGMaskElement.maskContentUnits", svg_mask_element_mask_content_units);
+    run("SVGMaskElement.maskUnits", svg_mask_element_mask_units);
+    run("SVGMaskElement.requiredExtensions", svg_mask_element_required_extensions);
+    run("SVGMaskElement.systemLanguage", svg_mask_element_system_language);
+    run("SVGMaskElement.width", svg_mask_element_width);
+    run("SVGMaskElement.x", svg_mask_element_x);
+    run("SVGMaskElement.y", svg_mask_element_y);
+    run("SVGMatrix.a", svg_matrix_a);
+    run("SVGMatrix.b", svg_matrix_b);
+    run("SVGMatrix.c", svg_matrix_c);
+    run("SVGMatrix.d", svg_matrix_d);
+    run("SVGMatrix.e", svg_matrix_e);
+    run("SVGMatrix.f", svg_matrix_f);
+    run("SVGMatrix.flipX", svg_matrix_flip_x);
+    run("SVGMatrix.flipY", svg_matrix_flip_y);
+    run("SVGMatrix.inverse", svg_matrix_inverse);
+    run("SVGMatrix.multiply", svg_matrix_multiply);
+    run("SVGMatrix.rotate", svg_matrix_rotate);
+    run("SVGMatrix.rotateFromVector", svg_matrix_rotate_from_vector);
+    run("SVGMatrix.scale", svg_matrix_scale);
+    run("SVGMatrix.scaleNonUniform", svg_matrix_scale_non_uniform);
+    run("SVGMatrix.skewX", svg_matrix_skew_x);
+    run("SVGMatrix.skewY", svg_matrix_skew_y);
+    run("SVGMatrix.translate", svg_matrix_translate);
+    run("SVGNumber.value", svg_number_value);
+    run("SVGNumberList.appendItem", svg_number_list_append_item);
+    run("SVGNumberList.clear", svg_number_list_clear);
+    run("SVGNumberList.getItem", svg_number_list_get_item);
+    run("SVGNumberList.initialize", svg_number_list_initialize);
+    run("SVGNumberList.insertItemBefore", svg_number_list_insert_item_before);
+    run("SVGNumberList.length", svg_number_list_length);
+    run("SVGNumberList.numberOfItems", svg_number_list_number_of_items);
+    run("SVGNumberList.removeItem", svg_number_list_remove_item);
+    run("SVGNumberList.replaceItem", svg_number_list_replace_item);
+    run("SVGNumberList.setItem", svg_number_list_set_item);
+    run("SVGPathElement.getPathData", svg_path_element_get_path_data);
+    run("SVGPathElement.getPathSegAtLength", svg_path_element_get_path_seg_at_length);
+    run("SVGPatternElement.height", svg_pattern_element_height);
+    run("SVGPatternElement.href", svg_pattern_element_href);
+    run("SVGPatternElement.patternContentUnits", svg_pattern_element_pattern_content_units);
+    run("SVGPatternElement.patternTransform", svg_pattern_element_pattern_transform);
+    run("SVGPatternElement.patternUnits", svg_pattern_element_pattern_units);
+    run("SVGPatternElement.preserveAspectRatio", svg_pattern_element_preserve_aspect_ratio);
+    run("SVGPatternElement.requiredExtensions", svg_pattern_element_required_extensions);
+    run("SVGPatternElement.systemLanguage", svg_pattern_element_system_language);
+    run("SVGPatternElement.viewBox", svg_pattern_element_view_box);
+    run("SVGPatternElement.width", svg_pattern_element_width);
+    run("SVGPatternElement.x", svg_pattern_element_x);
+    run("SVGPatternElement.y", svg_pattern_element_y);
+    run("SVGPoint.matrixTransform", svg_point_matrix_transform);
+    run("SVGPoint.x", svg_point_x);
+    run("SVGPoint.y", svg_point_y);
+    run("SVGPointList.appendItem", svg_point_list_append_item);
+    run("SVGPointList.clear", svg_point_list_clear);
+    run("SVGPointList.getItem", svg_point_list_get_item);
+    run("SVGPointList.initialize", svg_point_list_initialize);
+    run("SVGPointList.insertItemBefore", svg_point_list_insert_item_before);
+    run("SVGPointList.length", svg_point_list_length);
+    run("SVGPointList.numberOfItems", svg_point_list_number_of_items);
+    run("SVGPointList.removeItem", svg_point_list_remove_item);
+    run("SVGPointList.replaceItem", svg_point_list_replace_item);
+    run("SVGPointList.setItem", svg_point_list_set_item);
+    run("SVGPolygonElement.animatedPoints", svg_polygon_element_animated_points);
+    run("SVGPolygonElement.points", svg_polygon_element_points);
+    run("SVGPolylineElement.animatedPoints", svg_polyline_element_animated_points);
+    run("SVGPolylineElement.points", svg_polyline_element_points);
+    run("SVGPreserveAspectRatio.align", svg_preserve_aspect_ratio_align);
+    run("SVGPreserveAspectRatio.meetOrSlice", svg_preserve_aspect_ratio_meet_or_slice);
+    run("SVGRadialGradientElement.cx", svg_radial_gradient_element_cx);
+    run("SVGRadialGradientElement.cy", svg_radial_gradient_element_cy);
+    run("SVGRadialGradientElement.fr", svg_radial_gradient_element_fr);
+    run("SVGRadialGradientElement.fx", svg_radial_gradient_element_fx);
+    run("SVGRadialGradientElement.fy", svg_radial_gradient_element_fy);
+    run("SVGRadialGradientElement.r", svg_radial_gradient_element_r);
+    run("SVGRect.height", svg_rect_height);
+    run("SVGRect.width", svg_rect_width);
+    run("SVGRect.x", svg_rect_x);
+    run("SVGRect.y", svg_rect_y);
+    run("SVGRectElement.height", svg_rect_element_height);
+    run("SVGRectElement.rx", svg_rect_element_rx);
+    run("SVGRectElement.ry", svg_rect_element_ry);
+    run("SVGRectElement.width", svg_rect_element_width);
+    run("SVGRectElement.x", svg_rect_element_x);
+    run("SVGRectElement.y", svg_rect_element_y);
+    run_boxes("SVGSVGElement.checkEnclosure", svg_svg_element_check_enclosure);
+    run_boxes("SVGSVGElement.checkIntersection", svg_svg_element_check_intersection);
+    run("SVGSVGElement.createSVGAngle", svg_svg_element_create_svg_angle);
+    run("SVGSVGElement.createSVGLength", svg_svg_element_create_svg_length);
+    run("SVGSVGElement.createSVGMatrix", svg_svg_element_create_svg_matrix);
+    run("SVGSVGElement.createSVGNumber", svg_svg_element_create_svg_number);
+    run("SVGSVGElement.createSVGPoint", svg_svg_element_create_svg_point);
+    run("SVGSVGElement.createSVGRect", svg_svg_element_create_svg_rect);
+    run("SVGSVGElement.createSVGTransform", svg_svg_element_create_svg_transform);
+    run_boxes("SVGSVGElement.createSVGTransformFromMatrix", svg_svg_element_create_svg_transform_from_matrix);
+    run("SVGSVGElement.currentScale", svg_svg_element_current_scale);
+    run("SVGSVGElement.currentTranslate", svg_svg_element_current_translate);
+    run("SVGSVGElement.currentView", svg_svg_element_current_view);
+    run("SVGSVGElement.deselectAll", svg_svg_element_deselect_all);
+    run("SVGSVGElement.forceRedraw", svg_svg_element_force_redraw);
+    run("SVGSVGElement.getElementById", svg_svg_element_get_element_by_id);
+    run_boxes("SVGSVGElement.getEnclosureList", svg_svg_element_get_enclosure_list);
+    run_boxes("SVGSVGElement.getIntersectionList", svg_svg_element_get_intersection_list);
+    run("SVGSVGElement.height", svg_svg_element_height);
+    run("SVGSVGElement.preserveAspectRatio", svg_svg_element_preserve_aspect_ratio);
+    run("SVGSVGElement.suspendRedraw", svg_svg_element_suspend_redraw);
+    run("SVGSVGElement.unsuspendRedraw", svg_svg_element_unsuspend_redraw);
+    run("SVGSVGElement.unsuspendRedrawAll", svg_svg_element_unsuspend_redraw_all);
+    run("SVGSVGElement.useCurrentView", svg_svg_element_use_current_view);
+    run("SVGSVGElement.viewBox", svg_svg_element_view_box);
+    run("SVGSVGElement.width", svg_svg_element_width);
+    run("SVGSVGElement.x", svg_svg_element_x);
+    run("SVGSVGElement.y", svg_svg_element_y);
+    run("SVGSVGElement.zoomAndPan", svg_svg_element_zoom_and_pan);
+    run("SVGScriptElement.href", svg_script_element_href);
+    run("SVGScriptElement.type", svg_script_element_type);
+    run("SVGStopElement.offset", svg_stop_element_offset);
+    run("SVGStringList.appendItem", svg_string_list_append_item);
+    run("SVGStringList.clear", svg_string_list_clear);
+    run("SVGStringList.getItem", svg_string_list_get_item);
+    run("SVGStringList.initialize", svg_string_list_initialize);
+    run("SVGStringList.insertItemBefore", svg_string_list_insert_item_before);
+    run("SVGStringList.length", svg_string_list_length);
+    run("SVGStringList.numberOfItems", svg_string_list_number_of_items);
+    run("SVGStringList.removeItem", svg_string_list_remove_item);
+    run("SVGStringList.replaceItem", svg_string_list_replace_item);
+    run("SVGStringList.setItem", svg_string_list_set_item);
+    run("SVGStyleElement.disabled", svg_style_element_disabled);
+    run("SVGStyleElement.media", svg_style_element_media);
+    run("SVGStyleElement.sheet", svg_style_element_sheet);
+    run("SVGStyleElement.title", svg_style_element_title);
+    run("SVGStyleElement.type", svg_style_element_type);
+    run("SVGSymbolElement.preserveAspectRatio", svg_symbol_element_preserve_aspect_ratio);
+    run("SVGSymbolElement.viewBox", svg_symbol_element_view_box);
+    run("SVGTRefElement.href", svg_tref_element_href);
+    run_boxes("SVGTextContentElement.getCharNumAtPosition", svg_text_content_element_get_char_num_at_position);
+    run_boxes("SVGTextContentElement.getComputedTextLength", svg_text_content_element_get_computed_text_length);
+    run_boxes("SVGTextContentElement.getEndPositionOfChar", svg_text_content_element_get_end_position_of_char);
+    run_boxes("SVGTextContentElement.getExtentOfChar", svg_text_content_element_get_extent_of_char);
+    run_boxes("SVGTextContentElement.getNumberOfChars", svg_text_content_element_get_number_of_chars);
+    run_boxes("SVGTextContentElement.getRotationOfChar", svg_text_content_element_get_rotation_of_char);
+    run_boxes("SVGTextContentElement.getStartPositionOfChar", svg_text_content_element_get_start_position_of_char);
+    run_boxes("SVGTextContentElement.getSubStringLength", svg_text_content_element_get_sub_string_length);
+    run("SVGTextContentElement.lengthAdjust", svg_text_content_element_length_adjust);
+    run_boxes("SVGTextContentElement.selectSubString", svg_text_content_element_select_sub_string);
+    run("SVGTextContentElement.textLength", svg_text_content_element_text_length);
+    run("SVGTextPathElement.href", svg_text_path_element_href);
+    run("SVGTextPathElement.method", svg_text_path_element_method);
+    run("SVGTextPathElement.spacing", svg_text_path_element_spacing);
+    run("SVGTextPathElement.startOffset", svg_text_path_element_start_offset);
+    run("SVGTextPositioningElement.dx", svg_text_positioning_element_dx);
+    run("SVGTextPositioningElement.dy", svg_text_positioning_element_dy);
+    run("SVGTextPositioningElement.rotate", svg_text_positioning_element_rotate);
+    run("SVGTextPositioningElement.x", svg_text_positioning_element_x);
+    run("SVGTextPositioningElement.y", svg_text_positioning_element_y);
+    run("SVGTransform.angle", svg_transform_angle);
+    run("SVGTransform.matrix", svg_transform_matrix);
+    run_boxes("SVGTransform.setMatrix", svg_transform_set_matrix);
+    run("SVGTransform.setRotate", svg_transform_set_rotate);
+    run("SVGTransform.setScale", svg_transform_set_scale);
+    run("SVGTransform.setSkewX", svg_transform_set_skew_x);
+    run("SVGTransform.setSkewY", svg_transform_set_skew_y);
+    run("SVGTransform.setTranslate", svg_transform_set_translate);
+    run("SVGTransform.type", svg_transform_type);
+    run("SVGTransformList.appendItem", svg_transform_list_append_item);
+    run("SVGTransformList.clear", svg_transform_list_clear);
+    run("SVGTransformList.consolidate", svg_transform_list_consolidate);
+    run_boxes("SVGTransformList.createSVGTransformFromMatrix", svg_transform_list_create_svg_transform_from_matrix);
+    run("SVGTransformList.getItem", svg_transform_list_get_item);
+    run("SVGTransformList.initialize", svg_transform_list_initialize);
+    run("SVGTransformList.insertItemBefore", svg_transform_list_insert_item_before);
+    run("SVGTransformList.length", svg_transform_list_length);
+    run("SVGTransformList.numberOfItems", svg_transform_list_number_of_items);
+    run("SVGTransformList.removeItem", svg_transform_list_remove_item);
+    run("SVGTransformList.replaceItem", svg_transform_list_replace_item);
+    run("SVGTransformList.setItem", svg_transform_list_set_item);
+    run("SVGUseElement.height", svg_use_element_height);
+    run("SVGUseElement.href", svg_use_element_href);
+    run("SVGUseElement.width", svg_use_element_width);
+    run("SVGUseElement.x", svg_use_element_x);
+    run("SVGUseElement.y", svg_use_element_y);
+    run("SVGViewElement.preserveAspectRatio", svg_view_element_preserve_aspect_ratio);
+    run("SVGViewElement.viewBox", svg_view_element_view_box);
+    run("SVGViewElement.zoomAndPan", svg_view_element_zoom_and_pan);
+    run("SVGViewSpec.preserveAspectRatio", svg_view_spec_preserve_aspect_ratio);
+    run("SVGViewSpec.preserveAspectRatioString", svg_view_spec_preserve_aspect_ratio_string);
+    run("SVGViewSpec.transform", svg_view_spec_transform);
+    run("SVGViewSpec.transformString", svg_view_spec_transform_string);
+    run("SVGViewSpec.viewBox", svg_view_spec_view_box);
+    run("SVGViewSpec.viewBoxString", svg_view_spec_view_box_string);
+    run("SVGViewSpec.zoomAndPan", svg_view_spec_zoom_and_pan);
     run_animated("ScrollTimeline.axis", scroll_timeline_axis);
     run_animated("ScrollTimeline.constructor", scroll_timeline_constructor);
     run_animated("ScrollTimeline.source", scroll_timeline_source);

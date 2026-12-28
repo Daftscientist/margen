@@ -320,7 +320,7 @@ int main(void)
             return "NULL"
         if kind == "bool":
             return "true" if value else "false"
-        if kind in ("i32", "u32", "f64"):
+        if kind in ("u16", "i32", "u32", "f32", "f64"):
             return str(value)
         if kind == "sequence":
             item = of["of"]
@@ -335,7 +335,7 @@ int main(void)
         raise SuiteError(f"the C program cannot pass {value!r} as {of}")
 
     def result_type(self, of):
-        return {"string": "margen_string", "bool": "bool", "u16": "uint16_t", "u32": "uint32_t", "i32": "int32_t", "f64": "double",
+        return {"string": "margen_string", "bool": "bool", "u16": "uint16_t", "u32": "uint32_t", "i32": "int32_t", "f32": "float", "f64": "double",
                 "u64": "uint64_t"}.get(of["kind"]) or f"margen_{self.stem(of['name'])}*"
 
     def step(self, number, step):
@@ -516,7 +516,7 @@ int main()
             return identifier(value)
         if kind == "bool":
             return "true" if value else "false"
-        if kind in ("i32", "u32", "f64"):
+        if kind in ("u16", "i32", "u32", "f32", "f64"):
             return str(value)
         if kind == "sequence":
             if of["of"]["kind"] == "string":
@@ -693,7 +693,9 @@ fn main() {
             return f"Some({reference})" if optional else reference
         if kind == "bool":
             return f"Some({str(value).lower()})" if optional else str(value).lower()
-        if kind in ("i32", "u32", "f64"):
+        if kind in ("f32", "f64"):
+            return str(float(value))
+        if kind in ("u16", "i32", "u32"):
             return str(value)
         if kind == "sequence":
             if of["of"]["kind"] == "string":
@@ -733,7 +735,8 @@ fn main() {
         if returns["kind"] == "string":
             wanted = "None" if expected is None else f"Some({self.text(expected)}.to_string())" if nullable else f"{self.text(expected)}.to_string()"
             return f"    expect({number}, {op}, {value}, {wanted})?;"
-        return f"    expect({number}, {op}, {value}, {str(expected).lower()})?;"
+        wanted = float(expected) if returns["kind"] in ("f32", "f64") else str(expected).lower()
+        return f"    expect({number}, {op}, {value}, {wanted})?;"
 
 
 def load():

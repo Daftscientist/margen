@@ -13,6 +13,7 @@ use alloc::vec::Vec;
 use alloc::{format, vec};
 use super::dom::*;
 use super::html::*;
+use super::svg::*;
 
 /// The C declarations of `margen/cssom_view.h`.
 #[allow(non_camel_case_types, non_snake_case, dead_code, clippy::all)]
@@ -20,6 +21,7 @@ pub mod ffi {
     pub use super::super::runtime::ffi::*;
     pub use super::super::dom::ffi::*;
     pub use super::super::html::ffi::*;
+    pub use super::super::svg::ffi::*;
     use core::ffi::c_void;
 
     #[repr(C)]
@@ -116,6 +118,38 @@ pub mod ffi {
     }
     extern "C" {
         pub fn margen_check_visibility_options_default(out: *mut margen_check_visibility_options);
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct margen_dom_matrix_2d_init {
+        pub struct_size: usize,
+        pub has_a: bool,
+        pub a: f64,
+        pub has_b: bool,
+        pub b: f64,
+        pub has_c: bool,
+        pub c: f64,
+        pub has_d: bool,
+        pub d: f64,
+        pub has_e: bool,
+        pub e: f64,
+        pub has_f: bool,
+        pub f: f64,
+        pub has_m11: bool,
+        pub m11: f64,
+        pub has_m12: bool,
+        pub m12: f64,
+        pub has_m21: bool,
+        pub m21: f64,
+        pub has_m22: bool,
+        pub m22: f64,
+        pub has_m41: bool,
+        pub m41: f64,
+        pub has_m42: bool,
+        pub m42: f64,
+    }
+    extern "C" {
+        pub fn margen_dom_matrix_2d_init_default(out: *mut margen_dom_matrix_2d_init);
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -430,6 +464,12 @@ pub mod ffi {
         pub fn margen_html_image_element_y(self_: *mut margen_html_image_element, result: *mut i32) -> margen_status;
         pub fn margen_range_get_client_rects(self_: *mut margen_range, result: *mut *mut margen_dom_rect_list) -> margen_status;
         pub fn margen_range_get_bounding_client_rect(self_: *mut margen_range, result: *mut *mut margen_dom_rect) -> margen_status;
+        pub fn margen_svg_geometry_element_is_point_in_fill(self_: *mut margen_svg_geometry_element, point: *const margen_dom_point_init, result: *mut bool) -> margen_status;
+        pub fn margen_svg_geometry_element_is_point_in_stroke(self_: *mut margen_svg_geometry_element, point: *const margen_dom_point_init, result: *mut bool) -> margen_status;
+        pub fn margen_svg_svg_element_create_svg_transform_from_matrix(self_: *mut margen_svg_svg_element, matrix: *const margen_dom_matrix_2d_init, result: *mut *mut margen_svg_transform) -> margen_status;
+        pub fn margen_svg_text_content_element_get_char_num_at_position(self_: *mut margen_svg_text_content_element, point: *const margen_dom_point_init, result: *mut i32) -> margen_status;
+        pub fn margen_svg_transform_set_matrix(self_: *mut margen_svg_transform, matrix: *const margen_dom_matrix_2d_init) -> margen_status;
+        pub fn margen_svg_transform_list_create_svg_transform_from_matrix(self_: *mut margen_svg_transform_list, matrix: *const margen_dom_matrix_2d_init, result: *mut *mut margen_svg_transform) -> margen_status;
     }
 }
 
@@ -1157,6 +1197,79 @@ impl CheckVisibilityOptions {
             c.content_visibility_auto = self.content_visibility_auto;
             c.check_opacity = self.check_opacity;
             c.check_visibility_css = self.check_visibility_css;
+            c
+        }
+    }
+}
+
+/// dictionary `DOMMatrix2DInit`. `Default` gives the IDL defaults.
+#[derive(Clone)]
+pub struct DomMatrix2dInit {
+    /// `a`
+    pub a: Option<f64>,
+    /// `b`
+    pub b: Option<f64>,
+    /// `c`
+    pub c: Option<f64>,
+    /// `d`
+    pub d: Option<f64>,
+    /// `e`
+    pub e: Option<f64>,
+    /// `f`
+    pub f: Option<f64>,
+    /// `m11`
+    pub m11: Option<f64>,
+    /// `m12`
+    pub m12: Option<f64>,
+    /// `m21`
+    pub m21: Option<f64>,
+    /// `m22`
+    pub m22: Option<f64>,
+    /// `m41`
+    pub m41: Option<f64>,
+    /// `m42`
+    pub m42: Option<f64>,
+}
+
+impl Default for DomMatrix2dInit {
+    fn default() -> Self {
+        DomMatrix2dInit {
+            a: None,
+            b: None,
+            c: None,
+            d: None,
+            e: None,
+            f: None,
+            m11: None,
+            m12: None,
+            m21: None,
+            m22: None,
+            m41: None,
+            m42: None,
+        }
+    }
+}
+
+impl DomMatrix2dInit {
+    /// The C form, borrowing from `self`; nested values are kept in `arena`.
+    pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_dom_matrix_2d_init {
+        let _ = &arena;
+        unsafe {
+            let mut c = core::mem::MaybeUninit::<ffi::margen_dom_matrix_2d_init>::uninit();
+            ffi::margen_dom_matrix_2d_init_default(c.as_mut_ptr());
+            let mut c = c.assume_init();
+            if let Some(v) = self.a { c.has_a = true; c.a = v; }
+            if let Some(v) = self.b { c.has_b = true; c.b = v; }
+            if let Some(v) = self.c { c.has_c = true; c.c = v; }
+            if let Some(v) = self.d { c.has_d = true; c.d = v; }
+            if let Some(v) = self.e { c.has_e = true; c.e = v; }
+            if let Some(v) = self.f { c.has_f = true; c.f = v; }
+            if let Some(v) = self.m11 { c.has_m11 = true; c.m11 = v; }
+            if let Some(v) = self.m12 { c.has_m12 = true; c.m12 = v; }
+            if let Some(v) = self.m21 { c.has_m21 = true; c.m21 = v; }
+            if let Some(v) = self.m22 { c.has_m22 = true; c.m22 = v; }
+            if let Some(v) = self.m41 { c.has_m41 = true; c.m41 = v; }
+            if let Some(v) = self.m42 { c.has_m42 = true; c.m42 = v; }
             c
         }
     }
@@ -3218,6 +3331,128 @@ impl RangeCssomView for Range {
             check(ffi::margen_range_get_bounding_client_rect(self.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(DomRect::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+/// Members of `SVGGeometryElement` exported by the `cssom_view` group (crate `boxlayout`); the type itself is in the `svg` group.
+/// Bring this trait into scope (`use ...::cssom_view::*`) to call them.
+pub trait SvgGeometryElementCssomView {
+    /// `SVGGeometryElement.boolean isPointInFill(optional DOMPointInit point = {})`
+    fn is_point_in_fill(&self, point: Option<&DomPointInit>) -> Result<bool, DomException>;
+
+    /// `SVGGeometryElement.boolean isPointInStroke(optional DOMPointInit point = {})`
+    fn is_point_in_stroke(&self, point: Option<&DomPointInit>) -> Result<bool, DomException>;
+
+}
+
+impl SvgGeometryElementCssomView for SvgGeometryElement {
+    fn is_point_in_fill(&self, point: Option<&DomPointInit>) -> Result<bool, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = point.map(|d| d.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_svg_geometry_element_is_point_in_fill(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+    fn is_point_in_stroke(&self, point: Option<&DomPointInit>) -> Result<bool, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = point.map(|d| d.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<bool>::uninit();
+            check(ffi::margen_svg_geometry_element_is_point_in_stroke(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+/// Members of `SVGSVGElement` exported by the `cssom_view` group (crate `boxlayout`); the type itself is in the `svg` group.
+/// Bring this trait into scope (`use ...::cssom_view::*`) to call them.
+pub trait SvgSvgElementCssomView {
+    /// `SVGSVGElement.SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})`
+    fn create_svg_transform_from_matrix(&self, matrix: Option<&DomMatrix2dInit>) -> Result<SvgTransform, DomException>;
+
+}
+
+impl SvgSvgElementCssomView for SvgSvgElement {
+    fn create_svg_transform_from_matrix(&self, matrix: Option<&DomMatrix2dInit>) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = matrix.map(|d| d.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_svg_element_create_svg_transform_from_matrix(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+/// Members of `SVGTextContentElement` exported by the `cssom_view` group (crate `boxlayout`); the type itself is in the `svg` group.
+/// Bring this trait into scope (`use ...::cssom_view::*`) to call them.
+pub trait SvgTextContentElementCssomView {
+    /// `SVGTextContentElement.long getCharNumAtPosition(optional DOMPointInit point = {})`
+    fn get_char_num_at_position(&self, point: Option<&DomPointInit>) -> Result<i32, DomException>;
+
+}
+
+impl SvgTextContentElementCssomView for SvgTextContentElement {
+    fn get_char_num_at_position(&self, point: Option<&DomPointInit>) -> Result<i32, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = point.map(|d| d.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<i32>::uninit();
+            check(ffi::margen_svg_text_content_element_get_char_num_at_position(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(result)
+        }
+    }
+
+}
+
+/// Members of `SVGTransform` exported by the `cssom_view` group (crate `boxlayout`); the type itself is in the `svg` group.
+/// Bring this trait into scope (`use ...::cssom_view::*`) to call them.
+pub trait SvgTransformCssomView {
+    /// `SVGTransform.undefined setMatrix(optional DOMMatrix2DInit matrix = {})`
+    fn set_matrix(&self, matrix: Option<&DomMatrix2dInit>) -> Result<(), DomException>;
+
+}
+
+impl SvgTransformCssomView for SvgTransform {
+    fn set_matrix(&self, matrix: Option<&DomMatrix2dInit>) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = matrix.map(|d| d.to_c(&mut arena));
+            check(ffi::margen_svg_transform_set_matrix(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
+            Ok(())
+        }
+    }
+
+}
+
+/// Members of `SVGTransformList` exported by the `cssom_view` group (crate `boxlayout`); the type itself is in the `svg` group.
+/// Bring this trait into scope (`use ...::cssom_view::*`) to call them.
+pub trait SvgTransformListCssomView {
+    /// `SVGTransformList.SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})`
+    fn create_svg_transform_from_matrix(&self, matrix: Option<&DomMatrix2dInit>) -> Result<SvgTransform, DomException>;
+
+}
+
+impl SvgTransformListCssomView for SvgTransformList {
+    fn create_svg_transform_from_matrix(&self, matrix: Option<&DomMatrix2dInit>) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = matrix.map(|d| d.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_create_svg_transform_from_matrix(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
     }
 

@@ -11,10 +11,12 @@
 #include "margen/cssom_view.h"
 #include "glue/dom.h"
 #include "glue/html.h"
+#include "glue/svg.h"
 #include "CaretPosition.h"
 #include "CaretPositionFromPointOptions.h"
 #include "CheckVisibilityOptions.h"
 #include "DOMMatrix.h"
+#include "DOMMatrix2DInit.h"
 #include "DOMMatrixInit.h"
 #include "DOMMatrixReadOnly.h"
 #include "DOMPoint.h"
@@ -34,6 +36,12 @@
 #include "HTMLElement.h"
 #include "HTMLImageElement.h"
 #include "Range.h"
+#include "SVGGeometryElement.h"
+#include "SVGSVGElement.h"
+#include "SVGTextContentElement.h"
+#include "SVGTransform.h"
+#include "SVGTransformList.h"
+#include "SVGTransformListInlines.h"
 #include "ScrollBehavior.h"
 #include "ScrollIntoViewOptions.h"
 #include "ScrollLogicalPosition.h"
@@ -171,6 +179,7 @@ template<> struct Out<margen_optional_scroll_logical_position> {
 
 margen_status dictFromC(const margen_caret_position_from_point_options* in, WebCore::CaretPositionFromPointOptions& out);
 margen_status dictFromC(const margen_check_visibility_options* in, WebCore::CheckVisibilityOptions& out);
+margen_status dictFromC(const margen_dom_matrix_2d_init* in, WebCore::DOMMatrix2DInit& out);
 margen_status dictFromC(const margen_dom_matrix_init* in, WebCore::DOMMatrixInit& out);
 margen_status dictFromC(const margen_dom_point_init* in, WebCore::DOMPointInit& out);
 margen_status dictFromC(const margen_dom_quad_init* in, WebCore::DOMQuadInit& out);
@@ -241,6 +250,67 @@ inline margen_status dictFromC(const margen_check_visibility_options* in, WebCor
     assignMember(out.checkOpacity, v_4);
     auto v_5 = c.check_visibility_css;
     assignMember(out.checkVisibilityCSS, v_5);
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_dom_matrix_2d_init* in, WebCore::DOMMatrix2DInit& out)
+{
+    margen_dom_matrix_2d_init c;
+    margen_dom_matrix_2d_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("DOMMatrix2DInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    if (c.has_a) {
+        auto v_1 = c.a;
+        assignMember(out.a, v_1);
+    }
+    if (c.has_b) {
+        auto v_2 = c.b;
+        assignMember(out.b, v_2);
+    }
+    if (c.has_c) {
+        auto v_3 = c.c;
+        assignMember(out.c, v_3);
+    }
+    if (c.has_d) {
+        auto v_4 = c.d;
+        assignMember(out.d, v_4);
+    }
+    if (c.has_e) {
+        auto v_5 = c.e;
+        assignMember(out.e, v_5);
+    }
+    if (c.has_f) {
+        auto v_6 = c.f;
+        assignMember(out.f, v_6);
+    }
+    if (c.has_m11) {
+        auto v_7 = c.m11;
+        assignMember(out.m11, v_7);
+    }
+    if (c.has_m12) {
+        auto v_8 = c.m12;
+        assignMember(out.m12, v_8);
+    }
+    if (c.has_m21) {
+        auto v_9 = c.m21;
+        assignMember(out.m21, v_9);
+    }
+    if (c.has_m22) {
+        auto v_10 = c.m22;
+        assignMember(out.m22, v_10);
+    }
+    if (c.has_m41) {
+        auto v_11 = c.m41;
+        assignMember(out.m41, v_11);
+    }
+    if (c.has_m42) {
+        auto v_12 = c.m42;
+        assignMember(out.m42, v_12);
+    }
     return MARGEN_OK;
 }
 

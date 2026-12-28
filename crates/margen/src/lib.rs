@@ -120,7 +120,7 @@ mod layout;
 
 pub use animtimeline::web::web_animations;
 pub use boxlayout::web::cssom_view;
-pub use cssstyle::web::{cssom, dom, html, runtime};
+pub use cssstyle::web::{cssom, dom, html, runtime, svg};
 pub use runtime::DomException;
 
 /// The C declarations of `include/margen/window.h`, generated from it (see `margen_build::Ffi`).
