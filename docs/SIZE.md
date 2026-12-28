@@ -103,8 +103,6 @@ The same day `boxlayout` and `margen` went over when a `Window` learned to lay o
 
 On 2026-12-25 `animtimeline` and `margen-bindgen` went over, when a `Window` learned to run animations (#222). `animtimeline` grew from 2,477,460 to 3,705,130 bytes: it now holds the generated web API of animations. `margen-bindgen` grew from 6,147,702 to 6,486,184 bytes, for that API and for the faster Python and Bun packages (#220). Their limits are 3,890,387 and 6,810,494 bytes, 5% above.
 
-The same day the whole engine went over too: the stripped `margen_render` grew from 31,456,864 to 33,070,992 bytes. What was added in between: more of CSS text, fonts and containment (#219, #221), and gap decorations (#224). How much each of them adds has not been measured. Its limit is 34,724,542 bytes, 5% above.
-
 ## Reproduce and review a change
 
 Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):
