@@ -306,6 +306,10 @@ ContentWidthAndMargin BlockFormattingGeometry::computedContentWidthAndMargin(con
         // the width is auto the available horizontal space is shrunk by neighboring floats.
         horizontalConstraintsForWidth.logicalWidth = *availableWidthFloatAvoider;
     }
+    if (layoutBox.isReplacedBox()) {
+        // Its minimum and maximum sizes are applied together with its ratio. Percentages are of the containing block, floats or not.
+        return compute(horizontalConstraintsForWidth, usedReplacedContentSize(layoutBox, horizontalConstraints.logicalWidth).width());
+    }
     auto contentWidthAndMargin = compute(horizontalConstraintsForWidth, { });
     auto availableWidth = horizontalConstraints.logicalWidth;
     if (auto maxWidth = computedMaxWidth(layoutBox, availableWidth)) {
@@ -345,14 +349,6 @@ IntrinsicWidthConstraints BlockFormattingGeometry::intrinsicWidthConstraints(con
         if (auto width = fixedValue(logicalWidth, layoutBox.style().usedZoomForLength()))
             return { *width, *width };
 
-        if (layoutBox.isReplacedBox()) {
-            if (layoutBox.hasIntrinsicWidth()) {
-                auto replacedWidth = layoutBox.intrinsicWidth();
-                return { replacedWidth, replacedWidth };
-            }
-            return { };
-        }
-
         if (!layoutBox.hasInFlowOrFloatingChild())
             return { };
 
@@ -386,7 +382,7 @@ IntrinsicWidthConstraints BlockFormattingGeometry::intrinsicWidthConstraints(con
         return intrinsicWidthConstraints;
     };
     // FIXME Check for box-sizing: border-box;
-    auto intrinsicWidthConstraints = constrainByMinMaxWidth(layoutBox, computedIntrinsicWidthConstraints());
+    auto intrinsicWidthConstraints = layoutBox.isReplacedBox() ? replacedContentIntrinsicWidthConstraints(layoutBox) : constrainByMinMaxWidth(layoutBox, computedIntrinsicWidthConstraints());
     intrinsicWidthConstraints.expand(fixedMarginBorderAndPadding(layoutBox));
     return intrinsicWidthConstraints;
 }

@@ -11,6 +11,7 @@
 #include <margen/margen.hpp>
 #include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 static void run_on(const char* page, std::vector<margen::Engine> engines, const char* name, void (*example)(margen::Window&))
