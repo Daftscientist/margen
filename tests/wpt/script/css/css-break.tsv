@@ -167,24 +167,38 @@ animation/widows-interpolation.html	192/192
 	+	x9zW
 	+	y73CY-pkzXlAY
 	+	z-8L
-block-end-aligned-abspos.html	0/3	0owoTNF5j7OB
-box-decoration-break-clone-block-in-inline-001.html	0/5	2owz6UU1AQepHTb_LXGb
+block-end-aligned-abspos.html	3/3	0owoTNF5j7OB
+box-decoration-break-clone-block-in-inline-001.html	2/5	AQepLXGb
+	F	An empty inline box betw…t add a line~6UU1
+	F	The empty inline box bet… has no size~HTb_
+	F	Two block level boxes wi…are adjacent~2owz
 break-before-with-no-fragmentation-crash.html	1/1	XXWX
-empty-multicol-at-scrollport-edge.html	0/1	hFjc
-flexbox/auto-block-size-with-max-block-size-dynamic.html	0/6	-51F-UB522d48FvTHZZSz95C
+empty-multicol-at-scrollport-edge.html	1/1	hFjc
+flexbox/auto-block-size-with-max-block-size-dynamic.html	3/6	-UB5HZZSz95C
+	F	max-block-size: 1100px: …ater columns~8FvT
+	F	max-block-size: 2700px: …ater columns~22d4
+	F	max-block-size: none: re…ater columns~-51F
 flexbox/auto-block-size-with-max-block-size.html	0/52	0v3L3-F44YBb5YOp7rRC973xAGSRDb37DnNaEJ7bF6Y_Fnf3GLMHJENkJgUmLuXMMgrGN0hnNNiQO-oyOV4OOxNZRrYxSCAUSVpcTEs_UNnBYF3TYvtE_sDiah8bb08XbTGebZUmbq8Oc--PfOekiFEZiVuniwOSkJWblPRPmqoAmvj0oDZXpHDgsTtjtEjZuuDPvoMTzSFazUbs
 grid/grid-lanes/column-forced-breaks-margins.html	0/6	3C-KH9fsRcYd_G2JhZWwsssP
 grid/grid-lanes/column-forced-breaks-overflow.html	0/4	DvNiH-dbiiKwpTmQ
 grid/grid-lanes/row-breaks-018.html	0/2	5YR9vOUQ
-hit-test-hidden-overflow.html	0/4	04ejJlJIKveQbL1G
+hit-test-hidden-overflow.html	4/4	04ejJlJIKveQbL1G
 hit-test-inline-fragmentation-with-border-radius.html	0/25	2VgB47DE52rq6GXP83xJ8tupA1dHCmV_HCiCHaswIrkbMbEnTt9uUIeiVf4qZ5BMaVRCbK67cNxYd9w0dH9CgtRtiGOvmnmBsM_F
-hit-test-transformed-inline.html	0/4	EPjaLhiOk5DXust7
-hit-test-transformed.html	0/17	0N0X30-s85WSB1tPFCmVGsNzNIxaQ9NmQUqX_FGqamHvbWbqbbfYitokkc-gsdsuyTCm
+hit-test-transformed-inline.html	4/4	EPjaLhiOk5DXust7
+hit-test-transformed.html	11/17	0N0X85WSB1tPFCmVNIxaQ9Nm_FGqbbfYitokkc-gyTCm
+	F	target1 overflow
+	F	target2 in column 2 overflow
+	F	target2 in column 3 bottom
+	F	top gap in column 2
+	F	top gap in column 3
+	F	top gap in column 4
 inheritance.html	12/12	-p-V0qMJIWrsO0JkOQORYAyAYr-T_VyXcccBkr9ovQoRzKpk
-inline-with-float-003.html	0/6	3qL7fBV3gbxYi2qln-LjqoCY
-offset-top-block-in-inline.html	0/1	0qP8
-out-of-flow-in-multicolumn-108.html	0/1	Wa-R
-overflow-clip-007.html	0/1	Wa-R
+inline-with-float-003.html	4/6	fBV3gbxYi2qlqoCY
+	F	Hit first float fragment
+	F	Hit third inline-block
+offset-top-block-in-inline.html	1/1	0qP8
+out-of-flow-in-multicolumn-108.html	1/1	Wa-R
+overflow-clip-007.html	1/1	Wa-R
 page-break-important.html	1/1	xhtS
 page-break-legacy-shorthands.html	4/7	4rW_EL82IAhDro1F
 	F	Legacy shorthands really…e references~GMUE
@@ -218,16 +232,28 @@ parsing/orphans-valid.html	2/2	noalnxye
 parsing/widows-computed.html	3/3	FU0ILwmLRo3r
 parsing/widows-invalid.html	5/5	5EkEHSEPKdy7_xqszIXc
 parsing/widows-valid.html	2/2	5kBqKRCa
-relpos-inline-hit-testing.html	0/7	AFGFN8oldaRbevP9gVdQgv0vzI_a
-remove-inline-child.html	0/1	XXWX
+relpos-inline-hit-testing.html	4/7	N8oldaRbevP9gv0v
+	F	line1
+	F	line2
+	F	line3
+remove-inline-child.html	1/1	XXWX
 table/border-spacing.html	0/1	D6-x
-table/repeated-section/hit-test-relative-in-transform.tentative.html	0/6	FjZ6TdzS_VHMdeX2hMD3p5N7
-table/repeated-section/hit-test-relative.tentative.html	0/6	FjZ6TdzS_VHMdeX2hMD3p5N7
-table/repeated-section/hit-test.tentative.html	0/5	FjZ6TdzS_VHMhMD3p5N7
+table/repeated-section/hit-test-relative-in-transform.tentative.html	3/6	_VHMdeX2p5N7
+	F	after second
+	F	before second
+	F	second
+table/repeated-section/hit-test-relative.tentative.html	3/6	_VHMdeX2p5N7
+	F	after second
+	F	before second
+	F	second
+table/repeated-section/hit-test.tentative.html	3/5	_VHMhMD3p5N7
+	F	after second
+	F	second
 table/table-parts-offsetheight.html	0/7	7XACDU_EOdArV82lY0doYPaPm8Yu
 table/table-parts-offsets-vertical-lr.tentative.html	0/17	2rdB7XAC954p9sk8DU_EOdArPttKV82lY0doYPaPb4inby86g_WtikWZm8YusEgTtE9Z
 table/table-parts-offsets-vertical-rl.tentative.html	0/17	2rdB7XAC954p9sk8DU_EOdArPttKV82lY0doYPaPb4inby86g_WtikWZm8YusEgTtE9Z
 table/table-parts-offsets.tentative.html	0/17	2rdB7XAC954p9sk8DU_EOdArPttKV82lY0doYPaPb4inby86g_WtikWZm8YusEgTtE9Z
 transform-010.html	0/1	A6Fx
-transform-011.html	0/1	VZ80
-widows-orphans-005.html	0/4	3cbu4eCiJ9A7bPyk
+transform-011.html	1/1	VZ80
+widows-orphans-005.html	3/4	4eCiJ9A7bPyk
+	F	[data-offset-x] 3

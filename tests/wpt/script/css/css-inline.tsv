@@ -3,33 +3,94 @@ animation/alignment-baseline-no-interpolation.html	42/42	1YkN2GKb6N5I7SEoAH4PByV
 animation/baseline-shift-composition.html	30/30	-I21-b0E5dZY9GkSLBdELsByNnT5OVhfPIQrQnLIXYF6Xxd3Y5iDYS7v_rFccnHkdMXydjoJdvr5eJCVeTa6iYOBkxHSmRK0nNQ8nfESrRHitk3-xqKCyIo4
 animation/dominant-baseline-no-interpolation.html	42/42	0JPL39My4WZW4fdn88ZvAn0TDbEKEOfzNPteNZTgQ08aQeTvQhRKSy0KU0YTU_QbUcPEV0CJWg13WoAJX-9AYN8iYNhDZNBoarXSbbv0cYr3fEHAfi2YfnW6i8xRiHp5jCjnlS5FpG2Vqjb8r8K2tApFvYK4wGEswIApzZLl
 animation/initial-letter-no-interpolation.html	42/42	-AJD-iSz1hsm1sWs2jC43h0u50Sz7Q868KFN8LznBYKlF8MrG2AjH8i1HDFRI_mDKMeGKcZFMn1ANrI9SGd9Tk9XVylNZbmc_od8aLU4aq24deG-i-VuiWe6lBIEndZIns36oIb2rEk0s1hJs9qPt8QLtwzauRtSuhF3zstR
-atomic-inline-intrinsic-size-001.html	2/12	FHoUNWG4
+atomic-inline-intrinsic-size-001.html	9/12	1JDX6p_2FHoUNBWiNWG4OlxfjeWrmA8jnZoS
 	F	A replaced box with a pe…max-content)~6P_8
-	F	A replaced box with a pe…min-content)~nZoS
-	F	An inline-block with min…max-content)~jeWr
-	F	An inline-block with min…min-content)~6p_2
-	F	An inline-block with wid…max-content)~Olxf
-	F	An inline-block with wid…min-content)~1JDX
-	F	An inline-flex box next …max-content)~mA8j
-	F	An inline-flex box next …min-content)~NBWi
 	F	An orthogonal inline-blo…max-content)~dxS1
 	F	An orthogonal inline-blo…min-content)~z-8M
 baseline-shift/baseline-shift-sub-super-svg.html	0/2	kOrqo2_7
 baseline-shift/baseline-shift-sub-super.html	0/2	kOrqo2_7
 baseline-source/baseline-source-computed.html	0/3	RbQqdNaQlene
-baseline-source/baseline-source-first-001.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
-baseline-source/baseline-source-first-002.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
-baseline-source/baseline-source-first-003.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
-baseline-source/baseline-source-first-textarea-001.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
-baseline-source/baseline-source-first-textarea-002.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
-baseline-source/baseline-source-first-textarea-003.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-first-001.html	15/22	3h_K4s9-7Neg86m_IXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQx08-
+	F	.target > * 1
+	F	.target > * 15
+	F	.target > * 21
+	F	.target > * 3
+	F	.target > * 5
+	F	.target > * 7
+	F	.target > * 9
+baseline-source/baseline-source-first-002.html	11/22	3h_K4s9-86m_IXJ7NLGiNeqDPqCpWVffmJJ5qYQQx08-
+	F	.target > * 1
+	F	.target > * 11
+	F	.target > * 13
+	F	.target > * 15
+	F	.target > * 17
+	F	.target > * 21
+	F	.target > * 3
+	F	.target > * 4
+	F	.target > * 5
+	F	.target > * 7
+	F	.target > * 9
+baseline-source/baseline-source-first-003.html	13/22	3h_K4s9-5_5b86m_IXJ7NLGiNeqDPqCpWOyMWVffmJJ5qYQQx08-
+	F	.target > * 1
+	F	.target > * 11
+	F	.target > * 13
+	F	.target > * 15
+	F	.target > * 17
+	F	.target > * 21
+	F	.target > * 3
+	F	.target > * 5
+	F	.target > * 7
+baseline-source/baseline-source-first-textarea-001.tentative.html	9/12	5_5b86m_BXp_NLGiWOyMWVffmJJ5mkjwx08-
+	F	.target > * 1
+	F	.target > * 3
+	F	.target > * 5
+baseline-source/baseline-source-first-textarea-002.tentative.html	6/12	86m_NLGiWOyMWVffmJJ5x08-
+	F	.target > * 1
+	F	.target > * 11
+	F	.target > * 3
+	F	.target > * 5
+	F	.target > * 7
+	F	.target > * 9
+baseline-source/baseline-source-first-textarea-003.tentative.html	6/12	86m_NLGiWOyMWVffmJJ5x08-
+	F	.target > * 1
+	F	.target > * 11
+	F	.target > * 3
+	F	.target > * 5
+	F	.target > * 7
+	F	.target > * 9
 baseline-source/baseline-source-invalid.html	6/6	0EUK295CSRajkXW9oXnmrHFz
-baseline-source/baseline-source-last-001.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
-baseline-source/baseline-source-last-002.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
-baseline-source/baseline-source-last-003.html	0/22	05FN3h_K4s9-5_5b7Neg86m_ACY6BXp_C2GGIXJ7KiulNLGiNeqDPqCpWOyMWVffmJJ5mkjwqYQQvbs6w4MAx08-
-baseline-source/baseline-source-last-textarea-001.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
-baseline-source/baseline-source-last-textarea-002.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
-baseline-source/baseline-source-last-textarea-003.tentative.html	0/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-last-001.html	14/22	3h_K4s9-86m_BXp_IXJ7NLGiNeqDWOyMWVffmJJ5qYQQvbs6w4MAx08-
+	F	.target > * 11
+	F	.target > * 13
+	F	.target > * 15
+	F	.target > * 17
+	F	.target > * 19
+	F	.target > * 21
+	F	.target > * 3
+	F	.target > * 9
+baseline-source/baseline-source-last-002.html	13/22	3h_K4s9-5_5b86m_BXp_IXJ7NLGiNeqDWVffmJJ5qYQQvbs6x08-
+	F	.target > * 11
+	F	.target > * 13
+	F	.target > * 15
+	F	.target > * 17
+	F	.target > * 19
+	F	.target > * 21
+	F	.target > * 3
+	F	.target > * 4
+	F	.target > * 5
+baseline-source/baseline-source-last-003.html	13/22	3h_K4s9-86m_BXp_IXJ7NLGiNeqDWOyMWVffmJJ5qYQQvbs6x08-
+	F	.target > * 11
+	F	.target > * 13
+	F	.target > * 15
+	F	.target > * 17
+	F	.target > * 19
+	F	.target > * 21
+	F	.target > * 3
+	F	.target > * 5
+	F	.target > * 9
+baseline-source/baseline-source-last-textarea-001.tentative.html	12/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-last-textarea-002.tentative.html	12/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
+baseline-source/baseline-source-last-textarea-003.tentative.html	12/12	5_5b86m_ACY6BXp_NLGiWOyMWVffmJJ5mkjwvbs6w4MAx08-
 baseline-source/baseline-source-no-interpolation.html	0/42	3P-J48bg4CRC4c8D7sEe82TZAeyeB5i9BceUCtetDiqCHhrTIpsMIvOCIwNYJnlNJtT2M6B6PmrzU31DUGM-VsfPVuBaY8BFYzCrZ5R-ZFN-cDOrdygEeD4Rek7KiyILlOCooGsToLqXq5l0tPmztetduVBcxfc0zfJazoA0
 baseline-source/baseline-source-valid.html	0/3	2FoQWMGewtbp
 baseline-source/baseline-source-vertical-align.html	0/1	HFxj
@@ -79,14 +140,9 @@ parsing/dominant-baseline-invalid.html	4/4	nDU0uLmZwpBSyshv
 parsing/dominant-baseline-valid.html	7/9	2vWAEhuVQ_xBYruTgcTOhNG3wfXt
 	F	e.style['dominant-baseli…operty value~fVyZ
 	F	e.style['dominant-baseli…operty value~n8g_
-parsing/line-height-computed.html	8/15	Nb7-VRKM_lC7fT_Ej4bGnA9Lp4JyxM6r
-	F	Property line-height value '0'
+parsing/line-height-computed.html	13/15	Nb7-R3mHVRKM_izO_lC7fT_Ej4bGl3BZnA9Lp4JyqvaHrW9FxM6r
 	F	Property line-height value '0.5%'
 	F	Property line-height value '137.5%'
-	F	Property line-height value '2'
-	F	Property line-height val…0px) * 5%))'~qvaH
-	F	Property line-height val…10px) * 5))'~l3BZ
-	F	Property line-height val…px) * 5px))'~rW9F
 parsing/line-height-invalid.html	8/8	6065EJKEJ9uOJvP-UnzVdGoFlaqSnoXD
 parsing/line-height-valid.html	8/8	3inHGo0hKJRaNezYS3mVYCQYf4lBhaGF
 parsing/vertical-align-computed.html	12/23	AJy9FSdQLniPMq6yVhQrXYErcLufi04joD94srPEufYaxM2g
@@ -152,8 +208,7 @@ text-box-trim/text-box-on-non-root-inline-box.html	1/4	Bu7Z
 	F	.aqua 2
 	F	.aqua 3
 text-box-trim/text-box-trim-multicol-013.html	0/5	68K_HNR9XxSJ_Ypm_eP-
-text-box-trim/text-box-trim-om-001.html	1/4	emwY
+text-box-trim/text-box-trim-om-001.html	2/4	Hm5OemwY
 	F	elementFromPoint: 10px a… client rect~FHHb
-	F	elementFromPoint: 10px b… client rect~Hm5O
 	F	getBoundingClientRect.height
 text-box-trim/text-box-trim-scroll-container-004.html	0/3	DWx4JeW0q2Ot

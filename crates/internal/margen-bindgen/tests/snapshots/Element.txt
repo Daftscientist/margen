@@ -1414,7 +1414,8 @@ MARGEN_API margen_status margen_element_check_visibility(margen_element* self, c
     auto& impl = fromHandle<margen_element>(self);
     WebCore::CheckVisibilityOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
-    if (auto s = needsRenderTree(impl.document(), "Element.checkVisibility"_s, "the Layout engine does not answer visibility checks"_s))
+    LayoutForCall layout { impl.document(), "Element.checkVisibility"_s, LayoutForCall::Source::RenderTree };
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");

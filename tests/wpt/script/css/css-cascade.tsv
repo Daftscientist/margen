@@ -230,7 +230,19 @@ parsing/layer-import-parsing.html	13/13	7rSZCcJpEnxyFfxjZLgjcDFMd5sAdOA7el1PgmCY
 parsing/layer.html	11/11	1Wh75FXX8eI3ELoZG5-lO2m4YT7WYnLXaV8Dnag1xJlP
 parsing/supports-import-parsing.html	24/24	2t1R3b9_5EB68lXKBYRxFInnIxNNJOGNJ_oSJhF9LEYjNwc3VtvaWHRha7Zwcw8ze19YhRsgjKvCkO-4ky2KtKT-uOuMzCrK
 presentational-hints-cascade.html	3/3	0KfNXchwczFL
-presentational-hints-rollback.html	0/16	-UJh4UKD5_-GCkSUPte7Y6v8Z59iarPIaukMbdcFbkkQfA2Ok516mzlrpVpit158
+presentational-hints-rollback.html	4/16	arPIaukMbdcFbkkQ
+	F	#tests > * 1
+	F	#tests > * 10
+	F	#tests > * 11
+	F	#tests > * 12
+	F	#tests > * 13
+	F	#tests > * 14
+	F	#tests > * 15
+	F	#tests > * 16
+	F	#tests > * 2
+	F	#tests > * 3
+	F	#tests > * 4
+	F	#tests > * 9
 revert-layer-008.html	1/1	csiq
 revert-rule-basic.html	4/4	4Bv_8nhQRKj9uUDt
 revert-rule-custom-property.html	1/1	l8Ez
@@ -248,7 +260,7 @@ revert-val-008.html	1/1	MEy8
 revert-val-009.html	1/1	3yK-
 revert-val-010.html	1/1	aa4B
 revert-val-011.html	3/3	-AKBZXmVgfkg
-scope-container.html	0/1	p4Yr
+scope-container.html	1/1	p4Yr
 scope-cssom.html	13/13	5jDC7KMk984sHporMWMjMnhjMocINeA3QkUBbxCodhLrlQwnvBro
 scope-declarations.html	5/5	0WKg1Nsa1kMRZ5VeZMvS
 scope-deep.html	1/1	h3JD

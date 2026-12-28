@@ -155,20 +155,12 @@ functions/dashed-function-parsing.html	51/52	0Hr92YWx2ZEs3aGX4Y_976OZ7zFz8xq_B1W
 	F	e.style['top'] = "--func…operty value~V7ux
 functions/dashed-function-standard-property.html	4/4	3u5ILADHPHpRwTMh
 functions/function-attr.html	19/19	2J-g5BaM5XNA66DLAI5wE4qMFtUVQknfXPmO_2ttdBeoeJktmwXFnfe1pBTapKhOpOmitLyfxaqm
-functions/function-conditionals.html	15/22	4_tV9mQ_MNX4SBukTDCjYH5G_DqSbsA6e8t3f-uml4PElhdVxpJ4z7G_zxgD
-	F	@container within @supports
-	F	@container, @media, @supports
-	F	@supports within @container
-	F	@supports, @media, @container
-	F	Basic @container
-	F	Locals within @container
-	F	Nested @container
-functions/function-container-dynamic.html	0/1	pc9b
-functions/function-container-self.html	0/1	sxYG
+functions/function-conditionals.html	22/22	3Jdf4_tV5mNg7WHb9mQ_JxSlMNX4SBukTDCjYH5G_DqSbsA6e8t3f-umiWZvjgBTl4PElhdVxpJ4ybzmz7G_zxgD
+functions/function-container-dynamic.html	1/1	pc9b
+functions/function-container-self.html	1/1	sxYG
 functions/function-container-style.html	2/2	4Rj5ure_
 functions/function-in-media.html	0/1	8x_q
-functions/function-invalidation.html	3/4	UsqqYd0albm7
-	F	Deleting a rule
+functions/function-invalidation.html	4/4	KUeiUsqqYd0albm7
 functions/function-layer.html	7/7	6mSb9v-iLkClSWIla4NzcEEppJR0
 functions/function-media-dynamic.html	0/1	rv7F
 functions/function-parameter-types.tentative.html	3/8	OBSZeWTyvRDp
@@ -179,10 +171,8 @@ functions/function-parameter-types.tentative.html	3/8	OBSZeWTyvRDp
 	F	Invalid value for typed …ecomes IACVT~P8X-
 functions/function-shadow-animations.html	3/3	1mr-F5yZoiPn
 functions/function-shadow-cache.html	1/1	6_Z0
-functions/function-shadow-container.html	1/3	wqaN
-	F	::part() can see inner named containers
-	F	::slotted() can see inner named containers
-functions/function-shadow-invalidation.html	1/1	_gNA
+functions/function-shadow-container.html	3/3	86IBgfHowqaN
+functions/function-shadow-invalidation.html	0/1	_gNA
 functions/function-shadow.html	11/13	1LTdKEkkNvkvQvFuRgnAcdTPgxrfjdT0miKjur5TvCsC
 	F	:host resolves local var…ope function~oJb0
 	F	:host resolves nested re…ope function~6DAz

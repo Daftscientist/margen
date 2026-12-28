@@ -684,9 +684,9 @@ animation/filter-interpolation-sign-function.html	72/72
 	+	xgtC
 	+	yCoJGmI
 backdrop-filter-important.html	1/1	NwZU
-css-filters-opacity-hit-testing.html	0/1	EO15
+css-filters-opacity-hit-testing.html	1/1	EO15
 drop-shadow-currentcolor-inheritance.html	2/2	lk2NucIq
-filter-cb-fixedpos-inline-001.html	0/4	HIYsK0N5KEEVQtAH
+filter-cb-fixedpos-inline-001.html	4/4	HIYsK0N5KEEVQtAH
 filter-sign-function.html	3/3	FgwOP0ZGW-00
 inheritance.html	12/12	3Jkl7iDECCP4Eh_0JjOOU-IYVAWDWGWBdlUYlG29rr5as-v1
 parsing/backdrop-filter-computed.html	74/74	
@@ -841,7 +841,7 @@ parsing/backdrop-filter-parsing-valid.html	94/94
 parsing/color-interpolation-filters-computed.html	3/3	4VvVCTHciLXn
 parsing/color-interpolation-filters-parsing-invalid.html	3/3	ODscbMMLjl-9
 parsing/color-interpolation-filters-parsing-valid.html	4/4	AM2Sa7z9ihtAvsfs
-parsing/filter-computed.html	115/128	
+parsing/filter-computed.html	128/128	
 	+	-qP0wSp
 	+	0Iv0
 	+	1Vsrwaa
@@ -849,16 +849,16 @@ parsing/filter-computed.html	115/128
 	+	3IBg
 	+	411IkqA
 	+	50gcHzDPur
-	+	6xzj
+	+	690UTN8xzj
 	+	79X3
 	+	8nMg
 	+	950sCcoJyy
 	+	AQze
-	+	B5BfKDK
+	+	B5BfKDKuk_
 	+	CuIw
 	+	DG-wc0l
-	+	EIro
-	+	F7QhDQx
+	+	EIrogiL
+	+	F7QhDQxtbb
 	+	G5FAZsEudf
 	+	HANQS3M_KspKa
 	+	Jh63
@@ -866,7 +866,7 @@ parsing/filter-computed.html	115/128
 	+	LPXTUHD
 	+	MK-GQMGblpfvV
 	+	PKs0t4q
-	+	QOGmW3S
+	+	QOGmW3SvDP
 	+	R_V2rzSt9bwuK
 	+	S5luoltzYd
 	+	T0R12JG5En
@@ -876,40 +876,28 @@ parsing/filter-computed.html	115/128
 	+	XB5dxsB
 	+	YTDph1X
 	+	ZDVTLTP
-	+	_U9bdIA
+	+	_U9bd70dIA
 	+	aH-QPx5Ubl
-	+	bF2V
+	+	bF2Ve57
 	+	c3J_JTk
 	+	ddZl
-	+	fMb2ZCi
+	+	ey6o
+	+	fMb2ZCizpU
 	+	i3J_E8OStVkfs
-	+	jaTElkc
+	+	jAt3aTElkcnrT
 	+	k-5eQ9K
 	+	lp22
 	+	m0H_h0ir36
 	+	nBujpmM
 	+	oFml
 	+	qe_i
-	+	rKDe
+	+	rKDedbS
 	+	s3fMJ88
 	+	tfgnrtJ
 	+	ufDCtn-
 	+	v9GTbpq
 	+	xAlkJCrXhHlTznsw
 	+	zRICzL0
-	F	Property filter value 'b…) * 50px)))'~_d70
-	F	Property filter value 'b…0px) * 5)))'~Buk_
-	F	Property filter value 'b…x) * 50%)))'~jnrT
-	F	Property filter value 'c…0px) * 5)))'~EgiL
-	F	Property filter value 'c…x) * 50%)))'~rdbS
-	F	Property filter value 'd…)) 2px 0px)'~6TN8
-	F	Property filter value 'g…x) * 50%)))'~QvDP
-	F	Property filter value 'h… * 45deg)))'~690U
-	F	Property filter value 'i…x) * 50%)))'~Ftbb
-	F	Property filter value 'o…x) * 50%)))'~ey6o
-	F	Property filter value 's…0px) * 5)))'~be57
-	F	Property filter value 's…x) * 50%)))'~fzpU
-	F	Property filter value 's…x) * 50%)))'~jAt3
 parsing/filter-parsing-invalid.html	91/91	
 	+	-BdXITL
 	+	02wK

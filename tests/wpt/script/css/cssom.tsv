@@ -105,7 +105,7 @@ CSSStyleSheet-constructable-replace-cssRules.html	0/2	FhxAszba
 CSSStyleSheet-constructable-replace-on-regular-sheet.html	0/3	ER6YaJDAmhaC
 CSSStyleSheet-constructable-replace-thenable.html	0/1	08eR
 CSSStyleSheet-constructable-replaceSync-detached.html	5/5	3JTnDb7qfQnttyA1v9Dp
-CSSStyleSheet-constructable.html	8/33	8VsdECPcFP0tWhpoXqsJiHhWkUSQrnmE
+CSSStyleSheet-constructable.html	9/33	8VsdECPcEpgRFP0tWhpoXqsJiHhWkUSQrnmE
 	T	
 	F	Adding non-constructed s…cument trees~wvu8
 	F	Adding non-constructed s…dStyleSheets~jaAh
@@ -124,7 +124,6 @@ CSSStyleSheet-constructable.html	8/33	8VsdECPcFP0tWhpoXqsJiHhWkUSQrnmE
 	F	Constructed style sheets… on document~b1WH
 	F	Constructed style sheets… shadow root~MZxX
 	F	Constructed stylesheet c…e TreeScopes~BWyg
-	F	Forcing a style update a…d not crash.~EpgR
 	F	Importing a shadow host …dStyleSheets~1mqf
 	F	Re-attaching shadow host…esheets work~yxPu
 	F	Re-attaching shadow host…ributes work~rIIR
@@ -174,7 +173,7 @@ StyleSheet-properties.html	14/35	0BLr0KMB2Pb0Dl2VFObPIvgFNJhKQHZTRCgTTrRocW2fdKH
 	F	@import: imported sheet …se initially~NRE3
 	F	@import: imported sheet …t with rules~yei9
 	F	Removing a <link> elemen…nd ownerRule~kfij
-StyleSheetList-constructable-shadow-with-style-recalc.html	0/1	wbQe
+StyleSheetList-constructable-shadow-with-style-recalc.html	1/1	wbQe
 StyleSheetList-constructable-shadow.html	1/1	wbQe
 StyleSheetList-constructable-with-style-recalc.html	1/1	2y-2
 StyleSheetList-constructable.html	1/1	2y-2
@@ -195,23 +194,14 @@ caretPositionFromPoint.html	3/7	IN-1YHKierCI
 	F	document.caretPositionFr…SVG elements~iOZV
 	F	document.caretPositionFr…elect: none`~EgVK
 	F	document.caretPositionFr…ied location~cBYt
-caretRangeFromPoint-replace-document.tentative.html	0/1	ovwi
-caretRangeFromPoint-textarea-transform.tentative.html	0/2	7RIGovwi
-caretRangeFromPoint.tentative.html	1/8	3Paf
-	F	document.caretRangeFromP…given coords~e7dM
-	F	document.caretRangeFromP…h 0 0 values~rX6_
-	F	document.caretRangeFromP…ied location~72pn
+caretRangeFromPoint-replace-document.tentative.html	1/1	ovwi
+caretRangeFromPoint-textarea-transform.tentative.html	2/2	7RIGovwi
+caretRangeFromPoint.tentative.html	6/8	-eJb3Paf72pne7dMrX6_vKjS
 	F	document.caretRangeFromP…ionFromPoint~uEPW
-	F	document.caretRangeFromP…ith offset 0~vKjS
 	F	document.caretRangeFromP…ng at canvas~OZVU
-	F	document.caretRangeFromP…the viewport~-eJb
-computed-style-001.html	3/4	euSEnFhqq6fy
-	F	relative_property_values
+computed-style-001.html	4/4	5_z5euSEnFhqq6fy
 computed-style-002.html	0/1	SvQG
-computed-style-005.html	1/4	wrOP
-	F	absolute_computed_margins
-	F	relative_computed_left_and_right
-	F	relative_computed_margins
+computed-style-005.html	4/4	AkbDOjlCdj3TwrOP
 computed-style-set-property.html	4/5	EkZ-MkZFN504USBT
 	F	Exception thrown when tr…via property~Ye-e
 css-rule-selector-text.html	2/2	h5o5x4mj
@@ -327,13 +317,13 @@ font-family-serialization-001.html	24/27	0H_c19xI1T938kjh9_MH9bVeCG0-ChBdD4i5Dqe
 font-shorthand-serialization.html	0/1	_tQY
 font-variant-shorthand-serialization.html	7/7	-zuCCe7lHId7IARLeb7lgVS_qGcX
 functional-values-comma.html	7/7	70bu8qtQEvT0Ix81TDQAUY-_loNT
-getComputedStyle-animations-replaced-into-ib-split.html	0/1	EDC_
+getComputedStyle-animations-replaced-into-ib-split.html	1/1	EDC_
 getComputedStyle-basic.html	4/4	8zt2Iv0aaxsbvSbu
-getComputedStyle-calc.html	4/5	291da6oDje2HsDn4
-	F	getComputedStyle() retur…100% - 40px)~63BP
+getComputedStyle-calc.html	5/5	291d63BPa6oDje2HsDn4
 getComputedStyle-detached-subtree.html	1/2	QeU2
 	E	
-getComputedStyle-display-none-001.html	2/2	Tv84uJIA
+getComputedStyle-display-none-001.html	1/2	uJIA
+	F	getComputedStyle gets in… shadow host~Tv84
 getComputedStyle-display-none-002.html	1/1	07i7
 getComputedStyle-display-none-003.html	1/1	tQD3
 getComputedStyle-display-none-shadow-invalidation.html	2/2	3vxIG5Ca
@@ -343,13 +333,12 @@ getComputedStyle-important.html	2/2	W1dyvC48
 getComputedStyle-inset-inline-containing-block-vertical.html	0/2	D48GjYD8
 getComputedStyle-insets-absolute-roundtrip.html	0/4	CtyWWIgHrMERzVXN
 getComputedStyle-insets-grid.html	0/5	g-nJn-iRpkhPsmR1wbQz
-getComputedStyle-insets-relpos-block-in-inline.html	0/4	JwQvKHIDNg-Evpt2
+getComputedStyle-insets-relpos-block-in-inline.html	4/4	JwQvKHIDNg-Evpt2
 getComputedStyle-insets-relpos-inline-002.html	0/4	JwQvKHIDNg-Evpt2
-getComputedStyle-insets-relpos-inline.html	0/4	6HPUKwibeRVGqKqO
-getComputedStyle-layout-dependent-removed-ib-sibling.html	0/1	m3Tw
-getComputedStyle-layout-dependent-replaced-into-ib-split.html	0/1	J6Pk
-getComputedStyle-line-height.html	3/4	7d-BGNRog35H
-	F	line-height: 1
+getComputedStyle-insets-relpos-inline.html	4/4	6HPUKwibeRVGqKqO
+getComputedStyle-layout-dependent-removed-ib-sibling.html	1/1	m3Tw
+getComputedStyle-layout-dependent-replaced-into-ib-split.html	1/1	J6Pk
+getComputedStyle-line-height.html	4/4	7d-BGNRog35Ht2GP
 getComputedStyle-live.html	1/1	LopO
 getComputedStyle-logical-enumeration.html	1/1	NLpb
 getComputedStyle-margins-roundtrip.html	0/4	9tx8RU6Du59Ou5nq
@@ -364,28 +353,22 @@ getComputedStyle-pseudo-picker-icon.html	3/3	9EKtOMG4Vb00
 getComputedStyle-pseudo-picker.html	9/9	-w4g0kT3Ys2mcQ9le9SfmxxOoarkt5NGu4jG
 getComputedStyle-pseudo-shadow.html	2/2	OMrjP6LI
 getComputedStyle-pseudo-with-argument.html	22/22	0ySC57rK7d3OBol5Kdf-MV28OWqzU-No_SGCafd5bGOhc7hsgVVOk5hdmGO-mRnKptD2rKtntP9DuLpzwl-VzRHP
-getComputedStyle-pseudo.html	23/28	74rdCvDvDBpJEiYKIGZFIZ-VKwNEOMG4PZO-P_YgSRZtUvO4ZA2ibuImf5duh8i4lbOrmgg7qdBPtGc9y63myFnCz3KN
+getComputedStyle-pseudo.html	27/28	74rdCvDvDBpJEiYKIGZFIZ-VKwNEOMG4PZO-P_YgSRZtUvO4ZA2ibuImdIBvf5duh8i4kr_-lbOrmgg7qdBPrsb9tGc9tqyCy63myFnCz3KN
 	F	Item-based blockificatio…udo-elements~lcZp
-	F	Pseudo-elements can use …f CSS syntax~kr_-
-	F	Resolution of width is c…ingle-colon)~dIBv
-	F	Resolution of width is c…nts elements~tqyC
-	F	Resolution of width is c…ouble-colon)~rsb9
 getComputedStyle-resolved-colors.html	13/13	5uyxAJdkH2i-JAICMchglwMcoW88rbMqrfTPs0L8v-FLvUTVvk8f
 getComputedStyle-resolved-min-max-clamping.html	1/1	Y0A-
-getComputedStyle-resolved-min-size-auto.html	9/16	2iavCVIWXv_8ZHJsbF7sbkt4obH3qV35sQ65
-	F	Resolved value of min-wi…"inline-box"~F6fH
-	F	Resolved value of min-wi…="block-box"~-09H
-	F	Resolved value of min-wi…e-flex-item"~qnT0
-	F	Resolved value of min-wi…e-grid-item"~o9qd
-	F	Resolved value of min-wi…isplay-none"~s696
-	F	Resolved value of min-wi…spect-ratio"~03ik
-	F	Resolved value of min-wi…spect-ratio"~9yG8
+getComputedStyle-resolved-min-size-auto.html	10/16	-09H03ik2iav9yG8F6fHZHJso9qdqnT0s696sQ65
+	F	Resolved value of min-wi…spect-ratio"~CVIW
+	F	Resolved value of min-wi…spect-ratio"~Xv_8
+	F	Resolved value of min-wi…spect-ratio"~bF7s
+	F	Resolved value of min-wi…spect-ratio"~bkt4
+	F	Resolved value of min-wi…spect-ratio"~obH3
+	F	Resolved value of min-wi…spect-ratio"~qV35
 getComputedStyle-root-variables.html	1/1	6O0b
 getComputedStyle-root.html	1/1	49UF
-getComputedStyle-ruby-width-height.html	4/5	HF8hPXFVl0tuuDvq
-	F	Resolved width of a bloc…e used value~42rC
+getComputedStyle-ruby-width-height.html	5/5	42rCHF8hPXFVl0tuuDvq
 getComputedStyle-shadow-inherit.html	2/2	0PWzaxsb
-getComputedStyle-sticky-pos-percent.html	0/1	9Mz0
+getComputedStyle-sticky-pos-percent.html	1/1	9Mz0
 getComputedStyle-style-element-updates.html	4/4	5S3CHU-PKg7pvwC6
 getComputedStyle-visibility-nominal-case.html	2/2	7XMBHFFB
 getComputedStyle-visibility-override.html	2/2	w3kBz_HD

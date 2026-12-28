@@ -343,11 +343,13 @@ unsigned BuilderState::siblingCount()
     if (m_currentProperty && m_currentProperty->styleScopeOrdinal <= ScopeOrdinal::ContainingHost)
         return 0;
 
+    // Before the parent is looked at: the style of an element without one may not be reused for elements that have siblings.
+    m_style.setUsesTreeCountingFunctions();
+
     auto* parent = element()->parentElement();
     if (!parent)
         return 1;
 
-    m_style.setUsesTreeCountingFunctions();
     parent->setChildrenAffectedByBackwardPositionalRules();
     parent->setChildrenAffectedByForwardPositionalRules();
 
@@ -370,11 +372,13 @@ unsigned BuilderState::siblingIndex()
     if (m_currentProperty && m_currentProperty->styleScopeOrdinal <= ScopeOrdinal::ContainingHost)
         return 0;
 
+    // Before the parent is looked at: the style of an element without one may not be reused for elements that have siblings.
+    m_style.setUsesTreeCountingFunctions();
+
     auto* parent = element()->parentElement();
     if (!parent)
         return 1;
 
-    m_style.setUsesTreeCountingFunctions();
     parent->setChildrenAffectedByBackwardPositionalRules();
     parent->setChildrenAffectedByForwardPositionalRules();
 

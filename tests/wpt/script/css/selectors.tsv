@@ -206,9 +206,12 @@ dir-pseudo-on-bdi-element.html	5/5	5t9pCJKzRAEfqHwTroS5
 dir-pseudo-on-input-element.html	20/20	6_SY93H_EwDrH7EgJJKiJOO3LQxCSah7Tm9xZBgFd6Eyj0iSk5gZlDS6nR84oZYWsKeUtNdfvIfFz0pL
 dir-selector-auto.html	22/22	1C1e3rOaB27dBWbGGEVgHzLKK7gDKORaUEC0Xv09bMIhdxmsen3WjhpYl5oApEN6peqRqfF3rQOGw1YVwfuvzK5V
 dir-selector-querySelector.html	4/4	Rc-3SmjNUqq5yqJu
-featureless-006.html	44/46	01dC0cvR6XBg7Wz98wu9DOQ2Fv2bFz7IG1vtHlXzIIJWJBBdK558L-xsL5exLvPvMv1dN9VpPrHsRY1RTjxgUKp4V-iWV7WmWJRO_8B8_Tyg_zYqaby8b4DybgSMcbeCcfP7jsHOlAx_mpzAo6lVr8oOtXWIuRC8vCihytD3z1uUzVod
+featureless-006.html	41/46	01dC0cvR6XBg7Wz98wu9DOQ2Fv2bFz7IG1vtHlXzJBBdK558L-xsL5exLvPvMv1dN9VpPrHsRY1RTjxgUKp4V-iWV7WmWJRO_8B8_Tyg_zYqaby8bgSMcbeCcfP7jsHOlAx_mpzAo6lVtXWIuRC8vCihytD3z1uUzVod
 	F	:host:nth-child(1 of :ho… shadow host~v2M3
 	F	:not(:has(.nope):host) m… shadow host~z2j_
+	F	:not(:host(#nope)) does …an id change~b4Dy
+	F	:not(:host(.nope)) does …class change~r8oO
+	F	:not(:host([a])) does no…ibute change~IIJW
 featureless-007.html	24/24	3-un60Io7CfXBXEeEbiHHovDNO1cRBT-WMv1WtBpX89hbg0OdCpldGOsfVyglNZFlVkunxU8pta5sC1XvF8DvVlDvZ5VzeW9
 first-child.html	5/5	3O3Qkzg6mJf7pkf6yLfp
 first-of-type.html	9/9	6GEJAH2IQnbiRhKCTUFwaFQldtNKgVk5yLfp
@@ -1209,9 +1212,7 @@ selector-specificity.html	4/4	0946B20MDjX2kYb5
 selectors-4/lang-singleton-subtag-matching.html	9/10	46-X6m_GBZ2gEeJYL_7RPyF1g_yZkIlEkcuC
 	F	:lang(fr) does not match…-char limit)~puam
 selectors-attr-many-2.html	1/1	hpwe
-selectors-case-sensitive-001.html	1/3	m1FQ
-	F	CSS selector should matc…case element~94Z2
-	F	Elements with namespace …the same way~NsPA
+selectors-case-sensitive-001.html	3/3	94Z2NsPAm1FQ
 toplayer-transition-001.html	1/2	_Rez
 	F	:hover should be adjuste…s top layer.~HUte
 user-action-pseudo-top-layer.html	0/5	47DE4fdZ9TT3boyMiUuF

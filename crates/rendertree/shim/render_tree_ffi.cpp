@@ -14,6 +14,7 @@
 #include "DOMLayerRegistry.h"
 #include "Document.h"
 #include "PseudoElement.h"
+#include "RenderDOMServices.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectInlines.h"
 #include "RenderText.h"
@@ -21,6 +22,7 @@
 #include "RenderViewOf.h"
 #include "StandaloneFrameView.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "document_editing_services.h"
 #include "standalone_render_tree.h"
 #include <cstdlib>
 #include <cstring>
@@ -273,6 +275,7 @@ extern "C" {
 void margen_render_tree_register_layer()
 {
     registerRenderLayer();
+    RenderDOMServices::setEditingLayout(editingServicesByDocument());
 }
 
 margen_render_tree* margen_render_tree_build(Node* documentNode, int* status)

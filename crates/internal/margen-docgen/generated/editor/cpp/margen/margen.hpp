@@ -6442,13 +6442,16 @@ public:
 /**
  * The layout engine, from the `margen-boxlayout` package. With it (and `Style`, which it builds on) in a window's
  * engines, the window lays out the document in its viewport: block and inline layout, floats, tables, positioning, text
- * shaping and line breaking. Geometry members need it: `getBoundingClientRect`, `getClientRects`, and the `offset`,
- * `client` and `scroll` sizes and positions, such as `offsetWidth`. The output functions `boxes`, `record` and
- * `rasterize` will need it too.
+ * shaping and line breaking, flexbox, grid, columns and form controls. After a change, only what changed is laid out again.
+ *
+ * Geometry members need it: `getBoundingClientRect` and `getClientRects` of an element or a range, `checkVisibility`,
+ * `elementFromPoint`, and the `offset`, `client` and `scroll` sizes and positions, such as `offsetWidth`. With it,
+ * `getComputedStyle` gives the sizes boxes really have. The output functions `boxes`, `record` and `rasterize` will need it
+ * too.
  *
  * Designed, not implemented yet.
  *
- * @note "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out yet (a flex or grid container, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling and `elementFromPoint` for a point in the viewport fail the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
+ * @note "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
  *
  * @note the output functions are designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
@@ -7434,7 +7437,9 @@ public:
     /**
      * Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
      *
-     * Not finished: it answers without the layout, also in a window with the Layout engine.
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @note in a window without the layout engine there are no words and lines to find, and this fails with a `TypeError`.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#expand
      * @see https://dom.spec.whatwg.org/#dom-range-expand
@@ -7481,7 +7486,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine answers for elements only, so far.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#getClientRects
      * @see https://drafts.csswg.org/cssom-view/#dom-range-getclientrects
@@ -7493,7 +7498,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine answers for elements only, so far.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Range.html#getBoundingClientRect
      * @see https://drafts.csswg.org/cssom-view/#dom-range-getboundingclientrect
@@ -9001,11 +9006,13 @@ public:
      * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
      * there. The point is in CSS pixels from the top left of the viewport.
      *
-     * Not finished: it answers without the layout, also in a window with the Layout engine.
+     * Needs the Layout engine (and Style) in the window.
      *
      * @note `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
      *
      * @return a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
+     *
+     * @throws margen::DomException for a point in the viewport, `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -9086,7 +9093,7 @@ public:
      *
      * @return null for a point outside the viewport.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+     * @throws margen::DomException for a point in the viewport, `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -9896,7 +9903,7 @@ public:
      *
      * @return the element, or null if the point is outside the viewport.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+     * @throws margen::DomException for a point in the viewport, `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -9915,7 +9922,7 @@ public:
      *
      * @return a list of elements; empty if the point is outside the viewport.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+     * @throws margen::DomException for a point in the viewport, `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -10823,15 +10830,13 @@ public:
     void aria_notify(std::string_view announcement, const AriaNotifyOptions& options);
     /**
      * The rectangles of the element's boxes, in CSS pixels relative to the viewport: one for most elements, one per line
-     * for an inline element that wraps.
+     * for an inline element that wraps. A `transform` counts: a box scaled to double size has a rectangle twice as large.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @note transforms are not applied: a rectangle is where the box is before its `transform`.
-     *
      * @return a `DOMRectList`; empty for an element with no box.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -10845,15 +10850,13 @@ public:
     DOMRectList get_client_rects();
     /**
      * The smallest rectangle that contains all of the element's boxes, including borders, in CSS pixels relative to the
-     * viewport.
+     * viewport. A `transform` counts: a box scaled to double size has a rectangle twice as large.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @note transforms are not applied: it is where the box is before its `transform`.
-     *
      * @return a `DOMRect`; all zeros for an element with no box (`display: none` or not in the document).
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -10874,7 +10877,7 @@ public:
      *
      * @return true if the element is visible by the checks asked for.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: the layout engine does not answer it yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -11092,7 +11095,7 @@ public:
      *
      * @return the width; the same as `clientWidth` when nothing overflows.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -11111,7 +11114,7 @@ public:
      *
      * @return the height; the same as `clientHeight` when nothing overflows.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -11130,7 +11133,7 @@ public:
      *
      * @return the border width; 0 for inline elements.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -11149,7 +11152,7 @@ public:
      *
      * @return the width; 0 for inline elements.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -11169,7 +11172,7 @@ public:
      *
      * @return the width; 0 for inline elements and elements with no box.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -11189,7 +11192,7 @@ public:
      *
      * @return the height; 0 for inline elements and elements with no box.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -14025,7 +14028,9 @@ public:
      * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
      * elements.
      *
-     * Not finished: it answers without the layout, also in a window with the Layout engine.
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @note in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
      *
      * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
      *
@@ -14047,7 +14052,9 @@ public:
      * white space is collapsed as CSS says. Setting it replaces the children with the text, turning line breaks into `<br>`
      * elements.
      *
-     * Not finished: it answers without the layout, also in a window with the Layout engine.
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @note in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
      *
      * @note `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want what a reader would see.
      *
@@ -14248,7 +14255,9 @@ public:
      * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
      * text.
      *
-     * Not finished: it answers without the layout, also in a window with the Layout engine.
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @note in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
      *
      * @return the rendered text, as `innerText`.
      *
@@ -14268,7 +14277,9 @@ public:
      * Reading it gives the same text as `innerText`. Setting it replaces the element itself, not just its children, with the
      * text.
      *
-     * Not finished: it answers without the layout, also in a window with the Layout engine.
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @note in a window without the layout engine nothing is rendered, so this is the text of the whole element, hidden or not.
      *
      * @return the rendered text, as `innerText`.
      *
@@ -14322,7 +14333,7 @@ public:
      *
      * @return that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -14344,7 +14355,7 @@ public:
      *
      * @return a whole number of CSS pixels; 0 for an element with no box.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -14364,7 +14375,7 @@ public:
      *
      * @return a whole number of CSS pixels; 0 for an element with no box.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -14384,7 +14395,7 @@ public:
      *
      * @return a whole number of CSS pixels; 0 for an element with no box.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -14404,7 +14415,7 @@ public:
      *
      * @return a whole number of CSS pixels; 0 for an element with no box.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @par Example
      * ```cpp
@@ -17197,7 +17208,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html#x
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-x
@@ -17209,7 +17220,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: not answered yet. The rectangle of the element says where the image is.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/HTMLImageElement.html#y
      * @see https://drafts.csswg.org/cssom-view/#dom-htmlimageelement-y
