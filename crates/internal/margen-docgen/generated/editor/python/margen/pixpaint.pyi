@@ -9,18 +9,16 @@ from typing import Any, Final, Literal, Required, TypedDict, overload
 from margen.paintlist import DisplayList
 
 class RasterizeOptions(TypedDict, total=False):
-    """The `RasterizeOptions` dictionary: a dict with these keys; keys left out take their defaults."""
+    """The `RasterizeOptions` dictionary: a dict with these keys; keys left out take their defaults. Only for calls that are not implemented yet."""
     scale: float
 
 class Image:
     """Pixels, as `rasterize` returns them: 8-bit RGBA, not premultiplied, in rows from the top left. Its size is the
     recorded area in CSS pixels times the scale you rasterized at.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Needs the Layout engine (and Style) in the window.
-
-    Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet.
 
     Example:
     ```python
@@ -35,7 +33,7 @@ class Image:
     def width(self) -> int:
         """The image's width in pixels.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Needs the Layout engine (and Style) in the window.
 
@@ -54,7 +52,7 @@ class Image:
     def height(self) -> int:
         """The image's height in pixels.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Needs the Layout engine (and Style) in the window.
 
@@ -72,7 +70,7 @@ class Image:
     def to_png(self) -> bytes:
         """Encodes the image as a PNG file.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Needs the Layout engine (and Style) in the window.
 
@@ -93,7 +91,7 @@ def rasterize(display_list: DisplayList, *, scale: float = 1) -> Image:
     """Draws a display list into an image. `scale` multiplies every coordinate: 2 gives an image twice as wide and twice as
     tall, for high-density screens. The default is 1.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Needs the Layout engine (and Style) in the window.
 

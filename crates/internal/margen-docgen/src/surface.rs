@@ -5,10 +5,15 @@
 //! C ABI: a member that exists in C but was never wrapped in Python must not appear in Python's reference. The bindings write the
 //! WebIDL declaration of each member next to it, which is what ties a declaration to its web name.
 //!
-//! The `Window` is written by hand in every language, so its few members are found by name.
+//! What only Margen has (`docs/reference/margen.idl`: the `Window`, the engines, the output functions) is written by hand in
+//! every language, and part of it is only planned. Its members are looked for by name, so a planned member counts as built
+//! from the day a binding declares it. [`EXCEPTIONS`] has the few that a language writes in another form.
 
-use crate::lang::Lang;
-use std::collections::BTreeMap;
+use crate::api::{Api, IfaceKind, Interface, Member, MemberKind};
+use crate::lang::{self, Lang};
+use margen_bindgen::{abi, naming};
+use margen_bindgen::types::Ty;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 /// One declaration of a member in one language. An attribute that can be set has two, and so may an overloaded method.
@@ -30,6 +35,52 @@ const LISTENERS: &[(Lang, &str, &str, &str)] = &[
     (Lang::Cpp, "crates/margen/webapi/margen/web.hpp", "EventListener::create", "static EventListener create(Function function)"),
 ];
 
+/// A member of the Margen-only API that a language has in another form than the one its naming rules give.
+struct Exception {
+    lang: Lang,
+    interface: &'static str,
+    member: &'static str,
+    /// What the language calls it.
+    name: &'static str,
+    /// The declaration to show.
+    signature: &'static str,
+    /// Where it is declared, and the text that declares it.
+    path: &'static str,
+    text: &'static str,
+}
+
+const fn engine(lang: Lang, interface: &'static str, name: &'static str, path: &'static str, text: &'static str) -> Exception {
+    Exception { lang, interface, member: "constructor", name, signature: name, path, text }
+}
+
+/// Reading the bindings fails when a line here is wrong: when the binding no longer has the text, and when it has the
+/// member under its regular name too, so that the line is not needed any more.
+const EXCEPTIONS: &[Exception] = &[
+    // An engine without settings is a value in these languages, and a class with a constructor in Python and Bun.
+    engine(Lang::Rust, "Style", "Engine::Style", "crates/margen/src/lib.rs", "Engine::Style => sys::MARGEN_ENGINE_STYLE"),
+    engine(Lang::Rust, "Layout", "Engine::Layout", "crates/margen/src/lib.rs", "Engine::Layout => sys::MARGEN_ENGINE_LAYOUT"),
+    engine(Lang::Rust, "Animations", "Engine::Animations", "crates/margen/src/lib.rs", "Engine::Animations => sys::MARGEN_ENGINE_ANIMATIONS"),
+    engine(Lang::Cpp, "Style", "Engine::Style", "crates/margen/include/margen/margen.hpp", "static const Engine Style;"),
+    engine(Lang::Cpp, "Layout", "Engine::Layout", "crates/margen/include/margen/margen.hpp", "static const Engine Layout;"),
+    engine(Lang::Cpp, "Animations", "Engine::Animations", "crates/margen/include/margen/margen.hpp", "static const Engine Animations;"),
+    engine(Lang::C, "Style", "MARGEN_ENGINE_STYLE", "crates/margen/include/margen/window.h", "#define MARGEN_ENGINE_STYLE "),
+    engine(Lang::C, "Layout", "MARGEN_ENGINE_LAYOUT", "crates/margen/include/margen/window.h", "#define MARGEN_ENGINE_LAYOUT "),
+    engine(Lang::C, "Animations", "MARGEN_ENGINE_ANIMATIONS", "crates/margen/include/margen/window.h", "#define MARGEN_ENGINE_ANIMATIONS "),
+    // C runs many calls in one go with a function of the library itself, not of the window.
+    Exception {
+        lang: Lang::C,
+        interface: "Window",
+        member: "batch",
+        name: "margen_run_on_document_thread",
+        signature: "bool margen_run_on_document_thread(margen_job_fn job, void* context)",
+        path: "crates/internal/margen-abi/include/margen/abi.h",
+        text: "bool margen_run_on_document_thread(margen_job_fn job, void* context)",
+    },
+];
+
+/// The members of `Window` that only the bindings have, and `margen.idl` does not.
+const WINDOW_EXTRAS: &[&str] = &["hasEngine", "close", "closed", "pollLoaded", "eventTarget", "addEventListener", "removeEventListener", "dispatchEvent"];
+
 /// The members of every language, by interface and web name.
 #[derive(Default)]
 pub struct Surface {
@@ -41,11 +92,19 @@ pub struct Surface {
     fields: BTreeMap<(Lang, String), Vec<String>>,
     /// C only: the type of a function that a call takes (`margen_job_fn`), as the header declares it.
     callbacks: BTreeMap<String, String>,
+    /// The engines that are made without settings, by language and interface. They have no page of their own: the guides
+    /// show them, and the settings of `Window`.
+    engines: BTreeMap<(Lang, String), Declaration>,
+    /// The types of `margen.idl` that a language declares under their own names.
+    types: BTreeSet<(Lang, String)>,
+    /// The settings that `margen.idl` gives a dictionary and that a language's form of it does not have: an entry for every
+    /// language that has the dictionary, empty when nothing is missing.
+    missing_settings: BTreeMap<(Lang, String), Vec<String>>,
 }
 
 impl Surface {
-    /// Reads the bindings of the checkout at `root`.
-    pub fn read(root: &Path) -> Result<Surface, String> {
+    /// Reads the bindings of the checkout at `root`. `api` says which Margen-only members to look for.
+    pub fn read(root: &Path, api: &Api) -> Result<Surface, String> {
         let read = |path: &str| std::fs::read_to_string(root.join(path)).map_err(|e| format!("cannot read {path}: {e}"));
         let mut s = Surface::default();
         for (crate_name, module) in [("domtree", "dom"), ("markdom", "html"), ("svgdom", "svg"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view"), ("animtimeline", "web_animations")] {
@@ -62,20 +121,20 @@ impl Surface {
             let signature = signature.trim_start_matches("explicit ").trim_start_matches("pub ").to_string();
             s.add(*lang, "EventListener", "constructor", Declaration { name: name.to_string(), signature, home: String::new(), setter: false });
         }
-        s.window(Lang::Rust, &read("crates/margen/src/lib.rs")?);
-        s.window(Lang::C, &read("crates/margen/include/margen/window.h")?);
-        s.window(Lang::Cpp, &read("crates/margen/include/margen/margen.hpp")?);
-        s.window(Lang::Python, &read("bindings/python/src/margen/window.py")?);
-        s.window(Lang::Bun, &read("bindings/js/lib/index.d.ts")?);
-        // C runs many calls in one go with a function of the library itself, not of the window.
-        let run = "margen_run_on_document_thread";
-        let signature = format!("bool {run}(margen_job_fn job, void* context)");
-        if read("crates/internal/margen-abi/include/margen/abi.h")?.contains(&signature) {
-            s.add(Lang::C, "Window", "batch", Declaration { name: run.into(), signature, home: String::new(), setter: false });
-        }
+        let planned = api.interfaces.get("Window").into_iter().flat_map(|i| &i.members).filter(|m| m.kind != MemberKind::Constructor).map(|m| m.name.as_str());
+        let window: Vec<&str> = planned.chain(WINDOW_EXTRAS.iter().copied()).collect();
+        s.window(Lang::Rust, &read("crates/margen/src/lib.rs")?, &window);
+        s.window(Lang::C, &read("crates/margen/include/margen/window.h")?, &window);
+        s.window(Lang::Cpp, &read("crates/margen/include/margen/margen.hpp")?, &window);
+        s.window(Lang::Python, &read("bindings/python/src/margen/window.py")?, &window);
+        s.window(Lang::Bun, &read("bindings/js/lib/index.d.ts")?, &window);
         for (lang, interface, member, declaration) in crate::loading::declarations(root)? {
             s.add(lang, interface, member, declaration);
         }
+        for lang in Lang::ALL {
+            s.margen_only(lang, api, &handwritten(root, lang)?);
+        }
+        s.exceptions(EXCEPTIONS, api, read)?;
         s.type_declarations(Lang::Rust, &read("crates/domtree/webapi/rust/dom.rs")?);
         s.type_declarations(Lang::Rust, &read("crates/boxlayout/webapi/rust/cssom_view.rs")?);
         s.type_declarations(Lang::Rust, &read("crates/animtimeline/webapi/rust/web_animations.rs")?);
@@ -92,6 +151,28 @@ impl Surface {
             }
         }
         Ok(s)
+    }
+
+    /// The declaration of a member that a program can use today, also of an engine without a page.
+    pub fn built(&self, lang: Lang, interface: &str, member: &str) -> Option<&Declaration> {
+        let engine = || self.engines.get(&(lang, interface.to_string())).filter(|_| member == "constructor");
+        self.declarations(lang, interface, member).and_then(|d| d.first()).or_else(engine)
+    }
+
+    /// Whether a language has an interface of `margen.idl`: its type, or a member of it.
+    pub fn built_interface(&self, lang: Lang, interface: &str) -> bool {
+        let key = (lang, interface.to_string());
+        self.types.contains(&key) || self.engines.contains_key(&key) || self.members.contains_key(&key)
+    }
+
+    /// The settings of a dictionary of `margen.idl` that a language does not take yet, by their web names.
+    pub fn missing_settings(&self, lang: Lang, dictionary: &str) -> &[String] {
+        self.missing_settings.get(&(lang, dictionary.to_string())).map_or(&[], Vec::as_slice)
+    }
+
+    /// Whether a language takes a setting of a dictionary; `None` if it does not have the dictionary under that name.
+    pub fn takes_setting(&self, lang: Lang, dictionary: &str, setting: &str) -> Option<bool> {
+        self.missing_settings.get(&(lang, dictionary.to_string())).map(|missing| !missing.iter().any(|s| s == setting))
     }
 
     pub fn has(&self, lang: Lang, interface: &str, member: &str) -> bool {
@@ -359,27 +440,60 @@ impl Surface {
         }
     }
 
-    // --- Window: written by hand in every binding, so its members are looked for by name.
-    fn window(&mut self, lang: Lang, text: &str) {
-        const MEMBERS: &[(&str, &str)] = &[
-            ("document", "document"),
-            ("innerWidth", "inner_width"),
-            ("innerHeight", "inner_height"),
-            ("devicePixelRatio", "device_pixel_ratio"),
-            ("hasEngine", "has_engine"),
-            ("close", "close"),
-            ("closed", "closed"),
-            ("getComputedStyle", "get_computed_style"),
-            ("batch", "batch"),
-            ("advance", "advance"),
-            ("pointer", "pointer"),
-            ("loaded", "loaded"),
-            ("pollLoaded", "poll_loaded"),
-            ("eventTarget", "event_target"),
-            ("addEventListener", "add_event_listener"),
-            ("removeEventListener", "remove_event_listener"),
-            ("dispatchEvent", "dispatch_event"),
-        ];
+    // --- What only Margen has: written by hand, so it is looked for by name, in `text` (the sources without comments).
+    fn margen_only(&mut self, lang: Lang, api: &Api, sources: &[(String, String)]) {
+        for iface in api.interfaces.values().filter(|i| i.margen_only) {
+            if sources.iter().any(|(_, text)| type_body(lang, text, &iface.name).is_some()) {
+                self.types.insert((lang, iface.name.clone()));
+            }
+            for m in &iface.members {
+                if self.has(lang, &iface.name, &m.name) {
+                    continue;
+                }
+                let Some(declaration) = declared(lang, sources, iface, m) else { continue };
+                if m.kind == MemberKind::Constructor && iface.parent.as_deref() == Some("Engine") {
+                    self.engines.insert((lang, iface.name.clone()), declaration);
+                } else {
+                    self.add(lang, &iface.name, &m.name, declaration);
+                }
+            }
+        }
+        // Only what a member takes itself. The types that a hook sees are written in each language's own way.
+        let takes = api.interfaces.values().filter(|i| i.margen_only).flat_map(|i| &i.members).flat_map(|m| &m.functions).flat_map(|f| &f.params);
+        let dictionaries: BTreeSet<&str> = takes.filter_map(|p| if let Ty::Dictionary(name) = p.ty.inner() { Some(name.as_str()) } else { None }).collect();
+        for dictionary in dictionaries {
+            let fields = api.dictionary_fields(dictionary);
+            let Some(body) = sources.iter().find_map(|(_, text)| settings_body(lang, api, text, dictionary)) else { continue };
+            let missing: Vec<String> = fields.into_iter().map(|(name, ..)| name).filter(|name| !has_word(body, &setting_name(lang, name))).collect();
+            self.missing_settings.insert((lang, dictionary.to_string()), missing);
+        }
+    }
+
+    /// Adds the members that a language has in another form, and refuses a line of the list that is not true.
+    fn exceptions(&mut self, list: &[Exception], api: &Api, read: impl Fn(&str) -> Result<String, String>) -> Result<(), String> {
+        for e in list {
+            let what = format!("EXCEPTIONS in surface.rs: {}.{} in {}", e.interface, e.member, e.lang.title());
+            if !api.interfaces.get(e.interface).is_some_and(|i| i.margen_only && i.members.iter().any(|m| m.name == e.member)) {
+                return Err(format!("{what}: docs/reference/margen.idl has no such member"));
+            }
+            if let Some(regular) = self.built(e.lang, e.interface, e.member) {
+                return Err(format!("{what}: the binding declares it under its regular name now ({}), so this line must go", regular.name));
+            }
+            if !read(e.path)?.contains(e.text) {
+                return Err(format!("{what}: {} no longer has {:?}. If the member is gone, remove this line; if it moved, correct it", e.path, e.text));
+            }
+            let declaration = Declaration { name: e.name.into(), signature: e.signature.into(), home: String::new(), setter: false };
+            if api.interfaces[e.interface].parent.as_deref() == Some("Engine") {
+                self.engines.insert((e.lang, e.interface.to_string()), declaration);
+            } else {
+                self.add(e.lang, e.interface, e.member, declaration);
+            }
+        }
+        Ok(())
+    }
+
+    // --- Window: its members are looked for by name, with the signatures that the reference shows.
+    fn window(&mut self, lang: Lang, text: &str, members: &[&str]) {
         let constructor = match lang {
             Lang::Rust => text.contains("pub fn new(init: WindowInit)").then_some(("Window::new", "fn new(init: WindowInit) -> Result<Window, DomException>")),
             Lang::C => text.contains("margen_window_new(").then_some(("margen_window_new", "margen_status margen_window_new(const margen_window_init* init, margen_window** result)")),
@@ -393,7 +507,15 @@ impl Surface {
         if let Some((name, signature)) = constructor {
             self.add(lang, "Window", "constructor", Declaration { name: name.into(), signature: signature.into(), home: String::new(), setter: false });
         }
-        for (web, snake) in MEMBERS {
+        // Only the window's own members: another type of the same source may have a `key`, too. C has them all in one header.
+        let text = match lang {
+            Lang::Rust => block(text, &["impl Window {".to_string()], "}"),
+            Lang::C => Some(text),
+            _ => type_body(lang, text, "Window"),
+        }
+        .unwrap_or_default();
+        for web in members {
+            let snake = naming::snake(web);
             let found = text.lines().map(str::trim).find_map(|line| {
                 let (name, signature) = match lang {
                     Lang::Rust => (snake.to_string(), line.strip_prefix("pub ").filter(|l| l.starts_with(&format!("fn {snake}(")) || l.starts_with(&format!("fn {snake}<")))?.trim_end_matches([' ', '{']).to_string()),
@@ -431,6 +553,154 @@ impl Surface {
             }
         }
     }
+}
+
+/// The hand-written sources of a language's package, by path, without their comments.
+fn handwritten(root: &Path, lang: Lang) -> Result<Vec<(String, String)>, String> {
+    let (dirs, extension): (&[&str], &str) = match lang {
+        Lang::Rust => (&["crates/margen/src", "crates/loader/src"], ".rs"),
+        Lang::C => (&["crates/margen/include/margen", "crates/loader/include/margen", "crates/boxlayout/webapi/margen", "crates/internal/margen-abi/include/margen"], ".h"),
+        Lang::Cpp => (&["crates/margen/include/margen", "crates/loader/include/margen"], ".hpp"),
+        Lang::Python => (&["bindings/python/src/margen"], ".py"),
+        Lang::Bun => (&["bindings/js/lib"], ".d.ts"),
+    };
+    let mut out = Vec::new();
+    for dir in dirs {
+        // The tests' fixture leaves some out.
+        let Ok(entries) = std::fs::read_dir(root.join(dir)) else { continue };
+        for path in entries.flatten().map(|e| e.path()) {
+            let name = path.file_name().unwrap_or_default().to_string_lossy().into_owned();
+            // margen-bindgen writes these, from the WebIDL of the web alone.
+            if !name.ends_with(extension) || matches!(name.as_str(), "web.py" | "web.d.ts") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+            out.push((name, uncommented(lang, &text)));
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+/// A source without its comments (and Python's docstrings), so that only declarations are left to find. A `//` or `#`
+/// inside a string ends the line too early, which hides no declaration.
+fn uncommented(lang: Lang, text: &str) -> String {
+    let (open, close, line) = if lang == Lang::Python { ("\"\"\"", "\"\"\"", "#") } else { ("/*", "*/", "//") };
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find(open).into_iter().chain(rest.find(line)).min() {
+        out.push_str(&rest[..at]);
+        rest = if rest[at..].starts_with(open) { rest[at + open.len()..].split_once(close).map_or("", |(_, after)| after) } else { &rest[at + rest[at..].find('\n').unwrap_or(rest.len() - at)..] };
+    }
+    out + rest
+}
+
+/// Whether `text` has `word` as a whole name.
+fn has_word(text: &str, word: &str) -> bool {
+    let in_name = |c: char| c.is_alphanumeric() || c == '_';
+    text.match_indices(word).any(|(at, _)| !text[..at].ends_with(in_name) && !text[at + word.len()..].starts_with(in_name))
+}
+
+/// The text from the line that starts with one of `heads` to the first line that starts with `end`.
+fn block<'a>(text: &'a str, heads: &[String], end: &str) -> Option<&'a str> {
+    let start = heads.iter().find_map(|head| if text.starts_with(head.as_str()) { Some(0) } else { text.find(&format!("\n{head}")).map(|at| at + 1) })?;
+    let first = text[start..].find('\n').map_or(text.len(), |at| start + at);
+    // `export class Style extends Engine {}` ends where it begins.
+    if text[start..first].trim_end().ends_with(['}', ';']) {
+        return Some(&text[start..first]);
+    }
+    let last = text[first..].find(&format!("\n{end}")).map_or(text.len(), |at| first + at);
+    Some(&text[start..last])
+}
+
+/// The declaration of the type that a language gives an interface of `margen.idl`, up to its private part.
+fn type_body<'a>(lang: Lang, text: &'a str, name: &str) -> Option<&'a str> {
+    let heads = |all: &[&str]| all.iter().map(|h| h.replace('@', name)).collect::<Vec<_>>();
+    match lang {
+        Lang::Rust => block(text, &heads(&["pub enum @ {", "pub struct @ {", "pub struct @(", "pub struct @;"]), "}"),
+        Lang::C => text.lines().find(|l| l.starts_with("typedef ") && l.ends_with(&format!(" {};", abi::handle(name)))),
+        Lang::Cpp => block(text, &heads(&["class @ {", "class @ :"]), "};").map(|body| body.split("\nprivate:").next().unwrap_or(body)),
+        // A class ends where the next line begins without an indentation.
+        Lang::Python => {
+            let start = heads(&["class @:", "class @("]).iter().find_map(|head| text.match_indices(head.as_str()).map(|(at, _)| at).find(|at| *at == 0 || text[..*at].ends_with('\n')))?;
+            let end = text[start..].match_indices('\n').map(|(at, _)| start + at).find(|at| text[at + 1..].starts_with(|c: char| !c.is_whitespace()));
+            Some(&text[start..end.unwrap_or(text.len())])
+        }
+        Lang::Bun => block(text, &heads(&["export class @ ", "export abstract class @ "]), "}"),
+    }
+}
+
+/// Where a language lists the settings of a dictionary of `margen.idl`: in a type of the same name, and in Python as
+/// arguments of the constructor that takes it.
+fn settings_body<'a>(lang: Lang, api: &Api, text: &'a str, dictionary: &str) -> Option<&'a str> {
+    match lang {
+        Lang::Rust => block(text, &[format!("pub struct {dictionary} {{")], "}"),
+        Lang::C => block(text, &[format!("typedef struct {} {{", abi::dict(dictionary))], "}"),
+        Lang::Cpp => block(text, &[format!("struct {dictionary} {{")], "};"),
+        Lang::Bun => block(text, &[format!("export interface {dictionary} {{")], "}"),
+        Lang::Python => {
+            let takes = |m: &Member| m.kind == MemberKind::Constructor && m.functions.iter().flat_map(|f| &f.params).any(|p| matches!(p.ty.inner(), Ty::Dictionary(d) if d == dictionary));
+            let class = api.interfaces.values().find(|i| i.margen_only && i.members.iter().any(takes))?;
+            type_body(lang, text, &class.name)?.split_once("def __init__(").map(|(_, rest)| &rest[..rest.find(") ->").into_iter().chain(rest.find("):")).min().unwrap_or(rest.len())])
+        }
+    }
+}
+
+/// A setting's name in a language.
+pub fn setting_name(lang: Lang, web: &str) -> String {
+    if lang == Lang::Bun { web.to_string() } else { naming::snake(web) }
+}
+
+/// The declaration of a member of `margen.idl` under the name that a language's rules give it, if the language has it.
+fn declared(lang: Lang, sources: &[(String, String)], iface: &Interface, m: &Member) -> Option<Declaration> {
+    let name = lang::member_name(lang, iface, m);
+    let declaration = |name: &str, line: &str| {
+        let signature = line.trim().trim_start_matches("MARGEN_API ").trim_start_matches("pub ").trim_start_matches("export ").trim_end_matches([' ', '{', ';', ':']).to_string();
+        Declaration { name: name.to_string(), signature, home: String::new(), setter: false }
+    };
+    let called = |line: &str, name: &str| line.match_indices(name).any(|(at, _)| line[at + name.len()..].starts_with(['(', '<']) && !line[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_'));
+    if lang == Lang::C {
+        let name = &m.functions.first()?.c_name;
+        return sources.iter().flat_map(|(_, text)| text.lines()).find(|l| l.starts_with("MARGEN_API ") && called(l, name)).map(|l| declaration(name, l));
+    }
+    if iface.kind == IfaceKind::Namespace {
+        // A module of the package: a file of its own, or in C++ a namespace.
+        let file = |extension: &str| sources.iter().find(|(path, _)| *path == format!("{}{extension}", iface.name)).map(|(_, text)| text.as_str());
+        let exported = |line: &&str| ["from ", "export {", "  "].iter().any(|start| line.starts_with(start)) && has_word(line, &name);
+        let line = match lang {
+            Lang::Rust => {
+                let own = file(".rs").and_then(|text| text.lines().find(|l| l.starts_with("pub fn ") && called(l, &name)));
+                own.or_else(|| sources.iter().flat_map(|(_, text)| text.lines()).find(|l| l.starts_with(&format!("pub use {}::", iface.name)) && has_word(l, &name)))
+            }
+            Lang::Cpp => sources.iter().find_map(|(_, text)| block(text, &[format!("namespace {} {{", iface.name)], "}"))?.lines().find(|l| called(l, &name)),
+            Lang::Python => file(".py")?.lines().find(|l| l.starts_with(&format!("def {name}(")) || exported(l)),
+            Lang::Bun => file(".d.ts")?.lines().find(|l| l.starts_with(&format!("export function {name}(")) || exported(l)),
+            Lang::C => unreachable!("C has no modules"),
+        };
+        return line.map(|l| declaration(&name, l));
+    }
+    if m.kind == MemberKind::Constructor {
+        let class = |text| type_body(lang, text, &iface.name).filter(|body| !body.starts_with("export abstract "));
+        let line = sources.iter().find_map(|(_, text)| match lang {
+            Lang::Rust => block(text, &[format!("impl {} {{", iface.name)], "}")?.lines().find(|l| l.starts_with("    pub fn new(")),
+            Lang::Cpp => class(text)?.lines().skip(1).find(|l| l.trim().trim_start_matches("explicit ").starts_with(&format!("{}(", iface.name))),
+            _ => class(text)?.lines().next(),
+        })?;
+        return Some(match lang {
+            Lang::Rust => declaration(&format!("{}::new", iface.name), line),
+            Lang::Python => declaration(&iface.name, &format!("{}()", iface.name)),
+            Lang::Bun => declaration(&iface.name, &format!("new {}()", iface.name)),
+            _ => declaration(&iface.name, line),
+        });
+    }
+    let line = sources.iter().find_map(|(_, text)| match lang {
+        Lang::Rust => block(text, &[format!("impl {} {{", iface.name)], "}")?.lines().find(|l| l.starts_with("    pub fn ") && called(l, &name)),
+        // A member stands at the first indentation; deeper ones are calls in its body.
+        Lang::Cpp => type_body(lang, text, &iface.name)?.lines().find(|l| l.starts_with("    ") && !l.starts_with("     ") && called(l, &name)),
+        Lang::Python => type_body(lang, text, &iface.name)?.lines().find(|l| l.starts_with(&format!("    def {name}("))),
+        _ => type_body(lang, text, &iface.name)?.lines().find(|l| l.strip_prefix("  ").map(|l| l.trim_start_matches("readonly ").trim_start_matches("get ")).and_then(|l| l.strip_prefix(name.as_str())).is_some_and(|rest| rest.starts_with(['(', ':', '?']))),
+    })?;
+    Some(declaration(&name, line))
 }
 
 /// The interface and member a WebIDL declaration such as `Element.DOMString? getAttribute(DOMString qualifiedName)`
@@ -519,5 +789,95 @@ mod tests {
         assert_eq!(of("any"), ["A.any(all: Iterable<A>): A"]);
         assert_eq!(s.awaitable(Lang::Bun, "A", "any"), Some("anyAsync"));
         assert!(of("equals").is_empty() && of("other").is_empty());
+    }
+
+    /// The bindings and the API of `tests/fixture`.
+    fn fixture() -> crate::Docs {
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let fixture = dir.join("tests/fixture");
+        crate::read(&crate::Inputs {
+            webcore: vec![dir.join("../margen-bindgen/tests/webidl")],
+            features: dir.join("../margen-wtf/native/config/cmakeconfig.h"),
+            reference: fixture.join("reference"),
+            site: fixture.join("site"),
+            brand: fixture.join("brand"),
+            root: fixture.join("checkout"),
+        })
+        .expect("the fixture is read")
+    }
+
+    #[test]
+    fn what_a_binding_declares_is_built_and_the_rest_is_planned() {
+        let s = fixture().surface;
+        let name = |lang, interface: &str, member: &str| s.built(lang, interface, member).map(|d| d.name.clone());
+        for lang in Lang::ALL {
+            assert!(name(lang, "Window", "document").is_some(), "{lang:?}");
+            // The C header and the Rust source name these in a comment only.
+            assert_eq!(name(lang, "Window", "advance"), None, "{lang:?}");
+            assert!(!s.built_interface(lang, "paintlist"), "{lang:?}");
+        }
+        assert!(name(Lang::Python, "Window", "batch").is_some() && name(Lang::Bun, "Window", "batch").is_none());
+        assert_eq!(name(Lang::C, "Style", "constructor").as_deref(), Some("MARGEN_ENGINE_STYLE"));
+        assert_eq!(name(Lang::Python, "Style", "constructor").as_deref(), Some("Style"));
+        assert_eq!(name(Lang::Bun, "Layout", "constructor"), None);
+        assert_eq!(s.missing_settings(Lang::Rust, "WindowInit"), ["url"]);
+        assert_eq!(s.takes_setting(Lang::Python, "WindowInit", "engines"), Some(true));
+        assert_eq!(s.takes_setting(Lang::Python, "WindowInit", "url"), Some(false));
+        assert_eq!(s.takes_setting(Lang::Bun, "WindowInit", "url"), None, "the fixture's Bun does not declare the type");
+    }
+
+    #[test]
+    fn a_member_is_found_in_each_language_as_soon_as_it_is_declared() {
+        let api = fixture().api;
+        let built = |lang: Lang, file: &str, text: &str, interface: &str, member: &str| {
+            let mut s = Surface::default();
+            s.margen_only(lang, &api, &[(file.to_string(), uncommented(lang, text))]);
+            s.built(lang, interface, member).is_some()
+        };
+        for (lang, file, name, record) in [
+            (Lang::Rust, "paintlist.rs", "impl Engine {\n    pub fn name(&self) -> String {\n    }\n}\n", "pub fn record(target: &Window) -> DisplayList {\n}\n"),
+            (Lang::C, "window.h", "MARGEN_API margen_string margen_engine_name(margen_engine* self);\n", "MARGEN_API margen_status margen_paintlist_record(margen_window* target);\n"),
+            (Lang::Cpp, "margen.hpp", "class Engine {\npublic:\n    std::string name() const;\n};\n", "namespace paintlist {\ninline DisplayList record(const Window& target)\n{\n}\n}\n"),
+            (Lang::Python, "paintlist.py", "class Engine:\n    x = 1\n\n    @property\n    def name(self) -> str:\n        pass\n", "def record(target):\n    pass\n"),
+            (Lang::Bun, "paintlist.d.ts", "export abstract class Engine {\n  readonly name: string;\n}\n", "export function record(target: Window): DisplayList;\n"),
+        ] {
+            assert!(built(lang, file, name, "Engine", "name"), "{lang:?}");
+            assert!(!built(lang, file, record, "Engine", "name"), "{lang:?}");
+            assert!(built(lang, file, record, "paintlist", "record"), "{lang:?}");
+            assert!(!built(lang, file, name, "paintlist", "record"), "{lang:?}");
+        }
+        assert!(!built(Lang::Cpp, "margen.hpp", "class Engine {\npublic:\nprivate:\n    std::string name() const;\n};\n", "Engine", "name"), "a private member is not for programs");
+    }
+
+    #[test]
+    fn a_member_of_another_type_is_not_the_windows() {
+        for (lang, text) in [
+            (Lang::Rust, "impl Other {\n    pub fn key(&self) -> bool {\n    }\n}\nimpl Window {\n    pub fn close(&self) {\n    }\n}\n"),
+            (Lang::Cpp, "class Other {\npublic:\n    bool key() const;\n};\nclass Window {\npublic:\n    void close() const;\n};\n"),
+            (Lang::Python, "class Other:\n    def key(self) -> bool:\n        pass\nclass Window:\n    def close(self) -> None:\n        pass\n"),
+            (Lang::Bun, "export class Other {\n  key(): boolean;\n}\nexport class Window {\n  close(): void;\n}\n"),
+        ] {
+            let mut s = Surface::default();
+            s.window(lang, text, &["key", "close"]);
+            assert!(!s.has(lang, "Window", "key"), "{}", lang.title());
+            assert!(s.has(lang, "Window", "close"), "{}", lang.title());
+        }
+    }
+
+    #[test]
+    fn a_wrong_exception_is_an_error() {
+        let api = fixture().api;
+        let line = |member: &'static str, text: &'static str| Exception { lang: Lang::C, interface: "Window", member, name: "margen_other", signature: "void margen_other(void)", path: "a.h", text };
+        let run = |built: &str, e: Exception| {
+            let mut s = Surface::default();
+            s.margen_only(Lang::C, &api, &[("window.h".to_string(), built.to_string())]);
+            s.exceptions(&[e], &api, |_| Ok("void margen_other(void);".to_string())).map(|()| s.built(Lang::C, "Window", "batch").map(|d| d.name.clone()))
+        };
+        assert_eq!(run("", line("batch", "margen_other(void)")), Ok(Some("margen_other".into())));
+        assert!(run("", line("batch", "margen_gone(void)")).unwrap_err().contains("no longer has"));
+        assert!(run("", line("bundle", "margen_other(void)")).unwrap_err().contains("has no such member"));
+        // The planned form exists now too.
+        let regular = "MARGEN_API margen_status margen_window_batch(margen_window* self, margen_batch_callback callback);";
+        assert!(run(regular, line("batch", "margen_other(void)")).unwrap_err().contains("this line must go"));
     }
 }

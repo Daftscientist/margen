@@ -8,7 +8,7 @@ engine: Layout
 The paint package's output function. `record` paints the window, or one element and its descendants, into a
 `DisplayList` instead of pixels.
 
-Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet.
+Note: not implemented yet.
 
 ## record
 
@@ -31,7 +31,7 @@ card_list = record(window.document.query_selector(".card"))
 ```
 
 ```ts
-import { record } from "@margen/paintlist";
+import { record } from "margen/paintlist";
 
 const displayList = record(window);
 ```
@@ -42,12 +42,4 @@ let display_list = margen_paintlist::record(&(&window).into())?;
 
 ```cpp
 auto display_list = margen::paintlist::record(&window);
-```
-
-```c
-static margen_status example(margen_window* window, margen_display_list** out)
-{
-    margen_window_or_element target = { .tag = MARGEN_WINDOW_OR_ELEMENT_WINDOW, .value.window = window };
-    return margen_paintlist_record(target, out); /* release *out with margen_display_list_release */
-}
 ```
