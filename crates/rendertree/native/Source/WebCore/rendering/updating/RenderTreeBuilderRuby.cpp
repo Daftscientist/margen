@@ -64,6 +64,51 @@ static RenderPtr<RenderElement> createAnonymousRendererForRuby(RenderElement& pa
     return ruby;
 }
 
+static bool isAnonymousBase(const RenderObject& renderer)
+{
+    return renderer.isAnonymous() && is<RenderInline>(renderer) && renderer.style().display() == Style::DisplayType::RubyBase;
+}
+
+static bool isRubyText(const RenderObject* renderer)
+{
+    auto* element = dynamicDowncast<RenderElement>(renderer);
+    return element && element->style().display() == Style::DisplayType::RubyText;
+}
+
+bool RenderTreeBuilder::Ruby::isBaseOfRubyText(const RenderObject& renderer)
+{
+    return isAnonymousBase(renderer) && isRubyText(renderer.nextSibling());
+}
+
+// In a new tree, where every child is attached after the last one, inline content goes into the base before it, and ruby text
+// without a base before it gets an empty one.
+void RenderTreeBuilder::Ruby::normalizeBasesAround(RenderObject& renderer)
+{
+    auto* child = &renderer;
+    if (child->parent() && isAnonymousBase(*child->parent()))
+        child = child->parent();
+    CheckedPtr ruby = dynamicDowncast<RenderInline>(child->parent());
+    if (!ruby || ruby->style().display() != Style::DisplayType::InlineRuby)
+        return;
+
+    for (child = ruby->firstChild(); child;) {
+        SingleThreadWeakPtr next = child->nextSibling();
+        CheckedPtr previousBase = dynamicDowncast<RenderInline>(child->previousSibling());
+        if (previousBase && previousBase->style().display() != Style::DisplayType::RubyBase)
+            previousBase = nullptr;
+        if (isRubyText(child) && !previousBase)
+            m_builder.attachToRenderElementInternal(*ruby, createAnonymousRendererForRuby(*ruby, Style::DisplayType::RubyBase), child);
+        else if (isAnonymousBase(*child)) {
+            auto& base = downcast<RenderInline>(*child);
+            if (previousBase)
+                m_builder.moveAllChildren(base, *previousBase, NormalizeAfterInsertion::No);
+            if (previousBase || (!base.firstChild() && !isRubyText(next.get())))
+                m_builder.destroy(base, CanCollapseAnonymousBlock::No);
+        }
+        child = next.get();
+    }
+}
+
 CheckedRef<RenderElement> RenderTreeBuilder::Ruby::findOrCreateParentForStyleBasedRubyChild(RenderElement& parent, const RenderObject& child, RenderObject*& beforeChild)
 {
     CheckedRef<RenderElement> beforeChildAncestor = parent;
@@ -128,8 +173,19 @@ void RenderTreeBuilder::Ruby::attachForStyleBasedRuby(RenderElement& parent, Ren
     ASSERT(parent.style().display() == Style::DisplayType::InlineRuby);
     ASSERT(child->style().display() == Style::DisplayType::RubyBase || child->style().display() == Style::DisplayType::RubyText);
 
-    while (beforeChild && beforeChild->parent() && beforeChild->parent() != &parent)
+    while (beforeChild && beforeChild->parent() && beforeChild->parent() != &parent) {
+        // In the middle of an anonymous base: what follows gets a base of its own.
+        CheckedPtr base = dynamicDowncast<RenderInline>(beforeChild->parent());
+        if (base && base->parent() == &parent && isAnonymousBase(*base) && beforeChild->previousSibling()) {
+            auto newBase = createAnonymousRendererForRuby(parent, Style::DisplayType::RubyBase);
+            CheckedRef secondBase = downcast<RenderInline>(*newBase);
+            m_builder.attachToRenderElementInternal(parent, WTF::move(newBase), base->nextSibling());
+            m_builder.moveChildren(*base, secondBase, beforeChild, nullptr, NormalizeAfterInsertion::No);
+            beforeChild = secondBase.ptr();
+            break;
+        }
         beforeChild = beforeChild->parent();
+    }
 
     if (child->style().display() == Style::DisplayType::RubyText) {
         // Create an empty anonymous base if it is missing.

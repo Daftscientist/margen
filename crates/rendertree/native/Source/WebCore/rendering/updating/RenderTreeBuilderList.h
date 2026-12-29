@@ -41,6 +41,10 @@ public:
     void updateItemMarker(RenderListItem&);
 
 private:
+    static bool isInPlace(RenderListItem&, const RenderListMarker&);
+    void placeMarker(RenderListItem&, RenderPtr<RenderObject> marker);
+    RenderPtr<RenderObject> detachMarker(RenderListMarker&);
+
     // Builds the anonymous inline-block subtree holding the ::marker's generated content
     // (css-lists-3 §3.3). The caller tears down any prior content first.
     void buildMarkerContentRenderers(RenderListMarker&);

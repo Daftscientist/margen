@@ -48,6 +48,7 @@
 #include "RenderButton.h"
 #include "RenderChildIterator.h"
 #include "RenderCombineText.h"
+#include "RenderCounter.h"
 #include "RenderDeprecatedFlexibleBox.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
@@ -59,8 +60,10 @@
 #include "RenderLayerScrollableArea.h"
 #include "RenderListMarker.h"
 #include "RenderMenuList.h"
+#include "RenderMultiColumnFlow.h"
 #include "RenderObjectInlines.h"
 #include "RenderTableCell.h"
+#include "RenderTextControl.h"
 #include "RenderTextFragment.h"
 #include "RenderTreeBuilder.h"
 #include "RenderTreePosition.h"
@@ -1374,39 +1377,57 @@ static inline RenderBlock* findFirstLetterBlock(RenderBlock* start)
     return nullptr;
 }
 
+// Whether the first line of the block around this box can be in it (CSS Pseudo-Elements 4, 2.1). It is the first block there that
+// decides, also when it has no line, and it has to be in the same block formatting context.
+static bool NODELETE canHaveFirstLineOfParent(const RenderElement& box)
+{
+    if (box.isInline() || box.isAnonymousBlock() || is<RenderMultiColumnFlow>(box))
+        return true;
+    auto& style = box.style();
+    return is<RenderBlockFlow>(box) && !is<RenderTextControl>(box)
+        && (style.display() == Style::DisplayType::BlockFlow || style.display() == Style::DisplayType::BlockFlowListItem)
+        && style.overflowX() == Overflow::Visible && style.overflowY() == Overflow::Visible;
+}
+
 std::pair<RenderObject*, RenderElement*> RenderBlock::firstLetterAndContainer(RenderObject* skipThisAsFirstLetter)
 {
     // Don't recur
     if (style().pseudoElementType() == PseudoElementType::FirstLetter)
         return { };
     
-    // FIXME: We need to destroy the first-letter object if it is no longer the first child. Need to find
-    // an efficient way to check for that situation though before implementing anything.
     RenderElement* firstLetterContainer = findFirstLetterBlock(this);
     if (!firstLetterContainer)
         return { };
     
     // Drill into inlines looking for our first text descendant.
     auto* firstLetter = firstLetterContainer->firstChild();
+    auto nextAfter = [&](RenderObject& renderer) -> RenderObject* {
+        for (auto* current = &renderer; current != firstLetterContainer; current = current->parent()) {
+            if (auto* next = current->nextSibling())
+                return next;
+            // A block without a letter in it still has the first line, or comes before it.
+            if (auto* parent = current->parent(); parent != firstLetterContainer && !parent->isInline() && !parent->isAnonymous())
+                return nullptr;
+        }
+        return nullptr;
+    };
     while (firstLetter) {
-        if (is<RenderText>(*firstLetter)) {
-            if (firstLetter == skipThisAsFirstLetter) {
-                firstLetter = firstLetter->nextSibling();
+        if (auto* text = dynamicDowncast<RenderText>(*firstLetter)) {
+            // White space that collapses has no letter. What a first letter left of its text is where that letter was.
+            auto* fragment = dynamicDowncast<RenderTextFragment>(*text);
+            bool isRemainingText = fragment && fragment->firstLetter();
+            if (text == skipThisAsFirstLetter || (!isRemainingText && !is<RenderCounter>(*text) && text->containsOnlyCollapsibleWhitespace())) {
+                firstLetter = nextAfter(*text);
                 continue;
             }
             break;
         }
 
         RenderElement& current = downcast<RenderElement>(*firstLetter);
-        if (is<RenderListMarker>(current))
-            firstLetter = current.nextSibling();
-        else if (current.isFloatingOrOutOfFlowPositioned()) {
-            if (current.style().pseudoElementType() == PseudoElementType::FirstLetter) {
-                firstLetter = current.firstChild();
-                break;
-            }
-            firstLetter = current.nextSibling();
-        } else if (current.isBlockLevelReplacedOrAtomicInline() || isAnyOf<RenderButton, RenderMenuList>(current))
+        // The box of a first letter is not content of its own: the text it was made from follows it.
+        if (is<RenderListMarker>(current) || current.isFirstLetter() || current.isFloatingOrOutOfFlowPositioned())
+            firstLetter = nextAfter(current);
+        else if (current.isBlockLevelReplacedOrAtomicInline() || isAnyOf<RenderButton, RenderMenuList>(current))
             break;
         else if (current.isFlexibleBoxIncludingDeprecated() || current.isRenderGrid())
             return { };
@@ -1414,7 +1435,11 @@ std::pair<RenderObject*, RenderElement*> RenderBlock::firstLetterAndContainer(Re
             // We found a lower-level node with first-letter, which supersedes the higher-level style
             firstLetterContainer = &current;
             firstLetter = current.firstChild();
-        } else
+        } else if (!canHaveFirstLineOfParent(current))
+            return { };
+        else if (!current.firstChild() && (is<RenderInline>(current) || current.isAnonymousBlock()))
+            firstLetter = nextAfter(current);
+        else
             firstLetter = current.firstChild();
     }
     

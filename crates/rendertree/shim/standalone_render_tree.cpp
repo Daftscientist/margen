@@ -28,10 +28,7 @@
 #include "RenderElementStyleInlines.h"
 #include "RenderFlexibleBox.h"
 #include "RenderInline.h"
-#include "RenderMultiColumnFlow.h"
-#include "RenderMultiColumnSpannerPlaceholder.h"
 #include "RenderObjectInlines.h"
-#include "RenderQuote.h"
 #include "RenderText.h"
 #include "RenderTreeBuilder.h"
 #include "RenderTreeBuilderGeneratedContent.h"
@@ -45,8 +42,10 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleEnvironment.h"
 #include "StyleResolveForDocument.h"
+#include "StyleResolver.h"
 #include "Text.h"
 #include "RenderWidget.h"
+#include "ResolvedStyle.h"
 #include "StandaloneFrameView.h"
 #include <wtf/HashMap.h>
 #include <wtf/SetForScope.h>
@@ -64,6 +63,8 @@ using StyleChanges = OptionSet<Style::Change>;
 struct ElementUpdate {
     std::unique_ptr<ComputedStyle> style;
     StyleChanges changes;
+    // Whether a block in the flow was found among its children: ::first-line is given to the first one only.
+    bool hasBlockChild { false };
 };
 
 // The nearest ancestor in the composed tree whose renderer holds the renderer of `node`: display: contents ancestors make
@@ -100,7 +101,7 @@ public:
         updateViewStyle();
         replaceParentsThatMustBeRebuilt();
         updateRenderers();
-        updateQuotes();
+        RenderTreeBuilderGeneratedContent::updateQuotes(m_view.get(), m_builder);
         updateCounters();
         m_builder.updateAfterDescendants(m_view);
     }
@@ -164,9 +165,8 @@ private:
         // The pseudo-elements that make renderers, and ::-webkit-scrollbar, which sizes the scrollbars of a scroll container.
         // Their styles hang off the element's.
         static constexpr PseudoElementType pseudoElementTypes[] = {
-            PseudoElementType::FirstLine, PseudoElementType::FirstLetter, PseudoElementType::Marker,
-            PseudoElementType::Before, PseudoElementType::After, PseudoElementType::Backdrop,
-            PseudoElementType::WebKitScrollbar,
+            PseudoElementType::FirstLetter, PseudoElementType::Marker, PseudoElementType::Before, PseudoElementType::After,
+            PseudoElementType::Backdrop, PseudoElementType::WebKitScrollbar,
         };
         for (auto type : pseudoElementTypes) {
             Style::PseudoElementIdentifier identifier { type };
@@ -186,7 +186,107 @@ private:
             }
         }
 
-        return { makeUnique<ComputedStyle>(ComputedStyle::cloneIncludingPseudoElements(*resolvedStyle)), changes };
+        ElementUpdate update { makeUnique<ComputedStyle>(ComputedStyle::cloneIncludingPseudoElements(*resolvedStyle)), changes };
+        updateFirstLineStyle(element, update, currentStyle);
+        return update;
+    }
+
+    // MARK: ::first-line. The line of a block can be in a block inside it, and has inline boxes, which inherit from it (CSS
+    // Pseudo-Elements 4, 2.1). Each of those boxes holds its style in that line, as with the composer
+    // (TreeResolver::resolveAncestorFirstLinePseudoElement).
+
+    void updateFirstLineStyle(Element& element, ElementUpdate& update, const ComputedStyle* currentStyle)
+    {
+        const Style::PseudoElementIdentifier firstLine { PseudoElementType::FirstLine };
+        auto* currentFirstLineStyle = currentStyle ? currentStyle->pseudoElementStyle(firstLine) : nullptr;
+        Ref resolver = element.styleResolver();
+        if (!resolver->usesFirstLineRules() && !currentFirstLineStyle)
+            return;
+
+        ElementUpdate* parent = nullptr;
+        for (auto& ancestor : composedTreeAncestors(element)) {
+            auto it = m_updates.find(ancestor);
+            if (it == m_updates.end())
+                break;
+            if (it->value.style->display() != Style::DisplayType::Contents) {
+                parent = &it->value;
+                break;
+            }
+        }
+
+        // An element's own ::first-line is resolved by the rules that match it.
+        if (!update.style->pseudoElementStyle(firstLine)) {
+            std::optional<Style::ResolvedStyle> firstLineStyle;
+            if (rendersPseudoElement(element, *update.style, PseudoElementType::FirstLine)) {
+                auto& style = DOMLayerRegistry::style().resolvePseudoElementStyle(element, firstLine);
+                update.style->addPseudoElementStyle(makeUnique<ComputedStyle>(ComputedStyle::clone(style)));
+            } else if (update.style->display() == Style::DisplayType::InlineFlow) {
+                if (auto* inherited = parent ? parent->style->pseudoElementStyle(firstLine) : nullptr)
+                    firstLineStyle = resolver->styleForElement(element, { inherited, parent->style.get(), documentElementStyle() });
+            } else if (RefPtr ancestor = parent && !parent->hasBlockChild ? ancestorWithFirstLine(element, *update.style) : nullptr) {
+                firstLineStyle = protect(ancestor->styleResolver())->styleForPseudoElement(*ancestor, firstLine,
+                    { update.style.get(), parent->style.get(), documentElementStyle() });
+            }
+            if (firstLineStyle) {
+                firstLineStyle->style->setPseudoElementIdentifier({ firstLine });
+                update.style->addPseudoElementStyle(WTF::move(firstLineStyle->style));
+            }
+        }
+        if (parent && isBlockWithLinesOfItsParent(*update.style))
+            parent->hasBlockChild = true;
+
+        auto* newFirstLineStyle = update.style->pseudoElementStyle(firstLine);
+        if (newFirstLineStyle && currentFirstLineStyle ? !!Style::determineChanges(*currentFirstLineStyle, *newFirstLineStyle) : newFirstLineStyle != currentFirstLineStyle)
+            update.changes.add(Style::Change::NonInherited);
+        if (!newFirstLineStyle)
+            return;
+
+        // ::before and ::after are inline boxes in it too.
+        for (auto type : { PseudoElementType::Before, PseudoElementType::After }) {
+            auto* pseudoStyle = update.style->pseudoElementStyle({ type });
+            if (!pseudoStyle || pseudoStyle->display() != Style::DisplayType::InlineFlow)
+                continue;
+            if (auto style = resolver->styleForPseudoElement(element, { type }, { newFirstLineStyle, update.style.get(), documentElementStyle() })) {
+                style->style->setPseudoElementIdentifier({ firstLine });
+                const_cast<ComputedStyle&>(*pseudoStyle).addPseudoElementStyle(WTF::move(style->style));
+            }
+        }
+    }
+
+    const ComputedStyle* documentElementStyle() const
+    {
+        RefPtr documentElement = m_document->documentElement();
+        auto* update = documentElement ? updateFor(*documentElement) : nullptr;
+        return update ? update->style.get() : nullptr;
+    }
+
+    // Whether the first line of the parent can be the first line of this block.
+    static bool isBlockWithLinesOfItsParent(const ComputedStyle& style)
+    {
+        return (style.display() == Style::DisplayType::BlockFlow || style.display() == Style::DisplayType::BlockFlowListItem)
+            && !style.hasOutOfFlowPosition() && style.floating() == Float::None
+            && style.overflowX() == Overflow::Visible && style.overflowY() == Overflow::Visible;
+    }
+
+    // The block whose ::first-line is in this one.
+    RefPtr<Element> ancestorWithFirstLine(Element& element, const ComputedStyle& style) const
+    {
+        if (!isBlockWithLinesOfItsParent(style))
+            return nullptr;
+        for (auto& ancestor : composedTreeAncestors(element)) {
+            auto* update = updateFor(ancestor);
+            if (!update)
+                return nullptr;
+            if (update->style->display() == Style::DisplayType::Contents)
+                continue;
+            if (!Style::supportsFirstLineAndLetterPseudoElement(*update->style))
+                return nullptr;
+            if (update->style->hasPseudoStyle(PseudoElementType::FirstLine))
+                return &ancestor;
+            if (!isBlockWithLinesOfItsParent(*update->style))
+                return nullptr;
+        }
+        return nullptr;
     }
 
     static bool rendersPseudoElement(const Element& element, const ComputedStyle& style, PseudoElementType type)
@@ -518,63 +618,7 @@ private:
     bool needsTextRenderer(const Text& text)
     {
         auto& parent = renderingParent();
-        auto& parentRenderer = parent.position->parent();
-        if (!allowsRenderer(parentRenderer, text))
-            return false;
-        if (text.isEditingText())
-            return true;
-        if (!text.length())
-            return false;
-        if (!text.containsOnlyASCIIWhitespace())
-            return true;
-
-        auto* previous = parent.previousChildRenderer.get();
-        if (is<RenderText>(previous))
-            return true;
-        if (parentRenderer.isRenderTable() || parentRenderer.isRenderTableRow() || parentRenderer.isRenderTableSection() || parentRenderer.isRenderTableCol()
-            || parentRenderer.isRenderFrameSet() || parentRenderer.isRenderGrid() || (parentRenderer.isRenderFlexibleBox() && !parentRenderer.isRenderButton()))
-            return false;
-        if (parentRenderer.style().preserveNewline())
-            return true;
-        if (previous && previous->isBR())
-            return false;
-        if (parentRenderer.isRenderInline())
-            return !previous || previous->isInline() || previous->isOutOfFlowPositioned();
-        if (wouldBeFirstInlineContentOfBlock(parentRenderer, previous))
-            return false;
-        return parent.hasPrecedingInFlowChild;
-    }
-
-    // The parent a renderer had when its siblings were made. A box that spans columns (column-span: all) moves out of it once the
-    // columns are built, and leaves a placeholder.
-    static RenderElement* parentInContentOrder(const RenderObject& renderer)
-    {
-        auto* parent = renderer.parent();
-        auto* container = dynamicDowncast<RenderBlockFlow>(parent);
-        auto* box = dynamicDowncast<RenderBox>(renderer);
-        if (!container || !container->multiColumnFlow() || !box)
-            return parent;
-        auto* placeholder = container->multiColumnFlow()->findColumnSpannerPlaceholder(*box);
-        return placeholder ? placeholder->parent() : parent;
-    }
-
-    static bool wouldBeFirstInlineContentOfBlock(const RenderElement& parentRenderer, const RenderObject* previous)
-    {
-        if (!parentRenderer.isRenderBlock())
-            return false;
-        if (!previous)
-            return !parentRenderer.childrenInline();
-        auto* previousParent = parentInContentOrder(*previous);
-        if (previousParent == &parentRenderer) {
-            if (!parentRenderer.childrenInline())
-                return !previous->isInline();
-            if (parentRenderer.isAnonymous())
-                return false;
-            return !previous->isInline() && !previous->isOutOfFlowPositioned() && !previous->isFloating();
-        }
-        if (previousParent && previousParent->isAnonymous())
-            return !previousParent->childrenInline() && !previous->isInline();
-        return false;
+        return RenderTreeWhiteSpace::textRendererIsNeeded(parent.position->parent(), text, parent.previousChildRenderer.get(), parent.hasPrecedingInFlowChild);
     }
 
     // MARK: Generated content
@@ -650,31 +694,6 @@ private:
 
     // `content: open-quote` and the like: the depth of a quote depends on the quotes before it, inside the same style
     // containment (CSS Containment 2, 3.3).
-    void updateQuotes()
-    {
-        if (!m_view->hasQuotesNeedingUpdate())
-            return;
-        struct Scope {
-            const RenderElement* root;
-            SingleThreadWeakPtr<RenderQuote> lastQuote;
-        };
-        Vector<Scope> scopes { { nullptr, nullptr } };
-        for (auto& quote : descendantsOfType<RenderQuote>(m_view.get())) {
-            const RenderElement* scopeRoot = nullptr;
-            for (auto* ancestor = quote.parent(); ancestor && !scopeRoot; ancestor = ancestor->parent()) {
-                if (ancestor->shouldApplyStyleContainment())
-                    scopeRoot = ancestor;
-            }
-            while (scopes.size() > 1 && scopes.last().root != scopeRoot && !quote.isDescendantOf(scopes.last().root))
-                scopes.removeLast();
-            if (scopes.last().root != scopeRoot)
-                scopes.append({ scopeRoot, scopes.last().lastQuote });
-            quote.updateRenderer(m_builder, scopes.last().lastQuote.get());
-            scopes.last().lastQuote = quote;
-        }
-        m_view->setHasQuotesNeedingUpdate(false);
-    }
-
     void updateCounters()
     {
         // The value of a counter can depend on one updated after it, so go over them twice, as the engine does.

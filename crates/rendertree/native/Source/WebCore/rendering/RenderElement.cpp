@@ -84,7 +84,6 @@
 #include "RenderTreeTheme.h"
 #include "RenderTreeBuilderRuby.h"
 #include "RenderView.h"
-#include "RendererFreeDocumentUpdateDriver.h"
 #include "ResolvedStyle.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleEnvironment.h"
@@ -1801,8 +1800,8 @@ std::unique_ptr<Style::ComputedStyle> RenderElement::resolvePseudoElementStyle(c
     std::unique_ptr<Style::ComputedStyle> resolvedStyle;
     if (auto* client = elementStyleClientIfAvailable())
         resolvedStyle = client->resolvePseudoElementStyle(element, pseudoElementRequest, *parentStyle);
-    else if (isRendererFree(document())) {
-        // Without a style composer the document's own resolver styles the tree.
+    else {
+        // A tree without the stage that styles pseudo-elements for painting asks the document's own resolver.
         if (auto resolved = element->styleResolver().styleForPseudoElement(element, pseudoElementRequest, { parentStyle }))
             resolvedStyle = WTF::move(resolved->style);
     }

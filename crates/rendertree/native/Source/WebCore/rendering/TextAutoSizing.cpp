@@ -298,9 +298,8 @@ auto TextAutoSizingValue::adjustTextNodeSizes() -> StillHasNodes
         if (!block)
             continue;
 
-        auto [firstLetter, firstLetterContainer] = block->firstLetterAndContainer();
-        if (firstLetter && firstLetter->parent() && firstLetter->parent()->parent()) {
-            auto& parentStyle = firstLetter->parent()->parent()->style();
+        if (auto* firstLetter = textRenderer->firstLetter(); firstLetter && firstLetter->parent()) {
+            auto& parentStyle = firstLetter->parent()->style();
             auto* firstLetterStyle = parentStyle.pseudoElementStyle({ PseudoElementType::FirstLetter });
             if (!firstLetterStyle)
                 continue;

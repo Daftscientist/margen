@@ -451,11 +451,12 @@ void RenderQuote::updateTextRenderer(RenderTreeBuilder& builder)
     if (m_text == text)
         return;
     m_text = text;
-    if (CheckedPtr renderText = dynamicDowncast<RenderTextFragment>(lastChild())) {
+    if (CheckedPtr renderText = dynamicDowncast<RenderTextFragment>(lastChild()))
         renderText->setContentString(m_text);
-        return;
-    }
-    builder.attach(*this, createRenderer<RenderTextFragment>(protect(document()), m_text));
+    else
+        builder.attach(*this, createRenderer<RenderTextFragment>(protect(document()), m_text));
+    // The mark can be the first letter of the block, and what a list marker stands before.
+    builder.updateMarkersAndFirstLettersAround(*this);
 }
 
 String RenderQuote::computeText() const

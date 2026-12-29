@@ -28,6 +28,7 @@
 #include "RenderTreeBuilder.h"
 
 #include "AXNotificationSink.h"
+#include "ContainerNodeInlines.h"
 #include "DocumentEditing.h"
 #include "LegacyRenderSVGContainer.h"
 #include "LegacyRenderSVGRoot.h"
@@ -76,6 +77,7 @@
 #include <WebCore/TreeBuilderStageClients.h>
 #include <WebCore/TreeStageState.h>
 #include <WebCore/InlineRendererStageState.h>
+#include <wtf/Scope.h>
 #include <wtf/SetForScope.h>
 
 namespace WebCore {
@@ -230,7 +232,27 @@ void RenderTreeBuilder::attach(RenderElement& parent, RenderPtr<RenderObject> ch
     reportVisuallyNonEmptyContent(parent, *child);
     ASSERT(!parent.beingDestroyed());
     ASSERT(child);
-    attachInternal(parent, WTF::move(child), beforeChild);
+
+    // The rules for anonymous boxes are written for a child that is attached after the last one. A child between two others can
+    // also split the content of such a box, or join it.
+    SingleThreadWeakPtr<RenderObject> childBetweenOthers;
+    if (beforeChild && !m_isInsideChange)
+        childBetweenOthers = *child;
+    {
+        auto changeScope = SetForScope { m_isInsideChange, true };
+        attachInternal(parent, WTF::move(child), beforeChild);
+    }
+    if (childBetweenOthers && childBetweenOthers->parent())
+        normalizeAround(*childBetweenOthers);
+}
+
+void RenderTreeBuilder::normalizeAround(RenderObject& renderer)
+{
+    if (renderer.renderTreeBeingDestroyed())
+        return;
+    tableBuilder().joinAnonymousTablePartsAround(renderer);
+    rubyBuilder().normalizeBasesAround(renderer);
+    blockBuilder().normalizeInlineContentAround(renderer);
 }
 
 void RenderTreeBuilder::attachInternal(RenderElement& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild)
@@ -253,6 +275,11 @@ void RenderTreeBuilder::attachInternal(RenderElement& parent, RenderPtr<RenderOb
     if (auto* beforeChildText = dynamicDowncast<RenderText>(beforeChild)) {
         if (auto* wrapperInline = beforeChildText->inlineWrapperForDisplayContents())
             beforeChild = wrapperInline;
+        // Before a text whose first letter has a box of its own is before that box.
+        if (auto* fragment = dynamicDowncast<RenderTextFragment>(*beforeChildText); fragment && fragment->firstLetter()) {
+            if (auto* firstLetter = fragment->firstLetter(); firstLetter != child.get() && firstLetter->nextSibling() == beforeChild)
+                beforeChild = firstLetter;
+        }
     } else if (auto* beforeChildBox = dynamicDowncast<RenderBox>(beforeChild)) {
         // Adjust the beforeChild if it happens to be a spanner and the its actual location is inside the fragmented flow.
         if (auto* enclosingFragmentedFlow = parent.enclosingFragmentedFlow()) {
@@ -264,6 +291,15 @@ void RenderTreeBuilder::attachInternal(RenderElement& parent, RenderPtr<RenderOb
             if (auto* spannerPlaceholder = columnSpannerPlaceholderForBeforeChild())
                 beforeChild = spannerPlaceholder;
         }
+    }
+
+    // White space goes with the content before it, and not into the table that was made for what follows.
+    if (auto* text = dynamicDowncast<RenderText>(*child); text && beforeChild && text->text().containsOnly<isASCIIWhitespace>()) {
+        auto isAnonymousTablePart = [](const RenderElement& box) {
+            return box.isAnonymous() && (box.isRenderTable() || box.isTablePart());
+        };
+        while (beforeChild->parent() && beforeChild->parent() != &parent && !beforeChild->previousSibling() && isAnonymousTablePart(*beforeChild->parent()))
+            beforeChild = beforeChild->parent();
     }
 
     if (auto* text = dynamicDowncast<RenderSVGText>(parent)) {
@@ -507,6 +543,7 @@ void RenderTreeBuilder::move(RenderBoxModelObject& from, RenderBoxModelObject& t
     if (normalizeAfterInsertion == NormalizeAfterInsertion::Yes && (to.isRenderBlock() || to.isRenderInline())) {
         // Takes care of adding the new child correctly if toBlock and fromBlock
         // have different kind of children (block vs inline).
+        auto changeScope = SetForScope { m_isInsideChange, true };
         auto childToMove = detachFromRenderElement(from, child, WillBeDestroyed::No);
         attach(to, WTF::move(childToMove), beforeChild);
     } else {
@@ -567,21 +604,6 @@ void RenderTreeBuilder::moveChildren(RenderBoxModelObject& from, RenderBoxModelO
     for (RenderObject* child = startChild; child && child != endChild; ) {
         // Save our next sibling as moveChildTo will clear it.
         RenderObject* nextSibling = child->nextSibling();
-
-        // FIXME: This logic here fails to detect the first letter in certain cases
-        // and skips a valid sibling renderer (see webkit.org/b/163737).
-        // Check to make sure we're not saving the firstLetter as the nextSibling.
-        // When the |child| object will be moved, its firstLetter will be recreated,
-        // so saving it now in nextSibling would leave us with a stale object.
-        if (is<RenderTextFragment>(*child) && is<RenderText>(nextSibling)) {
-            if (CheckedPtr block = downcast<RenderTextFragment>(*child).blockForAccompanyingFirstLetter()) {
-                auto [firstLetter, firstLetterContainer] = block->firstLetterAndContainer(child);
-                // This is the first letter, skip it.
-                if (firstLetter == nextSibling)
-                    nextSibling = nextSibling->nextSibling();
-            }
-        }
-
         move(from, to, *child, beforeChild, normalizeAfterInsertion);
         child = nextSibling;
     }
@@ -607,6 +629,16 @@ void RenderTreeBuilder::normalizeTreeAfterStyleChange(RenderElement& renderer, S
     bool isOutOfFlowPositioned = renderer.style().hasOutOfFlowPosition();
     bool startsAffectingParent = false;
     bool noLongerAffectsParent = false;
+
+    bool flowChanged = wasFloating != isFloating || wasOutOfFlowPositioned != isOutOfFlowPositioned;
+    auto normalizeInlineContentAroundOnExit = makeScopeExit([&] {
+        if (!flowChanged || !renderer.parent())
+            return;
+        normalizeAround(renderer);
+        if (RefPtr element = renderer.element())
+            m_elementsWithNewFlow.append(*element);
+    });
+    auto changeScope = SetForScope { m_isInsideChange, true };
     auto handleFragmentedFlowStateChange = [&] {
         if (!renderer.parent())
             return;
@@ -861,7 +893,8 @@ void RenderTreeBuilder::destroyAndCleanUpAnonymousWrappers(RenderObject& rendere
     }
 
     auto isAnonymousAndSafeToDelete = [] (const auto& renderer) {
-        return renderer.isAnonymous() && !renderer.isRenderView() && !renderer.isRenderFragmentedFlow() && !renderer.isRenderSVGViewportContainer();
+        return renderer.isAnonymous() && !renderer.isRenderView() && !renderer.isRenderFragmentedFlow() && !renderer.isRenderSVGViewportContainer()
+            && !Ruby::isBaseOfRubyText(renderer);
     };
 
     auto destroyRootIncludingAnonymous = [&] () -> RenderObject& {
@@ -896,19 +929,23 @@ void RenderTreeBuilder::destroyAndCleanUpAnonymousWrappers(RenderObject& rendere
     };
     clearFloatsAndOutOfFlowPositionedObjects();
 
-    auto collapseAndDestroyAnonymousSiblings = [&] {
-        // FIXME: Probably need to handle other table parts here as well.
-        if (CheckedPtr cell = dynamicDowncast<RenderTableCell>(destroyRoot.get())) {
-            tableBuilder().collapseAndDestroyAnonymousSiblingCells(*cell);
-            return;
+    // What is on both sides of the renderer comes together when it goes. A box that spans columns is beside the columns, and
+    // its placeholder is where its neighbours are.
+    SingleThreadWeakPtr<RenderObject> previousSibling;
+    SingleThreadWeakPtr<RenderObject> nextSibling;
+    if (m_tearDownType == TearDownType::Root && destroyRoot->parent()) {
+        RenderObject* place = destroyRoot.get();
+        auto* box = dynamicDowncast<RenderBox>(*place);
+        if (auto* container = dynamicDowncast<RenderBlockFlow>(place->parent()); box && container && container->multiColumnFlow()) {
+            if (auto* placeholder = container->multiColumnFlow()->findColumnSpannerPlaceholder(*box))
+                place = placeholder;
         }
-
-        if (CheckedPtr row = dynamicDowncast<RenderTableRow>(destroyRoot.get())) {
-            tableBuilder().collapseAndDestroyAnonymousSiblingRows(*row);
-            return;
-        }
-    };
-    collapseAndDestroyAnonymousSiblings();
+        previousSibling = place->previousSibling();
+        nextSibling = place->nextSibling();
+    }
+    auto normalizeOnExit = makeScopeExit([&] {
+        normalizeAfterRemovalBetween(previousSibling.get(), nextSibling.get());
+    });
 
     // FIXME: Do not try to collapse/cleanup the anonymous wrappers inside destroy (see webkit.org/b/186746).
     WeakPtr destroyRootParent = destroyRoot->parent();
@@ -935,8 +972,35 @@ void RenderTreeBuilder::destroyAndCleanUpAnonymousWrappers(RenderObject& rendere
     // WARNING: rendererToDestroy is deleted here.
 }
 
+void RenderTreeBuilder::normalizeAfterRemovalBetween(RenderObject* previous, RenderObject* next)
+{
+    if (auto* neighbor = previous ? previous : next; neighbor && neighbor->parent())
+        normalizeAround(*neighbor);
+}
+
+void RenderTreeBuilder::updateWhiteSpaceAfterBoxesWithNewFlow(RenderElement& parent)
+{
+    if (m_elementsWithNewFlow.isEmpty())
+        return;
+    Vector<Ref<Element>, 2> children;
+    m_elementsWithNewFlow.removeAllMatching([&](auto& weakElement) {
+        RefPtr element = weakElement.get();
+        if (!element || !element->renderer())
+            return true;
+        if (RenderTreeWhiteSpace::renderingParent(*element) != &parent)
+            return false;
+        children.append(element.releaseNonNull());
+        return true;
+    });
+    for (auto& child : children)
+        RenderTreeWhiteSpace::updateAfter(child, *this);
+}
+
 void RenderTreeBuilder::updateAfterDescendants(RenderElement& renderer)
 {
+    updateWhiteSpaceAfterBoxesWithNewFlow(renderer);
+
+    auto changeScope = SetForScope { m_isInsideChange, true };
     if (auto* svgRoot = dynamicDowncast<RenderSVGRoot>(renderer)) {
         svgBuilder().updateAfterDescendants(*svgRoot);
         return; // A RenderSVGRoot cannot be a RenderBlock, RenderListItem or RenderBlockFlow: early return.
@@ -962,6 +1026,16 @@ void RenderTreeBuilder::updateAfterDescendants(RenderElement& renderer)
 
 void RenderTreeBuilder::updateMarkersAndFirstLettersAround(RenderElement& lowest)
 {
+    // Columns that lost the last of their content go. They are made again when there is some.
+    Vector<SingleThreadWeakPtr<RenderBlockFlow>, 2> blocksWithColumns;
+    auto addBlockWithColumns = [&](RenderElement* renderer) {
+        if (auto* blockFlow = dynamicDowncast<RenderBlockFlow>(renderer); blockFlow && blockFlow->multiColumnFlow())
+            blocksWithColumns.append(*blockFlow);
+    };
+    if (auto* button = dynamicDowncast<RenderButton>(lowest))
+        addBlockWithColumns(button->innerRenderer());
+    for (auto* ancestor = &lowest; ancestor; ancestor = ancestor->parent())
+        addBlockWithColumns(ancestor);
     // Collected first: moving a marker can destroy the anonymous block it was in.
     Vector<SingleThreadWeakPtr<RenderBlock>, 4> blocks;
     for (auto* ancestor = &lowest; ancestor; ancestor = ancestor->parent()) {
@@ -969,11 +1043,16 @@ void RenderTreeBuilder::updateMarkersAndFirstLettersAround(RenderElement& lowest
         if (block && (is<RenderListItem>(*block) || block->style().hasPseudoStyle(PseudoElementType::FirstLetter)))
             blocks.append(*block);
     }
+    auto changeScope = SetForScope { m_isInsideChange, true };
     for (auto& block : blocks) {
         if (block)
             firstLetterBuilder().updateAfterDescendants(*block);
         if (auto* listItem = dynamicDowncast<RenderListItem>(block.get()))
             listBuilder().updateItemMarker(*listItem);
+    }
+    for (auto& blockFlow : blocksWithColumns) {
+        if (blockFlow)
+            multiColumnBuilder().updateAfterDescendants(*blockFlow);
     }
 }
 

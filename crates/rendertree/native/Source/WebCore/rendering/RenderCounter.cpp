@@ -94,22 +94,33 @@ static RenderElement* previousInPreOrderRespectingContainment(const RenderElemen
     return parent;
 }
 
-// Unwrap anonymous block to find the real element it contains.
+// Unwrap anonymous block to find the last real element it contains. It has none when all of its content is text.
 static RenderElement* lastDescendantInAnonymousBlock(RenderElement& anonymousBlock)
 {
     ASSERT(anonymousBlock.isAnonymous());
-    RenderElement* current = &anonymousBlock;
-    do {
-        current = childrenOfType<RenderElement>(*current).last();
-    } while (current && current->isAnonymous());
-    return current;
+    for (auto* child = anonymousBlock.lastChild(); child; child = child->previousSibling()) {
+        auto* element = dynamicDowncast<RenderElement>(*child);
+        if (!element)
+            continue;
+        if (!element->isAnonymous())
+            return element;
+        if (auto* descendant = lastDescendantInAnonymousBlock(*element))
+            return descendant;
+    }
+    return nullptr;
 }
 
 static RenderElement* previousSiblingUnwrappingAnonymous(const RenderElement& renderer)
 {
     for (auto* previous = renderer.previousSibling(); previous; previous = previous->previousSibling()) {
-        if (auto* previousElement = dynamicDowncast<RenderElement>(previous))
-            return previousElement->isAnonymous() ? lastDescendantInAnonymousBlock(*previousElement) : previousElement;
+        auto* previousElement = dynamicDowncast<RenderElement>(previous);
+        if (!previousElement)
+            continue;
+        if (!previousElement->isAnonymous())
+            return previousElement;
+        // Text alone in an anonymous block does not separate the elements around it.
+        if (auto* descendant = lastDescendantInAnonymousBlock(*previousElement))
+            return descendant;
     }
     return nullptr;
 }
@@ -774,6 +785,11 @@ void RenderCounter::rendererStyleChangedSlowCase(RenderElement& renderer, const 
             makeCounterNode(renderer, key, false);
         }
     }
+}
+
+bool RenderCounter::showsNothing() const
+{
+    return m_counter.separator.value.isEmpty() && counterStyle()->text(1, writingMode()).isEmpty();
 }
 
 Ref<CSSRegisteredCounterStyle> RenderCounter::counterStyle() const

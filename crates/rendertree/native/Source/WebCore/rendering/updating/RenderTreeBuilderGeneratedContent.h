@@ -31,6 +31,7 @@ namespace WebCore {
 
 class RenderElement;
 class RenderTreeBuilder;
+class RenderView;
 
 namespace Style {
 class ComputedStyle;
@@ -45,6 +46,8 @@ public:
     static void createContentRenderers(RenderTreeBuilder&, RenderElement& pseudoRenderer, const Style::ComputedStyle&, PseudoElementType);
     // Gives the existing image and quote content renderers of pseudoRenderer a style inheriting from the new pseudo style.
     static void updateStyleForContentRenderers(RenderElement& pseudoRenderer, const Style::ComputedStyle&);
+    // Gives every quote its text again if a quote came, went or changed. The text depends on the quotes before it.
+    static void updateQuotes(RenderView&, RenderTreeBuilder&);
 };
 
 } // namespace WebCore

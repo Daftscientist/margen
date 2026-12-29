@@ -35,6 +35,7 @@
 #include "NodeRendererInlines.h"
 #include "PseudoElement.h"
 #include "RenderBoxInlines.h"
+#include "RenderCounter.h"
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
 #include "RenderLayer.h"
@@ -45,6 +46,7 @@
 #include "RenderObjectInlines.h"
 #include "RenderText.h"
 #include "RenderTreeBuilder.h"
+#include "RenderTreeBuilderGeneratedContent.h"
 #include "RenderView.h"
 #include "RenderViewOf.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -106,6 +108,20 @@ static void updateMarkersAndFirstLettersAround(Node& node, RenderTreeBuilder& bu
     builder.updateMarkersAndFirstLettersAround(*ancestor->renderer());
 }
 
+// What the renderer counted is gone, so the counters after it have other numbers, and the quotes other marks. No element gets a
+// new style for that, so no style update would find out. The value of a counter can depend on one that is updated after it, hence
+// twice.
+static void updateQuotesAndCounters(RenderView& view, RenderTreeBuilder& builder)
+{
+    if (view.renderTreeBeingDestroyed())
+        return;
+    RenderTreeBuilderGeneratedContent::updateQuotes(view, builder);
+    for (unsigned pass = 0; pass < 2; ++pass) {
+        for (auto& counter : view.takeCountersNeedingUpdate())
+            counter.updateCounter();
+    }
+}
+
 void RenderTreeTeardown::tearDownRenderers(Element& root, TeardownType teardownType)
 {
     if (!root.renderer() && !root.hasDisplayContents())
@@ -116,7 +132,9 @@ void RenderTreeTeardown::tearDownRenderers(Element& root, TeardownType teardownT
 
     RenderTreeBuilder builder(*view);
     tearDownRenderers(root, teardownType, builder);
+    RenderTreeWhiteSpace::updateAfter(root, builder);
     updateMarkersAndFirstLettersAround(root, builder);
+    updateQuotesAndCounters(*view, builder);
     invalidateRebuildRootIfNeeded(root);
 }
 
@@ -162,6 +180,7 @@ void RenderTreeTeardown::tearDownRenderer(Text& text)
 
     RenderTreeBuilder builder(*view);
     tearDownTextRenderer(text, { }, builder);
+    RenderTreeWhiteSpace::updateAfter(text, builder);
     updateMarkersAndFirstLettersAround(text, builder);
     invalidateRebuildRootIfNeeded(text);
 }
@@ -308,7 +327,7 @@ void RenderTreeTeardown::tearDownRenderersInternal(Element& root, TeardownType t
                 break;
             }
 
-            removeBeforePseudoElement(element.get(), builder);
+            tearDownBeforePseudoElement(element.get(), builder, WhiteSpaceAfterIt::IsTornDown);
             removeAfterPseudoElement(element.get(), builder);
 
             if (!is<PseudoElement>(element.get())) {
@@ -420,13 +439,20 @@ void RenderTreeTeardown::tearDownLeftoverChildrenOfComposedTree(Element& element
     }
 }
 
-void RenderTreeTeardown::removeBeforePseudoElement(Element& element, RenderTreeBuilder& builder)
+void RenderTreeTeardown::tearDownBeforePseudoElement(Element& element, RenderTreeBuilder& builder, WhiteSpaceAfterIt whiteSpaceAfterIt)
 {
     RefPtr pseudoElement = element.beforePseudoElement();
     if (!pseudoElement)
         return;
     tearDownRenderers(*pseudoElement, TeardownType::Full, builder);
+    if (whiteSpaceAfterIt == WhiteSpaceAfterIt::Stays)
+        RenderTreeWhiteSpace::updateAfter(*pseudoElement, builder);
     element.clearBeforePseudoElement();
+}
+
+void RenderTreeTeardown::removeBeforePseudoElement(Element& element, RenderTreeBuilder& builder)
+{
+    tearDownBeforePseudoElement(element, builder, WhiteSpaceAfterIt::Stays);
 }
 
 void RenderTreeTeardown::removeAfterPseudoElement(Element& element, RenderTreeBuilder& builder)

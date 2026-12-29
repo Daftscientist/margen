@@ -29,7 +29,9 @@
 #include "RenderBlockInlines.h"
 #include "RenderButton.h"
 #include "RenderChildIterator.h"
+#include "RenderListMarker.h"
 #include "RenderMultiColumnFlow.h"
+#include "RenderMultiColumnSpannerPlaceholder.h"
 #include "RenderObjectInlines.h"
 #include "RenderTextControl.h"
 #include "RenderTreeBuilderMultiColumn.h"
@@ -126,6 +128,9 @@ static std::optional<ParentAndBeforeChild> findParentAndBeforeChildForNonSibling
         };
         if (mayUseBeforeChildContainerAsParent())
             return ParentAndBeforeChild { &beforeChildAnonymousContainer, &beforeChild };
+        // In the middle of the item: the text on each side of the box is an item of its own.
+        if (beforeChildAnonymousContainer.firstChild() != &beforeChild)
+            return ParentAndBeforeChild { };
         return ParentAndBeforeChild { &parent, beforeChild.parent() };
     }
 
@@ -382,6 +387,188 @@ void RenderTreeBuilder::Block::dropAnonymousBoxChild(RenderBlock& parent, Render
     // Delete the now-empty block's lines and nuke it.
     if (CheckedPtr blockFlow = dynamicDowncast<RenderBlockFlow>(parent))
         blockFlow->invalidateLineLayout(RenderBlockFlow::InvalidationReason::InternalMove);
+}
+
+// The anonymous block around a run of inline content between blocks.
+static RenderBlockFlow* anonymousBlockOfInlineContent(RenderObject& renderer)
+{
+    auto* block = dynamicDowncast<RenderBlockFlow>(renderer);
+    if (!block || !block->isAnonymousBlock() || !block->childrenInline() || block->beingDestroyed())
+        return nullptr;
+    return block;
+}
+
+// Whether a child of a block container is part of a run of inline content: everything but a block in the flow is.
+static bool isPartOfInlineRun(RenderObject& renderer)
+{
+    return renderer.isInline() || renderer.isFloatingOrOutOfFlowPositioned() || anonymousBlockOfInlineContent(renderer);
+}
+
+// Inline content needs an anonymous block when there are blocks beside it. A box out of the flow does not, except for a
+// floating first letter, which was made from a text.
+static bool needsAnonymousBlockBesideBlocks(const RenderObject& renderer)
+{
+    if (!renderer.isFloatingOrOutOfFlowPositioned())
+        return true;
+    auto* box = dynamicDowncast<RenderElement>(renderer);
+    return box && box->isFirstLetter();
+}
+
+void RenderTreeBuilder::Block::normalizeInlineContentAround(RenderObject& child)
+{
+    if (!m_buildsSimpleAnonymousBlocks || child.renderTreeBeingDestroyed())
+        return;
+
+    auto* member = &child;
+    // A box that spans columns is beside the columns, and a placeholder has its place in the content.
+    if (auto* container = dynamicDowncast<RenderBlockFlow>(child.parent()); container && container->multiColumnFlow()) {
+        auto* box = dynamicDowncast<RenderBox>(child);
+        member = box ? container->multiColumnFlow()->findColumnSpannerPlaceholder(*box) : nullptr;
+        if (!member)
+            return;
+    }
+    if (member->parent() && anonymousBlockOfInlineContent(*member->parent()))
+        member = member->parent();
+
+    auto* parent = dynamicDowncast<RenderBlockFlow>(member->parent());
+    // Inline children stand in their parent directly, so there is nothing to put right.
+    if (!parent || parent->childrenInline() || parent->multiColumnFlow() || RenderTreeBuilder::isRebuildRootForChildren(*parent))
+        return;
+
+    if (isPartOfInlineRun(*member)) {
+        normalizeInlineRun(*parent, *member);
+        return;
+    }
+
+    // A block. It separates two runs.
+    if (auto* previous = member->previousSibling(); previous && isPartOfInlineRun(*previous))
+        normalizeInlineRun(*parent, *previous);
+    if (auto* next = member->nextSibling(); next && isPartOfInlineRun(*next))
+        normalizeInlineRun(*parent, *next);
+}
+
+void RenderTreeBuilder::Block::moveOutOfAnonymousBlock(RenderBlockFlow& parent, RenderBlockFlow& anonymousBlock, RenderObject* beforeChild, const RenderObject* childToLeave)
+{
+    for (auto* child = anonymousBlock.firstChild(); child;) {
+        auto* next = child->nextSibling();
+        if (child != childToLeave)
+            m_builder.move(anonymousBlock, parent, *child, beforeChild, NormalizeAfterInsertion::No);
+        child = next;
+    }
+}
+
+// What a new tree has for the content between two blocks of a container, where every child is attached after the last one:
+//
+// - With no block in the container, all of the content stands in the container directly.
+// - Before the first block, all of the content is in one anonymous block. The block wraps what is there when it is attached.
+//   Boxes out of the flow alone need no anonymous block.
+// - After a block, boxes out of the flow stand in the container directly, up to the first inline content. That and
+//   everything after it is in one anonymous block.
+//
+// A list marker is attached last, by the list builder. At the start of a list item it can have an anonymous block of its own.
+void RenderTreeBuilder::Block::normalizeInlineRun(RenderBlockFlow& parent, RenderObject& member)
+{
+    auto* firstMember = &member;
+    while (firstMember->previousSibling() && isPartOfInlineRun(*firstMember->previousSibling()))
+        firstMember = firstMember->previousSibling();
+    auto* lastMember = &member;
+    while (lastMember->nextSibling() && isPartOfInlineRun(*lastMember->nextSibling()))
+        lastMember = lastMember->nextSibling();
+
+    bool isBeforeFirstBlock = !firstMember->previousSibling();
+    bool hasNoBlock = isBeforeFirstBlock && !lastMember->nextSibling();
+
+    Vector<RenderBlockFlow*, 4> anonymousBlocks;
+    Vector<RenderObject*, 16> content;
+    RenderObject* firstInlineContent = nullptr;
+    RenderObject* marker = nullptr;
+    auto addContent = [&](RenderObject& renderer) {
+        content.append(&renderer);
+        if (isBeforeFirstBlock && is<RenderListMarker>(renderer))
+            marker = &renderer;
+        else if (!firstInlineContent && needsAnonymousBlockBesideBlocks(renderer))
+            firstInlineContent = &renderer;
+    };
+    for (auto* current = firstMember; ; current = current->nextSibling()) {
+        if (auto* anonymousBlock = anonymousBlockOfInlineContent(*current)) {
+            anonymousBlocks.append(anonymousBlock);
+            for (auto* child = anonymousBlock->firstChild(); child; child = child->nextSibling())
+                addContent(*child);
+        } else
+            addContent(*current);
+        if (current == lastMember)
+            break;
+    }
+
+    auto invalidate = [&](RenderBlockFlow& block) {
+        block.setNeedsLayoutAndInvalidateContentLogicalWidths();
+        block.invalidateLineLayout(RenderBlockFlow::InvalidationReason::InternalMove);
+    };
+    auto destroyAnonymousBlock = [&](RenderBlockFlow& anonymousBlock) {
+        ASSERT(!anonymousBlock.firstChild());
+        m_builder.removeFloatingObjects(anonymousBlock);
+        anonymousBlock.invalidateLineLayout(RenderBlockFlow::InvalidationReason::InternalMove);
+        m_builder.destroy(anonymousBlock, CanCollapseAnonymousBlock::No);
+    };
+
+    if (hasNoBlock) {
+        for (auto* anonymousBlock : anonymousBlocks) {
+            moveOutOfAnonymousBlock(parent, *anonymousBlock, anonymousBlock);
+            destroyAnonymousBlock(*anonymousBlock);
+        }
+        parent.setChildrenInline(true);
+        invalidate(parent);
+        return;
+    }
+
+    if (!firstInlineContent) {
+        for (auto* anonymousBlock : anonymousBlocks) {
+            if (marker && marker->parent() == anonymousBlock) {
+                if (marker->previousSibling() || marker->nextSibling()) {
+                    moveOutOfAnonymousBlock(parent, *anonymousBlock, anonymousBlock->nextSibling(), marker);
+                    invalidate(*anonymousBlock);
+                }
+                continue;
+            }
+            moveOutOfAnonymousBlock(parent, *anonymousBlock, anonymousBlock);
+            destroyAnonymousBlock(*anonymousBlock);
+        }
+        return;
+    }
+
+    auto* firstInAnonymousBlock = isBeforeFirstBlock ? content.first() : firstInlineContent;
+    auto* target = anonymousBlockOfInlineContent(*firstInlineContent->parent());
+    if (target && anonymousBlocks.size() == 1 && target == lastMember && target->firstChild() == firstInAnonymousBlock)
+        return;
+
+    if (!target) {
+        auto newBlock = createAnonymousBlockWithStyle(protect(parent.document()), parent.style());
+        target = newBlock.get();
+        m_builder.attachToRenderElementInternal(parent, WTF::move(newBlock), firstInlineContent);
+    }
+
+    auto* firstChildOfTarget = target->firstChild();
+    bool isInAnonymousBlock = false;
+    bool isAfterChildrenOfTarget = false;
+    for (auto* renderer : content) {
+        isInAnonymousBlock |= renderer == firstInAnonymousBlock;
+        auto& currentParent = downcast<RenderBoxModelObject>(*renderer->parent());
+        if (!isInAnonymousBlock) {
+            if (&currentParent != &parent)
+                m_builder.move(currentParent, parent, *renderer, &currentParent, NormalizeAfterInsertion::No);
+            continue;
+        }
+        if (&currentParent == target) {
+            isAfterChildrenOfTarget = true;
+            continue;
+        }
+        m_builder.move(currentParent, *target, *renderer, isAfterChildrenOfTarget ? nullptr : firstChildOfTarget, NormalizeAfterInsertion::No);
+    }
+    for (auto* anonymousBlock : anonymousBlocks) {
+        if (anonymousBlock != target)
+            destroyAnonymousBlock(*anonymousBlock);
+    }
+    invalidate(*target);
 }
 
 RenderPtr<RenderObject> RenderTreeBuilder::Block::detach(RenderBlockFlow& parent, RenderObject& child, RenderTreeBuilder::WillBeDestroyed willBeDestroyed, CanCollapseAnonymousBlock canCollapseAnonymousBlock)

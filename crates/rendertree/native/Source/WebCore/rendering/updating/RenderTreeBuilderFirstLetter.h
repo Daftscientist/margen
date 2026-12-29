@@ -42,8 +42,9 @@ public:
     void cleanupOnDestroy(RenderTextFragment&);
 
 private:
-    void updateStyle(RenderBlock& firstLetterBlock, RenderObject& currentChild);
-    void createRenderers(RenderText& currentTextChild);
+    void updateStyle(RenderBlock& firstLetterBlock, RenderBoxModelObject& currentFirstLetter);
+    void createRenderers(RenderBlock& firstLetterBlock, RenderText& currentTextChild);
+    void joinWithRemainingText(RenderBoxModelObject& firstLetter);
 
     RenderTreeBuilder& m_builder;
 };

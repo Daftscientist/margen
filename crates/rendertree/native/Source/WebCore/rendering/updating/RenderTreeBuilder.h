@@ -76,6 +76,12 @@ public:
 private:
     static void markBoxForRelayoutAfterSplit(RenderBoxModelObject&);
 
+    // After a change between other renderers: gives the content around it the anonymous boxes that a new tree would have, where
+    // every renderer is attached after the last one.
+    void normalizeAround(RenderObject&);
+    void normalizeAfterRemovalBetween(RenderObject* previous, RenderObject* next);
+    void updateWhiteSpaceAfterBoxesWithNewFlow(RenderElement& parent);
+
     void attachInternal(RenderElement& parent, RenderPtr<RenderObject>, RenderObject* beforeChild);
 
     void childFlowStateChangesAndAffectsParentBlock(RenderElement& child);
@@ -154,6 +160,11 @@ private:
     const UniqueRef<MathML> m_mathMLBuilder;
 #endif
     IsInternalMove m_internalMovesType { IsInternalMove::No };
+    // Whether a change of the tree is under way whose parts are not to be put right one by one: normalizeAround() comes after it.
+    bool m_isInsideChange { false };
+    // Elements that began or stopped to float or to be positioned in this update: white space after them can need a renderer
+    // that it did not need before, or the other way round.
+    Vector<WeakPtr<Element, WeakPtrImplWithEventTargetData>, 2> m_elementsWithNewFlow;
     TearDownType m_tearDownType { TearDownType::Root };
     CheckedPtr<const RenderElement> m_subtreeDestroyRoot;
     SingleThreadWeakPtr<const RenderObject> m_anonymousDestroyRoot;

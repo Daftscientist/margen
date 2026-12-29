@@ -42,6 +42,11 @@ public:
     CheckedRef<RenderElement> findOrCreateParentForStyleBasedRubyChild(RenderElement& parent, const RenderObject& child, RenderObject*& beforeChild);
     void attachForStyleBasedRuby(RenderElement& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild);
 
+    // An anonymous base belongs to the ruby text after it, also when it is empty.
+    static bool isBaseOfRubyText(const RenderObject&);
+    // Gives the ruby box that the renderer is in the anonymous bases that a new tree would have.
+    void normalizeBasesAround(RenderObject&);
+
 private:
     RenderTreeBuilder& m_builder;
 };

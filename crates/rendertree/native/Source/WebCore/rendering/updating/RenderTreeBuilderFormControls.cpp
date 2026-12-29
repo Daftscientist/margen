@@ -36,6 +36,7 @@
 #include "RenderButton.h"
 #include "RenderMenuList.h"
 #include "RenderTreeBuilderBlock.h"
+#include "RenderTreeBuilderBlockFlow.h"
 #include "RenderTreeBuilderGeneratedContent.h"
 #include "SelectPopoverElement.h"
 #include "Settings.h"
@@ -52,7 +53,13 @@ RenderTreeBuilder::FormControls::FormControls(RenderTreeBuilder& builder)
 
 void RenderTreeBuilder::FormControls::attach(RenderButton& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild)
 {
-    m_builder.blockBuilder().attach(findOrCreateParentForChild(parent), WTF::move(child), beforeChild);
+    auto& contentBox = findOrCreateParentForChild(parent);
+    // The columns of a button are in the box around its content.
+    if (auto* blockFlow = dynamicDowncast<RenderBlockFlow>(contentBox); blockFlow && blockFlow->multiColumnFlow()) {
+        m_builder.blockFlowBuilder().attach(*blockFlow, WTF::move(child), beforeChild);
+        return;
+    }
+    m_builder.blockBuilder().attach(contentBox, WTF::move(child), beforeChild);
 }
 
 RenderPtr<RenderObject> RenderTreeBuilder::FormControls::detach(RenderButton& parent, RenderObject& child, RenderTreeBuilder::WillBeDestroyed willBeDestroyed)

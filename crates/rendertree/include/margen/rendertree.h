@@ -435,10 +435,10 @@ char* margen_render_object_text(margen_render_object* object, size_t* out_length
 
 /*
  * The computed value of a CSS property in the renderer's style, serialized as getComputedStyle() does (free it with
- * margen_render_string_free()). A text renderer has the style of its parent. Null when the renderer is gone (status 1) or
- * no property has this name (status 2).
+ * margen_render_string_free()), or in the style it has in the first line of its block. A text renderer has the style of its
+ * parent. Null when the renderer is gone (status 1) or no property has this name (status 2).
  */
-char* margen_render_object_style_value(margen_render_object* object, const char* name, size_t name_length, size_t* out_length, int* status);
+char* margen_render_object_style_value(margen_render_object* object, const char* name, size_t name_length, bool first_line, size_t* out_length, int* status);
 
 void margen_render_string_free(char* string);
 

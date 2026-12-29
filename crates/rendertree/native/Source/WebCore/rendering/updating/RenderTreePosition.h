@@ -29,6 +29,9 @@
 
 namespace WebCore {
 
+class RenderTreeBuilder;
+class Text;
+
 class RenderTreePosition {
 public:
     explicit RenderTreePosition(RenderElement& parent)
@@ -66,5 +69,21 @@ inline void RenderTreePosition::moveToLastChild()
     m_nextSibling = nullptr;
     m_hasValidNextSibling = true;
 }
+
+// White space alone has a renderer only where it can be seen: not between blocks, table parts, or flex or grid items, and not
+// where a line would start with it. What comes before it decides.
+class RenderTreeWhiteSpace {
+public:
+    // The renderer that holds the renderers of the node's children or siblings: hops through display: contents.
+    static RenderElement* renderingParent(const Node&);
+
+    // Whether the text has a renderer in the parent, after the renderer `previous` of the content before it. `follows...` says
+    // whether anything before it is in the flow.
+    static bool textRendererIsNeeded(const RenderElement& parent, const Text&, const RenderObject* previous, bool followsInFlowContent);
+
+    // The node lost its renderers, or they left or joined the flow, outside of a walk over the content around it: gives the
+    // white space that follows a renderer where it needs one now, and takes it away where it does not.
+    static void updateAfter(Node&, RenderTreeBuilder&);
+};
 
 } // namespace WebCore

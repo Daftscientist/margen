@@ -26,6 +26,7 @@
 
 #include "RenderBlockFlow.h"
 #include "RenderChildIterator.h"
+#include "RenderCounter.h"
 #include "RenderElementInlines.h"
 #include "RenderInline.h"
 #include "RenderListMarker.h"
@@ -36,6 +37,7 @@
 #include "RenderTable.h"
 #include "RenderText.h"
 #include "RenderTreeBuilderGeneratedContent.h"
+#include "RenderTreeBuilderMultiColumn.h"
 #include "Settings.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle.h"
@@ -53,6 +55,42 @@ struct LineBoxParentSearchResult {
     bool failedDueToBlockification { false };
 };
 
+// Whether this is the marker, or that of a list item around its item. Several items can begin with the same line. The marker of
+// the innermost is placed first and stands first, so for its place the others are not there.
+static bool isMarkerOrOuterMarker(const RenderObject& renderer, const RenderListMarker& marker)
+{
+    if (&renderer == &marker)
+        return true;
+    auto* other = dynamicDowncast<RenderListMarker>(renderer);
+    return other && other->listItem() && marker.listItem() && marker.listItem()->isDescendantOf(other->listItem());
+}
+
+// An anonymous block that was made for the marker is not content of the list item.
+static bool isAnonymousBlockOfMarker(const RenderObject& renderer, const RenderListMarker& marker)
+{
+    auto* block = dynamicDowncast<RenderBlock>(renderer);
+    if (!block || !block->isAnonymousBlock() || !block->firstChild())
+        return false;
+    for (auto* child = block->firstChild(); child; child = child->nextSibling()) {
+        if (!isMarkerOrOuterMarker(*child, marker))
+            return false;
+    }
+    return true;
+}
+
+// The block that the content of the list item is in: the item itself, or its columns.
+static RenderBlock& contentBlock(RenderListItem& listItem)
+{
+    if (auto* multiColumnFlow = listItem.multiColumnFlow())
+        return *multiColumnFlow;
+    return listItem;
+}
+
+static bool isContentBlockOfListItem(const RenderBlock& block)
+{
+    return is<RenderListItem>(block) || (is<RenderMultiColumnFlow>(block) && is<RenderListItem>(block.parent()));
+}
+
 static LineBoxParentSearchResult findParentOfEmptyOrFirstLineBox(RenderBlock& blockContainer, const RenderListMarker& marker)
 {
     auto inQuirksMode = blockContainer.document().inQuirksMode();
@@ -60,7 +98,7 @@ static LineBoxParentSearchResult findParentOfEmptyOrFirstLineBox(RenderBlock& bl
     bool failedDueToBlockification = false;
 
     for (auto& child : childrenOfType<RenderObject>(blockContainer)) {
-        if (&child == &marker)
+        if (isMarkerOrOuterMarker(child, marker) || isAnonymousBlockOfMarker(child, marker))
             continue;
 
         if (child.isInline()) {
@@ -70,7 +108,10 @@ static LineBoxParentSearchResult findParentOfEmptyOrFirstLineBox(RenderBlock& bl
                 fallbackParent = &blockContainer;
                 continue;
             }
-            if (is<RenderText>(child) && downcast<RenderText>(child).containsOnlyCollapsibleWhitespace())
+            if (auto* counter = dynamicDowncast<RenderCounter>(child)) {
+                if (counter->showsNothing())
+                    continue;
+            } else if (auto* text = dynamicDowncast<RenderText>(child); text && text->containsOnlyCollapsibleWhitespace())
                 continue;
             return { &blockContainer, { }, false };
         }
@@ -81,7 +122,7 @@ static LineBoxParentSearchResult findParentOfEmptyOrFirstLineBox(RenderBlock& bl
         if (auto* renderBox = dynamicDowncast<RenderBox>(child); renderBox && renderBox->isWritingModeRoot())
             break;
 
-        if (is<RenderListItem>(blockContainer) && inQuirksMode && child.node() && isHTMLListElement(*child.node()))
+        if (isContentBlockOfListItem(blockContainer) && inQuirksMode && child.node() && isHTMLListElement(*child.node()))
             break;
 
         if (!is<RenderBlock>(child) || is<RenderTable>(child) || child.style().display() == Style::DisplayType::BlockRuby) {
@@ -103,7 +144,7 @@ static LineBoxParentSearchResult findParentOfEmptyOrFirstLineBox(RenderBlock& bl
         if (!fallbackParent) {
             if (nestedResult.fallbackParent)
                 fallbackParent = nestedResult.fallbackParent;
-            else if (auto* firstInFlowChild = blockChild.firstInFlowChild(); !firstInFlowChild || firstInFlowChild == &marker)
+            else if (auto* firstInFlowChild = blockChild.firstInFlowChild(); !firstInFlowChild || isMarkerOrOuterMarker(*firstInFlowChild, marker))
                 fallbackParent = &blockChild;
         }
     }
@@ -116,20 +157,20 @@ struct MarkerParentSearchResult {
     bool shouldCollapseAnonymousBlockParent { false };
 };
 
+// The marker may already have a place. The answer is the same as if it had none.
 static MarkerParentSearchResult parentCandidateForMarker(RenderListItem& listItemRenderer, const RenderListMarker& marker)
 {
+    auto& container = contentBlock(listItemRenderer);
     if (marker.isInside()) {
-        if (auto* firstChild = dynamicDowncast<RenderBlock>(listItemRenderer.firstChild())) {
-            if (!firstChild->isAnonymous())
-                return { &listItemRenderer, false };
-            // We may have created this anonymous block for the marker itself. Let's keep it in there.
-            if (firstChild->firstChild() == &marker && !marker.nextSibling())
-                return { firstChild, false };
-        }
-        auto result = findParentOfEmptyOrFirstLineBox(listItemRenderer, marker);
+        auto* firstContent = container.firstChild();
+        while (firstContent && (isMarkerOrOuterMarker(*firstContent, marker) || isAnonymousBlockOfMarker(*firstContent, marker)))
+            firstContent = firstContent->nextSibling();
+        if (auto* firstBlock = dynamicDowncast<RenderBlock>(firstContent); firstBlock && !firstBlock->isAnonymous())
+            return { };
+        auto result = findParentOfEmptyOrFirstLineBox(container, marker);
         return { result.parent, false };
     }
-    auto result = findParentOfEmptyOrFirstLineBox(listItemRenderer, marker);
+    auto result = findParentOfEmptyOrFirstLineBox(container, marker);
     return { result.parent ? result.parent : result.fallbackParent, result.failedDueToBlockification };
 }
 
@@ -190,37 +231,15 @@ void RenderTreeBuilder::List::updateItemMarker(RenderListItem& listItemRenderer)
             // (RenderText/RenderCounter are handled by propagateStyleToAnonymousChildren on setStyle).
             RenderTreeBuilderGeneratedContent::updateStyleForContentRenderers(*container, markerRenderer->style());
         }
-        auto* currentParent = markerRenderer->parent();
-        if (!currentParent) {
+        if (!markerRenderer->parent()) {
             ASSERT_NOT_REACHED();
             return;
         }
-
-        auto searchResult = parentCandidateForMarker(listItemRenderer, *markerRenderer);
-        if (!searchResult.parent) {
-            if (currentParent->isAnonymousBlock()) {
-                // For outside markers, if the search failed because a flex/grid container blockified a replaced
-                // child (e.g., <img>), we should collapse the anonymous block's height so it doesn't inflate the list item.
-                markerRenderer->setShouldCollapseAnonymousBlockParent(searchResult.shouldCollapseAnonymousBlockParent);
-                // If the marker is currently contained inside an anonymous box, we are the only item in that anonymous box
-                // since no line box parent was found. It's ok to just leave the marker where it is in this case.
-                return;
-            }
-            searchResult.parent = &listItemRenderer;
-            if (auto* multiColumnFlow = listItemRenderer.multiColumnFlow())
-                searchResult.parent = multiColumnFlow;
-        }
-
-        if (searchResult.parent == currentParent)
-            return;
-
-        m_builder.attach(*searchResult.parent, m_builder.detach(*currentParent, *markerRenderer, WillBeDestroyed::No, RenderTreeBuilder::CanCollapseAnonymousBlock::No), firstNonMarkerChild(*searchResult.parent));
-
-        // If current parent is an anonymous block that has lost all its children, destroy it.
-        if (currentParent->isAnonymousBlock() && !currentParent->firstChild()) {
-            // Clear the CheckedPtr first because m_builder.destroy may delete the block that searchResult.parent points to.
-            searchResult.parent = nullptr;
-            m_builder.destroy(*currentParent);
+        if (!isInPlace(listItemRenderer, *markerRenderer))
+            placeMarker(listItemRenderer, detachMarker(*markerRenderer));
+        else {
+            auto searchResult = parentCandidateForMarker(listItemRenderer, *markerRenderer);
+            markerRenderer->setShouldCollapseAnonymousBlockParent(!searchResult.parent && searchResult.shouldCollapseAnonymousBlockParent);
         }
         return;
     }
@@ -228,20 +247,63 @@ void RenderTreeBuilder::List::updateItemMarker(RenderListItem& listItemRenderer)
     RenderPtr<RenderListMarker> newMarkerRenderer = WebCore::createRenderer<RenderListMarker>(listItemRenderer, WTF::move(newStyle));
     newMarkerRenderer->initializeStyle();
     listItemRenderer.setMarkerRenderer(*newMarkerRenderer);
-    auto searchResult = parentCandidateForMarker(listItemRenderer, *newMarkerRenderer);
-    auto shouldCollapseAnonymousBlockParent = !searchResult.parent && !newMarkerRenderer->isInside() && searchResult.shouldCollapseAnonymousBlockParent;
-    if (!searchResult.parent) {
-        searchResult.parent = &listItemRenderer;
-        if (auto* multiColumnFlow = listItemRenderer.multiColumnFlow())
-            searchResult.parent = multiColumnFlow;
-    }
-    m_builder.attach(*searchResult.parent, WTF::move(newMarkerRenderer), firstNonMarkerChild(*searchResult.parent));
-    // For outside markers, if the search failed because a flex/grid container blockified a replaced
-    // child (e.g., <img>), we should collapse the anonymous block's height so it doesn't inflate the list item.
-    listItemRenderer.markerRenderer()->setShouldCollapseAnonymousBlockParent(shouldCollapseAnonymousBlockParent);
+    placeMarker(listItemRenderer, WTF::move(newMarkerRenderer));
 
     if (markerHasContent)
         buildMarkerContentRenderers(*listItemRenderer.markerRenderer());
+}
+
+// Whether the marker is where a new tree would have it: first in the block that has the first line of the list item, or else
+// first in the list item, in an anonymous block of its own when there are blocks beside it.
+bool RenderTreeBuilder::List::isInPlace(RenderListItem& listItemRenderer, const RenderListMarker& marker)
+{
+    auto& container = contentBlock(listItemRenderer);
+    auto searchResult = parentCandidateForMarker(listItemRenderer, marker);
+    // Only the markers of items inside this one stand before it.
+    for (auto* previous = marker.previousSibling(); previous; previous = previous->previousSibling()) {
+        if (!is<RenderListMarker>(*previous) || isMarkerOrOuterMarker(*previous, marker))
+            return false;
+    }
+    if (searchResult.parent && searchResult.parent != &container)
+        return marker.parent() == searchResult.parent.get();
+    if (container.childrenInline())
+        return marker.parent() == &container;
+    return container.firstChild() == marker.parent() && isAnonymousBlockOfMarker(*marker.parent(), marker);
+}
+
+void RenderTreeBuilder::List::placeMarker(RenderListItem& listItemRenderer, RenderPtr<RenderObject> marker)
+{
+    CheckedRef markerRenderer = downcast<RenderListMarker>(*marker);
+    auto searchResult = parentCandidateForMarker(listItemRenderer, markerRenderer);
+    auto& parent = searchResult.parent ? *searchResult.parent : contentBlock(listItemRenderer);
+    m_builder.attach(parent, WTF::move(marker), firstNonMarkerChild(parent));
+    // For outside markers, if the search failed because a flex/grid container blockified a replaced
+    // child (e.g., <img>), we should collapse the anonymous block's height so it doesn't inflate the list item.
+    markerRenderer->setShouldCollapseAnonymousBlockParent(!searchResult.parent && searchResult.shouldCollapseAnonymousBlockParent);
+}
+
+// Takes the marker out of the tree, and leaves what was around it as if the marker had not been there.
+RenderPtr<RenderObject> RenderTreeBuilder::List::detachMarker(RenderListMarker& marker)
+{
+    auto& parent = *marker.parent();
+    SingleThreadWeakPtr<RenderBlockFlow> blockWithColumns;
+    if (auto* columns = dynamicDowncast<RenderMultiColumnFlow>(parent.enclosingFragmentedFlow()))
+        blockWithColumns = columns->multiColumnBlockFlow();
+    auto detachedMarker = m_builder.detach(parent, marker, WillBeDestroyed::No, CanCollapseAnonymousBlock::No);
+    if (parent.isAnonymousBlock()) {
+        if (auto* firstChild = parent.firstChild())
+            m_builder.normalizeAround(*firstChild);
+        else {
+            SingleThreadWeakPtr previousSibling = parent.previousSibling();
+            SingleThreadWeakPtr nextSibling = parent.nextSibling();
+            m_builder.destroy(parent, CanCollapseAnonymousBlock::No);
+            m_builder.normalizeAfterRemovalBetween(previousSibling.get(), nextSibling.get());
+        }
+    }
+    // Columns that had nothing but the marker.
+    if (blockWithColumns)
+        m_builder.multiColumnBuilder().updateAfterDescendants(*blockWithColumns);
+    return detachedMarker;
 }
 
 void RenderTreeBuilder::List::buildMarkerContentRenderers(RenderListMarker& marker)

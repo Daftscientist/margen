@@ -27,8 +27,10 @@
 #include "FontCascade.h"
 #include "NodeInlines.h"
 #include "NodeRendererInlines.h"
+#include "PseudoElementRequest.h"
 #include "RenderBlock.h"
 #include "RenderButton.h"
+#include "RenderCounter.h"
 #include "RenderInline.h"
 #include "RenderObjectDocument.h"
 #include "RenderSVGText.h"
@@ -38,7 +40,9 @@
 #include "RenderView.h"
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleChange.h"
+#include <wtf/NeverDestroyed.h>
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/WeakHashMap.h>
 #include <wtf/text/CharacterProperties.h>
 #include <wtf/unicode/CharacterNames.h>
 
@@ -46,10 +50,18 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(RenderTreeBuilder::FirstLetter);
 
-static std::optional<Style::ComputedStyle> styleForFirstLetter(const RenderElement& firstLetterContainer)
+// The style of the first letter of `block`, whose text is in `firstLetterContainer`: the block itself or a box inside it.
+static std::optional<Style::ComputedStyle> styleForFirstLetter(const RenderBlock& block, const RenderElement& firstLetterContainer)
 {
     auto& styleContainer = firstLetterContainer.isAnonymous() ? *firstLetterContainer.firstNonAnonymousAncestor() : firstLetterContainer;
-    auto style = styleContainer.style().pseudoElementStyle({ PseudoElementType::FirstLetter });
+    auto* style = styleContainer.style().pseudoElementStyle({ PseudoElementType::FirstLetter });
+    // The style composer resolves it for the boxes that can have the text by their place in the document. Which box has the text
+    // is known here, and changes without a new style for the box: when the one before it leaves, for example.
+    std::unique_ptr<Style::ComputedStyle> resolvedStyle;
+    if (!style) {
+        resolvedStyle = block.resolvePseudoElementStyle({ PseudoElementType::FirstLetter }, &styleContainer.style());
+        style = resolvedStyle.get();
+    }
     if (!style)
         return { };
 
@@ -196,6 +208,16 @@ static unsigned firstLetterLength(StringView text, const AtomString& specifiedLo
     return length;
 }
 
+// The text before it was split. Generated text has no node that knows it, but the box of the first letter has the other part.
+static String fullTextOf(const RenderTextFragment& remainingText)
+{
+    if (RefPtr textNode = remainingText.textNode())
+        return textNode->data();
+    auto* firstLetter = remainingText.firstLetter();
+    auto* letterText = firstLetter ? dynamicDowncast<RenderText>(firstLetter->firstChild()) : nullptr;
+    return letterText ? makeString(letterText->originalText(), remainingText.originalText()) : remainingText.originalText();
+}
+
 static bool supportsFirstLetter(RenderBlock& block)
 {
     if (is<RenderButton>(block))
@@ -212,6 +234,28 @@ RenderTreeBuilder::FirstLetter::FirstLetter(RenderTreeBuilder& builder)
 {
 }
 
+// The box of the first letter of each block that has one.
+static SingleThreadWeakHashMap<RenderBlock, SingleThreadWeakPtr<RenderBoxModelObject>>& NODELETE firstLetterBoxes()
+{
+    static NeverDestroyed<SingleThreadWeakHashMap<RenderBlock, SingleThreadWeakPtr<RenderBoxModelObject>>> boxes;
+    return boxes;
+}
+
+// Whether the box is what a new tree would have for the text: directly before it, with the same number of characters.
+static bool isFirstLetterOf(const RenderBoxModelObject& firstLetter, RenderText& text)
+{
+    auto* remainingText = dynamicDowncast<RenderTextFragment>(text);
+    if (!remainingText || remainingText->firstLetter() != &firstLetter)
+        return false;
+    const RenderObject* next = remainingText->inlineWrapperForDisplayContents();
+    if (!next)
+        next = remainingText;
+    if (firstLetter.nextSibling() != next)
+        return false;
+    // The length can also change with the locale.
+    return firstLetterLength(fullTextOf(*remainingText), remainingText->style().fontDescription().specifiedLocale()) == remainingText->start();
+}
+
 void RenderTreeBuilder::FirstLetter::updateAfterDescendants(RenderBlock& block)
 {
     if (!block.style().hasPseudoStyle(PseudoElementType::FirstLetter))
@@ -220,63 +264,51 @@ void RenderTreeBuilder::FirstLetter::updateAfterDescendants(RenderBlock& block)
     if (!supportsFirstLetter(block))
         return;
 
-    // FIXME: This should be refactored, firstLetterContainer is not needed.
-    auto [firstLetter, firstLetterContainer] = block.firstLetterAndContainer();
-    if (!firstLetter)
-        return;
+    auto findText = [&]() -> RenderText* {
+        auto [firstLetter, firstLetterContainer] = block.firstLetterAndContainer();
+        // Other containers are handled when updating their renderers.
+        if (&block != firstLetterContainer)
+            return nullptr;
+        // The text of a counter comes after the tree is built, and is never split.
+        auto* text = dynamicDowncast<RenderText>(firstLetter);
+        return is<RenderCounter>(text) ? nullptr : text;
+    };
 
-    // Other containers are handled when updating their renderers.
-    if (&block != firstLetterContainer)
-        return;
-
-    // If the child already has style, then it has already been created, so we just want
-    // to update it — unless the first letter text is stale because a new text node was
-    // inserted before it in the DOM. In that case, reset the remaining fragment to its
-    // full text (which tears down the old first-letter) and let createRenderers rebuild.
-    if (WeakPtr anonymousFirstLetterContainer = dynamicDowncast<RenderBoxModelObject>(firstLetter->parent()); anonymousFirstLetterContainer && anonymousFirstLetterContainer->style().pseudoElementType() == PseudoElementType::FirstLetter) {
-        WeakPtr remainingText = anonymousFirstLetterContainer->firstLetterRemainingText();
-        auto isFirstLetterStale = [&] {
-            if (!remainingText)
-                return false;
-            if (auto* firstLetterNextSibling = dynamicDowncast<RenderElement>(anonymousFirstLetterContainer->nextSibling()); firstLetterNextSibling && firstLetterNextSibling->style().pseudoElementType() == PseudoElementType::Before) {
-                // When ::before is dynamically added, its renderer is placed after the existing first-letter wrapper (which already holds the first-child slot).
-                // If the first letter were already from ::before content, the wrapper would be inside the ::before renderer, not beside it.
-                return true;
-            }
-            // The first-letter split is anchored to the remaining fragment's text node.
-            RefPtr textNode = remainingText->textNode();
-            if (!textNode)
-                return false;
-            // If a new text node was inserted before the first-letter's text node,
-            // the first letter of the block has changed and the split must be rebuilt.
-            if (is<Text>(textNode->previousSibling()))
-                return true;
-            // Length can change due to a locale change.
-            return firstLetterLength(textNode->data(), remainingText->style().fontDescription().specifiedLocale()) != remainingText->start();
-        };
-        if (isFirstLetterStale()) {
-            ASSERT(remainingText.get());
-            // <div>BC</div> splits into first-letter "B" + remaining "C".
-            // When "A" is added before "BC": <div>ABC</div>, the first letter should now be "A".
-            // Reset the remaining renderer from "C" back to the full text "BC" - this
-            // triggers setTextInternal which destroys the stale first-letter "B".
-            // createRenderers then rebuilds the split from the actual first text ("A").
-            remainingText->setText(remainingText->textNode()->data(), true);
-            auto [newFirstLetter, container] = block.firstLetterAndContainer();
-            ASSERT(container == firstLetterContainer);
-            ASSERT(is<RenderText>(newFirstLetter));
-            if (WeakPtr renderer = dynamicDowncast<RenderText>(newFirstLetter))
-                createRenderers(*renderer);
+    auto* text = findText();
+    if (WeakPtr currentBox = firstLetterBoxes().get(block)) {
+        // If the box is there already, we just want to update it, unless it does not belong to the first text any more.
+        if (text && isFirstLetterOf(*currentBox, *text)) {
+            updateStyle(block, *currentBox);
             return;
         }
-        updateStyle(block, *firstLetter);
+        joinWithRemainingText(*currentBox);
+        text = findText();
+    }
+    if (!text)
+        return;
+
+    // A block around this one, or inside it, can have had its first letter in the same text.
+    if (auto* fragment = dynamicDowncast<RenderTextFragment>(*text); fragment && fragment->firstLetter()) {
+        joinWithRemainingText(*fragment->firstLetter());
+        text = findText();
+        if (!text)
+            return;
+    }
+    createRenderers(block, *text);
+}
+
+// Undoes the split: <div>BC</div> is "B" in the box of the first letter and "C" beside it, and becomes "BC" again.
+void RenderTreeBuilder::FirstLetter::joinWithRemainingText(RenderBoxModelObject& firstLetter)
+{
+    SingleThreadWeakPtr remainingText = firstLetter.firstLetterRemainingText();
+    if (!remainingText) {
+        m_builder.destroy(firstLetter, CanCollapseAnonymousBlock::No);
         return;
     }
-
-    if (!is<RenderText>(firstLetter))
-        return;
-
-    createRenderers(downcast<RenderText>(*firstLetter));
+    auto text = fullTextOf(*remainingText);
+    m_builder.destroy(firstLetter, CanCollapseAnonymousBlock::No);
+    remainingText->setText(text, true);
+    m_builder.normalizeAround(*remainingText);
 }
 
 void RenderTreeBuilder::FirstLetter::cleanupOnDestroy(RenderTextFragment& textFragment)
@@ -286,16 +318,16 @@ void RenderTreeBuilder::FirstLetter::cleanupOnDestroy(RenderTextFragment& textFr
     m_builder.destroy(*textFragment.firstLetter(), CanCollapseAnonymousBlock::No);
 }
 
-void RenderTreeBuilder::FirstLetter::updateStyle(RenderBlock& firstLetterBlock, RenderObject& currentChild)
+void RenderTreeBuilder::FirstLetter::updateStyle(RenderBlock& firstLetterBlock, RenderBoxModelObject& currentFirstLetter)
 {
-    RenderElement* firstLetter = currentChild.parent();
+    auto* firstLetter = &currentFirstLetter;
     ASSERT(firstLetter->isFirstLetter());
     ASSERT(firstLetter->isFloating() || firstLetter->isInline());
-    if (!firstLetter || !firstLetter->parent())
+    if (!firstLetter->parent())
         return;
 
     auto& firstLetterContainer = *firstLetter->parent();
-    auto pseudoStyle = styleForFirstLetter(firstLetterContainer);
+    auto pseudoStyle = styleForFirstLetter(firstLetterBlock, firstLetterContainer);
     if (!pseudoStyle) {
         ASSERT_NOT_REACHED();
         return;
@@ -321,19 +353,20 @@ void RenderTreeBuilder::FirstLetter::updateStyle(RenderBlock& firstLetterBlock, 
         m_builder.attach(*newFirstLetter, WTF::move(toMove));
     }
 
-    WeakPtr remainingText = downcast<RenderBoxModelObject>(*firstLetter).firstLetterRemainingText();
+    WeakPtr remainingText = firstLetter->firstLetterRemainingText();
     ASSERT(!remainingText || remainingText->isAnonymous() || remainingText->textNode()->renderer() == remainingText);
     WeakPtr nextSibling = firstLetter->nextSibling();
-    m_builder.destroy(*firstLetter);
+    m_builder.destroy(*firstLetter, CanCollapseAnonymousBlock::No);
     if (remainingText) {
         // Replace the old renderer with the new one.
         remainingText->setFirstLetter(*newFirstLetter);
         newFirstLetter->setFirstLetterRemainingText(*remainingText);
     }
+    firstLetterBoxes().set(firstLetterBlock, *newFirstLetter);
     m_builder.attach(firstLetterContainer, WTF::move(newFirstLetter), nextSibling.get());
 }
 
-void RenderTreeBuilder::FirstLetter::createRenderers(RenderText& currentTextChild)
+void RenderTreeBuilder::FirstLetter::createRenderers(RenderBlock& firstLetterBlock, RenderText& currentTextChild)
 {
     RenderElement* textContentParent = currentTextChild.parent();
     RenderElement* firstLetterContainer = nullptr;
@@ -344,7 +377,7 @@ void RenderTreeBuilder::FirstLetter::createRenderers(RenderText& currentTextChil
     if (!firstLetterContainer)
         return;
     
-    auto pseudoStyle = styleForFirstLetter(*firstLetterContainer);
+    auto pseudoStyle = styleForFirstLetter(firstLetterBlock, *firstLetterContainer);
     if (!pseudoStyle)
         return;
 
@@ -369,7 +402,7 @@ void RenderTreeBuilder::FirstLetter::createRenderers(RenderText& currentTextChil
         WeakPtr beforeChild = currentTextChild.nextSibling();
         WeakPtr inlineWrapperForDisplayContents = currentTextChild.inlineWrapperForDisplayContents();
         auto hasInlineWrapperForDisplayContents = inlineWrapperForDisplayContents.get();
-        m_builder.destroy(currentTextChild);
+        m_builder.destroy(currentTextChild, CanCollapseAnonymousBlock::No);
 
         // Construct a text fragment for the text after the first letter.
         // This text fragment might be empty.
@@ -388,6 +421,7 @@ void RenderTreeBuilder::FirstLetter::createRenderers(RenderText& currentTextChil
         // FIXME: Make attach the final step so that we don't need to keep firstLetter around.
         auto& firstLetter = *newFirstLetter;
         remainingText.setFirstLetter(firstLetter);
+        firstLetterBoxes().set(firstLetterBlock, firstLetter);
         firstLetter.setFirstLetterRemainingText(remainingText);
         m_builder.attach(*firstLetterContainer, WTF::move(newFirstLetter), &remainingText);
 

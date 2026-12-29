@@ -3,7 +3,7 @@
 **WebKit's render tree: the tree of boxes the engine builds from the DOM and computed style, and the contract through which layout and painting plug into it.**
 
 [![Pipeline 3 of 4 · Layout](https://img.shields.io/badge/pipeline-3_of_4_%C2%B7_Layout-B6DE39?labelColor=181B17)](../../README.md)
-[![Status: builds, walks and updates a document's tree](https://img.shields.io/badge/status-builds%2C_walks_and_updates_a_tree-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Status: builds, walks and updates a document's tree](https://img.shields.io/badge/status-builds%2C_walks_and_updates_a_tree-536F0A?labelColor=181B17)](#what-works)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-owns)
 
 Where it sits: Document › Style › **Layout** › Paint, between computed style ([`cssstyle`](../cssstyle/README.md)) and the layout engine ([`boxlayout`](../boxlayout/README.md)). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
@@ -65,31 +65,31 @@ cargo test -p rendertree
 | Stage clients (layout, paint, compositing, invalidation, control metrics) | Per-tree stage services: which stages are present, in what state, bound to which renderers. With no stage client the tree can still be built, edited and read |
 | A laid-out tree | Hit tests, selection and caret rectangles, and the render tree dump (`RenderTreeAsText`) |
 
-## What works today, and what is planned
+## What works
 
-**Works today, on its own** (`cargo test -p rendertree`):
+**On its own** (`cargo test -p rendertree`):
 
 - **The tree of a document.** `RenderTree::build` makes every renderer the engine makes: blocks, inlines, text, lists and markers, tables and the parts CSS adds to them, flex and grid containers, multi-column flows, form controls with their inner parts, images, frames, ruby, generated content and both kinds of SVG renderer. Each has its computed style.
-- **Following the document.** `RenderTree::update` takes up nodes that were added, moved or removed, and changes of text, attributes, style sheets and viewport. A renderer that still fits its element stays, with the new style or text; anonymous boxes are added and removed as CSS requires.
+- **Following the document.** `RenderTree::update` takes up nodes that were added, moved or removed, and changes of text, attributes, style sheets and viewport. A renderer that still fits its element stays, with the new style or text; anonymous boxes, table parts, list markers, first letters and the spaces between words follow. The tree after a change is the tree of a new document with the same content: `stylecompose` checks it with 1,500 series of random edits and with 95 pages of WebKit's own tests ([parity.rs](../stylecompose/tests/parity.rs)).
 - **No stage installed.** All of this runs without layout, paint or compositing: a tree that is only built, read and edited has nothing to tell them.
 - **The stage contract**, the module [`stage`](src/stage.rs). One slot per stage. A tree context can exist with any stage missing: asking for a missing stage returns a status such as `MissingLayout`, never a crash. Renderer bindings, layout attachments (told exactly once when they must go), typed families whose handles start working when the family arrives and stop when the stage they depend on is detached, and one stage running at a time. The rules are strict on purpose: a stage that was used cannot be swapped for another one later, and shutting a tree down is idempotent.
 - **The boundary.** [tests/boundary.rs](tests/boundary.rs) fails when a crate below the render tree includes one of its headers, when the render tree includes a header that is neither its own nor a lower crate's, or when a file is missing from the crate's records. [unclaimed-headers.tsv](unclaimed-headers.tsv) and [upper-headers.tsv](upper-headers.tsv), the lists of exceptions, are empty.
 
-**Works today, in the whole engine.** The engine job builds the crate's files with the rest of the engine and runs `margen_g5_plumbing`, the crate's engine test ([native/Source/Margen/g5_plumbing.cpp](native/Source/Margen/g5_plumbing.cpp) and the two files next to it):
+**In the whole engine.** The engine job builds the crate's files with the rest of the engine and runs `margen_g5_plumbing`, the crate's engine test ([native/Source/Margen/g5_plumbing.cpp](native/Source/Margen/g5_plumbing.cpp) and the two files next to it):
 
 | What | Checked |
 |---|---|
-| **Real pages give WebKit's render tree.** 93 pages of WebKit's own LayoutTests are loaded at 800 by 600 and dumped; for each, the renderer tree (every renderer's class and flags, its node, its z-index, the layers and the nesting) equals the one in the dump WebKitGTK expects. The geometry in the dumps is not compared: it is layout's answer and depends on the fonts | 93 of 93 match ([native/Source/Margen/render-tree-dumps](native/Source/Margen/render-tree-dumps/README.md)) |
+| **Real pages give WebKit's render tree.** 95 pages of WebKit's own LayoutTests are loaded from their bytes, two of them in Japanese encodings, at 800 by 600 and dumped; for each, the renderer tree (every renderer's class and flags, its node, its z-index, the layers and the nesting) equals the one in the dump WebKitGTK expects. The geometry in the dumps is not compared: it is layout's answer and depends on the fonts | 95 of 95 match ([native/Source/Margen/render-tree-dumps](native/Source/Margen/render-tree-dumps/README.md)) |
 | **Editing the tree needs no layout.** A page is edited through the DOM (a block inserted into an inline, an element hidden, one removed, a list item added, an inline made a block); the style update alone rebuilds the tree while layout is still pending, every element's renderer carries its computed style, and the tree and then its dump equal those of a fresh page with the final markup | `checkTreeMutationWithoutLayout` |
 | **A tree without a layout engine.** Text renderers attached and edited in a context that never had a layout client answer every query that reaches layout with "none" or the truthful empty answer instead of failing; asking for layout says `MissingLayout` | `checkTreeOnlyTextAttachment` and the families' checks |
 | **The stage contract on a live page.** Renderers join their document's services as they are created and leave them when destroyed; each renderer family (blocks, layers, grid, flex, tables, controls, text and inline, lines, SVG) forwards its layout and paint calls to the installed clients, and to fakes in the tests | `margen_g5_plumbing` |
 
-**Not yet:**
+**Left to other crates**, by decision ([docs/DECISIONS.md](../../docs/DECISIONS.md), "What the render tree does not do, and why"):
 
-- **A tree from a `Window`.** The public API is the web's, from one `Window` ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)), and output such as a box tree is a function that takes one. The Rust API here takes a `domtree` document; the function that takes a window, and the other languages, are not there yet.
-- **Animations and transitions in `update()`.** `RenderTree` gives the tree the style the cascade gives. The style composer, [`stylecompose`](../stylecompose/README.md), also applies running animations and transitions, on its own. View transitions and anchor positioning need layout too and work in the whole engine.
-- **Geometry.** Renderers have no size or position here. [`boxlayout`](../boxlayout/README.md) computes them: its `TreeLayout` builds the tree of a document and lays it out.
-- The details, with what removes each limit, are in [docs/STUBS.md](../../docs/STUBS.md) ("rendertree v1") and the plan in [docs/plans/rendertree.md](../../docs/plans/rendertree.md).
+- **Animations, transitions and updates that visit only what changed.** `RenderTree::update()` gives the tree the style of the cascade and looks at the whole document. A program that needs more uses the style composer, [`stylecompose`](../stylecompose/README.md), which keeps the same kind of tree up to date.
+- **Geometry.** Renderers have no size or position here. [`boxlayout`](../boxlayout/README.md) computes them: its `TreeLayout` builds the tree of a document and lays it out, and its function `boxes(window)` is how a program with a `Window` gets the boxes ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)). This crate's API takes a `domtree` document.
+
+Every limit the crate ever had, with its cause and what became of it, is in [docs/plans/rendertree-complete.md](../../docs/plans/rendertree-complete.md).
 
 ## Rust API
 

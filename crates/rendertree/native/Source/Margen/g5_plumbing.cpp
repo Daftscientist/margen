@@ -1173,13 +1173,9 @@ static void checkRenderTreeDumps(Margen::Engine& engine)
         auto html = readFile(root + test);
         auto expected = readFile(root + test.substr(0, test.size() - 5) + "-expected.txt");
         CHECK(!html.empty() && !expected.empty());
-        // A UTF-8 byte order mark is the file's encoding signature, not text: a browser's decoder drops it. loadHTML
-        // takes the page as text, so the signature is dropped here.
-        if (html.starts_with("\xEF\xBB\xBF"))
-            html.erase(0, 3);
         std::string url = "http://layouttests.test/" + test;
         auto page = engine.createPage(test, 800, 600); CHECK(page);
-        CHECK(page->loadHTML(html, url));
+        CHECK(page->loadBytes(html, url)); // Decoded as a browser does: byte order mark, <meta charset>.
         page->layout();
         auto document = documentWithURL(url.c_str()); CHECK(document);
         auto want = rendererTree(expected);
@@ -1195,7 +1191,7 @@ static void checkRenderTreeDumps(Margen::Engine& engine)
             line < want.size() ? want[line].c_str() : "(end)", line < got.size() ? got[line].c_str() : "(end)");
     }
     std::printf("render tree dumps: %u of %u pages match WebKit's renderer tree\n", compared - failed, compared);
-    CHECK(compared >= 93 && !failed);
+    CHECK(compared >= 95 && !failed);
 }
 
 // The renderers of a document as a tree of names: renderer name and flags, and the node's name. Unlike a render tree

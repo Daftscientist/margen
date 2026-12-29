@@ -26,6 +26,7 @@
 #include "config.h"
 #include "RenderTreeBuilderInline.h"
 
+#include "PseudoElement.h"
 #include "RenderBlockFlow.h"
 #include "RenderBlockInlines.h"
 #include "RenderBoxInlines.h"
@@ -46,6 +47,17 @@ RenderTreeBuilder::Inline::Inline(RenderTreeBuilder& builder)
 {
 }
 
+// Whether the last child is the box's own ::after. That of a display: contents element inside it can have content behind it.
+static bool endsWithOwnAfterContent(const RenderInline& box)
+{
+    auto* lastChild = dynamicDowncast<RenderElement>(box.lastChild());
+    if (!RenderElement::isAfterContent(lastChild))
+        return false;
+    auto* pseudoElement = dynamicDowncast<PseudoElement>(lastChild->element());
+    auto* boxWithElement = box.isAnonymous() ? box.firstNonAnonymousAncestor() : &box;
+    return !pseudoElement || !boxWithElement || pseudoElement->hostElement() == boxWithElement->element();
+}
+
 void RenderTreeBuilder::Inline::attach(RenderInline& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild)
 {
     auto* beforeChildOrPlaceholder = beforeChild;
@@ -53,7 +65,7 @@ void RenderTreeBuilder::Inline::attach(RenderInline& parent, RenderPtr<RenderObj
         beforeChildOrPlaceholder = m_builder.multiColumnBuilder().resolveMovedChild(*fragmentedFlow, beforeChild);
 
     // Make sure we don't append things after :after-generated content if we have it.
-    if (!beforeChildOrPlaceholder && RenderElement::isAfterContent(dynamicDowncast<RenderElement>(parent.lastChild())))
+    if (!beforeChildOrPlaceholder && endsWithOwnAfterContent(parent))
         beforeChildOrPlaceholder = parent.lastChild();
 
     if (beforeChildOrPlaceholder && beforeChildOrPlaceholder->parent() != &parent)

@@ -53,8 +53,11 @@ public:
 
     bool NODELETE childRequiresTable(const RenderElement& parent, const RenderObject& child);
 
-    void collapseAndDestroyAnonymousSiblingCells(const RenderTableCell& willBeDestroyed);
-    void collapseAndDestroyAnonymousSiblingRows(const RenderTableRow& willBeDestroyed);
+    // For two neighbours that nothing separates any more: when both are anonymous tables, sections, rows or cells, the content
+    // of the second goes into the first, and so on for the parts inside that meet. The second is destroyed then.
+    bool joinAnonymousTableParts(RenderObject& first, RenderObject& second);
+    // Joins the anonymous parts around the renderer, and the renderer itself if it is one, with those on either side.
+    void joinAnonymousTablePartsAround(RenderObject&);
 
     static RenderPtr<RenderTable> createAnonymousTableWithStyle(Document&, const Style::ComputedStyle&);
     static RenderPtr<RenderTableCell> createAnonymousTableCellWithStyle(Document&, const Style::ComputedStyle&);
@@ -62,8 +65,7 @@ public:
     static RenderPtr<RenderTableSection> createAnonymousTableSectionWithStyle(Document&, const Style::ComputedStyle&);
 
 private:
-    template <typename Parent, typename Child>
-    RenderPtr<RenderObject> collapseAndDetachAnonymousNextSibling(Parent*, Child* previousChild, Child* nextChild);
+    void appendContent(RenderTableCell& from, RenderTableCell& to);
 
     RenderTreeBuilder& m_builder;
 };

@@ -153,9 +153,15 @@ RenderTreeBuilder::MultiColumn::MultiColumn(RenderTreeBuilder& builder)
 {
 }
 
+// Columns need content. The boxes that span them are beside the flow, and leave a placeholder in it.
+bool RenderTreeBuilder::MultiColumn::hasEmptyColumns(const RenderBlockFlow& flow)
+{
+    return flow.multiColumnFlow() && !flow.multiColumnFlow()->firstChild();
+}
+
 void RenderTreeBuilder::MultiColumn::updateAfterDescendants(RenderBlockFlow& flow)
 {
-    bool needsFragmentedFlow = flow.requiresFragmentedFlow();
+    bool needsFragmentedFlow = flow.requiresFragmentedFlow() && !hasEmptyColumns(flow);
     bool hasFragmentedFlow = flow.multiColumnFlow();
 
     if (!hasFragmentedFlow && needsFragmentedFlow) {
@@ -166,6 +172,27 @@ void RenderTreeBuilder::MultiColumn::updateAfterDescendants(RenderBlockFlow& flo
         destroyFragmentedFlow(flow);
         return;
     }
+    if (hasFragmentedFlow)
+        destroyUnusedColumnSet(*flow.multiColumnFlow());
+}
+
+// There is a column set after every box that spans the columns. One before the first of them, or without any, is there for content.
+void RenderTreeBuilder::MultiColumn::destroyUnusedColumnSet(RenderMultiColumnFlow& flow)
+{
+    auto* firstSet = flow.firstMultiColumnSet();
+    if (!firstSet)
+        return;
+    for (auto* previous = firstSet->previousSiblingBox(); previous; previous = previous->previousSiblingBox()) {
+        if (flow.findColumnSpannerPlaceholder(*previous))
+            return;
+    }
+    auto* firstContent = flow.firstChild();
+    while (firstContent && firstContent->isOutOfFlowPositioned())
+        firstContent = firstContent->nextSibling();
+    if (firstContent && !is<RenderMultiColumnSpannerPlaceholder>(*firstContent))
+        return;
+    m_builder.destroy(*firstSet);
+    flow.invalidateFragments();
 }
 
 RenderObject* RenderTreeBuilder::MultiColumn::resolveMovedChild(RenderFragmentedFlow& enclosingFragmentedFlow, RenderObject* beforeChild)

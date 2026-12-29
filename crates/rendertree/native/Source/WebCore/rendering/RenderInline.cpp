@@ -37,6 +37,7 @@
 #include "RenderBlock.h"
 #include "RenderBoxInlines.h"
 #include "RenderChildIterator.h"
+#include "RenderCounter.h"
 #include "RenderElementStyleInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderFragmentedFlow.h"
@@ -853,6 +854,12 @@ bool isEmptyInline(const RenderInline& renderer)
     for (auto& current : childrenOfType<RenderObject>(renderer)) {
         if (current.isFloatingOrOutOfFlowPositioned())
             continue;
+        // A counter gets its text after the tree is built. It counts as it will be then.
+        if (auto* counter = dynamicDowncast<RenderCounter>(current)) {
+            if (!counter->showsNothing())
+                return false;
+            continue;
+        }
         if (auto* text = dynamicDowncast<RenderText>(current)) {
             if (!text->containsOnlyCollapsibleWhitespace())
                 return false;

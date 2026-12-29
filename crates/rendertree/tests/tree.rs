@@ -114,6 +114,33 @@ fn generated_content_has_renderers() {
     );
 }
 
+/// The first line of a block can be in a block inside it, and what is in the line inherits from it.
+#[test]
+fn the_first_line_has_its_style_in_every_box() {
+    let html = "<style>main::first-line, .l::first-line { color: rgb(1, 2, 3) } .q::before { content: 'x' }</style>\
+        <main><p id=out style='float: left'>f</p><p id=first class=q><b><i>a</i></b></p><p id=second><u>b</u></p></main><h1><s>c</s></h1>";
+    let doc = page(html);
+    let tree = RenderTree::build(&doc).unwrap();
+    let colour = |selector: &str| tree.renderer(&find(&doc, selector)).unwrap().first_line_style("color").unwrap();
+    let (first_line, normal) = ("rgb(1, 2, 3)", "rgb(0, 0, 0)");
+    let colours = |selectors: &[&str]| selectors.iter().map(|s| colour(s)).collect::<Vec<_>>();
+    assert_eq!(colours(&["main", "#out", "#first", "b", "i", "#second", "u", "h1", "s"]), [first_line, normal, first_line, first_line, first_line, normal, normal, normal, normal]);
+    let before = tree.renderer(&find(&doc, "#first")).unwrap().children().remove(0);
+    assert_eq!((before.pseudo_element(), before.first_line_style("color").unwrap().as_str()), (Some("::before"), first_line));
+    assert_eq!(tree.renderer(&find(&doc, "i")).unwrap().style("color").unwrap(), normal);
+    // It moves with the line, comes and goes with the rule, and keeps the renderers.
+    let first = find(&doc, "#first");
+    first.parent().unwrap().remove_child(&first).unwrap();
+    find(&doc, "h1").set_attribute("class", "l").unwrap();
+    let kept = tree.renderer(&find(&doc, "u")).unwrap();
+    tree.update();
+    assert_eq!(colours(&["#second", "u", "h1", "s"]), [first_line; 4]);
+    find(&doc, "h1").set_attribute("class", "").unwrap();
+    tree.update();
+    assert_eq!(colours(&["#second", "u", "h1", "s"]), [first_line, first_line, normal, normal]);
+    assert!(kept.exists());
+}
+
 #[test]
 fn display_contents_has_no_renderer_but_its_children_do() {
     let doc = page("<div><section style='display:contents; color:green'>a<i>b</i></section></div>");

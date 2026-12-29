@@ -70,6 +70,9 @@ private:
     static void tearDownDescendantRenderers(Element&, TeardownType, RenderTreeBuilder&);
     enum class TeardownScope { IncludingRoot, DescendantsOnly };
     template<TeardownScope> static void tearDownRenderersInternal(Element&, TeardownType, RenderTreeBuilder&);
+    // White space after ::before needs another look when only ::before goes, and none when the whole element does.
+    enum class WhiteSpaceAfterIt : bool { Stays, IsTornDown };
+    static void tearDownBeforePseudoElement(Element&, RenderTreeBuilder&, WhiteSpaceAfterIt);
     static void tearDownLeftoverChildrenOfComposedTree(Element&, RenderTreeBuilder&);
     static void tearDownLeftoverPaginationRenderersIfNeeded(Element&, RenderTreeBuilder&);
 };

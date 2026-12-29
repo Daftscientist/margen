@@ -54,6 +54,9 @@ public:
     static void enclosingCounterChanged(RenderElement&);
 
     void updateCounter();
+    // Whether the counter never has text, as with the counter style `none`. The text of a counter is only known once the whole
+    // tree is there: what has to know before that whether there is something to see asks this instead of the text.
+    bool showsNothing() const;
     bool canBeSelectionLeaf() const final { return false; }
 
 private:

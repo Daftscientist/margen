@@ -4318,7 +4318,7 @@ css/CSS2/selectors/first-letter-001.xht	PASS
 css/CSS2/selectors/first-letter-abspos.html	PASS
 css/CSS2/selectors/first-letter-inherit-001.xht	PASS
 css/CSS2/selectors/first-letter-nested-001.xht	PASS
-css/CSS2/selectors/first-letter-nested-006.xht	FAIL
+css/CSS2/selectors/first-letter-nested-006.xht	PASS
 css/CSS2/selectors/first-letter-nested-007.xht	PASS
 css/CSS2/selectors/first-letter-punctuation-001.xht	PASS
 css/CSS2/selectors/first-letter-punctuation-002.xht	PASS
@@ -20924,8 +20924,8 @@ css/css-pseudo/first-letter-hi-002.html	PASS
 css/css-pseudo/first-letter-input-textarea.tentative.html	PASS
 css/css-pseudo/first-letter-opacity-001.html	PASS
 css/css-pseudo/first-letter-require-first-formatted-line.html	PASS
-css/css-pseudo/first-letter-skip-empty-span-nested.html	FAIL
-css/css-pseudo/first-letter-skip-empty-span.html	FAIL
+css/css-pseudo/first-letter-skip-empty-span-nested.html	PASS
+css/css-pseudo/first-letter-skip-empty-span.html	PASS
 css/css-pseudo/first-letter-skip-marker.html	PASS
 css/css-pseudo/first-letter-trailing-punctuation.html	PASS
 css/css-pseudo/first-letter-width.html	PASS
@@ -21054,7 +21054,7 @@ css/css-ruby/improperly-contained-annotation-001.html	FAIL
 css/css-ruby/interlinear-block-margin-box.html	PASS
 css/css-ruby/intra-base-white-space-001.html	FAIL
 css/css-ruby/nested-ruby-pairing-001.html	FAIL
-css/css-ruby/pseudo-first-letter.html	FAIL
+css/css-ruby/pseudo-first-letter.html	PASS
 css/css-ruby/pseudo-first-line.html	FAIL
 css/css-ruby/rb-display-001.html	FAIL
 css/css-ruby/rbc-rtc-basic-001.html	FAIL

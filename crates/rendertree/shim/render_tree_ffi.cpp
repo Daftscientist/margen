@@ -427,24 +427,26 @@ char* margen_render_object_text(TreeRendererHandle* object, size_t* outLength)
     return text ? copyOut(text->text(), outLength) : nullptr;
 }
 
-char* margen_render_object_style_value(TreeRendererHandle* object, const char* name, size_t nameLength, size_t* outLength, int* status)
+char* margen_render_object_style_value(TreeRendererHandle* object, const char* name, size_t nameLength, bool firstLine, size_t* outLength, int* status)
 {
     *status = 0;
     if (!object->renderer) {
         *status = 1;
         return nullptr;
     }
-    auto& style = object->renderer->style();
+    CheckedRef<const Style::ComputedStyle> style = object->renderer->style();
+    if (firstLine)
+        style = object->renderer->firstLineStyle();
     auto propertyName = String::fromUTF8(std::span { reinterpret_cast<const char8_t*>(name), nameLength });
     CSS::SerializationContext context;
     if (propertyName.startsWith("--"_s))
-        return copyOut(Style::ComputedStyleSerializer::customPropertyValueSerialization(style, AtomString { propertyName }, context), outLength);
+        return copyOut(Style::ComputedStyleSerializer::customPropertyValueSerialization(style.get(), AtomString { propertyName }, context), outLength);
     auto property = cssPropertyID(propertyName);
     if (property == CSSPropertyInvalid) {
         *status = 2;
         return nullptr;
     }
-    return copyOut(Style::ComputedStyleSerializer::propertyValueSerialization(style, property, context, CSSValuePool::singleton()), outLength);
+    return copyOut(Style::ComputedStyleSerializer::propertyValueSerialization(style.get(), property, context, CSSValuePool::singleton()), outLength);
 }
 
 // The strings returned here are allocated here, so they are freed here.

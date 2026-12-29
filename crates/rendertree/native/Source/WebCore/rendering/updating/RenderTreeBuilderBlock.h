@@ -45,10 +45,16 @@ public:
     void dropAnonymousBoxChild(RenderBlock& parent, RenderBlock& child);
     void childBecameNonInline(RenderBlock& parent, RenderElement& child);
 
+    // After a change of a child of a block container, at any place among its children: gives the inline content around the
+    // child the anonymous blocks that a new tree would give it. Looks no further than the next block on either side.
+    void normalizeInlineContentAround(RenderObject& child);
+
     static RenderPtr<RenderBlockFlow> createAnonymousBlockWithStyle(Document&, const Style::ComputedStyle&);
 
 private:
     void removeLeftoverAnonymousBlock(RenderBlock& anonymousBlock);
+    void normalizeInlineRun(RenderBlockFlow& parent, RenderObject& member);
+    void moveOutOfAnonymousBlock(RenderBlockFlow& parent, RenderBlockFlow& anonymousBlock, RenderObject* beforeChild, const RenderObject* childToLeave = nullptr);
 
     RenderTreeBuilder& m_builder;
     const bool m_buildsSimpleAnonymousBlocks { false };

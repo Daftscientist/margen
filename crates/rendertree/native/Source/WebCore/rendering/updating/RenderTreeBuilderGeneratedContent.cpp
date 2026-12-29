@@ -32,10 +32,12 @@
 #include "RenderCounter.h"
 #include "RenderDescendantIterator.h"
 #include "RenderElementInlines.h"
+#include "RenderElementStyleInlines.h"
 #include "RenderImage.h"
 #include "RenderQuote.h"
 #include "RenderTextFragment.h"
 #include "RenderTreeBuilder.h"
+#include "RenderView.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyle+SettersInlines.h"
 
@@ -128,6 +130,38 @@ void RenderTreeBuilderGeneratedContent::updateStyleForContentRenderers(RenderEle
             continue;
         contentRenderer.setStyle(Style::ComputedStyle::createStyleInheritingFromPseudoStyle(style));
     }
+}
+
+void RenderTreeBuilderGeneratedContent::updateQuotes(RenderView& view, RenderTreeBuilder& builder)
+{
+    if (!view.hasQuotesNeedingUpdate())
+        return;
+    // Quotes inside a box with style containment do not count outside it.
+    struct Scope {
+        SingleThreadWeakPtr<const RenderElement> root;
+        SingleThreadWeakPtr<RenderQuote> lastQuote;
+    };
+    Vector<Scope> scopes { { nullptr, nullptr } };
+    // Collected first: new text can change the boxes of a first letter or a list marker.
+    Vector<SingleThreadWeakPtr<RenderQuote>> quotes;
+    for (auto& quote : descendantsOfType<RenderQuote>(view))
+        quotes.append(quote);
+    for (auto& quote : quotes) {
+        if (!quote)
+            continue;
+        const RenderElement* scopeRoot = nullptr;
+        for (auto* ancestor = quote->parent(); ancestor && !scopeRoot; ancestor = ancestor->parent()) {
+            if (ancestor->shouldApplyStyleContainment())
+                scopeRoot = ancestor;
+        }
+        while (scopes.size() > 1 && scopes.last().root != scopeRoot && !(scopes.last().root && quote->isDescendantOf(scopes.last().root.get())))
+            scopes.removeLast();
+        if (scopes.last().root != scopeRoot)
+            scopes.append({ scopeRoot, scopes.last().lastQuote });
+        quote->updateRenderer(builder, scopes.last().lastQuote.get());
+        scopes.last().lastQuote = quote;
+    }
+    view.setHasQuotesNeedingUpdate(false);
 }
 
 } // namespace WebCore

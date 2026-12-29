@@ -321,8 +321,16 @@ impl RenderTree {
     /// style sheets and the viewport. A renderer that still fits its element stays and takes the new style or text, so handles
     /// to it stay valid; one that does not (`display` changed from `block` to `flex`, say) is replaced.
     ///
-    /// Anonymous boxes can stay behind after an edit: a block that wrapped a line of text next to a block child is kept
-    /// when that child becomes inline. The renderers of nodes are those of a tree built afresh.
+    /// The tree is then the one a new document with the same content gets, with one difference that changes no geometry: the
+    /// anonymous block that wrapped a line of text next to a block child can stay when that child leaves.
+    ///
+    /// Two things are left to the style composer, the crate `stylecompose`, which keeps a tree of its own up to date:
+    ///
+    /// - **Styles that need more than the cascade.** An element here has the style that its style sheets give it. Running
+    ///   animations and transitions are not applied, nor are view transitions, anchor positions and container queries on a
+    ///   size (these also need a layout).
+    /// - **Knowing what changed.** This function computes the style of every element of the document and compares it with the
+    ///   tree, so its cost grows with the document and not with the change. The composer restyles only what a change touched.
     pub fn update(&self) {
         let tree = self.raw;
         run(move || unsafe { sys::margen_render_tree_update(tree.get()) })
@@ -478,11 +486,28 @@ impl Renderer {
     /// The computed value of a CSS property (`"color"`, `"margin-left"`, `"--custom"`) in the style the renderer has, written as
     /// `getComputedStyle()` writes it. Text has the style of the renderer it is in.
     pub fn style(&self, property: &str) -> Result<String, StyleError> {
+        self.style_value(property, false)
+    }
+
+    /// Like [`style`](Self::style), for the part of the renderer in the first line of its block: with the `::first-line` rules
+    /// of the block, or of a block around it that begins with the same line.
+    pub fn first_line_style(&self, property: &str) -> Result<String, StyleError> {
+        self.style_value(property, true)
+    }
+
+    fn style_value(&self, property: &str, first_line: bool) -> Result<String, StyleError> {
         let object = self.raw;
         run(move || {
             let (mut length, mut status) = (0, 0 as c_int);
             let value = unsafe {
-                sys::margen_render_object_style_value(object.get(), property.as_ptr() as *const c_char, property.len(), &mut length, &mut status)
+                sys::margen_render_object_style_value(
+                    object.get(),
+                    property.as_ptr() as *const c_char,
+                    property.len(),
+                    first_line,
+                    &mut length,
+                    &mut status,
+                )
             };
             match status {
                 0 => Ok(unsafe { take_string(value, length) }),

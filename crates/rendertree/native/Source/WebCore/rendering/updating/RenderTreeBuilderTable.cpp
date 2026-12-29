@@ -26,12 +26,16 @@
 #include "config.h"
 #include "RenderTreeBuilderTable.h"
 
+#include "RenderBlockFlowInlines.h"
+#include "RenderBlockInlines.h"
 #include "RenderElementInlines.h"
+#include "RenderObjectInlines.h"
 #include "RenderObjectStyle.h"
 #include "RenderTableCaption.h"
 #include "RenderTableCell.h"
 #include "RenderTableCol.h"
 #include "RenderTableRow.h"
+#include "RenderTableSection.h"
 #include "RenderTreeBuilder.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -252,37 +256,91 @@ bool RenderTreeBuilder::Table::childRequiresTable(const RenderElement& parent, c
     return false;
 }
 
-static inline bool canCollapseNextSibling(const RenderBox& previousSibling, const RenderBox& nextSibling)
+// Two neighbours that a new tree would have made as one, since each table part goes into the anonymous box before it.
+static bool areAnonymousTablePartsOfOneKind(const RenderObject& first, const RenderObject& second)
 {
-    if (!previousSibling.isAnonymous() || !nextSibling.isAnonymous())
+    if (!first.isAnonymous() || !second.isAnonymous())
         return false;
-    auto* previousSiblingFirstInFlowChild = previousSibling.firstInFlowChild();
-    auto* nextSiblingFirstInFlowChild = nextSibling.firstInFlowChild();
-    // Do not try to collapse and move inline level boxes over to a container with block level boxes (and vice versa).
-    return !previousSiblingFirstInFlowChild || !nextSiblingFirstInFlowChild || previousSiblingFirstInFlowChild->isInline() == nextSiblingFirstInFlowChild->isInline();
+    if (RenderElement::isBeforeOrAfterContent(dynamicDowncast<RenderElement>(first)) || RenderElement::isBeforeOrAfterContent(dynamicDowncast<RenderElement>(second)))
+        return false;
+    return (is<RenderTable>(first) && is<RenderTable>(second))
+        || (is<RenderTableSection>(first) && is<RenderTableSection>(second))
+        || (is<RenderTableRow>(first) && is<RenderTableRow>(second))
+        || (is<RenderTableCell>(first) && is<RenderTableCell>(second));
 }
 
-template <typename Parent, typename Child>
-RenderPtr<RenderObject> RenderTreeBuilder::Table::collapseAndDetachAnonymousNextSibling(Parent* parent, Child* previousSibling, Child* nextSibling)
+void RenderTreeBuilder::Table::appendContent(RenderTableCell& from, RenderTableCell& to)
 {
-    if (!parent || !previousSibling || !nextSibling)
-        return { };
-    if (!canCollapseNextSibling(*previousSibling, *nextSibling))
-        return { };
-    m_builder.moveAllChildren(*nextSibling, *previousSibling, RenderTreeBuilder::NormalizeAfterInsertion::No);
-    previousSibling->setChildrenInline(!previousSibling->firstInFlowChild() || previousSibling->firstInFlowChild()->isInline());
-    return m_builder.detach(*parent, *nextSibling, WillBeDestroyed::Yes);
+    from.removeOutOfFlowBoxes(nullptr);
+    RenderBlock::removePercentHeightDescendant(from);
+    m_builder.removeFloatingObjects(from);
+
+    // Attached one by one, so that inline content and blocks get the anonymous blocks they need beside each other.
+    auto appendChildren = [&](RenderBlock& parent) {
+        while (auto* child = parent.firstChild()) {
+            auto* block = dynamicDowncast<RenderBlockFlow>(*child);
+            if (block && block->isAnonymousBlock() && block->childrenInline()) {
+                m_builder.removeFloatingObjects(*block);
+                while (auto* inlineChild = block->firstChild())
+                    m_builder.attach(to, m_builder.detachFromRenderElement(*block, *inlineChild, WillBeDestroyed::No));
+                m_builder.destroy(*block, CanCollapseAnonymousBlock::No);
+                continue;
+            }
+            m_builder.attach(to, m_builder.detachFromRenderElement(parent, *child, WillBeDestroyed::No));
+        }
+    };
+    appendChildren(from);
+    from.invalidateLineLayout(RenderBlockFlow::InvalidationReason::InternalMove);
 }
 
-void RenderTreeBuilder::Table::collapseAndDestroyAnonymousSiblingCells(const RenderTableCell& willBeDestroyed)
+bool RenderTreeBuilder::Table::joinAnonymousTableParts(RenderObject& first, RenderObject& second)
 {
-    if (auto nextCellToDestroy = collapseAndDetachAnonymousNextSibling(willBeDestroyed.row(), willBeDestroyed.previousCell(), willBeDestroyed.nextCell()))
-        downcast<RenderTableCell>(*nextCellToDestroy).invalidateLineLayout(RenderBlockFlow::InvalidationReason::InternalMove);
+    if (!areAnonymousTablePartsOfOneKind(first, second))
+        return false;
+
+    if (auto* cell = dynamicDowncast<RenderTableCell>(first))
+        appendContent(downcast<RenderTableCell>(second), *cell);
+    else {
+        auto& from = downcast<RenderElement>(second);
+        WeakPtr lastOfFirst = downcast<RenderElement>(first).lastChild();
+        WeakPtr firstOfSecond = from.firstChild();
+        while (auto* child = from.firstChild()) {
+            auto childToMove = m_builder.detachFromRenderElement(from, *child, WillBeDestroyed::No);
+            if (auto* table = dynamicDowncast<RenderTable>(first))
+                attach(*table, WTF::move(childToMove), nullptr);
+            else if (auto* section = dynamicDowncast<RenderTableSection>(first))
+                attach(*section, WTF::move(childToMove), nullptr);
+            else
+                attach(downcast<RenderTableRow>(first), WTF::move(childToMove), nullptr);
+        }
+        if (lastOfFirst && firstOfSecond)
+            joinAnonymousTableParts(*lastOfFirst, *firstOfSecond);
+    }
+    markBoxForRelayoutAfterSplit(downcast<RenderBoxModelObject>(first));
+    m_builder.destroy(second, CanCollapseAnonymousBlock::No);
+    return true;
 }
 
-void RenderTreeBuilder::Table::collapseAndDestroyAnonymousSiblingRows(const RenderTableRow& willBeDestroyed)
+void RenderTreeBuilder::Table::joinAnonymousTablePartsAround(RenderObject& renderer)
 {
-    auto toDestroy = collapseAndDetachAnonymousNextSibling(willBeDestroyed.section(), willBeDestroyed.previousRow(), willBeDestroyed.nextRow());
+    auto isAnonymousTablePart = [](const RenderObject& candidate) {
+        return candidate.isAnonymous() && isAnyOf<RenderTable, RenderTableSection, RenderTableRow, RenderTableCell>(candidate);
+    };
+    // From the outermost part inwards: joining two parts also joins what meets inside them.
+    Vector<SingleThreadWeakPtr<RenderObject>, 4> parts;
+    if (isAnonymousTablePart(renderer))
+        parts.append(renderer);
+    for (auto* parent = renderer.parent(); parent && isAnonymousTablePart(*parent); parent = parent->parent())
+        parts.append(*parent);
+    while (!parts.isEmpty()) {
+        auto part = parts.takeLast();
+        if (!part)
+            continue;
+        if (auto* next = part->nextSibling())
+            joinAnonymousTableParts(*part, *next);
+        if (auto* previous = part->previousSibling())
+            joinAnonymousTableParts(*previous, *part);
+    }
 }
 
 RenderPtr<RenderTable> RenderTreeBuilder::Table::createAnonymousTableWithStyle(Document& document, const Style::ComputedStyle& style)

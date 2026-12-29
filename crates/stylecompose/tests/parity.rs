@@ -5,8 +5,9 @@
 mod shown;
 
 use domtree::{Document, Node, NodeKind};
-use rendertree::RenderTree;
+use rendertree::{RenderTree, Renderer};
 use shown::shown;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
 use stylecompose::Composer;
 
@@ -47,7 +48,7 @@ fn compare(left: &str, right: &str, what: &str) -> Result<(), String> {
     }
     let at = left.lines().zip(right.lines()).position(|(a, b)| a != b).unwrap_or(left.lines().count().min(right.lines().count()));
     let near = |outline: &str| outline.lines().skip(at.saturating_sub(6)).take(12).collect::<Vec<_>>().join("\n");
-    Err(format!("{}\nfirst difference in line {}\n--- left\n{}\n--- right\n{}", &what[what.len().saturating_sub(150)..], at + 1, near(left), near(right)))
+    Err(format!("{}\nfirst difference in line {}\n--- left\n{}\n--- right\n{}", what, at + 1, near(left), near(right)))
 }
 
 #[test]
@@ -98,71 +99,194 @@ fn one_attribute_changes() {
     }
 }
 
-/// Removing a node updates no other node, so white space that got no renderer because it followed a block still has none
-/// when the block has left (docs/STUBS.md, "stylecompose part 2"). It gets one when a box is made before it.
+/// Changes a document that has a composer, and compares its updated tree with the tree a new document gets that had the same
+/// changes before.
+#[track_caller]
+fn assert_follows(html: &str, change: impl Fn(&Document)) {
+    let kept = standards_page(html);
+    let composer = Composer::attach(&kept).unwrap();
+    change(&kept);
+    composer.update();
+    let new = standards_page(html);
+    change(&new);
+    fresh_outline(&new, html);
+    let new = Composer::attach(&new).unwrap();
+    let what = format!("{html}\n--- all of the updated tree\n{}--- all of the new tree\n{}", composer.outline(), new.outline());
+    assert_same(&shown(&composer.root()), &shown(&new.root()), &what);
+}
+
+fn remove(doc: &Document, selector: &str) {
+    let node = find(doc, selector);
+    node.parent().unwrap().remove_child(&node).unwrap();
+}
+
+fn set_style(doc: &Document, selector: &str, style: &str) {
+    find(doc, selector).set_attribute("style", style).unwrap();
+}
+
+/// Puts new content before an element, or last in its parent.
+fn insert(doc: &Document, parent: &str, before: Option<&str>, new: &Node) {
+    find(doc, parent).insert_before(new, before.map(|before| find(doc, before)).as_ref()).unwrap();
+}
+
+/// White space has a renderer only where it can be seen, which what comes before it decides.
 #[test]
-fn white_space_after_a_block_that_leaves_waits_for_a_change_before_it() {
+fn white_space_follows_what_comes_before_it() {
+    // Between two words once the block between them has left, or no longer takes part in the flow.
     let html = "<b>one</b><div id=d>block</div> <i>two</i>";
-    let doc = standards_page(html);
-    let composer = Composer::attach(&doc).unwrap();
-    let block = find(&doc, "#d");
-    let body = block.parent().unwrap();
-    body.remove_child(&block).unwrap();
-    composer.update();
-    let has_space = || composer.outline().contains("Text \" \"");
-    assert!(!has_space(), "{}", composer.outline());
-    assert!(fresh_outline(&standards_page("<b>one</b> <i>two</i>"), html).contains("Text \" \""));
-    body.insert_before(&doc.create_element("u").unwrap(), body.first_child().as_ref()).unwrap();
-    composer.update();
-    assert!(has_space(), "{}", composer.outline());
+    assert_follows(html, |doc| remove(doc, "#d"));
+    assert_follows(html, |doc| set_style(doc, "#d", "float:left"));
+    assert_follows(html, |doc| set_style(doc, "#d", "position:absolute"));
+    assert_follows(html, |doc| set_style(doc, "#d", "display:none"));
+    // The other way round.
+    assert_follows("<b>one</b><div id=d style='float:left'>block</div> <i>two</i>", |doc| set_style(doc, "#d", ""));
+    // First in the line once the word before it has left.
+    assert_follows("<p><b id=d>one</b> <i>two</i></p>", |doc| remove(doc, "#d"));
+    // More of it, with boxes between that do not matter.
+    assert_follows("<b>one</b><div id=d>x</div> <i style='float:left'>f</i> <u style='display:none'>n</u> <i>two</i>", |doc| remove(doc, "#d"));
+    // In an element that makes no box, and in one whose text gets a box for its colour.
+    assert_follows("<b>one</b><div id=d>x</div><s style='display:contents'> <i>two</i></s>", |doc| remove(doc, "#d"));
+    assert_follows("<b>one</b><div id=d>x</div><s style='display:contents;color:red'> <i>two</i></s>", |doc| remove(doc, "#d"));
+    assert_follows("<b>one</b><s style='display:contents'><div id=d>x</div></s> <i>two</i>", |doc| remove(doc, "#d"));
+    // Beside the ::after of an element that makes no box.
+    assert_follows("<style>.a::after{content:'z'}</style><span><s id=d style='display:contents'> w<table>w</table></s><button> w</button>x</span>", |doc| find(doc, "#d").set_attribute("class", "a").unwrap());
+    // After generated content.
+    assert_follows("<style>p::before{content:'x'}</style><p><i id=d style='display:block'>b</i> <i>two</i></p>", |doc| remove(doc, "#d"));
+    let html = "<style>.m::before{content:'y';display:block}</style><p id=d class=m> <i>two</i></p>";
+    assert_follows(&html.replace("<p", "a<span").replace("</p", "</span"), |doc| find(doc, "#d").set_attribute("class", "").unwrap());
+    assert_follows(html, |doc| find(doc, "#d").set_attribute("class", "").unwrap());
 }
 
-/// Two ways a floating or positioned box stays beside the anonymous block of the text before it. In a new document it is in
-/// that block, after the text (docs/STUBS.md, "stylecompose part 2").
 #[test]
-fn a_box_out_of_the_flow_stays_beside_the_text_before_it() {
-    let in_anonymous_block = |composer: &Composer, doc: &Document| composer.renderer(&find(doc, "#d")).unwrap().parent().unwrap().is_anonymous();
-    let assert_differs = |doc: &Document, composer: &Composer, same: &str| {
-        let new_doc = standards_page(same);
-        let new = Composer::attach(&new_doc).unwrap();
-        assert!(!in_anonymous_block(composer, doc), "{}", composer.outline());
-        assert!(in_anonymous_block(&new, &new_doc), "{}", new.outline());
-    };
-
-    // It becomes absolutely positioned.
-    let doc = standards_page("text<div id=d>box</div><p>block</p>");
-    let composer = Composer::attach(&doc).unwrap();
-    find(&doc, "#d").set_attribute("style", "position:absolute").unwrap();
-    composer.update();
-    assert_differs(&doc, &composer, "text<div id=d style='position:absolute'>box</div><p>block</p>");
-
-    // The text is put before a box that floats already.
-    let doc = standards_page("<div id=d style='float:left'>box</div><p>block</p>");
-    let composer = Composer::attach(&doc).unwrap();
-    let float = find(&doc, "#d");
-    float.parent().unwrap().insert_before(&doc.create_text("text"), Some(&float)).unwrap();
-    composer.update();
-    assert_differs(&doc, &composer, "text<div id=d style='float:left'>box</div><p>block</p>");
+fn a_box_out_of_the_flow_is_beside_the_text_before_it() {
+    for style in ["float:left", "position:absolute"] {
+        // The box leaves the flow after a text, between two texts, and before a text.
+        for html in ["text<div id=d>box</div><p>block</p>", "a<div id=d>x</div>b", "<i style='float:left'>f</i>a<div id=d>x</div>b", "<div id=d>x</div>text<p>block</p>", "<p>block</p><div id=d>x</div>text<p>block</p>"] {
+            assert_follows(html, |doc| set_style(doc, "#d", style));
+        }
+        // It returns to the flow.
+        for html in ["text<div id=d>box</div><p>block</p>", "a<div id=d>x</div>b", "<p>block</p>a<div id=d>x</div>b"] {
+            let html = html.replace("id=d", &format!("id=d style='{style}'"));
+            assert_follows(&html, |doc| set_style(doc, "#d", ""));
+        }
+        // Text is put before a box that is out of the flow already, or leaves from before it.
+        for html in ["<div id=d>box</div><p>block</p>", "<p>block</p><div id=d>box</div><p>block</p>", "<p>block</p><div id=d>box</div>text"] {
+            let html = html.replace("id=d", &format!("id=d style='{style}'"));
+            assert_follows(&html, |doc| insert(doc, "body", Some("#d"), &doc.create_text("text")));
+            assert_follows(&html.replace("<div id=d", "<b id=b>x</b><div id=d"), |doc| remove(doc, "#b"));
+        }
+        // A block between a text and the box comes and goes.
+        let html = format!("text<p id=p>block</p><div id=d style='{style}'>box</div>text<p>block</p>");
+        assert_follows(&html, |doc| remove(doc, "#p"));
+        assert_follows(&html, |doc| insert(doc, "body", Some("#d"), &doc.create_element("p").unwrap()));
+        assert_follows(&html.replace("id=p", "id=p style='column-span:all'").replace("text<p id", "<style>body{columns:2}</style>text<p id"), |doc| remove(doc, "#p"));
+    }
 }
 
-/// When the block between two texts begins to float, the texts share a line in a new document. After an update they stay in
-/// two anonymous blocks, and so on two lines, if the first of these begins with a float (docs/STUBS.md, "stylecompose part 2").
 #[test]
-fn texts_beside_a_block_that_begins_to_float_can_stay_on_two_lines() {
-    let html = |style: &str| format!("<i style='float:left'>f</i>a<div id=d style='{style}'>x</div>b");
-    let doc = standards_page(&html(""));
-    let composer = Composer::attach(&doc).unwrap();
-    find(&doc, "#d").set_attribute("style", "float:left").unwrap();
-    composer.update();
-    let blocks = |composer: &Composer| shown(&composer.root()).matches("BlockFlow (anonymous)").count();
-    let new = Composer::attach(&standards_page(&html("float:left"))).unwrap();
-    assert_eq!((blocks(&composer), blocks(&new)), (2, 0), "{}", composer.outline());
+fn texts_share_a_line_when_the_block_between_them_leaves() {
+    for html in ["a<div id=d>x</div>b", "a<div id=d>x</div>b<p>c</p>", "<p>c</p>a<div id=d>x</div>b", "<i style='float:left'>f</i>a<div id=d>x</div>b"] {
+        assert_follows(html, |doc| remove(doc, "#d"));
+        assert_follows(html, |doc| set_style(doc, "#d", "display:none"));
+        assert_follows(html, |doc| set_style(doc, "#d", "display:inline"));
+        assert_follows(html, |doc| insert(doc, "body", Some("#d"), &doc.create_element("p").unwrap()));
+    }
 }
 
-/// The table parts made around a text and white space stay when the text leaves. White space alone gets none
-/// (docs/STUBS.md, "stylecompose part 2").
+/// A quotation mark depends on the quotes before it, and nothing else tells it that one of them left.
 #[test]
-fn anonymous_table_parts_stay_around_white_space() {
+fn quotes_follow_the_quotes_before_them() {
+    assert_follows("<q id=a>one <q id=b>two</q></q> <q>three</q>", |doc| remove(doc, "#a"));
+    let html = "<style>.o::before{content:open-quote}</style><p id=a class=o>one</p><p id=b class=o>two</p><p class=o>three</p>";
+    assert_follows(html, |doc| remove(doc, "#a"));
+    assert_follows(html, |doc| remove(doc, "#b"));
+    assert_follows(html, |doc| set_style(doc, "#a", "contain:style"));
+    assert_follows(html, |doc| find(doc, "#a").set_attribute("class", "").unwrap());
+    assert_follows(&html.replace("<style>", "<style>p::first-letter{color:red}"), |doc| remove(doc, "#a"));
+}
+
+/// Text on each side of a box that is out of the flow is an item of its own in a grid.
+#[test]
+fn text_in_a_grid_stays_on_its_side_of_a_box_out_of_the_flow() {
+    for display in ["grid", "flex"] {
+        let html = format!("<div style='display:{display}'>one<b id=b style='position:absolute'><i id=i>x</i></b>two</div>");
+        assert_follows(&html, |doc| set_style(doc, "#b", "position:absolute;display:ruby"));
+        assert_follows(&html, |doc| set_style(doc, "#b", "position:absolute;display:none"));
+        assert_follows(&html, |doc| remove(doc, "#b"));
+        assert_follows(&html.replace(" style='position:absolute'", ""), |doc| set_style(doc, "#b", "position:absolute"));
+    }
+}
+
+/// Columns are made for content, and go with it.
+#[test]
+fn columns_follow_their_content() {
+    // The columns of a button are in the box around its content.
+    for style in ["columns:2", "columns:2;display:list-item"] {
+        let html = format!("<button id=p style='{style}'><b id=d>x</b>y</button>");
+        assert_follows(&html, |doc| remove(doc, "#d"));
+        assert_follows(&html, |doc| insert(doc, "#p", None, &doc.create_element("p").unwrap()));
+        assert_follows(&html, |doc| insert(doc, "#p", Some("#d"), &doc.create_element("p").unwrap()));
+        assert_follows(&html, |doc| find(doc, "#p").set_text_content("").unwrap());
+        assert_follows(&format!("<ul><li><div id=p style='{style}'>x</div>y</ul>"), |doc| find(doc, "#p").set_text_content(" ").unwrap());
+    }
+    // A box out of the flow is not in them, and one that spans them is beside them.
+    assert_follows("<div style='columns:2'> <b id=d>x</b></div>", |doc| set_style(doc, "#d", "position:absolute"));
+    assert_follows("<div style='columns:2'><p id=d>x</p><b>y</b></div>", |doc| set_style(doc, "#d", "column-span:all"));
+    assert_follows("<div id=p style='columns:2'><b id=d>x</b></div>", |doc| remove(doc, "#d"));
+    assert_follows("<div id=p style='columns:2'><b id=d>x</b> </div>", |doc| remove(doc, "#d"));
+    assert_follows("<div id=p style='columns:2'></div>", |doc| insert(doc, "#p", None, &doc.create_text("x")));
+    assert_follows("<div id=p style='columns:2'><p id=d>x</p><p style='column-span:all'>y</p></div>", |doc| remove(doc, "#d"));
+    let doc = standards_page("<div id=p style='columns:2'><b id=d>x</b></div>");
+    let composer = Composer::attach(&doc).unwrap();
+    remove(&doc, "#d");
+    composer.update();
+    insert(&doc, "#p", None, &doc.create_text("x"));
+    composer.update();
+    let new = Composer::attach(&standards_page("<div id=p style='columns:2'>x</div>")).unwrap();
+    assert_same(&shown(&composer.root()), &shown(&new.root()), "columns that are empty for a while");
+}
+
+/// Ruby text stands over the base before it. Inline content between two of them shares a base, and ruby text without one gets an
+/// empty base.
+#[test]
+fn ruby_bases_follow_their_content() {
+    for style in ["", "display:grid"] {
+        let assert_follows = |html: &str, change: &dyn Fn(&Document)| assert_follows(&format!("<p style='{style}'><ruby id=r>{html}</ruby></p>"), change);
+        let html = "<i id=a>a</i><rt id=t>1</rt><i id=b>b</i><i id=c>c</i><rt id=u>2</rt>";
+        for selector in ["#a", "#t", "#b", "#c", "#u"] {
+            assert_follows(html, &|doc| remove(doc, selector));
+            for tag in ["b", "rt"] {
+                assert_follows(html, &|doc| {
+                    let new = doc.create_element(tag).unwrap();
+                    let _ = new.append_child(&doc.create_text("w"));
+                    insert(doc, "#r", Some(selector), &new);
+                });
+            }
+        }
+        assert_follows(html, &|doc| {
+            remove(doc, "#b");
+            remove(doc, "#c");
+        });
+        assert_follows("a<rt id=t>1</rt>", &|doc| {
+            let text = find(doc, "#r").first_child().unwrap();
+            text.set_text_content(" ").unwrap();
+        });
+        assert_follows("<rt id=t>1</rt>", &|doc| remove(doc, "#t"));
+    }
+}
+
+/// White space stays with the text before it, and gets no cell of the row behind it.
+#[test]
+fn white_space_before_a_row_stays_outside_its_table() {
+    let html = "<div style='display:table-row'>a<span id=d>b</span> <div style='display:table-row'><i style='display:table-cell'>w</i></div></div>";
+    assert_follows(html, |doc| remove(doc, "#d"));
+    assert_follows(&html.replace("table-row'>a", "block'>a"), |doc| remove(doc, "#d"));
+}
+
+/// The boxes of a table that has no elements for them are made around what is there.
+#[test]
+fn anonymous_table_parts_follow_their_content() {
+    // White space alone gets none.
     let doc = standards_page("<table></table>");
     let composer = Composer::attach(&doc).unwrap();
     let table = find(&doc, "table");
@@ -172,24 +296,144 @@ fn anonymous_table_parts_stay_around_white_space() {
     composer.update();
     table.remove_child(&text).unwrap();
     composer.update();
-    let cells = |composer: &Composer| shown(&composer.root()).matches("TableCell (anonymous)").count();
     let new = Composer::attach(&standards_page("<table> </table>")).unwrap();
-    assert_eq!((cells(&composer), cells(&new)), (1, 0), "{}", composer.outline());
+    assert_same(&shown(&composer.root()), &shown(&new.root()), "white space alone in a table");
+
+    // Parts beside each other share a table, a row group and a row, however they come together.
+    let part = |display: &str| format!("<i style='display:{display}'>x</i>");
+    let displays = ["table-cell", "table-row", "table-row-group"];
+    for first in displays {
+        for second in displays {
+            let html = format!("{}<b id=b>y</b>{}", part(first), part(second));
+            assert_follows(&html, |doc| remove(doc, "#b"));
+            assert_follows(&html, |doc| set_style(doc, "#b", "display:none"));
+            assert_follows(&html, |doc| set_style(doc, "#b", "display:table-cell"));
+            for inserted in displays {
+                let html = format!("{}{}", part(first).replace("<i", "<i id=first"), part(second).replace("<i", "<i id=second"));
+                for place in ["#first", "#second"] {
+                    assert_follows(&html, |doc| {
+                        let cell = doc.create_element("u").unwrap();
+                        cell.set_attribute("style", &format!("display:{inserted}")).unwrap();
+                        insert(doc, "body", Some(place), &cell);
+                    });
+                }
+            }
+        }
+    }
 }
 
-/// Removing a node does not join the anonymous tables on both sides of it, so two cells that a new document puts in one row
-/// stay in two tables (docs/STUBS.md, "stylecompose part 2").
+const FIRST_LETTER: &str = "<style>.l::first-letter{color:red} .f::first-letter{float:left}</style>";
+
+/// The first letter is that of the first text, whatever comes, goes or moves.
 #[test]
-fn anonymous_tables_beside_a_node_that_leaves_stay_apart() {
-    let cell = "<i style='display:table-cell'>x</i>";
-    let doc = standards_page(&format!("{cell}<b>y</b>{cell}"));
-    let composer = Composer::attach(&doc).unwrap();
-    let between = find(&doc, "b");
-    between.parent().unwrap().remove_child(&between).unwrap();
-    composer.update();
-    let tables = |composer: &Composer| shown(&composer.root()).matches("Table (anonymous)").count();
-    let new = Composer::attach(&standards_page(&format!("{cell}{cell}"))).unwrap();
-    assert_eq!((tables(&composer), tables(&new)), (2, 1), "{}", composer.outline());
+fn the_first_letter_follows_the_first_text() {
+    for class in ["l", "f"] {
+        let assert_follows = |html: &str, change: &dyn Fn(&Document)| assert_follows(&format!("{FIRST_LETTER}{}", html.replace("class=l", &format!("class={class}"))), change);
+        // Something comes before the text that had it.
+        for tag in ["div", "span", "img", "input"] {
+            assert_follows("<div id=p class=l><b id=b>one</b> two</div>", &|doc| {
+                let new = doc.create_element(tag).unwrap();
+                let _ = new.append_child(&doc.create_text("w"));
+                insert(doc, "#p", Some("#b"), &new);
+            });
+        }
+        assert_follows("<div id=p class=l><b id=b>one</b> two</div>", &|doc| insert(doc, "#p", Some("#b"), &doc.create_text("w")));
+        // The text that had it leaves, moves to the end, or changes.
+        assert_follows("<div id=p class=l><b id=b>one</b><i>two</i></div>", &|doc| remove(doc, "#b"));
+        assert_follows("<div id=p class=l><b id=b>one</b>two</div>", &|doc| remove(doc, "#b"));
+        assert_follows("<div id=p class=l><b id=b>one</b>two</div>", &|doc| insert(doc, "#p", None, &find(doc, "#b")));
+        assert_follows("<div id=p class=l><b id=b>one</b>two</div>", &|doc| set_style(doc, "#b", "position:absolute"));
+        assert_follows("<div id=p class=l><b id=b>one</b>two</div>", &|doc| find(doc, "#b").set_text_content("'three'").unwrap());
+        // A block inside gets one of its own, or loses it.
+        assert_follows("<div id=p class=l><div id=q>one</div>two</div>", &|doc| find(doc, "#q").set_attribute("class", "l").unwrap());
+        assert_follows("<div id=p class=l><div id=q class=l>one</div>two</div>", &|doc| find(doc, "#q").set_attribute("class", "").unwrap());
+        assert_follows("<div id=p class=l><div id=q class=l>one</div>two</div>", &|doc| remove(doc, "#q"));
+        // The block gets columns, and its text a block beside it.
+        assert_follows("<div id=p class=l>one</div>", &|doc| set_style(doc, "#p", "columns:2"));
+        assert_follows("<div id=p class=l>one<div id=q>two</div></div>", &|doc| remove(doc, "#q"));
+        assert_follows("<div id=p class=l>one</div>", &|doc| insert(doc, "#p", None, &doc.create_element("p").unwrap()));
+        // The text is in a block inside, which becomes the first or no longer is; what comes before it has no letter.
+        let html = "<div id=p class=l><div id=a>one</div><div id=b>two</div></div>";
+        assert_follows(html, &|doc| remove(doc, "#a"));
+        assert_follows(html, &|doc| insert(doc, "#p", Some("#a"), &find(doc, "#b")));
+        assert_follows(html, &|doc| set_style(doc, "#a", "display:none"));
+        assert_follows(html, &|doc| set_style(doc, "#a", "position:absolute"));
+        assert_follows(html, &|doc| find(doc, "#a").set_text_content(" ").unwrap());
+        assert_follows(html, &|doc| find(doc, "#p").set_attribute("class", "").unwrap());
+        assert_follows(html, &|doc| find(doc, "#p").set_attribute("class", if class == "l" { "f" } else { "l" }).unwrap());
+        assert_follows("<div id=p class=l><i id=a style='float:left'>f</i><div>two</div></div>", &|doc| remove(doc, "#a"));
+        // An empty block has the first line too, so the text behind it is not in it. Neither is that of a box of its own.
+        assert_follows("<div id=p class=l><div id=a>one</div>two</div>", &|doc| find(doc, "#a").set_text_content("").unwrap());
+        assert_follows("<div id=p class=l><div id=a>one</div>two</div>", &|doc| set_style(doc, "#a", "overflow:hidden"));
+        assert_follows("<div id=p class=l><div id=a>one</div>two</div>", &|doc| set_style(doc, "#a", "display:table"));
+        assert_follows("<div id=p class=l><span id=a>x</span> <div>two</div></div>", &|doc| find(doc, "#a").set_text_content(" ").unwrap());
+    }
+}
+
+/// Generated content comes and goes before the text, and can have the first letter itself. The number of a counter is only known
+/// when the tree is there, and is never split (docs/DECISIONS.md, 2026-12-29).
+#[test]
+fn the_first_letter_follows_generated_content() {
+    let style = "<style>.l::first-letter{color:red} .b::before{content:'xy'} .c::before{content:counter(n)} .q::before{content:open-quote} \
+                 .m::before{content:'y';display:block}</style>";
+    let classes = ["", "b", "c", "q", "m"];
+    for before in classes {
+        for after in classes {
+            for text in ["one", "<b>one</b>two"] {
+                let html = format!("{style}<div id=p class='l {before}'>{text}</div>");
+                assert_follows(&html, |doc| find(doc, "#p").set_attribute("class", &format!("l {after}")).unwrap());
+                let html = format!("{style}<div class=l><p id=p class='{before}'>{text}</p></div>");
+                assert_follows(&html, |doc| find(doc, "#p").set_attribute("class", after).unwrap());
+            }
+        }
+    }
+}
+
+/// A list marker stands before the first line of its item, or at the start of the item when there is none.
+#[test]
+fn a_list_marker_follows_the_first_line() {
+    let style = "<style>.b::before{content:'x'} .c::before{content:counter(n)} .n::before{content:counter(n,none)} .q::before{content:open-quote}</style>";
+    for position in ["inside", "outside"] {
+        let assert_follows = |html: &str, change: &dyn Fn(&Document)| assert_follows(&format!("{style}<ul style='list-style-position:{position}'>{html}</ul>"), change);
+        for content in ["", "text", "<b>x</b>", "<a></a>", "<p>x</p>", "<p></p>", "<i style='float:left'>f</i>", "<div><p>x</p></div>", "<img>"] {
+            for tag in ["div", "b"] {
+                // Content comes to the start, and leaves.
+                assert_follows(&format!("<li id=l>{content}<u id=u></u></li>"), &|doc| {
+                    let new = doc.create_element(tag).unwrap();
+                    let _ = new.append_child(&doc.create_text("w"));
+                    let first = find(doc, "#l").first_child();
+                    find(doc, "#l").insert_before(&new, first.as_ref()).unwrap();
+                });
+                assert_follows(&format!("<li id=l><{tag} id=d>w</{tag}>{content}</li>"), &|doc| remove(doc, "#d"));
+                assert_follows(&format!("<li id=l><{tag} id=d>w</{tag}>{content}</li>"), &|doc| set_style(doc, "#d", "float:left"));
+                assert_follows(&format!("<li id=l><{tag} id=d style='float:left'>w</{tag}>{content}</li>"), &|doc| set_style(doc, "#d", ""));
+            }
+            // Generated content, also such as has its text only once the tree is there.
+            for class in ["b", "c", "n", "q"] {
+                assert_follows(&format!("<li id=l>{content}</li>"), &|doc| find(doc, "#l").set_attribute("class", class).unwrap());
+                assert_follows(&format!("<li id=l class={class}>{content}</li>"), &|doc| find(doc, "#l").set_attribute("class", "").unwrap());
+                assert_follows(&format!("<li id=l class={class}><p>{content}</p></li>"), &|doc| set_style(doc, "#l", "color:red"));
+            }
+            assert_follows(&format!("<li id=l>{content}</li>"), &|doc| set_style(doc, "#l", "columns:2"));
+        }
+    }
+}
+
+/// A counter counts the elements before it, whatever anonymous boxes are around them. Text alone in such a box between two
+/// elements does not hide the first of them.
+#[test]
+fn counters_count_across_anonymous_boxes() {
+    let style = "<style>.c{counter-increment:n} .c::before{content:counter(n)}</style>";
+    for html in ["<p class=c>a</p>text<p class=c>b</p>", "<b class=c>a</b> text <p class=c>b</p>", "<p class=c>a</p>text<b class=c>b</b>text<p class=c>c</p>"] {
+        let composer = Composer::attach(&standards_page(&format!("{style}{html}"))).unwrap();
+        let outline = composer.outline();
+        for number in 1..=html.matches("class=c").count() {
+            assert!(outline.contains(&format!("\"{number}\"")), "{html}: {number} is missing\n{outline}");
+        }
+        assert_follows(&format!("{style}{html}<div id=d></div>"), |doc| find(doc, "#d").set_attribute("class", "c").unwrap());
+        assert_follows(&format!("{style}<p id=d>x</p>{html}"), |doc| find(doc, "#d").set_attribute("class", "c").unwrap());
+        assert_follows(&format!("{style}<p id=d class=c>x</p>{html}"), |doc| remove(doc, "#d"));
+    }
 }
 
 /// A small random number generator (xorshift), so that a failing seed fails again.
@@ -223,10 +467,24 @@ fn descendants(node: &Node, out: &mut Vec<Node>) {
 }
 
 /// What random changes choose from.
+#[derive(Clone, Default)]
 struct Choices<'a> {
     styles: &'a [&'a str],
     classes: &'a [&'a str],
     tags: &'a [&'a str],
+    /// Whether nodes are inserted between any two others, or only first and last.
+    anywhere: bool,
+}
+
+/// Where a random change inserts a node in `parent`: before the child this returns, or last.
+fn place(parent: &Node, choices: &Choices, random: &mut Random) -> Option<Node> {
+    let children = std::iter::successors(parent.first_child(), Node::next_sibling);
+    if choices.anywhere {
+        let mut children: Vec<Node> = children.collect();
+        let index = random.below(children.len() + 1);
+        return if index < children.len() { Some(children.swap_remove(index)) } else { None };
+    }
+    if random.below(2) == 0 { parent.first_child() } else { None }
 }
 
 /// Makes one random change below `root` and says what it was. The same random numbers make the same change in a document
@@ -255,13 +513,13 @@ fn change(doc: &Document, root: &str, choices: &Choices, random: &mut Random) ->
             let tag = random.pick(choices.tags);
             let element = doc.create_element(tag).unwrap();
             let _ = element.append_child(&doc.create_text("w"));
-            let before = if random.below(2) == 0 { target.first_child() } else { None };
+            let before = place(target, choices, random);
             let _ = target.insert_before(&element, before.as_ref());
             format!("new {tag} in {name}")
         }
         3 if below < 40 => {
             let text = random.pick(&["x", " ", "\n", "two words", ""]);
-            let before = if random.below(2) == 0 { target.first_child() } else { None };
+            let before = place(target, choices, random);
             let _ = target.insert_before(&doc.create_text(text), before.as_ref());
             format!("text {text:?} in {name}")
         }
@@ -272,7 +530,7 @@ fn change(doc: &Document, root: &str, choices: &Choices, random: &mut Random) ->
         }
         5 if below > 0 => {
             let node = &nodes[random.below(below)];
-            let _ = target.append_child(node);
+            let _ = if choices.anywhere { target.insert_before(node, place(target, choices, random).as_ref()) } else { target.append_child(node) };
             format!("move {} into {name}", node.node_name())
         }
         _ => {
@@ -287,43 +545,162 @@ fn change(doc: &Document, root: &str, choices: &Choices, random: &mut Random) ->
     }
 }
 
-/// Changes two documents alike. One keeps its composer all along; the other gets a new one, which builds the tree from
-/// nothing, after every step.
-fn random_changes(html: &str, root: &str, seed: u64, steps: usize, choices: &Choices) -> Result<(), String> {
-    let mut random = Random::new(seed);
-    let (kept, rebuilt) = (page(html), page(html));
-    let composer = Composer::attach(&kept).unwrap();
-    let mut log = Vec::new();
-    for _ in 0..steps {
-        for _ in 0..1 + random.below(2) {
-            let mut same = random.clone();
-            log.push(change(&kept, root, choices, &mut random));
-            change(&rebuilt, root, choices, &mut same);
-        }
-        composer.update();
-        let new = Composer::attach(&rebuilt).unwrap();
-        compare(&shown(&composer.root()), &shown(&new.root()), &format!("seed {seed}, after: {}", log.join("; ")))?;
+/// The changes of a series, each as the state of the random numbers before it. The changes of one step are made together, and
+/// one update follows them.
+type Series = Vec<Vec<Random>>;
+
+/// What keeps the tree of a document up to date.
+trait Updated {
+    fn attach(doc: &Document) -> Self;
+    fn update(&self);
+    fn root(&self) -> Renderer;
+}
+
+impl Updated for Composer {
+    fn attach(doc: &Document) -> Composer {
+        Composer::attach(doc).unwrap()
+    }
+    fn update(&self) {
+        Composer::update(self);
+    }
+    fn root(&self) -> Renderer {
+        Composer::root(self)
+    }
+}
+
+impl Updated for RenderTree {
+    fn attach(doc: &Document) -> RenderTree {
+        RenderTree::build(doc).unwrap()
+    }
+    fn update(&self) {
+        RenderTree::update(self);
+    }
+    fn root(&self) -> Renderer {
+        RenderTree::root(self)
+    }
+}
+
+/// Two documents that change alike. One keeps its tree all along; the other gets a new one, built from nothing, after every step.
+struct Pair<T> {
+    kept: Document,
+    rebuilt: Document,
+    tree: T,
+    log: String,
+}
+
+impl<T: Updated> Pair<T> {
+    fn new(html: &str) -> Pair<T> {
+        let kept = page(html);
+        let tree = T::attach(&kept);
+        Pair { kept, rebuilt: page(html), tree, log: String::new() }
+    }
+
+    fn change(&mut self, root: &str, choices: &Choices, random: &mut Random) {
+        let mut same = random.clone();
+        let before = find(&self.kept, root).serialize_node();
+        let what = change(&self.kept, root, choices, random);
+        change(&self.rebuilt, root, choices, &mut same);
+        self.log += &format!("{before}\n    {what}\n");
+    }
+
+    /// Updates the kept tree and compares it with a new one.
+    fn check(&mut self, root: &str) -> Result<(), String> {
+        self.tree.update();
+        self.log += "    update\n";
+        let new = T::attach(&self.rebuilt);
+        let what = format!("{}{}", self.log, find(&self.kept, root).serialize_node());
+        compare(&shown(&self.tree.root()), &shown(&new.root()), &what)
+            .map_err(|difference| format!("{difference}\n--- all of the updated tree\n{}--- all of the new tree\n{}", self.tree.root().outline(), new.root().outline()))
+    }
+}
+
+/// Makes the changes of a series. The error says after which step the trees differ, and how.
+fn run<T: Updated>(html: &str, root: &str, series: &Series, choices: &Choices) -> Result<(), (usize, String)> {
+    let mut pair = Pair::<T>::new(html);
+    for (step, changes) in series.iter().enumerate() {
+        changes.iter().for_each(|random| pair.change(root, choices, &mut random.clone()));
+        pair.check(root).map_err(|difference| (step, difference))?;
     }
     Ok(())
 }
 
-/// Random changes for each seed. The seeds that end in a tree a new document does not get must be exactly the `known` ones:
-/// one more is a regression, and one that no longer differs has to leave the list.
-fn assert_only_known_seeds_differ(seeds: std::ops::Range<u64>, steps: usize, choices: &Choices, known: &[u64]) {
-    let mut known = known.to_vec();
-    known.sort();
-    let mut differ = Vec::new();
-    let mut messages = Vec::new();
-    for seed in seeds {
-        if let Err(message) = random_changes(FUZZ_PAGE, "#root", seed, steps, choices) {
-            if !known.contains(&seed) {
-                messages.push(message);
+/// The shortest series this finds that still ends in different trees: steps and changes are left out one by one while the
+/// trees still differ. The changes that are left can be other ones than before, since a change picks from the nodes there are.
+fn shortened<T: Updated>(html: &str, root: &str, mut series: Series, choices: &Choices) -> String {
+    let (step, mut message) = run::<T>(html, root, &series, choices).unwrap_err();
+    series.truncate(step + 1);
+    let mut size = series.len().div_ceil(2);
+    loop {
+        let mut start = 0;
+        while start < series.len() {
+            let mut shorter = series.clone();
+            shorter.drain(start..(start + size).min(series.len()));
+            match run::<T>(html, root, &shorter, choices) {
+                Err((step, shorter_message)) => {
+                    shorter.truncate(step + 1);
+                    (series, message) = (shorter, shorter_message);
+                }
+                Ok(()) => start += size,
             }
-            differ.push(seed);
+        }
+        if size == 1 {
+            break;
+        }
+        size = size.div_ceil(2);
+    }
+    for step in 0..series.len() {
+        if step < series.len() && series[step].len() == 2 {
+            for left_out in [0, 1] {
+                let mut shorter = series.clone();
+                shorter[step].remove(left_out);
+                if let Err((step, shorter_message)) = run::<T>(html, root, &shorter, choices) {
+                    shorter.truncate(step + 1);
+                    (series, message) = (shorter, shorter_message);
+                    break;
+                }
+            }
         }
     }
-    messages.truncate(10);
-    assert!(differ == known, "the seeds that differ are {differ:?}, the known ones {known:?}\n{}", messages.join("\n"));
+    message
+}
+
+/// Makes random changes until the trees differ. The error is the series that ends there.
+fn random_changes<T: Updated>(html: &str, root: &str, seed: u64, steps: usize, choices: &Choices) -> Result<(), Series> {
+    let mut random = Random::new(seed);
+    let mut pair = Pair::<T>::new(html);
+    let mut series = Series::new();
+    for _ in 0..steps {
+        let mut changes = Vec::new();
+        for _ in 0..1 + random.below(2) {
+            changes.push(random.clone());
+            pair.change(root, choices, &mut random);
+        }
+        series.push(changes);
+        if pair.check(root).is_err() {
+            return Err(series);
+        }
+    }
+    Ok(())
+}
+
+/// Random changes for each seed, which must all end in the tree a new document gets. With the seeds of `ends`, nodes are inserted
+/// first and last in others; with those of `anywhere`, also between them.
+fn assert_no_seed_differs<T: Updated>(ends: Range<u64>, anywhere: Range<u64>, steps: usize, choices: &Choices) {
+    let mut differ = Vec::new();
+    for (seeds, anywhere) in [(ends, false), (anywhere, true)] {
+        let choices = Choices { anywhere, ..choices.clone() };
+        for seed in seeds {
+            if let Err(series) = random_changes::<T>(FUZZ_PAGE, "#root", seed, steps, &choices) {
+                differ.push((seed, series, choices.clone()));
+            }
+        }
+    }
+    let seeds: Vec<u64> = differ.iter().map(|(seed, ..)| *seed).collect();
+    // Making a series shorter takes a while.
+    let messages = differ.into_iter().take(12).map(|(seed, series, choices)| {
+        format!("seed {seed}, made shorter:\n{}", shortened::<T>(FUZZ_PAGE, "#root", series, &choices))
+    });
+    assert!(seeds.is_empty(), "{} seeds differ: {seeds:?}\n\n{}", seeds.len(), messages.collect::<Vec<_>>().join("\n\n"));
 }
 
 const FUZZ_PAGE: &str = "<!DOCTYPE html><style>.b::before{content:'x'} .a::after{content:'z'} .l::first-letter{color:red} \
@@ -391,19 +768,19 @@ fn leftovers_of_an_earlier_state_are_left_out() {
     }
 }
 
-#[test]
-fn random_changes_to_blocks_and_inlines() {
-    let choices = Choices {
+fn blocks_and_inlines() -> Choices<'static> {
+    Choices {
         styles: &["", "display:block", "display:inline", "display:none", "display:flex", "display:inline-block", "position:absolute", "float:left", "color:red", "white-space:pre"],
         classes: &["", "b", "a", "m"],
         tags: &["div", "span", "p"],
-    };
-    let known = [
-        2, 35, 39, 66, 81, 95, // A floating or positioned box beside the text before it.
-        54, // Two texts stay on two lines when the block between them begins to float.
-        16, 42, 52, 57, // White space after a block that left.
-    ];
-    assert_only_known_seeds_differ(1..100, 40, &choices, &known);
+        ..Default::default()
+    }
+}
+
+#[test]
+fn random_changes_to_blocks_and_inlines() {
+    let choices = blocks_and_inlines();
+    assert_no_seed_differs::<Composer>(1..100, 3000..3400, 40, &choices);
 }
 
 /// Everything with its own rules for boxes, except `::first-letter`, which is below.
@@ -415,36 +792,27 @@ fn special_boxes<'a>(classes: &'a [&'a str]) -> Choices<'a> {
         ],
         classes,
         tags: &["div", "span", "p", "li", "table", "td", "input", "button", "ruby", "rt", "fieldset", "legend"],
+        ..Default::default()
     }
 }
 
-/// The known differences are WebKit's (docs/STUBS.md, "stylecompose part 2").
 #[test]
 fn random_changes_to_tables_lists_columns_and_controls() {
-    let known = [
-        // The list marker is in another box. In 1001, 1052 and 1056 the new document is the one that is off: its marker is
-        // placed before the counter in `::before` has its text, so `::before` looks empty.
-        1001, 1042, 1052, 1056, //
-        1008, // A counter is one higher than in the new document.
-        1032, 1070, 1083, 1098, // White space after a block that left.
-        1036, 1084, 1092, // Anonymous table parts stay apart when what was between them leaves.
-        1062, 1077, // Anonymous table parts stay around white space.
-        1082, 1095, // A floating or positioned box beside the text before it.
-    ];
-    assert_only_known_seeds_differ(1000..1100, 40, &special_boxes(&["", "b", "a", "c", "q", "m"]), &known);
+    let choices = special_boxes(&["", "b", "a", "c", "q", "m"]);
+    assert_no_seed_differs::<Composer>(1000..1100, 4000..4400, 40, &choices);
 }
 
-/// WebKit keeps the box of a first letter when something other than text comes before it, and does not always find the
-/// new first letter then (the FIXME in `RenderBlock::firstLetterAndContainer`; docs/STUBS.md, "stylecompose part 2").
-/// Almost one in three of these long random edits ends in such a tree or in one of those above, and one (2023) with a text
-/// beside the columns of a button instead of in them.
 #[test]
 fn random_changes_with_first_letters() {
-    let known = [
-        2000, 2001, 2008, 2012, 2013, 2015, 2019, 2020, 2023, 2024, 2026, 2030, 2034, 2041, 2043, 2046, 2051, 2053, 2059, 2065, 2066, 2067, 2079, 2080,
-        2083, 2087, 2092, 2094, 2095, 2098, 2099,
-    ];
-    assert_only_known_seeds_differ(2000..2100, 40, &special_boxes(&["", "b", "a", "l", "c", "q", "m"]), &known);
+    let choices = special_boxes(&["", "b", "a", "l", "c", "q", "m"]);
+    assert_no_seed_differs::<Composer>(2000..2100, 6000..6400, 40, &choices);
+}
+
+/// `RenderTree::update` has no composer, and compares the whole document with its tree instead.
+#[test]
+fn random_changes_without_a_composer() {
+    assert_no_seed_differs::<RenderTree>(0..0, 7000..7100, 40, &blocks_and_inlines());
+    assert_no_seed_differs::<RenderTree>(0..0, 8000..8100, 40, &special_boxes(&["", "b", "a", "l", "c", "q", "m"]));
 }
 
 /// WebKit's own render tree test pages, which the engine job compares with WebKit's expected results. Here they are input:
@@ -459,21 +827,20 @@ fn dump_pages() -> Vec<(String, String)> {
 #[test]
 fn webkits_pages_compose_and_follow_random_changes() {
     let pages = dump_pages();
-    assert!(pages.len() >= 93, "{} pages", pages.len());
+    assert!(pages.len() >= 95, "{} pages", pages.len());
     let choices = Choices {
         styles: &["", "display:block", "display:inline", "display:none", "display:flex", "position:absolute", "float:left", "color:red"],
         classes: &["", "a", "b"],
         tags: &["div", "span", "p"],
+        ..Default::default()
     };
-    // A floating or positioned box beside the text before it, as in the test of that name.
-    let known = ["fast/block/float/nested-clearance.html", "fast/css/line-height-font-order.html"];
     let (mut differ, mut messages) = (Vec::new(), Vec::new());
     for (i, (name, html)) in pages.iter().enumerate() {
         fresh_outline(&page(html), name);
-        if let Err(difference) = random_changes(html, "body", 5000 + i as u64, 12, &choices) {
+        if let Err(series) = random_changes::<Composer>(html, "body", 5000 + i as u64, 12, &choices) {
             differ.push(name.as_str());
-            messages.push(format!("{name}, {difference}"));
+            messages.push(format!("{name}, {}", shortened::<Composer>(html, "body", series, &choices)));
         }
     }
-    assert!(differ == known, "the pages that differ are {differ:?}, the known ones {known:?}\n{}", messages.join("\n"));
+    assert!(differ.is_empty(), "the pages that differ are {differ:?}\n{}", messages.join("\n\n"));
 }
