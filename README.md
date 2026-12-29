@@ -121,7 +121,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 
 | Part | Today |
 |---|---|
-| Document | Works on its own: parse, search, change and write HTML |
+| Document | Done: parse, search, change and write HTML, on its own |
 | Style | Works: selectors, the cascade, computed styles, and animations on a clock your program holds |
 | Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet, and [some pages stop the program](docs/KNOWN-ISSUES.md) (KI-72) |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
@@ -165,7 +165,7 @@ Two results, which test different things and are not added together:
 | Loading of style sheets, fonts and images | none | n/a | 72 of 134 | 53.7% | 54 of 90 | 60.0% |
 | **All** | **33,061 of 35,268** | **93.7%** | **262,454 of 324,048** | **81.0%** | **32,736 of 41,578** | **78.7%** |
 
-Measured on 2026-12-29 at commit [`6a339582`](https://github.com/Daftscientist/margen/commit/6a3395822dcc9ff0063f5e86df47c72e3e6b5240), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-29 at commit [`403ed694`](https://github.com/Daftscientist/margen/commit/403ed69448b8b2b98dccc58f5c512de4b772ba20), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>

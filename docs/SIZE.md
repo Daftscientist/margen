@@ -65,7 +65,7 @@ Compared with `b5cfc576e`, the workspace gained `margen-platform`, `margen-host-
 
 ### Limits added and raised on 2026-12-23
 
-The check needed a Depot login that the repository does not have, so it measured nothing. Crates had joined without a limit and others had grown past theirs. All packages were measured again on GitHub's runners, on Linux x86-64, together with part 3 of the platforms work ([DECISIONS.md](DECISIONS.md)). Each new limit is the measurement plus 5% or 16 KiB, whichever is larger. The other limits stay as they were.
+The check needed a remote builder that the repository does not have, so it measured nothing. Crates had joined without a limit and others had grown past theirs. All packages were measured again on GitHub's runners, on Linux x86-64, together with part 3 of the platforms work ([DECISIONS.md](DECISIONS.md)). Each new limit is the measurement plus 5% or 16 KiB, whichever is larger. The other limits stay as they were.
 
 Seven packages had no limit:
 

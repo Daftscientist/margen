@@ -78,7 +78,7 @@ The engine job runs `margen_axtree_plumbing`, this crate's test on the whole eng
 
 **Not yet:**
 
-- **A tree from a `Window`.** The public API is the web's, from one `Window` ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)). The Rust API here takes a `domtree` document; a function that takes a window, and the other languages, come with the layout engine on the `Window`.
+- **A tree from a `Window`.** The public API is the web's, from one `Window` ([docs/BINDINGS.md](../../docs/BINDINGS.md#the-public-api-decided-2026-12-21)). The Rust API here takes a `domtree` document; a function that takes a window, and the other languages, are not there yet.
 - **Notifications.** The tree follows the document at `update()`; the crate does not tell your program which objects changed. In the engine a platform bridge hears them (`AXPlatformBridge.h`).
 - **Acting on objects** (press, set a value, scroll to) from Rust. Do it on the node: `Object::node()`.
 - What was left out on purpose is in [docs/STUBS.md](../../docs/STUBS.md) ("axtree"), and the plan in [docs/plans/axtree.md](../../docs/plans/axtree.md).

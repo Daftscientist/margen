@@ -73,7 +73,7 @@ The path is as wide as its narrowest crate. A page that needs one of these gets 
 | Tables | Laid out since the second part of `boxlayout` (2026-12-22) and painted as the boxes they are made of: the background, border and text of the table and of each cell. No reference page checks a table yet, and collapsed borders are not tested in either crate | `boxlayout`, `boxpaint`, and a reference page here |
 | `opacity` below 1 | `render` returns `Error::NotSupported` | `paintlist` (transparency layers in its Rust interface) |
 | Background images and gradients, `border-radius`, `box-shadow`, `outline`, `text-shadow`, transforms, filters, list markers | Painted without them; each is listed in `Picture::not_painted` | `boxpaint`, until this example paints with WebKit's own painters ([`paintcompose`](../../crates/paintcompose/README.md)), which paint all of them but cannot be linked into a program yet |
-| Style sheets, fonts and images in other files | Not loaded: the page must carry its style | A program that fetches them; the crates do no I/O |
+| Style sheets, fonts and images in other files | Not loaded: the page must carry its style | This example. A `Window` can load them, with the `Load` engine ([LOADING.md](../../docs/LOADING.md)) |
 
 [docs/STUBS.md](../../docs/STUBS.md) has the full list with what each waits for, under "First pixels".
 
