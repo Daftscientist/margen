@@ -46,9 +46,8 @@ interfaces/Animatable/getAnimations.html	29/34	0qUP1l8Q4X8X4r1L5ENz6rdq74bC7lN39
 	F	Throws SyntaxError for a…ent selector~GZp_
 interfaces/Animation/animation-range-invalid.html	0/11	0Zr82XQ05vbSAfYVCwyuIheESsGA_prubKWSnWaIpN7r
 interfaces/Animation/cancel-event-on-element-removal.html	1/1	Uqyt
-interfaces/Animation/commitStyles.html	33/36	2VGY3UR561_h7eT_AkkhIFH-KAe5KjC_PvduPwJHS2BUSWV5TdxFUQqiUirE_Jwx_zYvbzusgCYulKPglYgymISWoMFaoot4p8Nmq6giqIXUrnHUtLnnu8g5x-7myzg4zGjn
+interfaces/Animation/commitStyles.html	34/36	2VGY3UR561_h7eT_AkkhIFH-IZ78KAe5KjC_PvduPwJHS2BUSWV5TdxFUQqiUirE_Jwx_zYvbzusgCYulKPglYgymISWoMFaoot4p8Nmq6giqIXUrnHUtLnnu8g5x-7myzg4zGjn
 	F	Commits matrix-interpola…e transforms~vcVz
-	F	Commits relative line-height
 	F	Commits transforms
 interfaces/Animation/constructor.html	8/10	140V4F5YCPr1IIFXZZuJmTxws5d1wtmQ
 	T	
@@ -283,8 +282,7 @@ responsive/to-color-change.html	11/13	O9_oP84bcSiGkdi1njtur2s_tr_qwZqUxF--xXTxyv
 	F	Fill color responsive to…olor changes~itcQ
 	F	Stroke color responsive …olor changes~jvOr
 responsive/to-inherited-change.html	3/3	FNEOZgc7qTgR
-responsive/to-style-change.html	1/3	YBrU
-	F	Numbers responsive to style changes
+responsive/to-style-change.html	2/3	YBrUeBBU
 	F	Percentages responsive t…tyle changes~kudg
 responsive/transform.html	0/1	i7fM
 responsive/translate.html	1/1	6Nl9

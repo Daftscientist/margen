@@ -1539,9 +1539,7 @@ grid-items/grid-item-dynamic-min-contribution-001.html	0/7	-x6M0UDiCTTMYWck_yieb
 grid-items/grid-item-fixed-margin-001.html	0/4	J304WmCUmYqdpScv
 grid-items/grid-item-fixed-max-height-001.html	0/1	mYqd
 grid-items/grid-item-fixed-max-width-001.html	1/1	mYqd
-grid-items/grid-item-min-auto-size-001.html	2/4	Jf1BobNk
-	F	Computed min-width/min-h…a grid item.~-K1G
-	F	Computed min-width/min-h…a grid item.~dzkd
+grid-items/grid-item-min-auto-size-001.html	4/4	-K1GJf1BdzkdobNk
 grid-items/grid-item-min-block-size-dynamic-container-shrink-001.html	0/1	Upyl
 grid-items/grid-item-min-contribution-behaves-as-auto-001.html	0/2	KBsB_SKr
 grid-items/grid-item-min-height-border-box-001.html	6/14	4qfLB5YARrGChIz8xYpUz-gh

@@ -182,9 +182,8 @@ The CSS object model works on the crate's own engine, through WebKit's own objec
 
 What is left, in the order it is likely to be wanted:
 
-1. `Window` and `Document` objects for the public API, and `attachShadow()` in the Rust API (shadow roots work in the
-   C functions).
-2. `CSSStyleSheet.replace()` and `@import`, once scripts and fetching on the `Window` exist (DECISIONS, 2026-12-21).
+1. `Window` and `Document` objects for the public API: done, in the `margen` crate. `attachShadow()` is in the web API of `domtree`.
+2. `CSSStyleSheet.replace()`, which needs promises in the web API. `@import` loads in a `Window` with the `Load` engine.
 3. Container size queries, which need layout.
 4. The rest of the list above: items 3, 4 and 6, and precise invalidation in place of dropping cached styles.
 

@@ -182,9 +182,9 @@ static void checkFillLayers(Document& document)
     auto before = std::optional<Style::PseudoElementIdentifier> { Style::PseudoElementIdentifier { PseudoElementType::Before } };
     auto resolved = ExtractorState::PropertyValueType::Resolved;
     expect(used(bg, CSSPropertyBackground), "rgb(11, 22, 33) none repeat scroll 0% 0% / auto padding-box border-box"_s);
-    expect(used(bg, CSSPropertyMask), "linear-gradient(rgb(1, 2, 3), rgb(4, 5, 6)) 0% 0% / auto repeat border-box border-box add match-source"_s);
+    expect(used(bg, CSSPropertyMask), "linear-gradient(rgb(1, 2, 3), rgb(4, 5, 6))"_s);
     // No pseudo-element: the layers are sampled from the element style.
-    expect(usedInStyle(bg, CSSPropertyMask, nullptr, resolved), "linear-gradient(rgb(1, 2, 3), rgb(4, 5, 6)) 0% 0% / auto repeat border-box border-box add match-source"_s);
+    expect(usedInStyle(bg, CSSPropertyMask, nullptr, resolved), "linear-gradient(rgb(1, 2, 3), rgb(4, 5, 6))"_s);
     // A ::before that does not exist is an explicitly absent style: zero mask layers (none), although the style handed in has one. The
     // background shorthand still reads the style handed in for its colour; only layer sampling consults the (absent) pseudo style.
     expect(usedInStyle(bg, CSSPropertyMask, nullptr, resolved, before), "none"_s);

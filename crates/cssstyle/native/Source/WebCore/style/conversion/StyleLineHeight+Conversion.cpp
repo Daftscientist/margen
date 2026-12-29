@@ -91,10 +91,7 @@ auto CSSValueConversion<LineHeight>::operator()(BuilderState& state, const CSSVa
         // the inner element should have a line-height of 150px. Therefore, we map percentages to Fixed
         // values and raw numbers to percentages.
 
-        // FIXME: percentage should not be restricted to an integer here.
-        auto percentageValue = static_cast<int>(percentage.value);
-
-        return LineHeight::Fixed { CSS::clampToRangeOf<LineHeight::Fixed>((percentageValue * percentageBasis() * zoomFactor().value) / 100.0) };
+        return LineHeight::Fixed { CSS::clampToRangeOf<LineHeight::Fixed>((percentage.value * percentageBasis() * zoomFactor().value) / 100.0) };
     };
 
     auto handleCalc = [&](const StyleSpecified::Calc& calc) {
