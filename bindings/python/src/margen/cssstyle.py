@@ -45,6 +45,9 @@ from .web import (
     CSSViewTransitionRule,
     DOMCSSCustomPropertyDescriptor,
     MediaList,
+    MediaQueryList,
+    MediaQueryListEvent,
+    MediaQueryListEventInit,
     StyleSheet,
     StyleSheetList,
 )
@@ -90,6 +93,9 @@ __all__ = [
     "CSSViewTransitionRule",
     "DOMCSSCustomPropertyDescriptor",
     "MediaList",
+    "MediaQueryList",
+    "MediaQueryListEvent",
+    "MediaQueryListEventInit",
     "StyleSheet",
     "StyleSheetList",
 ]

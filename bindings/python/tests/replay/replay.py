@@ -27,6 +27,7 @@ import re
 import sys
 
 import margen
+from margen import _runtime
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".."))
 with open(os.path.join(ROOT, "crates", "margen", "webapi", "api.json"), encoding="utf-8") as f:
@@ -109,9 +110,6 @@ def json_number(v):
 
 
 # ---- Arguments and results -------------------------------------------------------------------------------------------
-
-mutation_callbacks = {}   # callback number -> the function given to MutationObserver
-
 
 # What C has in a struct's member that nothing was written to.
 UNSET = {"bool": False, "string": "", "u16": 0, "i32": 0, "u32": 0, "f32": 0.0, "f64": 0.0}
@@ -244,7 +242,6 @@ def mutation_callback(callback_id):
     def callback(records, observer):
         call_back(callback_id, [[number_of(record) for record in records], number_of(observer)])
 
-    mutation_callbacks[callback_id] = callback
     return callback
 
 
@@ -285,6 +282,14 @@ class Member:
 
     def call(self, args):
         """Makes the call with the arguments of the C function, self or the document first, and returns the answer."""
+        if self.name == "value_as_date":   # a `datetime` in Python, which has no moment for JavaScript's invalid Date
+            owner = object_as(args[0], self.interface)
+            if self.kind == "getter":
+                return json_number(_runtime.milliseconds_of(owner.value_as_date))
+            if args[1] == "NaN":
+                raise NotInApi("Python: a datetime is always a moment")
+            owner.value_as_date = _runtime.date_of(args[1])
+            return None
         if self.kind == "getter":
             return from_python(self.returns, getattr(object_as(args[0], self.interface), self.name))
         if self.kind == "setter":
@@ -328,6 +333,8 @@ def run(step):
     if op == "computed_style":
         element, pseudo_element = step["args"]
         return number_of(window[0].get_computed_style(object_as(element, "Element"), pseudo_element))
+    if op == "match_media":
+        return number_of(window[0].match_media(*step["args"]))
     if op == "advance":
         window[0].advance(step["ms"])
         return None
@@ -336,11 +343,8 @@ def run(step):
         # the same one to several calls.
         callback_id = step["cb"]
         return number_of(lambda argument: call_back(callback_id, [number_of(argument)]))
-    if op == "deliver":
-        # As the host's event loop: the engine queues the records and has no call to deliver them (see the C replayer).
-        callback = mutation_callbacks[step["cb"]]
-        callback([objects[record["o"]] for record in step["records"]], objects[step["observer"]["o"]])
-        return None
+    if op == "run_tasks":
+        return window[0].run_tasks()
     raise NotInApi("unknown step")
 
 

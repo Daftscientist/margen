@@ -6,7 +6,7 @@
  * or leave "dom" out of `lib` in tsconfig.json.
  */
 
-import type { AddEventListenerOptions, CSSStyleProperties, Document, Element, Event, EventListener, EventListenerOptions } from './web';
+import type { AddEventListenerOptions, CSSStyleProperties, Document, Element, Event, EventListener, EventListenerOptions, MediaQueryList } from './web';
 import type { Controls } from './loader';
 
 export * from './web';
@@ -132,13 +132,29 @@ export class Window {
   /** The live computed style of an element of this window. Needs the `Style` engine. */
   getComputedStyle(element: Element, pseudoElement?: string | null): CSSStyleProperties;
   /**
+   * Whether the window fits a media query, now and whenever that changes: a `change` event comes when the answer does
+   * (`resizeTo`). The window keeps a list that has a listener. Needs the `Style` engine.
+   */
+  matchMedia(query: string): MediaQueryList;
+  /**
+   * Gives the window another viewport, in CSS pixels. Styles, geometry and media queries are those of the new size when it
+   * returns. There is no `resize` event.
+   */
+  resizeTo(width: number, height: number): void;
+  /**
    * Moves the window's clock forward and runs the animations to that time, with their events. The clock starts at 0 and
    * nothing else moves it. One call is one frame, however long. Needs the `Animations` engine.
    */
   advance(milliseconds: number): void;
   /**
+   * Runs what waits in the window, as a browser does when a script has ended: the callbacks of mutation observers, and the
+   * `slotchange`, `toggle` and `select` events. Returns whether anything ran. `advance` and `loaded` do it too, and nothing
+   * else does. Throws an `InvalidStateError` in a callback.
+   */
+  runTasks(): boolean;
+  /**
    * Loads the page: fulfilled when every style sheet, font and image it asked for has arrived or failed. The document is
-   * then complete and the window's `load` event has fired. Without a `Load` engine there is nothing to wait for.
+   * then complete and the window's `load` event has fired. Without a `Load` engine it only runs what waits (`runTasks`).
    */
   loaded(): Promise<void>;
   /** The page's `load` event fires here, and events that bubble past the document arrive here. */

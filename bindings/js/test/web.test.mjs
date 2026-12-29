@@ -518,4 +518,61 @@ await engineCheck('workers drop nodes with listeners at the same time, and each 
   }
 });
 
+await engineCheck('a date is a Date', () => {
+  const field = page().document.createElement('input');
+  field.type = 'date';
+  field.value = '2026-12-29';
+  assert.deepEqual(field.valueAsDate, new Date(Date.UTC(2026, 11, 29)));
+  field.valueAsDate = new Date(Date.UTC(2027, 0, 2, 23));
+  assert.equal(field.value, '2027-01-02');
+  field.valueAsDate = null;
+  assert.deepEqual([field.value, field.valueAsDate], ['', null]);
+  assert.throws(() => { field.valueAsDate = '2027-01-02'; }, TypeError);
+});
+
+await engineCheck('the entries of a form', () => {
+  const { document } = page();
+  const data = new margen.FormData(document, document.querySelector('form'));
+  data.append('tag', 'a');
+  data.append('tag', 'b');
+  const entries = [['q', 'one'], ['tag', 'a'], ['tag', 'b']];
+  assert.deepEqual([...data], entries);
+  assert.deepEqual([...data.entries()], entries);
+  assert.deepEqual([...data.keys()], ['q', 'tag', 'tag']);
+  const seen = [];
+  data.forEach((value, name, all) => seen.push([name, value, all === data]));
+  assert.deepEqual(seen, entries.map((entry) => [...entry, true]));
+  assert.deepEqual([data.getAll('tag'), data.get('nothing')], [['a', 'b'], null]);
+});
+
+await engineCheck('the window keeps a media query that someone listens to', () => {
+  const { window } = page();
+  const heard = [];
+  (() => {
+    const wide = window.matchMedia('(min-width: 700px)');
+    assert.equal(wide.matches, true);
+    wide.addEventListener('change', (event) => heard.push([event instanceof margen.MediaQueryListEvent, event.matches, event.media]));
+  })();
+  Bun.gc(true);
+  window.resizeTo(500, 600);
+  window.resizeTo(400, 600);
+  assert.deepEqual(heard, [[true, false, '(min-width: 700px)']]);
+  assert.deepEqual([window.innerWidth, window.innerHeight], [400, 600]);
+  window.close();
+});
+
+await engineCheck('the callback of an observer gets the records and the observer', () => {
+  const { window, document, card } = page();
+  const calls = [];
+  const observer = new margen.MutationObserver(document, (records, own) => calls.push([records.map((record) => record.type), own === observer]));
+  observer.observe(card, { childList: true, attributes: true });
+  card.appendChild(document.createElement('i'));
+  card.id = 'bea';
+  assert.deepEqual(calls, [], 'nothing runs by itself');
+  assert.equal(window.runTasks(), true);
+  assert.deepEqual(calls, [[['childList', 'attributes'], true]]);
+  assert.equal(window.runTasks(), false);
+  window.close();
+});
+
 console.log(`bun web API: ${passed} checks passed${engine ? '' : ' (the engine is not in this library: its checks were skipped)'}`);

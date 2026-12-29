@@ -41,7 +41,7 @@ const show_nothing = () => {};
 const show_finished = () => console.log("done");
 const [show_flag, show_whole, show_number] = [show, show, show];
 const [show_maybe_flag, show_maybe_whole, show_maybe_number] = [show, show, show];
-const [show_maybe_text, show_maybe_texts, show_maybe_node] = [show_text, show_texts, show_node].map(maybe);
+const [show_maybe_text, show_maybe_texts, show_maybe_count, show_maybe_node] = [show_text, show_texts, show_count, show_node].map(maybe);
 
 function makeShadowRoot(window) {
   const root = window.document.querySelector("#host").attachShadow({ mode: "open" });

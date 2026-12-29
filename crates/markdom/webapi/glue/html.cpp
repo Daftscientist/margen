@@ -2304,6 +2304,19 @@ MARGEN_API void margen_assigned_nodes_options_default(margen_assigned_nodes_opti
     out->flatten = false;
 }
 
+MARGEN_API void margen_command_event_init_default(margen_command_event_init* out)
+{
+    if (!out)
+        return;
+    std::memset(out, 0, sizeof(*out));
+    out->struct_size = sizeof(*out);
+    out->bubbles = false;
+    out->cancelable = false;
+    out->composed = false;
+    out->trusted = false;
+    out->command = margen_str { "", 0 };
+}
+
 MARGEN_API void margen_focus_options_default(margen_focus_options* out)
 {
     if (!out)
@@ -2393,6 +2406,31 @@ MARGEN_API void margen_radio_node_list_or_element_result_clear(margen_radio_node
     }
     std::memset(value, 0, sizeof(*value));
     value->tag = MARGEN_RADIO_NODE_LIST_OR_ELEMENT_NONE;
+}
+
+MARGEN_API margen_status margen_command_event_new(margen_str type, const margen_command_event_init* event_init_dict, margen_command_event** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_command_event_new, type, event_init_dict, result);
+    auto v_1 = WTF::AtomString { fromC(type) };
+    WebCore::CommandEvent::Init v_2;
+    if (auto s = dictFromC(event_init_dict, v_2)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_command_event*>([&]() -> decltype(auto) { return WebCore::CommandEvent::create(WTF::move(v_1), WTF::move(v_2)); }, result);
+}
+
+MARGEN_API margen_element* margen_command_event_source(margen_command_event* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_command_event_source, self);
+    auto& impl = fromHandle<margen_command_event>(self);
+    return callDirect<margen_element*>([&]() -> decltype(auto) { return impl.source(); });
+}
+
+MARGEN_API margen_string margen_command_event_command(margen_command_event* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_command_event_command, self);
+    auto& impl = fromHandle<margen_command_event>(self);
+    return nonNull(callDirect<margen_string>([&]() -> decltype(auto) { return impl.command(); }));
 }
 
 MARGEN_API margen_status margen_dom_implementation_create_html_document(margen_dom_implementation* self, margen_str title, margen_html_document** result)
@@ -2846,6 +2884,28 @@ MARGEN_API margen_status margen_form_data_delete(margen_form_data* self, margen_
     return call([&]() -> decltype(auto) { return impl.remove(WTF::move(v_1)); });
 }
 
+MARGEN_API margen_status margen_form_data_get(margen_form_data* self, margen_str name, margen_string* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_form_data_get, self, name, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_form_data>(self);
+    auto v_1 = fromC(name);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string>([&]() -> decltype(auto) { return margen::glue::formDataValue(impl, WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_form_data_get_all(margen_form_data* self, margen_str name, margen_string_array* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_form_data_get_all, self, name, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_form_data>(self);
+    auto v_1 = fromC(name);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string_array>([&]() -> decltype(auto) { return margen::glue::formDataValues(impl, WTF::move(v_1)); }, result);
+}
+
 MARGEN_API margen_status margen_form_data_has(margen_form_data* self, margen_str name, bool* result)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_form_data_has, self, name, result);
@@ -2865,6 +2925,26 @@ MARGEN_API margen_status margen_form_data_set(margen_form_data* self, margen_str
     auto v_1 = fromC(name);
     auto v_2 = fromC(value);
     return call([&]() -> decltype(auto) { return impl.set(WTF::move(v_1), WTF::move(v_2)); });
+}
+
+MARGEN_API margen_status margen_form_data_keys(margen_form_data* self, margen_string_array* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_form_data_keys, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_form_data>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string_array>([&]() -> decltype(auto) { return margen::glue::formDataNames(impl); }, result);
+}
+
+MARGEN_API margen_status margen_form_data_values(margen_form_data* self, margen_string_array* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_form_data_values, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_form_data>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_string_array>([&]() -> decltype(auto) { return margen::glue::allFormDataValues(impl); }, result);
 }
 
 MARGEN_API margen_status margen_form_data_event_new(margen_str type, const margen_form_data_event_init* event_init_dict, margen_form_data_event** result)
@@ -4238,6 +4318,17 @@ MARGEN_API margen_status margen_html_div_element_set_align(margen_html_div_eleme
     auto& impl = fromHandle<margen_html_div_element>(self);
     auto v_1 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::alignAttr, WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_html_document_named_item(margen_html_document* self, margen_str name, margen_element_or_html_collection_result* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_document_named_item, self, name, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_document>(self);
+    auto v_1 = WTF::AtomString { fromC(name) };
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_element_or_html_collection_result>([&]() -> decltype(auto) { return margen::glue::documentNamedItem(impl, WTF::move(v_1)); }, result);
 }
 
 MARGEN_API margen_string margen_html_element_title(margen_html_element* self)
@@ -6200,6 +6291,26 @@ MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_e
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = fromCNullToEmpty(value);
     return call([&]() -> decltype(auto) { return impl.setValue(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_html_input_element_value_as_date(margen_html_input_element* self, margen_optional_f64* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_value_as_date, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_optional_f64>([&]() -> decltype(auto) { return margen::glue::inputValueAsDate(impl); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_set_value_as_date(margen_html_input_element* self, margen_optional_f64 value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_value_as_date, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_2 = optionalFromC(value);
+    if (v_2 && !std::isfinite(*v_2)) return typeError("value is not a finite number");
+    return call([&]() -> decltype(auto) { return margen::glue::inputValueAsDate(impl, v_2); });
 }
 
 MARGEN_API double margen_html_input_element_value_as_number(margen_html_input_element* self)

@@ -1,0 +1,413 @@
+// SPDX-FileCopyrightText: 2026 Margen contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+
+//! The waiting tasks of a window: `Window::run_tasks` calls the observers and dispatches the events that the engine leaves for
+//! later, and so do `advance`, `loaded` and `poll_loaded`.
+//!
+//! The tests take turns, because some of them read the counters of live objects, which count for the whole program.
+
+use std::sync::{Arc, Mutex, MutexGuard, Once, Weak};
+
+use margen::dom::{Document, Element, EventListener, EventTarget, MutationObserver, MutationObserverInit, MutationRecord, Node};
+use margen::html::{DomImplementationHtml, ElementHtml, HtmlTextAreaElement};
+use margen::loader::{hook, Response};
+use margen::{DomException, Engine, Load, Window, WindowInit};
+use margen_abi::testing;
+
+static TURN: Mutex<()> = Mutex::new(());
+static COUNTING: Once = Once::new();
+
+fn turn() -> MutexGuard<'static, ()> {
+    let guard = TURN.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    COUNTING.call_once(testing::enable);
+    guard
+}
+
+fn window(html: &str, engines: &[Engine]) -> Window {
+    Window::new(WindowInit { html: Some(html.into()), engines: engines.to_vec(), ..Default::default() }).unwrap()
+}
+
+fn element(document: &Document, selector: &str) -> Element {
+    document.query_selector(selector).unwrap().unwrap_or_else(|| panic!("no element matches {selector}"))
+}
+
+type Log = Arc<Mutex<Vec<String>>>;
+
+fn entries(log: &Log) -> Vec<String> {
+    std::mem::take(&mut *log.lock().unwrap())
+}
+
+fn children() -> MutationObserverInit {
+    MutationObserverInit { child_list: true, subtree: true, ..Default::default() }
+}
+
+/// Observes the children of `target` and its descendants, and writes `name` and the number of records of each delivery.
+fn observe(document: &Document, target: &Node, name: &'static str, log: &Log) -> MutationObserver {
+    let log = log.clone();
+    let observer = MutationObserver::new(document, move |records: &[MutationRecord], _: &MutationObserver| {
+        log.lock().unwrap().push(format!("{name} {}", records.len()));
+    })
+    .unwrap();
+    observer.observe(target, Some(&children())).unwrap();
+    observer
+}
+
+/// Writes the type of each event of `types` that `target` hears.
+fn listen(target: &EventTarget, types: &[&str], log: &Log) {
+    for name in types {
+        let log = log.clone();
+        target.add_event_listener(name, Some(&EventListener::new(move |event| log.lock().unwrap().push(event.type_()))), None).unwrap();
+    }
+}
+
+fn append(document: &Document, parent: &Node, tag: &str) -> Element {
+    let child = document.create_element(tag, None).unwrap();
+    parent.append_child(&child).unwrap();
+    child
+}
+
+fn is_invalid_state<T: std::fmt::Debug>(result: Result<T, DomException>) {
+    assert_eq!(result.unwrap_err().name, "InvalidStateError");
+}
+
+#[test]
+fn an_observer_is_called_once_with_every_record() {
+    let _turn = turn();
+    let window = window("<body>", &[]);
+    let document = window.document();
+    let body = element(&document, "body");
+    let log = Log::default();
+    let _observer = observe(&document, &body, "body", &log);
+    append(&document, &body, "p");
+    append(&document, &body, "p");
+    assert!(entries(&log).is_empty(), "nothing is delivered before the program asks");
+    assert!(window.run_tasks().unwrap());
+    assert_eq!(entries(&log), ["body 2"]);
+    assert!(!window.run_tasks().unwrap(), "nothing waits any more");
+    assert!(entries(&log).is_empty());
+}
+
+#[test]
+fn records_that_were_taken_are_not_delivered() {
+    let _turn = turn();
+    let window = window("<body>", &[]);
+    let document = window.document();
+    let body = element(&document, "body");
+    let log = Log::default();
+    let observer = observe(&document, &body, "body", &log);
+    append(&document, &body, "p");
+    assert_eq!(observer.take_records().unwrap().len(), 1);
+    window.run_tasks().unwrap();
+    assert!(entries(&log).is_empty());
+}
+
+#[test]
+fn records_and_slotchange_come_before_events_that_waited_longer() {
+    let _turn = turn();
+    let window = window("<details id=d></details><div id=host><template shadowrootmode=open><slot></slot></template></div>", &[]);
+    let document = window.document();
+    let (details, host) = (element(&document, "#d"), element(&document, "#host"));
+    let log = Log::default();
+    window.run_tasks().unwrap(); // the slot was assigned nodes by the parser
+    listen(&details, &["toggle"], &log);
+    let root = host.shadow_root().expect("the parser made a shadow tree");
+    listen(&root, &["slotchange"], &log);
+    let _observer = observe(&document, &host, "host", &log);
+    details.set_attribute("open", "").unwrap();
+    append(&document, &host, "p");
+    assert!(window.run_tasks().unwrap());
+    assert_eq!(entries(&log), ["host 1", "slotchange", "toggle"]);
+}
+
+#[test]
+fn microtasks_run_after_each_task_and_tasks_queued_meanwhile_wait() {
+    let _turn = turn();
+    let window = window("<details id=a></details><details id=b></details><details id=c></details><p></p>", &[]);
+    let document = window.document();
+    let paragraph = element(&document, "p");
+    let log = Log::default();
+    let _observer = observe(&document, &paragraph, "p", &log);
+    for id in ["a", "b", "c"] {
+        let details = element(&document, &format!("#{id}"));
+        let (log, document) = (log.clone(), document.clone());
+        details
+            .clone()
+            .add_event_listener(
+                "toggle",
+                Some(&EventListener::new(move |event| {
+                    let target = Element::downcast(&event.get_target().unwrap()).unwrap();
+                    log.lock().unwrap().push(target.id());
+                    append(&document, &element(&document, "p"), "b");
+                    if target.id() == "a" {
+                        element(&document, "#c").set_attribute("open", "").unwrap();
+                    }
+                })),
+                None,
+            )
+            .unwrap();
+    }
+    element(&document, "#a").set_attribute("open", "").unwrap();
+    element(&document, "#b").set_attribute("open", "").unwrap();
+    assert!(window.run_tasks().unwrap());
+    assert_eq!(entries(&log), ["a", "p 1", "b", "p 1"]);
+    assert!(window.run_tasks().unwrap());
+    assert_eq!(entries(&log), ["c", "p 1"]);
+    assert!(!window.run_tasks().unwrap());
+}
+
+#[test]
+fn a_callback_may_use_the_window_but_not_run_its_tasks() {
+    let _turn = turn();
+    let window = window("<details></details><p></p>", &[Engine::Style, Engine::Animations]);
+    let document = window.document();
+    let (details, paragraph) = (element(&document, "details"), element(&document, "p"));
+    let log = Log::default();
+    listen(&details, &["toggle"], &log);
+    let seen = Arc::new(Mutex::new(0));
+    {
+        // The closure is owned by the document, so it holds the window through an Arc that the test can let go of.
+        let (window, seen, details, log) = (window.clone(), seen.clone(), details.clone(), log.clone());
+        paragraph
+            .add_event_listener(
+                "ask",
+                Some(&EventListener::new(move |_| {
+                    details.set_attribute("open", "").unwrap();
+                    is_invalid_state(window.run_tasks());
+                    // These may be called here, as before, and leave the tasks alone.
+                    window.loaded().unwrap();
+                    assert!(window.poll_loaded().unwrap());
+                    window.advance(10.0).unwrap();
+                    assert!(log.lock().unwrap().is_empty(), "no task ran in the middle of dispatch_event");
+                    assert_eq!(window.inner_width(), 1280);
+                    *seen.lock().unwrap() += 1;
+                })),
+                None,
+            )
+            .unwrap();
+    }
+    let ask = margen::dom::Event::new("ask", None).unwrap();
+    paragraph.dispatch_event(&ask).unwrap();
+    assert_eq!(*seen.lock().unwrap(), 1);
+    assert!(window.run_tasks().unwrap());
+    assert_eq!(entries(&log), ["toggle"]);
+}
+
+#[test]
+fn a_batch_may_run_tasks() {
+    let _turn = turn();
+    let window = window("<details></details>", &[]);
+    let log = Log::default();
+    listen(&element(&window.document(), "details"), &["toggle"], &log);
+    let ran = window
+        .batch(|document| {
+            element(document, "details").set_attribute("open", "").unwrap();
+            window.run_tasks().unwrap()
+        })
+        .unwrap();
+    assert!(ran);
+    assert_eq!(entries(&log), ["toggle"]);
+}
+
+#[test]
+fn advance_runs_tasks_before_and_after_the_frame() {
+    let _turn = turn();
+    let style = "<style>p { transition: opacity 1s } p.out { opacity: 0 }</style>";
+    let window = window(&format!("{style}<p></p><details id=a></details><details id=b></details>"), &[Engine::Style, Engine::Animations]);
+    let document = window.document();
+    let log = Log::default();
+    listen(&document, &["transitionend"], &log);
+    for id in ["#a", "#b"] {
+        let log = log.clone();
+        element(&document, id)
+            .add_event_listener(
+                "toggle",
+                Some(&EventListener::new(move |event| log.lock().unwrap().push(Element::downcast(&event.get_target().unwrap()).unwrap().id()))),
+                None,
+            )
+            .unwrap();
+    }
+    window.advance(0.0).unwrap();
+    let paragraph = element(&document, "p");
+    paragraph.set_class_name("out").unwrap();
+    window.advance(0.0).unwrap();
+    let after = document.clone();
+    paragraph
+        .add_event_listener("transitionend", Some(&EventListener::new(move |_| element(&after, "#b").set_attribute("open", "").unwrap())), None)
+        .unwrap();
+    element(&document, "#a").set_attribute("open", "").unwrap();
+    window.advance(2000.0).unwrap();
+    assert_eq!(entries(&log), ["a", "transitionend", "b"]);
+    assert!(!window.run_tasks().unwrap());
+}
+
+#[test]
+fn loading_runs_tasks_and_a_page_whose_tasks_go_on_is_loaded_all_the_same() {
+    let _turn = turn();
+    let load = || Load::new(hook::from_fn(|_| Ok(Response::ok("text/css", "p { width: 70px }"))));
+    for engines in [vec![], vec![Engine::Style, Engine::Load(load())]] {
+        let window = window("<link rel=stylesheet href=data:text/css,p><details></details>", &engines);
+        let document = window.document();
+        let details = element(&document, "details");
+        let turns = Arc::new(Mutex::new(0));
+        let count = turns.clone();
+        details
+            .add_event_listener(
+                "toggle",
+                Some(&EventListener::new(move |event| {
+                    let details = Element::downcast(&event.get_target().unwrap()).unwrap();
+                    *count.lock().unwrap() += 1;
+                    // Asks for the next event, and so on for ever.
+                    details.toggle_attribute("open", None).unwrap();
+                })),
+                None,
+            )
+            .unwrap();
+        details.set_attribute("open", "").unwrap();
+        window.loaded().unwrap();
+        let after_loaded = *turns.lock().unwrap();
+        assert!(after_loaded >= 1);
+        window.poll_loaded().unwrap();
+        assert!(*turns.lock().unwrap() > after_loaded);
+    }
+}
+
+#[test]
+fn documents_made_from_the_windows_belong_to_it() {
+    let _turn = turn();
+    let window = window("<body>", &[]);
+    let document = window.document();
+    let made: Vec<Document> = (0..8).map(|_| Document::clone(&document.implementation().create_html_document(Some("made")).unwrap())).collect();
+    let log = Log::default();
+    let names = ["0", "1", "2", "3", "4", "5", "6", "7"];
+    // Changed in another order than they were made in.
+    let _observers: Vec<_> = made.iter().zip(names).map(|(made, name)| observe(&document, &element(made, "body"), name, &log)).collect();
+    let _own = observe(&document, &element(&document, "body"), "own", &log);
+    for made in made.iter().rev() {
+        append(made, &element(made, "body"), "p");
+    }
+    append(&document, &element(&document, "body"), "p");
+    assert!(window.run_tasks().unwrap());
+    assert_eq!(
+        entries(&log),
+        ["own 1", "7 1", "6 1", "5 1", "4 1", "3 1", "2 1", "1 1", "0 1"],
+        "the window's document first, then the others in the order of their last change"
+    );
+}
+
+#[test]
+fn a_window_runs_its_own_tasks_only() {
+    let _turn = turn();
+    // Two pages of one site, which share an event loop in a browser.
+    let page = || {
+        Window::new(WindowInit {
+            html: Some("<details></details>".into()),
+            base_url: Some("https://example.com/".into()),
+            engines: vec![Engine::Style, Engine::Load(Load::new(hook::from_fn(|_| Ok(Response::with_status(404, "")))))],
+            ..Default::default()
+        })
+        .unwrap()
+    };
+    let (first, second) = (page(), page());
+    let (first_log, second_log) = (Log::default(), Log::default());
+    for (window, log) in [(&first, &first_log), (&second, &second_log)] {
+        let details = element(&window.document(), "details");
+        listen(&details, &["toggle"], log);
+        details.set_attribute("open", "").unwrap();
+    }
+    first.run_tasks().unwrap();
+    assert_eq!(entries(&first_log), ["toggle"]);
+    assert!(entries(&second_log).is_empty());
+    drop(first);
+    assert!(second.run_tasks().unwrap(), "closing one window drops nothing of another");
+    assert_eq!(entries(&second_log), ["toggle"]);
+}
+
+/// Everything that can wait at once: records, a slot, a toggle and a select event, also in documents made from the window's.
+fn fill(window: &Window, log: &Log) -> Weak<Mutex<Vec<String>>> {
+    let document = window.document();
+    let made = Document::clone(&document.implementation().create_html_document(None).unwrap());
+    for document in [&document, &made] {
+        let body = element(document, "body");
+        body.set_inner_html("<details></details><textarea>text</textarea><div id=host></div>").unwrap();
+        let host = element(document, "#host");
+        host.set_html_unsafe("<template shadowrootmode=open><slot></slot></template>").unwrap();
+        observe(&window.document(), &body, "body", log);
+        listen(&body, &["toggle", "select"], log);
+        element(document, "details").set_attribute("open", "").unwrap();
+        HtmlTextAreaElement::downcast(&element(document, "textarea")).unwrap().select().unwrap();
+        append(document, &host, "p");
+        host.remove().unwrap();
+    }
+    Arc::downgrade(log)
+}
+
+#[test]
+fn closing_a_window_drops_what_waits() {
+    let _turn = turn();
+    let before = testing::live_objects();
+    for run_first in [false, true] {
+        let log = Log::default();
+        let window = window("<body>", &[Engine::Style, Engine::Animations]);
+        let held = fill(&window, &log);
+        if run_first {
+            window.run_tasks().unwrap();
+            assert!(!entries(&log).is_empty());
+            fill(&window, &log);
+        }
+        drop(window);
+        assert!(entries(&log).is_empty(), "nothing runs when a window closes");
+        drop(log);
+        assert!(held.upgrade().is_none(), "the callbacks are freed");
+        assert_eq!(testing::live_objects(), before, "a closed window leaves nothing behind (run first: {run_first})");
+    }
+}
+
+#[test]
+fn a_document_that_outlives_its_window_queues_nothing() {
+    let _turn = turn();
+    let before = testing::live_objects();
+    {
+        let document = window("<details></details>", &[]).document();
+        let log = Log::default();
+        let observer = observe(&document, &document, "document", &log);
+        element(&document, "details").set_attribute("open", "").unwrap();
+        append(&document, &element(&document, "body"), "p");
+        assert_eq!(observer.take_records().unwrap().len(), 1, "records can still be taken");
+        append(&document, &element(&document, "body"), "p");
+    }
+    assert_eq!(testing::live_objects(), before);
+}
+
+#[test]
+fn a_callback_may_close_the_window_while_its_tasks_run() {
+    let _turn = turn();
+    let before = testing::live_objects();
+    let log = Log::default();
+    {
+        let window = window("<details id=a></details><details id=b></details>", &[]);
+        let document = window.document();
+        let own = Arc::new(Mutex::new(Some(window)));
+        for id in ["#a", "#b"] {
+            let (own, log) = (own.clone(), log.clone());
+            let details = element(&document, id);
+            details
+                .add_event_listener(
+                    "toggle",
+                    Some(&EventListener::new(move |_| {
+                        log.lock().unwrap().push("toggle".into());
+                        own.lock().unwrap().take();
+                    })),
+                    None,
+                )
+                .unwrap();
+            details.set_attribute("open", "").unwrap();
+        }
+        let window = own.lock().unwrap().as_ref().unwrap().clone();
+        drop(document);
+        let raw = window.clone();
+        drop(window);
+        assert!(raw.run_tasks().unwrap());
+    }
+    assert_eq!(entries(&log), ["toggle", "toggle"]);
+    assert_eq!(testing::live_objects(), before);
+}

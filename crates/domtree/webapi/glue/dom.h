@@ -19,6 +19,7 @@
 #include "CallbackResult.h"
 #include "CharacterData.h"
 #include "Comment.h"
+#include "CompositionEvent.h"
 #include "CustomEvent.h"
 #include "DOMImplementation.h"
 #include "DOMTokenList.h"
@@ -37,10 +38,14 @@
 #include "EventListenerOptions.h"
 #include "EventTarget.h"
 #include "EventTargetInlines.h"
+#include "FocusEvent.h"
 #include "HTMLCollection.h"
 #include "HTMLCollectionInlines.h"
 #include "HTMLNames.h"
 #include "ImportNodeOptions.h"
+#include "KeyboardEvent.h"
+#include "MouseEvent.h"
+#include "MouseEventInit.h"
 #include "MutationCallback.h"
 #include "MutationObserver.h"
 #include "MutationRecord.h"
@@ -60,7 +65,11 @@
 #include "SlotAssignmentMode.h"
 #include "StaticRange.h"
 #include "Text.h"
+#include "TextEvent.h"
 #include "TreeWalker.h"
+#include "UIEvent.h"
+#include "UIEventInit.h"
+#include "WheelEvent.h"
 #include "XMLDocument.h"
 #include <cmath>
 #include <cstring>
@@ -108,6 +117,12 @@ template<> struct HandleTraits<margen_comment> {
     using Root = WebCore::EventTarget;
 };
 template<> struct Out<margen_comment*> : HandleOut<margen_comment> { };
+
+template<> struct HandleTraits<margen_composition_event> {
+    using Type = WebCore::CompositionEvent;
+    using Root = WebCore::Event;
+};
+template<> struct Out<margen_composition_event*> : HandleOut<margen_composition_event> { };
 
 template<> struct HandleTraits<margen_custom_event> {
     using Type = WebCore::CustomEvent;
@@ -169,11 +184,29 @@ template<> struct HandleTraits<margen_event_target> {
 };
 template<> struct Out<margen_event_target*> : HandleOut<margen_event_target> { };
 
+template<> struct HandleTraits<margen_focus_event> {
+    using Type = WebCore::FocusEvent;
+    using Root = WebCore::Event;
+};
+template<> struct Out<margen_focus_event*> : HandleOut<margen_focus_event> { };
+
 template<> struct HandleTraits<margen_html_collection> {
     using Type = WebCore::HTMLCollection;
     using Root = WebCore::HTMLCollection;
 };
 template<> struct Out<margen_html_collection*> : HandleOut<margen_html_collection> { };
+
+template<> struct HandleTraits<margen_keyboard_event> {
+    using Type = WebCore::KeyboardEvent;
+    using Root = WebCore::Event;
+};
+template<> struct Out<margen_keyboard_event*> : HandleOut<margen_keyboard_event> { };
+
+template<> struct HandleTraits<margen_mouse_event> {
+    using Type = WebCore::MouseEvent;
+    using Root = WebCore::Event;
+};
+template<> struct Out<margen_mouse_event*> : HandleOut<margen_mouse_event> { };
 
 template<> struct HandleTraits<margen_mutation_observer> {
     using Type = WebCore::MutationObserver;
@@ -247,11 +280,29 @@ template<> struct HandleTraits<margen_text> {
 };
 template<> struct Out<margen_text*> : HandleOut<margen_text> { };
 
+template<> struct HandleTraits<margen_text_event> {
+    using Type = WebCore::TextEvent;
+    using Root = WebCore::Event;
+};
+template<> struct Out<margen_text_event*> : HandleOut<margen_text_event> { };
+
 template<> struct HandleTraits<margen_tree_walker> {
     using Type = WebCore::TreeWalker;
     using Root = WebCore::TreeWalker;
 };
 template<> struct Out<margen_tree_walker*> : HandleOut<margen_tree_walker> { };
+
+template<> struct HandleTraits<margen_ui_event> {
+    using Type = WebCore::UIEvent;
+    using Root = WebCore::Event;
+};
+template<> struct Out<margen_ui_event*> : HandleOut<margen_ui_event> { };
+
+template<> struct HandleTraits<margen_wheel_event> {
+    using Type = WebCore::WheelEvent;
+    using Root = WebCore::Event;
+};
+template<> struct Out<margen_wheel_event*> : HandleOut<margen_wheel_event> { };
 
 template<> struct HandleTraits<margen_xml_document> {
     using Type = WebCore::XMLDocument;
@@ -422,6 +473,7 @@ template<> struct Out<margen_optional_slot_assignment_mode> {
 };
 
 template<> struct Out<margen_element_array> : ArrayOut<margen_element_array, margen_element*> { };
+template<> struct Out<margen_event_target_array> : ArrayOut<margen_event_target_array, margen_event_target*> { };
 template<> struct Out<margen_mutation_record_array> : ArrayOut<margen_mutation_record_array, margen_mutation_record*> { };
 template<> struct Out<margen_node_array> : ArrayOut<margen_node_array, margen_node*> { };
 template<> struct Out<margen_static_range_array> : ArrayOut<margen_static_range_array, margen_static_range*> { };
@@ -435,13 +487,13 @@ return WTF::adoptRef(*new MargenMutationCallback(context, callback));
 }
 ~MargenMutationCallback()
 {
-margen::abi::freeUserData(m_callback.free_user_data, m_callback.user_data);
+freeUserData(m_callback.free_user_data, m_callback.user_data);
 }
     bool hasCallback() const final { return !!m_callback.invoke; }
     WebCore::CallbackResult<void> invoke(WebCore::MutationObserver&, const WTF::Vector<WTF::Ref<WebCore::MutationRecord>>& entries, WebCore::MutationObserver& observer) final
     {
         BorrowedHandleSlice<margen_mutation_record_slice, margen_mutation_record> slice { entries };
-        margen::abi::onWaitingThread([&] { m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_mutation_observer>(observer)); });
+        callProgram([&] { m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_mutation_observer>(observer)); });
         return { };
     }
 
@@ -464,12 +516,12 @@ public:
     }
     ~MargenEventListener()
     {
-        margen::abi::freeUserData(m_freeUserData, m_userData);
+        freeUserData(m_freeUserData, m_userData);
     }
     void handleEvent(WebCore::ScriptExecutionContext&, WebCore::Event& event) final
     {
         // On the thread that dispatched the event, while it waits (docs/BINDINGS.md, section 18).
-        margen::abi::onWaitingThread([&] { m_handleEvent(m_userData, borrowHandle<margen_event>(event)); });
+        callProgram([&] { m_handleEvent(m_userData, borrowHandle<margen_event>(event)); });
     }
 
 private:
@@ -495,11 +547,11 @@ public:
     }
     ~MargenNodeFilter()
     {
-        margen::abi::freeUserData(m_freeUserData, m_userData);
+        freeUserData(m_freeUserData, m_userData);
     }
     WebCore::CallbackResult<unsigned short> acceptNode(WebCore::Node& node) final
     {
-        return margen::abi::onWaitingThread([&] { return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node))); });
+        return callProgram([&] { return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node))); });
     }
     WebCore::CallbackResult<unsigned short> acceptNodeRethrowingException(WebCore::Node& node) final
     {
@@ -523,14 +575,20 @@ private:
 
 margen_status dictFromC(const margen_add_event_listener_options* in, WebCore::AddEventListenerOptions& out);
 margen_status dictFromC(const margen_aria_notify_options* in, WebCore::AriaNotifyOptions& out);
+margen_status dictFromC(const margen_composition_event_init* in, WebCore::CompositionEvent::Init& out);
 margen_status dictFromC(const margen_element_creation_options* in, WebCore::ElementCreationOptions& out);
 margen_status dictFromC(const margen_event_init* in, WebCore::EventInit& out);
 margen_status dictFromC(const margen_event_listener_options* in, WebCore::EventListenerOptions& out);
+margen_status dictFromC(const margen_focus_event_init* in, WebCore::FocusEvent::Init& out);
 margen_status dictFromC(const margen_get_root_node_options* in, WebCore::Node::GetRootNodeOptions& out);
 margen_status dictFromC(const margen_import_node_options* in, WebCore::ImportNodeOptions& out);
+margen_status dictFromC(const margen_keyboard_event_init* in, WebCore::KeyboardEvent::Init& out);
+margen_status dictFromC(const margen_mouse_event_init* in, WebCore::MouseEventInit& out);
 margen_status dictFromC(const margen_mutation_observer_init* in, WebCore::MutationObserver::Init& out);
 margen_status dictFromC(const margen_shadow_root_init* in, WebCore::ShadowRootInit& out);
 margen_status dictFromC(const margen_static_range_init* in, std::optional<WebCore::StaticRange::Init>& out);
+margen_status dictFromC(const margen_ui_event_init* in, WebCore::UIEventInit& out);
+margen_status dictFromC(const margen_wheel_event_init* in, WebCore::WheelEvent::Init& out);
 template<typename V> margen_status unionFromC(const margen_add_event_listener_options_or_bool& in, std::optional<V>& out);
 template<typename V> margen_status unionFromC(const margen_bool_or_f64_or_string& in, std::optional<V>& out);
 template<typename V> margen_status unionFromC(const margen_bool_or_import_node_options& in, std::optional<V>& out);
@@ -859,6 +917,31 @@ inline margen_status dictFromC(const margen_aria_notify_options* in, WebCore::Ar
     return MARGEN_OK;
 }
 
+inline margen_status dictFromC(const margen_composition_event_init* in, WebCore::CompositionEvent::Init& out)
+{
+    margen_composition_event_init c;
+    margen_composition_event_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("CompositionEventInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.bubbles;
+    assignMember(out.bubbles, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = c.detail;
+    assignMember(out.detail, v_5);
+    auto v_6 = fromC(c.data);
+    assignMember(out.data, WTF::move(v_6));
+    return MARGEN_OK;
+}
+
 inline margen_status dictFromC(const margen_element_creation_options* in, WebCore::ElementCreationOptions& out)
 {
     margen_element_creation_options c;
@@ -908,6 +991,34 @@ inline margen_status dictFromC(const margen_event_listener_options* in, WebCore:
     return MARGEN_OK;
 }
 
+inline margen_status dictFromC(const margen_focus_event_init* in, WebCore::FocusEvent::Init& out)
+{
+    margen_focus_event_init c;
+    margen_focus_event_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("FocusEventInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.bubbles;
+    assignMember(out.bubbles, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = c.detail;
+    assignMember(out.detail, v_5);
+    if (c.related_target) {
+        if (!c.related_target) return nullArgument("FocusEventInit.relatedTarget");
+        WTF::Ref<WebCore::EventTarget> v_6 { fromHandle<margen_event_target>(c.related_target) };
+        assignMember(out.relatedTarget, WTF::move(v_6));
+    }
+    return MARGEN_OK;
+}
+
 inline margen_status dictFromC(const margen_get_root_node_options* in, WebCore::Node::GetRootNodeOptions& out)
 {
     margen_get_root_node_options c;
@@ -935,6 +1046,117 @@ inline margen_status dictFromC(const margen_import_node_options* in, WebCore::Im
     }
     auto v_1 = c.self_only;
     assignMember(out.selfOnly, v_1);
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_keyboard_event_init* in, WebCore::KeyboardEvent::Init& out)
+{
+    margen_keyboard_event_init c;
+    margen_keyboard_event_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("KeyboardEventInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.bubbles;
+    assignMember(out.bubbles, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = c.detail;
+    assignMember(out.detail, v_5);
+    auto v_6 = c.ctrl_key;
+    assignMember(out.ctrlKey, v_6);
+    auto v_7 = c.shift_key;
+    assignMember(out.shiftKey, v_7);
+    auto v_8 = c.alt_key;
+    assignMember(out.altKey, v_8);
+    auto v_9 = c.meta_key;
+    assignMember(out.metaKey, v_9);
+    auto v_10 = c.modifier_alt_graph;
+    assignMember(out.modifierAltGraph, v_10);
+    auto v_11 = c.modifier_caps_lock;
+    assignMember(out.modifierCapsLock, v_11);
+    auto v_12 = fromC(c.key);
+    assignMember(out.key, WTF::move(v_12));
+    auto v_13 = fromC(c.code);
+    assignMember(out.code, WTF::move(v_13));
+    auto v_14 = c.location;
+    assignMember(out.location, v_14);
+    auto v_15 = c.repeat;
+    assignMember(out.repeat, v_15);
+    auto v_16 = c.is_composing;
+    assignMember(out.isComposing, v_16);
+    auto v_17 = WTF::AtomString { fromC(c.key_identifier) };
+    assignMember(out.keyIdentifier, WTF::move(v_17));
+    auto v_18 = c.char_code;
+    assignMember(out.charCode, v_18);
+    auto v_19 = c.key_code;
+    assignMember(out.keyCode, v_19);
+    auto v_20 = c.which;
+    assignMember(out.which, v_20);
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_mouse_event_init* in, WebCore::MouseEventInit& out)
+{
+    margen_mouse_event_init c;
+    margen_mouse_event_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("MouseEventInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.bubbles;
+    assignMember(out.bubbles, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = c.detail;
+    assignMember(out.detail, v_5);
+    auto v_6 = c.ctrl_key;
+    assignMember(out.ctrlKey, v_6);
+    auto v_7 = c.shift_key;
+    assignMember(out.shiftKey, v_7);
+    auto v_8 = c.alt_key;
+    assignMember(out.altKey, v_8);
+    auto v_9 = c.meta_key;
+    assignMember(out.metaKey, v_9);
+    auto v_10 = c.modifier_alt_graph;
+    assignMember(out.modifierAltGraph, v_10);
+    auto v_11 = c.modifier_caps_lock;
+    assignMember(out.modifierCapsLock, v_11);
+    auto v_12 = c.screen_x;
+    assignMember(out.screenX, v_12);
+    auto v_13 = c.screen_y;
+    assignMember(out.screenY, v_13);
+    auto v_14 = c.client_x;
+    assignMember(out.clientX, v_14);
+    auto v_15 = c.client_y;
+    assignMember(out.clientY, v_15);
+    auto v_16 = c.button;
+    assignMember(out.button, v_16);
+    auto v_17 = c.buttons;
+    assignMember(out.buttons, v_17);
+    if (c.related_target) {
+        if (!c.related_target) return nullArgument("MouseEventInit.relatedTarget");
+        WTF::Ref<WebCore::EventTarget> v_18 { fromHandle<margen_event_target>(c.related_target) };
+        assignMember(out.relatedTarget, WTF::move(v_18));
+    }
+    auto v_19 = c.movement_x;
+    if (!std::isfinite(v_19)) return typeError("MouseEventInit.movementX is not a finite number");
+    assignMember(out.movementX, v_19);
+    auto v_20 = c.movement_y;
+    if (!std::isfinite(v_20)) return typeError("MouseEventInit.movementY is not a finite number");
+    assignMember(out.movementY, v_20);
     return MARGEN_OK;
 }
 
@@ -1034,6 +1256,102 @@ inline margen_status dictFromC(const margen_static_range_init* in, std::optional
     return MARGEN_OK;
 }
 
+inline margen_status dictFromC(const margen_ui_event_init* in, WebCore::UIEventInit& out)
+{
+    margen_ui_event_init c;
+    margen_ui_event_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("UIEventInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.bubbles;
+    assignMember(out.bubbles, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = c.detail;
+    assignMember(out.detail, v_5);
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_wheel_event_init* in, WebCore::WheelEvent::Init& out)
+{
+    margen_wheel_event_init c;
+    margen_wheel_event_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("WheelEventInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.bubbles;
+    assignMember(out.bubbles, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = c.detail;
+    assignMember(out.detail, v_5);
+    auto v_6 = c.ctrl_key;
+    assignMember(out.ctrlKey, v_6);
+    auto v_7 = c.shift_key;
+    assignMember(out.shiftKey, v_7);
+    auto v_8 = c.alt_key;
+    assignMember(out.altKey, v_8);
+    auto v_9 = c.meta_key;
+    assignMember(out.metaKey, v_9);
+    auto v_10 = c.modifier_alt_graph;
+    assignMember(out.modifierAltGraph, v_10);
+    auto v_11 = c.modifier_caps_lock;
+    assignMember(out.modifierCapsLock, v_11);
+    auto v_12 = c.screen_x;
+    assignMember(out.screenX, v_12);
+    auto v_13 = c.screen_y;
+    assignMember(out.screenY, v_13);
+    auto v_14 = c.client_x;
+    assignMember(out.clientX, v_14);
+    auto v_15 = c.client_y;
+    assignMember(out.clientY, v_15);
+    auto v_16 = c.button;
+    assignMember(out.button, v_16);
+    auto v_17 = c.buttons;
+    assignMember(out.buttons, v_17);
+    if (c.related_target) {
+        if (!c.related_target) return nullArgument("WheelEventInit.relatedTarget");
+        WTF::Ref<WebCore::EventTarget> v_18 { fromHandle<margen_event_target>(c.related_target) };
+        assignMember(out.relatedTarget, WTF::move(v_18));
+    }
+    auto v_19 = c.movement_x;
+    if (!std::isfinite(v_19)) return typeError("WheelEventInit.movementX is not a finite number");
+    assignMember(out.movementX, v_19);
+    auto v_20 = c.movement_y;
+    if (!std::isfinite(v_20)) return typeError("WheelEventInit.movementY is not a finite number");
+    assignMember(out.movementY, v_20);
+    auto v_21 = c.delta_x;
+    if (!std::isfinite(v_21)) return typeError("WheelEventInit.deltaX is not a finite number");
+    assignMember(out.deltaX, v_21);
+    auto v_22 = c.delta_y;
+    if (!std::isfinite(v_22)) return typeError("WheelEventInit.deltaY is not a finite number");
+    assignMember(out.deltaY, v_22);
+    auto v_23 = c.delta_z;
+    if (!std::isfinite(v_23)) return typeError("WheelEventInit.deltaZ is not a finite number");
+    assignMember(out.deltaZ, v_23);
+    auto v_24 = c.delta_mode;
+    assignMember(out.deltaMode, v_24);
+    auto v_25 = c.wheel_delta_x;
+    assignMember(out.wheelDeltaX, v_25);
+    auto v_26 = c.wheel_delta_y;
+    assignMember(out.wheelDeltaY, v_26);
+    return MARGEN_OK;
+}
+
 template<> struct Out<margen_bool_or_f64_or_string_result> {
     template<typename V> static margen_bool_or_f64_or_string_result from(const V& value)
     {
@@ -1059,6 +1377,36 @@ template<> struct Out<margen_bool_or_f64_or_string_result> {
                 else if constexpr (IsStringLike<X>) {
                     result.tag = MARGEN_BOOL_OR_F64_OR_STRING_STRING;
                     result.value.string = Out<margen_string>::from(item);
+                }
+                else
+                    notBound();
+            }, value);
+            return result;
+        }
+    }
+};
+
+template<> struct Out<margen_element_or_html_collection_result> {
+    template<typename V> static margen_element_or_html_collection_result from(const V& value)
+    {
+        margen_element_or_html_collection_result result { };
+        result.tag = MARGEN_ELEMENT_OR_HTML_COLLECTION_NONE;
+        if constexpr (IsStdOptional<V>::value) {
+            if (!value)
+                return result;
+            return from(*value);
+        } else if constexpr (HasIDLForm<V>)
+            return from(static_cast<typename IDLForm<V>::Type>(value));
+        else {
+            WTF::visit([&](const auto& item) {
+                using X = std::remove_cvref_t<decltype(item)>;
+                if constexpr (PointsTo<X, WebCore::Element>) {
+                    result.tag = MARGEN_ELEMENT_OR_HTML_COLLECTION_ELEMENT;
+                    result.value.element = Out<margen_element*>::from(item);
+                }
+                else if constexpr (PointsTo<X, WebCore::HTMLCollection>) {
+                    result.tag = MARGEN_ELEMENT_OR_HTML_COLLECTION_HTML_COLLECTION;
+                    result.value.html_collection = Out<margen_html_collection*>::from(item);
                 }
                 else
                     notBound();
@@ -1145,6 +1493,12 @@ inline WTF::String documentURL(WebCore::Document& document)
 {
     auto& url = document.url();
     return url.isEmpty() ? WTF::aboutBlankURL().string() : url.string();
+}
+
+// Event.composedPath: without what is inside a closed shadow tree, as seen from where the event is now.
+inline WTF::Vector<WTF::Ref<WebCore::EventTarget>> composedPath(WebCore::Event& event)
+{
+    return event.composedPath();
 }
 
 // Element.shadowRoot: only open shadow roots are visible.

@@ -21,7 +21,7 @@
 const rt = require('./runtime');
 const { memory } = require('./library');
 const { WINDOW_INIT } = require('./layout');
-const { Document, Element, CSSStyleDeclaration, EventTarget } = require('./web');
+const { Document, Element, CSSStyleDeclaration, EventTarget, MediaQueryList } = require('./web');
 const { nextAnswer } = require('./loader');
 const { Engine, engineValues } = require('../engines');
 const { errorFor } = require('../errors');
@@ -38,7 +38,10 @@ const _c = rt.library({
   margen_window_device_pixel_ratio: ['f64', 'ptr'],
   margen_window_has_engine: ['bool', 'ptr', 'i32'],
   margen_window_get_computed_style: ['status', 'ptr', 'ptr', 'str', 'ptr'],
+  margen_window_match_media: ['status', 'ptr', 'str', 'ptr'],
+  margen_window_resize_to: ['status', 'ptr', 'u32', 'u32'],
   margen_window_advance: ['status', 'ptr', 'f64'],
+  margen_window_run_tasks: ['status', 'ptr', 'ptr'],
   margen_window_poll_loaded: ['status', 'ptr', 'ptr'],
   margen_window_event_target: ['ptr', 'ptr'],
 });
@@ -157,6 +160,29 @@ class Window {
   }
 
   /**
+   * `window.matchMedia(query)`: whether the window fits a media query, now and whenever that changes. `matches` of the result
+   * is measured against this window, and its `change` event comes when the answer changes (`resizeTo`). A query with a syntax
+   * error is no error: as on the web it reads `not all` and matches nothing.
+   *
+   * The window keeps a list that has a `change` listener, also when the program does not. Needs the `Style` engine.
+   */
+  matchMedia(query) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_window_match_media(this.#live, rt.str(query), rt.out.address));
+    return rt.wrap(rt.out.ptr(), MediaQueryList);
+  }
+
+  /**
+   * `window.resizeTo(width, height)`: gives the window another viewport, in CSS pixels. Styles and geometry are those of the
+   * new size when it returns, and the lists of `matchMedia` whose answer changed have had their `change` event. There is no
+   * `resize` event. A width or height of 0 is a RangeError.
+   */
+  resizeTo(width, height) {
+    rt.need(arguments, 2);
+    rt.check(_c.margen_window_resize_to(this.#live, width >>> 0, height >>> 0));
+  }
+
+  /**
    * Moves the window's clock forward and runs the animations to that time: `document.timeline.currentTime` is the new time,
    * computed styles are those of that time, and the events of the animations that started or ended are dispatched. Needs the
    * `Animations` engine.
@@ -175,9 +201,27 @@ class Window {
   }
 
   /**
+   * Runs what waits in the window, as a browser does when a script has ended: the callbacks of mutation observers, and the
+   * `slotchange`, `toggle` and `select` events. Returns whether anything ran; `while (window.runTasks()) {}` runs until
+   * nothing waits.
+   *
+   * The web dispatches these a moment after the call that caused them. Here that moment is this call, `advance` and `loaded`:
+   * the event loop of Bun does not run them. In a callback it throws an InvalidStateError, because a task never runs in the
+   * middle of another call. What still waits when the window is closed is dropped.
+   */
+  runTasks() {
+    try {
+      rt.check(_c.margen_window_run_tasks(this.#live, rt.out.address));
+      return rt.out.bool();
+    } finally {
+      animations.advanced(this);
+    }
+  }
+
+  /**
    * Loads the page: the promise is fulfilled when every style sheet, font and image it asked for has arrived or failed.
    * `document.readyState` is then "complete" and the window's `load` event has fired. Call it again after a change that
-   * needs something new. Without a `Load` engine there is nothing to wait for.
+   * needs something new. What waits in the window runs too (`runTasks`); without a `Load` engine that is all it does.
    *
    * The hook runs on this JavaScript thread, while the engine is free, so it may use the window, and the event loop goes
    * on while its promises are pending. What it throws goes to `setCallbackErrorHandler`'s function, and that load fails.

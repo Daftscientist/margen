@@ -1,6 +1,6 @@
 ==== Element: coverage ====
 
-- **`Element`** (`dom/Element.idl`): 183 generated (148 here, 8 in `html` (`markdom`), 2 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 32 skipped:
+- **`Element`** (`dom/Element.idl`): 199 generated (164 here, 8 in `html` (`markdom`), 2 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 24 skipped:
   - `readonly attribute customElementRegistry`: uses a type outside the bound API set (CustomElementRegistry (dom/CustomElementRegistry.idl))
   - `attribute onfocusin`: event handler attribute (use addEventListener) (EventHandler)
   - `attribute onfocusin`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
@@ -25,14 +25,6 @@
   - `attribute onwebkitfullscreenerror`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
   - `requestPointerLock(options)`: declared in a file outside the bound API set (dom/Element+PointerLock.idl)
   - `computedStyleMap()`: declared in a file outside the bound API set (dom/Element+Typedom.idl)
-  - `attribute ariaActionsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaControlsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaDescribedByElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaDetailsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaErrorMessageElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaFlowToElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaLabelledByElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaOwnsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
 
 ==== Element: C ====
 
@@ -420,6 +412,18 @@ MARGEN_API margen_element* margen_element_aria_active_descendant_element(margen_
 MARGEN_API margen_status margen_element_set_aria_active_descendant_element(margen_element* self, margen_element* value);
 
 /* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaActionsElements; (getter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_element_aria_actions_elements(margen_element* self, margen_element_array* result);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaActionsElements; (setter)
+ * Fails with MARGEN_NOT_SUPPORTED_ERR when the runtime setting that enables it is off.
+ */
+MARGEN_API margen_status margen_element_set_aria_actions_elements(margen_element* self, margen_element_slice value);
+
+/* in margen/dom.h */
 /* Element.attribute DOMString? ariaAtomic; (getter)
  */
 MARGEN_API margen_string margen_element_aria_atomic(margen_element* self);
@@ -520,6 +524,16 @@ MARGEN_API margen_string margen_element_aria_col_span(margen_element* self);
 MARGEN_API margen_status margen_element_set_aria_col_span(margen_element* self, margen_str value);
 
 /* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaControlsElements; (getter)
+ */
+MARGEN_API margen_element_array margen_element_aria_controls_elements(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaControlsElements; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_controls_elements(margen_element* self, margen_element_slice value);
+
+/* in margen/dom.h */
 /* Element.attribute DOMString? ariaCurrent; (getter)
  */
 MARGEN_API margen_string margen_element_aria_current(margen_element* self);
@@ -528,6 +542,16 @@ MARGEN_API margen_string margen_element_aria_current(margen_element* self);
 /* Element.attribute DOMString? ariaCurrent; (setter)
  */
 MARGEN_API margen_status margen_element_set_aria_current(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaDescribedByElements; (getter)
+ */
+MARGEN_API margen_element_array margen_element_aria_described_by_elements(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaDescribedByElements; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_described_by_elements(margen_element* self, margen_element_slice value);
 
 /* in margen/dom.h */
 /* Element.attribute DOMString? ariaDescription; (getter)
@@ -540,6 +564,16 @@ MARGEN_API margen_string margen_element_aria_description(margen_element* self);
 MARGEN_API margen_status margen_element_set_aria_description(margen_element* self, margen_str value);
 
 /* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaDetailsElements; (getter)
+ */
+MARGEN_API margen_element_array margen_element_aria_details_elements(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaDetailsElements; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_details_elements(margen_element* self, margen_element_slice value);
+
+/* in margen/dom.h */
 /* Element.attribute DOMString? ariaDisabled; (getter)
  */
 MARGEN_API margen_string margen_element_aria_disabled(margen_element* self);
@@ -550,6 +584,16 @@ MARGEN_API margen_string margen_element_aria_disabled(margen_element* self);
 MARGEN_API margen_status margen_element_set_aria_disabled(margen_element* self, margen_str value);
 
 /* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaErrorMessageElements; (getter)
+ */
+MARGEN_API margen_element_array margen_element_aria_error_message_elements(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaErrorMessageElements; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_error_message_elements(margen_element* self, margen_element_slice value);
+
+/* in margen/dom.h */
 /* Element.attribute DOMString? ariaExpanded; (getter)
  */
 MARGEN_API margen_string margen_element_aria_expanded(margen_element* self);
@@ -558,6 +602,16 @@ MARGEN_API margen_string margen_element_aria_expanded(margen_element* self);
 /* Element.attribute DOMString? ariaExpanded; (setter)
  */
 MARGEN_API margen_status margen_element_set_aria_expanded(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaFlowToElements; (getter)
+ */
+MARGEN_API margen_element_array margen_element_aria_flow_to_elements(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaFlowToElements; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_flow_to_elements(margen_element* self, margen_element_slice value);
 
 /* in margen/dom.h */
 /* Element.attribute DOMString? ariaHasPopup; (getter)
@@ -608,6 +662,16 @@ MARGEN_API margen_string margen_element_aria_label(margen_element* self);
 /* Element.attribute DOMString? ariaLabel; (setter)
  */
 MARGEN_API margen_status margen_element_set_aria_label(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaLabelledByElements; (getter)
+ */
+MARGEN_API margen_element_array margen_element_aria_labelled_by_elements(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaLabelledByElements; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_labelled_by_elements(margen_element* self, margen_element_slice value);
 
 /* in margen/dom.h */
 /* Element.attribute DOMString? ariaLevel; (getter)
@@ -668,6 +732,16 @@ MARGEN_API margen_string margen_element_aria_orientation(margen_element* self);
 /* Element.attribute DOMString? ariaOrientation; (setter)
  */
 MARGEN_API margen_status margen_element_set_aria_orientation(margen_element* self, margen_str value);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaOwnsElements; (getter)
+ */
+MARGEN_API margen_element_array margen_element_aria_owns_elements(margen_element* self);
+
+/* in margen/dom.h */
+/* Element.attribute FrozenArray<Element>? ariaOwnsElements; (setter)
+ */
+MARGEN_API margen_status margen_element_set_aria_owns_elements(margen_element* self, margen_element_slice value);
 
 /* in margen/dom.h */
 /* Element.attribute DOMString? ariaPlaceholder; (getter)
@@ -1745,6 +1819,40 @@ MARGEN_API margen_status margen_element_set_aria_active_descendant_element(marge
     return call([&]() -> decltype(auto) { return impl.setElementAttribute(WebCore::HTMLNames::aria_activedescendantAttr, v_1); });
 }
 
+MARGEN_API margen_status margen_element_aria_actions_elements(margen_element* self, margen_element_array* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_actions_elements, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!(impl.document().settingsValues().aRIAActionsSupportEnabled))
+        return settingOff("Element.ariaActionsElements");
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_element_array>([&]() -> decltype(auto) { return impl.getElementsArrayAttributeForBindings(WebCore::HTMLNames::aria_actionsAttr); }, result);
+}
+
+MARGEN_API margen_status margen_element_set_aria_actions_elements(margen_element* self, margen_element_slice value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_aria_actions_elements, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    if (!(impl.document().settingsValues().aRIAActionsSupportEnabled))
+        return settingOff("Element.ariaActionsElements");
+    std::optional<WTF::Vector<WTF::Ref<WebCore::Element>>> v_1;
+    if (value.items || value.len) {
+        WTF::Vector<WTF::Ref<WebCore::Element>> v_2;
+        if (!value.items && value.len) return nullArgument("value");
+        v_2.reserveInitialCapacity(value.len);
+        for (size_t i = 0; i < value.len; ++i) {
+            if (!value.items[i]) return nullArgument("value");
+            WTF::Ref<WebCore::Element> v_3 { fromHandle<margen_element>(value.items[i]) };
+            v_2.append(WTF::move(v_3));
+        }
+        v_1 = WTF::move(v_2);
+    }
+    return call([&]() -> decltype(auto) { return impl.setElementsArrayAttribute(WebCore::HTMLNames::aria_actionsAttr, WTF::move(v_1)); });
+}
+
 MARGEN_API margen_string margen_element_aria_atomic(margen_element* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_atomic, self);
@@ -1905,6 +2013,33 @@ MARGEN_API margen_status margen_element_set_aria_col_span(margen_element* self, 
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_colspanAttr, WTF::move(v_2)); });
 }
 
+MARGEN_API margen_element_array margen_element_aria_controls_elements(margen_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_controls_elements, self);
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element_array>([&]() -> decltype(auto) { return impl.getElementsArrayAttributeForBindings(WebCore::HTMLNames::aria_controlsAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_controls_elements(margen_element* self, margen_element_slice value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_aria_controls_elements, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    std::optional<WTF::Vector<WTF::Ref<WebCore::Element>>> v_1;
+    if (value.items || value.len) {
+        WTF::Vector<WTF::Ref<WebCore::Element>> v_2;
+        if (!value.items && value.len) return nullArgument("value");
+        v_2.reserveInitialCapacity(value.len);
+        for (size_t i = 0; i < value.len; ++i) {
+            if (!value.items[i]) return nullArgument("value");
+            WTF::Ref<WebCore::Element> v_3 { fromHandle<margen_element>(value.items[i]) };
+            v_2.append(WTF::move(v_3));
+        }
+        v_1 = WTF::move(v_2);
+    }
+    return call([&]() -> decltype(auto) { return impl.setElementsArrayAttribute(WebCore::HTMLNames::aria_controlsAttr, WTF::move(v_1)); });
+}
+
 MARGEN_API margen_string margen_element_aria_current(margen_element* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_current, self);
@@ -1919,6 +2054,33 @@ MARGEN_API margen_status margen_element_set_aria_current(margen_element* self, m
     auto& impl = fromHandle<margen_element>(self);
     auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_currentAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_element_array margen_element_aria_described_by_elements(margen_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_described_by_elements, self);
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element_array>([&]() -> decltype(auto) { return impl.getElementsArrayAttributeForBindings(WebCore::HTMLNames::aria_describedbyAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_described_by_elements(margen_element* self, margen_element_slice value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_aria_described_by_elements, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    std::optional<WTF::Vector<WTF::Ref<WebCore::Element>>> v_1;
+    if (value.items || value.len) {
+        WTF::Vector<WTF::Ref<WebCore::Element>> v_2;
+        if (!value.items && value.len) return nullArgument("value");
+        v_2.reserveInitialCapacity(value.len);
+        for (size_t i = 0; i < value.len; ++i) {
+            if (!value.items[i]) return nullArgument("value");
+            WTF::Ref<WebCore::Element> v_3 { fromHandle<margen_element>(value.items[i]) };
+            v_2.append(WTF::move(v_3));
+        }
+        v_1 = WTF::move(v_2);
+    }
+    return call([&]() -> decltype(auto) { return impl.setElementsArrayAttribute(WebCore::HTMLNames::aria_describedbyAttr, WTF::move(v_1)); });
 }
 
 MARGEN_API margen_string margen_element_aria_description(margen_element* self)
@@ -1937,6 +2099,33 @@ MARGEN_API margen_status margen_element_set_aria_description(margen_element* sel
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_descriptionAttr, WTF::move(v_2)); });
 }
 
+MARGEN_API margen_element_array margen_element_aria_details_elements(margen_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_details_elements, self);
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element_array>([&]() -> decltype(auto) { return impl.getElementsArrayAttributeForBindings(WebCore::HTMLNames::aria_detailsAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_details_elements(margen_element* self, margen_element_slice value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_aria_details_elements, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    std::optional<WTF::Vector<WTF::Ref<WebCore::Element>>> v_1;
+    if (value.items || value.len) {
+        WTF::Vector<WTF::Ref<WebCore::Element>> v_2;
+        if (!value.items && value.len) return nullArgument("value");
+        v_2.reserveInitialCapacity(value.len);
+        for (size_t i = 0; i < value.len; ++i) {
+            if (!value.items[i]) return nullArgument("value");
+            WTF::Ref<WebCore::Element> v_3 { fromHandle<margen_element>(value.items[i]) };
+            v_2.append(WTF::move(v_3));
+        }
+        v_1 = WTF::move(v_2);
+    }
+    return call([&]() -> decltype(auto) { return impl.setElementsArrayAttribute(WebCore::HTMLNames::aria_detailsAttr, WTF::move(v_1)); });
+}
+
 MARGEN_API margen_string margen_element_aria_disabled(margen_element* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_disabled, self);
@@ -1953,6 +2142,33 @@ MARGEN_API margen_status margen_element_set_aria_disabled(margen_element* self, 
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_disabledAttr, WTF::move(v_2)); });
 }
 
+MARGEN_API margen_element_array margen_element_aria_error_message_elements(margen_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_error_message_elements, self);
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element_array>([&]() -> decltype(auto) { return impl.getElementsArrayAttributeForBindings(WebCore::HTMLNames::aria_errormessageAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_error_message_elements(margen_element* self, margen_element_slice value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_aria_error_message_elements, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    std::optional<WTF::Vector<WTF::Ref<WebCore::Element>>> v_1;
+    if (value.items || value.len) {
+        WTF::Vector<WTF::Ref<WebCore::Element>> v_2;
+        if (!value.items && value.len) return nullArgument("value");
+        v_2.reserveInitialCapacity(value.len);
+        for (size_t i = 0; i < value.len; ++i) {
+            if (!value.items[i]) return nullArgument("value");
+            WTF::Ref<WebCore::Element> v_3 { fromHandle<margen_element>(value.items[i]) };
+            v_2.append(WTF::move(v_3));
+        }
+        v_1 = WTF::move(v_2);
+    }
+    return call([&]() -> decltype(auto) { return impl.setElementsArrayAttribute(WebCore::HTMLNames::aria_errormessageAttr, WTF::move(v_1)); });
+}
+
 MARGEN_API margen_string margen_element_aria_expanded(margen_element* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_expanded, self);
@@ -1967,6 +2183,33 @@ MARGEN_API margen_status margen_element_set_aria_expanded(margen_element* self, 
     auto& impl = fromHandle<margen_element>(self);
     auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_expandedAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_element_array margen_element_aria_flow_to_elements(margen_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_flow_to_elements, self);
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element_array>([&]() -> decltype(auto) { return impl.getElementsArrayAttributeForBindings(WebCore::HTMLNames::aria_flowtoAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_flow_to_elements(margen_element* self, margen_element_slice value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_aria_flow_to_elements, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    std::optional<WTF::Vector<WTF::Ref<WebCore::Element>>> v_1;
+    if (value.items || value.len) {
+        WTF::Vector<WTF::Ref<WebCore::Element>> v_2;
+        if (!value.items && value.len) return nullArgument("value");
+        v_2.reserveInitialCapacity(value.len);
+        for (size_t i = 0; i < value.len; ++i) {
+            if (!value.items[i]) return nullArgument("value");
+            WTF::Ref<WebCore::Element> v_3 { fromHandle<margen_element>(value.items[i]) };
+            v_2.append(WTF::move(v_3));
+        }
+        v_1 = WTF::move(v_2);
+    }
+    return call([&]() -> decltype(auto) { return impl.setElementsArrayAttribute(WebCore::HTMLNames::aria_flowtoAttr, WTF::move(v_1)); });
 }
 
 MARGEN_API margen_string margen_element_aria_has_popup(margen_element* self)
@@ -2047,6 +2290,33 @@ MARGEN_API margen_status margen_element_set_aria_label(margen_element* self, mar
     auto& impl = fromHandle<margen_element>(self);
     auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_labelAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_element_array margen_element_aria_labelled_by_elements(margen_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_labelled_by_elements, self);
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element_array>([&]() -> decltype(auto) { return impl.getElementsArrayAttributeForBindings(WebCore::HTMLNames::aria_labelledbyAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_labelled_by_elements(margen_element* self, margen_element_slice value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_aria_labelled_by_elements, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    std::optional<WTF::Vector<WTF::Ref<WebCore::Element>>> v_1;
+    if (value.items || value.len) {
+        WTF::Vector<WTF::Ref<WebCore::Element>> v_2;
+        if (!value.items && value.len) return nullArgument("value");
+        v_2.reserveInitialCapacity(value.len);
+        for (size_t i = 0; i < value.len; ++i) {
+            if (!value.items[i]) return nullArgument("value");
+            WTF::Ref<WebCore::Element> v_3 { fromHandle<margen_element>(value.items[i]) };
+            v_2.append(WTF::move(v_3));
+        }
+        v_1 = WTF::move(v_2);
+    }
+    return call([&]() -> decltype(auto) { return impl.setElementsArrayAttribute(WebCore::HTMLNames::aria_labelledbyAttr, WTF::move(v_1)); });
 }
 
 MARGEN_API margen_string margen_element_aria_level(margen_element* self)
@@ -2143,6 +2413,33 @@ MARGEN_API margen_status margen_element_set_aria_orientation(margen_element* sel
     auto& impl = fromHandle<margen_element>(self);
     auto v_2 = WTF::AtomString { fromC(value) };
     return call([&]() -> decltype(auto) { return impl.setAttributeWithoutSynchronization(WebCore::HTMLNames::aria_orientationAttr, WTF::move(v_2)); });
+}
+
+MARGEN_API margen_element_array margen_element_aria_owns_elements(margen_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_aria_owns_elements, self);
+    auto& impl = fromHandle<margen_element>(self);
+    return callDirect<margen_element_array>([&]() -> decltype(auto) { return impl.getElementsArrayAttributeForBindings(WebCore::HTMLNames::aria_ownsAttr); });
+}
+
+MARGEN_API margen_status margen_element_set_aria_owns_elements(margen_element* self, margen_element_slice value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_element_set_aria_owns_elements, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_element>(self);
+    std::optional<WTF::Vector<WTF::Ref<WebCore::Element>>> v_1;
+    if (value.items || value.len) {
+        WTF::Vector<WTF::Ref<WebCore::Element>> v_2;
+        if (!value.items && value.len) return nullArgument("value");
+        v_2.reserveInitialCapacity(value.len);
+        for (size_t i = 0; i < value.len; ++i) {
+            if (!value.items[i]) return nullArgument("value");
+            WTF::Ref<WebCore::Element> v_3 { fromHandle<margen_element>(value.items[i]) };
+            v_2.append(WTF::move(v_3));
+        }
+        v_1 = WTF::move(v_2);
+    }
+    return call([&]() -> decltype(auto) { return impl.setElementsArrayAttribute(WebCore::HTMLNames::aria_ownsAttr, WTF::move(v_1)); });
 }
 
 MARGEN_API margen_string margen_element_aria_placeholder(margen_element* self)
@@ -3578,6 +3875,35 @@ impl Element {
 }
 
 impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaActionsElements; (getter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn aria_actions_elements(&self) -> Result<Option<Vec<Element>>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_element_array>::uninit();
+            check(ffi::margen_element_aria_actions_elements(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(if result.items.is_null() { None } else { Some({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v }) })
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaActionsElements; (setter)`
+    ///
+    /// Fails with `NotSupportedError` when the runtime setting that enables it is off.
+    pub fn set_aria_actions_elements(&self, value: Option<&[&Element]>) -> Result<(), DomException> {
+        unsafe {
+            let s1: Vec<_> = value.unwrap_or(&[]).iter().map(|x| x.as_raw()).collect();
+            check(ffi::margen_element_set_aria_actions_elements(self.as_raw(), ffi::margen_element_slice { items: if value.is_some() { s1.as_ptr() } else { core::ptr::null() }, len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
     /// `Element.attribute DOMString? ariaAtomic; (getter)`
     pub fn aria_atomic(&self) -> Option<String> {
         unsafe {
@@ -3798,6 +4124,29 @@ impl Element {
 }
 
 impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaControlsElements; (getter)`
+    pub fn aria_controls_elements(&self) -> Option<Vec<Element>> {
+        unsafe {
+            let result = ffi::margen_element_aria_controls_elements(self.as_raw());
+            if result.items.is_null() { None } else { Some({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v }) }
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaControlsElements; (setter)`
+    pub fn set_aria_controls_elements(&self, value: Option<&[&Element]>) -> Result<(), DomException> {
+        unsafe {
+            let s1: Vec<_> = value.unwrap_or(&[]).iter().map(|x| x.as_raw()).collect();
+            check(ffi::margen_element_set_aria_controls_elements(self.as_raw(), ffi::margen_element_slice { items: if value.is_some() { s1.as_ptr() } else { core::ptr::null() }, len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
     /// `Element.attribute DOMString? ariaCurrent; (getter)`
     pub fn aria_current(&self) -> Option<String> {
         unsafe {
@@ -3813,6 +4162,29 @@ impl Element {
     pub fn set_aria_current(&self, value: Option<&str>) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_element_set_aria_current(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaDescribedByElements; (getter)`
+    pub fn aria_described_by_elements(&self) -> Option<Vec<Element>> {
+        unsafe {
+            let result = ffi::margen_element_aria_described_by_elements(self.as_raw());
+            if result.items.is_null() { None } else { Some({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v }) }
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaDescribedByElements; (setter)`
+    pub fn set_aria_described_by_elements(&self, value: Option<&[&Element]>) -> Result<(), DomException> {
+        unsafe {
+            let s1: Vec<_> = value.unwrap_or(&[]).iter().map(|x| x.as_raw()).collect();
+            check(ffi::margen_element_set_aria_described_by_elements(self.as_raw(), ffi::margen_element_slice { items: if value.is_some() { s1.as_ptr() } else { core::ptr::null() }, len: s1.len() }))?;
             Ok(())
         }
     }
@@ -3842,6 +4214,29 @@ impl Element {
 }
 
 impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaDetailsElements; (getter)`
+    pub fn aria_details_elements(&self) -> Option<Vec<Element>> {
+        unsafe {
+            let result = ffi::margen_element_aria_details_elements(self.as_raw());
+            if result.items.is_null() { None } else { Some({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v }) }
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaDetailsElements; (setter)`
+    pub fn set_aria_details_elements(&self, value: Option<&[&Element]>) -> Result<(), DomException> {
+        unsafe {
+            let s1: Vec<_> = value.unwrap_or(&[]).iter().map(|x| x.as_raw()).collect();
+            check(ffi::margen_element_set_aria_details_elements(self.as_raw(), ffi::margen_element_slice { items: if value.is_some() { s1.as_ptr() } else { core::ptr::null() }, len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
     /// `Element.attribute DOMString? ariaDisabled; (getter)`
     pub fn aria_disabled(&self) -> Option<String> {
         unsafe {
@@ -3864,6 +4259,29 @@ impl Element {
 }
 
 impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaErrorMessageElements; (getter)`
+    pub fn aria_error_message_elements(&self) -> Option<Vec<Element>> {
+        unsafe {
+            let result = ffi::margen_element_aria_error_message_elements(self.as_raw());
+            if result.items.is_null() { None } else { Some({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v }) }
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaErrorMessageElements; (setter)`
+    pub fn set_aria_error_message_elements(&self, value: Option<&[&Element]>) -> Result<(), DomException> {
+        unsafe {
+            let s1: Vec<_> = value.unwrap_or(&[]).iter().map(|x| x.as_raw()).collect();
+            check(ffi::margen_element_set_aria_error_message_elements(self.as_raw(), ffi::margen_element_slice { items: if value.is_some() { s1.as_ptr() } else { core::ptr::null() }, len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
     /// `Element.attribute DOMString? ariaExpanded; (getter)`
     pub fn aria_expanded(&self) -> Option<String> {
         unsafe {
@@ -3879,6 +4297,29 @@ impl Element {
     pub fn set_aria_expanded(&self, value: Option<&str>) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_element_set_aria_expanded(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaFlowToElements; (getter)`
+    pub fn aria_flow_to_elements(&self) -> Option<Vec<Element>> {
+        unsafe {
+            let result = ffi::margen_element_aria_flow_to_elements(self.as_raw());
+            if result.items.is_null() { None } else { Some({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v }) }
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaFlowToElements; (setter)`
+    pub fn set_aria_flow_to_elements(&self, value: Option<&[&Element]>) -> Result<(), DomException> {
+        unsafe {
+            let s1: Vec<_> = value.unwrap_or(&[]).iter().map(|x| x.as_raw()).collect();
+            check(ffi::margen_element_set_aria_flow_to_elements(self.as_raw(), ffi::margen_element_slice { items: if value.is_some() { s1.as_ptr() } else { core::ptr::null() }, len: s1.len() }))?;
             Ok(())
         }
     }
@@ -3989,6 +4430,29 @@ impl Element {
     pub fn set_aria_label(&self, value: Option<&str>) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_element_set_aria_label(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaLabelledByElements; (getter)`
+    pub fn aria_labelled_by_elements(&self) -> Option<Vec<Element>> {
+        unsafe {
+            let result = ffi::margen_element_aria_labelled_by_elements(self.as_raw());
+            if result.items.is_null() { None } else { Some({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v }) }
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaLabelledByElements; (setter)`
+    pub fn set_aria_labelled_by_elements(&self, value: Option<&[&Element]>) -> Result<(), DomException> {
+        unsafe {
+            let s1: Vec<_> = value.unwrap_or(&[]).iter().map(|x| x.as_raw()).collect();
+            check(ffi::margen_element_set_aria_labelled_by_elements(self.as_raw(), ffi::margen_element_slice { items: if value.is_some() { s1.as_ptr() } else { core::ptr::null() }, len: s1.len() }))?;
             Ok(())
         }
     }
@@ -4121,6 +4585,29 @@ impl Element {
     pub fn set_aria_orientation(&self, value: Option<&str>) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_element_set_aria_orientation(self.as_raw(), opt_str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaOwnsElements; (getter)`
+    pub fn aria_owns_elements(&self) -> Option<Vec<Element>> {
+        unsafe {
+            let result = ffi::margen_element_aria_owns_elements(self.as_raw());
+            if result.items.is_null() { None } else { Some({ let v: Vec<_> = (0..result.len).map(|i| Element::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_element_array_free(result); v }) }
+        }
+    }
+
+}
+
+impl Element {
+    /// `Element.attribute FrozenArray<Element>? ariaOwnsElements; (setter)`
+    pub fn set_aria_owns_elements(&self, value: Option<&[&Element]>) -> Result<(), DomException> {
+        unsafe {
+            let s1: Vec<_> = value.unwrap_or(&[]).iter().map(|x| x.as_raw()).collect();
+            check(ffi::margen_element_set_aria_owns_elements(self.as_raw(), ffi::margen_element_slice { items: if value.is_some() { s1.as_ptr() } else { core::ptr::null() }, len: s1.len() }))?;
             Ok(())
         }
     }

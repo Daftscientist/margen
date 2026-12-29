@@ -198,6 +198,8 @@ class KeyframeEffect;
 class Layout;
 class Load;
 class MediaList;
+class MediaQueryList;
+class MediaQueryListEvent;
 class MouseEvent;
 class MutationObserver;
 class MutationRecord;
@@ -242,6 +244,7 @@ struct CSSStyleSheetInit;
 struct CaretPositionFromPointOptions;
 struct CheckVisibilityOptions;
 struct ClipboardEventInit;
+struct CommandEventInit;
 struct CompositionEventInit;
 struct ComputedEffectTiming;
 struct ComputedKeyframe;
@@ -279,6 +282,7 @@ struct LoadHeader;
 struct LoadOptions;
 struct LoadRequest;
 struct LoadResponse;
+struct MediaQueryListEventInit;
 struct MouseEventInit;
 struct MutationObserverInit;
 struct OptionalEffectTiming;
@@ -702,6 +706,11 @@ struct AnimationPlaybackEventInit : EventInit {
 struct ClipboardEventInit : EventInit {
     const DataTransfer* clipboard_data = nullptr;
 };
+/** `dictionary CommandEventInit`. */
+struct CommandEventInit : EventInit {
+    const Element* source = nullptr;
+    std::string command = "";
+};
 /** `dictionary ComputedEffectTiming`. */
 struct ComputedEffectTiming : EffectTiming {
     std::optional<double> end_time{};
@@ -737,6 +746,11 @@ struct KeyframeEffectOptions : EffectTiming {
     IterationCompositeOperation iteration_composite = IterationCompositeOperation::Replace;
     CompositeOperation composite = CompositeOperation::Replace;
     std::optional<std::string> pseudo_element{};
+};
+/** `dictionary MediaQueryListEventInit`. */
+struct MediaQueryListEventInit : EventInit {
+    std::string media = "";
+    bool matches = false;
 };
 /** `dictionary ScrollIntoViewOptions`. */
 struct ScrollIntoViewOptions : ScrollOptions {
@@ -2572,6 +2586,13 @@ public:
      */
     std::optional<EventTarget> current_target() const;
     /**
+     * The `composedPath` method of `Event`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Event.html#composedPath
+     * @see https://dom.spec.whatwg.org/#dom-event-composedpath
+     */
+    std::vector<EventTarget> composed_path();
+    /**
      * The value of `eventPhase` (0) when the event is not being dispatched.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Event.html#NONE
@@ -3001,6 +3022,20 @@ public:
      */
     void delete_(std::string_view name);
     /**
+     * The `get` method of `FormData`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/FormData.html#get
+     * @see https://html.spec.whatwg.org/#dom-formdata-get
+     */
+    std::optional<std::string> get(std::string_view name);
+    /**
+     * The `getAll` method of `FormData`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/FormData.html#getAll
+     * @see https://html.spec.whatwg.org/#dom-formdata-getall
+     */
+    std::vector<std::string> get_all(std::string_view name);
+    /**
      * The `has` method of `FormData`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/FormData.html#has
@@ -3014,6 +3049,20 @@ public:
      * @see https://html.spec.whatwg.org/#dom-formdata-set
      */
     void set(std::string_view name, std::string_view value);
+    /**
+     * The `keys` method of `FormData`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/FormData.html#keys
+     * @see https://html.spec.whatwg.org/#dom-formdata-keys
+     */
+    std::vector<std::string> keys();
+    /**
+     * The `values` method of `FormData`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/FormData.html#values
+     * @see https://html.spec.whatwg.org/#dom-formdata-values
+     */
+    std::vector<std::string> values();
 };
 
 /**
@@ -5480,12 +5529,33 @@ public:
 /**
  * The `CommandEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/CommandEvent.html
  * @see https://dom.spec.whatwg.org/#interface-commandevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CommandEvent
  */
 class CommandEvent : public Event {
 public:
+    /**
+     * The `constructor` constructor of `CommandEvent`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/CommandEvent.html#constructor
+     * @see https://dom.spec.whatwg.org/#dom-commandevent-commandevent
+     */
+    CommandEvent(std::string_view type, const CommandEventInit& event_init_dict = {});
+    /**
+     * The `source` property of `CommandEvent`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/CommandEvent.html#source
+     * @see https://dom.spec.whatwg.org/#dom-commandevent-source
+     */
+    std::optional<Element> source() const;
+    /**
+     * The `command` property of `CommandEvent`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/CommandEvent.html#command
+     * @see https://dom.spec.whatwg.org/#dom-commandevent-command
+     */
+    std::string command() const;
 };
 
 /**
@@ -6526,6 +6596,77 @@ public:
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     Load(std::function<LoadResponse(const LoadRequest&)> hook, const LoadOptions& options = {});
+};
+
+/**
+ * The `MediaQueryList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryList.html
+ * @see https://dom.spec.whatwg.org/#interface-mediaquerylist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList
+ */
+class MediaQueryList : public EventTarget {
+public:
+    /**
+     * The `media` property of `MediaQueryList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryList.html#media
+     * @see https://dom.spec.whatwg.org/#dom-mediaquerylist-media
+     */
+    std::string media() const;
+    /**
+     * The `matches` property of `MediaQueryList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryList.html#matches
+     * @see https://dom.spec.whatwg.org/#dom-mediaquerylist-matches
+     */
+    bool matches() const;
+    /**
+     * The `addListener` method of `MediaQueryList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryList.html#addListener
+     * @see https://dom.spec.whatwg.org/#dom-mediaquerylist-addlistener
+     */
+    void add_listener(const EventListener* listener);
+    /**
+     * The `removeListener` method of `MediaQueryList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryList.html#removeListener
+     * @see https://dom.spec.whatwg.org/#dom-mediaquerylist-removelistener
+     */
+    void remove_listener(const EventListener* listener);
+};
+
+/**
+ * The `MediaQueryListEvent` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryListEvent.html
+ * @see https://drafts.csswg.org/cssom/#interface-mediaquerylistevent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryListEvent
+ */
+class MediaQueryListEvent : public Event {
+public:
+    /**
+     * The `constructor` constructor of `MediaQueryListEvent`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryListEvent.html#constructor
+     * @see https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-mediaquerylistevent
+     */
+    MediaQueryListEvent(std::string_view type, const MediaQueryListEventInit& event_init_dict = {});
+    /**
+     * The `media` property of `MediaQueryListEvent`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryListEvent.html#media
+     * @see https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-media
+     */
+    std::string media() const;
+    /**
+     * The `matches` property of `MediaQueryListEvent`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/MediaQueryListEvent.html#matches
+     * @see https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-matches
+     */
+    bool matches() const;
 };
 
 /**
@@ -7706,7 +7847,7 @@ public:
 /**
  * The `UIEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html
  * @see https://w3c.github.io/uievents/#interface-uievent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/UIEvent
  */
@@ -7715,49 +7856,49 @@ public:
     /**
      * The `constructor` constructor of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#constructor
      * @see https://w3c.github.io/uievents/#dom-uievent-uievent
      */
     UIEvent(std::string_view type, const UIEventInit& event_init_dict = {});
     /**
      * The `detail` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#detail
      * @see https://w3c.github.io/uievents/#dom-uievent-detail
      */
     std::int32_t detail() const;
     /**
      * The `layerX` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#layerX
      * @see https://w3c.github.io/uievents/#dom-uievent-layerx
      */
     std::int32_t layer_x() const;
     /**
      * The `layerY` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#layerY
      * @see https://w3c.github.io/uievents/#dom-uievent-layery
      */
     std::int32_t layer_y() const;
     /**
      * The `pageX` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#pageX
      * @see https://w3c.github.io/uievents/#dom-uievent-pagex
      */
     double page_x() const;
     /**
      * The `pageY` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#pageY
      * @see https://w3c.github.io/uievents/#dom-uievent-pagey
      */
     double page_y() const;
     /**
      * The `which` property of `UIEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/UIEvent.html#which
      * @see https://w3c.github.io/uievents/#dom-uievent-which
      */
     std::uint32_t which() const;
@@ -7863,7 +8004,7 @@ public:
      */
     std::vector<Engine> engines() const;
     /**
-     * The width of the viewport in CSS pixels: the `width` the window was made with. Media queries such as
+     * The width of the viewport in CSS pixels: the `width` the window was made with, or the last one of `resizeTo`. Media queries such as
      * `(min-width: 600px)` and the `vw` unit measure against it.
      *
      * Designed, not implemented yet.
@@ -7880,7 +8021,7 @@ public:
      */
     std::int32_t inner_width() const;
     /**
-     * The height of the viewport in CSS pixels: the `height` the window was made with. The `vh` unit and height media
+     * The height of the viewport in CSS pixels: the `height` the window was made with, or the last one of `resizeTo`. The `vh` unit and height media
      * queries measure against it.
      *
      * Designed, not implemented yet.
@@ -8000,6 +8141,80 @@ public:
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
     void advance(double ms);
+    /**
+     * Runs what waits in the window. Some events and callbacks do not come during the call that causes them: a mutation
+     * observer is told after the changes, and `slotchange` and `toggle` are sent later. A browser runs them when your script
+     * has ended. Here nothing runs behind your back, so you say when.
+     *
+     * What the callbacks and listeners queue meanwhile waits for the next call. `advance` and the loading calls run what waits
+     * too.
+     *
+     * Designed, not implemented yet.
+     *
+     * @note a callback that fails is reported, and the rest run all the same.
+     *
+     * @return whether anything ran. Call it until it gives false to be sure that nothing is left.
+     *
+     * @throws margen::DomException `margen::DomException` named `InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
+     *
+     * @par Example
+     * ```cpp
+     * auto details = document.query_selector("details").value();
+     * details.set_attribute("open", "");
+     * auto ran = window.run_tasks();
+     * auto more = window.run_tasks();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#runTasks
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    bool run_tasks();
+    /**
+     * Asks a media query, such as `"(max-width: 600px)"`, of the window. The answer is an object that stays up to date: its
+     * `matches` changes when `resizeTo` changes the size, and its `change` event tells you.
+     *
+     * Designed, not implemented yet.
+     *
+     * Needs the Style engine in the window.
+     *
+     * @note the window keeps a list that has a `change` listener, so you need not hold it.
+     *
+     * @return a `MediaQueryList`. A text that is no media query gives one that never matches.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` if the window does not run the style engine.
+     *
+     * @par Example
+     * ```cpp
+     * auto narrow = window.match_media("(max-width: 600px)");
+     * auto before = narrow.matches();
+     * window.resize_to(400, 700);
+     * auto after = narrow.matches();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#matchMedia
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    MediaQueryList match_media(std::string_view query);
+    /**
+     * Gives the window another size, in CSS pixels, as if its user had dragged its corner. Media queries and lengths such as
+     * `50vw` follow at once, and the `change` events of `matchMedia` are sent before the call returns.
+     *
+     * Designed, not implemented yet.
+     *
+     * @note no `resize` event is sent.
+     *
+     * @throws margen::DomException `margen::DomException` named `RangeError` if the width or the height is 0.
+     *
+     * @par Example
+     * ```cpp
+     * window.resize_to(400, 700);
+     * auto width = window.inner_width();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#resizeTo
+     * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+     */
+    void resize_to(std::uint32_t width, std::uint32_t height);
     /**
      * Delivers one pointer input to the window, as if a mouse moved, a button was pressed or released, or a wheel turned at
      * `x`, `y` (CSS pixels from the top left of the viewport). The window runs hit testing and dispatches the same events a
@@ -8378,7 +8593,7 @@ public:
 /**
  * The `CompositionEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/CompositionEvent.html
  * @see https://w3c.github.io/uievents/#interface-compositionevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/CompositionEvent
  */
@@ -8387,14 +8602,14 @@ public:
     /**
      * The `constructor` constructor of `CompositionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/CompositionEvent.html#constructor
      * @see https://w3c.github.io/uievents/#dom-compositionevent-compositionevent
      */
     CompositionEvent(std::string_view type, const CompositionEventInit& event_init_dict = {});
     /**
      * The `data` property of `CompositionEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/CompositionEvent.html#data
      * @see https://w3c.github.io/uievents/#dom-compositionevent-data
      */
     std::string data() const;
@@ -11381,6 +11596,20 @@ public:
      */
     void set_aria_active_descendant_element(const Element* value);
     /**
+     * The `ariaActionsElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaActionsElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+     */
+    std::optional<std::vector<Element>> aria_actions_elements() const;
+    /**
+     * The `ariaActionsElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaActionsElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+     */
+    void set_aria_actions_elements(std::optional<std::span<const Element>> value);
+    /**
      * The `aria-atomic` attribute. Whether assistive technology should read the whole live region (`"true"`) or only what changed (`"false"`) when part of it changes.
      *
      * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
@@ -11681,6 +11910,20 @@ public:
      */
     void set_aria_col_span(std::optional<std::string_view> value);
     /**
+     * The `ariaControlsElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaControlsElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+     */
+    std::optional<std::vector<Element>> aria_controls_elements() const;
+    /**
+     * The `ariaControlsElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaControlsElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+     */
+    void set_aria_controls_elements(std::optional<std::span<const Element>> value);
+    /**
      * The `aria-current` attribute. Which item of a set is the current one: `"page"`, `"step"`, `"location"`, `"date"`, `"time"`, `"true"` or `"false"`.
      *
      * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
@@ -11710,6 +11953,20 @@ public:
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent
      */
     void set_aria_current(std::optional<std::string_view> value);
+    /**
+     * The `ariaDescribedByElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaDescribedByElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+     */
+    std::optional<std::vector<Element>> aria_described_by_elements() const;
+    /**
+     * The `ariaDescribedByElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaDescribedByElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+     */
+    void set_aria_described_by_elements(std::optional<std::span<const Element>> value);
     /**
      * The `aria-description` attribute. A description of the element, read after its name.
      *
@@ -11741,6 +11998,20 @@ public:
      */
     void set_aria_description(std::optional<std::string_view> value);
     /**
+     * The `ariaDetailsElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaDetailsElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+     */
+    std::optional<std::vector<Element>> aria_details_elements() const;
+    /**
+     * The `ariaDetailsElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaDetailsElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+     */
+    void set_aria_details_elements(std::optional<std::span<const Element>> value);
+    /**
      * The `aria-disabled` attribute. Whether the element is shown as disabled: perceivable but not operable.
      *
      * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
@@ -11771,6 +12042,20 @@ public:
      */
     void set_aria_disabled(std::optional<std::string_view> value);
     /**
+     * The `ariaErrorMessageElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaErrorMessageElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+     */
+    std::optional<std::vector<Element>> aria_error_message_elements() const;
+    /**
+     * The `ariaErrorMessageElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaErrorMessageElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+     */
+    void set_aria_error_message_elements(std::optional<std::span<const Element>> value);
+    /**
      * The `aria-expanded` attribute. Whether the element, or what it controls, is expanded (`"true"`) or collapsed (`"false"`).
      *
      * @return the attribute's value as written, or null if it is not set. Setting null removes the attribute.
@@ -11800,6 +12085,20 @@ public:
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded
      */
     void set_aria_expanded(std::optional<std::string_view> value);
+    /**
+     * The `ariaFlowToElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaFlowToElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+     */
+    std::optional<std::vector<Element>> aria_flow_to_elements() const;
+    /**
+     * The `ariaFlowToElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaFlowToElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+     */
+    void set_aria_flow_to_elements(std::optional<std::span<const Element>> value);
     /**
      * The `aria-haspopup` attribute. Whether the element opens a popup, and what kind: `"menu"`, `"listbox"`, `"tree"`, `"grid"`, `"dialog"` or `"true"`.
      *
@@ -11950,6 +12249,20 @@ public:
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel
      */
     void set_aria_label(std::optional<std::string_view> value);
+    /**
+     * The `ariaLabelledByElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaLabelledByElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+     */
+    std::optional<std::vector<Element>> aria_labelled_by_elements() const;
+    /**
+     * The `ariaLabelledByElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaLabelledByElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+     */
+    void set_aria_labelled_by_elements(std::optional<std::span<const Element>> value);
     /**
      * The `aria-level` attribute. The level of a heading, or of an item in a tree, counting from 1.
      *
@@ -12130,6 +12443,20 @@ public:
      * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation
      */
     void set_aria_orientation(std::optional<std::string_view> value);
+    /**
+     * The `ariaOwnsElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaOwnsElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+     */
+    std::optional<std::vector<Element>> aria_owns_elements() const;
+    /**
+     * The `ariaOwnsElements` property of `Element`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaOwnsElements
+     * @see https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+     */
+    void set_aria_owns_elements(std::optional<std::span<const Element>> value);
     /**
      * The `aria-placeholder` attribute. A short hint shown in an empty text box.
      *
@@ -13049,7 +13376,7 @@ public:
 /**
  * The `FocusEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/FocusEvent.html
  * @see https://w3c.github.io/uievents/#interface-focusevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent
  */
@@ -13058,14 +13385,14 @@ public:
     /**
      * The `constructor` constructor of `FocusEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/FocusEvent.html#constructor
      * @see https://w3c.github.io/uievents/#dom-focusevent-focusevent
      */
     FocusEvent(std::string_view type, const FocusEventInit& event_init_dict = {});
     /**
      * The `relatedTarget` property of `FocusEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/FocusEvent.html#relatedTarget
      * @see https://w3c.github.io/uievents/#dom-focusevent-relatedtarget
      */
     std::optional<EventTarget> related_target() const;
@@ -13127,7 +13454,7 @@ public:
 /**
  * The `KeyboardEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html
  * @see https://w3c.github.io/uievents/#interface-keyboardevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
  */
@@ -13136,126 +13463,126 @@ public:
     /**
      * The `constructor` constructor of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#constructor
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyboardevent
      */
     KeyboardEvent(std::string_view type, const KeyboardEventInit& event_init_dict = {});
     /**
      * The `DOM_KEY_LOCATION_STANDARD` constant of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#DOM_KEY_LOCATION_STANDARD
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_standard
      */
     static constexpr std::uint32_t DOM_KEY_LOCATION_STANDARD = 0;
     /**
      * The `DOM_KEY_LOCATION_LEFT` constant of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#DOM_KEY_LOCATION_LEFT
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_left
      */
     static constexpr std::uint32_t DOM_KEY_LOCATION_LEFT = 1;
     /**
      * The `DOM_KEY_LOCATION_RIGHT` constant of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#DOM_KEY_LOCATION_RIGHT
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_right
      */
     static constexpr std::uint32_t DOM_KEY_LOCATION_RIGHT = 2;
     /**
      * The `DOM_KEY_LOCATION_NUMPAD` constant of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#DOM_KEY_LOCATION_NUMPAD
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_numpad
      */
     static constexpr std::uint32_t DOM_KEY_LOCATION_NUMPAD = 3;
     /**
      * The `key` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#key
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-key
      */
     std::string key() const;
     /**
      * The `code` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#code
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-code
      */
     std::string code() const;
     /**
      * The `location` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#location
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-location
      */
     std::uint32_t location() const;
     /**
      * The `ctrlKey` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#ctrlKey
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-ctrlkey
      */
     bool ctrl_key() const;
     /**
      * The `shiftKey` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#shiftKey
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-shiftkey
      */
     bool shift_key() const;
     /**
      * The `altKey` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#altKey
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-altkey
      */
     bool alt_key() const;
     /**
      * The `metaKey` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#metaKey
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-metakey
      */
     bool meta_key() const;
     /**
      * The `repeat` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#repeat
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-repeat
      */
     bool repeat() const;
     /**
      * The `isComposing` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#isComposing
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-iscomposing
      */
     bool is_composing() const;
     /**
      * The `getModifierState` method of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#getModifierState
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-getmodifierstate
      */
     bool get_modifier_state(std::string_view key_arg);
     /**
      * The `keyIdentifier` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#keyIdentifier
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyidentifier
      */
     std::string key_identifier() const;
     /**
      * The `charCode` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#charCode
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-charcode
      */
     std::uint32_t char_code() const;
     /**
      * The `keyCode` property of `KeyboardEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/KeyboardEvent.html#keyCode
      * @see https://w3c.github.io/uievents/#dom-keyboardevent-keycode
      */
     std::uint32_t key_code() const;
@@ -13264,7 +13591,7 @@ public:
 /**
  * The `MouseEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html
  * @see https://w3c.github.io/uievents/#interface-mouseevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
  */
@@ -13273,168 +13600,168 @@ public:
     /**
      * The `constructor` constructor of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#constructor
      * @see https://w3c.github.io/uievents/#dom-mouseevent-mouseevent
      */
     MouseEvent(std::string_view type, const MouseEventInit& event_init_dict = {});
     /**
      * The `WEBKIT_FORCE_AT_MOUSE_DOWN` constant of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#WEBKIT_FORCE_AT_MOUSE_DOWN
      * @see https://w3c.github.io/uievents/#dom-mouseevent-webkit_force_at_mouse_down
      */
     static constexpr double WEBKIT_FORCE_AT_MOUSE_DOWN = 1;
     /**
      * The `WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN` constant of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN
      * @see https://w3c.github.io/uievents/#dom-mouseevent-webkit_force_at_force_mouse_down
      */
     static constexpr double WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN = 2;
     /**
      * The `screenX` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#screenX
      * @see https://w3c.github.io/uievents/#dom-mouseevent-screenx
      */
     double screen_x() const;
     /**
      * The `screenY` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#screenY
      * @see https://w3c.github.io/uievents/#dom-mouseevent-screeny
      */
     double screen_y() const;
     /**
      * The `clientX` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#clientX
      * @see https://w3c.github.io/uievents/#dom-mouseevent-clientx
      */
     double client_x() const;
     /**
      * The `clientY` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#clientY
      * @see https://w3c.github.io/uievents/#dom-mouseevent-clienty
      */
     double client_y() const;
     /**
      * The `ctrlKey` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#ctrlKey
      * @see https://w3c.github.io/uievents/#dom-mouseevent-ctrlkey
      */
     bool ctrl_key() const;
     /**
      * The `shiftKey` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#shiftKey
      * @see https://w3c.github.io/uievents/#dom-mouseevent-shiftkey
      */
     bool shift_key() const;
     /**
      * The `altKey` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#altKey
      * @see https://w3c.github.io/uievents/#dom-mouseevent-altkey
      */
     bool alt_key() const;
     /**
      * The `metaKey` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#metaKey
      * @see https://w3c.github.io/uievents/#dom-mouseevent-metakey
      */
     bool meta_key() const;
     /**
      * The `button` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#button
      * @see https://w3c.github.io/uievents/#dom-mouseevent-button
      */
     std::int16_t button() const;
     /**
      * The `buttons` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#buttons
      * @see https://w3c.github.io/uievents/#dom-mouseevent-buttons
      */
     std::uint16_t buttons() const;
     /**
      * The `relatedTarget` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#relatedTarget
      * @see https://w3c.github.io/uievents/#dom-mouseevent-relatedtarget
      */
     std::optional<EventTarget> related_target() const;
     /**
      * The `getModifierState` method of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#getModifierState
      * @see https://w3c.github.io/uievents/#dom-mouseevent-getmodifierstate
      */
     bool get_modifier_state(std::string_view key_arg);
     /**
      * The `movementX` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#movementX
      * @see https://w3c.github.io/uievents/#dom-mouseevent-movementx
      */
     double movement_x() const;
     /**
      * The `movementY` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#movementY
      * @see https://w3c.github.io/uievents/#dom-mouseevent-movementy
      */
     double movement_y() const;
     /**
      * The `webkitForce` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#webkitForce
      * @see https://w3c.github.io/uievents/#dom-mouseevent-webkitforce
      */
     double webkit_force() const;
     /**
      * The `offsetX` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#offsetX
      * @see https://w3c.github.io/uievents/#dom-mouseevent-offsetx
      */
     double offset_x() const;
     /**
      * The `offsetY` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#offsetY
      * @see https://w3c.github.io/uievents/#dom-mouseevent-offsety
      */
     double offset_y() const;
     /**
      * The `x` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#x
      * @see https://w3c.github.io/uievents/#dom-mouseevent-x
      */
     double x() const;
     /**
      * The `y` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#y
      * @see https://w3c.github.io/uievents/#dom-mouseevent-y
      */
     double y() const;
     /**
      * The `fromElement` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#fromElement
      * @see https://w3c.github.io/uievents/#dom-mouseevent-fromelement
      */
     std::optional<Node> from_element() const;
     /**
      * The `toElement` property of `MouseEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/MouseEvent.html#toElement
      * @see https://w3c.github.io/uievents/#dom-mouseevent-toelement
      */
     std::optional<Node> to_element() const;
@@ -13443,7 +13770,7 @@ public:
 /**
  * The `TextEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/TextEvent.html
  * @see https://dom.spec.whatwg.org/#interface-textevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/TextEvent
  */
@@ -13452,7 +13779,7 @@ public:
     /**
      * The `data` property of `TextEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/TextEvent.html#data
      * @see https://dom.spec.whatwg.org/#dom-textevent-data
      */
     std::string data() const;
@@ -13587,12 +13914,19 @@ public:
 /**
  * The `HTMLDocument` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/HTMLDocument.html
  * @see https://html.spec.whatwg.org/#interface-htmldocument
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDocument
  */
 class HTMLDocument : public Document {
 public:
+    /**
+     * The `namedItem` method of `HTMLDocument`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLDocument.html#namedItem
+     * @see https://html.spec.whatwg.org/#dom-htmldocument-nameditem
+     */
+    std::optional<std::variant<Element, HTMLCollection>> named_item(std::string_view name);
 };
 
 /**
@@ -14981,7 +15315,7 @@ public:
 /**
  * The `WheelEvent` interface, as the specification defines it.
  *
- * @see https://daftscientist.github.io/margen/status.html
+ * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html
  * @see https://w3c.github.io/uievents/#interface-wheelevent
  * @see https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
  */
@@ -14990,84 +15324,84 @@ public:
     /**
      * The `constructor` constructor of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#constructor
      * @see https://w3c.github.io/uievents/#dom-wheelevent-wheelevent
      */
     WheelEvent(std::string_view type, const WheelEventInit& event_init_dict = {});
     /**
      * The `DOM_DELTA_PIXEL` constant of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#DOM_DELTA_PIXEL
      * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_pixel
      */
     static constexpr std::uint32_t DOM_DELTA_PIXEL = 0;
     /**
      * The `DOM_DELTA_LINE` constant of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#DOM_DELTA_LINE
      * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_line
      */
     static constexpr std::uint32_t DOM_DELTA_LINE = 1;
     /**
      * The `DOM_DELTA_PAGE` constant of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#DOM_DELTA_PAGE
      * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_page
      */
     static constexpr std::uint32_t DOM_DELTA_PAGE = 2;
     /**
      * The `deltaX` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#deltaX
      * @see https://w3c.github.io/uievents/#dom-wheelevent-deltax
      */
     double delta_x() const;
     /**
      * The `deltaY` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#deltaY
      * @see https://w3c.github.io/uievents/#dom-wheelevent-deltay
      */
     double delta_y() const;
     /**
      * The `deltaZ` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#deltaZ
      * @see https://w3c.github.io/uievents/#dom-wheelevent-deltaz
      */
     double delta_z() const;
     /**
      * The `deltaMode` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#deltaMode
      * @see https://w3c.github.io/uievents/#dom-wheelevent-deltamode
      */
     std::uint32_t delta_mode() const;
     /**
      * The `wheelDeltaX` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#wheelDeltaX
      * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltax
      */
     std::int32_t wheel_delta_x() const;
     /**
      * The `wheelDeltaY` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#wheelDeltaY
      * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltay
      */
     std::int32_t wheel_delta_y() const;
     /**
      * The `wheelDelta` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#wheelDelta
      * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldelta
      */
     std::int32_t wheel_delta() const;
     /**
      * The `webkitDirectionInvertedFromDevice` property of `WheelEvent`, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/cpp/reference/WheelEvent.html#webkitDirectionInvertedFromDevice
      * @see https://w3c.github.io/uievents/#dom-wheelevent-webkitdirectioninvertedfromdevice
      */
     bool webkit_direction_inverted_from_device() const;
@@ -17686,6 +18020,20 @@ public:
      * @see https://html.spec.whatwg.org/#dom-htmlinputelement-value
      */
     void set_value(std::string_view value);
+    /**
+     * The `valueAsDate` property of `HTMLInputElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLInputElement.html#valueAsDate
+     * @see https://html.spec.whatwg.org/#dom-htmlinputelement-valueasdate
+     */
+    std::optional<double> value_as_date() const;
+    /**
+     * The `valueAsDate` property of `HTMLInputElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/HTMLInputElement.html#valueAsDate
+     * @see https://html.spec.whatwg.org/#dom-htmlinputelement-valueasdate
+     */
+    void set_value_as_date(std::optional<double> value);
     /**
      * The `valueAsNumber` property of `HTMLInputElement`, as the specification defines it.
      *

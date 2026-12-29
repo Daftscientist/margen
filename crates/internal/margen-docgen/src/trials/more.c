@@ -382,6 +382,170 @@ static margen_status mutation_observer_observe(margen_window* window)
     return status;
 }
 
+static margen_status mouse_event_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example MouseEvent.constructor] */
+    margen_mouse_event_init init;
+    margen_mouse_event_init_default(&init);
+    init.bubbles = true;
+    init.detail = 2;
+    init.ctrl_key = true;
+    init.client_x = 40;
+    init.client_y = 12;
+
+    margen_mouse_event* event = NULL;
+    status = margen_mouse_event_new(margen_str_from_cstr("click"), &init, &event);
+    /* [example end] */
+    if (status != MARGEN_OK)
+        return status;
+    show_flag("held", margen_mouse_event_ctrl_key(event));
+    margen_mouse_event_release(event);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status wheel_event_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example WheelEvent.constructor] */
+    margen_wheel_event_init init;
+    margen_wheel_event_init_default(&init);
+    init.bubbles = true;
+    init.delta_y = 120;
+
+    margen_wheel_event* event = NULL;
+    status = margen_wheel_event_new(margen_str_from_cstr("wheel"), &init, &event);
+    /* [example end] */
+    if (status != MARGEN_OK)
+        return status;
+    show_number("down", margen_wheel_event_delta_y(event));
+    margen_wheel_event_release(event);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status keyboard_event_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example KeyboardEvent.constructor] */
+    margen_keyboard_event_init init;
+    margen_keyboard_event_init_default(&init);
+    init.bubbles = true;
+    init.shift_key = true;
+    init.key = margen_str_from_cstr("A");
+    init.code = margen_str_from_cstr("KeyA");
+
+    margen_keyboard_event* event = NULL;
+    status = margen_keyboard_event_new(margen_str_from_cstr("keydown"), &init, &event);
+    /* [example end] */
+    if (status != MARGEN_OK)
+        return status;
+    margen_string key = margen_keyboard_event_key(event);
+    show_text("key", key);
+    margen_string_free(key);
+    margen_keyboard_event_release(event);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status command_event_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example CommandEvent.constructor] */
+    margen_command_event_init init;
+    margen_command_event_init_default(&init);
+    init.command = margen_str_from_cstr("--sort");
+
+    margen_command_event* event = NULL;
+    status = margen_command_event_new(margen_str_from_cstr("command"), &init, &event);
+    /* [example end] */
+    if (status != MARGEN_OK)
+        return status;
+    margen_string command = margen_command_event_command(event);
+    show_text("command", command);
+    margen_string_free(command);
+    margen_command_event_release(event);
+    show_finished();
+    return MARGEN_OK;
+}
+
+/* [example HTMLDocument.namedItem] */
+static margen_status print_named(margen_html_document* document)
+{
+    margen_element_or_html_collection_result found;
+    margen_status status = margen_html_document_named_item(document, margen_str_from_cstr("order"), &found);
+    if (status != MARGEN_OK)
+        return status;
+    if (found.tag == MARGEN_ELEMENT_OR_HTML_COLLECTION_ELEMENT) {
+        margen_string tag = margen_element_tag_name(found.value.element);
+        printf("%s\n", tag.data);
+        margen_string_free(tag);
+    }
+    margen_element_or_html_collection_result_clear(&found);
+    return status;
+}
+/* [example end] */
+
+static margen_status html_document_named_item(margen_window* window)
+{
+    margen_event_target* document = margen_document_as_event_target(margen_window_document(window));
+    margen_status status = print_named(margen_html_document_downcast(document));
+    show_finished();
+    return status;
+}
+
+/* [example MediaQueryList.addListener] */
+static margen_status hear_changes(margen_media_query_list* narrow, int* changes)
+{
+    margen_event_listener* listener = margen_event_listener_new(on_click, changes, NULL);
+    margen_status status = margen_media_query_list_add_listener(narrow, listener);
+    margen_event_listener_release(listener); /* the list keeps it now */
+    return status;
+}
+/* [example end] */
+
+static margen_status media_query_list_add_listener(margen_window* window)
+{
+    int changes = 0;
+    margen_media_query_list* narrow = NULL;
+    check(margen_window_match_media(window, margen_str_from_cstr("(max-width: 600px)"), &narrow));
+    check(hear_changes(narrow, &changes));
+    check(margen_window_resize_to(window, 400, 700));
+    show_whole("changes", changes);
+    margen_media_query_list_release(narrow);
+    show_finished();
+    return MARGEN_OK;
+}
+
+/* [example MediaQueryList.removeListener] */
+static margen_status hear_no_more(margen_media_query_list* narrow, margen_event_listener* listener)
+{
+    /* The same listener object that was added. */
+    return margen_media_query_list_remove_listener(narrow, listener);
+}
+/* [example end] */
+
+static margen_status media_query_list_remove_listener(margen_window* window)
+{
+    int changes = 0;
+    margen_event_listener* listener = count_clicks(&changes);
+    margen_media_query_list* narrow = NULL;
+    check(margen_window_match_media(window, margen_str_from_cstr("(max-width: 600px)"), &narrow));
+    check(margen_media_query_list_add_listener(narrow, listener));
+    check(hear_no_more(narrow, listener));
+    check(margen_window_resize_to(window, 400, 700));
+    show_whole("changes", changes);
+    margen_event_listener_release(listener);
+    margen_media_query_list_release(narrow);
+    show_finished();
+    return MARGEN_OK;
+}
+
 static margen_status static_range_constructor(margen_window* window)
 {
     margen_node* list = margen_element_as_node(find(window, "#list"));

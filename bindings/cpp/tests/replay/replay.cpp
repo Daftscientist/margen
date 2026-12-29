@@ -226,12 +226,10 @@ double call_back(int64_t id, Args&& args)
     return returned_value;
 }
 
-// The callbacks given to MutationObserver::create, by the id the trace has for them.
-std::unordered_map<int64_t, MutationCallback> mutation_callbacks;
-
+// The callback the trace has under this id.
 MutationCallback mutation_callback(int64_t id)
 {
-    MutationCallback callback = [id](std::span<const MutationRecord> records, const MutationObserver& observer) {
+    return [id](std::span<const MutationRecord> records, const MutationObserver& observer) {
         call_back(id, [&] {
             rp_put_raw("[[");
             for (size_t i = 0; i < records.size(); i++) {
@@ -244,8 +242,6 @@ MutationCallback mutation_callback(int64_t id)
             rp_put_raw("]");
         });
     };
-    mutation_callbacks[id] = callback;
-    return callback;
 }
 
 // ---- Steps ------------------------------------------------------------------------------------------------------
@@ -274,6 +270,8 @@ void run(const json* step)
     } else if (op == "computed_style") {
         std::optional<std::string> pseudo = rp_opt_string(&args->items[1]);
         rp_put_obj<CSSStyleDeclaration>(window->get_computed_style(rp_cast(Element::downcast(rp_obj<EventTarget>(&args->items[0]))), rp_view(pseudo)));
+    } else if (op == "match_media") {
+        rp_put_obj<EventTarget>(window->match_media(rp_string(&args->items[0])));
     } else if (op == "advance") {
         window->advance(rp_num(json_get(step, "ms")));
         rp_put_raw("null");
@@ -287,16 +285,8 @@ void run(const json* step)
         rp_put_obj<NodeFilter>(NodeFilter::create([id](const Node& node) {
             return static_cast<uint16_t>(call_back(id, [&] { rp_put_raw("["); rp_put_obj<EventTarget>(node); rp_put_raw("]"); }));
         }));
-    } else if (op == "deliver") {
-        // As the host's event loop: the engine queues the records and has no call to deliver them (see the C replayer).
-        const json* items = json_get(step, "records");
-        std::vector<MutationRecord> records;
-        for (size_t i = 0; i < items->length; i++)
-            records.push_back(rp_obj<MutationRecord>(&items->items[i]));
-        auto callback = mutation_callbacks.find(rp_int(json_get(step, "cb")));
-        if (callback != mutation_callbacks.end())
-            callback->second(records, rp_obj<MutationObserver>(json_get(step, "observer")));
-        rp_put_raw("null");
+    } else if (op == "run_tasks") {
+        rp_put_raw(window->run_tasks() ? "true" : "false");
     } else if (op == "call") {
         std::string fn = json_get_string(step, "fn");
         if (fn == "margen_mutation_observer_new") {

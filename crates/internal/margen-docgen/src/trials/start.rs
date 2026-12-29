@@ -90,6 +90,13 @@ fn show_count(name: &str, value: usize) {
     show(name, format!("{value} {}", if value == 1 { "item" } else { "items" }));
 }
 
+fn show_maybe_count(name: &str, value: Option<usize>) {
+    match value {
+        Some(value) => show_count(name, value),
+        None => show(name, "None"),
+    }
+}
+
 fn show_object(name: &str, title: &str, there: bool) {
     show(name, if there { title } else { "None" });
 }

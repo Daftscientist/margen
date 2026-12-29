@@ -136,6 +136,11 @@ pub struct Function {
 }
 
 impl Function {
+    /// The value is a moment (`Date?` in the IDL): a number in C, C++ and Rust, a date in JavaScript and Python.
+    pub fn is_date(&self) -> bool {
+        self.iface == "HTMLInputElement" && self.idl_name == "valueAsDate"
+    }
+
     /// The member needs the document's animations to run (see `ANIMATIONS`).
     pub fn needs_animations(&self) -> bool {
         // A copy of an effect is made without a document: whatever the effect came from had the engine.
@@ -191,7 +196,49 @@ const GLUE_OVERRIDES: &[(&str, &str, &str)] = &[
     ("EventTarget", "removeEventListener", "removeEventListener"),
     ("EventTarget", "dispatchEvent", "dispatchEvent"),
     ("Element", "shadowRoot", "openShadowRoot"),
+    ("Event", "composedPath", "composedPath"),
+    ("FormData", "get", "formDataValue"),
+    ("FormData", "getAll", "formDataValues"),
+    ("FormData", "keys", "formDataNames"),
+    ("FormData", "values", "allFormDataValues"),
+    ("HTMLDocument", "namedItem", "documentNamedItem"),
+    ("HTMLInputElement", "valueAsDate", "inputValueAsDate"),
 ];
+
+/// Results that are narrower in this API than in the IDL, because the rest cannot come up: a document without frames has no
+/// window to name, and a program cannot choose a file (the entry of a file input has the file's name for its value, as in
+/// the forms that WebKit sends as text).
+const NARROWER_RESULTS: &[(&str, &str, &str)] = &[
+    ("FormData", "get", "USVString?"),
+    ("FormData", "getAll", "sequence<USVString>"),
+    ("HTMLDocument", "namedItem", "(Element or HTMLCollection)?"),
+];
+
+fn narrower_result(iface: &str, member: &str) -> Option<Type> {
+    let text = NARROWER_RESULTS.iter().find(|(i, m, _)| *i == iface && *m == member)?.2;
+    Some(type_from(text))
+}
+
+/// The IDL type that `text` spells.
+fn type_from(text: &str) -> Type {
+    let definitions = crate::idl::parse(&format!("typedef {text} X;"), "plan.rs", &Default::default()).expect("a type of WebIDL");
+    match definitions.into_iter().next().map(|d| d.kind) {
+        Some(crate::idl::DefKind::Typedef { ty }) => ty,
+        _ => unreachable!("a typedef was written"),
+    }
+}
+
+/// The interfaces with `iterable<name, value>`, whose names and values have functions: `keys()` and `values()`, in the same
+/// order.
+const PAIRS: &[&str] = &["FormData"];
+
+pub fn has_pairs(iface: &str) -> bool {
+    PAIRS.contains(&iface)
+}
+
+/// Settings that are on in every document: WebCore's own default is on, and no window turns them off. An interface behind
+/// one needs no check, which matters for one that has no document to ask.
+const ALWAYS_ON: &[&str] = &["CommandAttributesEnabled"];
 
 const NO_SCROLLING: Geometry = Geometry::RenderTree("the Layout engine does not scroll");
 
@@ -359,7 +406,7 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
             skip: Skip::new(SkipKind::NotExposed, "legacy factory function; create the element with document.createElement"),
         });
     }
-    let iface_setting = iface.ext.get("EnabledBySetting").map(str::to_string);
+    let iface_setting = iface.ext.get("EnabledBySetting").filter(|s| is_node(m, name) || !ALWAYS_ON.contains(s)).map(str::to_string);
 
     // Overloads: operations (and constructors) sharing a name, in declaration order.
     let mut overload_index: BTreeMap<(String, bool), usize> = BTreeMap::new();
@@ -405,6 +452,12 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
                 }
                 Err(s) => skip(&mut report, s),
             },
+            MemberKind::Declaration { keyword, types, .. } if keyword == "iterable" && types.len() == 2 && has_pairs(name) => {
+                for which in ["keys", "values"] {
+                    let list = type_from("sequence<USVString>");
+                    push(make_function(m, name, im, &ext, fgroup, FnKind::Operation, false, which, &[], &list, None), &mut report, plan, &desc);
+                }
+            }
             MemberKind::Declaration { keyword, types, .. } => {
                 let what = format!("{keyword}<{}>", types.iter().map(|t| t.to_string()).collect::<Vec<_>>().join(", "));
                 let detail = format!("{what}: JavaScript iteration protocol; use the interface's own accessors");
@@ -419,13 +472,14 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
                     skip(&mut report, Skip::new(SkipKind::CssPropertyShortcut, aname.to_string()));
                     continue;
                 }
-                if ext.has("CustomGetter") && glue_override(name, aname).is_none() && !custom_ignored(name, aname) {
+                let is_element_list = matches!(resolve(m, ty, &ext, false), Ok(t) if ext.has("Reflect") && is_sequence_of_elements(t.inner()));
+                if ext.has("CustomGetter") && !is_element_list && glue_override(name, aname).is_none() && !custom_ignored(name, aname) {
                     skip(&mut report, Skip::new(SkipKind::Custom, "[CustomGetter]"));
                     continue;
                 }
                 if let Ok(t) = resolve(m, ty, &ext, false) {
                     if let Ty::Sequence(_) = t.inner() {
-                        if ext.has("Reflect") && !matches!(t.inner(), Ty::Sequence(e) if matches!(**e, Ty::Interface(ref n) if n == "Element")) {
+                        if ext.has("Reflect") && !is_element_list {
                             skip(&mut report, Skip::new(SkipKind::Custom, "reflected sequence attribute"));
                             continue;
                         }
@@ -446,6 +500,8 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
                 }
             }
             MemberKind::Operation { ret, name: oname, args, is_static, specials, .. } => {
+                let narrower = narrower_result(name, if oname.is_empty() { "namedItem" } else { oname });
+                let ret = narrower.as_ref().unwrap_or(ret);
                 if oname.is_empty() {
                     // Unnamed indexed and named property accessors (`dataset["x"]`, `form[0]`) get the names WebKit's C++
                     // uses for them, unless a named operation of the interface already has that name.
@@ -510,6 +566,10 @@ fn plan_interface(m: &Model, name: &str, plan: &mut Plan) -> InterfaceReport {
         }
     }
     report
+}
+
+fn is_sequence_of_elements(t: &Ty) -> bool {
+    matches!(t, Ty::Sequence(e) if matches!(&**e, Ty::Interface(n) if n == "Element"))
 }
 
 /// Adds a generated function, or records why the member was not generated.
@@ -780,7 +840,7 @@ fn make_function(
                                     Ty::Int(types::IntKind::I32) => ("integralAttribute".into(), vec![attr]),
                                     Ty::Int(types::IntKind::U32) => ("unsignedIntegralAttribute".into(), vec![attr]),
                                     Ty::Interface(n) if n == "Element" => ("getElementAttributeForBindings".into(), vec![attr]),
-                                    Ty::Sequence(_) => ("getElementsArrayAttribute".into(), vec![attr]),
+                                    Ty::Sequence(_) => ("getElementsArrayAttributeForBindings".into(), vec![attr]),
                                     _ if attr == "WebCore::HTMLNames::idAttr" => ("getIdAttribute".into(), vec![]),
                                     _ if attr == "WebCore::HTMLNames::nameAttr" => ("getNameAttribute".into(), vec![]),
                                     _ => ("attributeWithoutSynchronization".into(), vec![attr]),

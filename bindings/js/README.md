@@ -5,7 +5,7 @@ The web platform's own APIs (`Document`, `Element`, `CSSStyleSheet`, `Event` and
 | | Bun | Node |
 |---|---|---|
 | How it reaches the library | `bun:ffi` calls the C functions directly | a Node-API addon (written in C) calls them |
-| What it has | **the whole web API**, some 1,700 functions of 161 interfaces, with `getComputedStyle`, the geometry of elements and animations | the `Window` and about 20 members of the DOM |
+| What it has | **the whole web API**, some 1,800 functions of 170 interfaces, with `getComputedStyle`, the geometry of elements and animations | the `Window` and about 20 members of the DOM |
 | Anything to compile | **no** | the addon, once (`build.sh` or `node-gyp`) |
 | Works in a `bun build --compile` executable | **yes** | not applicable |
 | Chosen | when running under Bun | otherwise |

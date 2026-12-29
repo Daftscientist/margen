@@ -6,7 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import Any, Final, Literal, Required, TypedDict, overload
 
-from margen import Engine, Node
+from margen import Engine, Event, EventInit, EventTarget, Node
 
 class CSSStyleSheetInit(TypedDict, total=False):
     """The `CSSStyleSheetInit` dictionary: a dict with these keys; keys left out take their defaults."""
@@ -20,6 +20,11 @@ class DOMCSSCustomPropertyDescriptor(TypedDict, total=False):
     syntax: str
     inherits: Required[bool]
     initial_value: str
+
+class MediaQueryListEventInit(EventInit, total=False):
+    """The `MediaQueryListEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    media: str
+    matches: bool
 
 class CSS:
     """The `CSS` interface, as the specification defines it.
@@ -1158,6 +1163,75 @@ class CSSViewTransitionRule(CSSRule):
 
         See: https://daftscientist.github.io/margen/python/reference/CSSViewTransitionRule.html#types
         See: https://drafts.csswg.org/cssom/#dom-cssviewtransitionrule-types
+        """
+        ...
+
+class MediaQueryList(EventTarget):
+    """The `MediaQueryList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/MediaQueryList.html
+    See: https://dom.spec.whatwg.org/#interface-mediaquerylist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList
+    """
+    @property
+    def media(self) -> str:
+        """The `media` property of `MediaQueryList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MediaQueryList.html#media
+        See: https://dom.spec.whatwg.org/#dom-mediaquerylist-media
+        """
+        ...
+    @property
+    def matches(self) -> bool:
+        """The `matches` property of `MediaQueryList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MediaQueryList.html#matches
+        See: https://dom.spec.whatwg.org/#dom-mediaquerylist-matches
+        """
+        ...
+    def add_listener(self, listener: Callable[[Event], None] | None) -> None:
+        """The `addListener` method of `MediaQueryList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MediaQueryList.html#addListener
+        See: https://dom.spec.whatwg.org/#dom-mediaquerylist-addlistener
+        """
+        ...
+    def remove_listener(self, listener: Callable[[Event], None] | None) -> None:
+        """The `removeListener` method of `MediaQueryList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MediaQueryList.html#removeListener
+        See: https://dom.spec.whatwg.org/#dom-mediaquerylist-removelistener
+        """
+        ...
+
+class MediaQueryListEvent(Event):
+    """The `MediaQueryListEvent` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/MediaQueryListEvent.html
+    See: https://drafts.csswg.org/cssom/#interface-mediaquerylistevent
+    See: https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryListEvent
+    """
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, media: str = "", matches: bool = False) -> None:
+        """The `constructor` constructor of `MediaQueryListEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MediaQueryListEvent.html#constructor
+        See: https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-mediaquerylistevent
+        """
+        ...
+    @property
+    def media(self) -> str:
+        """The `media` property of `MediaQueryListEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MediaQueryListEvent.html#media
+        See: https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-media
+        """
+        ...
+    @property
+    def matches(self) -> bool:
+        """The `matches` property of `MediaQueryListEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MediaQueryListEvent.html#matches
+        See: https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-matches
         """
         ...
 

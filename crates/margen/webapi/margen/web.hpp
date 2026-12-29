@@ -24,6 +24,7 @@ class Attr;
 class CDATASection;
 class CharacterData;
 class Comment;
+class CompositionEvent;
 class CustomEvent;
 class DOMImplementation;
 class DOMTokenList;
@@ -34,7 +35,10 @@ class Element;
 class Event;
 class EventListener;
 class EventTarget;
+class FocusEvent;
 class HTMLCollection;
+class KeyboardEvent;
+class MouseEvent;
 class MutationObserver;
 class MutationRecord;
 class NamedNodeMap;
@@ -47,7 +51,10 @@ class Range;
 class ShadowRoot;
 class StaticRange;
 class Text;
+class TextEvent;
 class TreeWalker;
+class UIEvent;
+class WheelEvent;
 class XMLDocument;
 class CommandEvent;
 class DOMStringMap;
@@ -154,6 +161,8 @@ class CSSStyleSheet;
 class CSSSupportsRule;
 class CSSViewTransitionRule;
 class MediaList;
+class MediaQueryList;
+class MediaQueryListEvent;
 class StyleSheet;
 class StyleSheetList;
 class Animation;
@@ -186,6 +195,8 @@ struct AssignedNodesOptions;
 struct CSSStyleSheetInit;
 struct CaretPositionFromPointOptions;
 struct CheckVisibilityOptions;
+struct CommandEventInit;
+struct CompositionEventInit;
 struct ComputedEffectTiming;
 struct ComputedKeyframe;
 struct DOMCSSCustomPropertyDescriptor;
@@ -198,16 +209,20 @@ struct EffectTiming;
 struct ElementCreationOptions;
 struct EventInit;
 struct EventListenerOptions;
+struct FocusEventInit;
 struct FocusOptions;
 struct FormDataEventInit;
 struct GetAnimationsOptions;
 struct GetHTMLOptions;
 struct GetRootNodeOptions;
 struct ImportNodeOptions;
+struct KeyboardEventInit;
 struct Keyframe;
 struct KeyframeAnimationOptions;
 struct KeyframeEffectOptions;
 struct KeyframeProperty;
+struct MediaQueryListEventInit;
+struct MouseEventInit;
 struct MutationObserverInit;
 struct OptionalEffectTiming;
 struct ScrollIntoViewOptions;
@@ -221,12 +236,15 @@ struct TimelineRangeOffset;
 struct ToggleEventInit;
 struct TogglePopoverOptions;
 struct TransitionEventInit;
+struct UIEventInit;
 struct ViewTimelineOptions;
+struct WheelEventInit;
 struct AddEventListenerOptionsOrBool;
 struct BoolOrF64orString;
 struct BoolOrImportNodeOptions;
 struct BoolOrScrollIntoViewOptions;
 struct ElementOrDocument;
+struct ElementOrHtmlCollection;
 struct ElementOrText;
 struct EventListenerOptionsOrBool;
 struct F64orF64sequence;
@@ -925,6 +943,8 @@ public:
     std::optional<EventTarget> get_target() const;
     // Event.attribute EventTarget? currentTarget; (getter)
     std::optional<EventTarget> current_target() const;
+    // Event.sequence<EventTarget> composedPath()
+    std::vector<EventTarget> composed_path() const;
     // Event.attribute unsigned short eventPhase; (getter)
     uint16_t event_phase() const;
     // Event.undefined stopPropagation()
@@ -970,6 +990,66 @@ protected:
 
 private:
     void* m_raw;
+};
+
+/* interface UIEvent: a counted reference to an engine object; usable wherever a Event is. */
+class UIEvent : public Event {
+public:
+    using c_type = margen_ui_event;
+
+    static UIEvent from_owned(margen_ui_event* raw) noexcept { return UIEvent(raw); }
+    static UIEvent from_borrowed(margen_ui_event* raw) noexcept { return UIEvent(raw ? margen_ui_event_retain(raw) : nullptr); }
+    margen_ui_event* as_raw() const noexcept { return reinterpret_cast<margen_ui_event*>(Event::as_raw()); }
+    /* object as a UIEvent, or std::nullopt if it is not one. */
+    static std::optional<UIEvent> downcast(const Event & object);
+
+    // UIEvent.constructor(DOMString type, optional UIEventInit eventInitDict = {})
+    static UIEvent create(std::string_view type, const std::optional<UIEventInit>& event_init_dict);
+    // UIEvent.constructor(DOMString type, optional UIEventInit eventInitDict = {})
+    static UIEvent create(std::string_view type);
+    // UIEvent.attribute long detail; (getter)
+    int32_t detail() const;
+    // UIEvent.attribute long layerX; (getter)
+    int32_t layer_x() const;
+    // UIEvent.attribute long layerY; (getter)
+    int32_t layer_y() const;
+    // UIEvent.attribute double pageX; (getter)
+    double page_x() const;
+    // UIEvent.attribute double pageY; (getter)
+    double page_y() const;
+    // UIEvent.attribute unsigned long which; (getter)
+    uint32_t which() const;
+
+protected:
+    explicit UIEvent(void* raw) noexcept
+        : Event(raw)
+    {
+    }
+};
+
+/* interface CompositionEvent: a counted reference to an engine object; usable wherever a UIEvent is. */
+class CompositionEvent : public UIEvent {
+public:
+    using c_type = margen_composition_event;
+
+    static CompositionEvent from_owned(margen_composition_event* raw) noexcept { return CompositionEvent(raw); }
+    static CompositionEvent from_borrowed(margen_composition_event* raw) noexcept { return CompositionEvent(raw ? margen_composition_event_retain(raw) : nullptr); }
+    margen_composition_event* as_raw() const noexcept { return reinterpret_cast<margen_composition_event*>(Event::as_raw()); }
+    /* object as a CompositionEvent, or std::nullopt if it is not one. */
+    static std::optional<CompositionEvent> downcast(const Event & object);
+
+    // CompositionEvent.constructor(DOMString type, optional CompositionEventInit eventInitDict = {})
+    static CompositionEvent create(std::string_view type, const std::optional<CompositionEventInit>& event_init_dict);
+    // CompositionEvent.constructor(DOMString type, optional CompositionEventInit eventInitDict = {})
+    static CompositionEvent create(std::string_view type);
+    // CompositionEvent.attribute USVString data; (getter)
+    std::string data() const;
+
+protected:
+    explicit CompositionEvent(void* raw) noexcept
+        : UIEvent(raw)
+    {
+    }
 };
 
 /* interface CustomEvent: a counted reference to an engine object; usable wherever a Event is. */
@@ -1549,6 +1629,10 @@ public:
     std::optional<Element> aria_active_descendant_element() const;
     // Element.attribute Element? ariaActiveDescendantElement; (setter)
     void set_aria_active_descendant_element(const Element* value) const;
+    // Element.attribute FrozenArray<Element>? ariaActionsElements; (getter)
+    std::optional<std::vector<Element>> aria_actions_elements() const;
+    // Element.attribute FrozenArray<Element>? ariaActionsElements; (setter)
+    void set_aria_actions_elements(std::optional<std::span<const Element>> value) const;
     // Element.attribute DOMString? ariaAtomic; (getter)
     std::optional<std::string> aria_atomic() const;
     // Element.attribute DOMString? ariaAtomic; (setter)
@@ -1589,22 +1673,42 @@ public:
     std::optional<std::string> aria_col_span() const;
     // Element.attribute DOMString? ariaColSpan; (setter)
     void set_aria_col_span(std::optional<std::string_view> value) const;
+    // Element.attribute FrozenArray<Element>? ariaControlsElements; (getter)
+    std::optional<std::vector<Element>> aria_controls_elements() const;
+    // Element.attribute FrozenArray<Element>? ariaControlsElements; (setter)
+    void set_aria_controls_elements(std::optional<std::span<const Element>> value) const;
     // Element.attribute DOMString? ariaCurrent; (getter)
     std::optional<std::string> aria_current() const;
     // Element.attribute DOMString? ariaCurrent; (setter)
     void set_aria_current(std::optional<std::string_view> value) const;
+    // Element.attribute FrozenArray<Element>? ariaDescribedByElements; (getter)
+    std::optional<std::vector<Element>> aria_described_by_elements() const;
+    // Element.attribute FrozenArray<Element>? ariaDescribedByElements; (setter)
+    void set_aria_described_by_elements(std::optional<std::span<const Element>> value) const;
     // Element.attribute DOMString? ariaDescription; (getter)
     std::optional<std::string> aria_description() const;
     // Element.attribute DOMString? ariaDescription; (setter)
     void set_aria_description(std::optional<std::string_view> value) const;
+    // Element.attribute FrozenArray<Element>? ariaDetailsElements; (getter)
+    std::optional<std::vector<Element>> aria_details_elements() const;
+    // Element.attribute FrozenArray<Element>? ariaDetailsElements; (setter)
+    void set_aria_details_elements(std::optional<std::span<const Element>> value) const;
     // Element.attribute DOMString? ariaDisabled; (getter)
     std::optional<std::string> aria_disabled() const;
     // Element.attribute DOMString? ariaDisabled; (setter)
     void set_aria_disabled(std::optional<std::string_view> value) const;
+    // Element.attribute FrozenArray<Element>? ariaErrorMessageElements; (getter)
+    std::optional<std::vector<Element>> aria_error_message_elements() const;
+    // Element.attribute FrozenArray<Element>? ariaErrorMessageElements; (setter)
+    void set_aria_error_message_elements(std::optional<std::span<const Element>> value) const;
     // Element.attribute DOMString? ariaExpanded; (getter)
     std::optional<std::string> aria_expanded() const;
     // Element.attribute DOMString? ariaExpanded; (setter)
     void set_aria_expanded(std::optional<std::string_view> value) const;
+    // Element.attribute FrozenArray<Element>? ariaFlowToElements; (getter)
+    std::optional<std::vector<Element>> aria_flow_to_elements() const;
+    // Element.attribute FrozenArray<Element>? ariaFlowToElements; (setter)
+    void set_aria_flow_to_elements(std::optional<std::span<const Element>> value) const;
     // Element.attribute DOMString? ariaHasPopup; (getter)
     std::optional<std::string> aria_has_popup() const;
     // Element.attribute DOMString? ariaHasPopup; (setter)
@@ -1625,6 +1729,10 @@ public:
     std::optional<std::string> aria_label() const;
     // Element.attribute DOMString? ariaLabel; (setter)
     void set_aria_label(std::optional<std::string_view> value) const;
+    // Element.attribute FrozenArray<Element>? ariaLabelledByElements; (getter)
+    std::optional<std::vector<Element>> aria_labelled_by_elements() const;
+    // Element.attribute FrozenArray<Element>? ariaLabelledByElements; (setter)
+    void set_aria_labelled_by_elements(std::optional<std::span<const Element>> value) const;
     // Element.attribute DOMString? ariaLevel; (getter)
     std::optional<std::string> aria_level() const;
     // Element.attribute DOMString? ariaLevel; (setter)
@@ -1649,6 +1757,10 @@ public:
     std::optional<std::string> aria_orientation() const;
     // Element.attribute DOMString? ariaOrientation; (setter)
     void set_aria_orientation(std::optional<std::string_view> value) const;
+    // Element.attribute FrozenArray<Element>? ariaOwnsElements; (getter)
+    std::optional<std::vector<Element>> aria_owns_elements() const;
+    // Element.attribute FrozenArray<Element>? ariaOwnsElements; (setter)
+    void set_aria_owns_elements(std::optional<std::span<const Element>> value) const;
     // Element.attribute DOMString? ariaPlaceholder; (getter)
     std::optional<std::string> aria_placeholder() const;
     // Element.attribute DOMString? ariaPlaceholder; (setter)
@@ -1904,6 +2016,31 @@ private:
     void* m_raw;
 };
 
+/* interface FocusEvent: a counted reference to an engine object; usable wherever a UIEvent is. */
+class FocusEvent : public UIEvent {
+public:
+    using c_type = margen_focus_event;
+
+    static FocusEvent from_owned(margen_focus_event* raw) noexcept { return FocusEvent(raw); }
+    static FocusEvent from_borrowed(margen_focus_event* raw) noexcept { return FocusEvent(raw ? margen_focus_event_retain(raw) : nullptr); }
+    margen_focus_event* as_raw() const noexcept { return reinterpret_cast<margen_focus_event*>(Event::as_raw()); }
+    /* object as a FocusEvent, or std::nullopt if it is not one. */
+    static std::optional<FocusEvent> downcast(const Event & object);
+
+    // FocusEvent.constructor(DOMString type, optional FocusEventInit eventInitDict = {})
+    static FocusEvent create(std::string_view type, const std::optional<FocusEventInit>& event_init_dict);
+    // FocusEvent.constructor(DOMString type, optional FocusEventInit eventInitDict = {})
+    static FocusEvent create(std::string_view type);
+    // FocusEvent.attribute EventTarget? relatedTarget; (getter)
+    std::optional<EventTarget> related_target() const;
+
+protected:
+    explicit FocusEvent(void* raw) noexcept
+        : UIEvent(raw)
+    {
+    }
+};
+
 /* interface HTMLCollection: a counted reference to an engine object. Copying takes a new reference; the destructor releases it. */
 class HTMLCollection {
 public:
@@ -1963,6 +2100,132 @@ protected:
 
 private:
     void* m_raw;
+};
+
+/* interface KeyboardEvent: a counted reference to an engine object; usable wherever a UIEvent is. */
+class KeyboardEvent : public UIEvent {
+public:
+    using c_type = margen_keyboard_event;
+
+    static KeyboardEvent from_owned(margen_keyboard_event* raw) noexcept { return KeyboardEvent(raw); }
+    static KeyboardEvent from_borrowed(margen_keyboard_event* raw) noexcept { return KeyboardEvent(raw ? margen_keyboard_event_retain(raw) : nullptr); }
+    margen_keyboard_event* as_raw() const noexcept { return reinterpret_cast<margen_keyboard_event*>(Event::as_raw()); }
+    /* object as a KeyboardEvent, or std::nullopt if it is not one. */
+    static std::optional<KeyboardEvent> downcast(const Event & object);
+
+    // KeyboardEvent.DOM_KEY_LOCATION_STANDARD
+    static constexpr uint32_t DOM_KEY_LOCATION_STANDARD = 0u;
+    // KeyboardEvent.DOM_KEY_LOCATION_LEFT
+    static constexpr uint32_t DOM_KEY_LOCATION_LEFT = 1u;
+    // KeyboardEvent.DOM_KEY_LOCATION_RIGHT
+    static constexpr uint32_t DOM_KEY_LOCATION_RIGHT = 2u;
+    // KeyboardEvent.DOM_KEY_LOCATION_NUMPAD
+    static constexpr uint32_t DOM_KEY_LOCATION_NUMPAD = 3u;
+    // KeyboardEvent.constructor(DOMString type, optional KeyboardEventInit eventInitDict = {})
+    static KeyboardEvent create(std::string_view type, const std::optional<KeyboardEventInit>& event_init_dict);
+    // KeyboardEvent.constructor(DOMString type, optional KeyboardEventInit eventInitDict = {})
+    static KeyboardEvent create(std::string_view type);
+    // KeyboardEvent.attribute DOMString key; (getter)
+    std::string key() const;
+    // KeyboardEvent.attribute DOMString code; (getter)
+    std::string code() const;
+    // KeyboardEvent.attribute unsigned long location; (getter)
+    uint32_t location() const;
+    // KeyboardEvent.attribute boolean ctrlKey; (getter)
+    bool ctrl_key() const;
+    // KeyboardEvent.attribute boolean shiftKey; (getter)
+    bool shift_key() const;
+    // KeyboardEvent.attribute boolean altKey; (getter)
+    bool alt_key() const;
+    // KeyboardEvent.attribute boolean metaKey; (getter)
+    bool meta_key() const;
+    // KeyboardEvent.attribute boolean repeat; (getter)
+    bool repeat() const;
+    // KeyboardEvent.attribute boolean isComposing; (getter)
+    bool is_composing() const;
+    // KeyboardEvent.boolean getModifierState(DOMString keyArg)
+    bool get_modifier_state(std::string_view key_arg) const;
+    // KeyboardEvent.attribute DOMString keyIdentifier; (getter)
+    std::string key_identifier() const;
+    // KeyboardEvent.attribute unsigned long charCode; (getter)
+    uint32_t char_code() const;
+    // KeyboardEvent.attribute unsigned long keyCode; (getter)
+    uint32_t key_code() const;
+
+protected:
+    explicit KeyboardEvent(void* raw) noexcept
+        : UIEvent(raw)
+    {
+    }
+};
+
+/* interface MouseEvent: a counted reference to an engine object; usable wherever a UIEvent is. */
+class MouseEvent : public UIEvent {
+public:
+    using c_type = margen_mouse_event;
+
+    static MouseEvent from_owned(margen_mouse_event* raw) noexcept { return MouseEvent(raw); }
+    static MouseEvent from_borrowed(margen_mouse_event* raw) noexcept { return MouseEvent(raw ? margen_mouse_event_retain(raw) : nullptr); }
+    margen_mouse_event* as_raw() const noexcept { return reinterpret_cast<margen_mouse_event*>(Event::as_raw()); }
+    /* object as a MouseEvent, or std::nullopt if it is not one. */
+    static std::optional<MouseEvent> downcast(const Event & object);
+
+    // MouseEvent.WEBKIT_FORCE_AT_MOUSE_DOWN
+    static constexpr double WEBKIT_FORCE_AT_MOUSE_DOWN = 1.0;
+    // MouseEvent.WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN
+    static constexpr double WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN = 2.0;
+    // MouseEvent.constructor(DOMString type, optional MouseEventInit eventInitDict = {})
+    static MouseEvent create(std::string_view type, const std::optional<MouseEventInit>& event_init_dict);
+    // MouseEvent.constructor(DOMString type, optional MouseEventInit eventInitDict = {})
+    static MouseEvent create(std::string_view type);
+    // MouseEvent.attribute unrestricted double screenX; (getter)
+    double screen_x() const;
+    // MouseEvent.attribute unrestricted double screenY; (getter)
+    double screen_y() const;
+    // MouseEvent.attribute unrestricted double clientX; (getter)
+    double client_x() const;
+    // MouseEvent.attribute unrestricted double clientY; (getter)
+    double client_y() const;
+    // MouseEvent.attribute boolean ctrlKey; (getter)
+    bool ctrl_key() const;
+    // MouseEvent.attribute boolean shiftKey; (getter)
+    bool shift_key() const;
+    // MouseEvent.attribute boolean altKey; (getter)
+    bool alt_key() const;
+    // MouseEvent.attribute boolean metaKey; (getter)
+    bool meta_key() const;
+    // MouseEvent.attribute short button; (getter)
+    int16_t button() const;
+    // MouseEvent.attribute unsigned short buttons; (getter)
+    uint16_t buttons() const;
+    // MouseEvent.attribute EventTarget? relatedTarget; (getter)
+    std::optional<EventTarget> related_target() const;
+    // MouseEvent.boolean getModifierState(DOMString keyArg)
+    bool get_modifier_state(std::string_view key_arg) const;
+    // MouseEvent.attribute double movementX; (getter)
+    double movement_x() const;
+    // MouseEvent.attribute double movementY; (getter)
+    double movement_y() const;
+    // MouseEvent.attribute double webkitForce; (getter)
+    double webkit_force() const;
+    // MouseEvent.attribute unrestricted double offsetX; (getter)
+    double offset_x() const;
+    // MouseEvent.attribute unrestricted double offsetY; (getter)
+    double offset_y() const;
+    // MouseEvent.attribute unrestricted double x; (getter)
+    double x() const;
+    // MouseEvent.attribute unrestricted double y; (getter)
+    double y() const;
+    // MouseEvent.attribute Node? fromElement; (getter)
+    std::optional<Node> from_element() const;
+    // MouseEvent.attribute Node? toElement; (getter)
+    std::optional<Node> to_element() const;
+
+protected:
+    explicit MouseEvent(void* raw) noexcept
+        : UIEvent(raw)
+    {
+    }
 };
 
 /* interface MutationObserver: a counted reference to an engine object. Copying takes a new reference; the destructor releases it. */
@@ -2589,6 +2852,27 @@ protected:
     }
 };
 
+/* interface TextEvent: a counted reference to an engine object; usable wherever a UIEvent is. */
+class TextEvent : public UIEvent {
+public:
+    using c_type = margen_text_event;
+
+    static TextEvent from_owned(margen_text_event* raw) noexcept { return TextEvent(raw); }
+    static TextEvent from_borrowed(margen_text_event* raw) noexcept { return TextEvent(raw ? margen_text_event_retain(raw) : nullptr); }
+    margen_text_event* as_raw() const noexcept { return reinterpret_cast<margen_text_event*>(Event::as_raw()); }
+    /* object as a TextEvent, or std::nullopt if it is not one. */
+    static std::optional<TextEvent> downcast(const Event & object);
+
+    // TextEvent.attribute DOMString data; (getter)
+    std::string data() const;
+
+protected:
+    explicit TextEvent(void* raw) noexcept
+        : UIEvent(raw)
+    {
+    }
+};
+
 /* interface TreeWalker: a counted reference to an engine object. Copying takes a new reference; the destructor releases it. */
 class TreeWalker {
 public:
@@ -2666,6 +2950,51 @@ private:
     void* m_raw;
 };
 
+/* interface WheelEvent: a counted reference to an engine object; usable wherever a MouseEvent is. */
+class WheelEvent : public MouseEvent {
+public:
+    using c_type = margen_wheel_event;
+
+    static WheelEvent from_owned(margen_wheel_event* raw) noexcept { return WheelEvent(raw); }
+    static WheelEvent from_borrowed(margen_wheel_event* raw) noexcept { return WheelEvent(raw ? margen_wheel_event_retain(raw) : nullptr); }
+    margen_wheel_event* as_raw() const noexcept { return reinterpret_cast<margen_wheel_event*>(Event::as_raw()); }
+    /* object as a WheelEvent, or std::nullopt if it is not one. */
+    static std::optional<WheelEvent> downcast(const Event & object);
+
+    // WheelEvent.DOM_DELTA_PIXEL
+    static constexpr uint32_t DOM_DELTA_PIXEL = 0u;
+    // WheelEvent.DOM_DELTA_LINE
+    static constexpr uint32_t DOM_DELTA_LINE = 1u;
+    // WheelEvent.DOM_DELTA_PAGE
+    static constexpr uint32_t DOM_DELTA_PAGE = 2u;
+    // WheelEvent.constructor(DOMString type, optional WheelEventInit eventInitDict = {})
+    static WheelEvent create(std::string_view type, const std::optional<WheelEventInit>& event_init_dict);
+    // WheelEvent.constructor(DOMString type, optional WheelEventInit eventInitDict = {})
+    static WheelEvent create(std::string_view type);
+    // WheelEvent.attribute double deltaX; (getter)
+    double delta_x() const;
+    // WheelEvent.attribute double deltaY; (getter)
+    double delta_y() const;
+    // WheelEvent.attribute double deltaZ; (getter)
+    double delta_z() const;
+    // WheelEvent.attribute unsigned long deltaMode; (getter)
+    uint32_t delta_mode() const;
+    // WheelEvent.attribute long wheelDeltaX; (getter)
+    int32_t wheel_delta_x() const;
+    // WheelEvent.attribute long wheelDeltaY; (getter)
+    int32_t wheel_delta_y() const;
+    // WheelEvent.attribute long wheelDelta; (getter)
+    int32_t wheel_delta() const;
+    // WheelEvent.attribute boolean webkitDirectionInvertedFromDevice; (getter)
+    bool webkit_direction_inverted_from_device() const;
+
+protected:
+    explicit WheelEvent(void* raw) noexcept
+        : MouseEvent(raw)
+    {
+    }
+};
+
 /* interface XMLDocument: a counted reference to an engine object; usable wherever a Document is. */
 class XMLDocument : public Document {
 public:
@@ -2696,6 +3025,14 @@ public:
     /* object as a CommandEvent, or std::nullopt if it is not one. */
     static std::optional<CommandEvent> downcast(const Event & object);
 
+    // CommandEvent.constructor(DOMString type, optional CommandEventInit eventInitDict = {})
+    static CommandEvent create(std::string_view type, const std::optional<CommandEventInit>& event_init_dict);
+    // CommandEvent.constructor(DOMString type, optional CommandEventInit eventInitDict = {})
+    static CommandEvent create(std::string_view type);
+    // CommandEvent.attribute Element? source; (getter)
+    std::optional<Element> source() const;
+    // CommandEvent.attribute DOMString command; (getter)
+    std::string command() const;
 
 protected:
     explicit CommandEvent(void* raw) noexcept
@@ -2819,10 +3156,18 @@ public:
     void append(std::string_view name, std::string_view value) const;
     // FormData.undefined delete(USVString name)
     void delete_(std::string_view name) const;
+    // FormData.USVString? get(USVString name)
+    std::optional<std::string> get(std::string_view name) const;
+    // FormData.sequence<USVString> getAll(USVString name)
+    std::vector<std::string> get_all(std::string_view name) const;
     // FormData.boolean has(USVString name)
     bool has(std::string_view name) const;
     // FormData.undefined set(USVString name, USVString value)
     void set(std::string_view name, std::string_view value) const;
+    // FormData.sequence<USVString> keys()
+    std::vector<std::string> keys() const;
+    // FormData.sequence<USVString> values()
+    std::vector<std::string> values() const;
 
 protected:
     explicit FormData(void* raw) noexcept
@@ -3565,6 +3910,8 @@ public:
     /* object as a HTMLDocument, or std::nullopt if it is not one. */
     static std::optional<HTMLDocument> downcast(const EventTarget & object);
 
+    // HTMLDocument.(Element or HTMLCollection)? namedItem(DOMString name)
+    std::optional<ElementOrHtmlCollection> named_item(std::string_view name) const;
 
 protected:
     explicit HTMLDocument(void* raw) noexcept
@@ -4117,6 +4464,10 @@ public:
     std::string value() const;
     // HTMLInputElement.attribute DOMString value; (setter)
     void set_value(std::string_view value) const;
+    // HTMLInputElement.attribute Date? valueAsDate; (getter)
+    std::optional<double> value_as_date() const;
+    // HTMLInputElement.attribute Date? valueAsDate; (setter)
+    void set_value_as_date(std::optional<double> value) const;
     // HTMLInputElement.attribute unrestricted double valueAsNumber; (getter)
     double value_as_number() const;
     // HTMLInputElement.attribute unrestricted double valueAsNumber; (setter)
@@ -7067,6 +7418,60 @@ private:
     void* m_raw;
 };
 
+/* interface MediaQueryList: a counted reference to an engine object; usable wherever a EventTarget is. */
+class MediaQueryList : public EventTarget {
+public:
+    using c_type = margen_media_query_list;
+
+    static MediaQueryList from_owned(margen_media_query_list* raw) noexcept { return MediaQueryList(raw); }
+    static MediaQueryList from_borrowed(margen_media_query_list* raw) noexcept { return MediaQueryList(raw ? margen_media_query_list_retain(raw) : nullptr); }
+    margen_media_query_list* as_raw() const noexcept { return reinterpret_cast<margen_media_query_list*>(EventTarget::as_raw()); }
+    /* object as a MediaQueryList, or std::nullopt if it is not one. */
+    static std::optional<MediaQueryList> downcast(const EventTarget & object);
+
+    // MediaQueryList.attribute DOMString media; (getter)
+    std::string media() const;
+    // MediaQueryList.attribute boolean matches; (getter)
+    bool matches() const;
+    // MediaQueryList.undefined addListener(EventListener? listener)
+    void add_listener(const EventListener* listener) const;
+    // MediaQueryList.undefined removeListener(EventListener? listener)
+    void remove_listener(const EventListener* listener) const;
+
+protected:
+    explicit MediaQueryList(void* raw) noexcept
+        : EventTarget(raw)
+    {
+    }
+};
+
+/* interface MediaQueryListEvent: a counted reference to an engine object; usable wherever a Event is. */
+class MediaQueryListEvent : public Event {
+public:
+    using c_type = margen_media_query_list_event;
+
+    static MediaQueryListEvent from_owned(margen_media_query_list_event* raw) noexcept { return MediaQueryListEvent(raw); }
+    static MediaQueryListEvent from_borrowed(margen_media_query_list_event* raw) noexcept { return MediaQueryListEvent(raw ? margen_media_query_list_event_retain(raw) : nullptr); }
+    margen_media_query_list_event* as_raw() const noexcept { return reinterpret_cast<margen_media_query_list_event*>(Event::as_raw()); }
+    /* object as a MediaQueryListEvent, or std::nullopt if it is not one. */
+    static std::optional<MediaQueryListEvent> downcast(const Event & object);
+
+    // MediaQueryListEvent.constructor(DOMString type, optional MediaQueryListEventInit eventInitDict = {})
+    static MediaQueryListEvent create(std::string_view type, const std::optional<MediaQueryListEventInit>& event_init_dict);
+    // MediaQueryListEvent.constructor(DOMString type, optional MediaQueryListEventInit eventInitDict = {})
+    static MediaQueryListEvent create(std::string_view type);
+    // MediaQueryListEvent.attribute DOMString media; (getter)
+    std::string media() const;
+    // MediaQueryListEvent.attribute boolean matches; (getter)
+    bool matches() const;
+
+protected:
+    explicit MediaQueryListEvent(void* raw) noexcept
+        : Event(raw)
+    {
+    }
+};
+
 /* interface StyleSheetList: a counted reference to an engine object. Copying takes a new reference; the destructor releases it. */
 class StyleSheetList {
 public:
@@ -8557,6 +8962,30 @@ struct CheckVisibilityOptions {
     margen_check_visibility_options to_c(detail::Arena& arena) const;
 };
 
+/* dictionary CommandEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
+struct CommandEventInit {
+    bool bubbles = false;
+    bool cancelable = false;
+    bool composed = false;
+    bool trusted = false;
+    std::optional<Element> source {};
+    std::string command = "";
+
+    margen_command_event_init to_c(detail::Arena& arena) const;
+};
+
+/* dictionary CompositionEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
+struct CompositionEventInit {
+    bool bubbles = false;
+    bool cancelable = false;
+    bool composed = false;
+    bool trusted = false;
+    int32_t detail = 0;
+    std::string data = "";
+
+    margen_composition_event_init to_c(detail::Arena& arena) const;
+};
+
 /* The union (unrestricted double or DOMString). */
 struct F64orString : std::variant<double, std::string> {
     using Base = std::variant<double, std::string>;
@@ -8719,6 +9148,18 @@ struct EventListenerOptions {
     margen_event_listener_options to_c(detail::Arena& arena) const;
 };
 
+/* dictionary FocusEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
+struct FocusEventInit {
+    bool bubbles = false;
+    bool cancelable = false;
+    bool composed = false;
+    bool trusted = false;
+    int32_t detail = 0;
+    std::optional<EventTarget> related_target {};
+
+    margen_focus_event_init to_c(detail::Arena& arena) const;
+};
+
 /* dictionary FocusOptions. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
 struct FocusOptions {
     bool prevent_scroll = false;
@@ -8765,6 +9206,32 @@ struct ImportNodeOptions {
     bool self_only = false;
 
     margen_import_node_options to_c(detail::Arena& arena) const;
+};
+
+/* dictionary KeyboardEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
+struct KeyboardEventInit {
+    bool bubbles = false;
+    bool cancelable = false;
+    bool composed = false;
+    bool trusted = false;
+    int32_t detail = 0;
+    bool ctrl_key = false;
+    bool shift_key = false;
+    bool alt_key = false;
+    bool meta_key = false;
+    bool modifier_alt_graph = false;
+    bool modifier_caps_lock = false;
+    std::string key = "";
+    std::string code = "";
+    uint32_t location = 0;
+    bool repeat = false;
+    bool is_composing = false;
+    std::string key_identifier = "";
+    uint32_t char_code = 0;
+    uint32_t key_code = 0;
+    uint32_t which = 0;
+
+    margen_keyboard_event_init to_c(detail::Arena& arena) const;
 };
 
 /* dictionary Keyframe. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
@@ -8827,6 +9294,44 @@ struct KeyframeEffectOptions {
     std::optional<std::string> pseudo_element {};
 
     margen_keyframe_effect_options to_c(detail::Arena& arena) const;
+};
+
+/* dictionary MediaQueryListEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
+struct MediaQueryListEventInit {
+    bool bubbles = false;
+    bool cancelable = false;
+    bool composed = false;
+    bool trusted = false;
+    std::string media = "";
+    bool matches = false;
+
+    margen_media_query_list_event_init to_c(detail::Arena& arena) const;
+};
+
+/* dictionary MouseEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
+struct MouseEventInit {
+    bool bubbles = false;
+    bool cancelable = false;
+    bool composed = false;
+    bool trusted = false;
+    int32_t detail = 0;
+    bool ctrl_key = false;
+    bool shift_key = false;
+    bool alt_key = false;
+    bool meta_key = false;
+    bool modifier_alt_graph = false;
+    bool modifier_caps_lock = false;
+    double screen_x = 0.0;
+    double screen_y = 0.0;
+    double client_x = 0.0;
+    double client_y = 0.0;
+    int16_t button = 0;
+    uint16_t buttons = 0;
+    std::optional<EventTarget> related_target {};
+    double movement_x = 0.0;
+    double movement_y = 0.0;
+
+    margen_mouse_event_init to_c(detail::Arena& arena) const;
 };
 
 /* dictionary MutationObserverInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
@@ -8957,6 +9462,17 @@ struct TransitionEventInit {
     margen_transition_event_init to_c(detail::Arena& arena) const;
 };
 
+/* dictionary UIEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
+struct UIEventInit {
+    bool bubbles = false;
+    bool cancelable = false;
+    bool composed = false;
+    bool trusted = false;
+    int32_t detail = 0;
+
+    margen_ui_event_init to_c(detail::Arena& arena) const;
+};
+
 /* The union (DOMString or sequence<DOMString>). */
 struct StringOrStringSequence : std::variant<std::string, std::vector<std::string>> {
     using Base = std::variant<std::string, std::vector<std::string>>;
@@ -8971,6 +9487,38 @@ struct ViewTimelineOptions {
     std::optional<StringOrStringSequence> inset {};
 
     margen_view_timeline_options to_c(detail::Arena& arena) const;
+};
+
+/* dictionary WheelEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
+struct WheelEventInit {
+    bool bubbles = false;
+    bool cancelable = false;
+    bool composed = false;
+    bool trusted = false;
+    int32_t detail = 0;
+    bool ctrl_key = false;
+    bool shift_key = false;
+    bool alt_key = false;
+    bool meta_key = false;
+    bool modifier_alt_graph = false;
+    bool modifier_caps_lock = false;
+    double screen_x = 0.0;
+    double screen_y = 0.0;
+    double client_x = 0.0;
+    double client_y = 0.0;
+    int16_t button = 0;
+    uint16_t buttons = 0;
+    std::optional<EventTarget> related_target {};
+    double movement_x = 0.0;
+    double movement_y = 0.0;
+    double delta_x = 0.0;
+    double delta_y = 0.0;
+    double delta_z = 0.0;
+    uint32_t delta_mode = 0;
+    int32_t wheel_delta_x = 0;
+    int32_t wheel_delta_y = 0;
+
+    margen_wheel_event_init to_c(detail::Arena& arena) const;
 };
 
 /* The union (AddEventListenerOptions or boolean). */
@@ -9008,6 +9556,14 @@ struct ElementOrDocument : std::variant<Element, Document> {
     using Base = std::variant<Element, Document>;
     using Base::Base;
     margen_element_or_document to_c(detail::Arena& arena) const;
+};
+
+/* The union (Element or HTMLCollection). */
+struct ElementOrHtmlCollection : std::variant<Element, HTMLCollection> {
+    using Base = std::variant<Element, HTMLCollection>;
+    using Base::Base;
+    static std::optional<ElementOrHtmlCollection> copy_result(const margen_element_or_html_collection_result& result);
+    static std::optional<ElementOrHtmlCollection> take_result(margen_element_or_html_collection_result result);
 };
 
 /* The union (Element or Text). */
@@ -9163,6 +9719,14 @@ inline std::optional<Comment> Comment::downcast(const EventTarget& object)
     return from_borrowed(raw);
 }
 
+inline std::optional<CompositionEvent> CompositionEvent::downcast(const Event& object)
+{
+    margen_composition_event* raw = margen_composition_event_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
+}
+
 inline std::optional<CustomEvent> CustomEvent::downcast(const Event& object)
 {
     margen_custom_event* raw = margen_custom_event_downcast(object.as_raw());
@@ -9210,6 +9774,30 @@ inline EventListener EventListener::create(Function function)
     if (!raw)
         throw std::bad_alloc();
     return from_owned(raw);
+}
+
+inline std::optional<FocusEvent> FocusEvent::downcast(const Event& object)
+{
+    margen_focus_event* raw = margen_focus_event_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
+}
+
+inline std::optional<KeyboardEvent> KeyboardEvent::downcast(const Event& object)
+{
+    margen_keyboard_event* raw = margen_keyboard_event_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
+}
+
+inline std::optional<MouseEvent> MouseEvent::downcast(const Event& object)
+{
+    margen_mouse_event* raw = margen_mouse_event_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
 }
 
 inline std::optional<Node> Node::downcast(const EventTarget& object)
@@ -9264,6 +9852,30 @@ inline std::optional<StaticRange> StaticRange::downcast(const AbstractRange& obj
 inline std::optional<Text> Text::downcast(const EventTarget& object)
 {
     margen_text* raw = margen_text_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
+}
+
+inline std::optional<TextEvent> TextEvent::downcast(const Event& object)
+{
+    margen_text_event* raw = margen_text_event_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
+}
+
+inline std::optional<UIEvent> UIEvent::downcast(const Event& object)
+{
+    margen_ui_event* raw = margen_ui_event_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
+}
+
+inline std::optional<WheelEvent> WheelEvent::downcast(const Event& object)
+{
+    margen_wheel_event* raw = margen_wheel_event_downcast(object.as_raw());
     if (!raw)
         return std::nullopt;
     return from_borrowed(raw);
@@ -10061,6 +10673,22 @@ inline std::optional<CSSViewTransitionRule> CSSViewTransitionRule::downcast(cons
     return from_borrowed(raw);
 }
 
+inline std::optional<MediaQueryList> MediaQueryList::downcast(const EventTarget& object)
+{
+    margen_media_query_list* raw = margen_media_query_list_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
+}
+
+inline std::optional<MediaQueryListEvent> MediaQueryListEvent::downcast(const Event& object)
+{
+    margen_media_query_list_event* raw = margen_media_query_list_event_downcast(object.as_raw());
+    if (!raw)
+        return std::nullopt;
+    return from_borrowed(raw);
+}
+
 inline std::optional<Animation> Animation::downcast(const EventTarget& object)
 {
     margen_animation* raw = margen_animation_downcast(object.as_raw());
@@ -10250,6 +10878,34 @@ inline margen_check_visibility_options CheckVisibilityOptions::to_c(detail::Aren
     out_.content_visibility_auto = content_visibility_auto;
     out_.check_opacity = check_opacity;
     out_.check_visibility_css = check_visibility_css;
+    return out_;
+}
+
+inline margen_command_event_init CommandEventInit::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_command_event_init out_;
+    margen_command_event_init_default(&out_);
+    out_.bubbles = bubbles;
+    out_.cancelable = cancelable;
+    out_.composed = composed;
+    out_.trusted = trusted;
+    if (source) out_.source = source->as_raw();
+    out_.command = detail::str(std::string_view(command));
+    return out_;
+}
+
+inline margen_composition_event_init CompositionEventInit::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_composition_event_init out_;
+    margen_composition_event_init_default(&out_);
+    out_.bubbles = bubbles;
+    out_.cancelable = cancelable;
+    out_.composed = composed;
+    out_.trusted = trusted;
+    out_.detail = detail;
+    out_.data = detail::str(std::string_view(data));
     return out_;
 }
 
@@ -10496,6 +11152,20 @@ inline margen_event_listener_options EventListenerOptions::to_c(detail::Arena& a
     return out_;
 }
 
+inline margen_focus_event_init FocusEventInit::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_focus_event_init out_;
+    margen_focus_event_init_default(&out_);
+    out_.bubbles = bubbles;
+    out_.cancelable = cancelable;
+    out_.composed = composed;
+    out_.trusted = trusted;
+    out_.detail = detail;
+    if (related_target) out_.related_target = related_target->as_raw();
+    return out_;
+}
+
 inline margen_focus_options FocusOptions::to_c(detail::Arena& arena) const
 {
     (void)arena;
@@ -10553,6 +11223,34 @@ inline margen_import_node_options ImportNodeOptions::to_c(detail::Arena& arena) 
     margen_import_node_options out_;
     margen_import_node_options_default(&out_);
     out_.self_only = self_only;
+    return out_;
+}
+
+inline margen_keyboard_event_init KeyboardEventInit::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_keyboard_event_init out_;
+    margen_keyboard_event_init_default(&out_);
+    out_.bubbles = bubbles;
+    out_.cancelable = cancelable;
+    out_.composed = composed;
+    out_.trusted = trusted;
+    out_.detail = detail;
+    out_.ctrl_key = ctrl_key;
+    out_.shift_key = shift_key;
+    out_.alt_key = alt_key;
+    out_.meta_key = meta_key;
+    out_.modifier_alt_graph = modifier_alt_graph;
+    out_.modifier_caps_lock = modifier_caps_lock;
+    out_.key = detail::str(std::string_view(key));
+    out_.code = detail::str(std::string_view(code));
+    out_.location = location;
+    out_.repeat = repeat;
+    out_.is_composing = is_composing;
+    out_.key_identifier = detail::str(std::string_view(key_identifier));
+    out_.char_code = char_code;
+    out_.key_code = key_code;
+    out_.which = which;
     return out_;
 }
 
@@ -10633,6 +11331,48 @@ inline margen_keyframe_effect_options KeyframeEffectOptions::to_c(detail::Arena&
     out_.iteration_composite = static_cast<margen_iteration_composite_operation>(iteration_composite);
     out_.composite = static_cast<margen_composite_operation>(composite);
     out_.pseudo_element = detail::str(pseudo_element);
+    return out_;
+}
+
+inline margen_media_query_list_event_init MediaQueryListEventInit::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_media_query_list_event_init out_;
+    margen_media_query_list_event_init_default(&out_);
+    out_.bubbles = bubbles;
+    out_.cancelable = cancelable;
+    out_.composed = composed;
+    out_.trusted = trusted;
+    out_.media = detail::str(std::string_view(media));
+    out_.matches = matches;
+    return out_;
+}
+
+inline margen_mouse_event_init MouseEventInit::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_mouse_event_init out_;
+    margen_mouse_event_init_default(&out_);
+    out_.bubbles = bubbles;
+    out_.cancelable = cancelable;
+    out_.composed = composed;
+    out_.trusted = trusted;
+    out_.detail = detail;
+    out_.ctrl_key = ctrl_key;
+    out_.shift_key = shift_key;
+    out_.alt_key = alt_key;
+    out_.meta_key = meta_key;
+    out_.modifier_alt_graph = modifier_alt_graph;
+    out_.modifier_caps_lock = modifier_caps_lock;
+    out_.screen_x = screen_x;
+    out_.screen_y = screen_y;
+    out_.client_x = client_x;
+    out_.client_y = client_y;
+    out_.button = button;
+    out_.buttons = buttons;
+    if (related_target) out_.related_target = related_target->as_raw();
+    out_.movement_x = movement_x;
+    out_.movement_y = movement_y;
     return out_;
 }
 
@@ -10788,6 +11528,19 @@ inline margen_transition_event_init TransitionEventInit::to_c(detail::Arena& are
     return out_;
 }
 
+inline margen_ui_event_init UIEventInit::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_ui_event_init out_;
+    margen_ui_event_init_default(&out_);
+    out_.bubbles = bubbles;
+    out_.cancelable = cancelable;
+    out_.composed = composed;
+    out_.trusted = trusted;
+    out_.detail = detail;
+    return out_;
+}
+
 inline margen_string_or_string_sequence StringOrStringSequence::to_c(detail::Arena& arena) const
 {
     (void)arena;
@@ -10813,6 +11566,40 @@ inline margen_view_timeline_options ViewTimelineOptions::to_c(detail::Arena& are
     if (subject) out_.subject = subject->as_raw();
     out_.axis = static_cast<margen_scroll_axis>(axis);
     if (inset) out_.inset = inset->to_c(arena);
+    return out_;
+}
+
+inline margen_wheel_event_init WheelEventInit::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_wheel_event_init out_;
+    margen_wheel_event_init_default(&out_);
+    out_.bubbles = bubbles;
+    out_.cancelable = cancelable;
+    out_.composed = composed;
+    out_.trusted = trusted;
+    out_.detail = detail;
+    out_.ctrl_key = ctrl_key;
+    out_.shift_key = shift_key;
+    out_.alt_key = alt_key;
+    out_.meta_key = meta_key;
+    out_.modifier_alt_graph = modifier_alt_graph;
+    out_.modifier_caps_lock = modifier_caps_lock;
+    out_.screen_x = screen_x;
+    out_.screen_y = screen_y;
+    out_.client_x = client_x;
+    out_.client_y = client_y;
+    out_.button = button;
+    out_.buttons = buttons;
+    if (related_target) out_.related_target = related_target->as_raw();
+    out_.movement_x = movement_x;
+    out_.movement_y = movement_y;
+    out_.delta_x = delta_x;
+    out_.delta_y = delta_y;
+    out_.delta_z = delta_z;
+    out_.delta_mode = delta_mode;
+    out_.wheel_delta_x = wheel_delta_x;
+    out_.wheel_delta_y = wheel_delta_y;
     return out_;
 }
 
@@ -10923,6 +11710,29 @@ inline margen_element_or_document ElementOrDocument::to_c(detail::Arena& arena) 
         out_.value.document = std::get<1>(static_cast<const Base&>(*this)).as_raw();
         break;
     }
+    return out_;
+}
+
+inline std::optional<ElementOrHtmlCollection> ElementOrHtmlCollection::copy_result(const margen_element_or_html_collection_result& result)
+{
+    switch (result.tag) {
+    case MARGEN_ELEMENT_OR_HTML_COLLECTION_ELEMENT:
+        if (!result.value.element)
+            return std::nullopt;
+        return ElementOrHtmlCollection(std::in_place_index<0>, Element::from_borrowed(result.value.element));
+    case MARGEN_ELEMENT_OR_HTML_COLLECTION_HTML_COLLECTION:
+        if (!result.value.html_collection)
+            return std::nullopt;
+        return ElementOrHtmlCollection(std::in_place_index<1>, HTMLCollection::from_borrowed(result.value.html_collection));
+    default:
+        return std::nullopt;
+    }
+}
+
+inline std::optional<ElementOrHtmlCollection> ElementOrHtmlCollection::take_result(margen_element_or_html_collection_result result)
+{
+    auto out_ = copy_result(result);
+    margen_element_or_html_collection_result_clear(&result);
     return out_;
 }
 
@@ -11658,6 +12468,13 @@ inline std::optional<EventTarget> Event::current_target() const
     return detail::ownedOrNull<EventTarget>(result_);
 }
 
+inline std::vector<EventTarget> Event::composed_path() const
+{
+    margen_event_target_array result_;
+    detail::check(margen_event_composed_path(as_raw(), &result_));
+    return [&] { std::vector<EventTarget> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(EventTarget::from_borrowed(result_.items[i])); margen_event_target_array_free(result_); return v; }();
+}
+
 inline uint16_t Event::event_phase() const
 {
     auto result_ = margen_event_event_phase(as_raw());
@@ -11757,6 +12574,78 @@ inline bool Event::return_value() const
 inline void Event::set_return_value(bool value) const
 {
     detail::check(margen_event_set_return_value(as_raw(), value));
+}
+
+inline UIEvent UIEvent::create(std::string_view type, const std::optional<UIEventInit>& event_init_dict)
+{
+    detail::Arena arena_;
+    std::optional<margen_ui_event_init> d3_;
+    if (event_init_dict) d3_ = event_init_dict->to_c(arena_);
+    margen_ui_event* result_;
+    detail::check(margen_ui_event_new(detail::str(type), (d3_ ? &*d3_ : nullptr), &result_));
+    return UIEvent::from_owned(result_);
+}
+
+inline UIEvent UIEvent::create(std::string_view type)
+{
+    return create(type, std::nullopt);
+}
+
+inline int32_t UIEvent::detail() const
+{
+    auto result_ = margen_ui_event_detail(as_raw());
+    return result_;
+}
+
+inline int32_t UIEvent::layer_x() const
+{
+    auto result_ = margen_ui_event_layer_x(as_raw());
+    return result_;
+}
+
+inline int32_t UIEvent::layer_y() const
+{
+    auto result_ = margen_ui_event_layer_y(as_raw());
+    return result_;
+}
+
+inline double UIEvent::page_x() const
+{
+    auto result_ = margen_ui_event_page_x(as_raw());
+    return result_;
+}
+
+inline double UIEvent::page_y() const
+{
+    auto result_ = margen_ui_event_page_y(as_raw());
+    return result_;
+}
+
+inline uint32_t UIEvent::which() const
+{
+    auto result_ = margen_ui_event_which(as_raw());
+    return result_;
+}
+
+inline CompositionEvent CompositionEvent::create(std::string_view type, const std::optional<CompositionEventInit>& event_init_dict)
+{
+    detail::Arena arena_;
+    std::optional<margen_composition_event_init> d3_;
+    if (event_init_dict) d3_ = event_init_dict->to_c(arena_);
+    margen_composition_event* result_;
+    detail::check(margen_composition_event_new(detail::str(type), (d3_ ? &*d3_ : nullptr), &result_));
+    return CompositionEvent::from_owned(result_);
+}
+
+inline CompositionEvent CompositionEvent::create(std::string_view type)
+{
+    return create(type, std::nullopt);
+}
+
+inline std::string CompositionEvent::data() const
+{
+    auto result_ = margen_composition_event_data(as_raw());
+    return detail::take(result_);
 }
 
 inline DocumentType DOMImplementation::create_document_type(std::string_view qualified_name, std::string_view public_id, std::string_view system_id) const
@@ -12967,6 +13856,21 @@ inline void Element::set_aria_active_descendant_element(const Element* value) co
     detail::check(margen_element_set_aria_active_descendant_element(as_raw(), (value ? value->as_raw() : nullptr)));
 }
 
+inline std::optional<std::vector<Element>> Element::aria_actions_elements() const
+{
+    margen_element_array result_;
+    detail::check(margen_element_aria_actions_elements(as_raw(), &result_));
+    return (result_.items ? std::optional<std::vector<Element>>([&] { std::vector<Element> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(Element::from_borrowed(result_.items[i])); margen_element_array_free(result_); return v; }()) : std::nullopt);
+}
+
+inline void Element::set_aria_actions_elements(std::optional<std::span<const Element>> value) const
+{
+    std::span<const Element> items1_ = value ? *value : std::span<const Element>();
+    margen_element_slice s1_ = margen_element_slice { detail::nonNull(detail::handles<margen_element>(items1_)), items1_.size() };
+    if (!value) s1_.items = nullptr;
+    detail::check(margen_element_set_aria_actions_elements(as_raw(), s1_));
+}
+
 inline std::optional<std::string> Element::aria_atomic() const
 {
     auto result_ = margen_element_aria_atomic(as_raw());
@@ -13077,6 +13981,20 @@ inline void Element::set_aria_col_span(std::optional<std::string_view> value) co
     detail::check(margen_element_set_aria_col_span(as_raw(), detail::str(value)));
 }
 
+inline std::optional<std::vector<Element>> Element::aria_controls_elements() const
+{
+    auto result_ = margen_element_aria_controls_elements(as_raw());
+    return (result_.items ? std::optional<std::vector<Element>>([&] { std::vector<Element> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(Element::from_borrowed(result_.items[i])); margen_element_array_free(result_); return v; }()) : std::nullopt);
+}
+
+inline void Element::set_aria_controls_elements(std::optional<std::span<const Element>> value) const
+{
+    std::span<const Element> items1_ = value ? *value : std::span<const Element>();
+    margen_element_slice s1_ = margen_element_slice { detail::nonNull(detail::handles<margen_element>(items1_)), items1_.size() };
+    if (!value) s1_.items = nullptr;
+    detail::check(margen_element_set_aria_controls_elements(as_raw(), s1_));
+}
+
 inline std::optional<std::string> Element::aria_current() const
 {
     auto result_ = margen_element_aria_current(as_raw());
@@ -13086,6 +14004,20 @@ inline std::optional<std::string> Element::aria_current() const
 inline void Element::set_aria_current(std::optional<std::string_view> value) const
 {
     detail::check(margen_element_set_aria_current(as_raw(), detail::str(value)));
+}
+
+inline std::optional<std::vector<Element>> Element::aria_described_by_elements() const
+{
+    auto result_ = margen_element_aria_described_by_elements(as_raw());
+    return (result_.items ? std::optional<std::vector<Element>>([&] { std::vector<Element> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(Element::from_borrowed(result_.items[i])); margen_element_array_free(result_); return v; }()) : std::nullopt);
+}
+
+inline void Element::set_aria_described_by_elements(std::optional<std::span<const Element>> value) const
+{
+    std::span<const Element> items1_ = value ? *value : std::span<const Element>();
+    margen_element_slice s1_ = margen_element_slice { detail::nonNull(detail::handles<margen_element>(items1_)), items1_.size() };
+    if (!value) s1_.items = nullptr;
+    detail::check(margen_element_set_aria_described_by_elements(as_raw(), s1_));
 }
 
 inline std::optional<std::string> Element::aria_description() const
@@ -13099,6 +14031,20 @@ inline void Element::set_aria_description(std::optional<std::string_view> value)
     detail::check(margen_element_set_aria_description(as_raw(), detail::str(value)));
 }
 
+inline std::optional<std::vector<Element>> Element::aria_details_elements() const
+{
+    auto result_ = margen_element_aria_details_elements(as_raw());
+    return (result_.items ? std::optional<std::vector<Element>>([&] { std::vector<Element> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(Element::from_borrowed(result_.items[i])); margen_element_array_free(result_); return v; }()) : std::nullopt);
+}
+
+inline void Element::set_aria_details_elements(std::optional<std::span<const Element>> value) const
+{
+    std::span<const Element> items1_ = value ? *value : std::span<const Element>();
+    margen_element_slice s1_ = margen_element_slice { detail::nonNull(detail::handles<margen_element>(items1_)), items1_.size() };
+    if (!value) s1_.items = nullptr;
+    detail::check(margen_element_set_aria_details_elements(as_raw(), s1_));
+}
+
 inline std::optional<std::string> Element::aria_disabled() const
 {
     auto result_ = margen_element_aria_disabled(as_raw());
@@ -13110,6 +14056,20 @@ inline void Element::set_aria_disabled(std::optional<std::string_view> value) co
     detail::check(margen_element_set_aria_disabled(as_raw(), detail::str(value)));
 }
 
+inline std::optional<std::vector<Element>> Element::aria_error_message_elements() const
+{
+    auto result_ = margen_element_aria_error_message_elements(as_raw());
+    return (result_.items ? std::optional<std::vector<Element>>([&] { std::vector<Element> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(Element::from_borrowed(result_.items[i])); margen_element_array_free(result_); return v; }()) : std::nullopt);
+}
+
+inline void Element::set_aria_error_message_elements(std::optional<std::span<const Element>> value) const
+{
+    std::span<const Element> items1_ = value ? *value : std::span<const Element>();
+    margen_element_slice s1_ = margen_element_slice { detail::nonNull(detail::handles<margen_element>(items1_)), items1_.size() };
+    if (!value) s1_.items = nullptr;
+    detail::check(margen_element_set_aria_error_message_elements(as_raw(), s1_));
+}
+
 inline std::optional<std::string> Element::aria_expanded() const
 {
     auto result_ = margen_element_aria_expanded(as_raw());
@@ -13119,6 +14079,20 @@ inline std::optional<std::string> Element::aria_expanded() const
 inline void Element::set_aria_expanded(std::optional<std::string_view> value) const
 {
     detail::check(margen_element_set_aria_expanded(as_raw(), detail::str(value)));
+}
+
+inline std::optional<std::vector<Element>> Element::aria_flow_to_elements() const
+{
+    auto result_ = margen_element_aria_flow_to_elements(as_raw());
+    return (result_.items ? std::optional<std::vector<Element>>([&] { std::vector<Element> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(Element::from_borrowed(result_.items[i])); margen_element_array_free(result_); return v; }()) : std::nullopt);
+}
+
+inline void Element::set_aria_flow_to_elements(std::optional<std::span<const Element>> value) const
+{
+    std::span<const Element> items1_ = value ? *value : std::span<const Element>();
+    margen_element_slice s1_ = margen_element_slice { detail::nonNull(detail::handles<margen_element>(items1_)), items1_.size() };
+    if (!value) s1_.items = nullptr;
+    detail::check(margen_element_set_aria_flow_to_elements(as_raw(), s1_));
 }
 
 inline std::optional<std::string> Element::aria_has_popup() const
@@ -13174,6 +14148,20 @@ inline std::optional<std::string> Element::aria_label() const
 inline void Element::set_aria_label(std::optional<std::string_view> value) const
 {
     detail::check(margen_element_set_aria_label(as_raw(), detail::str(value)));
+}
+
+inline std::optional<std::vector<Element>> Element::aria_labelled_by_elements() const
+{
+    auto result_ = margen_element_aria_labelled_by_elements(as_raw());
+    return (result_.items ? std::optional<std::vector<Element>>([&] { std::vector<Element> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(Element::from_borrowed(result_.items[i])); margen_element_array_free(result_); return v; }()) : std::nullopt);
+}
+
+inline void Element::set_aria_labelled_by_elements(std::optional<std::span<const Element>> value) const
+{
+    std::span<const Element> items1_ = value ? *value : std::span<const Element>();
+    margen_element_slice s1_ = margen_element_slice { detail::nonNull(detail::handles<margen_element>(items1_)), items1_.size() };
+    if (!value) s1_.items = nullptr;
+    detail::check(margen_element_set_aria_labelled_by_elements(as_raw(), s1_));
 }
 
 inline std::optional<std::string> Element::aria_level() const
@@ -13240,6 +14228,20 @@ inline std::optional<std::string> Element::aria_orientation() const
 inline void Element::set_aria_orientation(std::optional<std::string_view> value) const
 {
     detail::check(margen_element_set_aria_orientation(as_raw(), detail::str(value)));
+}
+
+inline std::optional<std::vector<Element>> Element::aria_owns_elements() const
+{
+    auto result_ = margen_element_aria_owns_elements(as_raw());
+    return (result_.items ? std::optional<std::vector<Element>>([&] { std::vector<Element> v; v.reserve(result_.len); for (std::size_t i = 0; i < result_.len; ++i) v.push_back(Element::from_borrowed(result_.items[i])); margen_element_array_free(result_); return v; }()) : std::nullopt);
+}
+
+inline void Element::set_aria_owns_elements(std::optional<std::span<const Element>> value) const
+{
+    std::span<const Element> items1_ = value ? *value : std::span<const Element>();
+    margen_element_slice s1_ = margen_element_slice { detail::nonNull(detail::handles<margen_element>(items1_)), items1_.size() };
+    if (!value) s1_.items = nullptr;
+    detail::check(margen_element_set_aria_owns_elements(as_raw(), s1_));
 }
 
 inline std::optional<std::string> Element::aria_placeholder() const
@@ -13819,6 +14821,27 @@ inline void Element::scroll_into_view_if_needed() const
     return scroll_into_view_if_needed(true);
 }
 
+inline FocusEvent FocusEvent::create(std::string_view type, const std::optional<FocusEventInit>& event_init_dict)
+{
+    detail::Arena arena_;
+    std::optional<margen_focus_event_init> d3_;
+    if (event_init_dict) d3_ = event_init_dict->to_c(arena_);
+    margen_focus_event* result_;
+    detail::check(margen_focus_event_new(detail::str(type), (d3_ ? &*d3_ : nullptr), &result_));
+    return FocusEvent::from_owned(result_);
+}
+
+inline FocusEvent FocusEvent::create(std::string_view type)
+{
+    return create(type, std::nullopt);
+}
+
+inline std::optional<EventTarget> FocusEvent::related_target() const
+{
+    auto result_ = margen_focus_event_related_target(as_raw());
+    return detail::ownedOrNull<EventTarget>(result_);
+}
+
 inline uint32_t HTMLCollection::length() const
 {
     auto result_ = margen_html_collection_length(as_raw());
@@ -13837,6 +14860,242 @@ inline std::optional<Element> HTMLCollection::named_item(std::string_view name) 
     margen_element* result_;
     detail::check(margen_html_collection_named_item(as_raw(), detail::str(name), &result_));
     return detail::ownedOrNull<Element>(result_);
+}
+
+inline KeyboardEvent KeyboardEvent::create(std::string_view type, const std::optional<KeyboardEventInit>& event_init_dict)
+{
+    detail::Arena arena_;
+    std::optional<margen_keyboard_event_init> d3_;
+    if (event_init_dict) d3_ = event_init_dict->to_c(arena_);
+    margen_keyboard_event* result_;
+    detail::check(margen_keyboard_event_new(detail::str(type), (d3_ ? &*d3_ : nullptr), &result_));
+    return KeyboardEvent::from_owned(result_);
+}
+
+inline KeyboardEvent KeyboardEvent::create(std::string_view type)
+{
+    return create(type, std::nullopt);
+}
+
+inline std::string KeyboardEvent::key() const
+{
+    auto result_ = margen_keyboard_event_key(as_raw());
+    return detail::take(result_);
+}
+
+inline std::string KeyboardEvent::code() const
+{
+    auto result_ = margen_keyboard_event_code(as_raw());
+    return detail::take(result_);
+}
+
+inline uint32_t KeyboardEvent::location() const
+{
+    auto result_ = margen_keyboard_event_location(as_raw());
+    return result_;
+}
+
+inline bool KeyboardEvent::ctrl_key() const
+{
+    auto result_ = margen_keyboard_event_ctrl_key(as_raw());
+    return result_;
+}
+
+inline bool KeyboardEvent::shift_key() const
+{
+    auto result_ = margen_keyboard_event_shift_key(as_raw());
+    return result_;
+}
+
+inline bool KeyboardEvent::alt_key() const
+{
+    auto result_ = margen_keyboard_event_alt_key(as_raw());
+    return result_;
+}
+
+inline bool KeyboardEvent::meta_key() const
+{
+    auto result_ = margen_keyboard_event_meta_key(as_raw());
+    return result_;
+}
+
+inline bool KeyboardEvent::repeat() const
+{
+    auto result_ = margen_keyboard_event_repeat(as_raw());
+    return result_;
+}
+
+inline bool KeyboardEvent::is_composing() const
+{
+    auto result_ = margen_keyboard_event_is_composing(as_raw());
+    return result_;
+}
+
+inline bool KeyboardEvent::get_modifier_state(std::string_view key_arg) const
+{
+    bool result_;
+    detail::check(margen_keyboard_event_get_modifier_state(as_raw(), detail::str(key_arg), &result_));
+    return result_;
+}
+
+inline std::string KeyboardEvent::key_identifier() const
+{
+    auto result_ = margen_keyboard_event_key_identifier(as_raw());
+    return detail::take(result_);
+}
+
+inline uint32_t KeyboardEvent::char_code() const
+{
+    auto result_ = margen_keyboard_event_char_code(as_raw());
+    return result_;
+}
+
+inline uint32_t KeyboardEvent::key_code() const
+{
+    auto result_ = margen_keyboard_event_key_code(as_raw());
+    return result_;
+}
+
+inline MouseEvent MouseEvent::create(std::string_view type, const std::optional<MouseEventInit>& event_init_dict)
+{
+    detail::Arena arena_;
+    std::optional<margen_mouse_event_init> d3_;
+    if (event_init_dict) d3_ = event_init_dict->to_c(arena_);
+    margen_mouse_event* result_;
+    detail::check(margen_mouse_event_new(detail::str(type), (d3_ ? &*d3_ : nullptr), &result_));
+    return MouseEvent::from_owned(result_);
+}
+
+inline MouseEvent MouseEvent::create(std::string_view type)
+{
+    return create(type, std::nullopt);
+}
+
+inline double MouseEvent::screen_x() const
+{
+    auto result_ = margen_mouse_event_screen_x(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::screen_y() const
+{
+    auto result_ = margen_mouse_event_screen_y(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::client_x() const
+{
+    auto result_ = margen_mouse_event_client_x(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::client_y() const
+{
+    auto result_ = margen_mouse_event_client_y(as_raw());
+    return result_;
+}
+
+inline bool MouseEvent::ctrl_key() const
+{
+    auto result_ = margen_mouse_event_ctrl_key(as_raw());
+    return result_;
+}
+
+inline bool MouseEvent::shift_key() const
+{
+    auto result_ = margen_mouse_event_shift_key(as_raw());
+    return result_;
+}
+
+inline bool MouseEvent::alt_key() const
+{
+    auto result_ = margen_mouse_event_alt_key(as_raw());
+    return result_;
+}
+
+inline bool MouseEvent::meta_key() const
+{
+    auto result_ = margen_mouse_event_meta_key(as_raw());
+    return result_;
+}
+
+inline int16_t MouseEvent::button() const
+{
+    auto result_ = margen_mouse_event_button(as_raw());
+    return result_;
+}
+
+inline uint16_t MouseEvent::buttons() const
+{
+    auto result_ = margen_mouse_event_buttons(as_raw());
+    return result_;
+}
+
+inline std::optional<EventTarget> MouseEvent::related_target() const
+{
+    auto result_ = margen_mouse_event_related_target(as_raw());
+    return detail::ownedOrNull<EventTarget>(result_);
+}
+
+inline bool MouseEvent::get_modifier_state(std::string_view key_arg) const
+{
+    bool result_;
+    detail::check(margen_mouse_event_get_modifier_state(as_raw(), detail::str(key_arg), &result_));
+    return result_;
+}
+
+inline double MouseEvent::movement_x() const
+{
+    auto result_ = margen_mouse_event_movement_x(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::movement_y() const
+{
+    auto result_ = margen_mouse_event_movement_y(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::webkit_force() const
+{
+    auto result_ = margen_mouse_event_webkit_force(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::offset_x() const
+{
+    auto result_ = margen_mouse_event_offset_x(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::offset_y() const
+{
+    auto result_ = margen_mouse_event_offset_y(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::x() const
+{
+    auto result_ = margen_mouse_event_x(as_raw());
+    return result_;
+}
+
+inline double MouseEvent::y() const
+{
+    auto result_ = margen_mouse_event_y(as_raw());
+    return result_;
+}
+
+inline std::optional<Node> MouseEvent::from_element() const
+{
+    auto result_ = margen_mouse_event_from_element(as_raw());
+    return detail::ownedOrNull<Node>(result_);
+}
+
+inline std::optional<Node> MouseEvent::to_element() const
+{
+    auto result_ = margen_mouse_event_to_element(as_raw());
+    return detail::ownedOrNull<Node>(result_);
 }
 
 inline MutationObserver MutationObserver::create(const Document& document, MutationCallback callback)
@@ -14349,6 +15608,12 @@ inline StaticRange StaticRange::create(const StaticRangeInit& init)
     return StaticRange::from_owned(result_);
 }
 
+inline std::string TextEvent::data() const
+{
+    auto result_ = margen_text_event_data(as_raw());
+    return detail::take(result_);
+}
+
 inline Node TreeWalker::root() const
 {
     auto result_ = margen_tree_walker_root(as_raw());
@@ -14421,6 +15686,96 @@ inline std::optional<Node> TreeWalker::next_node() const
     return detail::ownedOrNull<Node>(result_);
 }
 
+inline WheelEvent WheelEvent::create(std::string_view type, const std::optional<WheelEventInit>& event_init_dict)
+{
+    detail::Arena arena_;
+    std::optional<margen_wheel_event_init> d3_;
+    if (event_init_dict) d3_ = event_init_dict->to_c(arena_);
+    margen_wheel_event* result_;
+    detail::check(margen_wheel_event_new(detail::str(type), (d3_ ? &*d3_ : nullptr), &result_));
+    return WheelEvent::from_owned(result_);
+}
+
+inline WheelEvent WheelEvent::create(std::string_view type)
+{
+    return create(type, std::nullopt);
+}
+
+inline double WheelEvent::delta_x() const
+{
+    auto result_ = margen_wheel_event_delta_x(as_raw());
+    return result_;
+}
+
+inline double WheelEvent::delta_y() const
+{
+    auto result_ = margen_wheel_event_delta_y(as_raw());
+    return result_;
+}
+
+inline double WheelEvent::delta_z() const
+{
+    auto result_ = margen_wheel_event_delta_z(as_raw());
+    return result_;
+}
+
+inline uint32_t WheelEvent::delta_mode() const
+{
+    auto result_ = margen_wheel_event_delta_mode(as_raw());
+    return result_;
+}
+
+inline int32_t WheelEvent::wheel_delta_x() const
+{
+    auto result_ = margen_wheel_event_wheel_delta_x(as_raw());
+    return result_;
+}
+
+inline int32_t WheelEvent::wheel_delta_y() const
+{
+    auto result_ = margen_wheel_event_wheel_delta_y(as_raw());
+    return result_;
+}
+
+inline int32_t WheelEvent::wheel_delta() const
+{
+    auto result_ = margen_wheel_event_wheel_delta(as_raw());
+    return result_;
+}
+
+inline bool WheelEvent::webkit_direction_inverted_from_device() const
+{
+    auto result_ = margen_wheel_event_webkit_direction_inverted_from_device(as_raw());
+    return result_;
+}
+
+inline CommandEvent CommandEvent::create(std::string_view type, const std::optional<CommandEventInit>& event_init_dict)
+{
+    detail::Arena arena_;
+    std::optional<margen_command_event_init> d3_;
+    if (event_init_dict) d3_ = event_init_dict->to_c(arena_);
+    margen_command_event* result_;
+    detail::check(margen_command_event_new(detail::str(type), (d3_ ? &*d3_ : nullptr), &result_));
+    return CommandEvent::from_owned(result_);
+}
+
+inline CommandEvent CommandEvent::create(std::string_view type)
+{
+    return create(type, std::nullopt);
+}
+
+inline std::optional<Element> CommandEvent::source() const
+{
+    auto result_ = margen_command_event_source(as_raw());
+    return detail::ownedOrNull<Element>(result_);
+}
+
+inline std::string CommandEvent::command() const
+{
+    auto result_ = margen_command_event_command(as_raw());
+    return detail::take(result_);
+}
+
 inline std::string DOMStringMap::named_item(std::string_view name) const
 {
     margen_string result_;
@@ -14465,6 +15820,20 @@ inline void FormData::delete_(std::string_view name) const
     detail::check(margen_form_data_delete(as_raw(), detail::str(name)));
 }
 
+inline std::optional<std::string> FormData::get(std::string_view name) const
+{
+    margen_string result_;
+    detail::check(margen_form_data_get(as_raw(), detail::str(name), &result_));
+    return detail::takeNullable(result_);
+}
+
+inline std::vector<std::string> FormData::get_all(std::string_view name) const
+{
+    margen_string_array result_;
+    detail::check(margen_form_data_get_all(as_raw(), detail::str(name), &result_));
+    return detail::take(result_);
+}
+
 inline bool FormData::has(std::string_view name) const
 {
     bool result_;
@@ -14475,6 +15844,20 @@ inline bool FormData::has(std::string_view name) const
 inline void FormData::set(std::string_view name, std::string_view value) const
 {
     detail::check(margen_form_data_set(as_raw(), detail::str(name), detail::str(value)));
+}
+
+inline std::vector<std::string> FormData::keys() const
+{
+    margen_string_array result_;
+    detail::check(margen_form_data_keys(as_raw(), &result_));
+    return detail::take(result_);
+}
+
+inline std::vector<std::string> FormData::values() const
+{
+    margen_string_array result_;
+    detail::check(margen_form_data_values(as_raw(), &result_));
+    return detail::take(result_);
 }
 
 inline FormDataEvent FormDataEvent::create(std::string_view type, const FormDataEventInit& event_init_dict)
@@ -15770,6 +17153,13 @@ inline void HTMLDivElement::set_align(std::string_view value) const
     detail::check(margen_html_div_element_set_align(as_raw(), detail::str(value)));
 }
 
+inline std::optional<ElementOrHtmlCollection> HTMLDocument::named_item(std::string_view name) const
+{
+    margen_element_or_html_collection_result result_;
+    detail::check(margen_html_document_named_item(as_raw(), detail::str(name), &result_));
+    return ElementOrHtmlCollection::take_result(result_);
+}
+
 inline bool HTMLFieldSetElement::disabled() const
 {
     auto result_ = margen_html_field_set_element_disabled(as_raw());
@@ -16782,6 +18172,20 @@ inline std::string HTMLInputElement::value() const
 inline void HTMLInputElement::set_value(std::string_view value) const
 {
     detail::check(margen_html_input_element_set_value(as_raw(), detail::str(value)));
+}
+
+inline std::optional<double> HTMLInputElement::value_as_date() const
+{
+    margen_optional_f64 result_;
+    detail::check(margen_html_input_element_value_as_date(as_raw(), &result_));
+    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
+}
+
+inline void HTMLInputElement::set_value_as_date(std::optional<double> value) const
+{
+    margen_optional_f64 o1_ {};
+    if (value) { o1_.has_value = true; o1_.value = *value; }
+    detail::check(margen_html_input_element_set_value_as_date(as_raw(), o1_));
 }
 
 inline double HTMLInputElement::value_as_number() const
@@ -20225,6 +21629,55 @@ inline void MediaList::delete_medium(std::string_view old_medium) const
 inline void MediaList::append_medium(std::string_view new_medium) const
 {
     detail::check(margen_media_list_append_medium(as_raw(), detail::str(new_medium)));
+}
+
+inline std::string MediaQueryList::media() const
+{
+    auto result_ = margen_media_query_list_media(as_raw());
+    return detail::take(result_);
+}
+
+inline bool MediaQueryList::matches() const
+{
+    auto result_ = margen_media_query_list_matches(as_raw());
+    return result_;
+}
+
+inline void MediaQueryList::add_listener(const EventListener* listener) const
+{
+    detail::check(margen_media_query_list_add_listener(as_raw(), (listener ? listener->as_raw() : nullptr)));
+}
+
+inline void MediaQueryList::remove_listener(const EventListener* listener) const
+{
+    detail::check(margen_media_query_list_remove_listener(as_raw(), (listener ? listener->as_raw() : nullptr)));
+}
+
+inline MediaQueryListEvent MediaQueryListEvent::create(std::string_view type, const std::optional<MediaQueryListEventInit>& event_init_dict)
+{
+    detail::Arena arena_;
+    std::optional<margen_media_query_list_event_init> d3_;
+    if (event_init_dict) d3_ = event_init_dict->to_c(arena_);
+    margen_media_query_list_event* result_;
+    detail::check(margen_media_query_list_event_new(detail::str(type), (d3_ ? &*d3_ : nullptr), &result_));
+    return MediaQueryListEvent::from_owned(result_);
+}
+
+inline MediaQueryListEvent MediaQueryListEvent::create(std::string_view type)
+{
+    return create(type, std::nullopt);
+}
+
+inline std::string MediaQueryListEvent::media() const
+{
+    auto result_ = margen_media_query_list_event_media(as_raw());
+    return detail::take(result_);
+}
+
+inline bool MediaQueryListEvent::matches() const
+{
+    auto result_ = margen_media_query_list_event_matches(as_raw());
+    return result_;
 }
 
 inline std::optional<StyleSheet> StyleSheetList::item(uint32_t index) const

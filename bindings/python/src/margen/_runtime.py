@@ -26,6 +26,7 @@ import threading
 import weakref
 from collections import deque
 from collections.abc import Mapping
+from datetime import datetime, timedelta, timezone
 from ctypes import POINTER, byref, c_bool, c_char_p, c_double, c_int32, c_size_t, c_uint16, c_uint32, c_void_p
 from pathlib import Path
 from types import BuiltinMethodType, FunctionType, MethodType, MethodWrapperType
@@ -331,6 +332,34 @@ class OptionalF64(ctypes.Structure):
 def take_optional(value):
     """The value of a `margen_optional_*` result, or None."""
     return value.value if value.has_value else None
+
+
+_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def date_of(milliseconds):
+    """The web's `Date`, a number of milliseconds since 1970, as a `datetime` in UTC. A date after the year 9999, which
+    HTML has and Python has not, is an `OverflowError`."""
+    return None if milliseconds is None else _EPOCH + timedelta(milliseconds=milliseconds)
+
+
+def milliseconds_of(date):
+    """The other way. A `datetime` without a time zone is taken as UTC, which is what the inputs of HTML mean."""
+    if date is None:
+        return None
+    if not isinstance(date, datetime):
+        raise TypeError(f"expected a datetime or None, not {type(date).__name__}")
+    return ((date if date.tzinfo else date.replace(tzinfo=timezone.utc)) - _EPOCH) / timedelta(milliseconds=1)
+
+
+def nullable_list_arg(values, slice_arg) -> Slice:
+    """The slice that `slice_arg` makes of a list, or the null one of None: an empty list has an address."""
+    return Slice() if values is None else slice_arg(values)
+
+
+def take_nullable_list(array: Array, take):
+    """What `take` makes of an owned array, or None for the null one."""
+    return take(array) if array.items else None
 
 
 class Enumeration:

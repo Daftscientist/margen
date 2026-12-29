@@ -20,6 +20,7 @@
 #include "Element.h"
 #include "ElementInlines.h"
 #include "EventInterfaces.h"
+#include "File.h"
 #include "FocusOptions.h"
 #include "FormDataEvent.h"
 #include "GetHTMLOptions.h"
@@ -30,6 +31,8 @@
 #include "HTMLBaseElement.h"
 #include "HTMLBodyElement.h"
 #include "HTMLButtonElement.h"
+#include "HTMLCollection.h"
+#include "HTMLCollectionInlines.h"
 #include "HTMLDListElement.h"
 #include "HTMLDataElement.h"
 #include "HTMLDataListElement.h"
@@ -602,6 +605,7 @@ template<> struct Out<margen_optional_autofill_visibility> {
 };
 
 margen_status dictFromC(const margen_assigned_nodes_options* in, WebCore::HTMLSlotElement::AssignedNodesOptions& out);
+margen_status dictFromC(const margen_command_event_init* in, WebCore::CommandEvent::Init& out);
 margen_status dictFromC(const margen_focus_options* in, WebCore::FocusOptions& out);
 margen_status dictFromC(const margen_form_data_event_init* in, std::optional<WebCore::FormDataEvent::Init>& out);
 margen_status dictFromC(const margen_get_html_options* in, WebCore::GetHTMLOptions& out);
@@ -686,6 +690,34 @@ inline margen_status dictFromC(const margen_assigned_nodes_options* in, WebCore:
     }
     auto v_1 = c.flatten;
     assignMember(out.flatten, v_1);
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_command_event_init* in, WebCore::CommandEvent::Init& out)
+{
+    margen_command_event_init c;
+    margen_command_event_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("CommandEventInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.bubbles;
+    assignMember(out.bubbles, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    if (c.source) {
+        if (!c.source) return nullArgument("CommandEventInit.source");
+        WTF::Ref<WebCore::Element> v_5 { fromHandle<margen_element>(c.source) };
+        assignMember(out.source, WTF::move(v_5));
+    }
+    auto v_6 = fromC(c.command);
+    assignMember(out.command, WTF::move(v_6));
     return MARGEN_OK;
 }
 
@@ -881,5 +913,55 @@ template<> struct Out<margen_radio_node_list_or_element_result> {
         }
     }
 };
+
+// The value of an entry of a form as text. A file is its name, as in the forms that are sent as text.
+inline WTF::String formDataText(const WebCore::DOMFormData::FormDataEntryValue& value)
+{
+    return WTF::switchOn(value, [](const WTF::Ref<WebCore::File>& file) { return file->name(); }, [](const WTF::String& text) { return text; });
+}
+
+// FormData.get.
+inline WTF::String formDataValue(WebCore::DOMFormData& data, const WTF::String& name)
+{
+    auto value = data.get(name);
+    return value ? formDataText(*value) : WTF::String();
+}
+
+// FormData.getAll.
+inline WTF::Vector<WTF::String> formDataValues(WebCore::DOMFormData& data, const WTF::String& name)
+{
+    return data.getAll(name).map([](auto& value) { return formDataText(value); });
+}
+
+// FormData.keys and FormData.values: of every entry, in their order.
+inline WTF::Vector<WTF::String> formDataNames(WebCore::DOMFormData& data)
+{
+    return data.items().map([](auto& item) { return item.name; });
+}
+inline WTF::Vector<WTF::String> allFormDataValues(WebCore::DOMFormData& data)
+{
+    return data.items().map([](auto& item) { return formDataText(item.data); });
+}
+
+// The named properties of a document: the element with this name, or the collection of them when there are more.
+inline std::optional<WTF::Variant<WTF::RefPtr<WebCore::Element>, WTF::RefPtr<WebCore::HTMLCollection>>> documentNamedItem(WebCore::HTMLDocument& document, const WTF::AtomString& name)
+{
+    if (name.isNull() || !document.hasDocumentNamedItem(name))
+        return std::nullopt;
+    if (document.documentNamedItemContainsMultipleElements(name))
+        return { WTF::RefPtr<WebCore::HTMLCollection> { document.documentNamedItems(name) } };
+    return { document.documentNamedItem(name) };
+}
+
+// HTMLInputElement.valueAsDate, in milliseconds since 1970. WebCore's null is a time that is not a number.
+inline std::optional<double> inputValueAsDate(WebCore::HTMLInputElement& input)
+{
+    auto milliseconds = input.valueAsDate().secondsSinceEpoch().milliseconds();
+    return std::isfinite(milliseconds) ? std::optional { milliseconds } : std::nullopt;
+}
+inline WebCore::ExceptionOr<void> inputValueAsDate(WebCore::HTMLInputElement& input, std::optional<double> milliseconds)
+{
+    return input.setValueAsDate(milliseconds ? WTF::WallTime::fromRawSeconds(*milliseconds / 1000) : WTF::WallTime::nan());
+}
 
 } // namespace margen::glue

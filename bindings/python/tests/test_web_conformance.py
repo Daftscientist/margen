@@ -8,7 +8,9 @@ MARGEN_WEB_CONFORMANCE_REPORT (default: build/web-conformance.txt), which bindin
 import json
 import os
 import re
+import sys
 import unittest
+from datetime import datetime, timezone
 from pathlib import Path
 
 from test_dom import live_objects, margen
@@ -30,20 +32,74 @@ def make_window():
                          engines=[getattr(margen, name)() for name in init["engines"]])
 
 
-def carry_out(step, variables):
+#: What the callbacks wrote since the last "log" step.
+logged = []
+
+
+def make_callback(suite, variables):
+    """A callback of the suite: conformance/README.md says what it writes. It finds the window in `variables`, which the
+    case empties: a callback that held the window would keep it, because the window's document holds the callback."""
+    def callback(what, *_):
+        name = suite["callback"]
+        line = [name, *(record.type for record in what)] if isinstance(what, list) else [name, what.type]
+        if suite.get("path"):
+            line += [getattr(target, "node_name", "window") for target in what.composed_path()]
+        if suite.get("runsTasks"):
+            try:
+                variables["$window"].run_tasks()
+                line.append("ran")
+            except margen.DOMException as error:
+                line.append(error.name)
+        logged.append(" ".join(line))
+        if suite.get("fails"):
+            raise RuntimeError(name)
+    return callback
+
+
+def value_maker(variables):
+    """The function that makes the value a case writes: a `$variable`, a callback, a dictionary, a date, a list."""
     def value(v):
+        if isinstance(v, dict) and "callback" in v:
+            return make_callback(v, variables)
+        if isinstance(v, dict) and "date" in v:
+            return datetime.fromtimestamp(v["date"] / 1000, timezone.utc)
+        if isinstance(v, list):
+            return [value(item) for item in v]
+        if isinstance(v, dict):
+            return {python_name(name): value(member) for name, member in v["dict"].items()}
         return variables[v] if isinstance(v, str) and v.startswith("$") else v
 
+    return value
+
+
+def call(function, args, value):
+    """Calls a member with the arguments of a case. Options are keyword arguments in Python (docs/BINDINGS.md)."""
+    options = {}
+    if args and isinstance(args[-1], dict) and "dict" in args[-1]:
+        *args, last = args
+        options = value(last)
+    return function(*map(value, args), **options)
+
+
+def carry_out(step, variables):
+    value = value_maker(variables)
+    if step["op"] == "log":
+        lines = logged[:]
+        logged.clear()
+        return lines
+
     interface, _, member = step["op"].rpartition(".")
-    args = [value(a) for a in step.get("args", [])]
+    args = step.get("args", [])
     if member == "downcast":
         return getattr(margen, args[0]).downcast(variables[step["on"]])
+    if member == "new":
+        return call(getattr(margen, interface), args, value)
     owner = variables[step["on"]] if "on" in step else getattr(margen, interface)
     name = python_name(member)
     if "set" in step:
         return setattr(owner, name, value(step["set"]))
     found = getattr(owner, name)
-    return found(*args) if callable(found) else found
+    return call(found, args, value) if callable(found) else found
 
 
 def run_step(step, variables):
@@ -58,12 +114,12 @@ def run_step(step, variables):
         raise AssertionError("it did not fail")
     result = carry_out(step, variables)
     if "is" in step:
-        wanted = step["is"]
-        if isinstance(wanted, str) and wanted.startswith("$"):
-            same = result is variables[wanted]
-        else:
-            same = result == wanted and type(result) is type(wanted)
-        if not same:
+        wanted = value_maker(variables)(step["is"])
+        # An object of the engine is one object of Python, so `==` compares identity.
+        # A double is a float, which JSON does not tell from an int.
+        if type(result) is float and type(wanted) is int:
+            wanted = float(wanted)
+        if result != wanted or type(result) is not type(wanted):
             raise AssertionError(f"got {result!r}, expected {wanted!r}")
     if "as" in step:
         if result is None:
@@ -73,6 +129,7 @@ def run_step(step, variables):
 
 def run_case(case):
     before = live_objects()
+    logged.clear()
     window = make_window()
     variables = {"$window": window, "$document": window.document}
     for index, step in enumerate(case["steps"]):
@@ -91,6 +148,10 @@ def run_case(case):
 
 @unittest.skipUnless(web._c.find("margen_document_query_selector") is not None, "needs the real library: set MARGEN_LIBRARY to libmargen")
 class WebSuite(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(setattr, sys, "unraisablehook", sys.unraisablehook)
+        sys.unraisablehook = lambda error: logged.append(f"reported {error.exc_value}")
+
     def test_suite(self):
         lines = []
         for case in SUITE["cases"]:

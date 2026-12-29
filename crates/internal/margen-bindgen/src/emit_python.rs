@@ -132,6 +132,7 @@ fn arg(t: &Ty, x: &str, omittable: bool) -> String {
         Ty::Dictionary(n) => format!("{}.arg({x})", table(n)),
         Ty::Union(u) if optional => format!("{}.optional_arg({x})", union_table(u)),
         Ty::Union(u) => format!("{}.arg({x})", union_table(u)),
+        Ty::Sequence(e) if nullable => format!("nullable_list_arg({x}, lambda x: {})", arg(&Ty::Sequence(e.clone()), "x", false)),
         Ty::Sequence(e) => match &**e {
             Ty::Str { .. } => format!("str_slice_arg({x})"),
             Ty::Interface(n) => format!("handle_slice_arg({x}, {n})"),
@@ -155,6 +156,7 @@ fn result(t: &Ty, x: &str) -> String {
         Ty::Interface(n) => format!("wrap({x}, {n})"),
         Ty::Enum(n) => format!("{}.values[{x}]", table(n)),
         Ty::Union(u) => format!("{}.take({x})", union_table(u)),
+        Ty::Sequence(_) if nullable => format!("take_nullable_list({x}, lambda array: {})", result(inner, "array")),
         Ty::Sequence(e) => match &**e {
             Ty::Str { .. } => format!("take_string_array({x})"),
             Ty::Interface(n) => format!("take_handle_array({x}, {n}, _c.{}_free)", abi::array(e)),
@@ -267,11 +269,16 @@ fn call(o: &mut String, f: &Function, pad: &str, constructor: bool) {
                 let place = if f.kind == FnKind::Constructor { "document" } else { "self" };
                 format!("keyframes_arg({x}, lambda easing: check_easing({place}, easing))")
             }
+            _ if f.is_date() => format!("milliseconds_of({x})"),
             _ => x,
         };
         args.push(arg(&p.ty, &x, p.omittable()));
     }
-    let finish = |x: &str| if constructor { format!("wrap_new({x}, cls)") } else { result(&f.ret, x) };
+    let finish = |x: &str| match f.is_date() {
+        _ if constructor => format!("wrap_new({x}, cls)"),
+        true => format!("date_of({})", result(&f.ret, x)),
+        false => result(&f.ret, x),
+    };
     if !f.status {
         let c = format!("_c.{}({})", f.c_name, args.join(", "));
         let _ = match f.ret {
@@ -651,8 +658,8 @@ from . import _web_abi as abi
 from ._css_properties import CSSPropertyAttributes
 from ._runtime import (
     MISSING, Array, Callback, CallbackInterface, Dictionary, Enumeration, Handle, Library, Named, OptionalBool, OptionalF64,
-    OptionalU32, OwnedString, UnionType, check, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, number, number_slice_arg,
-    optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
+    OptionalU32, OwnedString, UnionType, check, date_of, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, milliseconds_of, nullable_list_arg, number, number_slice_arg,
+    optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_list, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
 )
 from ._keyframes import ComputedKeyframe, Keyframe, PropertyIndexedKeyframes, keyframes_arg, keyframes_from
 from ._results import ResultDictionary, copy_nullable_string, copy_string, copy_union, dictionary_slice_arg, value_or_members
@@ -834,12 +841,20 @@ fn class(o: &mut String, s: &Scope, name: &str) {
             method(o, s, &web, &g.operations);
         }
     }
+    if crate::plan::has_pairs(name) {
+        pairs(o);
+    }
     if s.list_item(name).is_some() {
         o.push_str("\n    def __len__(self):\n        return self.length\n\n    def __getitem__(self, position):\n        return list_item(self, position)\n\n    def __iter__(self):\n        return list_iter(self)\n");
         if s.m.ancestors(name).iter().any(|a| a == "Node" || a == "CSSRule") {
             o.push_str("\n    def __bool__(self):\n        return True   # an element or a rule with an empty list is still something\n");
         }
     }
+}
+
+/// `entries()` and iteration of an interface whose names and values have functions.
+fn pairs(o: &mut String) {
+    o.push_str("\n    def entries(self):\n        \"\"\"The entries: a name and its value each.\"\"\"\n        return list(zip(self.keys(), self.values()))\n\n    def __iter__(self):\n        return iter(self.entries())\n");
 }
 
 fn stub_method(o: &mut String, s: &Scope, interface: &str, name: &str, fs: &[&Function]) {
@@ -869,7 +884,7 @@ fn stub_method(o: &mut String, s: &Scope, interface: &str, name: &str, fs: &[&Fu
 fn stubs(s: &Scope) -> String {
     let mut o = String::new();
     let _ = writeln!(o, "\"\"\"The types of `margen.web`.\n\n{}\n\"\"\"\n", emit_c::BANNER);
-    o.push_str("from __future__ import annotations\n\nimport builtins\nfrom collections.abc import Callable, Iterable, Iterator, Sequence\nfrom typing import Final, Literal, TypedDict, overload\n\nfrom typing_extensions import Required, Self\n\nfrom ._animations import AnimationFuture\nfrom ._css_properties import CSSPropertyAttributes\nfrom ._keyframes import ComputedKeyframe as ComputedKeyframe, Keyframe as Keyframe, PropertyIndexedKeyframes as PropertyIndexedKeyframes\n\n");
+    o.push_str("from __future__ import annotations\n\nimport builtins\nfrom collections.abc import Callable, Iterable, Iterator, Sequence\nfrom datetime import datetime\nfrom typing import Final, Literal, TypedDict, overload\n\nfrom typing_extensions import Required, Self\n\nfrom ._animations import AnimationFuture\nfrom ._css_properties import CSSPropertyAttributes\nfrom ._keyframes import ComputedKeyframe as ComputedKeyframe, Keyframe as Keyframe, PropertyIndexedKeyframes as PropertyIndexedKeyframes\n\n");
     for e in &s.enums {
         let _ = writeln!(o, "{e} = Literal[{}]", s.m.enums[e].values.iter().map(|v| crate::emit_api::quote(v)).collect::<Vec<_>>().join(", "));
     }
@@ -920,10 +935,10 @@ fn stubs(s: &Scope) -> String {
         for (web, g) in s.members(&name) {
             let n = ident(&web);
             if let Some(f) = g.getter {
-                let _ = writeln!(o, "    @property\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
+                let _ = writeln!(o, "    @property\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", if f.is_date() { "datetime | None".into() } else { hint(&f.ret, true) }, doc(f));
             }
             if let Some(f) = g.setter.or_else(|| g.getter.and_then(|f| s.forwarded(f))) {
-                let _ = writeln!(o, "    @{n}.setter\n    def {n}(self, value: {}) -> None: ...", hint(&f.params[0].ty, false));
+                let _ = writeln!(o, "    @{n}.setter\n    def {n}(self, value: {}) -> None: ...", if f.is_date() { "datetime | None".into() } else { hint(&f.params[0].ty, false) });
             }
             if !g.operations.is_empty() {
                 stub_method(&mut o, s, &name, &web, &g.operations);
@@ -934,6 +949,9 @@ fn stubs(s: &Scope) -> String {
             // A list of options is not a list of any elements, says Python's type system: a list can be appended to.
             let ignore = if s.parent(&name).is_some_and(|p| s.list_item(&p).is_some()) { "  # type: ignore[override]" } else { "" };
             let _ = writeln!(o, "    def __len__(self) -> int: ...\n    @overload{ignore}\n    def __getitem__(self, position: int) -> {t}: ...\n    @overload\n    def __getitem__(self, position: slice) -> builtins.list[{t}]: ...\n    def __iter__(self) -> Iterator[{t}]: ...");
+        }
+        if crate::plan::has_pairs(&name) {
+            o.push_str("    def entries(self) -> builtins.list[tuple[str, str]]:\n        \"\"\"The entries: a name and its value each.\"\"\"\n    def __iter__(self) -> Iterator[tuple[str, str]]: ...\n");
         }
         if name == "DOMStringMap" {
             o.push_str("    def __getitem__(self, name: str) -> str: ...\n    def __setitem__(self, name: str, value: str) -> None: ...\n    def __delitem__(self, name: str) -> None: ...\n");

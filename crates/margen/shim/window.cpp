@@ -16,15 +16,22 @@
 #include "CSSComputedStyleDeclaration.h"
 #include "Document.h"
 #include "Element.h"
+#include "EventLoop.h"
+#include "EventNames.h"
+#include "EventTargetInlines.h"
 #include "HTMLDocument.h"
+#include "MediaQueryMatcher.h"
+#include "Microtasks.h"
 #include "ParserContentPolicy.h"
 #include "PseudoElementUtilities.h"
 #include "Settings.h"
+#include "WindowEventLoop.h"
 #include "XMLDocument.h"
 #include "glue/cssom.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <wtf/ListHashSet.h>
 #include <wtf/URL.h>
 
 // Every function defined here is declared in margen/window.h, which the compiler checks it against.
@@ -93,7 +100,98 @@ Ref<Settings> createWindowSettings()
     return settings;
 }
 
+// WebKit's event loop is run by the run loop of a browser's process. A window is its own host: it runs the loop itself, and
+// asks for what only the loop's own classes may.
+struct WaitingTasks : EventLoop {
+    static bool any(const EventLoop& loop)
+    {
+        auto hasTasks = &WaitingTasks::hasTasksForFullyActiveDocument;
+        return (loop.*hasTasks)();
+    }
+
+    // Each task that waits now, and the microtasks after each.
+    static void runEach(EventLoop& loop)
+    {
+        auto runLoop = &WaitingTasks::run;
+        (loop.*runLoop)(std::nullopt);
+    }
+};
+
+// Whether the window's program made `document` from the window's own: with createHTMLDocument(), DOMParser or
+// cloneNode(), or as the document that holds the contents of its <template> elements.
+bool wasMadeFrom(const Document& document, const Document& windowDocument)
+{
+    for (auto* context = &document; ; ) {
+        auto* next = &context->contextDocument();
+        if (next == context)
+            return false;
+        if (next == &windowDocument)
+            return true;
+        context = next;
+    }
+}
+
+// Calls `apply` with the window's document and then with every document made from it. The one whose last change was the longest
+// ago comes first, so the same calls of a program always give the same order: the engine's list of documents has none.
+template<typename Apply> void forEachDocumentOf(Document& windowDocument, Apply&& apply)
+{
+    struct Made {
+        uint64_t version;
+        WeakPtr<Document, WeakPtrImplWithEventTargetData> document;
+    };
+    Vector<Made> made;
+    for (Document& candidate : Document::allDocuments()) {
+        if (wasMadeFrom(candidate, windowDocument))
+            made.append({ candidate.domTreeVersion(), candidate });
+    }
+    std::ranges::sort(made, { }, &Made::version);
+    apply(windowDocument);
+    for (auto& [version, document] : made) {
+        if (document)
+            apply(*document);
+    }
+}
+
+// The window goes. What waits holds nodes, the nodes hold their document, and the document holds the loop where it waits,
+// so all of it is dropped, and nothing waits in these documents from now on.
+void dropWaitingTasks(Document& windowDocument)
+{
+    forEachDocumentOf(windowDocument, [&](Document& document) {
+        auto& group = document.eventLoop();
+        group.markAsReadyToStop();
+        if (!group.isStoppedPermanently())
+            group.stopAndDiscardAllTasks();
+        // An observer belongs to the document it was made with, and may have records of another one.
+        Ref loop = document.windowEventLoop();
+        loop->removeMutationObserversForContext(document);
+        loop->removeMutationObserversForContext(windowDocument);
+    });
+    // The microtasks of a group that has stopped are thrown away when their turn comes.
+    Ref loop = windowDocument.windowEventLoop();
+    loop->performMicrotaskCheckpoint();
+}
+
 } // namespace
+
+bool margen::runWaitingTasks(margen_window& window)
+{
+    MARGEN_ASSERT_DOCUMENT_THREAD();
+    if (glue::isCallingProgram())
+        return false;
+    ListHashSet<Ref<EventLoop>> loops;
+    forEachDocumentOf(window.document, [&](Document& document) { loops.add(document.windowEventLoop()); });
+    bool ran = false;
+    for (auto& loop : loops) {
+        // The program's calls since the last time are what a script is in a browser, and the microtasks come first after it.
+        ran |= loop->microtaskQueue().hasMicrotasksForFullyActiveDocument();
+        loop->performMicrotaskCheckpoint();
+        if (!WaitingTasks::any(loop))
+            continue;
+        ran = true;
+        WaitingTasks::runEach(loop);
+    }
+    return ran;
+}
 
 extern "C" {
 
@@ -189,6 +287,10 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     if (!document)
         return notSupported("content_type must be \"text/html\", \"application/xhtml+xml\" or \"application/xml\""_s);
 
+    // Documents of one site share an event loop, and a document keeps the first one it is given. This one is given a loop
+    // before it has its origin (startLoading), so each window has a loop of its own, and its tasks run when it is asked.
+    document->windowEventLoop();
+
     margen_cssstyle_environment_values environment { values.width, values.height, 1, static_cast<float>(values.device_pixel_ratio), colorScheme, mediaType };
     margen_cssstyle_set_environment(document.get(), &environment);
 
@@ -245,6 +347,8 @@ void margen_window_release(margen_window* self)
     self->document->setHostlessWindowEventTarget(nullptr);
     if (self->loading)
         margen::stopLoading(self->document, std::exchange(self->loading, nullptr));
+    dropWaitingTasks(self->document);
+    self->mediaQueryLists.clear();
     delete self;
 }
 
@@ -329,6 +433,44 @@ margen_status margen_window_get_computed_style(margen_window* self, margen_eleme
     return MARGEN_OK;
 }
 
+margen_status margen_window_match_media(margen_window* self, margen_str query, margen_media_query_list** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_match_media, self, query, result);
+    if (!result)
+        return margen::glue::nullArgument("result");
+    *result = nullptr;
+    if (!query.data)
+        return margen::glue::nullArgument("query");
+    if (!self->style)
+        return notSupported("matchMedia needs the Style engine (the cssstyle crate): add MARGEN_ENGINE_STYLE to the window's engines"_s);
+    self->mediaQueryLists.removeAllMatching([](auto& list) {
+        return list->hasOneRef() && !list->hasEventListeners(eventNames().changeEvent);
+    });
+    // The document has a matcher, so there is always a list.
+    Ref list = self->document->mediaQueryMatcher().matchMedia(fromC(query)).releaseNonNull();
+    self->mediaQueryLists.append(list);
+    *result = margen::glue::toHandle<margen_media_query_list>(WTF::move(list));
+    return MARGEN_OK;
+}
+
+margen_status margen_window_resize_to(margen_window* self, uint32_t width, uint32_t height)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_resize_to, self, width, height);
+    if (!width || !height)
+        return setLastError(MARGEN_RANGE_ERROR, "width and height must be at least one CSS pixel"_s);
+    // A listener may release the window, or resize it again.
+    margen_window_retain(self);
+    self->environment.width = width;
+    self->environment.height = height;
+    // The geometry is that of the old viewport until the document has another version.
+    self->document->incDOMTreeVersion();
+    // Tells the media query lists too.
+    auto environment = self->environment;
+    margen_cssstyle_set_environment(self->document.ptr(), &environment);
+    margen_window_release(self);
+    return MARGEN_OK;
+}
+
 margen_status margen_window_advance(margen_window* self, double milliseconds)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_window_advance, self, milliseconds);
@@ -345,6 +487,7 @@ margen_status margen_window_advance(margen_window* self, double milliseconds)
 
     // The listeners the step runs may release the window.
     margen_window_retain(self);
+    margen::runWaitingTasks(*self);
     self->isAdvancing = true;
     self->hasFirstFrame = true;
     // First a frame at the current time: what the program did since the last one happened then, so the transitions and
@@ -354,7 +497,23 @@ margen_status margen_window_advance(margen_window* self, double milliseconds)
         self->time += milliseconds;
         margen_animtimeline_update(self->document.ptr(), self->time);
     }
+    margen::runWaitingTasks(*self);
     self->isAdvancing = false;
+    margen_window_release(self);
+    return MARGEN_OK;
+}
+
+margen_status margen_window_run_tasks(margen_window* self, bool* ran)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_window_run_tasks, self, ran);
+    if (!ran)
+        return margen::glue::nullArgument("ran");
+    *ran = false;
+    if (margen::glue::isCallingProgram())
+        return setLastError(MARGEN_INVALID_STATE_ERR, "the window's tasks cannot run in a callback, in the middle of the call that runs it: run them after that call"_s);
+    // A callback may release the program's last reference to the window.
+    margen_window_retain(self);
+    *ran = margen::runWaitingTasks(*self);
     margen_window_release(self);
     return MARGEN_OK;
 }

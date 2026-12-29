@@ -11,7 +11,6 @@
 
 #include <margen/common.h>
 #include <margen/dom.h>
-#include <margen/ui_events.h>
 
 #ifdef __cplusplus
 extern "C" {

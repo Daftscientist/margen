@@ -50,10 +50,13 @@
 #include "DOMCSSRegisterCustomProperty.h"
 #include "Document.h"
 #include "DocumentInlines.h"
+#include "EventInterfaces.h"
 #include "HTMLElement.h"
 #include "HTMLLinkElement.h"
 #include "HTMLStyleElement.h"
 #include "MediaList.h"
+#include "MediaQueryList.h"
+#include "MediaQueryListEvent.h"
 #include "ProcessingInstruction.h"
 #include "ShadowRoot.h"
 #include "StyleSheet.h"
@@ -273,6 +276,18 @@ template<> struct HandleTraits<margen_media_list> {
 };
 template<> struct Out<margen_media_list*> : HandleOut<margen_media_list> { };
 
+template<> struct HandleTraits<margen_media_query_list> {
+    using Type = WebCore::MediaQueryList;
+    using Root = WebCore::EventTarget;
+};
+template<> struct Out<margen_media_query_list*> : HandleOut<margen_media_query_list> { };
+
+template<> struct HandleTraits<margen_media_query_list_event> {
+    using Type = WebCore::MediaQueryListEvent;
+    using Root = WebCore::Event;
+};
+template<> struct Out<margen_media_query_list_event*> : HandleOut<margen_media_query_list_event> { };
+
 template<> struct HandleTraits<margen_style_sheet> {
     using Type = WebCore::StyleSheet;
     using Root = WebCore::StyleSheet;
@@ -287,6 +302,7 @@ template<> struct Out<margen_style_sheet_list*> : HandleOut<margen_style_sheet_l
 
 margen_status dictFromC(const margen_css_style_sheet_init* in, WebCore::CSSStyleSheet::Init& out);
 margen_status dictFromC(const margen_domcss_custom_property_descriptor* in, WebCore::DOMCSSCustomPropertyDescriptor& out);
+margen_status dictFromC(const margen_media_query_list_event_init* in, WebCore::MediaQueryListEvent::Init& out);
 template<typename V> margen_status unionFromC(const margen_media_list_or_string& in, std::optional<V>& out);
 
 template<typename V> margen_status unionFromC(const margen_media_list_or_string& in, std::optional<V>& out)
@@ -349,6 +365,31 @@ inline margen_status dictFromC(const margen_domcss_custom_property_descriptor* i
         auto v_4 = fromC(c.initial_value);
         assignMember(out.initialValue, WTF::move(v_4));
     }
+    return MARGEN_OK;
+}
+
+inline margen_status dictFromC(const margen_media_query_list_event_init* in, WebCore::MediaQueryListEvent::Init& out)
+{
+    margen_media_query_list_event_init c;
+    margen_media_query_list_event_init_default(&c);
+    if (in) {
+        if (in->struct_size < sizeof(size_t))
+            return typeError("MediaQueryListEventInit.struct_size is not set");
+        std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
+        c.struct_size = sizeof(c);
+    }
+    auto v_1 = c.bubbles;
+    assignMember(out.bubbles, v_1);
+    auto v_2 = c.cancelable;
+    assignMember(out.cancelable, v_2);
+    auto v_3 = c.composed;
+    assignMember(out.composed, v_3);
+    auto v_4 = c.trusted;
+    assignMember(out.trustedForBindingsOnly, v_4);
+    auto v_5 = fromC(c.media);
+    assignMember(out.media, WTF::move(v_5));
+    auto v_6 = c.matches;
+    assignMember(out.matches, v_6);
     return MARGEN_OK;
 }
 

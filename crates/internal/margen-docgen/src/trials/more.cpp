@@ -237,6 +237,99 @@ static void mutation_observer_observe(margen::Window& window)
     show_finished();
 }
 
+static void mouse_event_constructor(margen::Window&)
+{
+    // [example MouseEvent.constructor]
+    auto event = margen::MouseEvent::create("click", margen::MouseEventInit {
+        .bubbles = true,
+        .detail = 2,
+        .ctrl_key = true,
+        .client_x = 40,
+        .client_y = 12,
+    });
+    auto held = event.ctrl_key();
+    show_flag("held", held);
+    // [example end]
+    show_finished();
+}
+
+static void wheel_event_constructor(margen::Window&)
+{
+    // [example WheelEvent.constructor]
+    auto event = margen::WheelEvent::create("wheel", margen::WheelEventInit { .bubbles = true, .delta_y = 120 });
+    auto down = event.delta_y();
+    show_number("down", down);
+    // [example end]
+    show_finished();
+}
+
+static void keyboard_event_constructor(margen::Window&)
+{
+    // [example KeyboardEvent.constructor]
+    auto event = margen::KeyboardEvent::create("keydown", margen::KeyboardEventInit {
+        .bubbles = true,
+        .shift_key = true,
+        .key = "A",
+        .code = "KeyA",
+    });
+    auto key = event.key();
+    show_text("key", key);
+    // [example end]
+    show_finished();
+}
+
+static void command_event_constructor(margen::Window&)
+{
+    // [example CommandEvent.constructor]
+    auto event = margen::CommandEvent::create("command", margen::CommandEventInit { .command = "--sort" });
+    auto command = event.command();
+    show_text("command", command);
+    // [example end]
+    show_finished();
+}
+
+static void html_document_named_item(margen::Window& window)
+{
+    auto document = margen::HTMLDocument::downcast(window.document()).value();
+    // [example HTMLDocument.namedItem]
+    auto found = document.named_item("order");
+    if (!found)
+        std::cout << "nothing has this name\n";
+    else if (auto* many = std::get_if<margen::HTMLCollection>(&*found))
+        std::cout << many->length() << " of them\n";
+    else
+        std::cout << std::get<margen::Element>(*found).tag_name() << '\n';
+    // [example end]
+    show_finished();
+}
+
+static void media_query_list_add_listener(margen::Window& window)
+{
+    // [example MediaQueryList.addListener]
+    auto listener = margen::EventListener::create([](const margen::Event& event) {
+        std::cout << event.type() << '\n';
+    });
+    auto narrow = window.match_media("(max-width: 600px)");
+    narrow.add_listener(&listener);
+    window.resize_to(400, 700);
+    // [example end]
+    show_finished();
+}
+
+static void media_query_list_remove_listener(margen::Window& window)
+{
+    // [example MediaQueryList.removeListener]
+    auto listener = margen::EventListener::create([](const margen::Event&) {
+        std::cout << "never printed\n";
+    });
+    auto narrow = window.match_media("(max-width: 600px)");
+    narrow.add_listener(&listener);
+    narrow.remove_listener(&listener);
+    window.resize_to(400, 700);
+    // [example end]
+    show_finished();
+}
+
 static void static_range_constructor(margen::Window& window)
 {
     auto list = window.document().query_selector("#list").value();

@@ -19,9 +19,11 @@ typedef WebCore::Node margen_dom_node;
 #include "Document.h"
 #include "EventTarget.h"
 #include "HostResourceRequester.h"
+#include "MediaQueryList.h"
 #include "glue/cssom.h"
 #include <wtf/Ref.h>
 #include <wtf/RefPtr.h>
+#include <wtf/Vector.h>
 
 namespace margen {
 
@@ -54,6 +56,10 @@ void setDefaultLimits(uint64_t (&limits)[MARGEN_WINDOW_LOAD_LIMIT_COUNT]);
 // Teaches the process's image resources the size of an image (window_images.cpp). Called once.
 void installImageSizes();
 
+// Runs what waits in the window's event loop (margen_window_run_tasks), and returns whether anything did. Runs nothing, and
+// returns false, while the engine is calling the program: a task never runs in the middle of another call.
+bool runWaitingTasks(margen_window&);
+
 } // namespace margen
 
 struct margen_window {
@@ -70,6 +76,9 @@ struct margen_window {
     bool hasFirstFrame { false };
     bool isAdvancing { false };
     margen_cssstyle_environment_values environment { };
+    // What margen_window_match_media gave. A list with a listener has to live although the program let go of it, as a script
+    // engine keeps it on the web. The others are thrown out when the next one is made.
+    Vector<Ref<WebCore::MediaQueryList>> mediaQueryLists { };
     // Set when the window is made and until it goes, so that any thread may look whether there is one.
     std::unique_ptr<margen::WindowLoading> loading { };
 };

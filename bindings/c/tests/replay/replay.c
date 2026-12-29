@@ -10,10 +10,10 @@
  *                                                       a window with these engines; answers its document
  *   {"op":"call","fn":"margen_element_set_attribute","args":[{"o":3},"id","x"]}          a call, arguments in C order
  *   {"op":"computed_style","args":[{"o":4},null]}       margen_window_get_computed_style on the window
+ *   {"op":"match_media","args":["(width > 1px)"]}       margen_window_match_media on the window
  *   {"op":"advance","ms":16.5}                          margen_window_advance: moves the window's clock
  *   {"op":"listener","cb":7} / {"op":"filter","cb":8}    an EventListener or NodeFilter that reports its calls
- *   {"op":"deliver","cb":9,"records":[{"o":5}],"observer":{"o":4}}
- *                                                       a MutationObserver's records: calls its callback (see deliver)
+ *   {"op":"run_tasks"}                                  margen_window_run_tasks: answers whether anything ran
  *   {"op":"return","value":1}                           the end of a callback (the value a NodeFilter returns)
  *
  * Answers: {"r":value} for a result, {"x":{"name":"NotFoundError"}} for an exception, {"skip":reason} for a call this
@@ -289,37 +289,6 @@ static void on_mutations(void* user_data, margen_mutation_record_slice records, 
     call_back((intptr_t)user_data, mutation_args, &m);
 }
 
-/* The callbacks given to margen_mutation_observer_new, by the id the trace has for them. */
-static margen_mutation_callback* mutation_callbacks;
-static size_t mutation_callback_count;
-
-static margen_mutation_callback mutation_callback(int64_t id)
-{
-    margen_mutation_callback callback = { on_mutations, (void*)(intptr_t)id, NULL };
-    mutation_callbacks = (margen_mutation_callback*)realloc(mutation_callbacks, (mutation_callback_count + 1) * sizeof callback);
-    mutation_callbacks[mutation_callback_count++] = callback;
-    return callback;
-}
-
-/* The engine queues an observer's records and leaves it to the host's event loop to deliver them: the C API has no call
-   that does. So this program does what such a loop does, and what the page's did under Bun: it takes the records (the
-   step before this one) and calls the callback the observer was made with. */
-static void deliver(const json* step)
-{
-    int64_t id = rp_int(json_get(step, "cb"));
-    const json* records = json_get(step, "records");
-    margen_mutation_record** items = (margen_mutation_record**)rp_scratch((records->length + 1) * sizeof(*items));
-    for (size_t i = 0; i < records->length; i++) items[i] = (margen_mutation_record*)rp_obj(&records->items[i]);
-    margen_mutation_record_slice slice = { items, records->length };
-    for (size_t i = 0; i < mutation_callback_count; i++) {
-        if ((intptr_t)mutation_callbacks[i].user_data != id) continue;
-        margen_mutation_callback callback = mutation_callbacks[i];
-        callback.invoke(callback.user_data, slice, (margen_mutation_observer*)rp_obj(json_get(step, "observer")));
-        break;
-    }
-    rp_put_raw("null");
-}
-
 /* ---- Steps --------------------------------------------------------------------------------------------------- */
 
 static void run(const json* step)
@@ -345,6 +314,10 @@ static void run(const json* step)
         margen_css_style_declaration* style = NULL;
         if (margen_window_get_computed_style(window, (margen_element*)rp_obj(&args->items[0]), rp_str(&args->items[1]), &style) != 0) { rp_error(); return; }
         rp_put_obj(style);
+    } else if (!strcmp(op, "match_media")) {
+        margen_media_query_list* list = NULL;
+        if (margen_window_match_media(window, rp_str(&args->items[0]), &list) != 0) { rp_error(); return; }
+        rp_put_obj(list);
     } else if (!strcmp(op, "advance")) {
         if (margen_window_advance(window, rp_num(json_get(step, "ms"))) != 0) { rp_error(); return; }
         rp_put_raw("null");
@@ -352,12 +325,14 @@ static void run(const json* step)
         rp_put_obj(margen_event_listener_new(on_event, (void*)(intptr_t)rp_int(json_get(step, "cb")), NULL));
     } else if (!strcmp(op, "filter")) {
         rp_put_obj(margen_node_filter_new(on_node, (void*)(intptr_t)rp_int(json_get(step, "cb")), NULL));
-    } else if (!strcmp(op, "deliver")) {
-        deliver(step);
+    } else if (!strcmp(op, "run_tasks")) {
+        bool ran = false;
+        if (margen_window_run_tasks(window, &ran) != 0) { rp_error(); return; }
+        rp_put_raw(ran ? "true" : "false");
     } else if (!strcmp(op, "call")) {
         const char* fn = json_get_string(step, "fn");
         if (!strcmp(fn, "margen_mutation_observer_new")) {
-            margen_mutation_callback callback = mutation_callback(rp_int(rp_key(&args->items[1], "callback")));
+            margen_mutation_callback callback = { on_mutations, (void*)(intptr_t)rp_int(rp_key(&args->items[1], "callback")), NULL };
             margen_mutation_observer* observer = NULL;
             if (margen_mutation_observer_new((margen_document*)rp_obj(&args->items[0]), callback, &observer) != 0) { rp_error(); return; }
             rp_put_obj(observer);

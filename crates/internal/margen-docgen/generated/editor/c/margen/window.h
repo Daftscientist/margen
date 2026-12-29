@@ -750,7 +750,7 @@ MARGEN_API margen_document* margen_window_document(margen_window* self);
 MARGEN_API margen_engine_array margen_window_engines(margen_window* self);
 
 /**
- * The width of the viewport in CSS pixels: the `width` the window was made with. Media queries such as
+ * The width of the viewport in CSS pixels: the `width` the window was made with, or the last one of `resizeTo`. Media queries such as
  * `(min-width: 600px)` and the `vw` unit measure against it.
  *
  * Designed, not implemented yet.
@@ -780,7 +780,7 @@ MARGEN_API margen_engine_array margen_window_engines(margen_window* self);
 MARGEN_API int32_t margen_window_inner_width(margen_window* self);
 
 /**
- * The height of the viewport in CSS pixels: the `height` the window was made with. The `vh` unit and height media
+ * The height of the viewport in CSS pixels: the `height` the window was made with, or the last one of `resizeTo`. The `vh` unit and height media
  * queries measure against it.
  *
  * Designed, not implemented yet.
@@ -1023,6 +1023,151 @@ MARGEN_API margen_status margen_window_cancel_animation_frame(margen_window* sel
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
 MARGEN_API margen_status margen_window_advance(margen_window* self, double ms);
+
+/**
+ * Runs what waits in the window. Some events and callbacks do not come during the call that causes them: a mutation
+ * observer is told after the changes, and `slotchange` and `toggle` are sent later. A browser runs them when your script
+ * has ended. Here nothing runs behind your back, so you say when.
+ *
+ * What the callbacks and listeners queue meanwhile waits for the next call. `advance` and the loading calls run what waits
+ * too.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note a callback that fails is reported, and the rest run all the same.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return whether anything ran. Call it until it gives false to be sure that nothing is left.
+ *
+ * @par Errors
+ * `MARGEN_INVALID_STATE_ERR` inside a callback or a listener, because the call that made it has not ended.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_document* document, margen_window* window)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element* details = NULL;
+ *     bool ran = false;
+ *     bool more = false;
+ *
+ *     status = margen_document_query_selector(document, margen_str_from_cstr("details"), &details);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     if (details == NULL)
+ *         goto done; // null: nothing matched
+ *     status = margen_element_set_attribute(details, margen_str_from_cstr("open"), margen_str_from_cstr(""));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_window_run_tasks(window, &ran);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_window_run_tasks(window, &more);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_release(details);
+ *     return status;
+ * }
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html#runTasks
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_window_run_tasks(margen_window* self, bool* result);
+
+/**
+ * Asks a media query, such as `"(max-width: 600px)"`, of the window. The answer is an object that stays up to date: its
+ * `matches` changes when `resizeTo` changes the size, and its `change` event tells you.
+ *
+ * Designed, not implemented yet.
+ *
+ * Needs the Style engine in the window.
+ *
+ * @note the window keeps a list that has a `change` listener, so you need not hold it.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note query is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a new reference you own: release it with margen_media_query_list_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @return a `MediaQueryList`. A text that is no media query gives one that never matches.
+ *
+ * @par Errors
+ * `MARGEN_NOT_SUPPORTED_ERR` if the window does not run the style engine.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_window* window)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_media_query_list* narrow = NULL;
+ *     bool before = false;
+ *     bool after = false;
+ *
+ *     status = margen_window_match_media(window, margen_str_from_cstr("(max-width: 600px)"), &narrow);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     before = margen_media_query_list_matches(narrow);
+ *     status = margen_window_resize_to(window, 400, 700);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     after = margen_media_query_list_matches(narrow);
+ *
+ * done:
+ *     margen_media_query_list_release(narrow);
+ *     return status;
+ * }
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html#matchMedia
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_window_match_media(margen_window* self, margen_str query, margen_media_query_list** result);
+
+/**
+ * Gives the window another size, in CSS pixels, as if its user had dragged its corner. Media queries and lengths such as
+ * `50vw` follow at once, and the `change` events of `matchMedia` are sent before the call returns.
+ *
+ * Designed, not implemented yet.
+ *
+ * @note no `resize` event is sent.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @par Errors
+ * `MARGEN_RANGE_ERROR` if the width or the height is 0.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_window* window)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     int32_t width = 0;
+ *
+ *     status = margen_window_resize_to(window, 400, 700);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     width = margen_window_inner_width(window);
+ *
+ * done:
+ *     return status;
+ * }
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Window.html#resizeTo
+ * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+ */
+MARGEN_API margen_status margen_window_resize_to(margen_window* self, uint32_t width, uint32_t height);
 
 /**
  * Delivers one pointer input to the window, as if a mouse moved, a button was pressed or released, or a wheel turned at

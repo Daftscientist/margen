@@ -16,8 +16,8 @@ from . import _web_abi as abi
 from ._css_properties import CSSPropertyAttributes
 from ._runtime import (
     MISSING, Array, Callback, CallbackInterface, Dictionary, Enumeration, Handle, Library, Named, OptionalBool, OptionalF64,
-    OptionalU32, OwnedString, UnionType, check, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, number, number_slice_arg,
-    optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
+    OptionalU32, OwnedString, UnionType, check, date_of, document_of_event, handle_arg, handle_slice_arg, integer, list_iter, list_item, milliseconds_of, nullable_list_arg, number, number_slice_arg,
+    optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_list, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
 )
 from ._keyframes import ComputedKeyframe, Keyframe, PropertyIndexedKeyframes, keyframes_arg, keyframes_from
 from ._results import ResultDictionary, copy_nullable_string, copy_string, copy_union, dictionary_slice_arg, value_or_members
@@ -127,6 +127,22 @@ class CheckVisibilityOptions(dict):
 
 
 
+class CommandEventInit(dict):
+    """`dictionary CommandEventInit`"""
+
+    __slots__ = ()
+
+
+
+
+class CompositionEventInit(dict):
+    """`dictionary CompositionEventInit`"""
+
+    __slots__ = ()
+
+
+
+
 class ComputedEffectTiming(dict):
     """`dictionary ComputedEffectTiming`"""
 
@@ -215,6 +231,14 @@ class EventListenerOptions(dict):
 
 
 
+class FocusEventInit(dict):
+    """`dictionary FocusEventInit`"""
+
+    __slots__ = ()
+
+
+
+
 class FocusOptions(dict):
     """`dictionary FocusOptions`"""
 
@@ -263,6 +287,14 @@ class ImportNodeOptions(dict):
 
 
 
+class KeyboardEventInit(dict):
+    """`dictionary KeyboardEventInit`"""
+
+    __slots__ = ()
+
+
+
+
 class KeyframeAnimationOptions(dict):
     """`dictionary KeyframeAnimationOptions`"""
 
@@ -273,6 +305,22 @@ class KeyframeAnimationOptions(dict):
 
 class KeyframeEffectOptions(dict):
     """`dictionary KeyframeEffectOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class MediaQueryListEventInit(dict):
+    """`dictionary MediaQueryListEventInit`"""
+
+    __slots__ = ()
+
+
+
+
+class MouseEventInit(dict):
+    """`dictionary MouseEventInit`"""
 
     __slots__ = ()
 
@@ -383,8 +431,24 @@ class TransitionEventInit(dict):
 
 
 
+class UIEventInit(dict):
+    """`dictionary UIEventInit`"""
+
+    __slots__ = ()
+
+
+
+
 class ViewTimelineOptions(dict):
     """`dictionary ViewTimelineOptions`"""
+
+    __slots__ = ()
+
+
+
+
+class WheelEventInit(dict):
+    """`dictionary WheelEventInit`"""
 
     __slots__ = ()
 
@@ -435,6 +499,22 @@ CHECK_VISIBILITY_OPTIONS = Dictionary(_c, "CheckVisibilityOptions", abi.CheckVis
     "content_visibility_auto": ("content_visibility_auto", bool, False, None, False, False),
     "check_opacity": ("check_opacity", bool, False, None, False, False),
     "check_visibility_css": ("check_visibility_css", bool, False, None, False, False),
+})
+COMMAND_EVENT_INIT = Dictionary(_c, "CommandEventInit", abi.CommandEventInitC, "margen_command_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "source": ("source", lambda x: optional_handle_arg(x, Element), False, None, True, False),
+    "command": ("command", str_arg, False, None, False, False),
+})
+COMPOSITION_EVENT_INIT = Dictionary(_c, "CompositionEventInit", abi.CompositionEventInitC, "margen_composition_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "detail": ("detail", integer, False, None, False, False),
+    "data": ("data", str_arg, False, None, False, False),
 })
 DOMCSS_CUSTOM_PROPERTY_DESCRIPTOR = Dictionary(_c, "DOMCSSCustomPropertyDescriptor", abi.DomcssCustomPropertyDescriptorC, "margen_domcss_custom_property_descriptor_default", {
     "name": ("name", str_arg, True, None, False, False),
@@ -499,6 +579,14 @@ EVENT_INIT = Dictionary(_c, "EventInit", abi.EventInitC, "margen_event_init_defa
 EVENT_LISTENER_OPTIONS = Dictionary(_c, "EventListenerOptions", abi.EventListenerOptionsC, "margen_event_listener_options_default", {
     "capture": ("capture", bool, False, None, False, False),
 })
+FOCUS_EVENT_INIT = Dictionary(_c, "FocusEventInit", abi.FocusEventInitC, "margen_focus_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "detail": ("detail", integer, False, None, False, False),
+    "related_target": ("related_target", lambda x: optional_handle_arg(x, EventTarget), False, None, True, False),
+})
 FOCUS_OPTIONS = Dictionary(_c, "FocusOptions", abi.FocusOptionsC, "margen_focus_options_default", {
     "prevent_scroll": ("prevent_scroll", bool, False, None, False, False),
     "focus_visible": ("focus_visible", bool, False, "has_focus_visible", False, False),
@@ -522,6 +610,28 @@ GET_ROOT_NODE_OPTIONS = Dictionary(_c, "GetRootNodeOptions", abi.GetRootNodeOpti
 })
 IMPORT_NODE_OPTIONS = Dictionary(_c, "ImportNodeOptions", abi.ImportNodeOptionsC, "margen_import_node_options_default", {
     "self_only": ("self_only", bool, False, None, False, False),
+})
+KEYBOARD_EVENT_INIT = Dictionary(_c, "KeyboardEventInit", abi.KeyboardEventInitC, "margen_keyboard_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "detail": ("detail", integer, False, None, False, False),
+    "ctrl_key": ("ctrl_key", bool, False, None, False, False),
+    "shift_key": ("shift_key", bool, False, None, False, False),
+    "alt_key": ("alt_key", bool, False, None, False, False),
+    "meta_key": ("meta_key", bool, False, None, False, False),
+    "modifier_alt_graph": ("modifier_alt_graph", bool, False, None, False, False),
+    "modifier_caps_lock": ("modifier_caps_lock", bool, False, None, False, False),
+    "key": ("key", str_arg, False, None, False, False),
+    "code": ("code", str_arg, False, None, False, False),
+    "location": ("location", integer, False, None, False, False),
+    "repeat": ("repeat", bool, False, None, False, False),
+    "is_composing": ("is_composing", bool, False, None, False, False),
+    "key_identifier": ("key_identifier", str_arg, False, None, False, False),
+    "char_code": ("char_code", integer, False, None, False, False),
+    "key_code": ("key_code", integer, False, None, False, False),
+    "which": ("which", integer, False, None, False, False),
 })
 KEYFRAME = Dictionary(_c, "Keyframe", abi.KeyframeC, "margen_keyframe_default", {
     "offset": ("offset", lambda x: OptionalF64.make(x), False, None, True, False),
@@ -562,6 +672,36 @@ KEYFRAME_EFFECT_OPTIONS = Dictionary(_c, "KeyframeEffectOptions", abi.KeyframeEf
 KEYFRAME_PROPERTY = Dictionary(_c, "KeyframeProperty", abi.KeyframePropertyC, "margen_keyframe_property_default", {
     "name": ("name", str_arg, True, None, False, False),
     "value": ("value", str_arg, True, None, False, False),
+})
+MEDIA_QUERY_LIST_EVENT_INIT = Dictionary(_c, "MediaQueryListEventInit", abi.MediaQueryListEventInitC, "margen_media_query_list_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "media": ("media", str_arg, False, None, False, False),
+    "matches": ("matches", bool, False, None, False, False),
+})
+MOUSE_EVENT_INIT = Dictionary(_c, "MouseEventInit", abi.MouseEventInitC, "margen_mouse_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "detail": ("detail", integer, False, None, False, False),
+    "ctrl_key": ("ctrl_key", bool, False, None, False, False),
+    "shift_key": ("shift_key", bool, False, None, False, False),
+    "alt_key": ("alt_key", bool, False, None, False, False),
+    "meta_key": ("meta_key", bool, False, None, False, False),
+    "modifier_alt_graph": ("modifier_alt_graph", bool, False, None, False, False),
+    "modifier_caps_lock": ("modifier_caps_lock", bool, False, None, False, False),
+    "screen_x": ("screen_x", number, False, None, False, False),
+    "screen_y": ("screen_y", number, False, None, False, False),
+    "client_x": ("client_x", number, False, None, False, False),
+    "client_y": ("client_y", number, False, None, False, False),
+    "button": ("button", integer, False, None, False, False),
+    "buttons": ("buttons", integer, False, None, False, False),
+    "related_target": ("related_target", lambda x: optional_handle_arg(x, EventTarget), False, None, True, False),
+    "movement_x": ("movement_x", number, False, None, False, False),
+    "movement_y": ("movement_y", number, False, None, False, False),
 })
 MUTATION_OBSERVER_INIT = Dictionary(_c, "MutationObserverInit", abi.MutationObserverInitC, "margen_mutation_observer_init_default", {
     "child_list": ("child_list", bool, False, None, False, False),
@@ -646,10 +786,45 @@ TRANSITION_EVENT_INIT = Dictionary(_c, "TransitionEventInit", abi.TransitionEven
     "elapsed_time": ("elapsed_time", number, False, None, False, False),
     "pseudo_element": ("pseudo_element", str_arg, False, None, False, False),
 })
+UI_EVENT_INIT = Dictionary(_c, "UIEventInit", abi.UiEventInitC, "margen_ui_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "detail": ("detail", integer, False, None, False, False),
+})
 VIEW_TIMELINE_OPTIONS = Dictionary(_c, "ViewTimelineOptions", abi.ViewTimelineOptionsC, "margen_view_timeline_options_default", {
     "subject": ("subject", lambda x: handle_arg(x, Element), False, None, False, False),
     "axis": ("axis", SCROLL_AXIS.arg, False, None, False, False),
     "inset": ("inset", lambda x: STRING_OR_STRING_SEQUENCE.arg(x), False, None, False, False),
+})
+WHEEL_EVENT_INIT = Dictionary(_c, "WheelEventInit", abi.WheelEventInitC, "margen_wheel_event_init_default", {
+    "bubbles": ("bubbles", bool, False, None, False, False),
+    "cancelable": ("cancelable", bool, False, None, False, False),
+    "composed": ("composed", bool, False, None, False, False),
+    "trusted": ("trusted", bool, False, None, False, False),
+    "detail": ("detail", integer, False, None, False, False),
+    "ctrl_key": ("ctrl_key", bool, False, None, False, False),
+    "shift_key": ("shift_key", bool, False, None, False, False),
+    "alt_key": ("alt_key", bool, False, None, False, False),
+    "meta_key": ("meta_key", bool, False, None, False, False),
+    "modifier_alt_graph": ("modifier_alt_graph", bool, False, None, False, False),
+    "modifier_caps_lock": ("modifier_caps_lock", bool, False, None, False, False),
+    "screen_x": ("screen_x", number, False, None, False, False),
+    "screen_y": ("screen_y", number, False, None, False, False),
+    "client_x": ("client_x", number, False, None, False, False),
+    "client_y": ("client_y", number, False, None, False, False),
+    "button": ("button", integer, False, None, False, False),
+    "buttons": ("buttons", integer, False, None, False, False),
+    "related_target": ("related_target", lambda x: optional_handle_arg(x, EventTarget), False, None, True, False),
+    "movement_x": ("movement_x", number, False, None, False, False),
+    "movement_y": ("movement_y", number, False, None, False, False),
+    "delta_x": ("delta_x", number, False, None, False, False),
+    "delta_y": ("delta_y", number, False, None, False, False),
+    "delta_z": ("delta_z", number, False, None, False, False),
+    "delta_mode": ("delta_mode", integer, False, None, False, False),
+    "wheel_delta_x": ("wheel_delta_x", integer, False, None, False, False),
+    "wheel_delta_y": ("wheel_delta_y", integer, False, None, False, False),
 })
 
 # Unions: the Python value's own type chooses the member.
@@ -673,6 +848,10 @@ BOOL_OR_SCROLL_INTO_VIEW_OPTIONS = UnionType("bool | ScrollIntoViewOptions", abi
 ELEMENT_OR_DOCUMENT = UnionType("Element | Document", abi.ElementOrDocumentC, (
     ("interface", "element", lambda: Element, lambda x: handle_arg(x, Element), None),
     ("interface", "document", lambda: Document, lambda x: handle_arg(x, Document), None),
+))
+ELEMENT_OR_HTML_COLLECTION = UnionType("Element | HTMLCollection", None, (
+    ("interface", "element", lambda: Element, lambda x: handle_arg(x, Element), lambda x: wrap(x, Element)),
+    ("interface", "html_collection", lambda: HTMLCollection, lambda x: handle_arg(x, HTMLCollection), lambda x: wrap(x, HTMLCollection)),
 ))
 ELEMENT_OR_TEXT = UnionType("Element | Text", abi.ElementOrTextC, (
     ("interface", "element", lambda: Element, lambda x: handle_arg(x, Element), None),
@@ -1294,6 +1473,12 @@ class Event(Handle):
         """`attribute EventTarget? currentTarget; (getter)`"""
         return wrap(_c.margen_event_current_target(self._ptr), EventTarget)
 
+    def composed_path(self):
+        """`sequence<EventTarget> composedPath()`"""
+        result = Array()
+        check(_c.margen_event_composed_path(self._ptr, byref(result)))
+        return take_handle_array(result, EventTarget, _c.margen_event_target_array_free)
+
     @property
     def event_phase(self):
         """`attribute unsigned short eventPhase; (getter)`"""
@@ -1369,6 +1554,71 @@ class Event(Handle):
     @return_value.setter
     def return_value(self, value):
         check(_c.margen_event_set_return_value(self._ptr, bool(value)))
+
+
+class UIEvent(Event):
+    """`interface UIEvent : Event`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_ui_event"
+    _downcast_name = "margen_ui_event_downcast"
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional UIEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_ui_event_new(str_arg(type), UI_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def detail(self):
+        """`attribute long detail; (getter)`"""
+        return _c.margen_ui_event_detail(self._ptr)
+
+    @property
+    def layer_x(self):
+        """`attribute long layerX; (getter)`"""
+        return _c.margen_ui_event_layer_x(self._ptr)
+
+    @property
+    def layer_y(self):
+        """`attribute long layerY; (getter)`"""
+        return _c.margen_ui_event_layer_y(self._ptr)
+
+    @property
+    def page_x(self):
+        """`attribute double pageX; (getter)`"""
+        return _c.margen_ui_event_page_x(self._ptr)
+
+    @property
+    def page_y(self):
+        """`attribute double pageY; (getter)`"""
+        return _c.margen_ui_event_page_y(self._ptr)
+
+    @property
+    def which(self):
+        """`attribute unsigned long which; (getter)`"""
+        return _c.margen_ui_event_which(self._ptr)
+
+
+class CompositionEvent(UIEvent):
+    """`interface CompositionEvent : UIEvent`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_composition_event"
+    _downcast_name = "margen_composition_event_downcast"
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional CompositionEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_composition_event_new(str_arg(type), COMPOSITION_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def data(self):
+        """`attribute USVString data; (getter)`"""
+        return take_string(_c.margen_composition_event_data(self._ptr))
 
 
 class CustomEvent(Event):
@@ -2324,6 +2574,17 @@ class Element(Node):
         check(_c.margen_element_set_aria_active_descendant_element(self._ptr, optional_handle_arg(value, Element)))
 
     @property
+    def aria_actions_elements(self):
+        """`attribute FrozenArray<Element>? ariaActionsElements; (getter)`"""
+        result = Array()
+        check(_c.margen_element_aria_actions_elements(self._ptr, byref(result)))
+        return take_nullable_list(result, lambda array: take_handle_array(array, Element, _c.margen_element_array_free))
+
+    @aria_actions_elements.setter
+    def aria_actions_elements(self, value):
+        check(_c.margen_element_set_aria_actions_elements(self._ptr, nullable_list_arg(value, lambda x: handle_slice_arg(x, Element))))
+
+    @property
     def aria_atomic(self):
         """`attribute DOMString? ariaAtomic; (getter)`"""
         return take_nullable_string(_c.margen_element_aria_atomic(self._ptr))
@@ -2414,6 +2675,15 @@ class Element(Node):
         check(_c.margen_element_set_aria_col_span(self._ptr, optional_str_arg(value)))
 
     @property
+    def aria_controls_elements(self):
+        """`attribute FrozenArray<Element>? ariaControlsElements; (getter)`"""
+        return take_nullable_list(_c.margen_element_aria_controls_elements(self._ptr), lambda array: take_handle_array(array, Element, _c.margen_element_array_free))
+
+    @aria_controls_elements.setter
+    def aria_controls_elements(self, value):
+        check(_c.margen_element_set_aria_controls_elements(self._ptr, nullable_list_arg(value, lambda x: handle_slice_arg(x, Element))))
+
+    @property
     def aria_current(self):
         """`attribute DOMString? ariaCurrent; (getter)`"""
         return take_nullable_string(_c.margen_element_aria_current(self._ptr))
@@ -2421,6 +2691,15 @@ class Element(Node):
     @aria_current.setter
     def aria_current(self, value):
         check(_c.margen_element_set_aria_current(self._ptr, optional_str_arg(value)))
+
+    @property
+    def aria_described_by_elements(self):
+        """`attribute FrozenArray<Element>? ariaDescribedByElements; (getter)`"""
+        return take_nullable_list(_c.margen_element_aria_described_by_elements(self._ptr), lambda array: take_handle_array(array, Element, _c.margen_element_array_free))
+
+    @aria_described_by_elements.setter
+    def aria_described_by_elements(self, value):
+        check(_c.margen_element_set_aria_described_by_elements(self._ptr, nullable_list_arg(value, lambda x: handle_slice_arg(x, Element))))
 
     @property
     def aria_description(self):
@@ -2432,6 +2711,15 @@ class Element(Node):
         check(_c.margen_element_set_aria_description(self._ptr, optional_str_arg(value)))
 
     @property
+    def aria_details_elements(self):
+        """`attribute FrozenArray<Element>? ariaDetailsElements; (getter)`"""
+        return take_nullable_list(_c.margen_element_aria_details_elements(self._ptr), lambda array: take_handle_array(array, Element, _c.margen_element_array_free))
+
+    @aria_details_elements.setter
+    def aria_details_elements(self, value):
+        check(_c.margen_element_set_aria_details_elements(self._ptr, nullable_list_arg(value, lambda x: handle_slice_arg(x, Element))))
+
+    @property
     def aria_disabled(self):
         """`attribute DOMString? ariaDisabled; (getter)`"""
         return take_nullable_string(_c.margen_element_aria_disabled(self._ptr))
@@ -2441,6 +2729,15 @@ class Element(Node):
         check(_c.margen_element_set_aria_disabled(self._ptr, optional_str_arg(value)))
 
     @property
+    def aria_error_message_elements(self):
+        """`attribute FrozenArray<Element>? ariaErrorMessageElements; (getter)`"""
+        return take_nullable_list(_c.margen_element_aria_error_message_elements(self._ptr), lambda array: take_handle_array(array, Element, _c.margen_element_array_free))
+
+    @aria_error_message_elements.setter
+    def aria_error_message_elements(self, value):
+        check(_c.margen_element_set_aria_error_message_elements(self._ptr, nullable_list_arg(value, lambda x: handle_slice_arg(x, Element))))
+
+    @property
     def aria_expanded(self):
         """`attribute DOMString? ariaExpanded; (getter)`"""
         return take_nullable_string(_c.margen_element_aria_expanded(self._ptr))
@@ -2448,6 +2745,15 @@ class Element(Node):
     @aria_expanded.setter
     def aria_expanded(self, value):
         check(_c.margen_element_set_aria_expanded(self._ptr, optional_str_arg(value)))
+
+    @property
+    def aria_flow_to_elements(self):
+        """`attribute FrozenArray<Element>? ariaFlowToElements; (getter)`"""
+        return take_nullable_list(_c.margen_element_aria_flow_to_elements(self._ptr), lambda array: take_handle_array(array, Element, _c.margen_element_array_free))
+
+    @aria_flow_to_elements.setter
+    def aria_flow_to_elements(self, value):
+        check(_c.margen_element_set_aria_flow_to_elements(self._ptr, nullable_list_arg(value, lambda x: handle_slice_arg(x, Element))))
 
     @property
     def aria_has_popup(self):
@@ -2493,6 +2799,15 @@ class Element(Node):
     @aria_label.setter
     def aria_label(self, value):
         check(_c.margen_element_set_aria_label(self._ptr, optional_str_arg(value)))
+
+    @property
+    def aria_labelled_by_elements(self):
+        """`attribute FrozenArray<Element>? ariaLabelledByElements; (getter)`"""
+        return take_nullable_list(_c.margen_element_aria_labelled_by_elements(self._ptr), lambda array: take_handle_array(array, Element, _c.margen_element_array_free))
+
+    @aria_labelled_by_elements.setter
+    def aria_labelled_by_elements(self, value):
+        check(_c.margen_element_set_aria_labelled_by_elements(self._ptr, nullable_list_arg(value, lambda x: handle_slice_arg(x, Element))))
 
     @property
     def aria_level(self):
@@ -2547,6 +2862,15 @@ class Element(Node):
     @aria_orientation.setter
     def aria_orientation(self, value):
         check(_c.margen_element_set_aria_orientation(self._ptr, optional_str_arg(value)))
+
+    @property
+    def aria_owns_elements(self):
+        """`attribute FrozenArray<Element>? ariaOwnsElements; (getter)`"""
+        return take_nullable_list(_c.margen_element_aria_owns_elements(self._ptr), lambda array: take_handle_array(array, Element, _c.margen_element_array_free))
+
+    @aria_owns_elements.setter
+    def aria_owns_elements(self, value):
+        check(_c.margen_element_set_aria_owns_elements(self._ptr, nullable_list_arg(value, lambda x: handle_slice_arg(x, Element))))
 
     @property
     def aria_placeholder(self):
@@ -2958,6 +3282,26 @@ class Element(Node):
         check(_c.margen_element_scroll_into_view_if_needed(self._ptr, bool(center_if_needed)))
 
 
+class FocusEvent(UIEvent):
+    """`interface FocusEvent : UIEvent`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_focus_event"
+    _downcast_name = "margen_focus_event_downcast"
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional FocusEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_focus_event_new(str_arg(type), FOCUS_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def related_target(self):
+        """`attribute EventTarget? relatedTarget; (getter)`"""
+        return wrap(_c.margen_focus_event_related_target(self._ptr), EventTarget)
+
+
 class HTMLCollection(Handle):
     """`interface HTMLCollection`"""
 
@@ -2990,6 +3334,216 @@ class HTMLCollection(Handle):
 
     def __iter__(self):
         return list_iter(self)
+
+
+class KeyboardEvent(UIEvent):
+    """`interface KeyboardEvent : UIEvent`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_keyboard_event"
+    _downcast_name = "margen_keyboard_event_downcast"
+
+    DOM_KEY_LOCATION_STANDARD = 0
+    DOM_KEY_LOCATION_LEFT = 1
+    DOM_KEY_LOCATION_RIGHT = 2
+    DOM_KEY_LOCATION_NUMPAD = 3
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional KeyboardEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_keyboard_event_new(str_arg(type), KEYBOARD_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def key(self):
+        """`attribute DOMString key; (getter)`"""
+        return take_string(_c.margen_keyboard_event_key(self._ptr))
+
+    @property
+    def code(self):
+        """`attribute DOMString code; (getter)`"""
+        return take_string(_c.margen_keyboard_event_code(self._ptr))
+
+    @property
+    def location(self):
+        """`attribute unsigned long location; (getter)`"""
+        return _c.margen_keyboard_event_location(self._ptr)
+
+    @property
+    def ctrl_key(self):
+        """`attribute boolean ctrlKey; (getter)`"""
+        return _c.margen_keyboard_event_ctrl_key(self._ptr)
+
+    @property
+    def shift_key(self):
+        """`attribute boolean shiftKey; (getter)`"""
+        return _c.margen_keyboard_event_shift_key(self._ptr)
+
+    @property
+    def alt_key(self):
+        """`attribute boolean altKey; (getter)`"""
+        return _c.margen_keyboard_event_alt_key(self._ptr)
+
+    @property
+    def meta_key(self):
+        """`attribute boolean metaKey; (getter)`"""
+        return _c.margen_keyboard_event_meta_key(self._ptr)
+
+    @property
+    def repeat(self):
+        """`attribute boolean repeat; (getter)`"""
+        return _c.margen_keyboard_event_repeat(self._ptr)
+
+    @property
+    def is_composing(self):
+        """`attribute boolean isComposing; (getter)`"""
+        return _c.margen_keyboard_event_is_composing(self._ptr)
+
+    def get_modifier_state(self, key_arg):
+        """`boolean getModifierState(DOMString keyArg)`"""
+        result = c_bool()
+        check(_c.margen_keyboard_event_get_modifier_state(self._ptr, str_arg(key_arg), byref(result)))
+        return result.value
+
+    @property
+    def key_identifier(self):
+        """`attribute DOMString keyIdentifier; (getter)`"""
+        return take_string(_c.margen_keyboard_event_key_identifier(self._ptr))
+
+    @property
+    def char_code(self):
+        """`attribute unsigned long charCode; (getter)`"""
+        return _c.margen_keyboard_event_char_code(self._ptr)
+
+    @property
+    def key_code(self):
+        """`attribute unsigned long keyCode; (getter)`"""
+        return _c.margen_keyboard_event_key_code(self._ptr)
+
+
+class MouseEvent(UIEvent):
+    """`interface MouseEvent : UIEvent`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_mouse_event"
+    _downcast_name = "margen_mouse_event_downcast"
+
+    WEBKIT_FORCE_AT_MOUSE_DOWN = 1
+    WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN = 2
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional MouseEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_mouse_event_new(str_arg(type), MOUSE_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def screen_x(self):
+        """`attribute unrestricted double screenX; (getter)`"""
+        return _c.margen_mouse_event_screen_x(self._ptr)
+
+    @property
+    def screen_y(self):
+        """`attribute unrestricted double screenY; (getter)`"""
+        return _c.margen_mouse_event_screen_y(self._ptr)
+
+    @property
+    def client_x(self):
+        """`attribute unrestricted double clientX; (getter)`"""
+        return _c.margen_mouse_event_client_x(self._ptr)
+
+    @property
+    def client_y(self):
+        """`attribute unrestricted double clientY; (getter)`"""
+        return _c.margen_mouse_event_client_y(self._ptr)
+
+    @property
+    def ctrl_key(self):
+        """`attribute boolean ctrlKey; (getter)`"""
+        return _c.margen_mouse_event_ctrl_key(self._ptr)
+
+    @property
+    def shift_key(self):
+        """`attribute boolean shiftKey; (getter)`"""
+        return _c.margen_mouse_event_shift_key(self._ptr)
+
+    @property
+    def alt_key(self):
+        """`attribute boolean altKey; (getter)`"""
+        return _c.margen_mouse_event_alt_key(self._ptr)
+
+    @property
+    def meta_key(self):
+        """`attribute boolean metaKey; (getter)`"""
+        return _c.margen_mouse_event_meta_key(self._ptr)
+
+    @property
+    def button(self):
+        """`attribute short button; (getter)`"""
+        return _c.margen_mouse_event_button(self._ptr)
+
+    @property
+    def buttons(self):
+        """`attribute unsigned short buttons; (getter)`"""
+        return _c.margen_mouse_event_buttons(self._ptr)
+
+    @property
+    def related_target(self):
+        """`attribute EventTarget? relatedTarget; (getter)`"""
+        return wrap(_c.margen_mouse_event_related_target(self._ptr), EventTarget)
+
+    def get_modifier_state(self, key_arg):
+        """`boolean getModifierState(DOMString keyArg)`"""
+        result = c_bool()
+        check(_c.margen_mouse_event_get_modifier_state(self._ptr, str_arg(key_arg), byref(result)))
+        return result.value
+
+    @property
+    def movement_x(self):
+        """`attribute double movementX; (getter)`"""
+        return _c.margen_mouse_event_movement_x(self._ptr)
+
+    @property
+    def movement_y(self):
+        """`attribute double movementY; (getter)`"""
+        return _c.margen_mouse_event_movement_y(self._ptr)
+
+    @property
+    def webkit_force(self):
+        """`attribute double webkitForce; (getter)`"""
+        return _c.margen_mouse_event_webkit_force(self._ptr)
+
+    @property
+    def offset_x(self):
+        """`attribute unrestricted double offsetX; (getter)`"""
+        return _c.margen_mouse_event_offset_x(self._ptr)
+
+    @property
+    def offset_y(self):
+        """`attribute unrestricted double offsetY; (getter)`"""
+        return _c.margen_mouse_event_offset_y(self._ptr)
+
+    @property
+    def x(self):
+        """`attribute unrestricted double x; (getter)`"""
+        return _c.margen_mouse_event_x(self._ptr)
+
+    @property
+    def y(self):
+        """`attribute unrestricted double y; (getter)`"""
+        return _c.margen_mouse_event_y(self._ptr)
+
+    @property
+    def from_element(self):
+        """`attribute Node? fromElement; (getter)`"""
+        return wrap(_c.margen_mouse_event_from_element(self._ptr), Node)
+
+    @property
+    def to_element(self):
+        """`attribute Node? toElement; (getter)`"""
+        return wrap(_c.margen_mouse_event_to_element(self._ptr), Node)
 
 
 class MutationObserver(Handle):
@@ -3520,6 +4074,20 @@ class StaticRange(AbstractRange):
         return wrap_new(result.value, cls)
 
 
+class TextEvent(UIEvent):
+    """`interface TextEvent : UIEvent`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_text_event"
+    _downcast_name = "margen_text_event_downcast"
+
+    @property
+    def data(self):
+        """`attribute DOMString data; (getter)`"""
+        return take_string(_c.margen_text_event_data(self._ptr))
+
+
 class TreeWalker(Handle):
     """`interface TreeWalker`"""
 
@@ -3589,6 +4157,65 @@ class TreeWalker(Handle):
         return wrap(result.value, Node)
 
 
+class WheelEvent(MouseEvent):
+    """`interface WheelEvent : MouseEvent`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_wheel_event"
+    _downcast_name = "margen_wheel_event_downcast"
+
+    DOM_DELTA_PIXEL = 0
+    DOM_DELTA_LINE = 1
+    DOM_DELTA_PAGE = 2
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional WheelEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_wheel_event_new(str_arg(type), WHEEL_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def delta_x(self):
+        """`attribute double deltaX; (getter)`"""
+        return _c.margen_wheel_event_delta_x(self._ptr)
+
+    @property
+    def delta_y(self):
+        """`attribute double deltaY; (getter)`"""
+        return _c.margen_wheel_event_delta_y(self._ptr)
+
+    @property
+    def delta_z(self):
+        """`attribute double deltaZ; (getter)`"""
+        return _c.margen_wheel_event_delta_z(self._ptr)
+
+    @property
+    def delta_mode(self):
+        """`attribute unsigned long deltaMode; (getter)`"""
+        return _c.margen_wheel_event_delta_mode(self._ptr)
+
+    @property
+    def wheel_delta_x(self):
+        """`attribute long wheelDeltaX; (getter)`"""
+        return _c.margen_wheel_event_wheel_delta_x(self._ptr)
+
+    @property
+    def wheel_delta_y(self):
+        """`attribute long wheelDeltaY; (getter)`"""
+        return _c.margen_wheel_event_wheel_delta_y(self._ptr)
+
+    @property
+    def wheel_delta(self):
+        """`attribute long wheelDelta; (getter)`"""
+        return _c.margen_wheel_event_wheel_delta(self._ptr)
+
+    @property
+    def webkit_direction_inverted_from_device(self):
+        """`attribute boolean webkitDirectionInvertedFromDevice; (getter)`"""
+        return _c.margen_wheel_event_webkit_direction_inverted_from_device(self._ptr)
+
+
 class XMLDocument(Document):
     """`interface XMLDocument : Document`"""
 
@@ -3605,6 +4232,22 @@ class CommandEvent(Event):
     _library = _c
     _c_name = "margen_command_event"
     _downcast_name = "margen_command_event_downcast"
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional CommandEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_command_event_new(str_arg(type), COMMAND_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def source(self):
+        """`attribute Element? source; (getter)`"""
+        return wrap(_c.margen_command_event_source(self._ptr), Element)
+
+    @property
+    def command(self):
+        """`attribute DOMString command; (getter)`"""
+        return take_string(_c.margen_command_event_command(self._ptr))
 
 
 class DOMStringMap(Named, Handle):
@@ -3650,6 +4293,18 @@ class FormData(Handle):
         """`undefined delete(USVString name)`"""
         check(_c.margen_form_data_delete(self._ptr, str_arg(name)))
 
+    def get(self, name):
+        """`USVString? get(USVString name)`"""
+        result = OwnedString()
+        check(_c.margen_form_data_get(self._ptr, str_arg(name), byref(result)))
+        return take_nullable_string(result)
+
+    def get_all(self, name):
+        """`sequence<USVString> getAll(USVString name)`"""
+        result = Array()
+        check(_c.margen_form_data_get_all(self._ptr, str_arg(name), byref(result)))
+        return take_string_array(result)
+
     def has(self, name):
         """`boolean has(USVString name)`"""
         result = c_bool()
@@ -3659,6 +4314,25 @@ class FormData(Handle):
     def set(self, name, value):
         """`undefined set(USVString name, USVString value)`"""
         check(_c.margen_form_data_set(self._ptr, str_arg(name), str_arg(value)))
+
+    def keys(self):
+        """`sequence<USVString> keys()`"""
+        result = Array()
+        check(_c.margen_form_data_keys(self._ptr, byref(result)))
+        return take_string_array(result)
+
+    def values(self):
+        """`sequence<USVString> values()`"""
+        result = Array()
+        check(_c.margen_form_data_values(self._ptr, byref(result)))
+        return take_string_array(result)
+
+    def entries(self):
+        """The entries: a name and its value each."""
+        return list(zip(self.keys(), self.values()))
+
+    def __iter__(self):
+        return iter(self.entries())
 
 
 class FormDataEvent(Event):
@@ -4866,6 +5540,12 @@ class HTMLDocument(Document):
     _c_name = "margen_html_document"
     _downcast_name = "margen_html_document_downcast"
 
+    def named_item(self, name):
+        """`(Element or HTMLCollection)? namedItem(DOMString name)`"""
+        result = abi.ElementOrHtmlCollectionResultC()
+        check(_c.margen_html_document_named_item(self._ptr, str_arg(name), byref(result)))
+        return ELEMENT_OR_HTML_COLLECTION.take(result)
+
 
 class HTMLFieldSetElement(HTMLElement):
     """`interface HTMLFieldSetElement : HTMLElement`"""
@@ -5807,6 +6487,17 @@ class HTMLInputElement(HTMLElement):
     @value.setter
     def value(self, value):
         check(_c.margen_html_input_element_set_value(self._ptr, str_or_empty_arg(value)))
+
+    @property
+    def value_as_date(self):
+        """`attribute Date? valueAsDate; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_html_input_element_value_as_date(self._ptr, byref(result)))
+        return date_of(take_optional(result))
+
+    @value_as_date.setter
+    def value_as_date(self, value):
+        check(_c.margen_html_input_element_set_value_as_date(self._ptr, OptionalF64.make(milliseconds_of(value))))
 
     @property
     def value_as_number(self):
@@ -9339,6 +10030,58 @@ class MediaList(Handle):
         return list_iter(self)
 
 
+class MediaQueryList(EventTarget):
+    """`interface MediaQueryList : EventTarget`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_media_query_list"
+    _downcast_name = "margen_media_query_list_downcast"
+
+    @property
+    def media(self):
+        """`attribute DOMString media; (getter)`"""
+        return take_string(_c.margen_media_query_list_media(self._ptr))
+
+    @property
+    def matches(self):
+        """`attribute boolean matches; (getter)`"""
+        return _c.margen_media_query_list_matches(self._ptr)
+
+    def add_listener(self, listener):
+        """`undefined addListener(EventListener? listener)`"""
+        check(_c.margen_media_query_list_add_listener(self._ptr, EVENT_LISTENER.arg(listener)))
+
+    def remove_listener(self, listener):
+        """`undefined removeListener(EventListener? listener)`"""
+        check(_c.margen_media_query_list_remove_listener(self._ptr, EVENT_LISTENER.arg(listener)))
+
+
+class MediaQueryListEvent(Event):
+    """`interface MediaQueryListEvent : Event`"""
+
+    __slots__ = ()
+    _library = _c
+    _c_name = "margen_media_query_list_event"
+    _downcast_name = "margen_media_query_list_event_downcast"
+
+    def __new__(cls, type, **options):
+        """`constructor(DOMString type, optional MediaQueryListEventInit eventInitDict = {})`"""
+        result = c_void_p()
+        check(_c.margen_media_query_list_event_new(str_arg(type), MEDIA_QUERY_LIST_EVENT_INIT.optional_arg(options), byref(result)))
+        return wrap_new(result.value, cls)
+
+    @property
+    def media(self):
+        """`attribute DOMString media; (getter)`"""
+        return take_string(_c.margen_media_query_list_event_media(self._ptr))
+
+    @property
+    def matches(self):
+        """`attribute boolean matches; (getter)`"""
+        return _c.margen_media_query_list_event_matches(self._ptr)
+
+
 class StyleSheetList(Handle):
     """`interface StyleSheetList`"""
 
@@ -10753,9 +11496,12 @@ __all__ = [
     "CharacterData",
     "CheckVisibilityOptions",
     "CommandEvent",
+    "CommandEventInit",
     "Comment",
     "CompositeOperation",
     "CompositeOperationOrAuto",
+    "CompositionEvent",
+    "CompositionEventInit",
     "ComputedEffectTiming",
     "ComputedKeyframe",
     "CustomEvent",
@@ -10790,6 +11536,8 @@ __all__ = [
     "EventListenerOptions",
     "EventTarget",
     "FillMode",
+    "FocusEvent",
+    "FocusEventInit",
     "FocusOptions",
     "FormData",
     "FormDataEvent",
@@ -10862,11 +11610,18 @@ __all__ = [
     "HTMLUnknownElement",
     "ImportNodeOptions",
     "IterationCompositeOperation",
+    "KeyboardEvent",
+    "KeyboardEventInit",
     "Keyframe",
     "KeyframeAnimationOptions",
     "KeyframeEffect",
     "KeyframeEffectOptions",
     "MediaList",
+    "MediaQueryList",
+    "MediaQueryListEvent",
+    "MediaQueryListEventInit",
+    "MouseEvent",
+    "MouseEventInit",
     "MutationCallback",
     "MutationObserver",
     "MutationObserverInit",
@@ -10900,6 +11655,7 @@ __all__ = [
     "SubmitEvent",
     "SubmitEventInit",
     "Text",
+    "TextEvent",
     "TimelineRangeOffset",
     "ToggleEvent",
     "ToggleEventInit",
@@ -10907,8 +11663,12 @@ __all__ = [
     "TransitionEvent",
     "TransitionEventInit",
     "TreeWalker",
+    "UIEvent",
+    "UIEventInit",
     "ValidityState",
     "ViewTimeline",
     "ViewTimelineOptions",
+    "WheelEvent",
+    "WheelEventInit",
     "XMLDocument",
 ]

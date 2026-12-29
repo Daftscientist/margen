@@ -94,6 +94,26 @@ export interface CheckVisibilityOptions {
   checkVisibilityCSS?: boolean;
 }
 
+/** `dictionary CommandEventInit`: a member left out takes its default. */
+export interface CommandEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  source?: Element | null;
+  command?: string;
+}
+
+/** `dictionary CompositionEventInit`: a member left out takes its default. */
+export interface CompositionEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  detail?: number;
+  data?: string;
+}
+
 /** `dictionary ComputedEffectTiming`: a member left out takes its default. */
 export interface ComputedEffectTiming {
   delay?: number;
@@ -204,6 +224,16 @@ export interface EventListenerOptions {
   capture?: boolean;
 }
 
+/** `dictionary FocusEventInit`: a member left out takes its default. */
+export interface FocusEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  detail?: number;
+  relatedTarget?: EventTarget | null;
+}
+
 /** `dictionary FocusOptions`: a member left out takes its default. */
 export interface FocusOptions {
   preventScroll?: boolean;
@@ -240,6 +270,30 @@ export interface ImportNodeOptions {
   selfOnly?: boolean;
 }
 
+/** `dictionary KeyboardEventInit`: a member left out takes its default. */
+export interface KeyboardEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  detail?: number;
+  ctrlKey?: boolean;
+  shiftKey?: boolean;
+  altKey?: boolean;
+  metaKey?: boolean;
+  modifierAltGraph?: boolean;
+  modifierCapsLock?: boolean;
+  key?: string;
+  code?: string;
+  location?: number;
+  repeat?: boolean;
+  isComposing?: boolean;
+  keyIdentifier?: string;
+  charCode?: number;
+  keyCode?: number;
+  which?: number;
+}
+
 /** `dictionary KeyframeAnimationOptions`: a member left out takes its default. */
 export interface KeyframeAnimationOptions {
   delay?: number;
@@ -272,6 +326,40 @@ export interface KeyframeEffectOptions {
   iterationComposite?: IterationCompositeOperation;
   composite?: CompositeOperation;
   pseudoElement?: string | null;
+}
+
+/** `dictionary MediaQueryListEventInit`: a member left out takes its default. */
+export interface MediaQueryListEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  media?: string;
+  matches?: boolean;
+}
+
+/** `dictionary MouseEventInit`: a member left out takes its default. */
+export interface MouseEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  detail?: number;
+  ctrlKey?: boolean;
+  shiftKey?: boolean;
+  altKey?: boolean;
+  metaKey?: boolean;
+  modifierAltGraph?: boolean;
+  modifierCapsLock?: boolean;
+  screenX?: number;
+  screenY?: number;
+  clientX?: number;
+  clientY?: number;
+  button?: number;
+  buttons?: number;
+  relatedTarget?: EventTarget | null;
+  movementX?: number;
+  movementY?: number;
 }
 
 /** `dictionary MutationObserverInit`: a member left out takes its default. */
@@ -383,11 +471,50 @@ export interface TransitionEventInit {
   pseudoElement?: string;
 }
 
+/** `dictionary UIEventInit`: a member left out takes its default. */
+export interface UIEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  detail?: number;
+}
+
 /** `dictionary ViewTimelineOptions`: a member left out takes its default. */
 export interface ViewTimelineOptions {
   subject?: Element;
   axis?: ScrollAxis;
   inset?: string | Iterable<string>;
+}
+
+/** `dictionary WheelEventInit`: a member left out takes its default. */
+export interface WheelEventInit {
+  bubbles?: boolean;
+  cancelable?: boolean;
+  composed?: boolean;
+  trusted?: boolean;
+  detail?: number;
+  ctrlKey?: boolean;
+  shiftKey?: boolean;
+  altKey?: boolean;
+  metaKey?: boolean;
+  modifierAltGraph?: boolean;
+  modifierCapsLock?: boolean;
+  screenX?: number;
+  screenY?: number;
+  clientX?: number;
+  clientY?: number;
+  button?: number;
+  buttons?: number;
+  relatedTarget?: EventTarget | null;
+  movementX?: number;
+  movementY?: number;
+  deltaX?: number;
+  deltaY?: number;
+  deltaZ?: number;
+  deltaMode?: number;
+  wheelDeltaX?: number;
+  wheelDeltaY?: number;
 }
 
 /** `AbortController`. */
@@ -673,6 +800,9 @@ export class Event {
   readonly target: EventTarget | null;
   /** `attribute EventTarget? currentTarget; (getter)` */
   readonly currentTarget: EventTarget | null;
+  /** `sequence<EventTarget> composedPath()` */
+  composedPath(): EventTarget[];
+  composedPathAsync(): Promise<EventTarget[]>;
   /** `attribute unsigned short eventPhase; (getter)` */
   readonly eventPhase: number;
   /** `undefined stopPropagation()` */
@@ -707,6 +837,36 @@ export class Event {
   returnValue: boolean;
   /** Whether `other` is the same object of the engine; `===` says the same. */
   equals(other: unknown): boolean;
+}
+
+/** `UIEvent`. */
+export class UIEvent extends Event {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): UIEvent | null;
+  /** `constructor(DOMString type, optional UIEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: UIEventInit);
+  /** `attribute long detail; (getter)` */
+  readonly detail: number;
+  /** `attribute long layerX; (getter)` */
+  readonly layerX: number;
+  /** `attribute long layerY; (getter)` */
+  readonly layerY: number;
+  /** `attribute double pageX; (getter)` */
+  readonly pageX: number;
+  /** `attribute double pageY; (getter)` */
+  readonly pageY: number;
+  /** `attribute unsigned long which; (getter)` */
+  readonly which: number;
+}
+
+/** `CompositionEvent`. */
+export class CompositionEvent extends UIEvent {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): CompositionEvent | null;
+  /** `constructor(DOMString type, optional CompositionEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: CompositionEventInit);
+  /** `attribute USVString data; (getter)` */
+  readonly data: string;
 }
 
 /** `CustomEvent`. */
@@ -1165,6 +1325,9 @@ export class Element extends Node {
   role: string | null;
   /** `attribute Element? ariaActiveDescendantElement; (getter)` */
   ariaActiveDescendantElement: Element | null;
+  /** `attribute FrozenArray<Element>? ariaActionsElements; (getter)` */
+  get ariaActionsElements(): Element[] | null;
+  set ariaActionsElements(value: Iterable<Element> | null);
   /** `attribute DOMString? ariaAtomic; (getter)` */
   ariaAtomic: string | null;
   /** `attribute DOMString? ariaAutoComplete; (getter)` */
@@ -1185,14 +1348,29 @@ export class Element extends Node {
   ariaColIndexText: string | null;
   /** `attribute DOMString? ariaColSpan; (getter)` */
   ariaColSpan: string | null;
+  /** `attribute FrozenArray<Element>? ariaControlsElements; (getter)` */
+  get ariaControlsElements(): Element[] | null;
+  set ariaControlsElements(value: Iterable<Element> | null);
   /** `attribute DOMString? ariaCurrent; (getter)` */
   ariaCurrent: string | null;
+  /** `attribute FrozenArray<Element>? ariaDescribedByElements; (getter)` */
+  get ariaDescribedByElements(): Element[] | null;
+  set ariaDescribedByElements(value: Iterable<Element> | null);
   /** `attribute DOMString? ariaDescription; (getter)` */
   ariaDescription: string | null;
+  /** `attribute FrozenArray<Element>? ariaDetailsElements; (getter)` */
+  get ariaDetailsElements(): Element[] | null;
+  set ariaDetailsElements(value: Iterable<Element> | null);
   /** `attribute DOMString? ariaDisabled; (getter)` */
   ariaDisabled: string | null;
+  /** `attribute FrozenArray<Element>? ariaErrorMessageElements; (getter)` */
+  get ariaErrorMessageElements(): Element[] | null;
+  set ariaErrorMessageElements(value: Iterable<Element> | null);
   /** `attribute DOMString? ariaExpanded; (getter)` */
   ariaExpanded: string | null;
+  /** `attribute FrozenArray<Element>? ariaFlowToElements; (getter)` */
+  get ariaFlowToElements(): Element[] | null;
+  set ariaFlowToElements(value: Iterable<Element> | null);
   /** `attribute DOMString? ariaHasPopup; (getter)` */
   ariaHasPopup: string | null;
   /** `attribute DOMString? ariaHidden; (getter)` */
@@ -1203,6 +1381,9 @@ export class Element extends Node {
   ariaKeyShortcuts: string | null;
   /** `attribute DOMString? ariaLabel; (getter)` */
   ariaLabel: string | null;
+  /** `attribute FrozenArray<Element>? ariaLabelledByElements; (getter)` */
+  get ariaLabelledByElements(): Element[] | null;
+  set ariaLabelledByElements(value: Iterable<Element> | null);
   /** `attribute DOMString? ariaLevel; (getter)` */
   ariaLevel: string | null;
   /** `attribute DOMString? ariaLive; (getter)` */
@@ -1215,6 +1396,9 @@ export class Element extends Node {
   ariaMultiSelectable: string | null;
   /** `attribute DOMString? ariaOrientation; (getter)` */
   ariaOrientation: string | null;
+  /** `attribute FrozenArray<Element>? ariaOwnsElements; (getter)` */
+  get ariaOwnsElements(): Element[] | null;
+  set ariaOwnsElements(value: Iterable<Element> | null);
   /** `attribute DOMString? ariaPlaceholder; (getter)` */
   ariaPlaceholder: string | null;
   /** `attribute DOMString? ariaPosInSet; (getter)` */
@@ -1369,6 +1553,16 @@ export class Element extends Node {
   scrollIntoViewIfNeededAsync(centerIfNeeded?: boolean): Promise<void>;
 }
 
+/** `FocusEvent`. */
+export class FocusEvent extends UIEvent {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): FocusEvent | null;
+  /** `constructor(DOMString type, optional FocusEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: FocusEventInit);
+  /** `attribute EventTarget? relatedTarget; (getter)` */
+  readonly relatedTarget: EventTarget | null;
+}
+
 /** `HTMLCollection`. */
 export class HTMLCollection {
   protected constructor(...args: never[]);
@@ -1384,6 +1578,104 @@ export class HTMLCollection {
   [Symbol.iterator](): IterableIterator<Element>;
   /** Whether `other` is the same object of the engine; `===` says the same. */
   equals(other: unknown): boolean;
+}
+
+/** `KeyboardEvent`. */
+export class KeyboardEvent extends UIEvent {
+  static readonly DOM_KEY_LOCATION_STANDARD: 0;
+  static readonly DOM_KEY_LOCATION_LEFT: 1;
+  static readonly DOM_KEY_LOCATION_RIGHT: 2;
+  static readonly DOM_KEY_LOCATION_NUMPAD: 3;
+  readonly DOM_KEY_LOCATION_STANDARD: 0;
+  readonly DOM_KEY_LOCATION_LEFT: 1;
+  readonly DOM_KEY_LOCATION_RIGHT: 2;
+  readonly DOM_KEY_LOCATION_NUMPAD: 3;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): KeyboardEvent | null;
+  /** `constructor(DOMString type, optional KeyboardEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: KeyboardEventInit);
+  /** `attribute DOMString key; (getter)` */
+  readonly key: string;
+  /** `attribute DOMString code; (getter)` */
+  readonly code: string;
+  /** `attribute unsigned long location; (getter)` */
+  readonly location: number;
+  /** `attribute boolean ctrlKey; (getter)` */
+  readonly ctrlKey: boolean;
+  /** `attribute boolean shiftKey; (getter)` */
+  readonly shiftKey: boolean;
+  /** `attribute boolean altKey; (getter)` */
+  readonly altKey: boolean;
+  /** `attribute boolean metaKey; (getter)` */
+  readonly metaKey: boolean;
+  /** `attribute boolean repeat; (getter)` */
+  readonly repeat: boolean;
+  /** `attribute boolean isComposing; (getter)` */
+  readonly isComposing: boolean;
+  /** `boolean getModifierState(DOMString keyArg)` */
+  getModifierState(keyArg: string): boolean;
+  getModifierStateAsync(keyArg: string): Promise<boolean>;
+  /** `attribute DOMString keyIdentifier; (getter)` */
+  readonly keyIdentifier: string;
+  /** `attribute unsigned long charCode; (getter)` */
+  readonly charCode: number;
+  /** `attribute unsigned long keyCode; (getter)` */
+  readonly keyCode: number;
+}
+
+/** `MouseEvent`. */
+export class MouseEvent extends UIEvent {
+  static readonly WEBKIT_FORCE_AT_MOUSE_DOWN: 1;
+  static readonly WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN: 2;
+  readonly WEBKIT_FORCE_AT_MOUSE_DOWN: 1;
+  readonly WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN: 2;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): MouseEvent | null;
+  /** `constructor(DOMString type, optional MouseEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: MouseEventInit);
+  /** `attribute unrestricted double screenX; (getter)` */
+  readonly screenX: number;
+  /** `attribute unrestricted double screenY; (getter)` */
+  readonly screenY: number;
+  /** `attribute unrestricted double clientX; (getter)` */
+  readonly clientX: number;
+  /** `attribute unrestricted double clientY; (getter)` */
+  readonly clientY: number;
+  /** `attribute boolean ctrlKey; (getter)` */
+  readonly ctrlKey: boolean;
+  /** `attribute boolean shiftKey; (getter)` */
+  readonly shiftKey: boolean;
+  /** `attribute boolean altKey; (getter)` */
+  readonly altKey: boolean;
+  /** `attribute boolean metaKey; (getter)` */
+  readonly metaKey: boolean;
+  /** `attribute short button; (getter)` */
+  readonly button: number;
+  /** `attribute unsigned short buttons; (getter)` */
+  readonly buttons: number;
+  /** `attribute EventTarget? relatedTarget; (getter)` */
+  readonly relatedTarget: EventTarget | null;
+  /** `boolean getModifierState(DOMString keyArg)` */
+  getModifierState(keyArg: string): boolean;
+  getModifierStateAsync(keyArg: string): Promise<boolean>;
+  /** `attribute double movementX; (getter)` */
+  readonly movementX: number;
+  /** `attribute double movementY; (getter)` */
+  readonly movementY: number;
+  /** `attribute double webkitForce; (getter)` */
+  readonly webkitForce: number;
+  /** `attribute unrestricted double offsetX; (getter)` */
+  readonly offsetX: number;
+  /** `attribute unrestricted double offsetY; (getter)` */
+  readonly offsetY: number;
+  /** `attribute unrestricted double x; (getter)` */
+  readonly x: number;
+  /** `attribute unrestricted double y; (getter)` */
+  readonly y: number;
+  /** `attribute Node? fromElement; (getter)` */
+  readonly fromElement: Node | null;
+  /** `attribute Node? toElement; (getter)` */
+  readonly toElement: Node | null;
 }
 
 /** `MutationObserver`. */
@@ -1689,6 +1981,15 @@ export class StaticRange extends AbstractRange {
   constructor(init: StaticRangeInit);
 }
 
+/** `TextEvent`. */
+export class TextEvent extends UIEvent {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): TextEvent | null;
+  /** `attribute DOMString data; (getter)` */
+  readonly data: string;
+}
+
 /** `TreeWalker`. */
 export class TreeWalker {
   protected constructor(...args: never[]);
@@ -1723,6 +2024,36 @@ export class TreeWalker {
   equals(other: unknown): boolean;
 }
 
+/** `WheelEvent`. */
+export class WheelEvent extends MouseEvent {
+  static readonly DOM_DELTA_PIXEL: 0;
+  static readonly DOM_DELTA_LINE: 1;
+  static readonly DOM_DELTA_PAGE: 2;
+  readonly DOM_DELTA_PIXEL: 0;
+  readonly DOM_DELTA_LINE: 1;
+  readonly DOM_DELTA_PAGE: 2;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): WheelEvent | null;
+  /** `constructor(DOMString type, optional WheelEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: WheelEventInit);
+  /** `attribute double deltaX; (getter)` */
+  readonly deltaX: number;
+  /** `attribute double deltaY; (getter)` */
+  readonly deltaY: number;
+  /** `attribute double deltaZ; (getter)` */
+  readonly deltaZ: number;
+  /** `attribute unsigned long deltaMode; (getter)` */
+  readonly deltaMode: number;
+  /** `attribute long wheelDeltaX; (getter)` */
+  readonly wheelDeltaX: number;
+  /** `attribute long wheelDeltaY; (getter)` */
+  readonly wheelDeltaY: number;
+  /** `attribute long wheelDelta; (getter)` */
+  readonly wheelDelta: number;
+  /** `attribute boolean webkitDirectionInvertedFromDevice; (getter)` */
+  readonly webkitDirectionInvertedFromDevice: boolean;
+}
+
 /** `XMLDocument`. */
 export class XMLDocument extends Document {
   protected constructor(...args: never[]);
@@ -1732,9 +2063,14 @@ export class XMLDocument extends Document {
 
 /** `CommandEvent`. */
 export class CommandEvent extends Event {
-  protected constructor(...args: never[]);
   /** `object` as this interface, or null if it is not one. */
   static downcast(object: Event): CommandEvent | null;
+  /** `constructor(DOMString type, optional CommandEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: CommandEventInit);
+  /** `attribute Element? source; (getter)` */
+  readonly source: Element | null;
+  /** `attribute DOMString command; (getter)` */
+  readonly command: string;
 }
 
 /** `DOMStringMap`. */
@@ -1763,12 +2099,28 @@ export class FormData {
   /** `undefined delete(USVString name)` */
   delete(name: string): void;
   deleteAsync(name: string): Promise<void>;
+  /** `USVString? get(USVString name)` */
+  get(name: string): string | null;
+  getAsync(name: string): Promise<string | null>;
+  /** `sequence<USVString> getAll(USVString name)` */
+  getAll(name: string): string[];
+  getAllAsync(name: string): Promise<string[]>;
   /** `boolean has(USVString name)` */
   has(name: string): boolean;
   hasAsync(name: string): Promise<boolean>;
   /** `undefined set(USVString name, USVString value)` */
   set(name: string, value: string): void;
   setAsync(name: string, value: string): Promise<void>;
+  /** `sequence<USVString> keys()` */
+  keys(): string[];
+  keysAsync(): Promise<string[]>;
+  /** `sequence<USVString> values()` */
+  values(): string[];
+  valuesAsync(): Promise<string[]>;
+  /** The entries: a name and its value each. */
+  entries(): IterableIterator<[string, string]>;
+  [Symbol.iterator](): IterableIterator<[string, string]>;
+  forEach(callback: (value: string, name: string, data: FormData) => void, thisArg?: unknown): void;
   /** Whether `other` is the same object of the engine; `===` says the same. */
   equals(other: unknown): boolean;
 }
@@ -2148,6 +2500,9 @@ export class HTMLDocument extends Document {
   protected constructor(...args: never[]);
   /** `object` as this interface, or null if it is not one. */
   static downcast(object: EventTarget): HTMLDocument | null;
+  /** `(Element or HTMLCollection)? namedItem(DOMString name)` */
+  namedItem(name: string): Element | HTMLCollection | null;
+  namedItemAsync(name: string): Promise<Element | HTMLCollection | null>;
 }
 
 /** `HTMLFieldSetElement`. */
@@ -2446,6 +2801,8 @@ export class HTMLInputElement extends HTMLElement {
   /** `attribute DOMString value; (getter)` */
   get value(): string;
   set value(value: string | null);
+  /** `attribute Date? valueAsDate; (getter)` */
+  valueAsDate: Date | null;
   /** `attribute unrestricted double valueAsNumber; (getter)` */
   valueAsNumber: number;
   /** `attribute unsigned long width; (getter)` */
@@ -3897,6 +4254,35 @@ export class MediaList {
   [Symbol.iterator](): IterableIterator<string>;
   /** Whether `other` is the same object of the engine; `===` says the same. */
   equals(other: unknown): boolean;
+}
+
+/** `MediaQueryList`. */
+export class MediaQueryList extends EventTarget {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): MediaQueryList | null;
+  /** `attribute DOMString media; (getter)` */
+  readonly media: string;
+  /** `attribute boolean matches; (getter)` */
+  readonly matches: boolean;
+  /** `undefined addListener(EventListener? listener)` */
+  addListener(listener: EventListener | null): void;
+  addListenerAsync(listener: EventListener | null): Promise<void>;
+  /** `undefined removeListener(EventListener? listener)` */
+  removeListener(listener: EventListener | null): void;
+  removeListenerAsync(listener: EventListener | null): Promise<void>;
+}
+
+/** `MediaQueryListEvent`. */
+export class MediaQueryListEvent extends Event {
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: Event): MediaQueryListEvent | null;
+  /** `constructor(DOMString type, optional MediaQueryListEventInit eventInitDict = {})` */
+  constructor(type: string, eventInitDict?: MediaQueryListEventInit);
+  /** `attribute DOMString media; (getter)` */
+  readonly media: string;
+  /** `attribute boolean matches; (getter)` */
+  readonly matches: boolean;
 }
 
 /** `StyleSheetList`. */

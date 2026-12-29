@@ -95,6 +95,14 @@ SHOW_MAYBE(whole)
 SHOW_MAYBE(number)
 SHOW_MAYBE(node)
 
+template<typename T> void show_maybe_count(const char* name, const std::optional<std::vector<T>>& value)
+{
+    if (value)
+        show_count(name, value->size());
+    else
+        show(name, "std::nullopt");
+}
+
 static margen::ShadowRoot make_shadow_root(margen::Window& window)
 {
     auto root = window.document().query_selector("#host").value().attach_shadow({ .mode = margen::ShadowRootMode::Open });

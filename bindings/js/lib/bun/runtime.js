@@ -195,6 +195,28 @@ function numbers(values) {
   return words(items, items.length);
 }
 
+/** The slice that `convert` makes of a list, or the null one of `null`: an empty list has an address. */
+function nullableList(values, convert) {
+  return values === null || values === undefined ? NULL : convert();
+}
+
+/** A returned list that may be null. */
+function takeNullableList(array, take) {
+  return array[0] === 0 ? null : take(array);
+}
+
+/** The web's `Date`, from the number it holds. */
+function dateOf(milliseconds) {
+  return milliseconds === null ? null : new Date(milliseconds);
+}
+
+/** The other way. As on the web, a date that is not one is null, and something else is a TypeError. */
+function millisecondsOf(date) {
+  if (date === null || date === undefined) return null;
+  if (!(date instanceof Date)) throw new TypeError('expected a Date or null');
+  return Number.isNaN(date.getTime()) ? null : date.getTime();
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // Handles
 // ---------------------------------------------------------------------------------------------------------------------
@@ -442,9 +464,10 @@ function elementClass(address, info) {
 /**
  * Finishes a generated class: `c` is the start of its C functions' names, `downcast` says that it has a checked cast from
  * its root, `constants` are its constants, `list` says that it has `length` and `item`, `named` that its named items
- * are properties (`dataset.status`), and `cssProperties` that every CSS property is an attribute.
+ * are properties (`dataset.status`), `pairs` that `keys()` and `values()` give its entries, and `cssProperties` that every
+ * CSS property is an attribute.
  */
-function define(Class, functions, { c, downcast = false, constants = {}, list = false, named = false, cssProperties: css = false }) {
+function define(Class, functions, { c, downcast = false, constants = {}, list = false, named = false, pairs = false, cssProperties: css = false }) {
   for (const [name, value] of Object.entries(constants)) {
     Object.defineProperty(Class, name, { value, enumerable: true });
     Object.defineProperty(Class.prototype, name, { value, enumerable: true });
@@ -463,6 +486,7 @@ function define(Class, functions, { c, downcast = false, constants = {}, list = 
   }
   if (css) defineCssProperties(Class.prototype);
   if (list) defineList(Class);
+  if (pairs) definePairs(Class);
   for (const [name, member] of Object.entries(Object.getOwnPropertyDescriptors(Class.prototype))) {
     if (typeof member.value !== 'function' || name === 'constructor') continue;
     const asynchronous = { [`${name}Async`](...args) { return runAsync(() => member.value.apply(this, args)); } }[`${name}Async`];
@@ -530,6 +554,20 @@ function defineList(Class) {
   }
 }
 
+/** `for (const [name, value] of formData)`, `entries` and `forEach`. */
+function definePairs({ prototype }) {
+  const add = (name, value) => Object.defineProperty(prototype, name, { value, writable: true, configurable: true });
+  function* entries() {
+    const values = this.values();
+    for (const [i, name] of this.keys().entries()) yield [name, values[i]];
+  }
+  add('entries', entries);
+  add(Symbol.iterator, entries);
+  add('forEach', function forEach(callback, thisArg) {
+    for (const [name, value] of this) callback.call(thisArg, value, name, this);
+  });
+}
+
 /**
  * `element.dataset.status`: the named properties of a `DOMStringMap`. Its own methods win over a `data-` attribute of the
  * same name. As the engine's C API answers it, a name that is not there reads as the empty string, so what this returns
@@ -568,6 +606,8 @@ function store(view, offset, kind, value) {
   }
   switch (kind) {
     case 'bool': return view.setUint8(offset, value ? 1 : 0);
+    case 'i16': return view.setInt16(offset, value, true);
+    case 'u16': return view.setUint16(offset, value, true);
     case 'u32': return view.setUint32(offset, value, true);
     case 'i32': return view.setInt32(offset, value, true);
     case 'f64': return view.setFloat64(offset, value, true);
@@ -915,6 +955,7 @@ module.exports = {
   borrowAll,
   check,
   construct,
+  dateOf,
   define,
   documentOfEvent,
   drainReleaseQueue,
@@ -923,8 +964,10 @@ module.exports = {
   illegalConstructor,
   library: (signatures) => library.functions(signatures, load),
   load,
+  millisecondsOf,
   need,
   noteWindow,
+  nullableList,
   nullableStr,
   get freeUserData() { return freeUserData; },
   numbers,
@@ -944,6 +987,7 @@ module.exports = {
   strOrEmpty,
   strings,
   takeHandles,
+  takeNullableList,
   trampoline,
   takeStrings: library.takeTexts,
   text,

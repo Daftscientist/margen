@@ -228,6 +228,99 @@ fn mutation_observer_observe(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn mouse_event_constructor(_: &Window) -> Result<(), DomException> {
+    // [example MouseEvent.constructor]
+    let settings = MouseEventInit {
+        bubbles: true,
+        detail: 2,
+        ctrl_key: true,
+        client_x: 40.0,
+        client_y: 12.0,
+        ..Default::default()
+    };
+    let event = MouseEvent::new("click", Some(&settings))?;
+    let held = event.ctrl_key();
+    show_flag("held", held);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn wheel_event_constructor(_: &Window) -> Result<(), DomException> {
+    // [example WheelEvent.constructor]
+    let settings = WheelEventInit { bubbles: true, delta_y: 120.0, ..Default::default() };
+    let event = WheelEvent::new("wheel", Some(&settings))?;
+    let down = event.delta_y();
+    show_number("down", down);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn keyboard_event_constructor(_: &Window) -> Result<(), DomException> {
+    // [example KeyboardEvent.constructor]
+    let settings = KeyboardEventInit {
+        bubbles: true,
+        shift_key: true,
+        key: "A".into(),
+        code: "KeyA".into(),
+        ..Default::default()
+    };
+    let event = KeyboardEvent::new("keydown", Some(&settings))?;
+    let key = event.key();
+    show_text("key", &key);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn command_event_constructor(_: &Window) -> Result<(), DomException> {
+    // [example CommandEvent.constructor]
+    let settings = CommandEventInit { command: "--sort".into(), ..Default::default() };
+    let event = CommandEvent::new("command", Some(&settings))?;
+    let command = event.command();
+    show_text("command", &command);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn html_document_named_item(window: &Window) -> Result<(), DomException> {
+    let document = HtmlDocument::downcast(&window.document()).expect("an object");
+    // [example HTMLDocument.namedItem]
+    match document.named_item("order")? {
+        Some(ElementOrHtmlCollection::Element(one)) => println!("{}", one.tag_name()),
+        Some(ElementOrHtmlCollection::HtmlCollection(many)) => println!("{} of them", many.length()),
+        None => println!("nothing has this name"),
+    }
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn media_query_list_add_listener(window: &Window) -> Result<(), DomException> {
+    // [example MediaQueryList.addListener]
+    let listener = EventListener::new(|event| println!("{}", event.type_()));
+    let narrow = window.match_media("(max-width: 600px)")?;
+    narrow.add_listener(Some(&listener))?;
+    window.resize_to(400, 700)?;
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn media_query_list_remove_listener(window: &Window) -> Result<(), DomException> {
+    // [example MediaQueryList.removeListener]
+    let listener = EventListener::new(|_| println!("never printed"));
+    let narrow = window.match_media("(max-width: 600px)")?;
+    narrow.add_listener(Some(&listener))?;
+    narrow.remove_listener(Some(&listener))?;
+    window.resize_to(400, 700)?;
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
 fn static_range_constructor(window: &Window) -> Result<(), DomException> {
     let list = window.document().query_selector("#list")?.expect("an object");
     // [example StaticRange.constructor]

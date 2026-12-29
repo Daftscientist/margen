@@ -20,8 +20,8 @@ from ctypes import POINTER, byref, c_bool, c_double, c_int32, c_size_t, c_uint32
 from typing import Any, Callable, Iterable, Optional
 
 from . import _animations, _runtime
-from ._runtime import Library, Str, check, handle_arg, integer, number, optional_str_arg, run_async, run_on_document_thread, wrap
-from .web import CSSStyleDeclaration, CSSStyleProperties, Document, Element, Event, EventTarget
+from ._runtime import Library, Str, check, handle_arg, integer, number, optional_str_arg, str_arg, run_async, run_on_document_thread, wrap
+from .web import CSSStyleDeclaration, CSSStyleProperties, Document, Element, Event, EventTarget, MediaQueryList
 
 __all__ = ["Window", "Engine", "Style", "Layout", "Animations"]
 
@@ -99,7 +99,10 @@ _c = Library({
     "margen_window_device_pixel_ratio": (c_double, [c_void_p]),
     "margen_window_has_engine": (c_bool, [c_void_p, c_int32]),
     "margen_window_get_computed_style": (c_int32, [c_void_p, c_void_p, Str, c_void_p]),
+    "margen_window_match_media": (c_int32, [c_void_p, Str, c_void_p]),
+    "margen_window_resize_to": (c_int32, [c_void_p, c_uint32, c_uint32]),
     "margen_window_advance": (c_int32, [c_void_p, c_double]),
+    "margen_window_run_tasks": (c_int32, [c_void_p, c_void_p]),
     "margen_window_poll_loaded": (c_int32, [c_void_p, c_void_p]),
     "margen_window_event_target": (c_void_p, [c_void_p]),
 })
@@ -203,6 +206,22 @@ class Window:
             self._live(), handle_arg(element, Element), optional_str_arg(pseudo_element), byref(result)))
         return wrap(result.value, CSSStyleDeclaration)
 
+    def match_media(self, query: str) -> MediaQueryList:
+        """`window.matchMedia(query)`: whether the window fits a media query, now and whenever that changes. `matches` of the
+        result is measured against this window, and its `change` event comes when the answer changes (`resize_to`). A query
+        with a syntax error is no error: as on the web it reads "not all" and matches nothing.
+
+        The window keeps a list that has a `change` listener, also when the program does not. Needs the `Style` engine."""
+        result = c_void_p()
+        check(_c.margen_window_match_media(self._live(), str_arg(query), byref(result)))
+        return wrap(result.value, MediaQueryList)
+
+    def resize_to(self, width: int, height: int) -> None:
+        """`window.resizeTo(width, height)`: gives the window another viewport, in CSS pixels. Styles and geometry are those of
+        the new size when it returns, and the lists of `match_media` whose answer changed have had their `change` event.
+        There is no `resize` event. A width or height of 0 raises `RangeError`."""
+        check(_c.margen_window_resize_to(self._live(), integer(width), integer(height)))
+
     def advance(self, milliseconds: float) -> None:
         """Moves the window's clock forward and runs the animations to that time: `document.timeline.current_time` is the new
         time, computed styles are those of that time, and the events of the animations that started or ended are
@@ -216,10 +235,26 @@ class Window:
         finally:
             _animations.advanced(self)
 
+    def run_tasks(self) -> bool:
+        """Runs what waits in the window, as a browser does when a script has ended: the callbacks of mutation observers, and
+        the `slotchange`, `toggle` and `select` events. Returns whether anything ran; `while window.run_tasks(): pass` runs
+        until nothing waits.
+
+        The web dispatches these a moment after the call that caused them. Here that moment is this call, `advance` and
+        `loaded`: no timer and no thread runs them behind the program's back. In a callback it raises `InvalidStateError`,
+        because a task never runs in the middle of another call. What still waits when the window is closed is dropped."""
+        ran = c_bool()
+        try:
+            check(_c.margen_window_run_tasks(self._live(), byref(ran)))
+        finally:
+            _animations.advanced(self)
+        return ran.value
+
     def loaded(self) -> None:
         """Loads the page: returns when every style sheet, font and image it asked for has arrived or failed.
         `document.ready_state` is then "complete" and the window's `load` event has fired. Call it again after a change
-        that needs something new. Without a `Load` engine it returns at once.
+        that needs something new. What waits in the window runs too (`run_tasks`); without a `Load` engine that is all
+        it does.
 
         The hook runs on this thread, while the engine is free, so it may use the window. A hook that is a coroutine
         function runs on an event loop made for this call; where a loop is running already, use

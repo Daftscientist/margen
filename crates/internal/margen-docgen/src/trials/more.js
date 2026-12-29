@@ -189,6 +189,71 @@ function mutationObserverObserve(window) {
   show_finished();
 }
 
+function mouseEventConstructor() {
+  // [example MouseEvent.constructor]
+  const event = new MouseEvent("click", { bubbles: true, detail: 2, ctrlKey: true, clientX: 40, clientY: 12 });
+  const held = event.ctrlKey;
+  show_flag("held", held);
+  // [example end]
+  show_finished();
+}
+
+function wheelEventConstructor() {
+  // [example WheelEvent.constructor]
+  const event = new WheelEvent("wheel", { bubbles: true, deltaY: 120 });
+  const down = event.deltaY;
+  show_number("down", down);
+  // [example end]
+  show_finished();
+}
+
+function keyboardEventConstructor() {
+  // [example KeyboardEvent.constructor]
+  const event = new KeyboardEvent("keydown", { bubbles: true, shiftKey: true, key: "A", code: "KeyA" });
+  const key = event.key;
+  show_text("key", key);
+  // [example end]
+  show_finished();
+}
+
+function commandEventConstructor() {
+  // [example CommandEvent.constructor]
+  const event = new CommandEvent("command", { command: "--sort" });
+  const command = event.command;
+  show_text("command", command);
+  // [example end]
+  show_finished();
+}
+
+function htmlDocumentNamedItem(window) {
+  const document = window.document;
+  // [example HTMLDocument.namedItem]
+  const action = document.namedItem("order").action;
+  show_text("action", action);
+  // [example end]
+  show_finished();
+}
+
+function mediaQueryListAddListener(window) {
+  // [example MediaQueryList.addListener]
+  const narrow = window.matchMedia("(max-width: 600px)");
+  narrow.addListener((event) => console.log(event.media, event.matches));
+  window.resizeTo(400, 700);
+  // [example end]
+  show_finished();
+}
+
+function mediaQueryListRemoveListener(window) {
+  // [example MediaQueryList.removeListener]
+  const onChange = () => console.log("never printed");
+  const narrow = window.matchMedia("(max-width: 600px)");
+  narrow.addListener(onChange);
+  narrow.removeListener(onChange);
+  window.resizeTo(400, 700);
+  // [example end]
+  show_finished();
+}
+
 function staticRangeConstructor(window) {
   const list = window.document.querySelector("#list");
   // [example StaticRange.constructor]

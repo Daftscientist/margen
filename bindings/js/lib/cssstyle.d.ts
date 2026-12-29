@@ -44,8 +44,11 @@ export {
   CSSSupportsRule,
   CSSViewTransitionRule,
   MediaList,
+  MediaQueryList,
+  MediaQueryListEvent,
   StyleSheet,
   StyleSheetList,
   type CSSStyleSheetInit,
   type DOMCSSCustomPropertyDescriptor,
+  type MediaQueryListEventInit,
 } from './index';

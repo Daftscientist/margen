@@ -1,7 +1,6 @@
 ==== Event: coverage ====
 
-- **`Event`** (`dom/Event.idl`): 20 generated, 4 constants; 1 skipped:
-  - `composedPath()`: needs the JavaScript global object or window ([CallWith=CurrentGlobalObject])
+- **`Event`** (`dom/Event.idl`): 21 generated, 4 constants; nothing skipped.
 
 ==== Event: C ====
 
@@ -31,6 +30,11 @@ MARGEN_API margen_event_target* margen_event_get_target(margen_event* self);
 /* Event.attribute EventTarget? currentTarget; (getter)
  */
 MARGEN_API margen_event_target* margen_event_current_target(margen_event* self);
+
+/* in margen/dom.h */
+/* Event.sequence<EventTarget> composedPath();
+ */
+MARGEN_API margen_status margen_event_composed_path(margen_event* self, margen_event_target_array* result);
 
 /* in margen/dom.h */
 /* Event.attribute unsigned short eventPhase; (getter)
@@ -145,6 +149,16 @@ MARGEN_API margen_event_target* margen_event_current_target(margen_event* self)
     MARGEN_ON_DOCUMENT_THREAD(margen_event_current_target, self);
     auto& impl = fromHandle<margen_event>(self);
     return callDirect<margen_event_target*>([&]() -> decltype(auto) { return impl.currentTarget(); });
+}
+
+MARGEN_API margen_status margen_event_composed_path(margen_event* self, margen_event_target_array* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_event_composed_path, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_event>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_event_target_array>([&]() -> decltype(auto) { return margen::glue::composedPath(impl); }, result);
 }
 
 MARGEN_API uint16_t margen_event_event_phase(margen_event* self)
@@ -320,6 +334,19 @@ impl Event {
         unsafe {
             let result = ffi::margen_event_current_target(self.as_raw());
             EventTarget::from_owned(result)
+        }
+    }
+
+}
+
+impl Event {
+    /// `Event.sequence<EventTarget> composedPath()`
+    pub fn composed_path(&self) -> Result<Vec<EventTarget>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_event_target_array>::uninit();
+            check(ffi::margen_event_composed_path(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok({ let v: Vec<_> = (0..result.len).map(|i| EventTarget::from_borrowed(*result.items.add(i)).expect("null item")).collect(); ffi::margen_event_target_array_free(result); v })
         }
     }
 

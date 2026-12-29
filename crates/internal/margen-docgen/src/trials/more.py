@@ -193,6 +193,76 @@ def mutation_observer_observe(window):
     show_finished()
 
 
+def mouse_event_constructor(window):
+    # [example MouseEvent.constructor]
+    event = MouseEvent("click", bubbles=True, detail=2, ctrl_key=True, client_x=40, client_y=12)
+    held = event.ctrl_key
+    show_flag("held", held)
+    # [example end]
+    show_finished()
+
+
+def wheel_event_constructor(window):
+    # [example WheelEvent.constructor]
+    event = WheelEvent("wheel", bubbles=True, delta_y=120)
+    down = event.delta_y
+    show_number("down", down)
+    # [example end]
+    show_finished()
+
+
+def keyboard_event_constructor(window):
+    # [example KeyboardEvent.constructor]
+    event = KeyboardEvent("keydown", bubbles=True, shift_key=True, key="A", code="KeyA")
+    key = event.key
+    show_text("key", key)
+    # [example end]
+    show_finished()
+
+
+def command_event_constructor(window):
+    # [example CommandEvent.constructor]
+    event = CommandEvent("command", command="--sort")
+    command = event.command
+    show_text("command", command)
+    # [example end]
+    show_finished()
+
+
+def html_document_named_item(window):
+    document = window.document
+    # [example HTMLDocument.namedItem]
+    action = document.named_item("order").action
+    show_text("action", action)
+    # [example end]
+    show_finished()
+
+
+def media_query_list_add_listener(window):
+    # [example MediaQueryList.addListener]
+    def on_change(event):
+        print(event.media, event.matches)
+
+    narrow = window.match_media("(max-width: 600px)")
+    narrow.add_listener(on_change)
+    window.resize_to(400, 700)
+    # [example end]
+    show_finished()
+
+
+def media_query_list_remove_listener(window):
+    # [example MediaQueryList.removeListener]
+    def on_change(event):
+        print("never printed")
+
+    narrow = window.match_media("(max-width: 600px)")
+    narrow.add_listener(on_change)
+    narrow.remove_listener(on_change)
+    window.resize_to(400, 700)
+    # [example end]
+    show_finished()
+
+
 def static_range_constructor(window):
     fruit = window.document.query_selector("#list")
     # [example StaticRange.constructor]
