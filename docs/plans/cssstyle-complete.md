@@ -85,5 +85,6 @@ The reference tests compare two pictures. In "CSS cascade, values and syntax" 62
 | `spelling-error-001`, `grammar-error-001` | They need a spelling checker | **Left out**: Margen has none |
 | `at-custom-media-basic` | Off by default | Other owner: `crate-settings` |
 | `css-color/deprecated-sameas-002` | `ActiveCaption` is the text colour, as WebKit has it, and a check of the engine holds it there | Other owner: the engine's checks (`webkit/Source/Margen`) |
-| `list-style-computed` (4), `animation-range-shorthand` (1), and `mask` and `text-decoration` in `web-animations/` (14), of [group 20](gaps/css-serialization-details.md) | Computed shorthands with their initial values, `normal` after a named range, and `currentcolor` that an animation turned into a colour | **Fixed**. Tests: `tests/computed.rs` |
+| `list-style-computed` (4), `animation-range-shorthand` (1), and `text-decoration` in `web-animations/` (7), of [group 20](gaps/css-serialization-details.md) | Computed shorthands with their initial values, `normal` after a named range, and `currentcolor` that an animation turned into a colour | **Fixed**. Tests: `tests/computed.rs` |
+| `mask` in `web-animations/` (7), same group | The whole engine writes every value of a computed `mask` | Other owner: the engine's checks (`webkit/Source/Margen/g4_p5_plumbing.cpp`), which ask for the long text. The crate writes the short one |
 | The rest: `ch` and `ic` units, scroll bars, SVG images | Fonts, layout and images | Other owner: `textshape`, `boxlayout`, `svgdom` |
