@@ -349,3 +349,39 @@ python:DOMQuad.constructor.x	the fourth corner: how far from the left
 python:DOMQuad.constructor.y	the fourth corner: how far from the top
 python:DOMQuad.constructor.z	the fourth corner: how far towards you
 python:DOMQuad.constructor.w	the fourth corner: its perspective, 1 for a plain point
+new_item	the item
+unit_type	the unit, one of the constants
+value_in_specified_units	the number in that unit
+std_deviation_x	how far to blur across
+std_deviation_y	how far to blur down
+max_wait_milliseconds	any number; nothing waits
+suspend_handle_id	any number
+reference_element	only look inside this element, or null for the whole drawing
+second_matrix	the matrix to do first
+scale_factor	how much bigger: 2 is twice as big
+scale_factor_x	how much wider
+scale_factor_y	how much higher
+charnum	the position of the letter, from 0
+nchars	how many letters
+path_data	the commands, in order
+matrix	the matrix
+rect	the rectangle, in the units of the drawing
+cx	the point to turn around, from the left
+cy	the point to turn around, from the top
+distance	how far from the start of the line
+settings	how to write the path
+SVGPathDataSettings.normalize	whether to write the path with `M`, `L`, `C` and `Z` only
+DOMMatrix2DInit.a	the same as `m11`
+DOMMatrix2DInit.b	the same as `m12`
+DOMMatrix2DInit.c	the same as `m21`
+DOMMatrix2DInit.d	the same as `m22`
+DOMMatrix2DInit.e	the same as `m41`
+DOMMatrix2DInit.f	the same as `m42`
+DOMMatrix2DInit.m11	column 1, row 1; 1 when left out
+DOMMatrix2DInit.m12	column 1, row 2; 0 when left out
+DOMMatrix2DInit.m21	column 2, row 1; 0 when left out
+DOMMatrix2DInit.m22	column 2, row 2; 1 when left out
+DOMMatrix2DInit.m41	column 4, row 1; 0 when left out
+DOMMatrix2DInit.m42	column 4, row 2; 0 when left out
+SVGPathSegment.type	the command, such as `"L"`
+SVGPathSegment.values	its numbers

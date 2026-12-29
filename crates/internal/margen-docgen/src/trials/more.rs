@@ -550,3 +550,27 @@ fn animation_effect_update_timing(window: &Window) -> Result<(), DomException> {
     show_finished();
     Ok(())
 }
+
+fn svg_path_element_set_path_data(window: &Window) -> Result<(), DomException> {
+    let path = make_svg_path_element(window)?;
+    // [example SVGPathElement.setPathData]
+    let start = SvgPathSegment { type_: "M".into(), values: Some(vec![0.0, 0.0]) };
+    let line = SvgPathSegment { type_: "L".into(), values: Some(vec![10.0, 5.0]) };
+    path.set_path_data(&[start, line])?;
+    let commands = path.get_path_data(None)?;
+    show_count("commands", commands.len());
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn svg_path_element_get_path_segment_at_length(window: &Window) -> Result<(), DomException> {
+    let path = make_svg_path_element(window)?;
+    // [example SVGPathElement.getPathSegmentAtLength]
+    let command = path.get_path_segment_at_length(25.0)?.expect("the path is not empty");
+    let letter = command.type_;
+    show_text("letter", &letter);
+    // [example end]
+    show_finished();
+    Ok(())
+}

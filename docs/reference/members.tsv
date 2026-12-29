@@ -716,3 +716,394 @@ TransitionEvent.pseudoElement	The part of the element that changed, such as `::b
 AnimationPlaybackEvent.constructor	Makes such an event yourself.
 AnimationPlaybackEvent.currentTime	How far the animation was, in milliseconds, or null.
 AnimationPlaybackEvent.timelineTime	The time of its clock, in milliseconds, or null.
+#
+# --- drawings (SVG)
+baseVal	The value of the attribute. Changing it changes the attribute.
+animVal	The same value, read-only. In a browser an animation may change it.
+numberOfItems	How many items the list has, as `length`.
+getItem	The item at a position.
+appendItem	Adds an item at the end.
+insertItemBefore	Adds an item before a position.
+replaceItem	Puts another item at a position.
+removeItem	Takes an item out and gives it back.
+setItem	Puts another item at a position.
+initialize	Empties the list and adds one item.
+SVGLengthList.clear	Empties the list.
+SVGNumberList.clear	Empties the list.
+SVGPointList.clear	Empties the list.
+SVGStringList.clear	Empties the list.
+SVGTransformList.clear	Empties the list.
+in1	What it works on: `SourceGraphic`, or the `result` of an earlier step.
+in2	The second picture it works on.
+result	A name for what this step makes, so that a later step can use it.
+requiredExtensions	The extensions the element needs to be drawn.
+systemLanguage	The languages the element is drawn for.
+preserveAspectRatio	How the drawing fits when its shape is not the shape of its place.
+viewBox	The part of the drawing that is shown: place and size.
+zoomAndPan	Whether a viewer may zoom. Margen draws the same either way.
+SVG_ZOOMANDPAN_UNKNOWN	Not a value that SVG knows.
+SVG_ZOOMANDPAN_DISABLE	A viewer may not zoom.
+SVG_ZOOMANDPAN_MAGNIFY	A viewer may zoom.
+SVGFEPointLightElement.z	How far the light is above the picture.
+SVGFESpotLightElement.z	How far the light is above the picture.
+SVGCircleElement.cx	The middle, from the left.
+SVGCircleElement.cy	The middle, from the top.
+SVGEllipseElement.cx	The middle, from the left.
+SVGEllipseElement.cy	The middle, from the top.
+SVGRadialGradientElement.cx	The middle, from the left.
+SVGRadialGradientElement.cy	The middle, from the top.
+SVGCircleElement.r	How far the edge is from the middle.
+SVGRadialGradientElement.r	How far the last colour is from the middle.
+SVGRadialGradientElement.fx	Where the first colour starts, from the left.
+SVGRadialGradientElement.fy	Where the first colour starts, from the top.
+SVGRadialGradientElement.fr	The size of the circle the first colour starts at.
+SVGEllipseElement.rx	Half of the width.
+SVGEllipseElement.ry	Half of the height.
+SVGRectElement.rx	How far round the corners are, across.
+SVGRectElement.ry	How far round the corners are, down.
+SVGLineElement.x1	The start, from the left.
+SVGLineElement.y1	The start, from the top.
+SVGLineElement.x2	The end, from the left.
+SVGLineElement.y2	The end, from the top.
+SVGLinearGradientElement.x1	The start, from the left.
+SVGLinearGradientElement.y1	The start, from the top.
+SVGLinearGradientElement.x2	The end, from the left.
+SVGLinearGradientElement.y2	The end, from the top.
+SVGFEDropShadowElement.dx	How far to move it to the right.
+SVGFEDropShadowElement.dy	How far to move it down.
+SVGFEOffsetElement.dx	How far to move it to the right.
+SVGFEOffsetElement.dy	How far to move it down.
+SVGTextPositioningElement.dx	How far to move each letter to the right.
+SVGTextPositioningElement.dy	How far to move each letter down.
+SVGTextPositioningElement.rotate	How far to turn each letter, in degrees.
+SVGElement.className	The classes, as the text of the `class` attribute.
+SVGElement.ownerSVGElement	The `<svg>` around the element, or null.
+SVGElement.viewportElement	The element whose size its percentages count from.
+SVGElement.dataset	The `data-` attributes.
+SVGElement.nonce	A secret word that lets a page's own code run.
+SVGElement.autofocus	Whether the page starts with the focus here.
+SVGElement.tabIndex	Its place in the order of the Tab key.
+SVGElement.focus	Gives the element the focus.
+SVGElement.blur	Takes the focus away.
+SVGGraphicsElement.transform	The steps of its `transform` attribute.
+SVGGeometryElement.pathLength	How long the author says the line is.
+SVGGeometryElement.getTotalLength	How long the line is.
+SVGGeometryElement.getPointAtLength	The point on the line at a distance from its start.
+SVGPolylineElement.points	The points of the line.
+SVGPolylineElement.animatedPoints	The same points, read-only.
+SVGPolygonElement.points	The points of the line.
+SVGPolygonElement.animatedPoints	The same points, read-only.
+SVGSVGElement.currentScale	How much the drawing is zoomed.
+SVGSVGElement.currentTranslate	How far the drawing is moved.
+SVGSVGElement.createSVGNumber	Makes a number that belongs to no element.
+SVGSVGElement.createSVGLength	Makes a length that belongs to no element.
+SVGSVGElement.createSVGAngle	Makes an angle that belongs to no element.
+SVGSVGElement.createSVGPoint	Makes a point that belongs to no element.
+SVGSVGElement.createSVGMatrix	Makes a matrix that changes nothing.
+SVGSVGElement.createSVGRect	Makes an empty rectangle that belongs to no element.
+SVGSVGElement.createSVGTransform	Makes a transform that changes nothing.
+SVGSVGElement.createSVGTransformFromMatrix	Makes a transform from a matrix.
+SVGSVGElement.getElementById	The element with an id in this drawing, or null.
+SVGSVGElement.deselectAll	Takes away the selection.
+SVGSVGElement.suspendRedraw	Does nothing. Old pages call it.
+SVGSVGElement.unsuspendRedraw	Does nothing. Old pages call it.
+SVGSVGElement.unsuspendRedrawAll	Does nothing. Old pages call it.
+SVGSVGElement.forceRedraw	Does nothing. Old pages call it.
+SVGTextContentElement.textLength	How long the author wants the text to be.
+SVGTextContentElement.lengthAdjust	What changes to make the text that long.
+SVGTextContentElement.LENGTHADJUST_UNKNOWN	Not a value that SVG knows.
+SVGTextContentElement.LENGTHADJUST_SPACING	The space between the letters changes.
+SVGTextContentElement.LENGTHADJUST_SPACINGANDGLYPHS	The space and the letters change.
+SVGTextPathElement.startOffset	How far along the path the text starts.
+SVGTextPathElement.method	How the letters follow the path.
+SVGTextPathElement.spacing	How the space between the letters follows the path.
+SVGTextPathElement.side	The side of the path that the text stands on.
+SVGTextPathElement.TEXTPATH_METHODTYPE_UNKNOWN	Not a value that SVG knows.
+SVGTextPathElement.TEXTPATH_METHODTYPE_ALIGN	Each letter is turned.
+SVGTextPathElement.TEXTPATH_METHODTYPE_STRETCH	Each letter is bent.
+SVGTextPathElement.TEXTPATH_SPACINGTYPE_UNKNOWN	Not a value that SVG knows.
+SVGTextPathElement.TEXTPATH_SPACINGTYPE_AUTO	The space may change to look good.
+SVGTextPathElement.TEXTPATH_SPACINGTYPE_EXACT	The space is as the text has it.
+SVGTextPathElement.TEXTPATH_SIDETYPE_UNKNOWN	Not a value that SVG knows.
+SVGTextPathElement.TEXTPATH_SIDETYPE_LEFT	The left side, seen along the path. The normal side.
+SVGTextPathElement.TEXTPATH_SIDETYPE_RIGHT	The right side. The text runs the other way.
+SVGAElement.type	The type of what the link leads to.
+SVGScriptElement.type	The language of the script.
+SVGStyleElement.type	The language of the styles.
+SVGStyleElement.title	The name of the style sheet.
+SVGAnimationElement.targetElement	The element that the animation is for, or null.
+SVGMarkerElement.refX	The point of the sign that sits on the line, from the left.
+SVGMarkerElement.refY	The point of the sign that sits on the line, from the top.
+SVGMarkerElement.markerWidth	How wide the sign is.
+SVGMarkerElement.markerHeight	How high the sign is.
+SVGMarkerElement.markerUnits	Whether the sign grows with the width of the line.
+SVGMarkerElement.orient	The `orient` attribute, as text.
+SVGMarkerElement.orientType	Whether the sign turns with the line.
+SVGMarkerElement.orientAngle	How far the sign is turned.
+SVGMarkerElement.setOrientToAuto	Lets the sign turn with the line.
+SVGMarkerElement.setOrientToAngle	Turns the sign to an angle.
+SVGMarkerElement.SVG_MARKERUNITS_UNKNOWN	Not a value that SVG knows.
+SVGMarkerElement.SVG_MARKERUNITS_USERSPACEONUSE	The sign has the units of the drawing.
+SVGMarkerElement.SVG_MARKERUNITS_STROKEWIDTH	The sign grows with the width of the line.
+SVGMarkerElement.SVG_MARKER_ORIENT_UNKNOWN	Not a value that SVG knows.
+SVGMarkerElement.SVG_MARKER_ORIENT_AUTO	The sign turns with the line.
+SVGMarkerElement.SVG_MARKER_ORIENT_ANGLE	The sign has an angle of its own.
+SVGMarkerElement.SVG_MARKER_ORIENT_AUTO_START_REVERSE	The sign turns with the line, and the first one looks back.
+SVGClipPathElement.clipPathUnits	What the numbers of the form count from.
+SVGClipPathElement.transform	The steps of its `transform` attribute.
+SVGMaskElement.maskUnits	What the place and size of the mask count from.
+SVGMaskElement.maskContentUnits	What the numbers inside the mask count from.
+SVGPatternElement.patternUnits	What the place and size of the tile count from.
+SVGPatternElement.patternContentUnits	What the numbers inside the tile count from.
+SVGPatternElement.patternTransform	The steps of the tile's own transform.
+SVGGradientElement.gradientUnits	What the numbers of the gradient count from.
+SVGGradientElement.gradientTransform	The steps of the gradient's own transform.
+SVGGradientElement.spreadMethod	What is drawn before the first colour and after the last.
+SVGGradientElement.SVG_SPREADMETHOD_UNKNOWN	Not a value that SVG knows.
+SVGGradientElement.SVG_SPREADMETHOD_PAD	The first and the last colour go on.
+SVGGradientElement.SVG_SPREADMETHOD_REFLECT	The colours go back and forth.
+SVGGradientElement.SVG_SPREADMETHOD_REPEAT	The colours start again.
+SVGStopElement.offset	Where the colour is, from 0 to 1.
+unitType	The unit.
+valueInSpecifiedUnits	The number in its own unit.
+valueAsString	The number and its unit, as text.
+newValueSpecifiedUnits	Sets the number and the unit.
+convertToSpecifiedUnits	Changes the unit and keeps what it means.
+SVGPoint.matrixTransform	The point after a transform.
+SVGMatrix.a	How much x grows.
+SVGMatrix.b	How much x moves y.
+SVGMatrix.c	How much y moves x.
+SVGMatrix.d	How much y grows.
+SVGMatrix.e	How far it moves to the right.
+SVGMatrix.f	How far it moves down.
+SVGMatrix.multiply	A new matrix that does the other one first, then this one.
+SVGMatrix.inverse	A new matrix that undoes this one.
+SVGMatrix.translate	A new matrix that also moves.
+SVGMatrix.scale	A new matrix that also makes bigger or smaller.
+SVGMatrix.scaleNonUniform	A new matrix that also grows across and down, each on its own.
+SVGMatrix.rotate	A new matrix that also turns, by an angle in degrees.
+SVGMatrix.rotateFromVector	A new matrix that also turns towards a point.
+SVGMatrix.flipX	A new matrix that also swaps left and right.
+SVGMatrix.flipY	A new matrix that also swaps top and bottom.
+SVGMatrix.skewX	A new matrix that also slants across.
+SVGMatrix.skewY	A new matrix that also slants down.
+SVGTransform.type	What kind of step it is.
+SVGTransform.matrix	The step as a matrix. Changing it changes the step.
+SVGTransform.angle	The angle of a turn or a slant, in degrees. 0 for the others.
+SVGTransform.setMatrix	Makes it a matrix.
+SVGTransform.setTranslate	Makes it a move.
+SVGTransform.setScale	Makes it bigger or smaller.
+SVGTransform.setRotate	Makes it a turn around a point.
+SVGTransform.setSkewX	Makes it slant across.
+SVGTransform.setSkewY	Makes it slant down.
+SVGTransform.SVG_TRANSFORM_UNKNOWN	Not a step that SVG knows.
+SVGTransform.SVG_TRANSFORM_MATRIX	`matrix()`.
+SVGTransform.SVG_TRANSFORM_TRANSLATE	`translate()`.
+SVGTransform.SVG_TRANSFORM_SCALE	`scale()`.
+SVGTransform.SVG_TRANSFORM_ROTATE	`rotate()`.
+SVGTransform.SVG_TRANSFORM_SKEWX	`skewX()`.
+SVGTransform.SVG_TRANSFORM_SKEWY	`skewY()`.
+SVGTransformList.createSVGTransformFromMatrix	Makes a step from a matrix. It is not in the list yet.
+SVGTransformList.consolidate	Makes one step of all steps and gives it, or null for an empty list.
+SVGPreserveAspectRatio.meetOrSlice	Whether all of the drawing shows, or it fills its place.
+SVGPreserveAspectRatio.SVG_MEETORSLICE_UNKNOWN	Not a value that SVG knows.
+SVGPreserveAspectRatio.SVG_MEETORSLICE_MEET	All of the drawing shows.
+SVGPreserveAspectRatio.SVG_MEETORSLICE_SLICE	The drawing fills its place and is cut.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_UNKNOWN	Not a value that SVG knows.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_NONE	The drawing is stretched.
+SVGUnitTypes.SVG_UNIT_TYPE_UNKNOWN	Not a value that SVG knows.
+SVGUnitTypes.SVG_UNIT_TYPE_USERSPACEONUSE	From the units of the drawing.
+SVGUnitTypes.SVG_UNIT_TYPE_OBJECTBOUNDINGBOX	From the box of the shape: 1 is all of it.
+SVGFilterElement.filterUnits	What the place and size of the filter count from.
+SVGFilterElement.primitiveUnits	What the numbers of the steps count from.
+SVGFEBlendElement.mode	How the two pictures are blended.
+SVGFEColorMatrixElement.type	What the numbers mean.
+SVGFEColorMatrixElement.values	The numbers.
+SVGComponentTransferFunctionElement.type	What kind of change it is.
+SVGComponentTransferFunctionElement.tableValues	The new values, for a table or steps.
+SVGComponentTransferFunctionElement.slope	How steep the line is, for a linear change.
+SVGComponentTransferFunctionElement.intercept	Where the line starts, for a linear change.
+SVGComponentTransferFunctionElement.amplitude	What a gamma change multiplies with.
+SVGComponentTransferFunctionElement.exponent	The power of a gamma change.
+SVGComponentTransferFunctionElement.offset	What a gamma change adds.
+SVGFECompositeElement.operator	How the two pictures are put together.
+SVGFECompositeElement.k1	The share of both pictures multiplied.
+SVGFECompositeElement.k2	The share of the first picture.
+SVGFECompositeElement.k3	The share of the second picture.
+SVGFECompositeElement.k4	What is added at the end.
+SVGFEConvolveMatrixElement.orderX	How many pixels the table is wide.
+SVGFEConvolveMatrixElement.orderY	How many pixels the table is high.
+SVGFEConvolveMatrixElement.kernelMatrix	The table of numbers.
+SVGFEConvolveMatrixElement.divisor	What the sum is divided by.
+SVGFEConvolveMatrixElement.bias	What is added at the end.
+SVGFEConvolveMatrixElement.targetX	Where in the table the pixel itself is, from the left.
+SVGFEConvolveMatrixElement.targetY	Where in the table the pixel itself is, from the top.
+SVGFEConvolveMatrixElement.preserveAlpha	Whether alpha stays as it is.
+edgeMode	What counts as the pixels outside the picture.
+kernelUnitLengthX	How far apart the pixels it reads are, across.
+kernelUnitLengthY	How far apart the pixels it reads are, down.
+surfaceScale	How high the surface is where the picture has full alpha.
+specularExponent	How sharp the shine is.
+SVGFESpotLightElement.specularExponent	How narrow the light is.
+SVGFEDiffuseLightingElement.diffuseConstant	How much light the surface gives back.
+SVGFESpecularLightingElement.specularConstant	How much light the surface gives back.
+SVGFEDistantLightElement.azimuth	The direction of the light around the picture, in degrees.
+SVGFEDistantLightElement.elevation	How high the light is above the picture, in degrees.
+SVGFESpotLightElement.pointsAtX	Where the light points to, from the left.
+SVGFESpotLightElement.pointsAtY	Where the light points to, from the top.
+SVGFESpotLightElement.pointsAtZ	Where the light points to, above the picture.
+SVGFESpotLightElement.limitingConeAngle	How wide the light is, in degrees.
+SVGFEDisplacementMapElement.scale	How far a pixel may move.
+SVGFEDisplacementMapElement.xChannelSelector	The colour that moves pixels across.
+SVGFEDisplacementMapElement.yChannelSelector	The colour that moves pixels down.
+stdDeviationX	How far it blurs across.
+stdDeviationY	How far it blurs down.
+setStdDeviation	Sets how far it blurs.
+SVGFEMorphologyElement.operator	Thicker or thinner.
+SVGFEMorphologyElement.radiusX	How much, across.
+SVGFEMorphologyElement.radiusY	How much, down.
+SVGFETurbulenceElement.type	The kind of noise.
+SVGFETurbulenceElement.baseFrequencyX	How fine the noise is across.
+SVGFETurbulenceElement.baseFrequencyY	How fine the noise is down.
+SVGFETurbulenceElement.numOctaves	How many layers of noise there are.
+SVGFETurbulenceElement.seed	The number the noise starts from. The same number gives the same noise.
+SVGFETurbulenceElement.stitchTiles	Whether tiles of the noise fit together.
+SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_UNKNOWN	Not a value that SVG knows.
+SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_FRACTALNOISE	Noise like clouds.
+SVGFETurbulenceElement.SVG_TURBULENCE_TYPE_TURBULENCE	Noise like marble.
+SVGFETurbulenceElement.SVG_STITCHTYPE_UNKNOWN	Not a value that SVG knows.
+SVGFETurbulenceElement.SVG_STITCHTYPE_STITCH	The tiles fit together.
+SVGFETurbulenceElement.SVG_STITCHTYPE_NOSTITCH	The tiles need not fit together.
+SVG_EDGEMODE_UNKNOWN	Not a value that SVG knows.
+SVG_EDGEMODE_DUPLICATE	The pixel at the edge goes on.
+SVG_EDGEMODE_WRAP	The picture starts again.
+SVG_EDGEMODE_NONE	Nothing: they are transparent.
+SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_UNKNOWN	Not a value that SVG knows.
+SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_ERODE	Thinner.
+SVGFEMorphologyElement.SVG_MORPHOLOGY_OPERATOR_DILATE	Thicker.
+SVGFEDisplacementMapElement.SVG_CHANNEL_UNKNOWN	Not a value that SVG knows.
+SVGFEDisplacementMapElement.SVG_CHANNEL_R	Red.
+SVGFEDisplacementMapElement.SVG_CHANNEL_G	Green.
+SVGFEDisplacementMapElement.SVG_CHANNEL_B	Blue.
+SVGFEDisplacementMapElement.SVG_CHANNEL_A	Alpha.
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_UNKNOWN	Not a value that SVG knows.
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_MATRIX	A full table of 20 numbers.
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_SATURATE	How strong the colours are.
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_HUEROTATE	How far to turn the colours, in degrees.
+SVGFEColorMatrixElement.SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA	How bright a colour is becomes its alpha.
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN	Not a value that SVG knows.
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY	No change.
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_TABLE	Lines between the values of the table.
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE	Steps, one for each value of the table.
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_LINEAR	A straight line.
+SVGComponentTransferFunctionElement.SVG_FECOMPONENTTRANSFER_TYPE_GAMMA	A curve.
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_UNKNOWN	Not a value that SVG knows.
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_OVER	The first picture over the second.
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_IN	The first picture, only where the second is.
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_OUT	The first picture, only where the second is not.
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_ATOP	The first picture over the second, only where the second is.
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_XOR	Each picture where the other is not.
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_ARITHMETIC	The sum that `k1` to `k4` describe.
+SVGFECompositeElement.SVG_FECOMPOSITE_OPERATOR_LIGHTER	Both pictures added.
+SVGLength.SVG_LENGTHTYPE_UNKNOWN	Not a unit that SVG knows.
+SVGLength.SVG_LENGTHTYPE_NUMBER	No unit.
+SVGLength.SVG_LENGTHTYPE_PERCENTAGE	`%`.
+SVGLength.SVG_LENGTHTYPE_EMS	`em`.
+SVGLength.SVG_LENGTHTYPE_EXS	`ex`.
+SVGLength.SVG_LENGTHTYPE_PX	`px`.
+SVGLength.SVG_LENGTHTYPE_CM	`cm`.
+SVGLength.SVG_LENGTHTYPE_MM	`mm`.
+SVGLength.SVG_LENGTHTYPE_IN	`in`.
+SVGLength.SVG_LENGTHTYPE_PT	`pt`.
+SVGLength.SVG_LENGTHTYPE_PC	`pc`.
+SVGAngle.SVG_ANGLETYPE_UNKNOWN	Not a unit that SVG knows.
+SVGAngle.SVG_ANGLETYPE_UNSPECIFIED	No unit, so degrees.
+SVGAngle.SVG_ANGLETYPE_DEG	`deg`.
+SVGAngle.SVG_ANGLETYPE_RAD	`rad`.
+SVGAngle.SVG_ANGLETYPE_GRAD	`grad`.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMIN	Top left.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMID	Middle left.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMINYMAX	Bottom left.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMIN	Top middle.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMID	The middle.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMIDYMAX	Bottom middle.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMIN	Top right.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMID	Middle right.
+SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_XMAXYMAX	Bottom right.
+SVGFEBlendElement.SVG_FEBLEND_MODE_UNKNOWN	Not a value that SVG knows.
+SVGFEBlendElement.SVG_FEBLEND_MODE_NORMAL	The first picture over the second.
+SVGFEBlendElement.SVG_FEBLEND_MODE_MULTIPLY	`multiply`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_SCREEN	`screen`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_DARKEN	`darken`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_LIGHTEN	`lighten`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_OVERLAY	`overlay`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR_DODGE	`color-dodge`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR_BURN	`color-burn`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_HARD_LIGHT	`hard-light`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_SOFT_LIGHT	`soft-light`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_DIFFERENCE	`difference`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_EXCLUSION	`exclusion`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_HUE	`hue`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_SATURATION	`saturation`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_COLOR	`color`.
+SVGFEBlendElement.SVG_FEBLEND_MODE_LUMINOSITY	`luminosity`.
+SVGFEBlendElement.x	The left edge of the part it works on.
+SVGFEBlendElement.y	The top edge of the part it works on.
+SVGFEColorMatrixElement.x	The left edge of the part it works on.
+SVGFEColorMatrixElement.y	The top edge of the part it works on.
+SVGFEComponentTransferElement.x	The left edge of the part it works on.
+SVGFEComponentTransferElement.y	The top edge of the part it works on.
+SVGFECompositeElement.x	The left edge of the part it works on.
+SVGFECompositeElement.y	The top edge of the part it works on.
+SVGFEConvolveMatrixElement.x	The left edge of the part it works on.
+SVGFEConvolveMatrixElement.y	The top edge of the part it works on.
+SVGFEDiffuseLightingElement.x	The left edge of the part it works on.
+SVGFEDiffuseLightingElement.y	The top edge of the part it works on.
+SVGFEDisplacementMapElement.x	The left edge of the part it works on.
+SVGFEDisplacementMapElement.y	The top edge of the part it works on.
+SVGFEDropShadowElement.x	The left edge of the part it works on.
+SVGFEDropShadowElement.y	The top edge of the part it works on.
+SVGFEFloodElement.x	The left edge of the part it works on.
+SVGFEFloodElement.y	The top edge of the part it works on.
+SVGFEGaussianBlurElement.x	The left edge of the part it works on.
+SVGFEGaussianBlurElement.y	The top edge of the part it works on.
+SVGFEImageElement.x	The left edge of the part it works on.
+SVGFEImageElement.y	The top edge of the part it works on.
+SVGFEMergeElement.x	The left edge of the part it works on.
+SVGFEMergeElement.y	The top edge of the part it works on.
+SVGFEMorphologyElement.x	The left edge of the part it works on.
+SVGFEMorphologyElement.y	The top edge of the part it works on.
+SVGFEOffsetElement.x	The left edge of the part it works on.
+SVGFEOffsetElement.y	The top edge of the part it works on.
+SVGFEPointLightElement.x	Where the light is, from the left.
+SVGFEPointLightElement.y	Where the light is, from the top.
+SVGFESpecularLightingElement.x	The left edge of the part it works on.
+SVGFESpecularLightingElement.y	The top edge of the part it works on.
+SVGFESpotLightElement.x	Where the light is, from the left.
+SVGFESpotLightElement.y	Where the light is, from the top.
+SVGFETileElement.x	The left edge of the part it works on.
+SVGFETileElement.y	The top edge of the part it works on.
+SVGFETurbulenceElement.x	The left edge of the part it works on.
+SVGFETurbulenceElement.y	The top edge of the part it works on.
+SVGFilterElement.x	The left edge of the part it works on.
+SVGFilterElement.y	The top edge of the part it works on.
+SVGForeignObjectElement.x	The left edge.
+SVGForeignObjectElement.y	The top edge.
+SVGImageElement.x	The left edge.
+SVGImageElement.y	The top edge.
+SVGMaskElement.x	The left edge of the part it works on.
+SVGMaskElement.y	The top edge of the part it works on.
+SVGPatternElement.x	The left edge.
+SVGPatternElement.y	The top edge.
+SVGPoint.x	How far from the left.
+SVGPoint.y	How far from the top.
+SVGRect.x	The left edge.
+SVGRect.y	The top edge.
+SVGRectElement.x	The left edge.
+SVGRectElement.y	The top edge.
+SVGSVGElement.x	The left edge.
+SVGSVGElement.y	The top edge.
+SVGTextPositioningElement.x	Where the letters stand, from the left.
+SVGTextPositioningElement.y	Where the letters stand, from the top.
+SVGUseElement.x	The left edge.
+SVGUseElement.y	The top edge.

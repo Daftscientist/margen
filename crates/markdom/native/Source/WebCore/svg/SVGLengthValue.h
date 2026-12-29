@@ -63,6 +63,15 @@ enum class ShouldConvertNumberToPxLength : bool { No, Yes };
 class SVGLengthValue {
     WTF_MAKE_TZONE_ALLOCATED(SVGLengthValue);
 public:
+    // A value with var() or env(), as written. Its number is known to the cascade only: the value reads as 0, of unknown
+    // type (SVG 2, "Interface SVGLength").
+    struct UnresolvedText {
+        String text;
+        friend bool operator==(const UnresolvedText&, const UnresolvedText&) = default;
+    };
+
+    using Value = Variant<CSS::Number<>, CSS::LengthPercentage<CSS::AllUnzoomed>, UnresolvedText>;
+
     SVGLengthValue(SVGLengthMode = SVGLengthMode::Other, const String& valueAsString = { });
     SVGLengthValue(float valueInSpecifiedUnits, SVGLengthType, SVGLengthMode = SVGLengthMode::Other);
     SVGLengthValue(const SVGLengthContext&, float, SVGLengthType = SVGLengthType::Number, SVGLengthMode = SVGLengthMode::Other);
@@ -95,7 +104,7 @@ public:
     friend bool operator==(SVGLengthValue, SVGLengthValue) = default;
 
 private:
-    Variant<CSS::Number<>, CSS::LengthPercentage<CSS::AllUnzoomed>> m_value;
+    Value m_value;
     SVGLengthMode m_lengthMode { SVGLengthMode::Other };
 };
 

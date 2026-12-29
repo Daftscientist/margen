@@ -252,7 +252,10 @@ bool PathTraversalState::finalizeAppendPathElement()
             if (!direction.isZero())
                 tangentSlope = FloatPoint(direction).slopeAngleRadians();
         }
-        m_current.move(offset * cosf(slope), offset * sinf(slope));
+        // In double, so that a point on a straight edge stays on it: the cosine of a float's right angle is not 0.
+        auto direction = m_current - m_previous;
+        if (double length = std::hypot(direction.width(), direction.height()))
+            m_current.move(offset * (direction.width() / length), offset * (direction.height() / length));
 
         if (!m_isZeroVector && !m_desiredLength)
             m_isZeroVector = true;

@@ -5,7 +5,7 @@
 
 declare module "margen" {
     import type { Animation, DocumentTimeline, GetAnimationsOptions, Keyframe, KeyframeAnimationOptions } from "@margen/animtimeline";
-    import type { CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions } from "@margen/boxlayout";
+    import type { CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMMatrix2DInit, DOMPointInit, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions } from "@margen/boxlayout";
     import type { CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, StyleSheet, StyleSheetList } from "@margen/cssstyle";
     import type { Selection } from "@margen/pagerun";
     /** The `BatchCallback` callback. */
@@ -146,6 +146,17 @@ declare module "margen" {
         /** Default: false. */ ctrlKey?: boolean;
         /** Default: false. */ altKey?: boolean;
         /** Default: false. */ metaKey?: boolean;
+    }
+
+    /** The `SVGPathDataSettings` dictionary: members left out take their defaults. */
+    export interface SVGPathDataSettings {
+        /** Default: false. */ normalize?: boolean;
+    }
+
+    /** The `SVGPathSegment` dictionary: members left out take their defaults. */
+    export interface SVGPathSegment {
+        type: string;
+        values: number[];
     }
 
     /** The `ShadowRootInit` dictionary: members left out take their defaults. */
@@ -1457,6 +1468,1421 @@ declare module "margen" {
          * @see https://developer.mozilla.org/en-US/docs/Web/API/NodeList/length
          */
         readonly length: number;
+    }
+
+    /**
+     * The `SVGAngle` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html
+     * @see https://dom.spec.whatwg.org/#interface-svgangle
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAngle
+     */
+    export class SVGAngle {
+        /**
+         * The `SVG_ANGLETYPE_UNKNOWN` constant of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#SVG_ANGLETYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_unknown
+         */
+        readonly SVG_ANGLETYPE_UNKNOWN: 0;
+        /**
+         * The `SVG_ANGLETYPE_UNSPECIFIED` constant of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#SVG_ANGLETYPE_UNSPECIFIED
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_unspecified
+         */
+        readonly SVG_ANGLETYPE_UNSPECIFIED: 1;
+        /**
+         * The `SVG_ANGLETYPE_DEG` constant of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#SVG_ANGLETYPE_DEG
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_deg
+         */
+        readonly SVG_ANGLETYPE_DEG: 2;
+        /**
+         * The `SVG_ANGLETYPE_RAD` constant of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#SVG_ANGLETYPE_RAD
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_rad
+         */
+        readonly SVG_ANGLETYPE_RAD: 3;
+        /**
+         * The `SVG_ANGLETYPE_GRAD` constant of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#SVG_ANGLETYPE_GRAD
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_grad
+         */
+        readonly SVG_ANGLETYPE_GRAD: 4;
+        /**
+         * The `unitType` property of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#unitType
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-unittype
+         */
+        readonly unitType: number;
+        /**
+         * The `value` property of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#value
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-value
+         */
+        value: number;
+        /**
+         * The `valueInSpecifiedUnits` property of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#valueInSpecifiedUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-valueinspecifiedunits
+         */
+        valueInSpecifiedUnits: number;
+        /**
+         * The `valueAsString` property of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#valueAsString
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-valueasstring
+         */
+        valueAsString: string;
+        /**
+         * The `newValueSpecifiedUnits` method of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#newValueSpecifiedUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-newvaluespecifiedunits
+         */
+        newValueSpecifiedUnits(unitType: number, valueInSpecifiedUnits: number): void;
+        /**
+         * The `convertToSpecifiedUnits` method of `SVGAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAngle.html#convertToSpecifiedUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgangle-converttospecifiedunits
+         */
+        convertToSpecifiedUnits(unitType: number): void;
+    }
+
+    /**
+     * The `SVGAnimatedAngle` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedAngle.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedangle
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedAngle
+     */
+    export class SVGAnimatedAngle {
+        /**
+         * The `baseVal` property of `SVGAnimatedAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedAngle.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedangle-baseval
+         */
+        readonly baseVal: SVGAngle;
+        /**
+         * The `animVal` property of `SVGAnimatedAngle`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedAngle.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedangle-animval
+         */
+        readonly animVal: SVGAngle;
+    }
+
+    /**
+     * The `SVGAnimatedBoolean` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedBoolean.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedboolean
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedBoolean
+     */
+    export class SVGAnimatedBoolean {
+        /**
+         * The `baseVal` property of `SVGAnimatedBoolean`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedBoolean.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedboolean-baseval
+         */
+        baseVal: boolean;
+        /**
+         * The `animVal` property of `SVGAnimatedBoolean`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedBoolean.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedboolean-animval
+         */
+        readonly animVal: boolean;
+    }
+
+    /**
+     * The `SVGAnimatedEnumeration` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedEnumeration.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedenumeration
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedEnumeration
+     */
+    export class SVGAnimatedEnumeration {
+        /**
+         * The `baseVal` property of `SVGAnimatedEnumeration`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedEnumeration.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedenumeration-baseval
+         */
+        baseVal: number;
+        /**
+         * The `animVal` property of `SVGAnimatedEnumeration`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedEnumeration.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedenumeration-animval
+         */
+        readonly animVal: number;
+    }
+
+    /**
+     * The `SVGAnimatedInteger` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedInteger.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedinteger
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedInteger
+     */
+    export class SVGAnimatedInteger {
+        /**
+         * The `baseVal` property of `SVGAnimatedInteger`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedInteger.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedinteger-baseval
+         */
+        baseVal: number;
+        /**
+         * The `animVal` property of `SVGAnimatedInteger`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedInteger.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedinteger-animval
+         */
+        readonly animVal: number;
+    }
+
+    /**
+     * The `SVGAnimatedLength` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedLength.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedlength
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedLength
+     */
+    export class SVGAnimatedLength {
+        /**
+         * The `baseVal` property of `SVGAnimatedLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedLength.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedlength-baseval
+         */
+        readonly baseVal: SVGLength;
+        /**
+         * The `animVal` property of `SVGAnimatedLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedLength.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedlength-animval
+         */
+        readonly animVal: SVGLength;
+    }
+
+    /**
+     * The `SVGAnimatedLengthList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedLengthList.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedlengthlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedLengthList
+     */
+    export class SVGAnimatedLengthList {
+        /**
+         * The `baseVal` property of `SVGAnimatedLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedLengthList.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedlengthlist-baseval
+         */
+        readonly baseVal: SVGLengthList;
+        /**
+         * The `animVal` property of `SVGAnimatedLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedLengthList.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedlengthlist-animval
+         */
+        readonly animVal: SVGLengthList;
+    }
+
+    /**
+     * The `SVGAnimatedNumber` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedNumber.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatednumber
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedNumber
+     */
+    export class SVGAnimatedNumber {
+        /**
+         * The `baseVal` property of `SVGAnimatedNumber`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedNumber.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatednumber-baseval
+         */
+        baseVal: number;
+        /**
+         * The `animVal` property of `SVGAnimatedNumber`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedNumber.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatednumber-animval
+         */
+        readonly animVal: number;
+    }
+
+    /**
+     * The `SVGAnimatedNumberList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedNumberList.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatednumberlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedNumberList
+     */
+    export class SVGAnimatedNumberList {
+        /**
+         * The `baseVal` property of `SVGAnimatedNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedNumberList.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatednumberlist-baseval
+         */
+        readonly baseVal: SVGNumberList;
+        /**
+         * The `animVal` property of `SVGAnimatedNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedNumberList.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatednumberlist-animval
+         */
+        readonly animVal: SVGNumberList;
+    }
+
+    /**
+     * The `SVGAnimatedPreserveAspectRatio` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedPreserveAspectRatio.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedpreserveaspectratio
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedPreserveAspectRatio
+     */
+    export class SVGAnimatedPreserveAspectRatio {
+        /**
+         * The `baseVal` property of `SVGAnimatedPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedPreserveAspectRatio.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedpreserveaspectratio-baseval
+         */
+        readonly baseVal: SVGPreserveAspectRatio;
+        /**
+         * The `animVal` property of `SVGAnimatedPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedPreserveAspectRatio.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedpreserveaspectratio-animval
+         */
+        readonly animVal: SVGPreserveAspectRatio;
+    }
+
+    /**
+     * The `SVGAnimatedRect` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedRect.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedrect
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedRect
+     */
+    export class SVGAnimatedRect {
+        /**
+         * The `baseVal` property of `SVGAnimatedRect`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedRect.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedrect-baseval
+         */
+        readonly baseVal: SVGRect;
+        /**
+         * The `animVal` property of `SVGAnimatedRect`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedRect.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedrect-animval
+         */
+        readonly animVal: SVGRect;
+    }
+
+    /**
+     * The `SVGAnimatedString` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedString.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedstring
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedString
+     */
+    export class SVGAnimatedString {
+        /**
+         * The `baseVal` property of `SVGAnimatedString`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedString.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedstring-baseval
+         */
+        baseVal: string;
+        /**
+         * The `animVal` property of `SVGAnimatedString`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedString.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedstring-animval
+         */
+        readonly animVal: string;
+    }
+
+    /**
+     * The `SVGAnimatedTransformList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedTransformList.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatedtransformlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedTransformList
+     */
+    export class SVGAnimatedTransformList {
+        /**
+         * The `baseVal` property of `SVGAnimatedTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedTransformList.html#baseVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedtransformlist-baseval
+         */
+        readonly baseVal: SVGTransformList;
+        /**
+         * The `animVal` property of `SVGAnimatedTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimatedTransformList.html#animVal
+         * @see https://dom.spec.whatwg.org/#dom-svganimatedtransformlist-animval
+         */
+        readonly animVal: SVGTransformList;
+    }
+
+    /**
+     * The `SVGLength` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html
+     * @see https://dom.spec.whatwg.org/#interface-svglength
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGLength
+     */
+    export class SVGLength {
+        /**
+         * The `SVG_LENGTHTYPE_UNKNOWN` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_unknown
+         */
+        readonly SVG_LENGTHTYPE_UNKNOWN: 0;
+        /**
+         * The `SVG_LENGTHTYPE_NUMBER` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_NUMBER
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_number
+         */
+        readonly SVG_LENGTHTYPE_NUMBER: 1;
+        /**
+         * The `SVG_LENGTHTYPE_PERCENTAGE` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_PERCENTAGE
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_percentage
+         */
+        readonly SVG_LENGTHTYPE_PERCENTAGE: 2;
+        /**
+         * The `SVG_LENGTHTYPE_EMS` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_EMS
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_ems
+         */
+        readonly SVG_LENGTHTYPE_EMS: 3;
+        /**
+         * The `SVG_LENGTHTYPE_EXS` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_EXS
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_exs
+         */
+        readonly SVG_LENGTHTYPE_EXS: 4;
+        /**
+         * The `SVG_LENGTHTYPE_PX` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_PX
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_px
+         */
+        readonly SVG_LENGTHTYPE_PX: 5;
+        /**
+         * The `SVG_LENGTHTYPE_CM` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_CM
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_cm
+         */
+        readonly SVG_LENGTHTYPE_CM: 6;
+        /**
+         * The `SVG_LENGTHTYPE_MM` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_MM
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_mm
+         */
+        readonly SVG_LENGTHTYPE_MM: 7;
+        /**
+         * The `SVG_LENGTHTYPE_IN` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_IN
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_in
+         */
+        readonly SVG_LENGTHTYPE_IN: 8;
+        /**
+         * The `SVG_LENGTHTYPE_PT` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_PT
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_pt
+         */
+        readonly SVG_LENGTHTYPE_PT: 9;
+        /**
+         * The `SVG_LENGTHTYPE_PC` constant of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#SVG_LENGTHTYPE_PC
+         * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_pc
+         */
+        readonly SVG_LENGTHTYPE_PC: 10;
+        /**
+         * The `unitType` property of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#unitType
+         * @see https://dom.spec.whatwg.org/#dom-svglength-unittype
+         */
+        readonly unitType: number;
+        /**
+         * The `value` property of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#value
+         * @see https://dom.spec.whatwg.org/#dom-svglength-value
+         */
+        value: number;
+        /**
+         * The `valueInSpecifiedUnits` property of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#valueInSpecifiedUnits
+         * @see https://dom.spec.whatwg.org/#dom-svglength-valueinspecifiedunits
+         */
+        valueInSpecifiedUnits: number;
+        /**
+         * The `valueAsString` property of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#valueAsString
+         * @see https://dom.spec.whatwg.org/#dom-svglength-valueasstring
+         */
+        valueAsString: string;
+        /**
+         * The `newValueSpecifiedUnits` method of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#newValueSpecifiedUnits
+         * @see https://dom.spec.whatwg.org/#dom-svglength-newvaluespecifiedunits
+         */
+        newValueSpecifiedUnits(unitType: number, valueInSpecifiedUnits: number): void;
+        /**
+         * The `convertToSpecifiedUnits` method of `SVGLength`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLength.html#convertToSpecifiedUnits
+         * @see https://dom.spec.whatwg.org/#dom-svglength-converttospecifiedunits
+         */
+        convertToSpecifiedUnits(unitType: number): void;
+    }
+
+    /**
+     * The `SVGLengthList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html
+     * @see https://dom.spec.whatwg.org/#interface-svglengthlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGLengthList
+     */
+    export class SVGLengthList {
+        /**
+         * The `length` property of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#length
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-length
+         */
+        readonly length: number;
+        /**
+         * The `numberOfItems` property of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#numberOfItems
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-numberofitems
+         */
+        readonly numberOfItems: number;
+        /**
+         * The `clear` method of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#clear
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-clear
+         */
+        clear(): void;
+        /**
+         * The `initialize` method of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#initialize
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-initialize
+         */
+        initialize(newItem: SVGLength): SVGLength;
+        /**
+         * The `getItem` method of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#getItem
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-getitem
+         */
+        getItem(index: number): SVGLength;
+        /**
+         * The `insertItemBefore` method of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#insertItemBefore
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-insertitembefore
+         */
+        insertItemBefore(newItem: SVGLength, index: number): SVGLength;
+        /**
+         * The `replaceItem` method of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#replaceItem
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-replaceitem
+         */
+        replaceItem(newItem: SVGLength, index: number): SVGLength;
+        /**
+         * The `removeItem` method of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#removeItem
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-removeitem
+         */
+        removeItem(index: number): SVGLength;
+        /**
+         * The `appendItem` method of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#appendItem
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-appenditem
+         */
+        appendItem(newItem: SVGLength): SVGLength;
+        /**
+         * The `setItem` method of `SVGLengthList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLengthList.html#setItem
+         * @see https://dom.spec.whatwg.org/#dom-svglengthlist-setitem
+         */
+        setItem(index: number, newItem: SVGLength): void;
+    }
+
+    /**
+     * The `SVGMatrix` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html
+     * @see https://dom.spec.whatwg.org/#interface-svgmatrix
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMatrix
+     */
+    export class SVGMatrix {
+        /**
+         * The `a` property of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#a
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-a
+         */
+        a: number;
+        /**
+         * The `b` property of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#b
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-b
+         */
+        b: number;
+        /**
+         * The `c` property of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#c
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-c
+         */
+        c: number;
+        /**
+         * The `d` property of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#d
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-d
+         */
+        d: number;
+        /**
+         * The `e` property of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#e
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-e
+         */
+        e: number;
+        /**
+         * The `f` property of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#f
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-f
+         */
+        f: number;
+        /**
+         * The `inverse` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#inverse
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-inverse
+         */
+        inverse(): SVGMatrix;
+        /**
+         * The `translate` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#translate
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-translate
+         */
+        translate(x: number, y: number): SVGMatrix;
+        /**
+         * The `scale` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#scale
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-scale
+         */
+        scale(scaleFactor: number): SVGMatrix;
+        /**
+         * The `scaleNonUniform` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#scaleNonUniform
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-scalenonuniform
+         */
+        scaleNonUniform(scaleFactorX: number, scaleFactorY: number): SVGMatrix;
+        /**
+         * The `rotate` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#rotate
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-rotate
+         */
+        rotate(angle: number): SVGMatrix;
+        /**
+         * The `rotateFromVector` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#rotateFromVector
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-rotatefromvector
+         */
+        rotateFromVector(x: number, y: number): SVGMatrix;
+        /**
+         * The `flipX` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#flipX
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-flipx
+         */
+        flipX(): SVGMatrix;
+        /**
+         * The `flipY` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#flipY
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-flipy
+         */
+        flipY(): SVGMatrix;
+        /**
+         * The `skewX` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#skewX
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-skewx
+         */
+        skewX(angle: number): SVGMatrix;
+        /**
+         * The `skewY` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#skewY
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-skewy
+         */
+        skewY(angle: number): SVGMatrix;
+        /**
+         * The `multiply` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#multiply
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-multiply
+         */
+        multiply(secondMatrix: SVGMatrix): SVGMatrix;
+        /**
+         * The `multiply` method of `SVGMatrix`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMatrix.html#multiply
+         * @see https://dom.spec.whatwg.org/#dom-svgmatrix-multiply
+         */
+        multiply(other?: DOMMatrix2DInit): SVGMatrix;
+    }
+
+    /**
+     * The `SVGNumber` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGNumber.html
+     * @see https://dom.spec.whatwg.org/#interface-svgnumber
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGNumber
+     */
+    export class SVGNumber {
+        /**
+         * The `value` property of `SVGNumber`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumber.html#value
+         * @see https://dom.spec.whatwg.org/#dom-svgnumber-value
+         */
+        value: number;
+    }
+
+    /**
+     * The `SVGNumberList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html
+     * @see https://dom.spec.whatwg.org/#interface-svgnumberlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGNumberList
+     */
+    export class SVGNumberList {
+        /**
+         * The `length` property of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#length
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-length
+         */
+        readonly length: number;
+        /**
+         * The `numberOfItems` property of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#numberOfItems
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-numberofitems
+         */
+        readonly numberOfItems: number;
+        /**
+         * The `clear` method of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#clear
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-clear
+         */
+        clear(): void;
+        /**
+         * The `initialize` method of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#initialize
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-initialize
+         */
+        initialize(newItem: SVGNumber): SVGNumber;
+        /**
+         * The `getItem` method of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#getItem
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-getitem
+         */
+        getItem(index: number): SVGNumber;
+        /**
+         * The `insertItemBefore` method of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#insertItemBefore
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-insertitembefore
+         */
+        insertItemBefore(newItem: SVGNumber, index: number): SVGNumber;
+        /**
+         * The `replaceItem` method of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#replaceItem
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-replaceitem
+         */
+        replaceItem(newItem: SVGNumber, index: number): SVGNumber;
+        /**
+         * The `removeItem` method of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#removeItem
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-removeitem
+         */
+        removeItem(index: number): SVGNumber;
+        /**
+         * The `appendItem` method of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#appendItem
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-appenditem
+         */
+        appendItem(newItem: SVGNumber): SVGNumber;
+        /**
+         * The `setItem` method of `SVGNumberList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGNumberList.html#setItem
+         * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-setitem
+         */
+        setItem(index: number, newItem: SVGNumber): void;
+    }
+
+    /**
+     * The `SVGPoint` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGPoint.html
+     * @see https://dom.spec.whatwg.org/#interface-svgpoint
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPoint
+     */
+    export class SVGPoint {
+        /**
+         * The `x` property of `SVGPoint`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPoint.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgpoint-x
+         */
+        x: number;
+        /**
+         * The `y` property of `SVGPoint`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPoint.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgpoint-y
+         */
+        y: number;
+        /**
+         * The `matrixTransform` method of `SVGPoint`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPoint.html#matrixTransform
+         * @see https://dom.spec.whatwg.org/#dom-svgpoint-matrixtransform
+         */
+        matrixTransform(matrix: SVGMatrix): SVGPoint;
+    }
+
+    /**
+     * The `SVGPointList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html
+     * @see https://dom.spec.whatwg.org/#interface-svgpointlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPointList
+     */
+    export class SVGPointList {
+        /**
+         * The `length` property of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#length
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-length
+         */
+        readonly length: number;
+        /**
+         * The `numberOfItems` property of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#numberOfItems
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-numberofitems
+         */
+        readonly numberOfItems: number;
+        /**
+         * The `clear` method of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#clear
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-clear
+         */
+        clear(): void;
+        /**
+         * The `initialize` method of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#initialize
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-initialize
+         */
+        initialize(newItem: SVGPoint): SVGPoint;
+        /**
+         * The `getItem` method of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#getItem
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-getitem
+         */
+        getItem(index: number): SVGPoint;
+        /**
+         * The `insertItemBefore` method of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#insertItemBefore
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-insertitembefore
+         */
+        insertItemBefore(newItem: SVGPoint, index: number): SVGPoint;
+        /**
+         * The `replaceItem` method of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#replaceItem
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-replaceitem
+         */
+        replaceItem(newItem: SVGPoint, index: number): SVGPoint;
+        /**
+         * The `removeItem` method of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#removeItem
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-removeitem
+         */
+        removeItem(index: number): SVGPoint;
+        /**
+         * The `appendItem` method of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#appendItem
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-appenditem
+         */
+        appendItem(newItem: SVGPoint): SVGPoint;
+        /**
+         * The `setItem` method of `SVGPointList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPointList.html#setItem
+         * @see https://dom.spec.whatwg.org/#dom-svgpointlist-setitem
+         */
+        setItem(index: number, newItem: SVGPoint): void;
+    }
+
+    /**
+     * The `SVGPreserveAspectRatio` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html
+     * @see https://dom.spec.whatwg.org/#interface-svgpreserveaspectratio
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPreserveAspectRatio
+     */
+    export class SVGPreserveAspectRatio {
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_UNKNOWN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_unknown
+         */
+        readonly SVG_PRESERVEASPECTRATIO_UNKNOWN: 0;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_NONE` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_NONE
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_none
+         */
+        readonly SVG_PRESERVEASPECTRATIO_NONE: 1;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMINYMIN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMINYMIN
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xminymin
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMINYMIN: 2;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMIDYMIN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMIDYMIN
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmidymin
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMIDYMIN: 3;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMAXYMIN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMAXYMIN
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmaxymin
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMAXYMIN: 4;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMINYMID` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMINYMID
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xminymid
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMINYMID: 5;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMIDYMID` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMIDYMID
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmidymid
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMIDYMID: 6;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMAXYMID` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMAXYMID
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmaxymid
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMAXYMID: 7;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMINYMAX` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMINYMAX
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xminymax
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMINYMAX: 8;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMIDYMAX` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMIDYMAX
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmidymax
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMIDYMAX: 9;
+        /**
+         * The `SVG_PRESERVEASPECTRATIO_XMAXYMAX` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMAXYMAX
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmaxymax
+         */
+        readonly SVG_PRESERVEASPECTRATIO_XMAXYMAX: 10;
+        /**
+         * The `SVG_MEETORSLICE_UNKNOWN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_MEETORSLICE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_meetorslice_unknown
+         */
+        readonly SVG_MEETORSLICE_UNKNOWN: 0;
+        /**
+         * The `SVG_MEETORSLICE_MEET` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_MEETORSLICE_MEET
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_meetorslice_meet
+         */
+        readonly SVG_MEETORSLICE_MEET: 1;
+        /**
+         * The `SVG_MEETORSLICE_SLICE` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#SVG_MEETORSLICE_SLICE
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_meetorslice_slice
+         */
+        readonly SVG_MEETORSLICE_SLICE: 2;
+        /**
+         * The `align` property of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#align
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-align
+         */
+        align: number;
+        /**
+         * The `meetOrSlice` property of `SVGPreserveAspectRatio`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPreserveAspectRatio.html#meetOrSlice
+         * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-meetorslice
+         */
+        meetOrSlice: number;
+    }
+
+    /**
+     * The `SVGRect` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGRect.html
+     * @see https://dom.spec.whatwg.org/#interface-svgrect
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGRect
+     */
+    export class SVGRect {
+        /**
+         * The `x` property of `SVGRect`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRect.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgrect-x
+         */
+        x: number;
+        /**
+         * The `y` property of `SVGRect`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRect.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgrect-y
+         */
+        y: number;
+        /**
+         * The `width` property of `SVGRect`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRect.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgrect-width
+         */
+        width: number;
+        /**
+         * The `height` property of `SVGRect`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRect.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgrect-height
+         */
+        height: number;
+    }
+
+    /**
+     * The `SVGStringList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html
+     * @see https://dom.spec.whatwg.org/#interface-svgstringlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGStringList
+     */
+    export class SVGStringList {
+        /**
+         * The `length` property of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#length
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-length
+         */
+        readonly length: number;
+        /**
+         * The `numberOfItems` property of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#numberOfItems
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-numberofitems
+         */
+        readonly numberOfItems: number;
+        /**
+         * The `clear` method of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#clear
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-clear
+         */
+        clear(): void;
+        /**
+         * The `initialize` method of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#initialize
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-initialize
+         */
+        initialize(newItem: string): string;
+        /**
+         * The `getItem` method of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#getItem
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-getitem
+         */
+        getItem(index: number): string;
+        /**
+         * The `insertItemBefore` method of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#insertItemBefore
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-insertitembefore
+         */
+        insertItemBefore(newItem: string, index: number): string;
+        /**
+         * The `replaceItem` method of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#replaceItem
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-replaceitem
+         */
+        replaceItem(newItem: string, index: number): string;
+        /**
+         * The `removeItem` method of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#removeItem
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-removeitem
+         */
+        removeItem(index: number): string;
+        /**
+         * The `appendItem` method of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#appendItem
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-appenditem
+         */
+        appendItem(newItem: string): string;
+        /**
+         * The `setItem` method of `SVGStringList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStringList.html#setItem
+         * @see https://dom.spec.whatwg.org/#dom-svgstringlist-setitem
+         */
+        setItem(index: number, newItem: string): void;
+    }
+
+    /**
+     * The `SVGTransform` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html
+     * @see https://dom.spec.whatwg.org/#interface-svgtransform
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTransform
+     */
+    export class SVGTransform {
+        /**
+         * The `SVG_TRANSFORM_UNKNOWN` constant of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#SVG_TRANSFORM_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_unknown
+         */
+        readonly SVG_TRANSFORM_UNKNOWN: 0;
+        /**
+         * The `SVG_TRANSFORM_MATRIX` constant of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#SVG_TRANSFORM_MATRIX
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_matrix
+         */
+        readonly SVG_TRANSFORM_MATRIX: 1;
+        /**
+         * The `SVG_TRANSFORM_TRANSLATE` constant of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#SVG_TRANSFORM_TRANSLATE
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_translate
+         */
+        readonly SVG_TRANSFORM_TRANSLATE: 2;
+        /**
+         * The `SVG_TRANSFORM_SCALE` constant of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#SVG_TRANSFORM_SCALE
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_scale
+         */
+        readonly SVG_TRANSFORM_SCALE: 3;
+        /**
+         * The `SVG_TRANSFORM_ROTATE` constant of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#SVG_TRANSFORM_ROTATE
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_rotate
+         */
+        readonly SVG_TRANSFORM_ROTATE: 4;
+        /**
+         * The `SVG_TRANSFORM_SKEWX` constant of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#SVG_TRANSFORM_SKEWX
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_skewx
+         */
+        readonly SVG_TRANSFORM_SKEWX: 5;
+        /**
+         * The `SVG_TRANSFORM_SKEWY` constant of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#SVG_TRANSFORM_SKEWY
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_skewy
+         */
+        readonly SVG_TRANSFORM_SKEWY: 6;
+        /**
+         * The `type` property of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#type
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-type
+         */
+        readonly type: number;
+        /**
+         * The `matrix` property of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#matrix
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-matrix
+         */
+        readonly matrix: SVGMatrix;
+        /**
+         * The `angle` property of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#angle
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-angle
+         */
+        readonly angle: number;
+        /**
+         * The `setMatrix` method of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#setMatrix
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-setmatrix
+         */
+        setMatrix(matrix?: DOMMatrix2DInit): void;
+        /**
+         * The `setTranslate` method of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#setTranslate
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-settranslate
+         */
+        setTranslate(tx: number, ty: number): void;
+        /**
+         * The `setScale` method of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#setScale
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-setscale
+         */
+        setScale(sx: number, sy: number): void;
+        /**
+         * The `setRotate` method of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#setRotate
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-setrotate
+         */
+        setRotate(angle: number, cx: number, cy: number): void;
+        /**
+         * The `setSkewX` method of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#setSkewX
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-setskewx
+         */
+        setSkewX(angle: number): void;
+        /**
+         * The `setSkewY` method of `SVGTransform`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransform.html#setSkewY
+         * @see https://dom.spec.whatwg.org/#dom-svgtransform-setskewy
+         */
+        setSkewY(angle: number): void;
+    }
+
+    /**
+     * The `SVGTransformList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html
+     * @see https://dom.spec.whatwg.org/#interface-svgtransformlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTransformList
+     */
+    export class SVGTransformList {
+        /**
+         * The `length` property of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#length
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-length
+         */
+        readonly length: number;
+        /**
+         * The `numberOfItems` property of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#numberOfItems
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-numberofitems
+         */
+        readonly numberOfItems: number;
+        /**
+         * The `clear` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#clear
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-clear
+         */
+        clear(): void;
+        /**
+         * The `initialize` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#initialize
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-initialize
+         */
+        initialize(newItem: SVGTransform): SVGTransform;
+        /**
+         * The `getItem` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#getItem
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-getitem
+         */
+        getItem(index: number): SVGTransform;
+        /**
+         * The `insertItemBefore` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#insertItemBefore
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-insertitembefore
+         */
+        insertItemBefore(newItem: SVGTransform, index: number): SVGTransform;
+        /**
+         * The `replaceItem` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#replaceItem
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-replaceitem
+         */
+        replaceItem(newItem: SVGTransform, index: number): SVGTransform;
+        /**
+         * The `removeItem` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#removeItem
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-removeitem
+         */
+        removeItem(index: number): SVGTransform;
+        /**
+         * The `appendItem` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#appendItem
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-appenditem
+         */
+        appendItem(newItem: SVGTransform): SVGTransform;
+        /**
+         * The `createSVGTransformFromMatrix` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#createSVGTransformFromMatrix
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-createsvgtransformfrommatrix
+         */
+        createSVGTransformFromMatrix(matrix?: DOMMatrix2DInit): SVGTransform;
+        /**
+         * The `consolidate` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#consolidate
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-consolidate
+         */
+        consolidate(): SVGTransform | null;
+        /**
+         * The `setItem` method of `SVGTransformList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTransformList.html#setItem
+         * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-setitem
+         */
+        setItem(index: number, newItem: SVGTransform): void;
+    }
+
+    /**
+     * The `SVGUnitTypes` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGUnitTypes.html
+     * @see https://dom.spec.whatwg.org/#interface-svgunittypes
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGUnitTypes
+     */
+    export class SVGUnitTypes {
+        /**
+         * The `SVG_UNIT_TYPE_UNKNOWN` constant of `SVGUnitTypes`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGUnitTypes.html#SVG_UNIT_TYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgunittypes-svg_unit_type_unknown
+         */
+        readonly SVG_UNIT_TYPE_UNKNOWN: 0;
+        /**
+         * The `SVG_UNIT_TYPE_USERSPACEONUSE` constant of `SVGUnitTypes`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGUnitTypes.html#SVG_UNIT_TYPE_USERSPACEONUSE
+         * @see https://dom.spec.whatwg.org/#dom-svgunittypes-svg_unit_type_userspaceonuse
+         */
+        readonly SVG_UNIT_TYPE_USERSPACEONUSE: 1;
+        /**
+         * The `SVG_UNIT_TYPE_OBJECTBOUNDINGBOX` constant of `SVGUnitTypes`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGUnitTypes.html#SVG_UNIT_TYPE_OBJECTBOUNDINGBOX
+         * @see https://dom.spec.whatwg.org/#dom-svgunittypes-svg_unit_type_objectboundingbox
+         */
+        readonly SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: 2;
     }
 
     /**
@@ -4509,6 +5935,16 @@ declare module "margen" {
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
          */
         getSelection(): Selection | null;
+        /**
+         * The `<svg>` that is the root of a file with a drawing.
+         *
+         * @returns the element, or null if the page is HTML.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Document.html#rootElement
+         * @see https://dom.spec.whatwg.org/#dom-document-rootelement
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/rootElement
+         */
+        readonly rootElement: SVGSVGElement | null;
         /**
          * The document's element children. A document has at most one: the root element.
          *
@@ -7809,6 +9245,86 @@ declare module "margen" {
          * @see https://dom.spec.whatwg.org/#dom-processinginstruction-sheet
          */
         readonly sheet: StyleSheet | null;
+    }
+
+    /**
+     * The `SVGElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGElement
+     */
+    export class SVGElement extends Element {
+        /**
+         * The `className` property of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#className
+         * @see https://dom.spec.whatwg.org/#dom-svgelement-classname
+         */
+        readonly className: SVGAnimatedString;
+        /**
+         * The `ownerSVGElement` property of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#ownerSVGElement
+         * @see https://dom.spec.whatwg.org/#dom-svgelement-ownersvgelement
+         */
+        readonly ownerSVGElement: SVGSVGElement | null;
+        /**
+         * The `viewportElement` property of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#viewportElement
+         * @see https://dom.spec.whatwg.org/#dom-svgelement-viewportelement
+         */
+        readonly viewportElement: SVGElement | null;
+        /**
+         * The `dataset` property of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#dataset
+         * @see https://html.spec.whatwg.org/#dom-dataset
+         */
+        readonly dataset: DOMStringMap;
+        /**
+         * The `nonce` property of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#nonce
+         * @see https://html.spec.whatwg.org/#dom-nonce
+         */
+        nonce: string;
+        /**
+         * The `autofocus` property of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#autofocus
+         * @see https://html.spec.whatwg.org/#dom-autofocus
+         */
+        autofocus: boolean;
+        /**
+         * The `tabIndex` property of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#tabIndex
+         * @see https://html.spec.whatwg.org/#dom-tabindex
+         */
+        tabIndex: number;
+        /**
+         * The `focus` method of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#focus
+         * @see https://html.spec.whatwg.org/#dom-focus
+         */
+        focus(options?: FocusOptions): void;
+        /**
+         * The `blur` method of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#blur
+         * @see https://html.spec.whatwg.org/#dom-blur
+         */
+        blur(): void;
+        /**
+         * The `style` property of `SVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGElement.html#style
+         * @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
+         */
+        readonly style: CSSStyleProperties;
     }
 
     /**
@@ -11766,6 +13282,4080 @@ declare module "margen" {
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLUnknownElement
      */
     export class HTMLUnknownElement extends HTMLElement {
+    }
+
+    /**
+     * The `SVGAnimationElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimationElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimationelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimationElement
+     */
+    export class SVGAnimationElement extends SVGElement {
+        /**
+         * The `targetElement` property of `SVGAnimationElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimationElement.html#targetElement
+         * @see https://dom.spec.whatwg.org/#dom-svganimationelement-targetelement
+         */
+        readonly targetElement: SVGElement | null;
+        /**
+         * The `requiredExtensions` property of `SVGAnimationElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimationElement.html#requiredExtensions
+         * @see https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+         */
+        readonly requiredExtensions: SVGStringList;
+        /**
+         * The `systemLanguage` property of `SVGAnimationElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAnimationElement.html#systemLanguage
+         * @see https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+         */
+        readonly systemLanguage: SVGStringList;
+    }
+
+    /**
+     * The `SVGClipPathElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGClipPathElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgclippathelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGClipPathElement
+     */
+    export class SVGClipPathElement extends SVGElement {
+        /**
+         * The `clipPathUnits` property of `SVGClipPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGClipPathElement.html#clipPathUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgclippathelement-clippathunits
+         */
+        readonly clipPathUnits: SVGAnimatedEnumeration;
+        /**
+         * The `transform` property of `SVGClipPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGClipPathElement.html#transform
+         * @see https://dom.spec.whatwg.org/#dom-svgclippathelement-transform
+         */
+        readonly transform: SVGAnimatedTransformList;
+    }
+
+    /**
+     * The `SVGComponentTransferFunctionElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgcomponenttransferfunctionelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGComponentTransferFunctionElement
+     */
+    export class SVGComponentTransferFunctionElement extends SVGElement {
+        /**
+         * The `SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_unknown
+         */
+        readonly SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: 0;
+        /**
+         * The `SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_identity
+         */
+        readonly SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: 1;
+        /**
+         * The `SVG_FECOMPONENTTRANSFER_TYPE_TABLE` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_TABLE
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_table
+         */
+        readonly SVG_FECOMPONENTTRANSFER_TYPE_TABLE: 2;
+        /**
+         * The `SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_discrete
+         */
+        readonly SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: 3;
+        /**
+         * The `SVG_FECOMPONENTTRANSFER_TYPE_LINEAR` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_LINEAR
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_linear
+         */
+        readonly SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: 4;
+        /**
+         * The `SVG_FECOMPONENTTRANSFER_TYPE_GAMMA` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_GAMMA
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_gamma
+         */
+        readonly SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: 5;
+        /**
+         * The `type` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#type
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-type
+         */
+        readonly type: SVGAnimatedEnumeration;
+        /**
+         * The `tableValues` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#tableValues
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-tablevalues
+         */
+        readonly tableValues: SVGAnimatedNumberList;
+        /**
+         * The `slope` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#slope
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-slope
+         */
+        readonly slope: SVGAnimatedNumber;
+        /**
+         * The `intercept` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#intercept
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-intercept
+         */
+        readonly intercept: SVGAnimatedNumber;
+        /**
+         * The `amplitude` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#amplitude
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-amplitude
+         */
+        readonly amplitude: SVGAnimatedNumber;
+        /**
+         * The `exponent` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#exponent
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-exponent
+         */
+        readonly exponent: SVGAnimatedNumber;
+        /**
+         * The `offset` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGComponentTransferFunctionElement.html#offset
+         * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-offset
+         */
+        readonly offset: SVGAnimatedNumber;
+    }
+
+    /**
+     * The `SVGDescElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgdescelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGDescElement
+     */
+    export class SVGDescElement extends SVGElement {
+    }
+
+    /**
+     * The `SVGFEBlendElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfeblendelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEBlendElement
+     */
+    export class SVGFEBlendElement extends SVGElement {
+        /**
+         * The `SVG_FEBLEND_MODE_UNKNOWN` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_unknown
+         */
+        readonly SVG_FEBLEND_MODE_UNKNOWN: 0;
+        /**
+         * The `SVG_FEBLEND_MODE_NORMAL` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_NORMAL
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_normal
+         */
+        readonly SVG_FEBLEND_MODE_NORMAL: 1;
+        /**
+         * The `SVG_FEBLEND_MODE_MULTIPLY` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_MULTIPLY
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_multiply
+         */
+        readonly SVG_FEBLEND_MODE_MULTIPLY: 2;
+        /**
+         * The `SVG_FEBLEND_MODE_SCREEN` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_SCREEN
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_screen
+         */
+        readonly SVG_FEBLEND_MODE_SCREEN: 3;
+        /**
+         * The `SVG_FEBLEND_MODE_DARKEN` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_DARKEN
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_darken
+         */
+        readonly SVG_FEBLEND_MODE_DARKEN: 4;
+        /**
+         * The `SVG_FEBLEND_MODE_LIGHTEN` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_LIGHTEN
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_lighten
+         */
+        readonly SVG_FEBLEND_MODE_LIGHTEN: 5;
+        /**
+         * The `SVG_FEBLEND_MODE_OVERLAY` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_OVERLAY
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_overlay
+         */
+        readonly SVG_FEBLEND_MODE_OVERLAY: 6;
+        /**
+         * The `SVG_FEBLEND_MODE_COLOR_DODGE` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_COLOR_DODGE
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_color_dodge
+         */
+        readonly SVG_FEBLEND_MODE_COLOR_DODGE: 7;
+        /**
+         * The `SVG_FEBLEND_MODE_COLOR_BURN` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_COLOR_BURN
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_color_burn
+         */
+        readonly SVG_FEBLEND_MODE_COLOR_BURN: 8;
+        /**
+         * The `SVG_FEBLEND_MODE_HARD_LIGHT` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_HARD_LIGHT
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_hard_light
+         */
+        readonly SVG_FEBLEND_MODE_HARD_LIGHT: 9;
+        /**
+         * The `SVG_FEBLEND_MODE_SOFT_LIGHT` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_SOFT_LIGHT
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_soft_light
+         */
+        readonly SVG_FEBLEND_MODE_SOFT_LIGHT: 10;
+        /**
+         * The `SVG_FEBLEND_MODE_DIFFERENCE` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_DIFFERENCE
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_difference
+         */
+        readonly SVG_FEBLEND_MODE_DIFFERENCE: 11;
+        /**
+         * The `SVG_FEBLEND_MODE_EXCLUSION` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_EXCLUSION
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_exclusion
+         */
+        readonly SVG_FEBLEND_MODE_EXCLUSION: 12;
+        /**
+         * The `SVG_FEBLEND_MODE_HUE` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_HUE
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_hue
+         */
+        readonly SVG_FEBLEND_MODE_HUE: 13;
+        /**
+         * The `SVG_FEBLEND_MODE_SATURATION` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_SATURATION
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_saturation
+         */
+        readonly SVG_FEBLEND_MODE_SATURATION: 14;
+        /**
+         * The `SVG_FEBLEND_MODE_COLOR` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_COLOR
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_color
+         */
+        readonly SVG_FEBLEND_MODE_COLOR: 15;
+        /**
+         * The `SVG_FEBLEND_MODE_LUMINOSITY` constant of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_LUMINOSITY
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_luminosity
+         */
+        readonly SVG_FEBLEND_MODE_LUMINOSITY: 16;
+        /**
+         * The `in1` property of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `in2` property of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#in2
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-in2
+         */
+        readonly in2: SVGAnimatedString;
+        /**
+         * The `mode` property of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#mode
+         * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-mode
+         */
+        readonly mode: SVGAnimatedEnumeration;
+        /**
+         * The `x` property of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEBlendElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEBlendElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEColorMatrixElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfecolormatrixelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEColorMatrixElement
+     */
+    export class SVGFEColorMatrixElement extends SVGElement {
+        /**
+         * The `SVG_FECOLORMATRIX_TYPE_UNKNOWN` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_unknown
+         */
+        readonly SVG_FECOLORMATRIX_TYPE_UNKNOWN: 0;
+        /**
+         * The `SVG_FECOLORMATRIX_TYPE_MATRIX` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_MATRIX
+         * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_matrix
+         */
+        readonly SVG_FECOLORMATRIX_TYPE_MATRIX: 1;
+        /**
+         * The `SVG_FECOLORMATRIX_TYPE_SATURATE` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_SATURATE
+         * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_saturate
+         */
+        readonly SVG_FECOLORMATRIX_TYPE_SATURATE: 2;
+        /**
+         * The `SVG_FECOLORMATRIX_TYPE_HUEROTATE` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_HUEROTATE
+         * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_huerotate
+         */
+        readonly SVG_FECOLORMATRIX_TYPE_HUEROTATE: 3;
+        /**
+         * The `SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA
+         * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_luminancetoalpha
+         */
+        readonly SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: 4;
+        /**
+         * The `in1` property of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `type` property of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#type
+         * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-type
+         */
+        readonly type: SVGAnimatedEnumeration;
+        /**
+         * The `values` property of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#values
+         * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-values
+         */
+        readonly values: SVGAnimatedNumberList;
+        /**
+         * The `x` property of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEColorMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEColorMatrixElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEComponentTransferElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEComponentTransferElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfecomponenttransferelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEComponentTransferElement
+     */
+    export class SVGFEComponentTransferElement extends SVGElement {
+        /**
+         * The `in1` property of `SVGFEComponentTransferElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEComponentTransferElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfecomponenttransferelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `x` property of `SVGFEComponentTransferElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEComponentTransferElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEComponentTransferElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEComponentTransferElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEComponentTransferElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEComponentTransferElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEComponentTransferElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEComponentTransferElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEComponentTransferElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEComponentTransferElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFECompositeElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfecompositeelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFECompositeElement
+     */
+    export class SVGFECompositeElement extends SVGElement {
+        /**
+         * The `SVG_FECOMPOSITE_OPERATOR_UNKNOWN` constant of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_unknown
+         */
+        readonly SVG_FECOMPOSITE_OPERATOR_UNKNOWN: 0;
+        /**
+         * The `SVG_FECOMPOSITE_OPERATOR_OVER` constant of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_OVER
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_over
+         */
+        readonly SVG_FECOMPOSITE_OPERATOR_OVER: 1;
+        /**
+         * The `SVG_FECOMPOSITE_OPERATOR_IN` constant of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_IN
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_in
+         */
+        readonly SVG_FECOMPOSITE_OPERATOR_IN: 2;
+        /**
+         * The `SVG_FECOMPOSITE_OPERATOR_OUT` constant of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_OUT
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_out
+         */
+        readonly SVG_FECOMPOSITE_OPERATOR_OUT: 3;
+        /**
+         * The `SVG_FECOMPOSITE_OPERATOR_ATOP` constant of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_ATOP
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_atop
+         */
+        readonly SVG_FECOMPOSITE_OPERATOR_ATOP: 4;
+        /**
+         * The `SVG_FECOMPOSITE_OPERATOR_XOR` constant of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_XOR
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_xor
+         */
+        readonly SVG_FECOMPOSITE_OPERATOR_XOR: 5;
+        /**
+         * The `SVG_FECOMPOSITE_OPERATOR_ARITHMETIC` constant of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_ARITHMETIC
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_arithmetic
+         */
+        readonly SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: 6;
+        /**
+         * The `SVG_FECOMPOSITE_OPERATOR_LIGHTER` constant of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_LIGHTER
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_lighter
+         */
+        readonly SVG_FECOMPOSITE_OPERATOR_LIGHTER: 7;
+        /**
+         * The `in1` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `in2` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#in2
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-in2
+         */
+        readonly in2: SVGAnimatedString;
+        /**
+         * The `operator` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#operator
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-operator
+         */
+        readonly operator: SVGAnimatedEnumeration;
+        /**
+         * The `k1` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#k1
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k1
+         */
+        readonly k1: SVGAnimatedNumber;
+        /**
+         * The `k2` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#k2
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k2
+         */
+        readonly k2: SVGAnimatedNumber;
+        /**
+         * The `k3` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#k3
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k3
+         */
+        readonly k3: SVGAnimatedNumber;
+        /**
+         * The `k4` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#k4
+         * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k4
+         */
+        readonly k4: SVGAnimatedNumber;
+        /**
+         * The `x` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFECompositeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFECompositeElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEConvolveMatrixElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfeconvolvematrixelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEConvolveMatrixElement
+     */
+    export class SVGFEConvolveMatrixElement extends SVGElement {
+        /**
+         * The `SVG_EDGEMODE_UNKNOWN` constant of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#SVG_EDGEMODE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-svg_edgemode_unknown
+         */
+        readonly SVG_EDGEMODE_UNKNOWN: 0;
+        /**
+         * The `SVG_EDGEMODE_DUPLICATE` constant of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#SVG_EDGEMODE_DUPLICATE
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-svg_edgemode_duplicate
+         */
+        readonly SVG_EDGEMODE_DUPLICATE: 1;
+        /**
+         * The `SVG_EDGEMODE_WRAP` constant of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#SVG_EDGEMODE_WRAP
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-svg_edgemode_wrap
+         */
+        readonly SVG_EDGEMODE_WRAP: 2;
+        /**
+         * The `SVG_EDGEMODE_NONE` constant of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#SVG_EDGEMODE_NONE
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-svg_edgemode_none
+         */
+        readonly SVG_EDGEMODE_NONE: 3;
+        /**
+         * The `in1` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `orderX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#orderX
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-orderx
+         */
+        readonly orderX: SVGAnimatedInteger;
+        /**
+         * The `orderY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#orderY
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-ordery
+         */
+        readonly orderY: SVGAnimatedInteger;
+        /**
+         * The `kernelMatrix` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#kernelMatrix
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelmatrix
+         */
+        readonly kernelMatrix: SVGAnimatedNumberList;
+        /**
+         * The `divisor` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#divisor
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-divisor
+         */
+        readonly divisor: SVGAnimatedNumber;
+        /**
+         * The `bias` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#bias
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-bias
+         */
+        readonly bias: SVGAnimatedNumber;
+        /**
+         * The `targetX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#targetX
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-targetx
+         */
+        readonly targetX: SVGAnimatedInteger;
+        /**
+         * The `targetY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#targetY
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-targety
+         */
+        readonly targetY: SVGAnimatedInteger;
+        /**
+         * The `edgeMode` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#edgeMode
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-edgemode
+         */
+        readonly edgeMode: SVGAnimatedEnumeration;
+        /**
+         * The `kernelUnitLengthX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#kernelUnitLengthX
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelunitlengthx
+         */
+        readonly kernelUnitLengthX: SVGAnimatedNumber;
+        /**
+         * The `kernelUnitLengthY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#kernelUnitLengthY
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelunitlengthy
+         */
+        readonly kernelUnitLengthY: SVGAnimatedNumber;
+        /**
+         * The `preserveAlpha` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#preserveAlpha
+         * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-preservealpha
+         */
+        readonly preserveAlpha: SVGAnimatedBoolean;
+        /**
+         * The `x` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEConvolveMatrixElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEDiffuseLightingElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfediffuselightingelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDiffuseLightingElement
+     */
+    export class SVGFEDiffuseLightingElement extends SVGElement {
+        /**
+         * The `in1` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `surfaceScale` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#surfaceScale
+         * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-surfacescale
+         */
+        readonly surfaceScale: SVGAnimatedNumber;
+        /**
+         * The `diffuseConstant` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#diffuseConstant
+         * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-diffuseconstant
+         */
+        readonly diffuseConstant: SVGAnimatedNumber;
+        /**
+         * The `kernelUnitLengthX` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#kernelUnitLengthX
+         * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-kernelunitlengthx
+         */
+        readonly kernelUnitLengthX: SVGAnimatedNumber;
+        /**
+         * The `kernelUnitLengthY` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#kernelUnitLengthY
+         * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-kernelunitlengthy
+         */
+        readonly kernelUnitLengthY: SVGAnimatedNumber;
+        /**
+         * The `x` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDiffuseLightingElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEDisplacementMapElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfedisplacementmapelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDisplacementMapElement
+     */
+    export class SVGFEDisplacementMapElement extends SVGElement {
+        /**
+         * The `SVG_CHANNEL_UNKNOWN` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_unknown
+         */
+        readonly SVG_CHANNEL_UNKNOWN: 0;
+        /**
+         * The `SVG_CHANNEL_R` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_R
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_r
+         */
+        readonly SVG_CHANNEL_R: 1;
+        /**
+         * The `SVG_CHANNEL_G` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_G
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_g
+         */
+        readonly SVG_CHANNEL_G: 2;
+        /**
+         * The `SVG_CHANNEL_B` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_B
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_b
+         */
+        readonly SVG_CHANNEL_B: 3;
+        /**
+         * The `SVG_CHANNEL_A` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_A
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_a
+         */
+        readonly SVG_CHANNEL_A: 4;
+        /**
+         * The `in1` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `in2` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#in2
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-in2
+         */
+        readonly in2: SVGAnimatedString;
+        /**
+         * The `scale` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#scale
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-scale
+         */
+        readonly scale: SVGAnimatedNumber;
+        /**
+         * The `xChannelSelector` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#xChannelSelector
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-xchannelselector
+         */
+        readonly xChannelSelector: SVGAnimatedEnumeration;
+        /**
+         * The `yChannelSelector` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#yChannelSelector
+         * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-ychannelselector
+         */
+        readonly yChannelSelector: SVGAnimatedEnumeration;
+        /**
+         * The `x` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDisplacementMapElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEDistantLightElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDistantLightElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfedistantlightelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDistantLightElement
+     */
+    export class SVGFEDistantLightElement extends SVGElement {
+        /**
+         * The `azimuth` property of `SVGFEDistantLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDistantLightElement.html#azimuth
+         * @see https://dom.spec.whatwg.org/#dom-svgfedistantlightelement-azimuth
+         */
+        readonly azimuth: SVGAnimatedNumber;
+        /**
+         * The `elevation` property of `SVGFEDistantLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDistantLightElement.html#elevation
+         * @see https://dom.spec.whatwg.org/#dom-svgfedistantlightelement-elevation
+         */
+        readonly elevation: SVGAnimatedNumber;
+    }
+
+    /**
+     * The `SVGFEDropShadowElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfedropshadowelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDropShadowElement
+     */
+    export class SVGFEDropShadowElement extends SVGElement {
+        /**
+         * The `in1` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `dx` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#dx
+         * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-dx
+         */
+        readonly dx: SVGAnimatedNumber;
+        /**
+         * The `dy` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#dy
+         * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-dy
+         */
+        readonly dy: SVGAnimatedNumber;
+        /**
+         * The `stdDeviationX` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#stdDeviationX
+         * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-stddeviationx
+         */
+        readonly stdDeviationX: SVGAnimatedNumber;
+        /**
+         * The `stdDeviationY` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#stdDeviationY
+         * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-stddeviationy
+         */
+        readonly stdDeviationY: SVGAnimatedNumber;
+        /**
+         * The `setStdDeviation` method of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#setStdDeviation
+         * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-setstddeviation
+         */
+        setStdDeviation(stdDeviationX: number, stdDeviationY: number): void;
+        /**
+         * The `x` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEDropShadowElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEDropShadowElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEFloodElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEFloodElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfefloodelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFloodElement
+     */
+    export class SVGFEFloodElement extends SVGElement {
+        /**
+         * The `x` property of `SVGFEFloodElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEFloodElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEFloodElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEFloodElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEFloodElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEFloodElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEFloodElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEFloodElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEFloodElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEFloodElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEGaussianBlurElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfegaussianblurelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEGaussianBlurElement
+     */
+    export class SVGFEGaussianBlurElement extends SVGElement {
+        /**
+         * The `SVG_EDGEMODE_UNKNOWN` constant of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#SVG_EDGEMODE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-svg_edgemode_unknown
+         */
+        readonly SVG_EDGEMODE_UNKNOWN: 0;
+        /**
+         * The `SVG_EDGEMODE_DUPLICATE` constant of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#SVG_EDGEMODE_DUPLICATE
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-svg_edgemode_duplicate
+         */
+        readonly SVG_EDGEMODE_DUPLICATE: 1;
+        /**
+         * The `SVG_EDGEMODE_WRAP` constant of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#SVG_EDGEMODE_WRAP
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-svg_edgemode_wrap
+         */
+        readonly SVG_EDGEMODE_WRAP: 2;
+        /**
+         * The `SVG_EDGEMODE_NONE` constant of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#SVG_EDGEMODE_NONE
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-svg_edgemode_none
+         */
+        readonly SVG_EDGEMODE_NONE: 3;
+        /**
+         * The `in1` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `stdDeviationX` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#stdDeviationX
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-stddeviationx
+         */
+        readonly stdDeviationX: SVGAnimatedNumber;
+        /**
+         * The `stdDeviationY` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#stdDeviationY
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-stddeviationy
+         */
+        readonly stdDeviationY: SVGAnimatedNumber;
+        /**
+         * The `edgeMode` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#edgeMode
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-edgemode
+         */
+        readonly edgeMode: SVGAnimatedEnumeration;
+        /**
+         * The `setStdDeviation` method of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#setStdDeviation
+         * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-setstddeviation
+         */
+        setStdDeviation(stdDeviationX: number, stdDeviationY: number): void;
+        /**
+         * The `x` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEGaussianBlurElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEImageElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEImageElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfeimageelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEImageElement
+     */
+    export class SVGFEImageElement extends SVGElement {
+        /**
+         * The `preserveAspectRatio` property of `SVGFEImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEImageElement.html#preserveAspectRatio
+         * @see https://dom.spec.whatwg.org/#dom-svgfeimageelement-preserveaspectratio
+         */
+        readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+        /**
+         * The `x` property of `SVGFEImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEImageElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEImageElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEImageElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEImageElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEImageElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+        /**
+         * The `href` property of `SVGFEImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEImageElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEMergeElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMergeElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfemergeelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMergeElement
+     */
+    export class SVGFEMergeElement extends SVGElement {
+        /**
+         * The `x` property of `SVGFEMergeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMergeElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEMergeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMergeElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEMergeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMergeElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEMergeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMergeElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEMergeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMergeElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEMergeNodeElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMergeNodeElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfemergenodeelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMergeNodeElement
+     */
+    export class SVGFEMergeNodeElement extends SVGElement {
+        /**
+         * The `in1` property of `SVGFEMergeNodeElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMergeNodeElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfemergenodeelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEMorphologyElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfemorphologyelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMorphologyElement
+     */
+    export class SVGFEMorphologyElement extends SVGElement {
+        /**
+         * The `SVG_MORPHOLOGY_OPERATOR_UNKNOWN` constant of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#SVG_MORPHOLOGY_OPERATOR_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-svg_morphology_operator_unknown
+         */
+        readonly SVG_MORPHOLOGY_OPERATOR_UNKNOWN: 0;
+        /**
+         * The `SVG_MORPHOLOGY_OPERATOR_ERODE` constant of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#SVG_MORPHOLOGY_OPERATOR_ERODE
+         * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-svg_morphology_operator_erode
+         */
+        readonly SVG_MORPHOLOGY_OPERATOR_ERODE: 1;
+        /**
+         * The `SVG_MORPHOLOGY_OPERATOR_DILATE` constant of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#SVG_MORPHOLOGY_OPERATOR_DILATE
+         * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-svg_morphology_operator_dilate
+         */
+        readonly SVG_MORPHOLOGY_OPERATOR_DILATE: 2;
+        /**
+         * The `in1` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `operator` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#operator
+         * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-operator
+         */
+        readonly operator: SVGAnimatedEnumeration;
+        /**
+         * The `radiusX` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#radiusX
+         * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-radiusx
+         */
+        readonly radiusX: SVGAnimatedNumber;
+        /**
+         * The `radiusY` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#radiusY
+         * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-radiusy
+         */
+        readonly radiusY: SVGAnimatedNumber;
+        /**
+         * The `x` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEMorphologyElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEMorphologyElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEOffsetElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfeoffsetelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEOffsetElement
+     */
+    export class SVGFEOffsetElement extends SVGElement {
+        /**
+         * The `in1` property of `SVGFEOffsetElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `dx` property of `SVGFEOffsetElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html#dx
+         * @see https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-dx
+         */
+        readonly dx: SVGAnimatedNumber;
+        /**
+         * The `dy` property of `SVGFEOffsetElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html#dy
+         * @see https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-dy
+         */
+        readonly dy: SVGAnimatedNumber;
+        /**
+         * The `x` property of `SVGFEOffsetElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFEOffsetElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFEOffsetElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFEOffsetElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFEOffsetElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEOffsetElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFEPointLightElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFEPointLightElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfepointlightelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEPointLightElement
+     */
+    export class SVGFEPointLightElement extends SVGElement {
+        /**
+         * The `x` property of `SVGFEPointLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEPointLightElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfepointlightelement-x
+         */
+        readonly x: SVGAnimatedNumber;
+        /**
+         * The `y` property of `SVGFEPointLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEPointLightElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfepointlightelement-y
+         */
+        readonly y: SVGAnimatedNumber;
+        /**
+         * The `z` property of `SVGFEPointLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFEPointLightElement.html#z
+         * @see https://dom.spec.whatwg.org/#dom-svgfepointlightelement-z
+         */
+        readonly z: SVGAnimatedNumber;
+    }
+
+    /**
+     * The `SVGFESpecularLightingElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfespecularlightingelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFESpecularLightingElement
+     */
+    export class SVGFESpecularLightingElement extends SVGElement {
+        /**
+         * The `in1` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `surfaceScale` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#surfaceScale
+         * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-surfacescale
+         */
+        readonly surfaceScale: SVGAnimatedNumber;
+        /**
+         * The `specularConstant` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#specularConstant
+         * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-specularconstant
+         */
+        readonly specularConstant: SVGAnimatedNumber;
+        /**
+         * The `specularExponent` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#specularExponent
+         * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-specularexponent
+         */
+        readonly specularExponent: SVGAnimatedNumber;
+        /**
+         * The `kernelUnitLengthX` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#kernelUnitLengthX
+         * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-kernelunitlengthx
+         */
+        readonly kernelUnitLengthX: SVGAnimatedNumber;
+        /**
+         * The `kernelUnitLengthY` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#kernelUnitLengthY
+         * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-kernelunitlengthy
+         */
+        readonly kernelUnitLengthY: SVGAnimatedNumber;
+        /**
+         * The `x` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFESpecularLightingElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpecularLightingElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFESpotLightElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfespotlightelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFESpotLightElement
+     */
+    export class SVGFESpotLightElement extends SVGElement {
+        /**
+         * The `x` property of `SVGFESpotLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-x
+         */
+        readonly x: SVGAnimatedNumber;
+        /**
+         * The `y` property of `SVGFESpotLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-y
+         */
+        readonly y: SVGAnimatedNumber;
+        /**
+         * The `z` property of `SVGFESpotLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html#z
+         * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-z
+         */
+        readonly z: SVGAnimatedNumber;
+        /**
+         * The `pointsAtX` property of `SVGFESpotLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html#pointsAtX
+         * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsatx
+         */
+        readonly pointsAtX: SVGAnimatedNumber;
+        /**
+         * The `pointsAtY` property of `SVGFESpotLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html#pointsAtY
+         * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsaty
+         */
+        readonly pointsAtY: SVGAnimatedNumber;
+        /**
+         * The `pointsAtZ` property of `SVGFESpotLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html#pointsAtZ
+         * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsatz
+         */
+        readonly pointsAtZ: SVGAnimatedNumber;
+        /**
+         * The `specularExponent` property of `SVGFESpotLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html#specularExponent
+         * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-specularexponent
+         */
+        readonly specularExponent: SVGAnimatedNumber;
+        /**
+         * The `limitingConeAngle` property of `SVGFESpotLightElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFESpotLightElement.html#limitingConeAngle
+         * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-limitingconeangle
+         */
+        readonly limitingConeAngle: SVGAnimatedNumber;
+    }
+
+    /**
+     * The `SVGFETileElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFETileElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfetileelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFETileElement
+     */
+    export class SVGFETileElement extends SVGElement {
+        /**
+         * The `in1` property of `SVGFETileElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETileElement.html#in1
+         * @see https://dom.spec.whatwg.org/#dom-svgfetileelement-in1
+         */
+        readonly in1: SVGAnimatedString;
+        /**
+         * The `x` property of `SVGFETileElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETileElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFETileElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETileElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFETileElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETileElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFETileElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETileElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFETileElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETileElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFETurbulenceElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfeturbulenceelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFETurbulenceElement
+     */
+    export class SVGFETurbulenceElement extends SVGElement {
+        /**
+         * The `SVG_TURBULENCE_TYPE_UNKNOWN` constant of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#SVG_TURBULENCE_TYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_turbulence_type_unknown
+         */
+        readonly SVG_TURBULENCE_TYPE_UNKNOWN: 0;
+        /**
+         * The `SVG_TURBULENCE_TYPE_FRACTALNOISE` constant of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#SVG_TURBULENCE_TYPE_FRACTALNOISE
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_turbulence_type_fractalnoise
+         */
+        readonly SVG_TURBULENCE_TYPE_FRACTALNOISE: 1;
+        /**
+         * The `SVG_TURBULENCE_TYPE_TURBULENCE` constant of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#SVG_TURBULENCE_TYPE_TURBULENCE
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_turbulence_type_turbulence
+         */
+        readonly SVG_TURBULENCE_TYPE_TURBULENCE: 2;
+        /**
+         * The `SVG_STITCHTYPE_UNKNOWN` constant of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#SVG_STITCHTYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_stitchtype_unknown
+         */
+        readonly SVG_STITCHTYPE_UNKNOWN: 0;
+        /**
+         * The `SVG_STITCHTYPE_STITCH` constant of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#SVG_STITCHTYPE_STITCH
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_stitchtype_stitch
+         */
+        readonly SVG_STITCHTYPE_STITCH: 1;
+        /**
+         * The `SVG_STITCHTYPE_NOSTITCH` constant of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#SVG_STITCHTYPE_NOSTITCH
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_stitchtype_nostitch
+         */
+        readonly SVG_STITCHTYPE_NOSTITCH: 2;
+        /**
+         * The `baseFrequencyX` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#baseFrequencyX
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-basefrequencyx
+         */
+        readonly baseFrequencyX: SVGAnimatedNumber;
+        /**
+         * The `baseFrequencyY` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#baseFrequencyY
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-basefrequencyy
+         */
+        readonly baseFrequencyY: SVGAnimatedNumber;
+        /**
+         * The `numOctaves` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#numOctaves
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-numoctaves
+         */
+        readonly numOctaves: SVGAnimatedInteger;
+        /**
+         * The `seed` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#seed
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-seed
+         */
+        readonly seed: SVGAnimatedNumber;
+        /**
+         * The `stitchTiles` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#stitchTiles
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-stitchtiles
+         */
+        readonly stitchTiles: SVGAnimatedEnumeration;
+        /**
+         * The `type` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#type
+         * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-type
+         */
+        readonly type: SVGAnimatedEnumeration;
+        /**
+         * The `x` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `result` property of `SVGFETurbulenceElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFETurbulenceElement.html#result
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+         */
+        readonly result: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGFilterElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGFilterElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfilterelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFilterElement
+     */
+    export class SVGFilterElement extends SVGElement {
+        /**
+         * The `filterUnits` property of `SVGFilterElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFilterElement.html#filterUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-filterunits
+         */
+        readonly filterUnits: SVGAnimatedEnumeration;
+        /**
+         * The `primitiveUnits` property of `SVGFilterElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFilterElement.html#primitiveUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-primitiveunits
+         */
+        readonly primitiveUnits: SVGAnimatedEnumeration;
+        /**
+         * The `x` property of `SVGFilterElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFilterElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGFilterElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFilterElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGFilterElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFilterElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGFilterElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFilterElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `href` property of `SVGFilterElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGFilterElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGGradientElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svggradientelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGradientElement
+     */
+    export class SVGGradientElement extends SVGElement {
+        /**
+         * The `SVG_SPREADMETHOD_UNKNOWN` constant of `SVGGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html#SVG_SPREADMETHOD_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svggradientelement-svg_spreadmethod_unknown
+         */
+        readonly SVG_SPREADMETHOD_UNKNOWN: 0;
+        /**
+         * The `SVG_SPREADMETHOD_PAD` constant of `SVGGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html#SVG_SPREADMETHOD_PAD
+         * @see https://dom.spec.whatwg.org/#dom-svggradientelement-svg_spreadmethod_pad
+         */
+        readonly SVG_SPREADMETHOD_PAD: 1;
+        /**
+         * The `SVG_SPREADMETHOD_REFLECT` constant of `SVGGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html#SVG_SPREADMETHOD_REFLECT
+         * @see https://dom.spec.whatwg.org/#dom-svggradientelement-svg_spreadmethod_reflect
+         */
+        readonly SVG_SPREADMETHOD_REFLECT: 2;
+        /**
+         * The `SVG_SPREADMETHOD_REPEAT` constant of `SVGGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html#SVG_SPREADMETHOD_REPEAT
+         * @see https://dom.spec.whatwg.org/#dom-svggradientelement-svg_spreadmethod_repeat
+         */
+        readonly SVG_SPREADMETHOD_REPEAT: 3;
+        /**
+         * The `gradientUnits` property of `SVGGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html#gradientUnits
+         * @see https://dom.spec.whatwg.org/#dom-svggradientelement-gradientunits
+         */
+        readonly gradientUnits: SVGAnimatedEnumeration;
+        /**
+         * The `gradientTransform` property of `SVGGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html#gradientTransform
+         * @see https://dom.spec.whatwg.org/#dom-svggradientelement-gradienttransform
+         */
+        readonly gradientTransform: SVGAnimatedTransformList;
+        /**
+         * The `spreadMethod` property of `SVGGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html#spreadMethod
+         * @see https://dom.spec.whatwg.org/#dom-svggradientelement-spreadmethod
+         */
+        readonly spreadMethod: SVGAnimatedEnumeration;
+        /**
+         * The `href` property of `SVGGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGradientElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * Anything in a drawing that can be drawn: shapes, text, pictures and groups.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGGraphicsElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svggraphicselement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement
+     */
+    export class SVGGraphicsElement extends SVGElement {
+        /**
+         * The `transform` property of `SVGGraphicsElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGraphicsElement.html#transform
+         * @see https://dom.spec.whatwg.org/#dom-svggraphicselement-transform
+         */
+        readonly transform: SVGAnimatedTransformList;
+        /**
+         * The box around what it draws, in the units of the drawing.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGraphicsElement.html#getBBox
+         * @see https://dom.spec.whatwg.org/#dom-svggraphicselement-getbbox
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getBBox
+         */
+        getBBox(): SVGRect;
+        /**
+         * The transform from its own units to those of its `<svg>`, or null.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGraphicsElement.html#getCTM
+         * @see https://dom.spec.whatwg.org/#dom-svggraphicselement-getctm
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getCTM
+         */
+        getCTM(): SVGMatrix | null;
+        /**
+         * The transform from its own units to those of the window, or null.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGraphicsElement.html#getScreenCTM
+         * @see https://dom.spec.whatwg.org/#dom-svggraphicselement-getscreenctm
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getScreenCTM
+         */
+        getScreenCTM(): SVGMatrix | null;
+        /**
+         * The `requiredExtensions` property of `SVGGraphicsElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGraphicsElement.html#requiredExtensions
+         * @see https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+         */
+        readonly requiredExtensions: SVGStringList;
+        /**
+         * The `systemLanguage` property of `SVGGraphicsElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGraphicsElement.html#systemLanguage
+         * @see https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+         */
+        readonly systemLanguage: SVGStringList;
+    }
+
+    /**
+     * The `SVGMPathElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGMPathElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgmpathelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMPathElement
+     */
+    export class SVGMPathElement extends SVGElement {
+        /**
+         * The `href` property of `SVGMPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMPathElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGMarkerElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgmarkerelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMarkerElement
+     */
+    export class SVGMarkerElement extends SVGElement {
+        /**
+         * The `SVG_MARKERUNITS_UNKNOWN` constant of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#SVG_MARKERUNITS_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_markerunits_unknown
+         */
+        readonly SVG_MARKERUNITS_UNKNOWN: 0;
+        /**
+         * The `SVG_MARKERUNITS_USERSPACEONUSE` constant of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#SVG_MARKERUNITS_USERSPACEONUSE
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_markerunits_userspaceonuse
+         */
+        readonly SVG_MARKERUNITS_USERSPACEONUSE: 1;
+        /**
+         * The `SVG_MARKERUNITS_STROKEWIDTH` constant of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#SVG_MARKERUNITS_STROKEWIDTH
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_markerunits_strokewidth
+         */
+        readonly SVG_MARKERUNITS_STROKEWIDTH: 2;
+        /**
+         * The `SVG_MARKER_ORIENT_UNKNOWN` constant of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#SVG_MARKER_ORIENT_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_marker_orient_unknown
+         */
+        readonly SVG_MARKER_ORIENT_UNKNOWN: 0;
+        /**
+         * The `SVG_MARKER_ORIENT_AUTO` constant of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#SVG_MARKER_ORIENT_AUTO
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_marker_orient_auto
+         */
+        readonly SVG_MARKER_ORIENT_AUTO: 1;
+        /**
+         * The `SVG_MARKER_ORIENT_ANGLE` constant of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#SVG_MARKER_ORIENT_ANGLE
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_marker_orient_angle
+         */
+        readonly SVG_MARKER_ORIENT_ANGLE: 2;
+        /**
+         * The `SVG_MARKER_ORIENT_AUTO_START_REVERSE` constant of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#SVG_MARKER_ORIENT_AUTO_START_REVERSE
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_marker_orient_auto_start_reverse
+         */
+        readonly SVG_MARKER_ORIENT_AUTO_START_REVERSE: 3;
+        /**
+         * The `refX` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#refX
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-refx
+         */
+        readonly refX: SVGAnimatedLength;
+        /**
+         * The `refY` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#refY
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-refy
+         */
+        readonly refY: SVGAnimatedLength;
+        /**
+         * The `markerUnits` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#markerUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerunits
+         */
+        readonly markerUnits: SVGAnimatedEnumeration;
+        /**
+         * The `markerWidth` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#markerWidth
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerwidth
+         */
+        readonly markerWidth: SVGAnimatedLength;
+        /**
+         * The `markerHeight` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#markerHeight
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerheight
+         */
+        readonly markerHeight: SVGAnimatedLength;
+        /**
+         * The `orientType` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#orientType
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-orienttype
+         */
+        readonly orientType: SVGAnimatedEnumeration;
+        /**
+         * The `orientAngle` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#orientAngle
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-orientangle
+         */
+        readonly orientAngle: SVGAnimatedAngle;
+        /**
+         * The `orient` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#orient
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-orient
+         */
+        orient: string;
+        /**
+         * The `setOrientToAuto` method of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#setOrientToAuto
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-setorienttoauto
+         */
+        setOrientToAuto(): void;
+        /**
+         * The `setOrientToAngle` method of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#setOrientToAngle
+         * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-setorienttoangle
+         */
+        setOrientToAngle(angle: SVGAngle): void;
+        /**
+         * The `viewBox` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#viewBox
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+         */
+        readonly viewBox: SVGAnimatedRect;
+        /**
+         * The `preserveAspectRatio` property of `SVGMarkerElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMarkerElement.html#preserveAspectRatio
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+         */
+        readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+    }
+
+    /**
+     * The `SVGMaskElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgmaskelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMaskElement
+     */
+    export class SVGMaskElement extends SVGElement {
+        /**
+         * The `maskUnits` property of `SVGMaskElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html#maskUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-maskunits
+         */
+        readonly maskUnits: SVGAnimatedEnumeration;
+        /**
+         * The `maskContentUnits` property of `SVGMaskElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html#maskContentUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-maskcontentunits
+         */
+        readonly maskContentUnits: SVGAnimatedEnumeration;
+        /**
+         * The `x` property of `SVGMaskElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGMaskElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGMaskElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGMaskElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `requiredExtensions` property of `SVGMaskElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html#requiredExtensions
+         * @see https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+         */
+        readonly requiredExtensions: SVGStringList;
+        /**
+         * The `systemLanguage` property of `SVGMaskElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGMaskElement.html#systemLanguage
+         * @see https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+         */
+        readonly systemLanguage: SVGStringList;
+    }
+
+    /**
+     * The `SVGMetadataElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgmetadataelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMetadataElement
+     */
+    export class SVGMetadataElement extends SVGElement {
+    }
+
+    /**
+     * The `SVGPatternElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgpatternelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPatternElement
+     */
+    export class SVGPatternElement extends SVGElement {
+        /**
+         * The `patternUnits` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#patternUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-patternunits
+         */
+        readonly patternUnits: SVGAnimatedEnumeration;
+        /**
+         * The `patternContentUnits` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#patternContentUnits
+         * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-patterncontentunits
+         */
+        readonly patternContentUnits: SVGAnimatedEnumeration;
+        /**
+         * The `patternTransform` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#patternTransform
+         * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-patterntransform
+         */
+        readonly patternTransform: SVGAnimatedTransformList;
+        /**
+         * The `x` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `viewBox` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#viewBox
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+         */
+        readonly viewBox: SVGAnimatedRect;
+        /**
+         * The `preserveAspectRatio` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#preserveAspectRatio
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+         */
+        readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+        /**
+         * The `requiredExtensions` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#requiredExtensions
+         * @see https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+         */
+        readonly requiredExtensions: SVGStringList;
+        /**
+         * The `systemLanguage` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#systemLanguage
+         * @see https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+         */
+        readonly systemLanguage: SVGStringList;
+        /**
+         * The `href` property of `SVGPatternElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPatternElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGScriptElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGScriptElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgscriptelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGScriptElement
+     */
+    export class SVGScriptElement extends SVGElement {
+        /**
+         * The `type` property of `SVGScriptElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGScriptElement.html#type
+         * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-type
+         */
+        type: string;
+        /**
+         * The `crossOrigin` property of `SVGScriptElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGScriptElement.html#crossOrigin
+         * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-crossorigin
+         */
+        crossOrigin: string | null;
+        /**
+         * The `referrerPolicy` property of `SVGScriptElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGScriptElement.html#referrerPolicy
+         * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-referrerpolicy
+         */
+        referrerPolicy: string;
+        /**
+         * The `fetchPriority` property of `SVGScriptElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGScriptElement.html#fetchPriority
+         * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-fetchpriority
+         */
+        fetchPriority: string;
+        /**
+         * The `href` property of `SVGScriptElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGScriptElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGStopElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGStopElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgstopelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGStopElement
+     */
+    export class SVGStopElement extends SVGElement {
+        /**
+         * The `offset` property of `SVGStopElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStopElement.html#offset
+         * @see https://dom.spec.whatwg.org/#dom-svgstopelement-offset
+         */
+        readonly offset: SVGAnimatedNumber;
+    }
+
+    /**
+     * The `SVGStyleElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGStyleElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgstyleelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGStyleElement
+     */
+    export class SVGStyleElement extends SVGElement {
+        /**
+         * The `disabled` property of `SVGStyleElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStyleElement.html#disabled
+         * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-disabled
+         */
+        disabled: boolean;
+        /**
+         * The `type` property of `SVGStyleElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStyleElement.html#type
+         * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-type
+         */
+        type: string;
+        /**
+         * The `media` property of `SVGStyleElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStyleElement.html#media
+         * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-media
+         */
+        media: string;
+        /**
+         * The `title` property of `SVGStyleElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStyleElement.html#title
+         * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-title
+         */
+        title: string;
+        /**
+         * The `sheet` property of `SVGStyleElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGStyleElement.html#sheet
+         * @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
+         */
+        readonly sheet: CSSStyleSheet | null;
+    }
+
+    /**
+     * The `SVGTitleElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgtitleelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTitleElement
+     */
+    export class SVGTitleElement extends SVGElement {
+    }
+
+    /**
+     * The `SVGViewElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGViewElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgviewelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGViewElement
+     */
+    export class SVGViewElement extends SVGElement {
+        /**
+         * The `viewBox` property of `SVGViewElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGViewElement.html#viewBox
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+         */
+        readonly viewBox: SVGAnimatedRect;
+        /**
+         * The `preserveAspectRatio` property of `SVGViewElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGViewElement.html#preserveAspectRatio
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+         */
+        readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+        /**
+         * The `SVG_ZOOMANDPAN_UNKNOWN` constant of `SVGViewElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGViewElement.html#SVG_ZOOMANDPAN_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_unknown
+         */
+        readonly SVG_ZOOMANDPAN_UNKNOWN: 0;
+        /**
+         * The `SVG_ZOOMANDPAN_DISABLE` constant of `SVGViewElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGViewElement.html#SVG_ZOOMANDPAN_DISABLE
+         * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_disable
+         */
+        readonly SVG_ZOOMANDPAN_DISABLE: 1;
+        /**
+         * The `SVG_ZOOMANDPAN_MAGNIFY` constant of `SVGViewElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGViewElement.html#SVG_ZOOMANDPAN_MAGNIFY
+         * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_magnify
+         */
+        readonly SVG_ZOOMANDPAN_MAGNIFY: 2;
+        /**
+         * The `zoomAndPan` property of `SVGViewElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGViewElement.html#zoomAndPan
+         * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-zoomandpan
+         */
+        zoomAndPan: number;
+    }
+
+    /**
+     * The `SVGAElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgaelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAElement
+     */
+    export class SVGAElement extends SVGGraphicsElement {
+        /**
+         * The `target` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#target
+         * @see https://dom.spec.whatwg.org/#dom-svgaelement-target
+         */
+        readonly target: SVGAnimatedString;
+        /**
+         * The `hreflang` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#hreflang
+         * @see https://dom.spec.whatwg.org/#dom-svgaelement-hreflang
+         */
+        hreflang: string;
+        /**
+         * The `rel` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#rel
+         * @see https://dom.spec.whatwg.org/#dom-svgaelement-rel
+         */
+        rel: string;
+        /**
+         * The `relList` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#relList
+         * @see https://dom.spec.whatwg.org/#dom-svgaelement-rellist
+         */
+        readonly relList: DOMTokenList;
+        /**
+         * The `type` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#type
+         * @see https://dom.spec.whatwg.org/#dom-svgaelement-type
+         */
+        type: string;
+        /**
+         * The `download` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#download
+         * @see https://dom.spec.whatwg.org/#dom-svgaelement-download
+         */
+        download: string;
+        /**
+         * The `ping` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#ping
+         * @see https://dom.spec.whatwg.org/#dom-svgaelement-ping
+         */
+        ping: string;
+        /**
+         * The `referrerPolicy` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#referrerPolicy
+         * @see https://dom.spec.whatwg.org/#dom-svgaelement-referrerpolicy
+         */
+        referrerPolicy: string;
+        /**
+         * The `origin` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#origin
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-origin
+         */
+        readonly origin: string;
+        /**
+         * The `protocol` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#protocol
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-protocol
+         */
+        protocol: string;
+        /**
+         * The `username` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#username
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-username
+         */
+        username: string;
+        /**
+         * The `password` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#password
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-password
+         */
+        password: string;
+        /**
+         * The `host` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#host
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-host
+         */
+        host: string;
+        /**
+         * The `hostname` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#hostname
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hostname
+         */
+        hostname: string;
+        /**
+         * The `port` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#port
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-port
+         */
+        port: string;
+        /**
+         * The `pathname` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#pathname
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-pathname
+         */
+        pathname: string;
+        /**
+         * The `search` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#search
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-search
+         */
+        search: string;
+        /**
+         * The `hash` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#hash
+         * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hash
+         */
+        hash: string;
+        /**
+         * The `href` property of `SVGAElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGAElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGAnimateElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimateelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateElement
+     */
+    export class SVGAnimateElement extends SVGAnimationElement {
+    }
+
+    /**
+     * The `SVGAnimateMotionElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatemotionelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateMotionElement
+     */
+    export class SVGAnimateMotionElement extends SVGAnimationElement {
+    }
+
+    /**
+     * The `SVGAnimateTransformElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svganimatetransformelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateTransformElement
+     */
+    export class SVGAnimateTransformElement extends SVGAnimationElement {
+    }
+
+    /**
+     * The `SVGDefsElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgdefselement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGDefsElement
+     */
+    export class SVGDefsElement extends SVGGraphicsElement {
+    }
+
+    /**
+     * The `SVGFEFuncAElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfefuncaelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncAElement
+     */
+    export class SVGFEFuncAElement extends SVGComponentTransferFunctionElement {
+    }
+
+    /**
+     * The `SVGFEFuncBElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfefuncbelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncBElement
+     */
+    export class SVGFEFuncBElement extends SVGComponentTransferFunctionElement {
+    }
+
+    /**
+     * The `SVGFEFuncGElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfefuncgelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncGElement
+     */
+    export class SVGFEFuncGElement extends SVGComponentTransferFunctionElement {
+    }
+
+    /**
+     * The `SVGFEFuncRElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgfefuncrelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncRElement
+     */
+    export class SVGFEFuncRElement extends SVGComponentTransferFunctionElement {
+    }
+
+    /**
+     * The `SVGForeignObjectElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGForeignObjectElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgforeignobjectelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGForeignObjectElement
+     */
+    export class SVGForeignObjectElement extends SVGGraphicsElement {
+        /**
+         * The `x` property of `SVGForeignObjectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGForeignObjectElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGForeignObjectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGForeignObjectElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGForeignObjectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGForeignObjectElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGForeignObjectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGForeignObjectElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-height
+         */
+        readonly height: SVGAnimatedLength;
+    }
+
+    /**
+     * The `SVGGElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svggelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGElement
+     */
+    export class SVGGElement extends SVGGraphicsElement {
+    }
+
+    /**
+     * A shape of a drawing. It knows how long its line is, also when nothing draws it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGGeometryElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svggeometryelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement
+     */
+    export class SVGGeometryElement extends SVGGraphicsElement {
+        /**
+         * The `pathLength` property of `SVGGeometryElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGeometryElement.html#pathLength
+         * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-pathlength
+         */
+        readonly pathLength: SVGAnimatedNumber;
+        /**
+         * Whether a point is inside the shape.
+         *
+         * Not finished: it answers without the layout, also in a window with the Layout engine.
+         *
+         * @throws `DOMException` named `NotSupportedError`: only the code that paints knows this.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGeometryElement.html#isPointInFill
+         * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-ispointinfill
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/isPointInFill
+         */
+        isPointInFill(point?: DOMPointInit): boolean;
+        /**
+         * Whether a point is on the line, as wide as it is drawn.
+         *
+         * Not finished: it answers without the layout, also in a window with the Layout engine.
+         *
+         * @throws `DOMException` named `NotSupportedError`: only the code that paints knows this.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGeometryElement.html#isPointInStroke
+         * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-ispointinstroke
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/isPointInStroke
+         */
+        isPointInStroke(point?: DOMPointInit): boolean;
+        /**
+         * The `getTotalLength` method of `SVGGeometryElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGeometryElement.html#getTotalLength
+         * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-gettotallength
+         */
+        getTotalLength(): number;
+        /**
+         * The `getPointAtLength` method of `SVGGeometryElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGGeometryElement.html#getPointAtLength
+         * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-getpointatlength
+         */
+        getPointAtLength(distance: number): SVGPoint;
+    }
+
+    /**
+     * The `SVGImageElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgimageelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGImageElement
+     */
+    export class SVGImageElement extends SVGGraphicsElement {
+        /**
+         * The `x` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgimageelement-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgimageelement-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgimageelement-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgimageelement-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `preserveAspectRatio` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#preserveAspectRatio
+         * @see https://dom.spec.whatwg.org/#dom-svgimageelement-preserveaspectratio
+         */
+        readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+        /**
+         * The `crossOrigin` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#crossOrigin
+         * @see https://dom.spec.whatwg.org/#dom-svgimageelement-crossorigin
+         */
+        crossOrigin: string | null;
+        /**
+         * The `referrerPolicy` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#referrerPolicy
+         * @see https://dom.spec.whatwg.org/#dom-svgimageelement-referrerpolicy
+         */
+        referrerPolicy: string;
+        /**
+         * The `fetchPriority` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#fetchPriority
+         * @see https://dom.spec.whatwg.org/#dom-svgimageelement-fetchpriority
+         */
+        fetchPriority: string;
+        /**
+         * The `href` property of `SVGImageElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGImageElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGLinearGradientElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGLinearGradientElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svglineargradientelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGLinearGradientElement
+     */
+    export class SVGLinearGradientElement extends SVGGradientElement {
+        /**
+         * The `x1` property of `SVGLinearGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLinearGradientElement.html#x1
+         * @see https://dom.spec.whatwg.org/#dom-svglineargradientelement-x1
+         */
+        readonly x1: SVGAnimatedLength;
+        /**
+         * The `y1` property of `SVGLinearGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLinearGradientElement.html#y1
+         * @see https://dom.spec.whatwg.org/#dom-svglineargradientelement-y1
+         */
+        readonly y1: SVGAnimatedLength;
+        /**
+         * The `x2` property of `SVGLinearGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLinearGradientElement.html#x2
+         * @see https://dom.spec.whatwg.org/#dom-svglineargradientelement-x2
+         */
+        readonly x2: SVGAnimatedLength;
+        /**
+         * The `y2` property of `SVGLinearGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLinearGradientElement.html#y2
+         * @see https://dom.spec.whatwg.org/#dom-svglineargradientelement-y2
+         */
+        readonly y2: SVGAnimatedLength;
+    }
+
+    /**
+     * The `SVGRadialGradientElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGRadialGradientElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgradialgradientelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGRadialGradientElement
+     */
+    export class SVGRadialGradientElement extends SVGGradientElement {
+        /**
+         * The `cx` property of `SVGRadialGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRadialGradientElement.html#cx
+         * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-cx
+         */
+        readonly cx: SVGAnimatedLength;
+        /**
+         * The `cy` property of `SVGRadialGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRadialGradientElement.html#cy
+         * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-cy
+         */
+        readonly cy: SVGAnimatedLength;
+        /**
+         * The `r` property of `SVGRadialGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRadialGradientElement.html#r
+         * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-r
+         */
+        readonly r: SVGAnimatedLength;
+        /**
+         * The `fx` property of `SVGRadialGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRadialGradientElement.html#fx
+         * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fx
+         */
+        readonly fx: SVGAnimatedLength;
+        /**
+         * The `fy` property of `SVGRadialGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRadialGradientElement.html#fy
+         * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fy
+         */
+        readonly fy: SVGAnimatedLength;
+        /**
+         * The `fr` property of `SVGRadialGradientElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRadialGradientElement.html#fr
+         * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fr
+         */
+        readonly fr: SVGAnimatedLength;
+    }
+
+    /**
+     * An `<svg>` in the page, or the root of a file with a drawing.
+     *
+     * @example
+     * ```ts
+     * const drawing = document.querySelector("svg");
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgsvgelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement
+     */
+    export class SVGSVGElement extends SVGGraphicsElement {
+        /**
+         * The `x` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `currentScale` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#currentScale
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-currentscale
+         */
+        currentScale: number;
+        /**
+         * The `currentTranslate` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#currentTranslate
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-currenttranslate
+         */
+        readonly currentTranslate: SVGPoint;
+        /**
+         * The elements that touch a rectangle.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const found = drawing.getIntersectionList(rect, null);
+         * const count = found.length;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#getIntersectionList
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-getintersectionlist
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/getIntersectionList
+         */
+        getIntersectionList(rect: SVGRect, referenceElement: SVGElement | null): NodeList;
+        /**
+         * The elements that lie inside a rectangle.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const found = drawing.getEnclosureList(rect, null);
+         * const count = found.length;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#getEnclosureList
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-getenclosurelist
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/getEnclosureList
+         */
+        getEnclosureList(rect: SVGRect, referenceElement: SVGElement | null): NodeList;
+        /**
+         * Whether an element touches a rectangle.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const yes = drawing.checkIntersection(element, rect);
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#checkIntersection
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-checkintersection
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/checkIntersection
+         */
+        checkIntersection(element: SVGElement, rect: SVGRect): boolean;
+        /**
+         * Whether an element lies inside a rectangle.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const yes = drawing.checkEnclosure(element, rect);
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#checkEnclosure
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-checkenclosure
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/checkEnclosure
+         */
+        checkEnclosure(element: SVGElement, rect: SVGRect): boolean;
+        /**
+         * The `deselectAll` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#deselectAll
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-deselectall
+         */
+        deselectAll(): void;
+        /**
+         * The `createSVGNumber` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#createSVGNumber
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgnumber
+         */
+        createSVGNumber(): SVGNumber;
+        /**
+         * The `createSVGLength` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#createSVGLength
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvglength
+         */
+        createSVGLength(): SVGLength;
+        /**
+         * The `createSVGAngle` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#createSVGAngle
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgangle
+         */
+        createSVGAngle(): SVGAngle;
+        /**
+         * The `createSVGPoint` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#createSVGPoint
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgpoint
+         */
+        createSVGPoint(): SVGPoint;
+        /**
+         * The `createSVGMatrix` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#createSVGMatrix
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgmatrix
+         */
+        createSVGMatrix(): SVGMatrix;
+        /**
+         * The `createSVGRect` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#createSVGRect
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgrect
+         */
+        createSVGRect(): SVGRect;
+        /**
+         * The `createSVGTransform` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#createSVGTransform
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgtransform
+         */
+        createSVGTransform(): SVGTransform;
+        /**
+         * The `createSVGTransformFromMatrix` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#createSVGTransformFromMatrix
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgtransformfrommatrix
+         */
+        createSVGTransformFromMatrix(matrix?: DOMMatrix2DInit): SVGTransform;
+        /**
+         * The `getElementById` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#getElementById
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-getelementbyid
+         */
+        getElementById(elementId: string): Element | null;
+        /**
+         * The `suspendRedraw` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#suspendRedraw
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-suspendredraw
+         */
+        suspendRedraw(maxWaitMilliseconds: number): number;
+        /**
+         * The `unsuspendRedraw` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#unsuspendRedraw
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-unsuspendredraw
+         */
+        unsuspendRedraw(suspendHandleId: number): void;
+        /**
+         * The `unsuspendRedrawAll` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#unsuspendRedrawAll
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-unsuspendredrawall
+         */
+        unsuspendRedrawAll(): void;
+        /**
+         * The `forceRedraw` method of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#forceRedraw
+         * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-forceredraw
+         */
+        forceRedraw(): void;
+        /**
+         * The `viewBox` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#viewBox
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+         */
+        readonly viewBox: SVGAnimatedRect;
+        /**
+         * The `preserveAspectRatio` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#preserveAspectRatio
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+         */
+        readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+        /**
+         * The `SVG_ZOOMANDPAN_UNKNOWN` constant of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#SVG_ZOOMANDPAN_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_unknown
+         */
+        readonly SVG_ZOOMANDPAN_UNKNOWN: 0;
+        /**
+         * The `SVG_ZOOMANDPAN_DISABLE` constant of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#SVG_ZOOMANDPAN_DISABLE
+         * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_disable
+         */
+        readonly SVG_ZOOMANDPAN_DISABLE: 1;
+        /**
+         * The `SVG_ZOOMANDPAN_MAGNIFY` constant of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#SVG_ZOOMANDPAN_MAGNIFY
+         * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_magnify
+         */
+        readonly SVG_ZOOMANDPAN_MAGNIFY: 2;
+        /**
+         * The `zoomAndPan` property of `SVGSVGElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSVGElement.html#zoomAndPan
+         * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-zoomandpan
+         */
+        zoomAndPan: number;
+    }
+
+    /**
+     * The `SVGSetElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgsetelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSetElement
+     */
+    export class SVGSetElement extends SVGAnimationElement {
+    }
+
+    /**
+     * The `SVGSwitchElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgswitchelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSwitchElement
+     */
+    export class SVGSwitchElement extends SVGGraphicsElement {
+    }
+
+    /**
+     * The `SVGSymbolElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGSymbolElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgsymbolelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSymbolElement
+     */
+    export class SVGSymbolElement extends SVGGraphicsElement {
+        /**
+         * The `viewBox` property of `SVGSymbolElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSymbolElement.html#viewBox
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+         */
+        readonly viewBox: SVGAnimatedRect;
+        /**
+         * The `preserveAspectRatio` property of `SVGSymbolElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGSymbolElement.html#preserveAspectRatio
+         * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+         */
+        readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+    }
+
+    /**
+     * Text of a drawing. Its letters have a place only when the drawing is laid out.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgtextcontentelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement
+     */
+    export class SVGTextContentElement extends SVGGraphicsElement {
+        /**
+         * The `LENGTHADJUST_UNKNOWN` constant of `SVGTextContentElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#LENGTHADJUST_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust_unknown
+         */
+        readonly LENGTHADJUST_UNKNOWN: 0;
+        /**
+         * The `LENGTHADJUST_SPACING` constant of `SVGTextContentElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#LENGTHADJUST_SPACING
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust_spacing
+         */
+        readonly LENGTHADJUST_SPACING: 1;
+        /**
+         * The `LENGTHADJUST_SPACINGANDGLYPHS` constant of `SVGTextContentElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#LENGTHADJUST_SPACINGANDGLYPHS
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust_spacingandglyphs
+         */
+        readonly LENGTHADJUST_SPACINGANDGLYPHS: 2;
+        /**
+         * The `textLength` property of `SVGTextContentElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#textLength
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-textlength
+         */
+        readonly textLength: SVGAnimatedLength;
+        /**
+         * The `lengthAdjust` property of `SVGTextContentElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#lengthAdjust
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust
+         */
+        readonly lengthAdjust: SVGAnimatedEnumeration;
+        /**
+         * How many letters are drawn.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#getNumberOfChars
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getnumberofchars
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getNumberOfChars
+         */
+        getNumberOfChars(): number;
+        /**
+         * How long the text is.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#getComputedTextLength
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getcomputedtextlength
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getComputedTextLength
+         */
+        getComputedTextLength(): number;
+        /**
+         * How long a part of the text is.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const length = text.getSubStringLength(0, 2);
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#getSubStringLength
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getsubstringlength
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getSubStringLength
+         */
+        getSubStringLength(charnum: number, nchars: number): number;
+        /**
+         * Where a letter starts.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const point = text.getStartPositionOfChar(0);
+         * const x = point.x;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#getStartPositionOfChar
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getstartpositionofchar
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getStartPositionOfChar
+         */
+        getStartPositionOfChar(charnum: number): SVGPoint;
+        /**
+         * Where a letter ends.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const point = text.getEndPositionOfChar(0);
+         * const x = point.x;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#getEndPositionOfChar
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getendpositionofchar
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getEndPositionOfChar
+         */
+        getEndPositionOfChar(charnum: number): SVGPoint;
+        /**
+         * The box around a letter.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const box = text.getExtentOfChar(0);
+         * const width = box.width;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#getExtentOfChar
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getextentofchar
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getExtentOfChar
+         */
+        getExtentOfChar(charnum: number): SVGRect;
+        /**
+         * How far a letter is turned, in degrees.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * const angle = text.getRotationOfChar(0);
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#getRotationOfChar
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getrotationofchar
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getRotationOfChar
+         */
+        getRotationOfChar(charnum: number): number;
+        /**
+         * The position of the letter at a point, or -1.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#getCharNumAtPosition
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getcharnumatposition
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getCharNumAtPosition
+         */
+        getCharNumAtPosition(point?: DOMPointInit): number;
+        /**
+         * Selects a part of the text.
+         *
+         * Needs the Layout engine (and Style) in the window.
+         *
+         * @throws `DOMException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+         *
+         * @example
+         * ```ts
+         * text.selectSubString(0, 2);
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextContentElement.html#selectSubString
+         * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-selectsubstring
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/selectSubString
+         */
+        selectSubString(charnum: number, nchars: number): void;
+    }
+
+    /**
+     * The `SVGUseElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGUseElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svguseelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGUseElement
+     */
+    export class SVGUseElement extends SVGGraphicsElement {
+        /**
+         * The `x` property of `SVGUseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGUseElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svguseelement-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGUseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGUseElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svguseelement-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGUseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGUseElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svguseelement-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGUseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGUseElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svguseelement-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `href` property of `SVGUseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGUseElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGCircleElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGCircleElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgcircleelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGCircleElement
+     */
+    export class SVGCircleElement extends SVGGeometryElement {
+        /**
+         * The `cx` property of `SVGCircleElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGCircleElement.html#cx
+         * @see https://dom.spec.whatwg.org/#dom-svgcircleelement-cx
+         */
+        readonly cx: SVGAnimatedLength;
+        /**
+         * The `cy` property of `SVGCircleElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGCircleElement.html#cy
+         * @see https://dom.spec.whatwg.org/#dom-svgcircleelement-cy
+         */
+        readonly cy: SVGAnimatedLength;
+        /**
+         * The `r` property of `SVGCircleElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGCircleElement.html#r
+         * @see https://dom.spec.whatwg.org/#dom-svgcircleelement-r
+         */
+        readonly r: SVGAnimatedLength;
+    }
+
+    /**
+     * The `SVGEllipseElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGEllipseElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgellipseelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGEllipseElement
+     */
+    export class SVGEllipseElement extends SVGGeometryElement {
+        /**
+         * The `cx` property of `SVGEllipseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGEllipseElement.html#cx
+         * @see https://dom.spec.whatwg.org/#dom-svgellipseelement-cx
+         */
+        readonly cx: SVGAnimatedLength;
+        /**
+         * The `cy` property of `SVGEllipseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGEllipseElement.html#cy
+         * @see https://dom.spec.whatwg.org/#dom-svgellipseelement-cy
+         */
+        readonly cy: SVGAnimatedLength;
+        /**
+         * The `rx` property of `SVGEllipseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGEllipseElement.html#rx
+         * @see https://dom.spec.whatwg.org/#dom-svgellipseelement-rx
+         */
+        readonly rx: SVGAnimatedLength;
+        /**
+         * The `ry` property of `SVGEllipseElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGEllipseElement.html#ry
+         * @see https://dom.spec.whatwg.org/#dom-svgellipseelement-ry
+         */
+        readonly ry: SVGAnimatedLength;
+    }
+
+    /**
+     * The `SVGLineElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGLineElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svglineelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGLineElement
+     */
+    export class SVGLineElement extends SVGGeometryElement {
+        /**
+         * The `x1` property of `SVGLineElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLineElement.html#x1
+         * @see https://dom.spec.whatwg.org/#dom-svglineelement-x1
+         */
+        readonly x1: SVGAnimatedLength;
+        /**
+         * The `y1` property of `SVGLineElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLineElement.html#y1
+         * @see https://dom.spec.whatwg.org/#dom-svglineelement-y1
+         */
+        readonly y1: SVGAnimatedLength;
+        /**
+         * The `x2` property of `SVGLineElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLineElement.html#x2
+         * @see https://dom.spec.whatwg.org/#dom-svglineelement-x2
+         */
+        readonly x2: SVGAnimatedLength;
+        /**
+         * The `y2` property of `SVGLineElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGLineElement.html#y2
+         * @see https://dom.spec.whatwg.org/#dom-svglineelement-y2
+         */
+        readonly y2: SVGAnimatedLength;
+    }
+
+    /**
+     * A `<path>`: a line of any form.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGPathElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgpathelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement
+     */
+    export class SVGPathElement extends SVGGeometryElement {
+        /**
+         * The commands of the path, each with its letter and its numbers.
+         *
+         * They are as the `d` attribute has them. With `normalize` set there are only `M`, `L`, `C` and `Z`: other curves and
+         * arcs become `C`, and the numbers count from the corner of the drawing. If the attribute has a mistake, you get what
+         * comes before it.
+         *
+         * @returns the commands, in order.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPathElement.html#getPathData
+         * @see https://dom.spec.whatwg.org/#dom-svgpathelement-getpathdata
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/getPathData
+         */
+        getPathData(settings?: SVGPathDataSettings): SVGPathSegment[];
+        /**
+         * Writes the path from commands.
+         *
+         * An unknown letter, or a command with too few or too many numbers, ends the path there. An empty path removes the `d`
+         * attribute.
+         *
+         * @example
+         * ```ts
+         * path.setPathData([{ type: "M", values: [0, 0] }, { type: "L", values: [10, 5] }]);
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPathElement.html#setPathData
+         * @see https://dom.spec.whatwg.org/#dom-svgpathelement-setpathdata
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/setPathData
+         */
+        setPathData(pathData: SVGPathSegment[]): void;
+        /**
+         * The command that draws the point at a distance from the start of the path.
+         *
+         * @returns the command, or null for an empty path.
+         *
+         * @example
+         * ```ts
+         * const command = path.getPathSegmentAtLength(20);
+         * const letter = command?.type;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPathElement.html#getPathSegmentAtLength
+         * @see https://dom.spec.whatwg.org/#dom-svgpathelement-getpathsegmentatlength
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/getPathSegmentAtLength
+         */
+        getPathSegmentAtLength(distance: number): SVGPathSegment | null;
+    }
+
+    /**
+     * The `SVGPolygonElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGPolygonElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgpolygonelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPolygonElement
+     */
+    export class SVGPolygonElement extends SVGGeometryElement {
+        /**
+         * The `points` property of `SVGPolygonElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPolygonElement.html#points
+         * @see https://dom.spec.whatwg.org/#dom-svgpolygonelement-points
+         */
+        readonly points: SVGPointList;
+        /**
+         * The `animatedPoints` property of `SVGPolygonElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPolygonElement.html#animatedPoints
+         * @see https://dom.spec.whatwg.org/#dom-svgpolygonelement-animatedpoints
+         */
+        readonly animatedPoints: SVGPointList;
+    }
+
+    /**
+     * The `SVGPolylineElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGPolylineElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgpolylineelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPolylineElement
+     */
+    export class SVGPolylineElement extends SVGGeometryElement {
+        /**
+         * The `points` property of `SVGPolylineElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPolylineElement.html#points
+         * @see https://dom.spec.whatwg.org/#dom-svgpolylineelement-points
+         */
+        readonly points: SVGPointList;
+        /**
+         * The `animatedPoints` property of `SVGPolylineElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGPolylineElement.html#animatedPoints
+         * @see https://dom.spec.whatwg.org/#dom-svgpolylineelement-animatedpoints
+         */
+        readonly animatedPoints: SVGPointList;
+    }
+
+    /**
+     * The `SVGRectElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGRectElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgrectelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGRectElement
+     */
+    export class SVGRectElement extends SVGGeometryElement {
+        /**
+         * The `x` property of `SVGRectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRectElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgrectelement-x
+         */
+        readonly x: SVGAnimatedLength;
+        /**
+         * The `y` property of `SVGRectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRectElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgrectelement-y
+         */
+        readonly y: SVGAnimatedLength;
+        /**
+         * The `width` property of `SVGRectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRectElement.html#width
+         * @see https://dom.spec.whatwg.org/#dom-svgrectelement-width
+         */
+        readonly width: SVGAnimatedLength;
+        /**
+         * The `height` property of `SVGRectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRectElement.html#height
+         * @see https://dom.spec.whatwg.org/#dom-svgrectelement-height
+         */
+        readonly height: SVGAnimatedLength;
+        /**
+         * The `rx` property of `SVGRectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRectElement.html#rx
+         * @see https://dom.spec.whatwg.org/#dom-svgrectelement-rx
+         */
+        readonly rx: SVGAnimatedLength;
+        /**
+         * The `ry` property of `SVGRectElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGRectElement.html#ry
+         * @see https://dom.spec.whatwg.org/#dom-svgrectelement-ry
+         */
+        readonly ry: SVGAnimatedLength;
+    }
+
+    /**
+     * The `SVGTextPathElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgtextpathelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextPathElement
+     */
+    export class SVGTextPathElement extends SVGTextContentElement {
+        /**
+         * The `TEXTPATH_METHODTYPE_UNKNOWN` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_METHODTYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_methodtype_unknown
+         */
+        readonly TEXTPATH_METHODTYPE_UNKNOWN: 0;
+        /**
+         * The `TEXTPATH_METHODTYPE_ALIGN` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_METHODTYPE_ALIGN
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_methodtype_align
+         */
+        readonly TEXTPATH_METHODTYPE_ALIGN: 1;
+        /**
+         * The `TEXTPATH_METHODTYPE_STRETCH` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_METHODTYPE_STRETCH
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_methodtype_stretch
+         */
+        readonly TEXTPATH_METHODTYPE_STRETCH: 2;
+        /**
+         * The `TEXTPATH_SPACINGTYPE_UNKNOWN` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_SPACINGTYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_spacingtype_unknown
+         */
+        readonly TEXTPATH_SPACINGTYPE_UNKNOWN: 0;
+        /**
+         * The `TEXTPATH_SPACINGTYPE_AUTO` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_SPACINGTYPE_AUTO
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_spacingtype_auto
+         */
+        readonly TEXTPATH_SPACINGTYPE_AUTO: 1;
+        /**
+         * The `TEXTPATH_SPACINGTYPE_EXACT` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_SPACINGTYPE_EXACT
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_spacingtype_exact
+         */
+        readonly TEXTPATH_SPACINGTYPE_EXACT: 2;
+        /**
+         * The `startOffset` property of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#startOffset
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-startoffset
+         */
+        readonly startOffset: SVGAnimatedLength;
+        /**
+         * The `method` property of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#method
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-method
+         */
+        readonly method: SVGAnimatedEnumeration;
+        /**
+         * The `spacing` property of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#spacing
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-spacing
+         */
+        readonly spacing: SVGAnimatedEnumeration;
+        /**
+         * The `TEXTPATH_SIDETYPE_UNKNOWN` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_SIDETYPE_UNKNOWN
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_sidetype_unknown
+         */
+        readonly TEXTPATH_SIDETYPE_UNKNOWN: 0;
+        /**
+         * The `TEXTPATH_SIDETYPE_LEFT` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_SIDETYPE_LEFT
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_sidetype_left
+         */
+        readonly TEXTPATH_SIDETYPE_LEFT: 1;
+        /**
+         * The `TEXTPATH_SIDETYPE_RIGHT` constant of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#TEXTPATH_SIDETYPE_RIGHT
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_sidetype_right
+         */
+        readonly TEXTPATH_SIDETYPE_RIGHT: 2;
+        /**
+         * The `side` property of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#side
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-side
+         */
+        readonly side: SVGAnimatedEnumeration;
+        /**
+         * The `href` property of `SVGTextPathElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPathElement.html#href
+         * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+         */
+        readonly href: SVGAnimatedString;
+    }
+
+    /**
+     * The `SVGTextPositioningElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPositioningElement.html
+     * @see https://dom.spec.whatwg.org/#interface-svgtextpositioningelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextPositioningElement
+     */
+    export class SVGTextPositioningElement extends SVGTextContentElement {
+        /**
+         * The `x` property of `SVGTextPositioningElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPositioningElement.html#x
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-x
+         */
+        readonly x: SVGAnimatedLengthList;
+        /**
+         * The `y` property of `SVGTextPositioningElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPositioningElement.html#y
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-y
+         */
+        readonly y: SVGAnimatedLengthList;
+        /**
+         * The `dx` property of `SVGTextPositioningElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPositioningElement.html#dx
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-dx
+         */
+        readonly dx: SVGAnimatedLengthList;
+        /**
+         * The `dy` property of `SVGTextPositioningElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPositioningElement.html#dy
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-dy
+         */
+        readonly dy: SVGAnimatedLengthList;
+        /**
+         * The `rotate` property of `SVGTextPositioningElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/SVGTextPositioningElement.html#rotate
+         * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-rotate
+         */
+        readonly rotate: SVGAnimatedNumberList;
+    }
+
+    /**
+     * The `SVGTSpanElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgtspanelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTSpanElement
+     */
+    export class SVGTSpanElement extends SVGTextPositioningElement {
+    }
+
+    /**
+     * The `SVGTextElement` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://dom.spec.whatwg.org/#interface-svgtextelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextElement
+     */
+    export class SVGTextElement extends SVGTextPositioningElement {
     }
 
 }

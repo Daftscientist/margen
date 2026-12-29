@@ -12,6 +12,7 @@
 #include <margen/common.h>
 #include <margen/dom.h>
 #include <margen/html.h>
+#include <margen/svg.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -960,6 +961,18 @@ MARGEN_API margen_status margen_media_list_append_medium(margen_media_list* self
 /* ProcessingInstruction.attribute StyleSheet? sheet; (getter)
  */
 MARGEN_API margen_style_sheet* margen_processing_instruction_sheet(margen_processing_instruction* self);
+
+/* ---- SVGElement ---- */
+
+/* SVGElement.attribute CSSStyleProperties style; (getter)
+ */
+MARGEN_API margen_css_style_properties* margen_svg_element_style(margen_svg_element* self);
+
+/* ---- SVGStyleElement ---- */
+
+/* SVGStyleElement.attribute CSSStyleSheet? sheet; (getter)
+ */
+MARGEN_API margen_css_style_sheet* margen_svg_style_element_sheet(margen_svg_style_element* self);
 
 /* ---- ShadowRoot ---- */
 
