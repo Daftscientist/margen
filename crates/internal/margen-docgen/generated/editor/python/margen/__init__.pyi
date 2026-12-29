@@ -685,10 +685,19 @@ class Event:
         """
         ...
     def composed_path(self) -> list[EventTarget]:
-        """The `composedPath` method of `Event`, as the specification defines it.
+        """The objects the event goes through: the target first, then the elements around it, up to the document. Ask for it in a
+        listener.
+
+        Returns: a list of targets. It is empty when the event is not being dispatched.
+
+        Example:
+        ```python
+        path = event.composed_path()
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Event.html#composedPath
         See: https://dom.spec.whatwg.org/#dom-event-composedpath
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/composedPath
         """
         ...
     NONE: Final = 0
@@ -6275,10 +6284,19 @@ class Element(Node):
         ...
     @property
     def aria_actions_elements(self) -> list[Element] | None:
-        """The `ariaActionsElements` property of `Element`, as the specification defines it.
+        """The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-actions", "send")
+        elements = element.aria_actions_elements
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaActionsElements
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActionsElements
         """
         ...
     @aria_actions_elements.setter
@@ -6476,10 +6494,19 @@ class Element(Node):
         ...
     @property
     def aria_controls_elements(self) -> list[Element] | None:
-        """The `ariaControlsElements` property of `Element`, as the specification defines it.
+        """The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-controls", "list")
+        elements = element.aria_controls_elements
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaControlsElements
         See: https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaControlsElements
         """
         ...
     @aria_controls_elements.setter
@@ -6506,10 +6533,19 @@ class Element(Node):
         ...
     @property
     def aria_described_by_elements(self) -> list[Element] | None:
-        """The `ariaDescribedByElements` property of `Element`, as the specification defines it.
+        """The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-describedby", "more")
+        elements = element.aria_described_by_elements
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaDescribedByElements
         See: https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescribedByElements
         """
         ...
     @aria_described_by_elements.setter
@@ -6536,10 +6572,19 @@ class Element(Node):
         ...
     @property
     def aria_details_elements(self) -> list[Element] | None:
-        """The `ariaDetailsElements` property of `Element`, as the specification defines it.
+        """The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-details", "more")
+        elements = element.aria_details_elements
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaDetailsElements
         See: https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDetailsElements
         """
         ...
     @aria_details_elements.setter
@@ -6566,10 +6611,19 @@ class Element(Node):
         ...
     @property
     def aria_error_message_elements(self) -> list[Element] | None:
-        """The `ariaErrorMessageElements` property of `Element`, as the specification defines it.
+        """The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-errormessage", "count")
+        elements = element.aria_error_message_elements
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaErrorMessageElements
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaErrorMessageElements
         """
         ...
     @aria_error_message_elements.setter
@@ -6596,10 +6650,19 @@ class Element(Node):
         ...
     @property
     def aria_flow_to_elements(self) -> list[Element] | None:
-        """The `ariaFlowToElements` property of `Element`, as the specification defines it.
+        """The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-flowto", "order")
+        elements = element.aria_flow_to_elements
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaFlowToElements
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaFlowToElements
         """
         ...
     @aria_flow_to_elements.setter
@@ -6702,10 +6765,19 @@ class Element(Node):
         ...
     @property
     def aria_labelled_by_elements(self) -> list[Element] | None:
-        """The `ariaLabelledByElements` property of `Element`, as the specification defines it.
+        """The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-labelledby", "title")
+        elements = element.aria_labelled_by_elements
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaLabelledByElements
         See: https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
         """
         ...
     @aria_labelled_by_elements.setter
@@ -6827,10 +6899,19 @@ class Element(Node):
         ...
     @property
     def aria_owns_elements(self) -> list[Element] | None:
-        """The `ariaOwnsElements` property of `Element`, as the specification defines it.
+        """The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-owns", "list")
+        elements = element.aria_owns_elements
+        ```
 
         See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaOwnsElements
         See: https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOwnsElements
         """
         ...
     @aria_owns_elements.setter

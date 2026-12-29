@@ -6969,8 +6969,8 @@ fn event_composed(window: &Window) -> Result<(), DomException> {
 fn event_composed_path(window: &Window) -> Result<(), DomException> {
     let event = make_event(window)?;
     // [example Event.composedPath]
-    let result = event.composed_path()?;
-    show_count("result", result.len());
+    let path = event.composed_path()?;
+    show_count("path", path.len());
     show_finished();
     // [example end]
     Ok(())

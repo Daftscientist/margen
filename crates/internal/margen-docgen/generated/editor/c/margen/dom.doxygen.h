@@ -4784,7 +4784,7 @@ margen_element* margen_element_aria_active_descendant_element(margen_element* se
 margen_status margen_element_set_aria_active_descendant_element(margen_element* self, margen_element* value);
 
 /**
- * The `ariaActionsElements` property of `Element`, as the specification defines it.
+ * The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4792,13 +4792,36 @@ margen_status margen_element_set_aria_active_descendant_element(margen_element* 
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-actions"), margen_str_from_cstr("send"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_element_aria_actions_elements(element, &elements);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaActionsElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActionsElements
  */
 margen_status margen_element_aria_actions_elements(margen_element* self, margen_element_array* result);
 
 /**
- * The `ariaActionsElements` property of `Element`, as the specification defines it.
+ * The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -4806,8 +4829,31 @@ margen_status margen_element_aria_actions_elements(margen_element* self, margen_
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-actions"), margen_str_from_cstr("send"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     status = margen_element_aria_actions_elements(element, &elements);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaActionsElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActionsElements
  */
 margen_status margen_element_set_aria_actions_elements(margen_element* self, margen_element_slice value);
 
@@ -5452,7 +5498,7 @@ margen_string margen_element_aria_col_span(margen_element* self);
 margen_status margen_element_set_aria_col_span(margen_element* self, margen_str value);
 
 /**
- * The `ariaControlsElements` property of `Element`, as the specification defines it.
+ * The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5460,13 +5506,34 @@ margen_status margen_element_set_aria_col_span(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-controls"), margen_str_from_cstr("list"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_controls_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaControlsElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaControlsElements
  */
 margen_element_array margen_element_aria_controls_elements(margen_element* self);
 
 /**
- * The `ariaControlsElements` property of `Element`, as the specification defines it.
+ * The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5474,8 +5541,29 @@ margen_element_array margen_element_aria_controls_elements(margen_element* self)
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-controls"), margen_str_from_cstr("list"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_controls_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaControlsElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaControlsElements
  */
 margen_status margen_element_set_aria_controls_elements(margen_element* self, margen_element_slice value);
 
@@ -5544,7 +5632,7 @@ margen_string margen_element_aria_current(margen_element* self);
 margen_status margen_element_set_aria_current(margen_element* self, margen_str value);
 
 /**
- * The `ariaDescribedByElements` property of `Element`, as the specification defines it.
+ * The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5552,13 +5640,34 @@ margen_status margen_element_set_aria_current(margen_element* self, margen_str v
  *
  * @note Never fails.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-describedby"), margen_str_from_cstr("more"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_described_by_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaDescribedByElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescribedByElements
  */
 margen_element_array margen_element_aria_described_by_elements(margen_element* self);
 
 /**
- * The `ariaDescribedByElements` property of `Element`, as the specification defines it.
+ * The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5566,8 +5675,29 @@ margen_element_array margen_element_aria_described_by_elements(margen_element* s
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-describedby"), margen_str_from_cstr("more"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_described_by_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaDescribedByElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescribedByElements
  */
 margen_status margen_element_set_aria_described_by_elements(margen_element* self, margen_element_slice value);
 
@@ -5636,7 +5766,7 @@ margen_string margen_element_aria_description(margen_element* self);
 margen_status margen_element_set_aria_description(margen_element* self, margen_str value);
 
 /**
- * The `ariaDetailsElements` property of `Element`, as the specification defines it.
+ * The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5644,13 +5774,34 @@ margen_status margen_element_set_aria_description(margen_element* self, margen_s
  *
  * @note Never fails.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-details"), margen_str_from_cstr("more"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_details_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaDetailsElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDetailsElements
  */
 margen_element_array margen_element_aria_details_elements(margen_element* self);
 
 /**
- * The `ariaDetailsElements` property of `Element`, as the specification defines it.
+ * The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5658,8 +5809,29 @@ margen_element_array margen_element_aria_details_elements(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-details"), margen_str_from_cstr("more"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_details_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaDetailsElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDetailsElements
  */
 margen_status margen_element_set_aria_details_elements(margen_element* self, margen_element_slice value);
 
@@ -5728,7 +5900,7 @@ margen_string margen_element_aria_disabled(margen_element* self);
 margen_status margen_element_set_aria_disabled(margen_element* self, margen_str value);
 
 /**
- * The `ariaErrorMessageElements` property of `Element`, as the specification defines it.
+ * The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5736,13 +5908,34 @@ margen_status margen_element_set_aria_disabled(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-errormessage"), margen_str_from_cstr("count"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_error_message_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaErrorMessageElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaErrorMessageElements
  */
 margen_element_array margen_element_aria_error_message_elements(margen_element* self);
 
 /**
- * The `ariaErrorMessageElements` property of `Element`, as the specification defines it.
+ * The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5750,8 +5943,29 @@ margen_element_array margen_element_aria_error_message_elements(margen_element* 
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-errormessage"), margen_str_from_cstr("count"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_error_message_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaErrorMessageElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaErrorMessageElements
  */
 margen_status margen_element_set_aria_error_message_elements(margen_element* self, margen_element_slice value);
 
@@ -5820,7 +6034,7 @@ margen_string margen_element_aria_expanded(margen_element* self);
 margen_status margen_element_set_aria_expanded(margen_element* self, margen_str value);
 
 /**
- * The `ariaFlowToElements` property of `Element`, as the specification defines it.
+ * The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -5828,13 +6042,34 @@ margen_status margen_element_set_aria_expanded(margen_element* self, margen_str 
  *
  * @note Never fails.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-flowto"), margen_str_from_cstr("order"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_flow_to_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaFlowToElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaFlowToElements
  */
 margen_element_array margen_element_aria_flow_to_elements(margen_element* self);
 
 /**
- * The `ariaFlowToElements` property of `Element`, as the specification defines it.
+ * The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -5842,8 +6077,29 @@ margen_element_array margen_element_aria_flow_to_elements(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-flowto"), margen_str_from_cstr("order"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_flow_to_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaFlowToElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaFlowToElements
  */
 margen_status margen_element_set_aria_flow_to_elements(margen_element* self, margen_element_slice value);
 
@@ -6168,7 +6424,7 @@ margen_string margen_element_aria_label(margen_element* self);
 margen_status margen_element_set_aria_label(margen_element* self, margen_str value);
 
 /**
- * The `ariaLabelledByElements` property of `Element`, as the specification defines it.
+ * The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -6176,13 +6432,34 @@ margen_status margen_element_set_aria_label(margen_element* self, margen_str val
  *
  * @note Never fails.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-labelledby"), margen_str_from_cstr("title"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_labelled_by_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaLabelledByElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
  */
 margen_element_array margen_element_aria_labelled_by_elements(margen_element* self);
 
 /**
- * The `ariaLabelledByElements` property of `Element`, as the specification defines it.
+ * The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -6190,8 +6467,29 @@ margen_element_array margen_element_aria_labelled_by_elements(margen_element* se
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-labelledby"), margen_str_from_cstr("title"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_labelled_by_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaLabelledByElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
  */
 margen_status margen_element_set_aria_labelled_by_elements(margen_element* self, margen_element_slice value);
 
@@ -6580,7 +6878,7 @@ margen_string margen_element_aria_orientation(margen_element* self);
 margen_status margen_element_set_aria_orientation(margen_element* self, margen_str value);
 
 /**
- * The `ariaOwnsElements` property of `Element`, as the specification defines it.
+ * The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
@@ -6588,13 +6886,34 @@ margen_status margen_element_set_aria_orientation(margen_element* self, margen_s
  *
  * @note Never fails.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-owns"), margen_str_from_cstr("list"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_owns_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaOwnsElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOwnsElements
  */
 margen_element_array margen_element_aria_owns_elements(margen_element* self);
 
 /**
- * The `ariaOwnsElements` property of `Element`, as the specification defines it.
+ * The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -6602,8 +6921,29 @@ margen_element_array margen_element_aria_owns_elements(margen_element* self);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_element* element)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_element_array elements = { NULL, 0 };
+ *
+ *     status = margen_element_set_attribute(element, margen_str_from_cstr("aria-owns"), margen_str_from_cstr("list"));
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *     elements = margen_element_aria_owns_elements(element);
+ *
+ * done:
+ *     margen_element_array_free(elements);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Element.html#ariaOwnsElements
  * @see https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOwnsElements
  */
 margen_status margen_element_set_aria_owns_elements(margen_element* self, margen_element_slice value);
 
@@ -8473,7 +8813,8 @@ margen_event_target* margen_event_get_target(margen_event* self);
 margen_event_target* margen_event_current_target(margen_event* self);
 
 /**
- * The `composedPath` method of `Event`, as the specification defines it.
+ * The objects the event goes through: the target first, then the elements around it, up to the document. Ask for it in a
+ * listener.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *
@@ -8481,8 +8822,28 @@ margen_event_target* margen_event_current_target(margen_event* self);
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
+ * @return a list of targets. It is empty when the event is not being dispatched.
+ *
+ * @par Example
+ * ```c
+ * static margen_status example(margen_event* event)
+ * {
+ *     margen_status status = MARGEN_OK;
+ *     margen_event_target_array path = { NULL, 0 };
+ *
+ *     status = margen_event_composed_path(event, &path);
+ *     if (status != MARGEN_OK)
+ *         goto done;
+ *
+ * done:
+ *     margen_event_target_array_free(path);
+ *     return status;
+ * }
+ * ```
+ *
  * @see https://daftscientist.github.io/margen/c/reference/Event.html#composedPath
  * @see https://dom.spec.whatwg.org/#dom-event-composedpath
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/composedPath
  */
 margen_status margen_event_composed_path(margen_event* self, margen_event_target_array* result);
 

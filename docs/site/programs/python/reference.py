@@ -6227,8 +6227,8 @@ def event_composed(window):
 def event_composed_path(window):
     event = make_event(window)
     # [example Event.composedPath]
-    result = event.composed_path()
-    show_count("result", result)
+    path = event.composed_path()
+    show_count("path", path)
     show_finished()
     # [example end]
 

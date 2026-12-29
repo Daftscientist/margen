@@ -6155,8 +6155,8 @@ function eventComposed(window) {
 function eventComposedPath(window) {
   const event = makeEvent(window);
   // [example Event.composedPath]
-  const result = event.composedPath();
-  show_count("result", result);
+  const path = event.composedPath();
+  show_count("path", path);
   show_finished();
   // [example end]
 }

@@ -741,17 +741,8 @@ FormData.get	The first value of this name, or null. A file gives its name.
 FormData.getAll	Every value of this name.
 FormData.keys	The name of every entry, in their order.
 FormData.values	The value of every entry, in their order. A file gives its name.
-Event.composedPath	The targets the event goes through, from the element up to the document. It is empty when no listener is running.
 HTMLDocument.namedItem	The form, picture or embedded object of this name, a collection when there are several, or null.
 HTMLInputElement.valueAsDate	The day or time in the field as a moment in UTC, or null. Only fields of dates and times have it.
-Element.ariaActionsElements	The elements that `aria-actions` names, or null.
-Element.ariaControlsElements	The elements that this one controls, or null.
-Element.ariaDescribedByElements	The elements that describe this one, or null.
-Element.ariaDetailsElements	The elements that say more about this one, or null.
-Element.ariaErrorMessageElements	The elements that tell what is wrong with this one, or null.
-Element.ariaFlowToElements	The elements to read next, or null.
-Element.ariaLabelledByElements	The elements whose text is the name of this one, or null.
-Element.ariaOwnsElements	The elements that belong to this one without being inside it, or null.
 UIEvent.constructor	Makes such an event yourself.
 UIEvent.detail	A number that belongs to the event, such as how many clicks in a row.
 UIEvent.layerX	How far from the left of the nearest positioned element, in CSS pixels.

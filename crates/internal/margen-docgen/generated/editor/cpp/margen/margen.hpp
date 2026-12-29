@@ -2586,10 +2586,19 @@ public:
      */
     std::optional<EventTarget> current_target() const;
     /**
-     * The `composedPath` method of `Event`, as the specification defines it.
+     * The objects the event goes through: the target first, then the elements around it, up to the document. Ask for it in a
+     * listener.
+     *
+     * @return a list of targets. It is empty when the event is not being dispatched.
+     *
+     * @par Example
+     * ```cpp
+     * auto path = event.composed_path();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Event.html#composedPath
      * @see https://dom.spec.whatwg.org/#dom-event-composedpath
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/composedPath
      */
     std::vector<EventTarget> composed_path();
     /**
@@ -11596,17 +11605,35 @@ public:
      */
     void set_aria_active_descendant_element(const Element* value);
     /**
-     * The `ariaActionsElements` property of `Element`, as the specification defines it.
+     * The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-actions", "send");
+     * auto elements = element.aria_actions_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaActionsElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActionsElements
      */
     std::optional<std::vector<Element>> aria_actions_elements() const;
     /**
-     * The `ariaActionsElements` property of `Element`, as the specification defines it.
+     * The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-actions", "send");
+     * auto elements = element.aria_actions_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaActionsElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActionsElements
      */
     void set_aria_actions_elements(std::optional<std::span<const Element>> value);
     /**
@@ -11910,17 +11937,35 @@ public:
      */
     void set_aria_col_span(std::optional<std::string_view> value);
     /**
-     * The `ariaControlsElements` property of `Element`, as the specification defines it.
+     * The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-controls", "list");
+     * auto elements = element.aria_controls_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaControlsElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaControlsElements
      */
     std::optional<std::vector<Element>> aria_controls_elements() const;
     /**
-     * The `ariaControlsElements` property of `Element`, as the specification defines it.
+     * The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-controls", "list");
+     * auto elements = element.aria_controls_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaControlsElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaControlsElements
      */
     void set_aria_controls_elements(std::optional<std::span<const Element>> value);
     /**
@@ -11954,17 +11999,35 @@ public:
      */
     void set_aria_current(std::optional<std::string_view> value);
     /**
-     * The `ariaDescribedByElements` property of `Element`, as the specification defines it.
+     * The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-describedby", "more");
+     * auto elements = element.aria_described_by_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaDescribedByElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescribedByElements
      */
     std::optional<std::vector<Element>> aria_described_by_elements() const;
     /**
-     * The `ariaDescribedByElements` property of `Element`, as the specification defines it.
+     * The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-describedby", "more");
+     * auto elements = element.aria_described_by_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaDescribedByElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescribedByElements
      */
     void set_aria_described_by_elements(std::optional<std::span<const Element>> value);
     /**
@@ -11998,17 +12061,35 @@ public:
      */
     void set_aria_description(std::optional<std::string_view> value);
     /**
-     * The `ariaDetailsElements` property of `Element`, as the specification defines it.
+     * The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-details", "more");
+     * auto elements = element.aria_details_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaDetailsElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDetailsElements
      */
     std::optional<std::vector<Element>> aria_details_elements() const;
     /**
-     * The `ariaDetailsElements` property of `Element`, as the specification defines it.
+     * The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-details", "more");
+     * auto elements = element.aria_details_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaDetailsElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDetailsElements
      */
     void set_aria_details_elements(std::optional<std::span<const Element>> value);
     /**
@@ -12042,17 +12123,35 @@ public:
      */
     void set_aria_disabled(std::optional<std::string_view> value);
     /**
-     * The `ariaErrorMessageElements` property of `Element`, as the specification defines it.
+     * The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-errormessage", "count");
+     * auto elements = element.aria_error_message_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaErrorMessageElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaErrorMessageElements
      */
     std::optional<std::vector<Element>> aria_error_message_elements() const;
     /**
-     * The `ariaErrorMessageElements` property of `Element`, as the specification defines it.
+     * The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-errormessage", "count");
+     * auto elements = element.aria_error_message_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaErrorMessageElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaErrorMessageElements
      */
     void set_aria_error_message_elements(std::optional<std::span<const Element>> value);
     /**
@@ -12086,17 +12185,35 @@ public:
      */
     void set_aria_expanded(std::optional<std::string_view> value);
     /**
-     * The `ariaFlowToElements` property of `Element`, as the specification defines it.
+     * The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-flowto", "order");
+     * auto elements = element.aria_flow_to_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaFlowToElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaFlowToElements
      */
     std::optional<std::vector<Element>> aria_flow_to_elements() const;
     /**
-     * The `ariaFlowToElements` property of `Element`, as the specification defines it.
+     * The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-flowto", "order");
+     * auto elements = element.aria_flow_to_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaFlowToElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaFlowToElements
      */
     void set_aria_flow_to_elements(std::optional<std::span<const Element>> value);
     /**
@@ -12250,17 +12367,35 @@ public:
      */
     void set_aria_label(std::optional<std::string_view> value);
     /**
-     * The `ariaLabelledByElements` property of `Element`, as the specification defines it.
+     * The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-labelledby", "title");
+     * auto elements = element.aria_labelled_by_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaLabelledByElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
      */
     std::optional<std::vector<Element>> aria_labelled_by_elements() const;
     /**
-     * The `ariaLabelledByElements` property of `Element`, as the specification defines it.
+     * The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-labelledby", "title");
+     * auto elements = element.aria_labelled_by_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaLabelledByElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
      */
     void set_aria_labelled_by_elements(std::optional<std::span<const Element>> value);
     /**
@@ -12444,17 +12579,35 @@ public:
      */
     void set_aria_orientation(std::optional<std::string_view> value);
     /**
-     * The `ariaOwnsElements` property of `Element`, as the specification defines it.
+     * The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-owns", "list");
+     * auto elements = element.aria_owns_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaOwnsElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOwnsElements
      */
     std::optional<std::vector<Element>> aria_owns_elements() const;
     /**
-     * The `ariaOwnsElements` property of `Element`, as the specification defines it.
+     * The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
+     *
+     * @return a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+     *
+     * @par Example
+     * ```cpp
+     * element.set_attribute("aria-owns", "list");
+     * auto elements = element.aria_owns_elements();
+     * ```
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/Element.html#ariaOwnsElements
      * @see https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOwnsElements
      */
     void set_aria_owns_elements(std::optional<std::span<const Element>> value);
     /**

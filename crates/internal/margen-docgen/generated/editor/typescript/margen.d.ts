@@ -736,10 +736,19 @@ declare module "margen" {
          */
         readonly currentTarget: EventTarget | null;
         /**
-         * The `composedPath` method of `Event`, as the specification defines it.
+         * The objects the event goes through: the target first, then the elements around it, up to the document. Ask for it in a
+         * listener.
+         *
+         * @returns a list of targets. It is empty when the event is not being dispatched.
+         *
+         * @example
+         * ```ts
+         * const path = event.composedPath();
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#composedPath
          * @see https://dom.spec.whatwg.org/#dom-event-composedpath
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/composedPath
          */
         composedPath(): EventTarget[];
         /**
@@ -6340,10 +6349,19 @@ declare module "margen" {
          */
         ariaActiveDescendantElement: Element | null;
         /**
-         * The `ariaActionsElements` property of `Element`, as the specification defines it.
+         * The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-actions", "send");
+         * const elements = element.ariaActionsElements;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaActionsElements
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActionsElements
          */
         ariaActionsElements: Element[] | null;
         /**
@@ -6497,10 +6515,19 @@ declare module "margen" {
          */
         ariaColSpan: string | null;
         /**
-         * The `ariaControlsElements` property of `Element`, as the specification defines it.
+         * The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-controls", "list");
+         * const elements = element.ariaControlsElements;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaControlsElements
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaControlsElements
          */
         ariaControlsElements: Element[] | null;
         /**
@@ -6519,10 +6546,19 @@ declare module "margen" {
          */
         ariaCurrent: string | null;
         /**
-         * The `ariaDescribedByElements` property of `Element`, as the specification defines it.
+         * The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-describedby", "more");
+         * const elements = element.ariaDescribedByElements;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaDescribedByElements
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescribedByElements
          */
         ariaDescribedByElements: Element[] | null;
         /**
@@ -6541,10 +6577,19 @@ declare module "margen" {
          */
         ariaDescription: string | null;
         /**
-         * The `ariaDetailsElements` property of `Element`, as the specification defines it.
+         * The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-details", "more");
+         * const elements = element.ariaDetailsElements;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaDetailsElements
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDetailsElements
          */
         ariaDetailsElements: Element[] | null;
         /**
@@ -6563,10 +6608,19 @@ declare module "margen" {
          */
         ariaDisabled: string | null;
         /**
-         * The `ariaErrorMessageElements` property of `Element`, as the specification defines it.
+         * The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-errormessage", "count");
+         * const elements = element.ariaErrorMessageElements;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaErrorMessageElements
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaErrorMessageElements
          */
         ariaErrorMessageElements: Element[] | null;
         /**
@@ -6585,10 +6639,19 @@ declare module "margen" {
          */
         ariaExpanded: string | null;
         /**
-         * The `ariaFlowToElements` property of `Element`, as the specification defines it.
+         * The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-flowto", "order");
+         * const elements = element.ariaFlowToElements;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaFlowToElements
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaFlowToElements
          */
         ariaFlowToElements: Element[] | null;
         /**
@@ -6667,10 +6730,19 @@ declare module "margen" {
          */
         ariaLabel: string | null;
         /**
-         * The `ariaLabelledByElements` property of `Element`, as the specification defines it.
+         * The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-labelledby", "title");
+         * const elements = element.ariaLabelledByElements;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaLabelledByElements
          * @see https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
          */
         ariaLabelledByElements: Element[] | null;
         /**
@@ -6764,10 +6836,19 @@ declare module "margen" {
          */
         ariaOrientation: string | null;
         /**
-         * The `ariaOwnsElements` property of `Element`, as the specification defines it.
+         * The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-owns", "list");
+         * const elements = element.ariaOwnsElements;
+         * ```
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaOwnsElements
          * @see https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOwnsElements
          */
         ariaOwnsElements: Element[] | null;
         /**

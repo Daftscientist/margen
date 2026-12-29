@@ -60,6 +60,17 @@ Returns: the current target, or null.
 current = event.currentTarget
 ```
 
+## composedPath
+
+The objects the event goes through: the target first, then the elements around it, up to the document. Ask for it in a
+listener.
+
+Returns: a list of targets. It is empty when the event is not being dispatched.
+
+```example
+path = event.composedPath()
+```
+
 ## eventPhase
 
 Which phase the event is in: one of the constants `NONE` (0, not being dispatched), `CAPTURING_PHASE` (1), `AT_TARGET`

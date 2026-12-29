@@ -7023,8 +7023,8 @@ static void event_composed_path([[maybe_unused]] margen::Window& window)
 {
     auto event = make_event(window);
     // [example Event.composedPath]
-    auto result = event.composed_path();
-    show_count("result", result.size());
+    auto path = event.composed_path();
+    show_count("path", path.size());
     show_finished();
     // [example end]
 }

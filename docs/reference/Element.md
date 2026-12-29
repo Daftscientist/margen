@@ -295,6 +295,17 @@ Returns: the role, or null if the attribute is not set. Setting null removes it.
 element.role = "button"
 ```
 
+## ariaActionsElements
+
+The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
+
+Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+```example
+element.setAttribute("aria-actions", "send")
+elements = element.ariaActionsElements
+```
+
 ## ariaActiveDescendantElement
 
 The element that has the active descendant focus within this composite widget (a listbox or grid), set as an element rather than an id. It reflects the `aria-activedescendant` relationship.
@@ -405,6 +416,17 @@ Returns: the attribute's value as written, or null if it is not set. Setting nul
 element.ariaColSpan = "true"
 ```
 
+## ariaControlsElements
+
+The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
+
+Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+```example
+element.setAttribute("aria-controls", "list")
+elements = element.ariaControlsElements
+```
+
 ## ariaCurrent
 
 The `aria-current` attribute. Which item of a set is the current one: `"page"`, `"step"`, `"location"`, `"date"`, `"time"`, `"true"` or `"false"`.
@@ -413,6 +435,17 @@ Returns: the attribute's value as written, or null if it is not set. Setting nul
 
 ```example
 element.ariaCurrent = "true"
+```
+
+## ariaDescribedByElements
+
+The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
+
+Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+```example
+element.setAttribute("aria-describedby", "more")
+elements = element.ariaDescribedByElements
 ```
 
 ## ariaDescription
@@ -425,6 +458,17 @@ Returns: the attribute's value as written, or null if it is not set. Setting nul
 element.ariaDescription = "true"
 ```
 
+## ariaDetailsElements
+
+The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
+
+Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+```example
+element.setAttribute("aria-details", "more")
+elements = element.ariaDetailsElements
+```
+
 ## ariaDisabled
 
 The `aria-disabled` attribute. Whether the element is shown as disabled: perceivable but not operable.
@@ -435,6 +479,17 @@ Returns: the attribute's value as written, or null if it is not set. Setting nul
 element.ariaDisabled = "true"
 ```
 
+## ariaErrorMessageElements
+
+The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
+
+Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+```example
+element.setAttribute("aria-errormessage", "count")
+elements = element.ariaErrorMessageElements
+```
+
 ## ariaExpanded
 
 The `aria-expanded` attribute. Whether the element, or what it controls, is expanded (`"true"`) or collapsed (`"false"`).
@@ -443,6 +498,17 @@ Returns: the attribute's value as written, or null if it is not set. Setting nul
 
 ```example
 element.ariaExpanded = "true"
+```
+
+## ariaFlowToElements
+
+The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
+
+Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+```example
+element.setAttribute("aria-flowto", "order")
+elements = element.ariaFlowToElements
 ```
 
 ## ariaHasPopup
@@ -493,6 +559,17 @@ Returns: the attribute's value as written, or null if it is not set. Setting nul
 
 ```example
 element.ariaLabel = "Close"
+```
+
+## ariaLabelledByElements
+
+The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
+
+Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+```example
+element.setAttribute("aria-labelledby", "title")
+elements = element.ariaLabelledByElements
 ```
 
 ## ariaLevel
@@ -553,6 +630,17 @@ Returns: the attribute's value as written, or null if it is not set. Setting nul
 
 ```example
 element.ariaOrientation = "true"
+```
+
+## ariaOwnsElements
+
+The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
+
+Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+```example
+element.setAttribute("aria-owns", "list")
+elements = element.ariaOwnsElements
 ```
 
 ## ariaPlaceholder

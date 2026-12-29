@@ -13266,16 +13266,16 @@ static margen_status event_composed(margen_event* event)
 static margen_status event_composed_path(margen_event* event)
 {
     margen_status status = MARGEN_OK;
-    margen_event_target_array result = { NULL, 0 };
+    margen_event_target_array path = { NULL, 0 };
 
-    status = margen_event_composed_path(event, &result);
+    status = margen_event_composed_path(event, &path);
     if (status != MARGEN_OK)
         goto done;
-    show_count("result", result.len);
+    show_count("path", path.len);
     show_finished();
 
 done:
-    margen_event_target_array_free(result);
+    margen_event_target_array_free(path);
     return status;
 }
 /* [example end] */
