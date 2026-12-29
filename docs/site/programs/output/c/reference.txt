@@ -955,6 +955,9 @@ done
 done
 == Document.replaceChildren
 done
+== Document.rootElement
+root_element = NULL
+done
 == Document.scripts
 scripts = margen_html_collection
 done
@@ -3146,6 +3149,1483 @@ done
 == Range.toString
 result = "LemonOrangePlum"
 done
+== SVGAElement.download
+! SVGAElement.download is disabled by a runtime setting
+== SVGAElement.hash
+hash = "#end"
+done
+== SVGAElement.host
+host = "shop.example:8080"
+done
+== SVGAElement.hostname
+hostname = "shop.example"
+done
+== SVGAElement.href
+href = margen_svg_animated_string
+done
+== SVGAElement.hreflang
+hreflang = "en"
+done
+== SVGAElement.origin
+origin = "https://fruit.example"
+done
+== SVGAElement.password
+password = "secret"
+done
+== SVGAElement.pathname
+pathname = "/plums"
+done
+== SVGAElement.ping
+ping = "/ping"
+done
+== SVGAElement.port
+port = "8080"
+done
+== SVGAElement.protocol
+protocol = "https:"
+done
+== SVGAElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== SVGAElement.rel
+rel = "noopener"
+done
+== SVGAElement.relList
+rel_list = margen_dom_token_list
+done
+== SVGAElement.search
+search = "?ripe=no"
+done
+== SVGAElement.target
+target = margen_svg_animated_string
+done
+== SVGAElement.type
+type = ""
+done
+== SVGAElement.username
+username = "ada"
+done
+== SVGAngle.convertToSpecifiedUnits
+text = "3.1415927rad"
+done
+== SVGAngle.newValueSpecifiedUnits
+text = "45deg"
+done
+== SVGAngle.unitType
+unit_type = 1
+done
+== SVGAngle.value
+value = 45
+done
+== SVGAngle.valueAsString
+value_as_string = "45deg"
+done
+== SVGAngle.valueInSpecifiedUnits
+value_in_specified_units = 45
+done
+== SVGAnimatedAngle.animVal
+anim_val = margen_svg_angle
+done
+== SVGAnimatedAngle.baseVal
+base_val = margen_svg_angle
+done
+== SVGAnimatedBoolean.animVal
+anim_val = false
+done
+== SVGAnimatedBoolean.baseVal
+base_val = true
+done
+== SVGAnimatedEnumeration.animVal
+anim_val = 2
+done
+== SVGAnimatedEnumeration.baseVal
+base_val = 1
+done
+== SVGAnimatedInteger.animVal
+anim_val = 1
+done
+== SVGAnimatedInteger.baseVal
+base_val = 3
+done
+== SVGAnimatedLength.animVal
+anim_val = margen_svg_length
+done
+== SVGAnimatedLength.baseVal
+base_val = margen_svg_length
+done
+== SVGAnimatedLengthList.animVal
+anim_val = margen_svg_length_list
+done
+== SVGAnimatedLengthList.baseVal
+base_val = margen_svg_length_list
+done
+== SVGAnimatedNumber.animVal
+anim_val = 0
+done
+== SVGAnimatedNumber.baseVal
+base_val = 0.5
+done
+== SVGAnimatedNumberList.animVal
+anim_val = margen_svg_number_list
+done
+== SVGAnimatedNumberList.baseVal
+base_val = margen_svg_number_list
+done
+== SVGAnimatedPreserveAspectRatio.animVal
+anim_val = margen_svg_preserve_aspect_ratio
+done
+== SVGAnimatedPreserveAspectRatio.baseVal
+base_val = margen_svg_preserve_aspect_ratio
+done
+== SVGAnimatedRect.animVal
+anim_val = margen_svg_rect
+done
+== SVGAnimatedRect.baseVal
+base_val = margen_svg_rect
+done
+== SVGAnimatedString.animVal
+anim_val = ""
+done
+== SVGAnimatedString.baseVal
+base_val = "ripe"
+done
+== SVGAnimatedTransformList.animVal
+anim_val = margen_svg_transform_list
+done
+== SVGAnimatedTransformList.baseVal
+base_val = margen_svg_transform_list
+done
+== SVGAnimationElement.requiredExtensions
+required_extensions = margen_svg_string_list
+done
+== SVGAnimationElement.systemLanguage
+system_language = margen_svg_string_list
+done
+== SVGAnimationElement.targetElement
+target_element = NULL
+done
+== SVGCircleElement.cx
+cx = margen_svg_animated_length
+done
+== SVGCircleElement.cy
+cy = margen_svg_animated_length
+done
+== SVGCircleElement.r
+r = margen_svg_animated_length
+done
+== SVGClipPathElement.clipPathUnits
+clip_path_units = margen_svg_animated_enumeration
+done
+== SVGClipPathElement.transform
+transform = margen_svg_animated_transform_list
+done
+== SVGComponentTransferFunctionElement.amplitude
+amplitude = margen_svg_animated_number
+done
+== SVGComponentTransferFunctionElement.exponent
+exponent = margen_svg_animated_number
+done
+== SVGComponentTransferFunctionElement.intercept
+intercept = margen_svg_animated_number
+done
+== SVGComponentTransferFunctionElement.offset
+offset = margen_svg_animated_number
+done
+== SVGComponentTransferFunctionElement.slope
+slope = margen_svg_animated_number
+done
+== SVGComponentTransferFunctionElement.tableValues
+table_values = margen_svg_animated_number_list
+done
+== SVGComponentTransferFunctionElement.type
+type = margen_svg_animated_enumeration
+done
+== SVGElement.autofocus
+autofocus = false
+done
+== SVGElement.blur
+done
+== SVGElement.className
+class_name = margen_svg_animated_string
+done
+== SVGElement.dataset
+dataset = margen_dom_string_map
+done
+== SVGElement.focus
+done
+== SVGElement.nonce
+nonce = "abc"
+done
+== SVGElement.ownerSVGElement
+owner_svg_element = <svg>
+done
+== SVGElement.style
+value = margen_css_style_properties
+done
+== SVGElement.tabIndex
+tab_index = -1
+done
+== SVGElement.viewportElement
+viewport_element = <svg>
+done
+== SVGEllipseElement.cx
+cx = margen_svg_animated_length
+done
+== SVGEllipseElement.cy
+cy = margen_svg_animated_length
+done
+== SVGEllipseElement.rx
+rx = margen_svg_animated_length
+done
+== SVGEllipseElement.ry
+ry = margen_svg_animated_length
+done
+== SVGFEBlendElement.height
+height = margen_svg_animated_length
+done
+== SVGFEBlendElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEBlendElement.in2
+in2 = margen_svg_animated_string
+done
+== SVGFEBlendElement.mode
+mode = margen_svg_animated_enumeration
+done
+== SVGFEBlendElement.result
+result = margen_svg_animated_string
+done
+== SVGFEBlendElement.width
+width = margen_svg_animated_length
+done
+== SVGFEBlendElement.x
+x = margen_svg_animated_length
+done
+== SVGFEBlendElement.y
+y = margen_svg_animated_length
+done
+== SVGFEColorMatrixElement.height
+height = margen_svg_animated_length
+done
+== SVGFEColorMatrixElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEColorMatrixElement.result
+result = margen_svg_animated_string
+done
+== SVGFEColorMatrixElement.type
+type = margen_svg_animated_enumeration
+done
+== SVGFEColorMatrixElement.values
+values = margen_svg_animated_number_list
+done
+== SVGFEColorMatrixElement.width
+width = margen_svg_animated_length
+done
+== SVGFEColorMatrixElement.x
+x = margen_svg_animated_length
+done
+== SVGFEColorMatrixElement.y
+y = margen_svg_animated_length
+done
+== SVGFEComponentTransferElement.height
+height = margen_svg_animated_length
+done
+== SVGFEComponentTransferElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEComponentTransferElement.result
+result = margen_svg_animated_string
+done
+== SVGFEComponentTransferElement.width
+width = margen_svg_animated_length
+done
+== SVGFEComponentTransferElement.x
+x = margen_svg_animated_length
+done
+== SVGFEComponentTransferElement.y
+y = margen_svg_animated_length
+done
+== SVGFECompositeElement.height
+height = margen_svg_animated_length
+done
+== SVGFECompositeElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFECompositeElement.in2
+in2 = margen_svg_animated_string
+done
+== SVGFECompositeElement.k1
+k1 = margen_svg_animated_number
+done
+== SVGFECompositeElement.k2
+k2 = margen_svg_animated_number
+done
+== SVGFECompositeElement.k3
+k3 = margen_svg_animated_number
+done
+== SVGFECompositeElement.k4
+k4 = margen_svg_animated_number
+done
+== SVGFECompositeElement.operator
+operator = margen_svg_animated_enumeration
+done
+== SVGFECompositeElement.result
+result = margen_svg_animated_string
+done
+== SVGFECompositeElement.width
+width = margen_svg_animated_length
+done
+== SVGFECompositeElement.x
+x = margen_svg_animated_length
+done
+== SVGFECompositeElement.y
+y = margen_svg_animated_length
+done
+== SVGFEConvolveMatrixElement.bias
+bias = margen_svg_animated_number
+done
+== SVGFEConvolveMatrixElement.divisor
+divisor = margen_svg_animated_number
+done
+== SVGFEConvolveMatrixElement.edgeMode
+edge_mode = margen_svg_animated_enumeration
+done
+== SVGFEConvolveMatrixElement.height
+height = margen_svg_animated_length
+done
+== SVGFEConvolveMatrixElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEConvolveMatrixElement.kernelMatrix
+kernel_matrix = margen_svg_animated_number_list
+done
+== SVGFEConvolveMatrixElement.kernelUnitLengthX
+kernel_unit_length_x = margen_svg_animated_number
+done
+== SVGFEConvolveMatrixElement.kernelUnitLengthY
+kernel_unit_length_y = margen_svg_animated_number
+done
+== SVGFEConvolveMatrixElement.orderX
+order_x = margen_svg_animated_integer
+done
+== SVGFEConvolveMatrixElement.orderY
+order_y = margen_svg_animated_integer
+done
+== SVGFEConvolveMatrixElement.preserveAlpha
+preserve_alpha = margen_svg_animated_boolean
+done
+== SVGFEConvolveMatrixElement.result
+result = margen_svg_animated_string
+done
+== SVGFEConvolveMatrixElement.targetX
+target_x = margen_svg_animated_integer
+done
+== SVGFEConvolveMatrixElement.targetY
+target_y = margen_svg_animated_integer
+done
+== SVGFEConvolveMatrixElement.width
+width = margen_svg_animated_length
+done
+== SVGFEConvolveMatrixElement.x
+x = margen_svg_animated_length
+done
+== SVGFEConvolveMatrixElement.y
+y = margen_svg_animated_length
+done
+== SVGFEDiffuseLightingElement.diffuseConstant
+diffuse_constant = margen_svg_animated_number
+done
+== SVGFEDiffuseLightingElement.height
+height = margen_svg_animated_length
+done
+== SVGFEDiffuseLightingElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEDiffuseLightingElement.kernelUnitLengthX
+kernel_unit_length_x = margen_svg_animated_number
+done
+== SVGFEDiffuseLightingElement.kernelUnitLengthY
+kernel_unit_length_y = margen_svg_animated_number
+done
+== SVGFEDiffuseLightingElement.result
+result = margen_svg_animated_string
+done
+== SVGFEDiffuseLightingElement.surfaceScale
+surface_scale = margen_svg_animated_number
+done
+== SVGFEDiffuseLightingElement.width
+width = margen_svg_animated_length
+done
+== SVGFEDiffuseLightingElement.x
+x = margen_svg_animated_length
+done
+== SVGFEDiffuseLightingElement.y
+y = margen_svg_animated_length
+done
+== SVGFEDisplacementMapElement.height
+height = margen_svg_animated_length
+done
+== SVGFEDisplacementMapElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEDisplacementMapElement.in2
+in2 = margen_svg_animated_string
+done
+== SVGFEDisplacementMapElement.result
+result = margen_svg_animated_string
+done
+== SVGFEDisplacementMapElement.scale
+scale = margen_svg_animated_number
+done
+== SVGFEDisplacementMapElement.width
+width = margen_svg_animated_length
+done
+== SVGFEDisplacementMapElement.x
+x = margen_svg_animated_length
+done
+== SVGFEDisplacementMapElement.xChannelSelector
+x_channel_selector = margen_svg_animated_enumeration
+done
+== SVGFEDisplacementMapElement.y
+y = margen_svg_animated_length
+done
+== SVGFEDisplacementMapElement.yChannelSelector
+y_channel_selector = margen_svg_animated_enumeration
+done
+== SVGFEDistantLightElement.azimuth
+azimuth = margen_svg_animated_number
+done
+== SVGFEDistantLightElement.elevation
+elevation = margen_svg_animated_number
+done
+== SVGFEDropShadowElement.dx
+dx = margen_svg_animated_number
+done
+== SVGFEDropShadowElement.dy
+dy = margen_svg_animated_number
+done
+== SVGFEDropShadowElement.height
+height = margen_svg_animated_length
+done
+== SVGFEDropShadowElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEDropShadowElement.result
+result = margen_svg_animated_string
+done
+== SVGFEDropShadowElement.setStdDeviation
+value = 4
+done
+== SVGFEDropShadowElement.stdDeviationX
+std_deviation_x = margen_svg_animated_number
+done
+== SVGFEDropShadowElement.stdDeviationY
+std_deviation_y = margen_svg_animated_number
+done
+== SVGFEDropShadowElement.width
+width = margen_svg_animated_length
+done
+== SVGFEDropShadowElement.x
+x = margen_svg_animated_length
+done
+== SVGFEDropShadowElement.y
+y = margen_svg_animated_length
+done
+== SVGFEFloodElement.height
+height = margen_svg_animated_length
+done
+== SVGFEFloodElement.result
+result = margen_svg_animated_string
+done
+== SVGFEFloodElement.width
+width = margen_svg_animated_length
+done
+== SVGFEFloodElement.x
+x = margen_svg_animated_length
+done
+== SVGFEFloodElement.y
+y = margen_svg_animated_length
+done
+== SVGFEGaussianBlurElement.edgeMode
+edge_mode = margen_svg_animated_enumeration
+done
+== SVGFEGaussianBlurElement.height
+height = margen_svg_animated_length
+done
+== SVGFEGaussianBlurElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEGaussianBlurElement.result
+result = margen_svg_animated_string
+done
+== SVGFEGaussianBlurElement.setStdDeviation
+value = 4
+done
+== SVGFEGaussianBlurElement.stdDeviationX
+std_deviation_x = margen_svg_animated_number
+done
+== SVGFEGaussianBlurElement.stdDeviationY
+std_deviation_y = margen_svg_animated_number
+done
+== SVGFEGaussianBlurElement.width
+width = margen_svg_animated_length
+done
+== SVGFEGaussianBlurElement.x
+x = margen_svg_animated_length
+done
+== SVGFEGaussianBlurElement.y
+y = margen_svg_animated_length
+done
+== SVGFEImageElement.height
+height = margen_svg_animated_length
+done
+== SVGFEImageElement.href
+href = margen_svg_animated_string
+done
+== SVGFEImageElement.preserveAspectRatio
+preserve_aspect_ratio = margen_svg_animated_preserve_aspect_ratio
+done
+== SVGFEImageElement.result
+result = margen_svg_animated_string
+done
+== SVGFEImageElement.width
+width = margen_svg_animated_length
+done
+== SVGFEImageElement.x
+x = margen_svg_animated_length
+done
+== SVGFEImageElement.y
+y = margen_svg_animated_length
+done
+== SVGFEMergeElement.height
+height = margen_svg_animated_length
+done
+== SVGFEMergeElement.result
+result = margen_svg_animated_string
+done
+== SVGFEMergeElement.width
+width = margen_svg_animated_length
+done
+== SVGFEMergeElement.x
+x = margen_svg_animated_length
+done
+== SVGFEMergeElement.y
+y = margen_svg_animated_length
+done
+== SVGFEMergeNodeElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEMorphologyElement.height
+height = margen_svg_animated_length
+done
+== SVGFEMorphologyElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEMorphologyElement.operator
+operator = margen_svg_animated_enumeration
+done
+== SVGFEMorphologyElement.radiusX
+radius_x = margen_svg_animated_number
+done
+== SVGFEMorphologyElement.radiusY
+radius_y = margen_svg_animated_number
+done
+== SVGFEMorphologyElement.result
+result = margen_svg_animated_string
+done
+== SVGFEMorphologyElement.width
+width = margen_svg_animated_length
+done
+== SVGFEMorphologyElement.x
+x = margen_svg_animated_length
+done
+== SVGFEMorphologyElement.y
+y = margen_svg_animated_length
+done
+== SVGFEOffsetElement.dx
+dx = margen_svg_animated_number
+done
+== SVGFEOffsetElement.dy
+dy = margen_svg_animated_number
+done
+== SVGFEOffsetElement.height
+height = margen_svg_animated_length
+done
+== SVGFEOffsetElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFEOffsetElement.result
+result = margen_svg_animated_string
+done
+== SVGFEOffsetElement.width
+width = margen_svg_animated_length
+done
+== SVGFEOffsetElement.x
+x = margen_svg_animated_length
+done
+== SVGFEOffsetElement.y
+y = margen_svg_animated_length
+done
+== SVGFEPointLightElement.x
+x = margen_svg_animated_number
+done
+== SVGFEPointLightElement.y
+y = margen_svg_animated_number
+done
+== SVGFEPointLightElement.z
+z = margen_svg_animated_number
+done
+== SVGFESpecularLightingElement.height
+height = margen_svg_animated_length
+done
+== SVGFESpecularLightingElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFESpecularLightingElement.kernelUnitLengthX
+kernel_unit_length_x = margen_svg_animated_number
+done
+== SVGFESpecularLightingElement.kernelUnitLengthY
+kernel_unit_length_y = margen_svg_animated_number
+done
+== SVGFESpecularLightingElement.result
+result = margen_svg_animated_string
+done
+== SVGFESpecularLightingElement.specularConstant
+specular_constant = margen_svg_animated_number
+done
+== SVGFESpecularLightingElement.specularExponent
+specular_exponent = margen_svg_animated_number
+done
+== SVGFESpecularLightingElement.surfaceScale
+surface_scale = margen_svg_animated_number
+done
+== SVGFESpecularLightingElement.width
+width = margen_svg_animated_length
+done
+== SVGFESpecularLightingElement.x
+x = margen_svg_animated_length
+done
+== SVGFESpecularLightingElement.y
+y = margen_svg_animated_length
+done
+== SVGFESpotLightElement.limitingConeAngle
+limiting_cone_angle = margen_svg_animated_number
+done
+== SVGFESpotLightElement.pointsAtX
+points_at_x = margen_svg_animated_number
+done
+== SVGFESpotLightElement.pointsAtY
+points_at_y = margen_svg_animated_number
+done
+== SVGFESpotLightElement.pointsAtZ
+points_at_z = margen_svg_animated_number
+done
+== SVGFESpotLightElement.specularExponent
+specular_exponent = margen_svg_animated_number
+done
+== SVGFESpotLightElement.x
+x = margen_svg_animated_number
+done
+== SVGFESpotLightElement.y
+y = margen_svg_animated_number
+done
+== SVGFESpotLightElement.z
+z = margen_svg_animated_number
+done
+== SVGFETileElement.height
+height = margen_svg_animated_length
+done
+== SVGFETileElement.in1
+in1 = margen_svg_animated_string
+done
+== SVGFETileElement.result
+result = margen_svg_animated_string
+done
+== SVGFETileElement.width
+width = margen_svg_animated_length
+done
+== SVGFETileElement.x
+x = margen_svg_animated_length
+done
+== SVGFETileElement.y
+y = margen_svg_animated_length
+done
+== SVGFETurbulenceElement.baseFrequencyX
+base_frequency_x = margen_svg_animated_number
+done
+== SVGFETurbulenceElement.baseFrequencyY
+base_frequency_y = margen_svg_animated_number
+done
+== SVGFETurbulenceElement.height
+height = margen_svg_animated_length
+done
+== SVGFETurbulenceElement.numOctaves
+num_octaves = margen_svg_animated_integer
+done
+== SVGFETurbulenceElement.result
+result = margen_svg_animated_string
+done
+== SVGFETurbulenceElement.seed
+seed = margen_svg_animated_number
+done
+== SVGFETurbulenceElement.stitchTiles
+stitch_tiles = margen_svg_animated_enumeration
+done
+== SVGFETurbulenceElement.type
+type = margen_svg_animated_enumeration
+done
+== SVGFETurbulenceElement.width
+width = margen_svg_animated_length
+done
+== SVGFETurbulenceElement.x
+x = margen_svg_animated_length
+done
+== SVGFETurbulenceElement.y
+y = margen_svg_animated_length
+done
+== SVGFilterElement.filterUnits
+filter_units = margen_svg_animated_enumeration
+done
+== SVGFilterElement.height
+height = margen_svg_animated_length
+done
+== SVGFilterElement.href
+href = margen_svg_animated_string
+done
+== SVGFilterElement.primitiveUnits
+primitive_units = margen_svg_animated_enumeration
+done
+== SVGFilterElement.width
+width = margen_svg_animated_length
+done
+== SVGFilterElement.x
+x = margen_svg_animated_length
+done
+== SVGFilterElement.y
+y = margen_svg_animated_length
+done
+== SVGForeignObjectElement.height
+height = margen_svg_animated_length
+done
+== SVGForeignObjectElement.width
+width = margen_svg_animated_length
+done
+== SVGForeignObjectElement.x
+x = margen_svg_animated_length
+done
+== SVGForeignObjectElement.y
+y = margen_svg_animated_length
+done
+== SVGGeometryElement.getPointAtLength
+x = 20
+y = 45
+done
+== SVGGeometryElement.getTotalLength
+result = 30
+done
+== SVGGeometryElement.isPointInFill
+! SVGGeometryElement.isPointInFill is not supported yet: what is inside a shape is known to the painting code only
+== SVGGeometryElement.isPointInStroke
+! SVGGeometryElement.isPointInStroke is not supported yet: what is inside a shape is known to the painting code only
+== SVGGeometryElement.pathLength
+path_length = margen_svg_animated_number
+done
+== SVGGradientElement.gradientTransform
+gradient_transform = margen_svg_animated_transform_list
+done
+== SVGGradientElement.gradientUnits
+gradient_units = margen_svg_animated_enumeration
+done
+== SVGGradientElement.href
+href = margen_svg_animated_string
+done
+== SVGGradientElement.spreadMethod
+spread_method = margen_svg_animated_enumeration
+done
+== SVGGraphicsElement.getBBox
+! SVGGraphicsElement.getBBox needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGGraphicsElement.getCTM
+! SVGGraphicsElement.getCTM needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGGraphicsElement.getScreenCTM
+! SVGGraphicsElement.getScreenCTM needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGGraphicsElement.requiredExtensions
+required_extensions = margen_svg_string_list
+done
+== SVGGraphicsElement.systemLanguage
+system_language = margen_svg_string_list
+done
+== SVGGraphicsElement.transform
+transform = margen_svg_animated_transform_list
+done
+== SVGImageElement.crossOrigin
+cross_origin = "anonymous"
+done
+== SVGImageElement.fetchPriority
+fetch_priority = "high"
+done
+== SVGImageElement.height
+height = margen_svg_animated_length
+done
+== SVGImageElement.href
+href = margen_svg_animated_string
+done
+== SVGImageElement.preserveAspectRatio
+preserve_aspect_ratio = margen_svg_animated_preserve_aspect_ratio
+done
+== SVGImageElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== SVGImageElement.width
+width = margen_svg_animated_length
+done
+== SVGImageElement.x
+x = margen_svg_animated_length
+done
+== SVGImageElement.y
+y = margen_svg_animated_length
+done
+== SVGLength.convertToSpecifiedUnits
+text = "20mm"
+done
+== SVGLength.newValueSpecifiedUnits
+text = "2cm"
+done
+== SVGLength.unitType
+unit_type = 1
+done
+== SVGLength.value
+value = 20
+done
+== SVGLength.valueAsString
+value_as_string = "2cm"
+done
+== SVGLength.valueInSpecifiedUnits
+value_in_specified_units = 2
+done
+== SVGLengthList.appendItem
+count = 3
+done
+== SVGLengthList.clear
+done
+== SVGLengthList.getItem
+value = "5"
+done
+== SVGLengthList.initialize
+count = 1
+done
+== SVGLengthList.insertItemBefore
+count = 3
+done
+== SVGLengthList.length
+length = 2
+done
+== SVGLengthList.numberOfItems
+number_of_items = 2
+done
+== SVGLengthList.removeItem
+old = margen_svg_length
+count = 1
+done
+== SVGLengthList.replaceItem
+count = 2
+done
+== SVGLengthList.setItem
+count = 2
+done
+== SVGLineElement.x1
+x1 = margen_svg_animated_length
+done
+== SVGLineElement.x2
+x2 = margen_svg_animated_length
+done
+== SVGLineElement.y1
+y1 = margen_svg_animated_length
+done
+== SVGLineElement.y2
+y2 = margen_svg_animated_length
+done
+== SVGLinearGradientElement.x1
+x1 = margen_svg_animated_length
+done
+== SVGLinearGradientElement.x2
+x2 = margen_svg_animated_length
+done
+== SVGLinearGradientElement.y1
+y1 = margen_svg_animated_length
+done
+== SVGLinearGradientElement.y2
+y2 = margen_svg_animated_length
+done
+== SVGMPathElement.href
+href = margen_svg_animated_string
+done
+== SVGMarkerElement.markerHeight
+marker_height = margen_svg_animated_length
+done
+== SVGMarkerElement.markerUnits
+marker_units = margen_svg_animated_enumeration
+done
+== SVGMarkerElement.markerWidth
+marker_width = margen_svg_animated_length
+done
+== SVGMarkerElement.orient
+orient = ""
+done
+== SVGMarkerElement.orientAngle
+orient_angle = margen_svg_animated_angle
+done
+== SVGMarkerElement.orientType
+orient_type = margen_svg_animated_enumeration
+done
+== SVGMarkerElement.preserveAspectRatio
+preserve_aspect_ratio = margen_svg_animated_preserve_aspect_ratio
+done
+== SVGMarkerElement.refX
+ref_x = margen_svg_animated_length
+done
+== SVGMarkerElement.refY
+ref_y = margen_svg_animated_length
+done
+== SVGMarkerElement.setOrientToAngle
+text = "0"
+done
+== SVGMarkerElement.setOrientToAuto
+done
+== SVGMarkerElement.viewBox
+view_box = margen_svg_animated_rect
+done
+== SVGMaskElement.height
+height = margen_svg_animated_length
+done
+== SVGMaskElement.maskContentUnits
+mask_content_units = margen_svg_animated_enumeration
+done
+== SVGMaskElement.maskUnits
+mask_units = margen_svg_animated_enumeration
+done
+== SVGMaskElement.requiredExtensions
+required_extensions = margen_svg_string_list
+done
+== SVGMaskElement.systemLanguage
+system_language = margen_svg_string_list
+done
+== SVGMaskElement.width
+width = margen_svg_animated_length
+done
+== SVGMaskElement.x
+x = margen_svg_animated_length
+done
+== SVGMaskElement.y
+y = margen_svg_animated_length
+done
+== SVGMatrix.a
+a = 2
+done
+== SVGMatrix.b
+b = 0.5
+done
+== SVGMatrix.c
+c = 0.5
+done
+== SVGMatrix.d
+d = 2
+done
+== SVGMatrix.e
+e = 10
+done
+== SVGMatrix.f
+f = 20
+done
+== SVGMatrix.flipX
+result = margen_svg_matrix
+done
+== SVGMatrix.flipY
+result = margen_svg_matrix
+done
+== SVGMatrix.inverse
+result = margen_svg_matrix
+done
+== SVGMatrix.multiply
+e = 10
+done
+== SVGMatrix.rotate
+b = 1
+done
+== SVGMatrix.rotateFromVector
+b = 0.707107
+done
+== SVGMatrix.scale
+a = 2
+done
+== SVGMatrix.scaleNonUniform
+d = 3
+done
+== SVGMatrix.skewX
+c = 1
+done
+== SVGMatrix.skewY
+b = 1
+done
+== SVGMatrix.translate
+e = 10
+done
+== SVGNumber.value
+value = 0.5
+done
+== SVGNumberList.appendItem
+count = 3
+done
+== SVGNumberList.clear
+done
+== SVGNumberList.getItem
+value = 0
+done
+== SVGNumberList.initialize
+count = 1
+done
+== SVGNumberList.insertItemBefore
+count = 3
+done
+== SVGNumberList.length
+length = 2
+done
+== SVGNumberList.numberOfItems
+number_of_items = 2
+done
+== SVGNumberList.removeItem
+old = margen_svg_number
+count = 1
+done
+== SVGNumberList.replaceItem
+count = 2
+done
+== SVGNumberList.setItem
+count = 2
+done
+== SVGPathElement.getPathData
+result = 3 items
+done
+== SVGPatternElement.height
+height = margen_svg_animated_length
+done
+== SVGPatternElement.href
+href = margen_svg_animated_string
+done
+== SVGPatternElement.patternContentUnits
+pattern_content_units = margen_svg_animated_enumeration
+done
+== SVGPatternElement.patternTransform
+pattern_transform = margen_svg_animated_transform_list
+done
+== SVGPatternElement.patternUnits
+pattern_units = margen_svg_animated_enumeration
+done
+== SVGPatternElement.preserveAspectRatio
+preserve_aspect_ratio = margen_svg_animated_preserve_aspect_ratio
+done
+== SVGPatternElement.requiredExtensions
+required_extensions = margen_svg_string_list
+done
+== SVGPatternElement.systemLanguage
+system_language = margen_svg_string_list
+done
+== SVGPatternElement.viewBox
+view_box = margen_svg_animated_rect
+done
+== SVGPatternElement.width
+width = margen_svg_animated_length
+done
+== SVGPatternElement.x
+x = margen_svg_animated_length
+done
+== SVGPatternElement.y
+y = margen_svg_animated_length
+done
+== SVGPoint.matrixTransform
+x = 10
+done
+== SVGPoint.x
+x = 10
+done
+== SVGPoint.y
+y = 20
+done
+== SVGPointList.appendItem
+count = 4
+done
+== SVGPointList.clear
+done
+== SVGPointList.getItem
+value = 50
+done
+== SVGPointList.initialize
+count = 1
+done
+== SVGPointList.insertItemBefore
+count = 4
+done
+== SVGPointList.length
+length = 3
+done
+== SVGPointList.numberOfItems
+number_of_items = 3
+done
+== SVGPointList.removeItem
+old = margen_svg_point
+count = 2
+done
+== SVGPointList.replaceItem
+count = 3
+done
+== SVGPointList.setItem
+count = 3
+done
+== SVGPolygonElement.animatedPoints
+animated_points = margen_svg_point_list
+done
+== SVGPolygonElement.points
+points = margen_svg_point_list
+done
+== SVGPolylineElement.animatedPoints
+animated_points = margen_svg_point_list
+done
+== SVGPolylineElement.points
+points = margen_svg_point_list
+done
+== SVGPreserveAspectRatio.align
+align = 2
+done
+== SVGPreserveAspectRatio.meetOrSlice
+meet_or_slice = 2
+done
+== SVGRadialGradientElement.cx
+cx = margen_svg_animated_length
+done
+== SVGRadialGradientElement.cy
+cy = margen_svg_animated_length
+done
+== SVGRadialGradientElement.fr
+fr = margen_svg_animated_length
+done
+== SVGRadialGradientElement.fx
+fx = margen_svg_animated_length
+done
+== SVGRadialGradientElement.fy
+fy = margen_svg_animated_length
+done
+== SVGRadialGradientElement.r
+r = margen_svg_animated_length
+done
+== SVGRect.height
+height = 30
+done
+== SVGRect.width
+width = 50
+done
+== SVGRect.x
+x = 0
+done
+== SVGRect.y
+y = 0
+done
+== SVGRectElement.height
+height = margen_svg_animated_length
+done
+== SVGRectElement.rx
+rx = margen_svg_animated_length
+done
+== SVGRectElement.ry
+ry = margen_svg_animated_length
+done
+== SVGRectElement.width
+width = margen_svg_animated_length
+done
+== SVGRectElement.x
+x = margen_svg_animated_length
+done
+== SVGRectElement.y
+y = margen_svg_animated_length
+done
+== SVGSVGElement.checkEnclosure
+! SVGSVGElement.checkEnclosure needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGSVGElement.checkIntersection
+! SVGSVGElement.checkIntersection needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGSVGElement.createSVGAngle
+result = margen_svg_angle
+done
+== SVGSVGElement.createSVGLength
+result = margen_svg_length
+done
+== SVGSVGElement.createSVGMatrix
+result = margen_svg_matrix
+done
+== SVGSVGElement.createSVGNumber
+result = margen_svg_number
+done
+== SVGSVGElement.createSVGPoint
+result = margen_svg_point
+done
+== SVGSVGElement.createSVGRect
+result = margen_svg_rect
+done
+== SVGSVGElement.createSVGTransform
+result = margen_svg_transform
+done
+== SVGSVGElement.createSVGTransformFromMatrix
+result = margen_svg_transform
+done
+== SVGSVGElement.currentScale
+current_scale = 2
+done
+== SVGSVGElement.currentTranslate
+current_translate = margen_svg_point
+done
+== SVGSVGElement.deselectAll
+done
+== SVGSVGElement.forceRedraw
+done
+== SVGSVGElement.getElementById
+name = "path"
+done
+== SVGSVGElement.getEnclosureList
+! SVGSVGElement.getEnclosureList needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGSVGElement.getIntersectionList
+! SVGSVGElement.getIntersectionList needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGSVGElement.height
+height = margen_svg_animated_length
+done
+== SVGSVGElement.preserveAspectRatio
+preserve_aspect_ratio = margen_svg_animated_preserve_aspect_ratio
+done
+== SVGSVGElement.suspendRedraw
+handle = 1
+done
+== SVGSVGElement.unsuspendRedraw
+done
+== SVGSVGElement.unsuspendRedrawAll
+done
+== SVGSVGElement.viewBox
+view_box = margen_svg_animated_rect
+done
+== SVGSVGElement.width
+width = margen_svg_animated_length
+done
+== SVGSVGElement.x
+x = margen_svg_animated_length
+done
+== SVGSVGElement.y
+y = margen_svg_animated_length
+done
+== SVGSVGElement.zoomAndPan
+zoom_and_pan = 2
+done
+== SVGScriptElement.crossOrigin
+cross_origin = "anonymous"
+done
+== SVGScriptElement.fetchPriority
+fetch_priority = "high"
+done
+== SVGScriptElement.href
+href = margen_svg_animated_string
+done
+== SVGScriptElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== SVGScriptElement.type
+type = ""
+done
+== SVGStopElement.offset
+offset = margen_svg_animated_number
+done
+== SVGStringList.appendItem
+count = 1
+done
+== SVGStringList.clear
+done
+== SVGStringList.getItem
+word = "en"
+done
+== SVGStringList.initialize
+count = 1
+done
+== SVGStringList.insertItemBefore
+count = 1
+done
+== SVGStringList.length
+length = 0
+done
+== SVGStringList.numberOfItems
+number_of_items = 0
+done
+== SVGStringList.removeItem
+old = "en"
+count = 0
+done
+== SVGStringList.replaceItem
+word = "fr"
+done
+== SVGStringList.setItem
+word = "fr"
+done
+== SVGStyleElement.disabled
+disabled = true
+done
+== SVGStyleElement.media
+media = "print"
+done
+== SVGStyleElement.sheet
+sheet = margen_css_style_sheet
+done
+== SVGStyleElement.title
+title = "Fresh"
+done
+== SVGStyleElement.type
+type = ""
+done
+== SVGSymbolElement.preserveAspectRatio
+preserve_aspect_ratio = margen_svg_animated_preserve_aspect_ratio
+done
+== SVGSymbolElement.viewBox
+view_box = margen_svg_animated_rect
+done
+== SVGTextContentElement.getCharNumAtPosition
+! SVGTextContentElement.getCharNumAtPosition needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getComputedTextLength
+! SVGTextContentElement.getComputedTextLength needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getEndPositionOfChar
+! SVGTextContentElement.getEndPositionOfChar needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getExtentOfChar
+! SVGTextContentElement.getExtentOfChar needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getNumberOfChars
+! SVGTextContentElement.getNumberOfChars needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getRotationOfChar
+! SVGTextContentElement.getRotationOfChar needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getStartPositionOfChar
+! SVGTextContentElement.getStartPositionOfChar needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getSubStringLength
+! SVGTextContentElement.getSubStringLength needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.lengthAdjust
+length_adjust = margen_svg_animated_enumeration
+done
+== SVGTextContentElement.selectSubString
+! The index is not in the allowed range.
+== SVGTextContentElement.textLength
+text_length = margen_svg_animated_length
+done
+== SVGTextPathElement.href
+href = margen_svg_animated_string
+done
+== SVGTextPathElement.method
+method = margen_svg_animated_enumeration
+done
+== SVGTextPathElement.spacing
+spacing = margen_svg_animated_enumeration
+done
+== SVGTextPathElement.startOffset
+start_offset = margen_svg_animated_length
+done
+== SVGTextPositioningElement.dx
+dx = margen_svg_animated_length_list
+done
+== SVGTextPositioningElement.dy
+dy = margen_svg_animated_length_list
+done
+== SVGTextPositioningElement.rotate
+rotate = margen_svg_animated_number_list
+done
+== SVGTextPositioningElement.x
+x = margen_svg_animated_length_list
+done
+== SVGTextPositioningElement.y
+y = margen_svg_animated_length_list
+done
+== SVGTransform.angle
+angle = 0
+done
+== SVGTransform.matrix
+matrix = margen_svg_matrix
+done
+== SVGTransform.setMatrix
+done
+== SVGTransform.setRotate
+kind = 4
+done
+== SVGTransform.setScale
+kind = 3
+done
+== SVGTransform.setSkewX
+kind = 5
+done
+== SVGTransform.setSkewY
+kind = 6
+done
+== SVGTransform.setTranslate
+kind = 2
+done
+== SVGTransform.type
+type = 1
+done
+== SVGTransformList.appendItem
+count = 3
+done
+== SVGTransformList.clear
+done
+== SVGTransformList.consolidate
+result = margen_svg_transform
+done
+== SVGTransformList.createSVGTransformFromMatrix
+result = margen_svg_transform
+done
+== SVGTransformList.getItem
+value = 2
+done
+== SVGTransformList.initialize
+count = 1
+done
+== SVGTransformList.insertItemBefore
+count = 3
+done
+== SVGTransformList.length
+length = 2
+done
+== SVGTransformList.numberOfItems
+number_of_items = 2
+done
+== SVGTransformList.removeItem
+old = margen_svg_transform
+count = 1
+done
+== SVGTransformList.replaceItem
+count = 2
+done
+== SVGTransformList.setItem
+count = 2
+done
+== SVGUseElement.height
+height = margen_svg_animated_length
+done
+== SVGUseElement.href
+href = margen_svg_animated_string
+done
+== SVGUseElement.width
+width = margen_svg_animated_length
+done
+== SVGUseElement.x
+x = margen_svg_animated_length
+done
+== SVGUseElement.y
+y = margen_svg_animated_length
+done
+== SVGViewElement.preserveAspectRatio
+preserve_aspect_ratio = margen_svg_animated_preserve_aspect_ratio
+done
+== SVGViewElement.viewBox
+view_box = margen_svg_animated_rect
+done
+== SVGViewElement.zoomAndPan
+zoom_and_pan = 2
+done
 == ScrollTimeline.axis
 done
 == ScrollTimeline.constructor
@@ -3219,7 +4699,7 @@ done
 kind = "text/css"
 done
 == StyleSheetList.length
-length = 1
+length = 2
 done
 == StyleSheetList.namedItem
 sheet = margen_css_style_sheet

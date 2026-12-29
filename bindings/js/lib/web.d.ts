@@ -119,6 +119,22 @@ export interface DOMCSSCustomPropertyDescriptor {
   initialValue?: string;
 }
 
+/** `dictionary DOMMatrix2DInit`: a member left out takes its default. */
+export interface DOMMatrix2DInit {
+  a?: number;
+  b?: number;
+  c?: number;
+  d?: number;
+  e?: number;
+  f?: number;
+  m11?: number;
+  m12?: number;
+  m21?: number;
+  m22?: number;
+  m41?: number;
+  m42?: number;
+}
+
 /** `dictionary DOMMatrixInit`: a member left out takes its default. */
 export interface DOMMatrixInit {
   a?: number;
@@ -295,6 +311,17 @@ export interface OptionalEffectTiming {
   duration?: number | string;
   direction?: PlaybackDirection;
   easing?: string;
+}
+
+/** `dictionary SVGPathDataSettings`: a member left out takes its default. */
+export interface SVGPathDataSettings {
+  normalize?: boolean;
+}
+
+/** `dictionary SVGPathSegment`: a member left out takes its default. */
+export interface SVGPathSegment {
+  type: string;
+  values: Iterable<number>;
 }
 
 /** `dictionary ScrollIntoViewOptions`: a member left out takes its default. */
@@ -973,6 +1000,8 @@ export class Document extends Node {
   /** `undefined releaseEvents()` */
   releaseEvents(): void;
   releaseEventsAsync(): Promise<void>;
+  /** `attribute SVGSVGElement? rootElement; (getter)` */
+  readonly rootElement: SVGSVGElement | null;
   /** `attribute StyleSheetList styleSheets; (getter)` */
   readonly styleSheets: StyleSheetList;
   /** `attribute DocumentTimeline timeline; (getter)` */
@@ -3391,6 +3420,2059 @@ export class ValidityState {
   readonly valid: boolean;
   /** Whether `other` is the same object of the engine; `===` says the same. */
   equals(other: unknown): boolean;
+}
+
+/** `SVGElement`. */
+export class SVGElement extends Element {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGElement | null;
+  /** `attribute SVGAnimatedString className; (getter)` */
+  // @ts-ignore: another type than the parent interface's
+  readonly className: SVGAnimatedString;
+  /** `attribute SVGSVGElement? ownerSVGElement; (getter)` */
+  readonly ownerSVGElement: SVGSVGElement | null;
+  /** `attribute SVGElement? viewportElement; (getter)` */
+  readonly viewportElement: SVGElement | null;
+  /** `attribute DOMStringMap dataset; (getter)` */
+  readonly dataset: DOMStringMap & { [name: string]: string | undefined };
+  /** `attribute DOMString nonce; (getter)` */
+  nonce: string;
+  /** `attribute boolean autofocus; (getter)` */
+  autofocus: boolean;
+  /** `attribute long tabIndex; (getter)` */
+  tabIndex: number;
+  /** `undefined focus(optional FocusOptions options = {})` */
+  focus(options?: FocusOptions): void;
+  focusAsync(options?: FocusOptions): Promise<void>;
+  /** `undefined blur()` */
+  blur(): void;
+  blurAsync(): Promise<void>;
+  /** `attribute CSSStyleProperties style; (getter)` */
+  get style(): CSSStyleProperties;
+  set style(value: string);
+}
+
+/** `SVGGraphicsElement`. */
+export class SVGGraphicsElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGGraphicsElement | null;
+  /** `attribute SVGAnimatedTransformList transform; (getter)` */
+  readonly transform: SVGAnimatedTransformList;
+  /** `SVGRect getBBox()` */
+  getBBox(): SVGRect;
+  getBBoxAsync(): Promise<SVGRect>;
+  /** `SVGMatrix? getCTM()` */
+  getCTM(): SVGMatrix | null;
+  getCTMAsync(): Promise<SVGMatrix | null>;
+  /** `SVGMatrix? getScreenCTM()` */
+  getScreenCTM(): SVGMatrix | null;
+  getScreenCTMAsync(): Promise<SVGMatrix | null>;
+  /** `attribute SVGStringList requiredExtensions; (getter)` */
+  readonly requiredExtensions: SVGStringList;
+  /** `attribute SVGStringList systemLanguage; (getter)` */
+  readonly systemLanguage: SVGStringList;
+}
+
+/** `SVGAElement`. */
+export class SVGAElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGAElement | null;
+  /** `attribute SVGAnimatedString target; (getter)` */
+  readonly target: SVGAnimatedString;
+  /** `attribute DOMString hreflang; (getter)` */
+  hreflang: string;
+  /** `attribute DOMString rel; (getter)` */
+  rel: string;
+  /** `attribute DOMTokenList relList; (getter)` */
+  get relList(): DOMTokenList;
+  set relList(value: string);
+  /** `attribute DOMString type; (getter)` */
+  type: string;
+  /** `attribute DOMString download; (getter)` */
+  download: string;
+  /** `attribute USVString ping; (getter)` */
+  ping: string;
+  /** `attribute DOMString referrerPolicy; (getter)` */
+  referrerPolicy: string;
+  /** `attribute USVString origin; (getter)` */
+  readonly origin: string;
+  /** `attribute USVString protocol; (getter)` */
+  protocol: string;
+  /** `attribute USVString username; (getter)` */
+  username: string;
+  /** `attribute USVString password; (getter)` */
+  password: string;
+  /** `attribute USVString host; (getter)` */
+  host: string;
+  /** `attribute USVString hostname; (getter)` */
+  hostname: string;
+  /** `attribute USVString port; (getter)` */
+  port: string;
+  /** `attribute USVString pathname; (getter)` */
+  pathname: string;
+  /** `attribute USVString search; (getter)` */
+  search: string;
+  /** `attribute USVString hash; (getter)` */
+  hash: string;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGAngle`. */
+export class SVGAngle {
+  protected constructor(...args: never[]);
+  static readonly SVG_ANGLETYPE_UNKNOWN: 0;
+  static readonly SVG_ANGLETYPE_UNSPECIFIED: 1;
+  static readonly SVG_ANGLETYPE_DEG: 2;
+  static readonly SVG_ANGLETYPE_RAD: 3;
+  static readonly SVG_ANGLETYPE_GRAD: 4;
+  readonly SVG_ANGLETYPE_UNKNOWN: 0;
+  readonly SVG_ANGLETYPE_UNSPECIFIED: 1;
+  readonly SVG_ANGLETYPE_DEG: 2;
+  readonly SVG_ANGLETYPE_RAD: 3;
+  readonly SVG_ANGLETYPE_GRAD: 4;
+  /** `attribute unsigned short unitType; (getter)` */
+  readonly unitType: number;
+  /** `attribute float value; (getter)` */
+  value: number;
+  /** `attribute float valueInSpecifiedUnits; (getter)` */
+  valueInSpecifiedUnits: number;
+  /** `attribute DOMString valueAsString; (getter)` */
+  valueAsString: string;
+  /** `undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits)` */
+  newValueSpecifiedUnits(unitType: number, valueInSpecifiedUnits: number): void;
+  newValueSpecifiedUnitsAsync(unitType: number, valueInSpecifiedUnits: number): Promise<void>;
+  /** `undefined convertToSpecifiedUnits(unsigned short unitType)` */
+  convertToSpecifiedUnits(unitType: number): void;
+  convertToSpecifiedUnitsAsync(unitType: number): Promise<void>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimationElement`. */
+export class SVGAnimationElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGAnimationElement | null;
+  /** `attribute SVGElement? targetElement; (getter)` */
+  readonly targetElement: SVGElement | null;
+  /** `attribute SVGStringList requiredExtensions; (getter)` */
+  readonly requiredExtensions: SVGStringList;
+  /** `attribute SVGStringList systemLanguage; (getter)` */
+  readonly systemLanguage: SVGStringList;
+}
+
+/** `SVGAnimateElement`. */
+export class SVGAnimateElement extends SVGAnimationElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGAnimateElement | null;
+}
+
+/** `SVGAnimateMotionElement`. */
+export class SVGAnimateMotionElement extends SVGAnimationElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGAnimateMotionElement | null;
+}
+
+/** `SVGAnimateTransformElement`. */
+export class SVGAnimateTransformElement extends SVGAnimationElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGAnimateTransformElement | null;
+}
+
+/** `SVGAnimatedAngle`. */
+export class SVGAnimatedAngle {
+  protected constructor(...args: never[]);
+  /** `attribute SVGAngle baseVal; (getter)` */
+  readonly baseVal: SVGAngle;
+  /** `attribute SVGAngle animVal; (getter)` */
+  readonly animVal: SVGAngle;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedBoolean`. */
+export class SVGAnimatedBoolean {
+  protected constructor(...args: never[]);
+  /** `attribute boolean baseVal; (getter)` */
+  baseVal: boolean;
+  /** `attribute boolean animVal; (getter)` */
+  readonly animVal: boolean;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedEnumeration`. */
+export class SVGAnimatedEnumeration {
+  protected constructor(...args: never[]);
+  /** `attribute unsigned short baseVal; (getter)` */
+  baseVal: number;
+  /** `attribute unsigned short animVal; (getter)` */
+  readonly animVal: number;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedInteger`. */
+export class SVGAnimatedInteger {
+  protected constructor(...args: never[]);
+  /** `attribute long baseVal; (getter)` */
+  baseVal: number;
+  /** `attribute long animVal; (getter)` */
+  readonly animVal: number;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedLength`. */
+export class SVGAnimatedLength {
+  protected constructor(...args: never[]);
+  /** `attribute SVGLength baseVal; (getter)` */
+  readonly baseVal: SVGLength;
+  /** `attribute SVGLength animVal; (getter)` */
+  readonly animVal: SVGLength;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedLengthList`. */
+export class SVGAnimatedLengthList {
+  protected constructor(...args: never[]);
+  /** `attribute SVGLengthList baseVal; (getter)` */
+  readonly baseVal: SVGLengthList;
+  /** `attribute SVGLengthList animVal; (getter)` */
+  readonly animVal: SVGLengthList;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedNumber`. */
+export class SVGAnimatedNumber {
+  protected constructor(...args: never[]);
+  /** `attribute float baseVal; (getter)` */
+  baseVal: number;
+  /** `attribute float animVal; (getter)` */
+  readonly animVal: number;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedNumberList`. */
+export class SVGAnimatedNumberList {
+  protected constructor(...args: never[]);
+  /** `attribute SVGNumberList baseVal; (getter)` */
+  readonly baseVal: SVGNumberList;
+  /** `attribute SVGNumberList animVal; (getter)` */
+  readonly animVal: SVGNumberList;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedPreserveAspectRatio`. */
+export class SVGAnimatedPreserveAspectRatio {
+  protected constructor(...args: never[]);
+  /** `attribute SVGPreserveAspectRatio baseVal; (getter)` */
+  readonly baseVal: SVGPreserveAspectRatio;
+  /** `attribute SVGPreserveAspectRatio animVal; (getter)` */
+  readonly animVal: SVGPreserveAspectRatio;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedRect`. */
+export class SVGAnimatedRect {
+  protected constructor(...args: never[]);
+  /** `attribute SVGRect baseVal; (getter)` */
+  readonly baseVal: SVGRect;
+  /** `attribute SVGRect animVal; (getter)` */
+  readonly animVal: SVGRect;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedString`. */
+export class SVGAnimatedString {
+  protected constructor(...args: never[]);
+  /** `attribute (DOMString or TrustedScriptURL) baseVal; (getter)` */
+  baseVal: string;
+  /** `attribute DOMString animVal; (getter)` */
+  readonly animVal: string;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGAnimatedTransformList`. */
+export class SVGAnimatedTransformList {
+  protected constructor(...args: never[]);
+  /** `attribute SVGTransformList baseVal; (getter)` */
+  readonly baseVal: SVGTransformList;
+  /** `attribute SVGTransformList animVal; (getter)` */
+  readonly animVal: SVGTransformList;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGGeometryElement`. */
+export class SVGGeometryElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGGeometryElement | null;
+  /** `attribute SVGAnimatedNumber pathLength; (getter)` */
+  readonly pathLength: SVGAnimatedNumber;
+  /** `unrestricted float getTotalLength()` */
+  getTotalLength(): number;
+  getTotalLengthAsync(): Promise<number>;
+  /** `SVGPoint getPointAtLength(float distance)` */
+  getPointAtLength(distance: number): SVGPoint;
+  getPointAtLengthAsync(distance: number): Promise<SVGPoint>;
+  /** `boolean isPointInFill(optional DOMPointInit point = {})` */
+  isPointInFill(point?: DOMPointInit): boolean;
+  isPointInFillAsync(point?: DOMPointInit): Promise<boolean>;
+  /** `boolean isPointInStroke(optional DOMPointInit point = {})` */
+  isPointInStroke(point?: DOMPointInit): boolean;
+  isPointInStrokeAsync(point?: DOMPointInit): Promise<boolean>;
+}
+
+/** `SVGCircleElement`. */
+export class SVGCircleElement extends SVGGeometryElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGCircleElement | null;
+  /** `attribute SVGAnimatedLength cx; (getter)` */
+  readonly cx: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength cy; (getter)` */
+  readonly cy: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength r; (getter)` */
+  readonly r: SVGAnimatedLength;
+}
+
+/** `SVGClipPathElement`. */
+export class SVGClipPathElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGClipPathElement | null;
+  /** `attribute SVGAnimatedEnumeration clipPathUnits; (getter)` */
+  readonly clipPathUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedTransformList transform; (getter)` */
+  readonly transform: SVGAnimatedTransformList;
+}
+
+/** `SVGComponentTransferFunctionElement`. */
+export class SVGComponentTransferFunctionElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: 0;
+  static readonly SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: 1;
+  static readonly SVG_FECOMPONENTTRANSFER_TYPE_TABLE: 2;
+  static readonly SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: 3;
+  static readonly SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: 4;
+  static readonly SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: 5;
+  readonly SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: 0;
+  readonly SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: 1;
+  readonly SVG_FECOMPONENTTRANSFER_TYPE_TABLE: 2;
+  readonly SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: 3;
+  readonly SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: 4;
+  readonly SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: 5;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGComponentTransferFunctionElement | null;
+  /** `attribute SVGAnimatedEnumeration type; (getter)` */
+  readonly type: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedNumberList tableValues; (getter)` */
+  readonly tableValues: SVGAnimatedNumberList;
+  /** `attribute SVGAnimatedNumber slope; (getter)` */
+  readonly slope: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber intercept; (getter)` */
+  readonly intercept: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber amplitude; (getter)` */
+  readonly amplitude: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber exponent; (getter)` */
+  readonly exponent: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber offset; (getter)` */
+  readonly offset: SVGAnimatedNumber;
+}
+
+/** `SVGDefsElement`. */
+export class SVGDefsElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGDefsElement | null;
+}
+
+/** `SVGDescElement`. */
+export class SVGDescElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGDescElement | null;
+}
+
+/** `SVGEllipseElement`. */
+export class SVGEllipseElement extends SVGGeometryElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGEllipseElement | null;
+  /** `attribute SVGAnimatedLength cx; (getter)` */
+  readonly cx: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength cy; (getter)` */
+  readonly cy: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength rx; (getter)` */
+  readonly rx: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength ry; (getter)` */
+  readonly ry: SVGAnimatedLength;
+}
+
+/** `SVGFEBlendElement`. */
+export class SVGFEBlendElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_FEBLEND_MODE_UNKNOWN: 0;
+  static readonly SVG_FEBLEND_MODE_NORMAL: 1;
+  static readonly SVG_FEBLEND_MODE_MULTIPLY: 2;
+  static readonly SVG_FEBLEND_MODE_SCREEN: 3;
+  static readonly SVG_FEBLEND_MODE_DARKEN: 4;
+  static readonly SVG_FEBLEND_MODE_LIGHTEN: 5;
+  static readonly SVG_FEBLEND_MODE_OVERLAY: 6;
+  static readonly SVG_FEBLEND_MODE_COLOR_DODGE: 7;
+  static readonly SVG_FEBLEND_MODE_COLOR_BURN: 8;
+  static readonly SVG_FEBLEND_MODE_HARD_LIGHT: 9;
+  static readonly SVG_FEBLEND_MODE_SOFT_LIGHT: 10;
+  static readonly SVG_FEBLEND_MODE_DIFFERENCE: 11;
+  static readonly SVG_FEBLEND_MODE_EXCLUSION: 12;
+  static readonly SVG_FEBLEND_MODE_HUE: 13;
+  static readonly SVG_FEBLEND_MODE_SATURATION: 14;
+  static readonly SVG_FEBLEND_MODE_COLOR: 15;
+  static readonly SVG_FEBLEND_MODE_LUMINOSITY: 16;
+  readonly SVG_FEBLEND_MODE_UNKNOWN: 0;
+  readonly SVG_FEBLEND_MODE_NORMAL: 1;
+  readonly SVG_FEBLEND_MODE_MULTIPLY: 2;
+  readonly SVG_FEBLEND_MODE_SCREEN: 3;
+  readonly SVG_FEBLEND_MODE_DARKEN: 4;
+  readonly SVG_FEBLEND_MODE_LIGHTEN: 5;
+  readonly SVG_FEBLEND_MODE_OVERLAY: 6;
+  readonly SVG_FEBLEND_MODE_COLOR_DODGE: 7;
+  readonly SVG_FEBLEND_MODE_COLOR_BURN: 8;
+  readonly SVG_FEBLEND_MODE_HARD_LIGHT: 9;
+  readonly SVG_FEBLEND_MODE_SOFT_LIGHT: 10;
+  readonly SVG_FEBLEND_MODE_DIFFERENCE: 11;
+  readonly SVG_FEBLEND_MODE_EXCLUSION: 12;
+  readonly SVG_FEBLEND_MODE_HUE: 13;
+  readonly SVG_FEBLEND_MODE_SATURATION: 14;
+  readonly SVG_FEBLEND_MODE_COLOR: 15;
+  readonly SVG_FEBLEND_MODE_LUMINOSITY: 16;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEBlendElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedString in2; (getter)` */
+  readonly in2: SVGAnimatedString;
+  /** `attribute SVGAnimatedEnumeration mode; (getter)` */
+  readonly mode: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEColorMatrixElement`. */
+export class SVGFEColorMatrixElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_FECOLORMATRIX_TYPE_UNKNOWN: 0;
+  static readonly SVG_FECOLORMATRIX_TYPE_MATRIX: 1;
+  static readonly SVG_FECOLORMATRIX_TYPE_SATURATE: 2;
+  static readonly SVG_FECOLORMATRIX_TYPE_HUEROTATE: 3;
+  static readonly SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: 4;
+  readonly SVG_FECOLORMATRIX_TYPE_UNKNOWN: 0;
+  readonly SVG_FECOLORMATRIX_TYPE_MATRIX: 1;
+  readonly SVG_FECOLORMATRIX_TYPE_SATURATE: 2;
+  readonly SVG_FECOLORMATRIX_TYPE_HUEROTATE: 3;
+  readonly SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: 4;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEColorMatrixElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedEnumeration type; (getter)` */
+  readonly type: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedNumberList values; (getter)` */
+  readonly values: SVGAnimatedNumberList;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEComponentTransferElement`. */
+export class SVGFEComponentTransferElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEComponentTransferElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFECompositeElement`. */
+export class SVGFECompositeElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_FECOMPOSITE_OPERATOR_UNKNOWN: 0;
+  static readonly SVG_FECOMPOSITE_OPERATOR_OVER: 1;
+  static readonly SVG_FECOMPOSITE_OPERATOR_IN: 2;
+  static readonly SVG_FECOMPOSITE_OPERATOR_OUT: 3;
+  static readonly SVG_FECOMPOSITE_OPERATOR_ATOP: 4;
+  static readonly SVG_FECOMPOSITE_OPERATOR_XOR: 5;
+  static readonly SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: 6;
+  static readonly SVG_FECOMPOSITE_OPERATOR_LIGHTER: 7;
+  readonly SVG_FECOMPOSITE_OPERATOR_UNKNOWN: 0;
+  readonly SVG_FECOMPOSITE_OPERATOR_OVER: 1;
+  readonly SVG_FECOMPOSITE_OPERATOR_IN: 2;
+  readonly SVG_FECOMPOSITE_OPERATOR_OUT: 3;
+  readonly SVG_FECOMPOSITE_OPERATOR_ATOP: 4;
+  readonly SVG_FECOMPOSITE_OPERATOR_XOR: 5;
+  readonly SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: 6;
+  readonly SVG_FECOMPOSITE_OPERATOR_LIGHTER: 7;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFECompositeElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedString in2; (getter)` */
+  readonly in2: SVGAnimatedString;
+  /** `attribute SVGAnimatedEnumeration operator; (getter)` */
+  readonly operator: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedNumber k1; (getter)` */
+  readonly k1: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber k2; (getter)` */
+  readonly k2: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber k3; (getter)` */
+  readonly k3: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber k4; (getter)` */
+  readonly k4: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEConvolveMatrixElement`. */
+export class SVGFEConvolveMatrixElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_EDGEMODE_UNKNOWN: 0;
+  static readonly SVG_EDGEMODE_DUPLICATE: 1;
+  static readonly SVG_EDGEMODE_WRAP: 2;
+  static readonly SVG_EDGEMODE_NONE: 3;
+  readonly SVG_EDGEMODE_UNKNOWN: 0;
+  readonly SVG_EDGEMODE_DUPLICATE: 1;
+  readonly SVG_EDGEMODE_WRAP: 2;
+  readonly SVG_EDGEMODE_NONE: 3;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEConvolveMatrixElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedInteger orderX; (getter)` */
+  readonly orderX: SVGAnimatedInteger;
+  /** `attribute SVGAnimatedInteger orderY; (getter)` */
+  readonly orderY: SVGAnimatedInteger;
+  /** `attribute SVGAnimatedNumberList kernelMatrix; (getter)` */
+  readonly kernelMatrix: SVGAnimatedNumberList;
+  /** `attribute SVGAnimatedNumber divisor; (getter)` */
+  readonly divisor: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber bias; (getter)` */
+  readonly bias: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedInteger targetX; (getter)` */
+  readonly targetX: SVGAnimatedInteger;
+  /** `attribute SVGAnimatedInteger targetY; (getter)` */
+  readonly targetY: SVGAnimatedInteger;
+  /** `attribute SVGAnimatedEnumeration edgeMode; (getter)` */
+  readonly edgeMode: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedNumber kernelUnitLengthX; (getter)` */
+  readonly kernelUnitLengthX: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber kernelUnitLengthY; (getter)` */
+  readonly kernelUnitLengthY: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedBoolean preserveAlpha; (getter)` */
+  readonly preserveAlpha: SVGAnimatedBoolean;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEDiffuseLightingElement`. */
+export class SVGFEDiffuseLightingElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEDiffuseLightingElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedNumber surfaceScale; (getter)` */
+  readonly surfaceScale: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber diffuseConstant; (getter)` */
+  readonly diffuseConstant: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber kernelUnitLengthX; (getter)` */
+  readonly kernelUnitLengthX: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber kernelUnitLengthY; (getter)` */
+  readonly kernelUnitLengthY: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEDisplacementMapElement`. */
+export class SVGFEDisplacementMapElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_CHANNEL_UNKNOWN: 0;
+  static readonly SVG_CHANNEL_R: 1;
+  static readonly SVG_CHANNEL_G: 2;
+  static readonly SVG_CHANNEL_B: 3;
+  static readonly SVG_CHANNEL_A: 4;
+  readonly SVG_CHANNEL_UNKNOWN: 0;
+  readonly SVG_CHANNEL_R: 1;
+  readonly SVG_CHANNEL_G: 2;
+  readonly SVG_CHANNEL_B: 3;
+  readonly SVG_CHANNEL_A: 4;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEDisplacementMapElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedString in2; (getter)` */
+  readonly in2: SVGAnimatedString;
+  /** `attribute SVGAnimatedNumber scale; (getter)` */
+  readonly scale: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedEnumeration xChannelSelector; (getter)` */
+  readonly xChannelSelector: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedEnumeration yChannelSelector; (getter)` */
+  readonly yChannelSelector: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEDistantLightElement`. */
+export class SVGFEDistantLightElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEDistantLightElement | null;
+  /** `attribute SVGAnimatedNumber azimuth; (getter)` */
+  readonly azimuth: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber elevation; (getter)` */
+  readonly elevation: SVGAnimatedNumber;
+}
+
+/** `SVGFEDropShadowElement`. */
+export class SVGFEDropShadowElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEDropShadowElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedNumber dx; (getter)` */
+  readonly dx: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber dy; (getter)` */
+  readonly dy: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber stdDeviationX; (getter)` */
+  readonly stdDeviationX: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber stdDeviationY; (getter)` */
+  readonly stdDeviationY: SVGAnimatedNumber;
+  /** `undefined setStdDeviation(float stdDeviationX, float stdDeviationY)` */
+  setStdDeviation(stdDeviationX: number, stdDeviationY: number): void;
+  setStdDeviationAsync(stdDeviationX: number, stdDeviationY: number): Promise<void>;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEFloodElement`. */
+export class SVGFEFloodElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEFloodElement | null;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEFuncAElement`. */
+export class SVGFEFuncAElement extends SVGComponentTransferFunctionElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEFuncAElement | null;
+}
+
+/** `SVGFEFuncBElement`. */
+export class SVGFEFuncBElement extends SVGComponentTransferFunctionElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEFuncBElement | null;
+}
+
+/** `SVGFEFuncGElement`. */
+export class SVGFEFuncGElement extends SVGComponentTransferFunctionElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEFuncGElement | null;
+}
+
+/** `SVGFEFuncRElement`. */
+export class SVGFEFuncRElement extends SVGComponentTransferFunctionElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEFuncRElement | null;
+}
+
+/** `SVGFEGaussianBlurElement`. */
+export class SVGFEGaussianBlurElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_EDGEMODE_UNKNOWN: 0;
+  static readonly SVG_EDGEMODE_DUPLICATE: 1;
+  static readonly SVG_EDGEMODE_WRAP: 2;
+  static readonly SVG_EDGEMODE_NONE: 3;
+  readonly SVG_EDGEMODE_UNKNOWN: 0;
+  readonly SVG_EDGEMODE_DUPLICATE: 1;
+  readonly SVG_EDGEMODE_WRAP: 2;
+  readonly SVG_EDGEMODE_NONE: 3;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEGaussianBlurElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedNumber stdDeviationX; (getter)` */
+  readonly stdDeviationX: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber stdDeviationY; (getter)` */
+  readonly stdDeviationY: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedEnumeration edgeMode; (getter)` */
+  readonly edgeMode: SVGAnimatedEnumeration;
+  /** `undefined setStdDeviation(float stdDeviationX, float stdDeviationY)` */
+  setStdDeviation(stdDeviationX: number, stdDeviationY: number): void;
+  setStdDeviationAsync(stdDeviationX: number, stdDeviationY: number): Promise<void>;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEImageElement`. */
+export class SVGFEImageElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEImageElement | null;
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGFEMergeElement`. */
+export class SVGFEMergeElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEMergeElement | null;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEMergeNodeElement`. */
+export class SVGFEMergeNodeElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEMergeNodeElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+}
+
+/** `SVGFEMorphologyElement`. */
+export class SVGFEMorphologyElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_MORPHOLOGY_OPERATOR_UNKNOWN: 0;
+  static readonly SVG_MORPHOLOGY_OPERATOR_ERODE: 1;
+  static readonly SVG_MORPHOLOGY_OPERATOR_DILATE: 2;
+  readonly SVG_MORPHOLOGY_OPERATOR_UNKNOWN: 0;
+  readonly SVG_MORPHOLOGY_OPERATOR_ERODE: 1;
+  readonly SVG_MORPHOLOGY_OPERATOR_DILATE: 2;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEMorphologyElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedEnumeration operator; (getter)` */
+  readonly operator: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedNumber radiusX; (getter)` */
+  readonly radiusX: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber radiusY; (getter)` */
+  readonly radiusY: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEOffsetElement`. */
+export class SVGFEOffsetElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEOffsetElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedNumber dx; (getter)` */
+  readonly dx: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber dy; (getter)` */
+  readonly dy: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFEPointLightElement`. */
+export class SVGFEPointLightElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFEPointLightElement | null;
+  /** `attribute SVGAnimatedNumber x; (getter)` */
+  readonly x: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber y; (getter)` */
+  readonly y: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber z; (getter)` */
+  readonly z: SVGAnimatedNumber;
+}
+
+/** `SVGFESpecularLightingElement`. */
+export class SVGFESpecularLightingElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFESpecularLightingElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedNumber surfaceScale; (getter)` */
+  readonly surfaceScale: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber specularConstant; (getter)` */
+  readonly specularConstant: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber specularExponent; (getter)` */
+  readonly specularExponent: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber kernelUnitLengthX; (getter)` */
+  readonly kernelUnitLengthX: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber kernelUnitLengthY; (getter)` */
+  readonly kernelUnitLengthY: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFESpotLightElement`. */
+export class SVGFESpotLightElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFESpotLightElement | null;
+  /** `attribute SVGAnimatedNumber x; (getter)` */
+  readonly x: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber y; (getter)` */
+  readonly y: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber z; (getter)` */
+  readonly z: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber pointsAtX; (getter)` */
+  readonly pointsAtX: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber pointsAtY; (getter)` */
+  readonly pointsAtY: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber pointsAtZ; (getter)` */
+  readonly pointsAtZ: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber specularExponent; (getter)` */
+  readonly specularExponent: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber limitingConeAngle; (getter)` */
+  readonly limitingConeAngle: SVGAnimatedNumber;
+}
+
+/** `SVGFETileElement`. */
+export class SVGFETileElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFETileElement | null;
+  /** `attribute SVGAnimatedString in1; (getter)` */
+  readonly in1: SVGAnimatedString;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFETurbulenceElement`. */
+export class SVGFETurbulenceElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_TURBULENCE_TYPE_UNKNOWN: 0;
+  static readonly SVG_TURBULENCE_TYPE_FRACTALNOISE: 1;
+  static readonly SVG_TURBULENCE_TYPE_TURBULENCE: 2;
+  static readonly SVG_STITCHTYPE_UNKNOWN: 0;
+  static readonly SVG_STITCHTYPE_STITCH: 1;
+  static readonly SVG_STITCHTYPE_NOSTITCH: 2;
+  readonly SVG_TURBULENCE_TYPE_UNKNOWN: 0;
+  readonly SVG_TURBULENCE_TYPE_FRACTALNOISE: 1;
+  readonly SVG_TURBULENCE_TYPE_TURBULENCE: 2;
+  readonly SVG_STITCHTYPE_UNKNOWN: 0;
+  readonly SVG_STITCHTYPE_STITCH: 1;
+  readonly SVG_STITCHTYPE_NOSTITCH: 2;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFETurbulenceElement | null;
+  /** `attribute SVGAnimatedNumber baseFrequencyX; (getter)` */
+  readonly baseFrequencyX: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedNumber baseFrequencyY; (getter)` */
+  readonly baseFrequencyY: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedInteger numOctaves; (getter)` */
+  readonly numOctaves: SVGAnimatedInteger;
+  /** `attribute SVGAnimatedNumber seed; (getter)` */
+  readonly seed: SVGAnimatedNumber;
+  /** `attribute SVGAnimatedEnumeration stitchTiles; (getter)` */
+  readonly stitchTiles: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedEnumeration type; (getter)` */
+  readonly type: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString result; (getter)` */
+  readonly result: SVGAnimatedString;
+}
+
+/** `SVGFilterElement`. */
+export class SVGFilterElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGFilterElement | null;
+  /** `attribute SVGAnimatedEnumeration filterUnits; (getter)` */
+  readonly filterUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedEnumeration primitiveUnits; (getter)` */
+  readonly primitiveUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGForeignObjectElement`. */
+export class SVGForeignObjectElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGForeignObjectElement | null;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+}
+
+/** `SVGGElement`. */
+export class SVGGElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGGElement | null;
+}
+
+/** `SVGGradientElement`. */
+export class SVGGradientElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_SPREADMETHOD_UNKNOWN: 0;
+  static readonly SVG_SPREADMETHOD_PAD: 1;
+  static readonly SVG_SPREADMETHOD_REFLECT: 2;
+  static readonly SVG_SPREADMETHOD_REPEAT: 3;
+  readonly SVG_SPREADMETHOD_UNKNOWN: 0;
+  readonly SVG_SPREADMETHOD_PAD: 1;
+  readonly SVG_SPREADMETHOD_REFLECT: 2;
+  readonly SVG_SPREADMETHOD_REPEAT: 3;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGGradientElement | null;
+  /** `attribute SVGAnimatedEnumeration gradientUnits; (getter)` */
+  readonly gradientUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedTransformList gradientTransform; (getter)` */
+  readonly gradientTransform: SVGAnimatedTransformList;
+  /** `attribute SVGAnimatedEnumeration spreadMethod; (getter)` */
+  readonly spreadMethod: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGImageElement`. */
+export class SVGImageElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGImageElement | null;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+  /** `attribute DOMString? crossOrigin; (getter)` */
+  crossOrigin: string | null;
+  /** `attribute DOMString referrerPolicy; (getter)` */
+  referrerPolicy: string;
+  /** `attribute DOMString fetchPriority; (getter)` */
+  fetchPriority: string;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGLength`. */
+export class SVGLength {
+  protected constructor(...args: never[]);
+  static readonly SVG_LENGTHTYPE_UNKNOWN: 0;
+  static readonly SVG_LENGTHTYPE_NUMBER: 1;
+  static readonly SVG_LENGTHTYPE_PERCENTAGE: 2;
+  static readonly SVG_LENGTHTYPE_EMS: 3;
+  static readonly SVG_LENGTHTYPE_EXS: 4;
+  static readonly SVG_LENGTHTYPE_PX: 5;
+  static readonly SVG_LENGTHTYPE_CM: 6;
+  static readonly SVG_LENGTHTYPE_MM: 7;
+  static readonly SVG_LENGTHTYPE_IN: 8;
+  static readonly SVG_LENGTHTYPE_PT: 9;
+  static readonly SVG_LENGTHTYPE_PC: 10;
+  readonly SVG_LENGTHTYPE_UNKNOWN: 0;
+  readonly SVG_LENGTHTYPE_NUMBER: 1;
+  readonly SVG_LENGTHTYPE_PERCENTAGE: 2;
+  readonly SVG_LENGTHTYPE_EMS: 3;
+  readonly SVG_LENGTHTYPE_EXS: 4;
+  readonly SVG_LENGTHTYPE_PX: 5;
+  readonly SVG_LENGTHTYPE_CM: 6;
+  readonly SVG_LENGTHTYPE_MM: 7;
+  readonly SVG_LENGTHTYPE_IN: 8;
+  readonly SVG_LENGTHTYPE_PT: 9;
+  readonly SVG_LENGTHTYPE_PC: 10;
+  /** `attribute unsigned short unitType; (getter)` */
+  readonly unitType: number;
+  /** `attribute float value; (getter)` */
+  value: number;
+  /** `attribute float valueInSpecifiedUnits; (getter)` */
+  valueInSpecifiedUnits: number;
+  /** `attribute DOMString valueAsString; (getter)` */
+  valueAsString: string;
+  /** `undefined newValueSpecifiedUnits(unsigned short unitType, float valueInSpecifiedUnits)` */
+  newValueSpecifiedUnits(unitType: number, valueInSpecifiedUnits: number): void;
+  newValueSpecifiedUnitsAsync(unitType: number, valueInSpecifiedUnits: number): Promise<void>;
+  /** `undefined convertToSpecifiedUnits(unsigned short unitType)` */
+  convertToSpecifiedUnits(unitType: number): void;
+  convertToSpecifiedUnitsAsync(unitType: number): Promise<void>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGLengthList`. */
+export class SVGLengthList {
+  protected constructor(...args: never[]);
+  /** `attribute unsigned long length; (getter)` */
+  readonly length: number;
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  readonly numberOfItems: number;
+  /** `undefined clear()` */
+  clear(): void;
+  clearAsync(): Promise<void>;
+  /** `SVGLength initialize(SVGLength newItem)` */
+  initialize(newItem: SVGLength): SVGLength;
+  initializeAsync(newItem: SVGLength): Promise<SVGLength>;
+  /** `SVGLength getItem(unsigned long index)` */
+  getItem(index: number): SVGLength;
+  getItemAsync(index: number): Promise<SVGLength>;
+  /** `SVGLength insertItemBefore(SVGLength newItem, unsigned long index)` */
+  insertItemBefore(newItem: SVGLength, index: number): SVGLength;
+  insertItemBeforeAsync(newItem: SVGLength, index: number): Promise<SVGLength>;
+  /** `SVGLength replaceItem(SVGLength newItem, unsigned long index)` */
+  replaceItem(newItem: SVGLength, index: number): SVGLength;
+  replaceItemAsync(newItem: SVGLength, index: number): Promise<SVGLength>;
+  /** `SVGLength removeItem(unsigned long index)` */
+  removeItem(index: number): SVGLength;
+  removeItemAsync(index: number): Promise<SVGLength>;
+  /** `SVGLength appendItem(SVGLength newItem)` */
+  appendItem(newItem: SVGLength): SVGLength;
+  appendItemAsync(newItem: SVGLength): Promise<SVGLength>;
+  /** `undefined setItem(unsigned long index, SVGLength newItem)` */
+  setItem(index: number, newItem: SVGLength): void;
+  setItemAsync(index: number, newItem: SVGLength): Promise<void>;
+  readonly [index: number]: SVGLength;
+  [Symbol.iterator](): IterableIterator<SVGLength>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGLineElement`. */
+export class SVGLineElement extends SVGGeometryElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGLineElement | null;
+  /** `attribute SVGAnimatedLength x1; (getter)` */
+  readonly x1: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y1; (getter)` */
+  readonly y1: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength x2; (getter)` */
+  readonly x2: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y2; (getter)` */
+  readonly y2: SVGAnimatedLength;
+}
+
+/** `SVGLinearGradientElement`. */
+export class SVGLinearGradientElement extends SVGGradientElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGLinearGradientElement | null;
+  /** `attribute SVGAnimatedLength x1; (getter)` */
+  readonly x1: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y1; (getter)` */
+  readonly y1: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength x2; (getter)` */
+  readonly x2: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y2; (getter)` */
+  readonly y2: SVGAnimatedLength;
+}
+
+/** `SVGMPathElement`. */
+export class SVGMPathElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGMPathElement | null;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGMarkerElement`. */
+export class SVGMarkerElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_MARKERUNITS_UNKNOWN: 0;
+  static readonly SVG_MARKERUNITS_USERSPACEONUSE: 1;
+  static readonly SVG_MARKERUNITS_STROKEWIDTH: 2;
+  static readonly SVG_MARKER_ORIENT_UNKNOWN: 0;
+  static readonly SVG_MARKER_ORIENT_AUTO: 1;
+  static readonly SVG_MARKER_ORIENT_ANGLE: 2;
+  static readonly SVG_MARKER_ORIENT_AUTO_START_REVERSE: 3;
+  readonly SVG_MARKERUNITS_UNKNOWN: 0;
+  readonly SVG_MARKERUNITS_USERSPACEONUSE: 1;
+  readonly SVG_MARKERUNITS_STROKEWIDTH: 2;
+  readonly SVG_MARKER_ORIENT_UNKNOWN: 0;
+  readonly SVG_MARKER_ORIENT_AUTO: 1;
+  readonly SVG_MARKER_ORIENT_ANGLE: 2;
+  readonly SVG_MARKER_ORIENT_AUTO_START_REVERSE: 3;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGMarkerElement | null;
+  /** `attribute SVGAnimatedLength refX; (getter)` */
+  readonly refX: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength refY; (getter)` */
+  readonly refY: SVGAnimatedLength;
+  /** `attribute SVGAnimatedEnumeration markerUnits; (getter)` */
+  readonly markerUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedLength markerWidth; (getter)` */
+  readonly markerWidth: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength markerHeight; (getter)` */
+  readonly markerHeight: SVGAnimatedLength;
+  /** `attribute SVGAnimatedEnumeration orientType; (getter)` */
+  readonly orientType: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedAngle orientAngle; (getter)` */
+  readonly orientAngle: SVGAnimatedAngle;
+  /** `attribute DOMString orient; (getter)` */
+  orient: string;
+  /** `undefined setOrientToAuto()` */
+  setOrientToAuto(): void;
+  setOrientToAutoAsync(): Promise<void>;
+  /** `undefined setOrientToAngle(SVGAngle angle)` */
+  setOrientToAngle(angle: SVGAngle): void;
+  setOrientToAngleAsync(angle: SVGAngle): Promise<void>;
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  readonly viewBox: SVGAnimatedRect;
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+}
+
+/** `SVGMaskElement`. */
+export class SVGMaskElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGMaskElement | null;
+  /** `attribute SVGAnimatedEnumeration maskUnits; (getter)` */
+  readonly maskUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedEnumeration maskContentUnits; (getter)` */
+  readonly maskContentUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGStringList requiredExtensions; (getter)` */
+  readonly requiredExtensions: SVGStringList;
+  /** `attribute SVGStringList systemLanguage; (getter)` */
+  readonly systemLanguage: SVGStringList;
+}
+
+/** `SVGMatrix`. */
+export class SVGMatrix {
+  protected constructor(...args: never[]);
+  /** `attribute double a; (getter)` */
+  a: number;
+  /** `attribute double b; (getter)` */
+  b: number;
+  /** `attribute double c; (getter)` */
+  c: number;
+  /** `attribute double d; (getter)` */
+  d: number;
+  /** `attribute double e; (getter)` */
+  e: number;
+  /** `attribute double f; (getter)` */
+  f: number;
+  /** `SVGMatrix multiply(SVGMatrix secondMatrix)` */
+  multiply(secondMatrix: SVGMatrix): SVGMatrix;
+  multiplyAsync(secondMatrix: SVGMatrix): Promise<SVGMatrix>;
+  /** `SVGMatrix inverse()` */
+  inverse(): SVGMatrix;
+  inverseAsync(): Promise<SVGMatrix>;
+  /** `SVGMatrix translate(float x, float y)` */
+  translate(x: number, y: number): SVGMatrix;
+  translateAsync(x: number, y: number): Promise<SVGMatrix>;
+  /** `SVGMatrix scale(float scaleFactor)` */
+  scale(scaleFactor: number): SVGMatrix;
+  scaleAsync(scaleFactor: number): Promise<SVGMatrix>;
+  /** `SVGMatrix scaleNonUniform(float scaleFactorX, float scaleFactorY)` */
+  scaleNonUniform(scaleFactorX: number, scaleFactorY: number): SVGMatrix;
+  scaleNonUniformAsync(scaleFactorX: number, scaleFactorY: number): Promise<SVGMatrix>;
+  /** `SVGMatrix rotate(float angle)` */
+  rotate(angle: number): SVGMatrix;
+  rotateAsync(angle: number): Promise<SVGMatrix>;
+  /** `SVGMatrix rotateFromVector(float x, float y)` */
+  rotateFromVector(x: number, y: number): SVGMatrix;
+  rotateFromVectorAsync(x: number, y: number): Promise<SVGMatrix>;
+  /** `SVGMatrix flipX()` */
+  flipX(): SVGMatrix;
+  flipXAsync(): Promise<SVGMatrix>;
+  /** `SVGMatrix flipY()` */
+  flipY(): SVGMatrix;
+  flipYAsync(): Promise<SVGMatrix>;
+  /** `SVGMatrix skewX(float angle)` */
+  skewX(angle: number): SVGMatrix;
+  skewXAsync(angle: number): Promise<SVGMatrix>;
+  /** `SVGMatrix skewY(float angle)` */
+  skewY(angle: number): SVGMatrix;
+  skewYAsync(angle: number): Promise<SVGMatrix>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGMetadataElement`. */
+export class SVGMetadataElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGMetadataElement | null;
+}
+
+/** `SVGNumber`. */
+export class SVGNumber {
+  protected constructor(...args: never[]);
+  /** `attribute float value; (getter)` */
+  value: number;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGNumberList`. */
+export class SVGNumberList {
+  protected constructor(...args: never[]);
+  /** `attribute unsigned long length; (getter)` */
+  readonly length: number;
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  readonly numberOfItems: number;
+  /** `undefined clear()` */
+  clear(): void;
+  clearAsync(): Promise<void>;
+  /** `SVGNumber initialize(SVGNumber newItem)` */
+  initialize(newItem: SVGNumber): SVGNumber;
+  initializeAsync(newItem: SVGNumber): Promise<SVGNumber>;
+  /** `SVGNumber getItem(unsigned long index)` */
+  getItem(index: number): SVGNumber;
+  getItemAsync(index: number): Promise<SVGNumber>;
+  /** `SVGNumber insertItemBefore(SVGNumber newItem, unsigned long index)` */
+  insertItemBefore(newItem: SVGNumber, index: number): SVGNumber;
+  insertItemBeforeAsync(newItem: SVGNumber, index: number): Promise<SVGNumber>;
+  /** `SVGNumber replaceItem(SVGNumber newItem, unsigned long index)` */
+  replaceItem(newItem: SVGNumber, index: number): SVGNumber;
+  replaceItemAsync(newItem: SVGNumber, index: number): Promise<SVGNumber>;
+  /** `SVGNumber removeItem(unsigned long index)` */
+  removeItem(index: number): SVGNumber;
+  removeItemAsync(index: number): Promise<SVGNumber>;
+  /** `SVGNumber appendItem(SVGNumber newItem)` */
+  appendItem(newItem: SVGNumber): SVGNumber;
+  appendItemAsync(newItem: SVGNumber): Promise<SVGNumber>;
+  /** `undefined setItem(unsigned long index, SVGNumber newItem)` */
+  setItem(index: number, newItem: SVGNumber): void;
+  setItemAsync(index: number, newItem: SVGNumber): Promise<void>;
+  readonly [index: number]: SVGNumber;
+  [Symbol.iterator](): IterableIterator<SVGNumber>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGPathElement`. */
+export class SVGPathElement extends SVGGeometryElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGPathElement | null;
+  /** `sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {})` */
+  getPathData(settings?: SVGPathDataSettings): SVGPathSegment[];
+  getPathDataAsync(settings?: SVGPathDataSettings): Promise<SVGPathSegment[]>;
+  /** `undefined setPathData(sequence<SVGPathSegment> pathData)` */
+  setPathData(pathData: Iterable<SVGPathSegment>): void;
+  setPathDataAsync(pathData: Iterable<SVGPathSegment>): Promise<void>;
+  /** `SVGPathSegment? getPathSegmentAtLength(float distance)` */
+  getPathSegmentAtLength(distance: number): SVGPathSegment | null;
+  getPathSegmentAtLengthAsync(distance: number): Promise<SVGPathSegment | null>;
+}
+
+/** `SVGPatternElement`. */
+export class SVGPatternElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGPatternElement | null;
+  /** `attribute SVGAnimatedEnumeration patternUnits; (getter)` */
+  readonly patternUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedEnumeration patternContentUnits; (getter)` */
+  readonly patternContentUnits: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedTransformList patternTransform; (getter)` */
+  readonly patternTransform: SVGAnimatedTransformList;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  readonly viewBox: SVGAnimatedRect;
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+  /** `attribute SVGStringList requiredExtensions; (getter)` */
+  readonly requiredExtensions: SVGStringList;
+  /** `attribute SVGStringList systemLanguage; (getter)` */
+  readonly systemLanguage: SVGStringList;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGPoint`. */
+export class SVGPoint {
+  protected constructor(...args: never[]);
+  /** `attribute float x; (getter)` */
+  x: number;
+  /** `attribute float y; (getter)` */
+  y: number;
+  /** `SVGPoint matrixTransform(SVGMatrix matrix)` */
+  matrixTransform(matrix: SVGMatrix): SVGPoint;
+  matrixTransformAsync(matrix: SVGMatrix): Promise<SVGPoint>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGPointList`. */
+export class SVGPointList {
+  protected constructor(...args: never[]);
+  /** `attribute unsigned long length; (getter)` */
+  readonly length: number;
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  readonly numberOfItems: number;
+  /** `undefined clear()` */
+  clear(): void;
+  clearAsync(): Promise<void>;
+  /** `SVGPoint initialize(SVGPoint newItem)` */
+  initialize(newItem: SVGPoint): SVGPoint;
+  initializeAsync(newItem: SVGPoint): Promise<SVGPoint>;
+  /** `SVGPoint getItem(unsigned long index)` */
+  getItem(index: number): SVGPoint;
+  getItemAsync(index: number): Promise<SVGPoint>;
+  /** `SVGPoint insertItemBefore(SVGPoint newItem, unsigned long index)` */
+  insertItemBefore(newItem: SVGPoint, index: number): SVGPoint;
+  insertItemBeforeAsync(newItem: SVGPoint, index: number): Promise<SVGPoint>;
+  /** `SVGPoint replaceItem(SVGPoint newItem, unsigned long index)` */
+  replaceItem(newItem: SVGPoint, index: number): SVGPoint;
+  replaceItemAsync(newItem: SVGPoint, index: number): Promise<SVGPoint>;
+  /** `SVGPoint removeItem(unsigned long index)` */
+  removeItem(index: number): SVGPoint;
+  removeItemAsync(index: number): Promise<SVGPoint>;
+  /** `SVGPoint appendItem(SVGPoint newItem)` */
+  appendItem(newItem: SVGPoint): SVGPoint;
+  appendItemAsync(newItem: SVGPoint): Promise<SVGPoint>;
+  /** `undefined setItem(unsigned long index, SVGPoint newItem)` */
+  setItem(index: number, newItem: SVGPoint): void;
+  setItemAsync(index: number, newItem: SVGPoint): Promise<void>;
+  readonly [index: number]: SVGPoint;
+  [Symbol.iterator](): IterableIterator<SVGPoint>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGPolygonElement`. */
+export class SVGPolygonElement extends SVGGeometryElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGPolygonElement | null;
+  /** `attribute SVGPointList points; (getter)` */
+  readonly points: SVGPointList;
+  /** `attribute SVGPointList animatedPoints; (getter)` */
+  readonly animatedPoints: SVGPointList;
+}
+
+/** `SVGPolylineElement`. */
+export class SVGPolylineElement extends SVGGeometryElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGPolylineElement | null;
+  /** `attribute SVGPointList points; (getter)` */
+  readonly points: SVGPointList;
+  /** `attribute SVGPointList animatedPoints; (getter)` */
+  readonly animatedPoints: SVGPointList;
+}
+
+/** `SVGPreserveAspectRatio`. */
+export class SVGPreserveAspectRatio {
+  protected constructor(...args: never[]);
+  static readonly SVG_PRESERVEASPECTRATIO_UNKNOWN: 0;
+  static readonly SVG_PRESERVEASPECTRATIO_NONE: 1;
+  static readonly SVG_PRESERVEASPECTRATIO_XMINYMIN: 2;
+  static readonly SVG_PRESERVEASPECTRATIO_XMIDYMIN: 3;
+  static readonly SVG_PRESERVEASPECTRATIO_XMAXYMIN: 4;
+  static readonly SVG_PRESERVEASPECTRATIO_XMINYMID: 5;
+  static readonly SVG_PRESERVEASPECTRATIO_XMIDYMID: 6;
+  static readonly SVG_PRESERVEASPECTRATIO_XMAXYMID: 7;
+  static readonly SVG_PRESERVEASPECTRATIO_XMINYMAX: 8;
+  static readonly SVG_PRESERVEASPECTRATIO_XMIDYMAX: 9;
+  static readonly SVG_PRESERVEASPECTRATIO_XMAXYMAX: 10;
+  static readonly SVG_MEETORSLICE_UNKNOWN: 0;
+  static readonly SVG_MEETORSLICE_MEET: 1;
+  static readonly SVG_MEETORSLICE_SLICE: 2;
+  readonly SVG_PRESERVEASPECTRATIO_UNKNOWN: 0;
+  readonly SVG_PRESERVEASPECTRATIO_NONE: 1;
+  readonly SVG_PRESERVEASPECTRATIO_XMINYMIN: 2;
+  readonly SVG_PRESERVEASPECTRATIO_XMIDYMIN: 3;
+  readonly SVG_PRESERVEASPECTRATIO_XMAXYMIN: 4;
+  readonly SVG_PRESERVEASPECTRATIO_XMINYMID: 5;
+  readonly SVG_PRESERVEASPECTRATIO_XMIDYMID: 6;
+  readonly SVG_PRESERVEASPECTRATIO_XMAXYMID: 7;
+  readonly SVG_PRESERVEASPECTRATIO_XMINYMAX: 8;
+  readonly SVG_PRESERVEASPECTRATIO_XMIDYMAX: 9;
+  readonly SVG_PRESERVEASPECTRATIO_XMAXYMAX: 10;
+  readonly SVG_MEETORSLICE_UNKNOWN: 0;
+  readonly SVG_MEETORSLICE_MEET: 1;
+  readonly SVG_MEETORSLICE_SLICE: 2;
+  /** `attribute unsigned short align; (getter)` */
+  align: number;
+  /** `attribute unsigned short meetOrSlice; (getter)` */
+  meetOrSlice: number;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGRadialGradientElement`. */
+export class SVGRadialGradientElement extends SVGGradientElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGRadialGradientElement | null;
+  /** `attribute SVGAnimatedLength cx; (getter)` */
+  readonly cx: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength cy; (getter)` */
+  readonly cy: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength r; (getter)` */
+  readonly r: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength fx; (getter)` */
+  readonly fx: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength fy; (getter)` */
+  readonly fy: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength fr; (getter)` */
+  readonly fr: SVGAnimatedLength;
+}
+
+/** `SVGRect`. */
+export class SVGRect {
+  protected constructor(...args: never[]);
+  /** `attribute float x; (getter)` */
+  x: number;
+  /** `attribute float y; (getter)` */
+  y: number;
+  /** `attribute float width; (getter)` */
+  width: number;
+  /** `attribute float height; (getter)` */
+  height: number;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGRectElement`. */
+export class SVGRectElement extends SVGGeometryElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGRectElement | null;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength rx; (getter)` */
+  readonly rx: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength ry; (getter)` */
+  readonly ry: SVGAnimatedLength;
+}
+
+/** `SVGSVGElement`. */
+export class SVGSVGElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_ZOOMANDPAN_UNKNOWN: 0;
+  static readonly SVG_ZOOMANDPAN_DISABLE: 1;
+  static readonly SVG_ZOOMANDPAN_MAGNIFY: 2;
+  readonly SVG_ZOOMANDPAN_UNKNOWN: 0;
+  readonly SVG_ZOOMANDPAN_DISABLE: 1;
+  readonly SVG_ZOOMANDPAN_MAGNIFY: 2;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGSVGElement | null;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute float currentScale; (getter)` */
+  currentScale: number;
+  /** `attribute SVGPoint currentTranslate; (getter)` */
+  readonly currentTranslate: SVGPoint;
+  /** `NodeList getIntersectionList(SVGRect rect, SVGElement? referenceElement)` */
+  getIntersectionList(rect: SVGRect, referenceElement: SVGElement | null): NodeList;
+  getIntersectionListAsync(rect: SVGRect, referenceElement: SVGElement | null): Promise<NodeList>;
+  /** `NodeList getEnclosureList(SVGRect rect, SVGElement? referenceElement)` */
+  getEnclosureList(rect: SVGRect, referenceElement: SVGElement | null): NodeList;
+  getEnclosureListAsync(rect: SVGRect, referenceElement: SVGElement | null): Promise<NodeList>;
+  /** `boolean checkIntersection(SVGElement element, SVGRect rect)` */
+  checkIntersection(element: SVGElement, rect: SVGRect): boolean;
+  checkIntersectionAsync(element: SVGElement, rect: SVGRect): Promise<boolean>;
+  /** `boolean checkEnclosure(SVGElement element, SVGRect rect)` */
+  checkEnclosure(element: SVGElement, rect: SVGRect): boolean;
+  checkEnclosureAsync(element: SVGElement, rect: SVGRect): Promise<boolean>;
+  /** `undefined deselectAll()` */
+  deselectAll(): void;
+  deselectAllAsync(): Promise<void>;
+  /** `SVGNumber createSVGNumber()` */
+  createSVGNumber(): SVGNumber;
+  createSVGNumberAsync(): Promise<SVGNumber>;
+  /** `SVGLength createSVGLength()` */
+  createSVGLength(): SVGLength;
+  createSVGLengthAsync(): Promise<SVGLength>;
+  /** `SVGAngle createSVGAngle()` */
+  createSVGAngle(): SVGAngle;
+  createSVGAngleAsync(): Promise<SVGAngle>;
+  /** `SVGPoint createSVGPoint()` */
+  createSVGPoint(): SVGPoint;
+  createSVGPointAsync(): Promise<SVGPoint>;
+  /** `SVGMatrix createSVGMatrix()` */
+  createSVGMatrix(): SVGMatrix;
+  createSVGMatrixAsync(): Promise<SVGMatrix>;
+  /** `SVGRect createSVGRect()` */
+  createSVGRect(): SVGRect;
+  createSVGRectAsync(): Promise<SVGRect>;
+  /** `SVGTransform createSVGTransform()` */
+  createSVGTransform(): SVGTransform;
+  createSVGTransformAsync(): Promise<SVGTransform>;
+  /** `Element? getElementById(DOMString elementId)` */
+  getElementById(elementId: string): Element | null;
+  getElementByIdAsync(elementId: string): Promise<Element | null>;
+  /** `unsigned long suspendRedraw(unsigned long maxWaitMilliseconds)` */
+  suspendRedraw(maxWaitMilliseconds: number): number;
+  suspendRedrawAsync(maxWaitMilliseconds: number): Promise<number>;
+  /** `undefined unsuspendRedraw(unsigned long suspendHandleId)` */
+  unsuspendRedraw(suspendHandleId: number): void;
+  unsuspendRedrawAsync(suspendHandleId: number): Promise<void>;
+  /** `undefined unsuspendRedrawAll()` */
+  unsuspendRedrawAll(): void;
+  unsuspendRedrawAllAsync(): Promise<void>;
+  /** `undefined forceRedraw()` */
+  forceRedraw(): void;
+  forceRedrawAsync(): Promise<void>;
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  readonly viewBox: SVGAnimatedRect;
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+  /** `attribute unsigned short zoomAndPan; (getter)` */
+  zoomAndPan: number;
+  /** `SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})` */
+  createSVGTransformFromMatrix(matrix?: DOMMatrix2DInit): SVGTransform;
+  createSVGTransformFromMatrixAsync(matrix?: DOMMatrix2DInit): Promise<SVGTransform>;
+}
+
+/** `SVGScriptElement`. */
+export class SVGScriptElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGScriptElement | null;
+  /** `attribute DOMString type; (getter)` */
+  type: string;
+  /** `attribute DOMString? crossOrigin; (getter)` */
+  crossOrigin: string | null;
+  /** `attribute DOMString referrerPolicy; (getter)` */
+  referrerPolicy: string;
+  /** `attribute DOMString fetchPriority; (getter)` */
+  fetchPriority: string;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGSetElement`. */
+export class SVGSetElement extends SVGAnimationElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGSetElement | null;
+}
+
+/** `SVGStopElement`. */
+export class SVGStopElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGStopElement | null;
+  /** `attribute SVGAnimatedNumber offset; (getter)` */
+  readonly offset: SVGAnimatedNumber;
+}
+
+/** `SVGStringList`. */
+export class SVGStringList {
+  protected constructor(...args: never[]);
+  /** `attribute unsigned long length; (getter)` */
+  readonly length: number;
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  readonly numberOfItems: number;
+  /** `undefined clear()` */
+  clear(): void;
+  clearAsync(): Promise<void>;
+  /** `DOMString initialize(DOMString newItem)` */
+  initialize(newItem: string): string;
+  initializeAsync(newItem: string): Promise<string>;
+  /** `DOMString getItem(unsigned long index)` */
+  getItem(index: number): string;
+  getItemAsync(index: number): Promise<string>;
+  /** `DOMString insertItemBefore(DOMString newItem, unsigned long index)` */
+  insertItemBefore(newItem: string, index: number): string;
+  insertItemBeforeAsync(newItem: string, index: number): Promise<string>;
+  /** `DOMString replaceItem(DOMString newItem, unsigned long index)` */
+  replaceItem(newItem: string, index: number): string;
+  replaceItemAsync(newItem: string, index: number): Promise<string>;
+  /** `DOMString removeItem(unsigned long index)` */
+  removeItem(index: number): string;
+  removeItemAsync(index: number): Promise<string>;
+  /** `DOMString appendItem(DOMString newItem)` */
+  appendItem(newItem: string): string;
+  appendItemAsync(newItem: string): Promise<string>;
+  /** `undefined setItem(unsigned long index, DOMString newItem)` */
+  setItem(index: number, newItem: string): void;
+  setItemAsync(index: number, newItem: string): Promise<void>;
+  readonly [index: number]: string;
+  [Symbol.iterator](): IterableIterator<string>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGStyleElement`. */
+export class SVGStyleElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGStyleElement | null;
+  /** `attribute boolean disabled; (getter)` */
+  disabled: boolean;
+  /** `attribute DOMString type; (getter)` */
+  type: string;
+  /** `attribute DOMString media; (getter)` */
+  media: string;
+  /** `attribute DOMString title; (getter)` */
+  title: string;
+  /** `attribute CSSStyleSheet? sheet; (getter)` */
+  readonly sheet: CSSStyleSheet | null;
+}
+
+/** `SVGSwitchElement`. */
+export class SVGSwitchElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGSwitchElement | null;
+}
+
+/** `SVGSymbolElement`. */
+export class SVGSymbolElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGSymbolElement | null;
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  readonly viewBox: SVGAnimatedRect;
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+}
+
+/** `SVGTextContentElement`. */
+export class SVGTextContentElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  static readonly LENGTHADJUST_UNKNOWN: 0;
+  static readonly LENGTHADJUST_SPACING: 1;
+  static readonly LENGTHADJUST_SPACINGANDGLYPHS: 2;
+  readonly LENGTHADJUST_UNKNOWN: 0;
+  readonly LENGTHADJUST_SPACING: 1;
+  readonly LENGTHADJUST_SPACINGANDGLYPHS: 2;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGTextContentElement | null;
+  /** `attribute SVGAnimatedLength textLength; (getter)` */
+  readonly textLength: SVGAnimatedLength;
+  /** `attribute SVGAnimatedEnumeration lengthAdjust; (getter)` */
+  readonly lengthAdjust: SVGAnimatedEnumeration;
+  /** `long getNumberOfChars()` */
+  getNumberOfChars(): number;
+  getNumberOfCharsAsync(): Promise<number>;
+  /** `float getComputedTextLength()` */
+  getComputedTextLength(): number;
+  getComputedTextLengthAsync(): Promise<number>;
+  /** `float getSubStringLength(unsigned long charnum, unsigned long nchars)` */
+  getSubStringLength(charnum: number, nchars: number): number;
+  getSubStringLengthAsync(charnum: number, nchars: number): Promise<number>;
+  /** `SVGPoint getStartPositionOfChar(unsigned long charnum)` */
+  getStartPositionOfChar(charnum: number): SVGPoint;
+  getStartPositionOfCharAsync(charnum: number): Promise<SVGPoint>;
+  /** `SVGPoint getEndPositionOfChar(unsigned long charnum)` */
+  getEndPositionOfChar(charnum: number): SVGPoint;
+  getEndPositionOfCharAsync(charnum: number): Promise<SVGPoint>;
+  /** `SVGRect getExtentOfChar(unsigned long charnum)` */
+  getExtentOfChar(charnum: number): SVGRect;
+  getExtentOfCharAsync(charnum: number): Promise<SVGRect>;
+  /** `float getRotationOfChar(unsigned long charnum)` */
+  getRotationOfChar(charnum: number): number;
+  getRotationOfCharAsync(charnum: number): Promise<number>;
+  /** `undefined selectSubString(unsigned long charnum, unsigned long nchars)` */
+  selectSubString(charnum: number, nchars: number): void;
+  selectSubStringAsync(charnum: number, nchars: number): Promise<void>;
+  /** `long getCharNumAtPosition(optional DOMPointInit point = {})` */
+  getCharNumAtPosition(point?: DOMPointInit): number;
+  getCharNumAtPositionAsync(point?: DOMPointInit): Promise<number>;
+}
+
+/** `SVGTextPositioningElement`. */
+export class SVGTextPositioningElement extends SVGTextContentElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGTextPositioningElement | null;
+  /** `attribute SVGAnimatedLengthList x; (getter)` */
+  readonly x: SVGAnimatedLengthList;
+  /** `attribute SVGAnimatedLengthList y; (getter)` */
+  readonly y: SVGAnimatedLengthList;
+  /** `attribute SVGAnimatedLengthList dx; (getter)` */
+  readonly dx: SVGAnimatedLengthList;
+  /** `attribute SVGAnimatedLengthList dy; (getter)` */
+  readonly dy: SVGAnimatedLengthList;
+  /** `attribute SVGAnimatedNumberList rotate; (getter)` */
+  readonly rotate: SVGAnimatedNumberList;
+}
+
+/** `SVGTSpanElement`. */
+export class SVGTSpanElement extends SVGTextPositioningElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGTSpanElement | null;
+}
+
+/** `SVGTextElement`. */
+export class SVGTextElement extends SVGTextPositioningElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGTextElement | null;
+}
+
+/** `SVGTextPathElement`. */
+export class SVGTextPathElement extends SVGTextContentElement {
+  protected constructor(...args: never[]);
+  static readonly TEXTPATH_METHODTYPE_UNKNOWN: 0;
+  static readonly TEXTPATH_METHODTYPE_ALIGN: 1;
+  static readonly TEXTPATH_METHODTYPE_STRETCH: 2;
+  static readonly TEXTPATH_SPACINGTYPE_UNKNOWN: 0;
+  static readonly TEXTPATH_SPACINGTYPE_AUTO: 1;
+  static readonly TEXTPATH_SPACINGTYPE_EXACT: 2;
+  readonly TEXTPATH_METHODTYPE_UNKNOWN: 0;
+  readonly TEXTPATH_METHODTYPE_ALIGN: 1;
+  readonly TEXTPATH_METHODTYPE_STRETCH: 2;
+  readonly TEXTPATH_SPACINGTYPE_UNKNOWN: 0;
+  readonly TEXTPATH_SPACINGTYPE_AUTO: 1;
+  readonly TEXTPATH_SPACINGTYPE_EXACT: 2;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGTextPathElement | null;
+  /** `attribute SVGAnimatedLength startOffset; (getter)` */
+  readonly startOffset: SVGAnimatedLength;
+  /** `attribute SVGAnimatedEnumeration method; (getter)` */
+  readonly method: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedEnumeration spacing; (getter)` */
+  readonly spacing: SVGAnimatedEnumeration;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGTitleElement`. */
+export class SVGTitleElement extends SVGElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGTitleElement | null;
+}
+
+/** `SVGTransform`. */
+export class SVGTransform {
+  protected constructor(...args: never[]);
+  static readonly SVG_TRANSFORM_UNKNOWN: 0;
+  static readonly SVG_TRANSFORM_MATRIX: 1;
+  static readonly SVG_TRANSFORM_TRANSLATE: 2;
+  static readonly SVG_TRANSFORM_SCALE: 3;
+  static readonly SVG_TRANSFORM_ROTATE: 4;
+  static readonly SVG_TRANSFORM_SKEWX: 5;
+  static readonly SVG_TRANSFORM_SKEWY: 6;
+  readonly SVG_TRANSFORM_UNKNOWN: 0;
+  readonly SVG_TRANSFORM_MATRIX: 1;
+  readonly SVG_TRANSFORM_TRANSLATE: 2;
+  readonly SVG_TRANSFORM_SCALE: 3;
+  readonly SVG_TRANSFORM_ROTATE: 4;
+  readonly SVG_TRANSFORM_SKEWX: 5;
+  readonly SVG_TRANSFORM_SKEWY: 6;
+  /** `attribute unsigned short type; (getter)` */
+  readonly type: number;
+  /** `attribute SVGMatrix matrix; (getter)` */
+  readonly matrix: SVGMatrix;
+  /** `attribute float angle; (getter)` */
+  readonly angle: number;
+  /** `undefined setTranslate(float tx, float ty)` */
+  setTranslate(tx: number, ty: number): void;
+  setTranslateAsync(tx: number, ty: number): Promise<void>;
+  /** `undefined setScale(float sx, float sy)` */
+  setScale(sx: number, sy: number): void;
+  setScaleAsync(sx: number, sy: number): Promise<void>;
+  /** `undefined setRotate(float angle, float cx, float cy)` */
+  setRotate(angle: number, cx: number, cy: number): void;
+  setRotateAsync(angle: number, cx: number, cy: number): Promise<void>;
+  /** `undefined setSkewX(float angle)` */
+  setSkewX(angle: number): void;
+  setSkewXAsync(angle: number): Promise<void>;
+  /** `undefined setSkewY(float angle)` */
+  setSkewY(angle: number): void;
+  setSkewYAsync(angle: number): Promise<void>;
+  /** `undefined setMatrix(optional DOMMatrix2DInit matrix = {})` */
+  setMatrix(matrix?: DOMMatrix2DInit): void;
+  setMatrixAsync(matrix?: DOMMatrix2DInit): Promise<void>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGTransformList`. */
+export class SVGTransformList {
+  protected constructor(...args: never[]);
+  /** `attribute unsigned long length; (getter)` */
+  readonly length: number;
+  /** `attribute unsigned long numberOfItems; (getter)` */
+  readonly numberOfItems: number;
+  /** `undefined clear()` */
+  clear(): void;
+  clearAsync(): Promise<void>;
+  /** `SVGTransform initialize(SVGTransform newItem)` */
+  initialize(newItem: SVGTransform): SVGTransform;
+  initializeAsync(newItem: SVGTransform): Promise<SVGTransform>;
+  /** `SVGTransform getItem(unsigned long index)` */
+  getItem(index: number): SVGTransform;
+  getItemAsync(index: number): Promise<SVGTransform>;
+  /** `SVGTransform insertItemBefore(SVGTransform newItem, unsigned long index)` */
+  insertItemBefore(newItem: SVGTransform, index: number): SVGTransform;
+  insertItemBeforeAsync(newItem: SVGTransform, index: number): Promise<SVGTransform>;
+  /** `SVGTransform replaceItem(SVGTransform newItem, unsigned long index)` */
+  replaceItem(newItem: SVGTransform, index: number): SVGTransform;
+  replaceItemAsync(newItem: SVGTransform, index: number): Promise<SVGTransform>;
+  /** `SVGTransform removeItem(unsigned long index)` */
+  removeItem(index: number): SVGTransform;
+  removeItemAsync(index: number): Promise<SVGTransform>;
+  /** `SVGTransform appendItem(SVGTransform newItem)` */
+  appendItem(newItem: SVGTransform): SVGTransform;
+  appendItemAsync(newItem: SVGTransform): Promise<SVGTransform>;
+  /** `undefined setItem(unsigned long index, SVGTransform newItem)` */
+  setItem(index: number, newItem: SVGTransform): void;
+  setItemAsync(index: number, newItem: SVGTransform): Promise<void>;
+  /** `SVGTransform? consolidate()` */
+  consolidate(): SVGTransform | null;
+  consolidateAsync(): Promise<SVGTransform | null>;
+  /** `SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {})` */
+  createSVGTransformFromMatrix(matrix?: DOMMatrix2DInit): SVGTransform;
+  createSVGTransformFromMatrixAsync(matrix?: DOMMatrix2DInit): Promise<SVGTransform>;
+  readonly [index: number]: SVGTransform;
+  [Symbol.iterator](): IterableIterator<SVGTransform>;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGUnitTypes`. */
+export class SVGUnitTypes {
+  protected constructor(...args: never[]);
+  static readonly SVG_UNIT_TYPE_UNKNOWN: 0;
+  static readonly SVG_UNIT_TYPE_USERSPACEONUSE: 1;
+  static readonly SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: 2;
+  readonly SVG_UNIT_TYPE_UNKNOWN: 0;
+  readonly SVG_UNIT_TYPE_USERSPACEONUSE: 1;
+  readonly SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: 2;
+  /** Whether `other` is the same object of the engine; `===` says the same. */
+  equals(other: unknown): boolean;
+}
+
+/** `SVGUseElement`. */
+export class SVGUseElement extends SVGGraphicsElement {
+  protected constructor(...args: never[]);
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGUseElement | null;
+  /** `attribute SVGAnimatedLength x; (getter)` */
+  readonly x: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength y; (getter)` */
+  readonly y: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength width; (getter)` */
+  readonly width: SVGAnimatedLength;
+  /** `attribute SVGAnimatedLength height; (getter)` */
+  readonly height: SVGAnimatedLength;
+  /** `attribute SVGAnimatedString href; (getter)` */
+  readonly href: SVGAnimatedString;
+}
+
+/** `SVGViewElement`. */
+export class SVGViewElement extends SVGElement {
+  protected constructor(...args: never[]);
+  static readonly SVG_ZOOMANDPAN_UNKNOWN: 0;
+  static readonly SVG_ZOOMANDPAN_DISABLE: 1;
+  static readonly SVG_ZOOMANDPAN_MAGNIFY: 2;
+  readonly SVG_ZOOMANDPAN_UNKNOWN: 0;
+  readonly SVG_ZOOMANDPAN_DISABLE: 1;
+  readonly SVG_ZOOMANDPAN_MAGNIFY: 2;
+  /** `object` as this interface, or null if it is not one. */
+  static downcast(object: EventTarget): SVGViewElement | null;
+  /** `attribute SVGAnimatedRect viewBox; (getter)` */
+  readonly viewBox: SVGAnimatedRect;
+  /** `attribute SVGAnimatedPreserveAspectRatio preserveAspectRatio; (getter)` */
+  readonly preserveAspectRatio: SVGAnimatedPreserveAspectRatio;
+  /** `attribute unsigned short zoomAndPan; (getter)` */
+  zoomAndPan: number;
 }
 
 /** `CSSRule`. */

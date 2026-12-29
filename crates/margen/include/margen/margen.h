@@ -8,6 +8,7 @@
  *   margen/window.h    the Window: the content, its settings and the engines, and window.getComputedStyle
  *   margen/dom.h       the DOM core: nodes, documents, elements, events, mutation observers, ranges
  *   margen/html.h      the HTML elements, forms and inputs
+ *   margen/svg.h       the SVG elements, their animated attributes, lengths, transforms and lists
  *   margen/cssom.h     the CSS object model: style declarations, style sheets, rules
  *   margen/web_animations.h
  *                      animations: element.animate(), CSS animations and transitions, their timelines and events
@@ -22,6 +23,7 @@
 #include <margen/common.h>
 #include <margen/dom.h>
 #include <margen/html.h>
+#include <margen/svg.h>
 #include <margen/cssom.h>
 #include <margen/cssom_view.h>
 #include <margen/web_animations.h>

@@ -923,8 +923,9 @@ fn stubs(s: &Scope) -> String {
         for (web, g) in s.members(&name) {
             let n = ident(&web);
             if let Some(f) = g.getter {
-                let ignore = if s.retypes_parent(&name, &web, f) { "  # type: ignore[override]" } else { "" };
-                let _ = writeln!(o, "    @property{ignore}\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
+                // Another type than in the parent, and read-only where the parent's can be set: mypy counts these as two mistakes.
+                let (read_only, retyped) = if s.retypes_parent(&name, &web, f) { ("  # type: ignore[misc]", "  # type: ignore[override]") } else { ("", "") };
+                let _ = writeln!(o, "    @property{read_only}\n    def {n}(self) -> {}:{retyped}\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
             }
             if let Some(f) = g.setter.or_else(|| g.getter.and_then(|f| s.forwarded(f))) {
                 let _ = writeln!(o, "    @{n}.setter\n    def {n}(self, value: {}) -> None: ...", hint(&f.params[0].ty, false));

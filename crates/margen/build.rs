@@ -9,7 +9,7 @@ fn main() {
     // The web API of the crates below: each group's include root (margen/<group>.h for C, glue/<group>.h for C++), and
     // margen-abi's conventions.
     let abi = dep("DEP_MARGEN_ABI_INCLUDE");
-    let webapi = [dep("DEP_MARGEN_CSSSTYLE_WEBAPI"), dep("DEP_MARGEN_MARKDOM_WEBAPI"), dep("DEP_MARGEN_DOMTREE_WEBAPI"), dep("DEP_MARGEN_BOXLAYOUT_WEBAPI"), dep("DEP_MARGEN_ANIMTIMELINE_WEBAPI")];
+    let webapi = [dep("DEP_MARGEN_CSSSTYLE_WEBAPI"), dep("DEP_MARGEN_MARKDOM_WEBAPI"), dep("DEP_MARGEN_DOMTREE_WEBAPI"), dep("DEP_MARGEN_BOXLAYOUT_WEBAPI"), dep("DEP_MARGEN_ANIMTIMELINE_WEBAPI"), dep("DEP_MARGEN_SVGDOM_WEBAPI")];
 
     // The Window (include/margen/window.h, defined in shim/window.cpp), on WebKit's flags and the native roots of the
     // crates it builds documents with.
@@ -46,6 +46,7 @@ fn main() {
     headers.push(webapi[2].join("margen/common.h"));
     headers.push(webapi[2].join("margen/dom.h"));
     headers.push(webapi[1].join("margen/html.h"));
+    headers.push(webapi[5].join("margen/svg.h"));
     headers.push(webapi[0].join("margen/cssom.h"));
     headers.push(webapi[3].join("margen/cssom_view.h"));
     headers.push(webapi[4].join("margen/web_animations.h"));
