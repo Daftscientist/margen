@@ -1976,6 +1976,20 @@ MARGEN_API margen_style_sheet* margen_processing_instruction_sheet(margen_proces
     return callDirect<margen_style_sheet*>([&]() -> decltype(auto) { return impl.sheet(); });
 }
 
+MARGEN_API margen_css_style_properties* margen_svg_element_style(margen_svg_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_element_style, self);
+    auto& impl = fromHandle<margen_svg_element>(self);
+    return callDirect<margen_css_style_properties*>([&]() -> decltype(auto) { return impl.cssomStyle(); });
+}
+
+MARGEN_API margen_css_style_sheet* margen_svg_style_element_sheet(margen_svg_style_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_style_element_sheet, self);
+    auto& impl = fromHandle<margen_svg_style_element>(self);
+    return callDirect<margen_css_style_sheet*>([&]() -> decltype(auto) { return impl.sheet(); });
+}
+
 MARGEN_API margen_style_sheet_list* margen_shadow_root_style_sheets(margen_shadow_root* self)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_shadow_root_style_sheets, self);

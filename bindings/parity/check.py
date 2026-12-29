@@ -34,7 +34,9 @@ C_NAME = re.compile(r"\bmargen_\w+")
 
 
 def snake(name):
-    """The Python name of a web name: `querySelector` is `query_selector`, `innerHTML` is `inner_html`, `is2D` is `is_2d`."""
+    """The Python name of a web name: `querySelector` is `query_selector`, `innerHTML` is `inner_html`, `is2D` is `is_2d`,
+    `getBBox` is `get_bbox`."""
+    name = name.replace("BBox", "Bbox")
     name = re.sub(r"([A-Za-z])([0-9]+[A-Z])", r"\1_\2", name)
     name = re.sub(r"([A-Z]+)([A-Z][a-z])", r"\1_\2", name)
     name = re.sub(r"([a-z])([A-Z])", r"\1_\2", name).lower()

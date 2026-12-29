@@ -4,27 +4,34 @@ What was open about SVG when this package started (2026-12-28), why, and what be
 
 ## Numbers
 
-Before: the engine workflow of `main` at `e7ecfbeb` (2026-12-25).
+Before: the engine workflow of `main` at `e7ecfbeb` (2026-12-25). After: run @RUN@ (2026-12-29), on this branch with its edits in other crates.
 
 | Suite | Before | After |
 |---|---:|---:|
-| Web-platform-tests of the engine job, `svg/` (1,080) | 951 | not run yet |
-| WebKit LayoutTests, `svg/` (451) | 410 | not run yet |
-| Script tests, `svg/` without `svg/animations` (394 pages) | 875 | not run yet |
-| Script tests, `svg/animations` (274) | 9 | SMIL is off by decision |
+| Web-platform-tests of the engine job, `svg/` (1,080) | 951 | 952 |
+| WebKit LayoutTests, `svg/` (451) | 410 | 410 |
+| Script tests, `svg/` without `svg/animations` (394 pages) | 875 of 3,608 | @PASS@ of 3,832 |
+| Script tests, `svg/animations` (274) | 9 | 12 (SMIL is off by decision) |
 
-The 2,733 script results that are not a pass, by what stands in their way:
+No test that passed before fails, in `svg/` or anywhere else, and 14 pages outside `svg/` pass more tests than before. The script rows count every page that ran. The expected results in `tests/wpt/script/` leave out pages that do not test the engine, so their totals are a little smaller.
+
+The @LEFT@ script results in `svg/` that are not a pass, by what stands in their way. None is `svgdom`'s:
 
 | Results | Cause | Owner |
 |---:|---|---|
-| 1,987 | The SVG DOM is not in the API of the five languages: no `SVGElement`, no `baseVal`, no `getBBox()` | this package |
-| 234 | The CSS property `d` | off, as in WebKit |
-| 167 | The Window's Layout engine cannot lay out an `<svg>` | `window-treelayout` |
-| 140 | One or a few tests each: `attributeStyleMap` (about 60), presentation attributes for `transform`, computed sizes of elements without a box, script elements that would have to run | see the table |
-| 90 | The SVG 2 path data API (`getPathData()` and the rest) | this package |
-| 50 | Tests that wait for a load, a navigation or a server | `loader-2`, `pagerun` |
-| 50 | What is at a point (`elementFromPoint`) | `window-treelayout` |
-| 14 | Interfaces of the page (`MouseEvent`, `Selection`) and the SMIL clock | `pagerun`; SMIL is off |
+| 484 | The Window's Layout engine cannot lay out an `<svg>`: `getBBox()`, `getCTM()`, the text metrics, `getBoundingClientRect()` | `window-treelayout` |
+| 237 | The CSS property `d` | off, as in WebKit; `crate-settings` |
+| 73 | Tests that wait for a load, a navigation, a frame, a script or an event of the page | `loader-2`, `pagerun` |
+| 61 | `attributeStyleMap` | `cssstyle` |
+| 51 | What is at a point (`elementFromPoint()`) | `window-treelayout` |
+| 35 | Computed `width` and `height` of an element without a box | `cssstyle` |
+| 25 | Whether a point is inside a path | `paintcompose` |
+| 15 | Need the clock of SMIL | off by decision |
+| 8 | Focus and event attributes, the same for every element | `document-crates` |
+| 7 | `transform` in the computed style | left out by decision |
+| 4 | Values of `dominant-baseline` and `stroke` | `cssparse` |
+
+Before this package there were 2,733. The biggest group then, 1,987, was that the SVG DOM was missing from the API of the five languages.
 
 ## Every open limit
 
