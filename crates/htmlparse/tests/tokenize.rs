@@ -171,6 +171,24 @@ fn raw_text_ends_where_its_end_tag_starts() {
 }
 
 #[test]
+fn raw_text_ends_where_its_cut_off_end_tag_starts() {
+    // The end tag gives no token, so it belongs to the end of the input.
+    assert_eq!(tokenize("<script>a</script ")[1..], [Token::Characters("a".into()), Token::Eof]);
+    assert_eq!(sources("<script>a</script "), ["<script>", "a", "</script "]);
+    assert_eq!(sources("<script>a</script x='</b>"), ["<script>", "a", "</script x='</b>"]);
+    assert_eq!(sources("<style>é</STYLE/"), ["<style>", "é", "</STYLE/"]);
+    assert_eq!(sources("<style>a</style\r\n"), ["<style>", "a", "</style\r\n"]);
+    assert_eq!(sources("<title>&lt;/b></title\n"), ["<title>", "&lt;/b>", "</title\n"]);
+    assert_eq!(sources("<script></script "), ["<script>", "</script "]);
+    // Without a character after the name it is not known to be the end tag, and is text.
+    assert_eq!(sources("<script>a</script"), ["<script>", "a</script", ""]);
+    assert_eq!(sources("<script>a</scripts "), ["<script>", "a</scripts ", ""]);
+    // The end tag of a script inside "<!--" is text of the outer script; the one after it is not.
+    assert_eq!(sources("<script><!--<script></script "), ["<script>", "<!--<script></script ", ""]);
+    assert_eq!(sources("<script><!--<script></script </script "), ["<script>", "<!--<script></script ", "</script "]);
+}
+
+#[test]
 fn markup_without_a_token_belongs_to_the_next_one() {
     assert_eq!(sources("a</>b"), ["a</>b", ""]);
     assert_eq!(sources("<i></><b>"), ["<i>", "</><b>", ""]);

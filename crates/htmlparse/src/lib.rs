@@ -140,7 +140,19 @@ pub fn tokenize_spanned(html: &str) -> Vec<SpannedToken> {
                     }
                     Token::Characters(characters)
                 }
-                6 => Token::Eof,
+                6 => {
+                    // An end tag that the input cuts off gives no token, but the text before it was given out after the
+                    // tag's name too.
+                    if let (Some(name), Some(SpannedToken { token: Token::Characters(characters), span })) =
+                        (raw_text_element.take(), out.last_mut())
+                    {
+                        if let Some(tag) = cut_off_end_tag(&html[span.clone()], characters, &name) {
+                            span.end = span.start + tag;
+                            start = span.end;
+                        }
+                    }
+                    Token::Eof
+                }
                 7 => Token::ProcessingInstruction { target: text(raw.name, raw.name_len), data: text(raw.data, raw.data_len) },
                 _ => continue,
             };
@@ -162,6 +174,21 @@ pub fn tokenize_spanned(html: &str) -> Vec<SpannedToken> {
 /// Whether the content of the element is text up to its own end tag (the shim switches the tokenizer for these names).
 fn is_raw_text_element(name: &str) -> bool {
     matches!(name, "script" | "style" | "xmp" | "iframe" | "noembed" | "noframes" | "title" | "textarea")
+}
+
+/// Where the unfinished end tag of the raw text element `name` starts in `source`, if `source` ends in one. `source` is
+/// the part of the input that the tokenizer had read when it gave out `characters`, the last text of the element.
+fn cut_off_end_tag(source: &str, characters: &str, name: &str) -> Option<usize> {
+    let tag = source.rfind("</")?;
+    // The tokenizer knows the end tag by the white space or "/" after its name. Without one, the name is still text.
+    let after_name = source[tag + 2..].get(..name.len()).filter(|found| found.eq_ignore_ascii_case(name))?.len() + tag + 2;
+    if !matches!(&source[after_name..], " " | "\t" | "\n" | "\r" | "\x0C" | "/") {
+        return None;
+    }
+    // In a script, the end tag of a `<script>` inside `<!--` is text. Every "</" of the source is then in the text too:
+    // a script has no character references that could add or hide one.
+    let is_text = name == "script" && characters.matches("</").count() == source.matches("</").count();
+    (!is_text).then_some(tag)
 }
 
 /// Follows the engine's position in the input. The engine counts UTF-16 code units, Rust strings are UTF-8.
