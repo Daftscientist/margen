@@ -3,31 +3,35 @@
 //
 // margen/loader.hpp: Margen's loader for C++, a header-only layer over margen/loader.h (C++20).
 //
-//     margen::load::Hook site([](const margen::load::Request& request, margen::load::Reply reply) {
+//     margen::load::Hook site([](const margen::load::Request& request) {
 //         if (request.url() == "https://example.com/a.css")
-//             reply.send(margen::load::Response(200).header("Content-Type", "text/css").body("p { color: green }"));
-//         else
-//             reply.fail(MARGEN_LOAD_ERROR_NOT_FOUND, "no such file");
+//             return margen::load::Response(200).header("Content-Type", "text/css").body("p { color: green }");
+//         return margen::load::Response(404);
 //     });
 //     margen::load::Controls controls(site);
 //     controls.deny(margen::load::Rule().host("*.ads.example"));
 //     margen::load::Hook guarded = controls.hook();
 //     auto outcome = margen::load::fetch(guarded, margen::load::Request("https://example.com/a.css", MARGEN_LOAD_KIND_STYLE));
 //
-// Every class owns its handle and releases it once; Hook, Cache and Recording are reference counted and copyable.
-// A Reply may be moved to another thread and answered there; everything else belongs to the document thread.
+// A hook that answers later takes a Reply too and keeps it: [](const Request& request, Reply reply) { ... }.
+//
+// Every class owns its handle and releases it once; Hook, Cache and Recording are reference counted and copyable. Any
+// thread may use them. A window calls its hook on the thread that waits for the page (Window::loaded), and a Reply may be
+// moved to another thread and answered there.
 #ifndef MARGEN_LOADER_HPP
 #define MARGEN_LOADER_HPP
 
 #include <margen/loader.h>
 
 #include <cstdint>
+#include <exception>
 #include <functional>
 #include <optional>
 #include <span>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -99,9 +103,9 @@ public:
     }
 
     // Only on a request made here.
-    Request& setMode(margen_load_mode mode) { margen_load_request_set_mode(owned(), mode); return *this; }
-    Request& setHeader(std::string_view name, std::string_view value) { margen_load_request_set_header(owned(), detail::str(name), detail::str(value)); return *this; }
-    Request& setOrigin(std::string_view origin) { margen_load_request_set_origin(owned(), detail::str(origin)); return *this; }
+    Request& set_mode(margen_load_mode mode) { margen_load_request_set_mode(owned(), mode); return *this; }
+    Request& set_header(std::string_view name, std::string_view value) { margen_load_request_set_header(owned(), detail::str(name), detail::str(value)); return *this; }
+    Request& set_origin(std::string_view origin) { margen_load_request_set_origin(owned(), detail::str(origin)); return *this; }
 
     const margen_load_request* raw() const { return m_request; }
 
@@ -175,6 +179,7 @@ public:
     Reply& operator=(const Reply&) = delete;
     ~Reply() { margen_load_reply_drop(m_reply); }
 
+    // The first answer counts; a later one does nothing.
     void send(Response&& response) { margen_load_reply_send(std::exchange(m_reply, nullptr), response.release()); }
     void fail(margen_load_error_kind kind, std::string_view message) { margen_load_reply_fail(std::exchange(m_reply, nullptr), kind, detail::str(message)); }
 
@@ -182,10 +187,27 @@ private:
     margen_load_reply* m_reply;
 };
 
-// A hook: a function from a request to a reply it answers now or later.
+// A hook: a function that returns the Response to a request, or one that takes a Reply and answers it now or later.
+//
+// An exception never reaches the engine. When a function that returns a Response throws, the load fails with the
+// exception's message (MARGEN_LOAD_ERROR_NETWORK); when one that takes a Reply throws before answering, the load ends as
+// MARGEN_LOAD_ERROR_CANCELLED.
 class Hook {
 public:
     using Function = std::function<void(const Request&, Reply)>;
+
+    template<typename F>
+        requires std::is_invocable_r_v<Response, F&, const Request&>
+    explicit Hook(F function)
+        : Hook(Function([function = std::move(function)](const Request& request, Reply reply) mutable {
+            try {
+                reply.send(function(request));
+            } catch (const std::exception& error) {
+                reply.fail(MARGEN_LOAD_ERROR_NETWORK, error.what());
+            }
+        }))
+    {
+    }
 
     explicit Hook(Function function)
         : m_hook(margen_load_hook_new(&call, new Function(std::move(function)), [](void* userData) { delete static_cast<Function*>(userData); }))
@@ -204,7 +226,11 @@ private:
     explicit Hook(margen_load_hook* hook) : m_hook(hook) { }
     static void call(void* userData, const margen_load_request* request, margen_load_reply* reply)
     {
-        (*static_cast<Function*>(userData))(Request(request), Reply(reply));
+        try {
+            (*static_cast<Function*>(userData))(Request(request), Reply(reply));
+        } catch (...) {
+            // The Reply was destroyed on the way here, which ended the load.
+        }
     }
 
     margen_load_hook* m_hook;
@@ -228,8 +254,8 @@ public:
             return std::nullopt;
         return std::optional<Response>(std::in_place, response);
     }
-    margen_load_error_kind errorKind() const { return margen_load_outcome_error_kind(m_outcome); }
-    std::string errorMessage() const { return *detail::read([&](char* d, size_t c) { return margen_load_outcome_error_message(m_outcome, d, c); }); }
+    margen_load_error_kind error_kind() const { return margen_load_outcome_error_kind(m_outcome); }
+    std::string error_message() const { return *detail::read([&](char* d, size_t c) { return margen_load_outcome_error_message(m_outcome, d, c); }); }
 
 private:
     margen_load_outcome* m_outcome;
@@ -304,8 +330,8 @@ struct LogEntry {
     bool loaded;
     uint16_t status;
     uint64_t bytes;
-    bool fromCache;
-    margen_load_error_kind errorKind;
+    bool from_cache;
+    margen_load_error_kind error_kind;
     std::string message;
 };
 
@@ -320,7 +346,7 @@ public:
 
     Controls& allow(const Rule& rule) { detail::check(margen_load_controls_allow(m_controls, detail::nullableStr(rule.m_scheme), detail::nullableStr(rule.m_host), detail::nullableStr(rule.m_url), rule.m_kind ? int32_t(*rule.m_kind) : -1)); return *this; }
     Controls& deny(const Rule& rule) { detail::check(margen_load_controls_deny(m_controls, detail::nullableStr(rule.m_scheme), detail::nullableStr(rule.m_host), detail::nullableStr(rule.m_url), rule.m_kind ? int32_t(*rule.m_kind) : -1)); return *this; }
-    Controls& allowPrivateAddresses(bool allow) { detail::check(margen_load_controls_allow_private_addresses(m_controls, allow)); return *this; }
+    Controls& allow_private_addresses(bool allow) { detail::check(margen_load_controls_allow_private_addresses(m_controls, allow)); return *this; }
     Controls& limit(margen_load_limit limit, uint64_t value) { detail::check(margen_load_controls_limit(m_controls, limit, value)); return *this; }
     Controls& cache(const Cache& cache) { detail::check(margen_load_controls_cache(m_controls, cache.raw())); return *this; }
     Controls& record(const Recording& recording) { detail::check(margen_load_controls_record(m_controls, recording.raw())); return *this; }
@@ -328,8 +354,8 @@ public:
 
     Hook hook() { return Hook::adopt(margen_load_controls_hook(m_controls)); }
 
-    uint64_t requestCount() const { return margen_load_controls_request_count(m_controls); }
-    uint64_t byteCount() const { return margen_load_controls_byte_count(m_controls); }
+    uint64_t request_count() const { return margen_load_controls_request_count(m_controls); }
+    uint64_t byte_count() const { return margen_load_controls_byte_count(m_controls); }
     std::vector<LogEntry> log()
     {
         std::vector<LogEntry> entries;

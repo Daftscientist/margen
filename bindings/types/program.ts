@@ -4,6 +4,7 @@
 import { Window, Event, NodeFilter, HTMLElement, HTMLInputElement } from 'margen';
 import { Style, CSSStyleSheet, type CSSStyleSheetInit } from 'margen/cssstyle';
 import { Layout } from 'margen/boxlayout';
+import { Load, Controls, Recording, LoadError } from 'margen/loader';
 
 const window = new Window({ html: '<p>', engines: [new Style(), new Layout()], colorScheme: 'dark' });
 const { document } = window;
@@ -33,6 +34,23 @@ card.style = 'color: red';
 card.classList = 'card active';
 new CSSStyleSheet(document, init);
 
+// Loading
+const answer = { status: 200, headers: new Map<string, string>([['content-type', 'text/css']]), arrayBuffer: async () => new ArrayBuffer(0) };
+const record = new Recording();
+const controls = new Controls((request) => {
+  if (request.kind === 'font') throw new LoadError('no fonts today', 'refused');
+  return request.headers.has('accept') ? answer : Promise.resolve(answer);
+}, { deny: [{ host: '*.example' }], limits: { requests: 10, pageTimeout: null }, record });
+const page = new Window({ engines: [new Style(), new Load(controls, { csp: false }), new Load(record.replay())] });
+const loaded: Promise<void> = page.loaded();
+page.addEventListener('load', () => { controls.log[0]?.url.length; });
+page.hasEngine(Load);
+Recording.load(record.save());
+
+// @ts-expect-error a hook returns a response
+new Load(() => 'body');
+// @ts-expect-error there is no such kind of request
+new Controls(() => answer, { deny: [{ kind: 'script' }] });
 // @ts-expect-error a number is no node
 card.appendChild(5);
 // @ts-expect-error a style is assigned as text

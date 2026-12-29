@@ -1,0 +1,2 @@
+https://cdn.example.com/theme.css loaded
+https://ads.example.org/ad.css refused

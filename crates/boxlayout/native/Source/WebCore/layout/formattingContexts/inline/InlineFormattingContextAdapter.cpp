@@ -238,10 +238,13 @@ void InlineFormattingContextAdapter::layoutBoxWithOwnFormattingContext(const Ele
         return { geometry.shrinkToFitWidth(box, availableWidth), usedMargin };
     }();
     auto contentWidth = contentWidthAndMargin.contentWidth;
-    if (auto maxWidth = geometry.computedMaxWidth(box, horizontalConstraints.logicalWidth))
-        contentWidth = std::min(contentWidth, *maxWidth);
-    if (auto minWidth = geometry.computedMinWidth(box, horizontalConstraints.logicalWidth))
-        contentWidth = std::max(contentWidth, *minWidth);
+    // The size of a replaced box has its minimum and maximum applied already (FormattingGeometry::usedReplacedContentSize).
+    if (!box.isReplacedBox()) {
+        if (auto maxWidth = geometry.computedMaxWidth(box, horizontalConstraints.logicalWidth))
+            contentWidth = std::min(contentWidth, *maxWidth);
+        if (auto minWidth = geometry.computedMinWidth(box, horizontalConstraints.logicalWidth))
+            contentWidth = std::max(contentWidth, *minWidth);
+    }
     boxGeometry.setContentBoxWidth(contentWidth);
     boxGeometry.setHorizontalMargin({ contentWidthAndMargin.usedMargin.start, contentWidthAndMargin.usedMargin.end });
 
@@ -257,10 +260,12 @@ void InlineFormattingContextAdapter::layoutBoxWithOwnFormattingContext(const Ele
         return geometry.complicatedCases(box, horizontalConstraints, { });
     }();
     auto contentHeight = contentHeightAndMargin.contentHeight;
-    if (auto maxHeight = geometry.computedMaxHeight(box))
-        contentHeight = std::min(contentHeight, *maxHeight);
-    if (auto minHeight = geometry.computedMinHeight(box))
-        contentHeight = std::max(contentHeight, *minHeight);
+    if (!box.isReplacedBox()) {
+        if (auto maxHeight = geometry.computedMaxHeight(box))
+            contentHeight = std::min(contentHeight, *maxHeight);
+        if (auto minHeight = geometry.computedMinHeight(box))
+            contentHeight = std::max(contentHeight, *minHeight);
+    }
     boxGeometry.setContentBoxHeight(contentHeight);
     boxGeometry.setVerticalMargin({ contentHeightAndMargin.nonCollapsedMargin.before, contentHeightAndMargin.nonCollapsedMargin.after });
 }
@@ -319,10 +324,13 @@ void InlineFormattingContextAdapter::updateInlineLevelBoxGeometries(LayoutUnit a
             boxGeometry.setHorizontalMargin(horizontalMargin);
             boxGeometry.setBorder(border);
             boxGeometry.setPadding(padding);
-            auto contentWidth = geometry.computedWidth(*elementBox, availableWidth);
+            auto isReplacedBox = elementBox->isReplacedBox();
+            auto contentWidth = isReplacedBox ? std::nullopt : geometry.computedWidth(*elementBox, availableWidth);
             if (!contentWidth) {
                 auto constraints = IntrinsicWidthConstraints { };
-                if (elementBox->hasInFlowOrFloatingChild())
+                if (isReplacedBox)
+                    constraints = geometry.replacedContentIntrinsicWidthConstraints(*elementBox);
+                else if (elementBox->hasInFlowOrFloatingChild())
                     constraints = LayoutContext::createFormattingContext(*elementBox, layoutState)->computedIntrinsicWidthConstraints();
                 contentWidth = mode == GeometryMode::MinimumContent ? constraints.minimum : constraints.maximum;
             }

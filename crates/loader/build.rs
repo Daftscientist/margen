@@ -12,8 +12,8 @@ fn main() {
     let engine = std::env::var_os("CARGO_FEATURE_ENGINE").is_some();
     if engine {
         // The engine side (shim/HostResourceRequester.cpp), compiled against the DOM, the CSS model, the cached
-        // resources and WTF. The crates that attach it to a document include shim/HostResourceRequester.h through
-        // this crate's root (DEP_MARGEN_LOADER_ROOTS).
+        // resources and WTF. The crate that attaches it to a document includes shim/HostResourceRequester.h from
+        // DEP_MARGEN_LOADER_SHIM.
         let mut build = engine_build(&manifest, &include, &abi_include);
         build.file(manifest.join("shim/HostResourceRequester.cpp"));
         build.compile("margen_loader_engine");
@@ -22,6 +22,7 @@ fn main() {
         let mut fixture = engine_build(&manifest, &include, &abi_include);
         fixture.file(manifest.join("tests/fixture/engine_fixture.cpp")).cargo_metadata(false);
         fixture.compile("margen_loader_engine_fixture");
+        println!("cargo:shim={}", manifest.join("shim").display());
         println!("cargo:rerun-if-changed=shim");
         println!("cargo:rerun-if-changed=tests/fixture");
     }
