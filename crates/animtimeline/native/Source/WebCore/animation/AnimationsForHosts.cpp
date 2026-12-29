@@ -36,8 +36,10 @@ ExceptionOr<Ref<WebAnimation>> AnimationsForHosts::animate(Element& element, Vec
         animation->setId(WTF::move(members->id));
         if (members->timeline)
             animation->setTimeline(WTF::move(*members->timeline));
-        animation->setBindingsRangeStart(WTF::move(members->rangeStart));
-        animation->setBindingsRangeEnd(WTF::move(members->rangeEnd));
+        if (auto result = animation->setBindingsRangeStart(WTF::move(members->rangeStart)); result.hasException())
+            return result.releaseException();
+        if (auto result = animation->setBindingsRangeEnd(WTF::move(members->rangeEnd)); result.hasException())
+            return result.releaseException();
     } else
         animation->setId(String { emptyString() });
 
@@ -71,36 +73,26 @@ ExceptionOr<void> AnimationsForHosts::setKeyframes(KeyframeEffect& effect, Vecto
     return effect.setKeyframesFromHost(document.releaseReturnValue(), WTF::move(keyframes));
 }
 
-static String textOfRange(const TimelineRangeValue& range)
+String AnimationsForHosts::rangeStart(WebAnimation& animation)
 {
-    if (auto* text = std::get_if<String>(&range))
-        return *text;
-    // toTimelineRangeValue() makes nothing else of an edge of the range.
-    auto& edge = std::get<TimelineRangeOffset>(range);
-    auto offset = edge.offset ? edge.offset->toString() : emptyString();
-    if (edge.rangeName.isEmpty() || offset.isEmpty())
-        return makeString(edge.rangeName, offset);
-    return makeString(edge.rangeName, ' ', offset);
+    auto& range = animation.range();
+    return timelineRangeText(range.start, range.startZoom);
 }
 
-String AnimationsForHosts::rangeStart(const WebAnimation& animation)
+ExceptionOr<void> AnimationsForHosts::setRangeStart(WebAnimation& animation, String&& range)
 {
-    return textOfRange(animation.bindingsRangeStart());
+    return animation.setBindingsRangeStart(WTF::move(range));
 }
 
-void AnimationsForHosts::setRangeStart(WebAnimation& animation, String&& range)
+String AnimationsForHosts::rangeEnd(WebAnimation& animation)
 {
-    animation.setBindingsRangeStart(WTF::move(range));
+    auto& range = animation.range();
+    return timelineRangeText(range.end, range.endZoom);
 }
 
-String AnimationsForHosts::rangeEnd(const WebAnimation& animation)
+ExceptionOr<void> AnimationsForHosts::setRangeEnd(WebAnimation& animation, String&& range)
 {
-    return textOfRange(animation.bindingsRangeEnd());
-}
-
-void AnimationsForHosts::setRangeEnd(WebAnimation& animation, String&& range)
-{
-    animation.setBindingsRangeEnd(WTF::move(range));
+    return animation.setBindingsRangeEnd(WTF::move(range));
 }
 
 } // namespace WebCore

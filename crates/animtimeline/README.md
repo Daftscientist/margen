@@ -3,7 +3,7 @@
 **CSS animations, CSS transitions and the Web Animations objects behind them, stepped by a clock your program holds.**
 
 [![Pipeline 2 of 4 · Style](https://img.shields.io/badge/pipeline-2_of_4_%C2%B7_Style-B6DE39?labelColor=181B17)](../../README.md)
-[![Status: works without boxes](https://img.shields.io/badge/status-works_without_boxes-536F0A?labelColor=181B17)](#what-works-today-and-what-is-planned)
+[![Status: complete](https://img.shields.io/badge/status-complete-536F0A?labelColor=181B17)](#what-it-does)
 [![Rust and C++](https://img.shields.io/badge/Rust_%2B_C%2B%2B-353C2D?labelColor=181B17)](#inside-the-c-it-compiles)
 
 Where it sits: Document › **Style** › Layout › Paint (it runs on the styles from [`cssstyle`](../cssstyle/README.md)). The main README shows [the four parts](../../README.md#use-all-of-it-or-one-part).
@@ -42,45 +42,50 @@ cargo test -p animtimeline
 | A document whose style [`cssstyle`](../cssstyle/README.md) resolves, with `@keyframes` rules and `animation-*` and `transition-*` properties | Animated computed values: `cssstyle::computed_value` reads them at the time of the last update |
 | The time, from your program (`update`) | The document's and each element's animations (`getAnimations()`), with their play state, start and current time, and play, pause, seek, cancel and finish |
 | | The CSS animation and transition events (`animationstart`, `transitionend` and the rest), dispatched on the document's elements and recordable |
-| | Whether another update is needed (`needs_update`) |
+| | When the next update is needed (`next_update`): for the next frame, at a time you can sleep until, or not before something changes |
 | Keyframes and timing as Rust values (`animate`, `new_animation`) | An `Animation` on that element: the Web Animations API of `element.animate()` without a script engine, its effect timing and keyframes (read and replaced), playback control and `commitStyles()` |
+| Scroll positions and boxes, when your program does the layout (`set_scroll_container`, `set_box`); a layout by [`boxlayout`](../boxlayout/README.md) or a render tree is read without that | Scroll and view timelines that move with them, and transforms in percent |
 
-## What works today, and what is planned
+## What it does
 
-**Works today** (tested on its own):
+All of this is tested on its own, with nothing but a parsed document:
 
 - CSS animations: interpolated opacity, lengths and colours, with the `animationstart` and `animationend` events.
 - The `Animation` object of a CSS animation: play state, pausing, seeking and playing again.
-- CSS transitions started by a style change, halfway and at their end, with `transitionrun`, `transitionstart` and `transitionend`, including transitions from `@starting-style` rules for an element that has no earlier style.
+- CSS transitions started by a style change, halfway and at their end, with `transitionrun`, `transitionstart` and `transitionend`, including transitions from `@starting-style` rules for an element that has no earlier style. A starting style inherits what the transitions of the element's ancestors lead to, not what they show now.
+- One style change event for the whole document: the first style you read after a change starts the animations and transitions of every element at the same moment, as in a browser, with those of `::before`, `::after`, `::marker`, `::first-line`, `::first-letter` and `::backdrop`. (`transition` and `animation` do not apply to `::selection` and the other highlights; `animate()` works on them.) SVG elements take part wherever they are.
 - The cascade after animations: an `!important` declaration wins over an animation, and a value that depends on an animated one (`em` lengths on an animated `font-size`) follows it.
 - Animations made by your program: `animate(element, keyframes, options)` and `new_animation` (the same, left idle), with offsets, easing, composite, `id` and a pseudo-element target; `Animation` reads and updates its effect timing (`getTiming`, `getComputedTiming`, `updateTiming`), reads and replaces its keyframes (`getKeyframes`, `setKeyframes`), sets the playback rate and start time, reverses, and reports and sets its replace state (`persist`) and `commitStyles()`. Arguments that the web refuses fail with the web's error name (`TypeError`, `InvalidStateError`...). The checks that the web's bindings make are made here too: a `delay`, `endDelay` or `iterationStart` that is NaN or infinite, an easing that is not a CSS `<easing-function>` (no `inherit`, no `var()`, a `cubic-bezier()` with x outside 0 to 1, `steps()` with a count that is not a whole number of 1 or more), and keyframe offsets that are out of range or go back, are a `TypeError`.
-- `advance(document, ms)`: the host's clock in steps.
+- Timelines: the document's, document timelines with another origin, scroll timelines and view timelines (`Timeline`), for your own animations and for `animation-timeline` in a style sheet, with the range of the timeline that an animation takes (`animation-range`, `range_start`, `range_end`). They follow the scroll positions of a layout, or those you give with `set_scroll_container` and `set_box`.
+- Transforms with percentages between lists of different functions, which are blended as matrices and need the size of the box.
+- `advance(document, ms)`: the host's clock in steps. `next_update(document)`: how long it can stand still.
 - The web's own form of these calls, in a [`margen`](../margen/README.md) `Window` with the `Animations` engine: `element.animate()`, `getAnimations()`, `Animation`, `KeyframeEffect`, the timelines and the events, from Rust, C, C++, Python and Bun. This crate compiles the C interface of it, [webapi/margen/web_animations.h](webapi/margen/web_animations.h).
-- Style resolved without a box tree: every resolution of an element's style counts as a style change for its animations.
-- Checked against the web-platform-tests, in the engine's own test run rather than in this crate: the "Animations and transitions" area of the [WPT subset](../../tests/wpt/README.md) runs the tests of `css/css-animations`, `css/css-transitions` and `web-animations`; the README has [how many pass](../../README.md#web-platform-tests-results). The tests that need promises, events, frames or a script engine's objects are left out, and some failures come from properties the engine does not support or from checks that WebKit makes in its script bindings. The gaps are listed in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline", 2026-12-22).
+- Checked against the web-platform-tests, in the engine's own test run rather than in this crate: the "Animations and transitions" area of the [WPT subset](../../tests/wpt/README.md) runs the tests of `css/css-animations`, `css/css-transitions` and `web-animations`; the README has [how many pass](../../README.md#web-platform-tests-results). The pages that use a script run too, in a `Window` under Bun.
 
-**Planned:**
+What it leaves to others, by decision:
 
-- Animations that need boxes: transforms with percentages (they resolve against a zero-sized box today), scroll and view timelines (inactive today because nothing is a scroll container), and animations on a compositing layer. These come with `rendertree` and a crate that composites.
-- Animations of pseudo-elements without a box of their own, such as `::selection`: their style is worked out only when it is read. Those of `::before`, `::after` and `::marker` move with their element.
-- Telling your program when to call `update` beyond `needs_update`: the frame rate of animations is not exposed yet.
-
-The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("animtimeline"); what follows is in [docs/plans/animtimeline.md](../../docs/plans/animtimeline.md).
+- **Painting and compositing.** Every animation is applied to the style. Moving a layer on a compositor thread belongs to the crates that paint ([decision](../../docs/DECISIONS.md)).
+- **Scrolling.** The crate reads how far something is scrolled and moves nothing. A box with `position: sticky` counts at the place it has without scrolling.
+- **The frame rate.** Your program decides how often it draws; `next_update` only says what is needed.
+- **Newer drafts.** Where a specification changed after WebKit 2.54.3, the crate does what that version does. [The list](../../docs/plans/animtimeline-complete.md) has every case.
 
 ## Rust API
 
-Everything is in [src/lib.rs](src/lib.rs).
+Everything is exported by [src/lib.rs](src/lib.rs).
 
 | Item | What it does |
 |---|---|
 | `ANIMATION_LAYER` | Registers the animation layer with the DOM. Ensure it before a document's style is first read (before parsing), so that no style change is missed. |
 | `update(&Document, time_ms)` | One rendering update at `time_ms` milliseconds: update animations and send events, then resolve the document's style. |
 | `advance(&Document, delta_ms) -> f64` | One rendering update `delta_ms` after the last one (the first call starts the clock at 0); returns the new time. |
+| `next_update(&Document) -> NextUpdate` | When the next `update` is needed: `NextFrame`, `At(ms)` (an animation waits for its delay or its next step) or `Never` (only a change can make one necessary). |
 | `needs_update(&Document) -> bool` | Whether some animation is running or pending, or has events to send. |
 | `timeline_current_time(&Document) -> Option<f64>` | `document.timeline.currentTime`. |
 | `animations(&Document)`, `element_animations(&Node) -> Vec<Animation>` | `document.getAnimations()` and `element.getAnimations()`. |
-| `animate(&Node, &[Keyframe], &AnimateOptions) -> Result<Animation, AnimationError>`, `new_animation(...)` | `element.animate(keyframes, options)`: makes the animation and plays it; `new_animation` leaves it idle. `Keyframe::at(offset)` or `Keyframe::new()`, then `.property(name, value)` and `.easing(..)`; property names are the CSS ones or the web's camelCase. `AnimateOptions` holds `timing: Timing` (delay, end delay, fill, iteration start, iterations, duration, direction, easing), `id`, `composite` and `pseudo_element`. |
-| `Animation` | `kind()` (`AnimationKind::Css(name)`, `Transition(property)` or `Script(id)`), `target()`, `play_state()`, `pending()`, `current_time()`, `start_time()`, `playback_rate()`, `play()`, `pause()`, `cancel()`, `finish()`, `set_current_time(ms)`, and for the Web Animations API: `id()`, `set_id()`, `effect_timing()`, `computed_timing()`, `update_timing(&Timing)`, `keyframes()`, `set_keyframes(..)`, `set_playback_rate(r)`, `update_playback_rate(r)`, `reverse()`, `set_start_time(ms)`, `replace_state()`, `persist()`, `commit_styles()`. |
+| `animate(&Node, &[Keyframe], &AnimateOptions) -> Result<Animation, AnimationError>`, `new_animation(...)` | `element.animate(keyframes, options)`: makes the animation and plays it; `new_animation` leaves it idle. `Keyframe::at(offset)` or `Keyframe::new()`, then `.property(name, value)` and `.easing(..)`; property names are the CSS ones or the web's camelCase. `AnimateOptions` holds `timing: Timing` (delay, end delay, fill, iteration start, iterations, duration, direction, easing), `id`, `composite`, `pseudo_element`, `timeline` (`OnTimeline::Document`, `Nothing` or `Of(timeline)`), `range_start` and `range_end` (CSS text). |
+| `Animation` | `kind()` (`AnimationKind::Css(name)`, `Transition(property)` or `Script(id)`), `target()`, `play_state()`, `pending()`, `current_time()`, `start_time()`, `playback_rate()`, `play()`, `pause()`, `cancel()`, `finish()`, `set_current_time(ms)`, and for the Web Animations API: `id()`, `set_id()`, `effect_timing()`, `computed_timing()`, `update_timing(&Timing)`, `keyframes()`, `set_keyframes(..)`, `set_playback_rate(r)`, `update_playback_rate(r)`, `reverse()`, `set_start_time(ms)`, `replace_state()`, `persist()`, `commit_styles()`, `timeline()`, `set_timeline(..)`, `range_start()`, `set_range_start(css)`, `range_end()`, `set_range_end(css)`, `overall_progress()`. `position()`, `start_position()` and their setters are the times with their unit, for an animation on a scroll or view timeline. |
+| `Timeline` | `Timeline::document(&doc)`, `with_origin(&doc, ms)`, `scroll(&source, axis)` and `view(&subject, axis, inset)`; `kind()`, `current_time()` (`TimelineTime::Millis` or `Percent`), `axis()`, `source()`, `subject()`, `offsets()`. |
+| `set_scroll_container(&Node, Option<ScrollContainer>)`, `set_box(&Node, Option<ElementBox>)` | How far an element (or the document) is scrolled, and where the box of an element is, for a program that does that itself. `None` takes it back. |
 | `AnimationError` | A refused argument or state: `name()` is the web's error name (`TypeError`, `InvalidStateError`, `NotSupportedError`...). |
 | `EventRecorder::new(&Document)`, `take() -> Vec<AnimationEvent>` | Records the CSS animation and transition events dispatched to a document: type, target, animation name or property, elapsed time, pseudo-element. |
 
@@ -120,7 +125,7 @@ cargo test -p animtimeline    # links and passes
 
 Setup is described once, in [CONTRIBUTING.md](../../CONTRIBUTING.md#setup). To build remotely instead, see [`scripts/margen-build`](../../scripts/margen-build).
 
-Tests: [tests/web_animations.rs](tests/web_animations.rs) runs the real engine code on parsed documents: an animation made by the host on the document's time, `advance`, keyframe offsets, easing and property names, the arguments the web refuses, effect timing read and updated, keyframes read and replaced, playback rate, reverse and start time, replacement and `persist`, `commitStyles`, the implicit keyframe of a CSS animation, a custom property registered while it animates, a transition started by an edit the host makes, an animation on a pseudo-element, `@starting-style` transitions, and the cascade after animations. [tests/animations.rs](tests/animations.rs) parses HTML with style sheets and steps the time to fixed points: a CSS animation's interpolated opacity, length and colour, and its `animationstart` and `animationend` events; the state of a CSS animation's `Animation` object through pausing, seeking and playing again; and a CSS transition started by a class change, halfway and at its end, with its events. The example above runs as a documentation test.
+Tests: [tests/style_change_events.rs](tests/style_change_events.rs) has the style change event of the whole document, the pseudo-elements, starting styles and SVG elements. [tests/timelines.rs](tests/timelines.rs) has the timelines, the ranges, the geometry a program gives, the refused arguments and `next_update`. [tests/effects.rs](tests/effects.rs) moves and copies effects. [tests/web_animations.rs](tests/web_animations.rs) runs the real engine code on parsed documents: an animation made by the host on the document's time, `advance`, keyframe offsets, easing and property names, the arguments the web refuses, effect timing read and updated, keyframes read and replaced, playback rate, reverse and start time, replacement and `persist`, `commitStyles`, the implicit keyframe of a CSS animation, a custom property registered while it animates, a transition started by an edit the host makes, an animation on a pseudo-element, `@starting-style` transitions, and the cascade after animations. [tests/animations.rs](tests/animations.rs) parses HTML with style sheets and steps the time to fixed points: a CSS animation's interpolated opacity, length and colour, and its `animationstart` and `animationend` events; the state of a CSS animation's `Animation` object through pausing, seeking and playing again; and a CSS transition started by a class change, halfway and at its end, with its events. The example above runs as a documentation test.
 
 ## License
 

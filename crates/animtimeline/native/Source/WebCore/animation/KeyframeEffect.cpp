@@ -373,6 +373,13 @@ void KeyframeEffect::copyPropertiesFromSource(Ref<KeyframeEffect>&& source)
     setIterationStart(source->iterationStart());
     setIterationDuration(source->specifiedIterationDuration());
 
+    // Keyframes that were given are resolved again for this effect: a value such as revert-layer has to follow the target's style
+    // here too. The effect of a CSS animation or transition has only the resolved ones.
+    if (!m_parsedKeyframes.isEmpty()) {
+        clearBlendingKeyframes();
+        return;
+    }
+
     BlendingKeyframes blendingKeyframes(m_blendingKeyframes.identifier());
     blendingKeyframes.copyKeyframes(source->m_blendingKeyframes);
     setBlendingKeyframes(WTF::move(blendingKeyframes));
@@ -419,7 +426,16 @@ auto KeyframeEffect::getKeyframes() -> Vector<ComputedKeyframe>
     BlendingKeyframes computedBlendingKeyframes(m_blendingKeyframes.identifier());
     computedBlendingKeyframes.copyKeyframes(m_blendingKeyframes);
 
-    if (computedBlendingKeyframes.hasKeyframeNotUsingRangeOffset() || activeScrollTimeline())
+    // https://drafts.csswg.org/css-animations-2/#keyframes: the target's style completes the keyframes of a CSS animation. It does
+    // not once the effect was taken off the animation, nor when the animation was cancelled because the target has no style.
+    bool isCompletedByStyle = [&] {
+        if (m_animationType != WebAnimationType::CSSAnimation)
+            return true;
+        RefPtr cssAnimation = dynamicDowncast<CSSAnimation>(animation());
+        return cssAnimation && cssAnimation->owningElement() && !m_wasTakenOffCSSAnimation;
+    }();
+
+    if (isCompletedByStyle && (computedBlendingKeyframes.hasKeyframeNotUsingRangeOffset() || activeScrollTimeline()))
         computedBlendingKeyframes.fillImplicitKeyframes(*this, elementStyle);
 
     auto keyframeRules = [&]() -> const Vector<Ref<StyleRuleKeyframe>> {
@@ -490,7 +506,7 @@ auto KeyframeEffect::getKeyframes() -> Vector<ComputedKeyframe>
     };
 
     auto styleProperties = MutableStyleProperties::create();
-    if (m_animationType == WebAnimationType::CSSAnimation && m_target->isConnected()) {
+    if (isCompletedByStyle && m_animationType == WebAnimationType::CSSAnimation && m_target->isConnected()) {
         auto matchingRules = protect(m_target->styleResolver())->pseudoStyleRulesForElement(target.get(), m_pseudoElementIdentifier, Style::Resolver::AllCSSRules);
         for (auto& matchedRule : matchingRules)
             styleProperties->mergeAndOverrideOnConflict(protect(matchedRule->properties()));
@@ -926,17 +942,39 @@ void KeyframeEffect::updateEffectStackMembership()
 void KeyframeEffect::setAnimation(WebAnimation* animation)
 {
     bool animationChanged = animation != this->animation();
+    RefPtr previousCSSAnimation = dynamicDowncast<CSSAnimation>(this->animation());
 
     AnimationEffect::setAnimation(animation);
 
     if (!animationChanged)
         return;
 
-    if (m_animationType == WebAnimationType::CSSAnimation)
-        clearBlendingKeyframes();
+    if (m_animationType == WebAnimationType::CSSAnimation) {
+        if (previousCSSAnimation)
+            keepKeyframesOfCSSAnimation(*previousCSSAnimation);
+        else if (!m_wasTakenOffCSSAnimation)
+            clearBlendingKeyframes();
+    }
     updateEffectStackMembership();
 
     updateIsAssociatedWithProgressBasedTimeline();
+}
+
+// The effect leaves its CSS animation and takes its keyframes with it. What the animation's style said for all of them is
+// written into each.
+void KeyframeEffect::keepKeyframesOfCSSAnimation(const CSSAnimation& cssAnimation)
+{
+    m_wasTakenOffCSSAnimation = true;
+
+    RefPtr defaultTimingFunction = cssAnimation.backingStyleAnimation().timingFunction().value.ptr();
+    BlendingKeyframes blendingKeyframes(m_blendingKeyframes.identifier());
+    for (auto& keyframe : m_blendingKeyframes) {
+        auto copy = keyframe;
+        if (!copy.timingFunction())
+            copy.setTimingFunction(defaultTimingFunction->clone());
+        blendingKeyframes.insert(WTF::move(copy));
+    }
+    setBlendingKeyframes(WTF::move(blendingKeyframes));
 }
 
 const std::optional<const Styleable> KeyframeEffect::targetStyleable() const
@@ -1913,9 +1951,19 @@ Document* KeyframeEffect::document() const
 // renderer; no box is the empty size.
 std::optional<LayoutSize> KeyframeEffect::referenceBoxSize() const
 {
-    if (auto target = targetStyleable())
-        return AnimationRenderServices::singleton().borderBoxSize(*target);
-    return std::nullopt;
+    auto target = targetStyleable();
+    if (!target)
+        return std::nullopt;
+
+    m_referenceBoxSizeOfLastBlend = AnimationRenderServices::singleton().borderBoxSize(*target);
+    DocumentAnimationExtension::effectDependsOnReferenceBox(protect(target->element.document()), const_cast<KeyframeEffect&>(*this));
+    return m_referenceBoxSizeOfLastBlend;
+}
+
+bool KeyframeEffect::referenceBoxSizeDidChange() const
+{
+    auto target = targetStyleable();
+    return target && AnimationRenderServices::singleton().borderBoxSize(*target) != m_referenceBoxSizeOfLastBlend;
 }
 
 const Style::ComputedStyle& KeyframeEffect::currentStyle() const

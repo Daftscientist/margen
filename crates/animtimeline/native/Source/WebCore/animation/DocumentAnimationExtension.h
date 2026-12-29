@@ -10,16 +10,20 @@
 #include <memory>
 #include <optional>
 #include <wtf/HashMap.h>
+#include <wtf/ReducedResolutionSeconds.h>
 #include <wtf/RefPtr.h>
 #include <wtf/TZoneMalloc.h>
+#include <wtf/WeakHashSet.h>
 #include <wtf/WeakRef.h>
 
 namespace WebCore {
 
+class AnimationEffect;
 class AnimationTimelinesController;
 class Document;
 class DocumentTimeline;
 class Element;
+class KeyframeEffect;
 class StyleOriginatedTimelinesController;
 class WeakPtrImplWithEventTargetData;
 
@@ -74,19 +78,38 @@ public:
     static void setKeepsLayout(Document&, bool);
 
     // A style change event for the whole of a document without a render tree: the computed style of every element that is
-    // not in a display: none subtree, and of its ::before, ::after and ::marker, resolved where it is missing or out of
-    // date. Style is otherwise resolved only when it is read; resolving it is what starts and stops CSS animations and
-    // transitions (the style tree resolver does it for a rendered document in each rendering update).
+    // not in a display: none subtree, and of its pseudo-elements, resolved where it is missing or out of date. Resolving a
+    // style is what starts and stops CSS animations and transitions (the style tree resolver does it for a rendered document
+    // in each rendering update).
     static void resolveStyleWithoutRenderTree(Document&);
 
     // The style change event a member of an animation makes before it answers, so that the answer is that of the style as it
     // is now: the document's style update and, for a document without a render tree whose time a host moves, the above,
     // unless no style can have changed since the last one.
     static void updateStyle(Document&);
+    // Whether a style can have changed since the last such event, in a document that gets them: the next style that is read
+    // begins one. The style tree resolver makes the events of a document with a render tree.
+    static bool styleChangeEventIsDue(Document&);
+    // The event, and the style of the element whose style was read; null if the element is not in the document any more.
+    static ComputedStyleHandle resolveStyleOfDocumentAndElement(Element&);
+    // One rendering update of a document without a window, at the time its host gives: the timelines and animations move there and
+    // their events are sent, then the style is resolved. The scroll and view timelines, and the animations that need the size of a
+    // box, look at the geometry again after that, as the layout may only be known then.
+    static void updateFromHost(Document&, ReducedResolutionSeconds);
+    // The host gave an element other geometry (setHostBox(), setHostScrollContainer()).
+    static void geometryDidChange(Document&);
+    static void effectDependsOnReferenceBox(Document&, KeyframeEffect&);
+
     // An animation changed the style of its target, and with it what the next style change event finds.
     static void animatedStyleDidChange(Document&);
 
+    // An element without animations keeps the after-change style it inherits (Element::lastStyleChangeEventStyle()) for the
+    // starting styles of its descendants, until the style change event is over.
+    static void didInheritAfterChangeStyle(Element&);
+
 private:
+    void forgetInheritedAfterChangeStyles();
+    bool invalidateEffectsWithChangedReferenceBox();
     static DocumentAnimationExtension& ensure(Document&);
     WeakRef<Document, WeakPtrImplWithEventTargetData> m_document;
     RefPtr<DocumentTimeline> m_timeline;
@@ -97,6 +120,8 @@ private:
     bool m_isResolvingStyle { false };
     // How often the document's computed styles had been discarded at the last style change event without a render tree.
     std::optional<uint64_t> m_resolvedStyleGeneration;
+    Vector<WeakPtr<Element, WeakPtrImplWithEventTargetData>> m_elementsWithInheritedAfterChangeStyle;
+    WeakHashSet<AnimationEffect> m_effectsThatDependOnReferenceBox;
 };
 
 // G3 D12: the animation data of an element, hung off ElementRareData's extension slot
@@ -125,6 +150,10 @@ public:
     // The element is not displayed any more: like one whose renderers are gone, it and its pseudo-elements have no
     // before-change style when they are displayed again.
     void clearRendererFreeStyles() { m_rendererFreeStyles.clear(); }
+
+    // Copies, for loops that change what they look at. The element itself is the identifier that is not there.
+    Vector<std::optional<Style::PseudoElementIdentifier>> animatedPseudoElements() const;
+    Vector<Style::PseudoElementIdentifier> pseudoElementsWithRendererFreeStyle() const;
 
 private:
     HashMap<std::optional<Style::PseudoElementIdentifier>, std::unique_ptr<ElementAnimationRareData>> m_animationRareData;

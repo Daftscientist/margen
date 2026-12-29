@@ -22,10 +22,10 @@ struct AnimationsForHosts {
     static ExceptionOr<void> setKeyframes(KeyframeEffect&, Vector<KeyframeEffect::HostKeyframe>&&);
 
     // animation.rangeStart and rangeEnd as CSS text ("normal", "entry 25%"). A script gets a CSS Typed OM object.
-    static String rangeStart(const WebAnimation&);
-    static void setRangeStart(WebAnimation&, String&&);
-    static String rangeEnd(const WebAnimation&);
-    static void setRangeEnd(WebAnimation&, String&&);
+    static String rangeStart(WebAnimation&);
+    static ExceptionOr<void> setRangeStart(WebAnimation&, String&&);
+    static String rangeEnd(WebAnimation&);
+    static ExceptionOr<void> setRangeEnd(WebAnimation&, String&&);
 };
 
 } // namespace WebCore

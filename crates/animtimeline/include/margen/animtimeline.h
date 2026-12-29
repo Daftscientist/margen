@@ -40,7 +40,47 @@ extern "C" {
 #ifndef MARGEN_ANIMTIMELINE_HANDLE_TYPES
 typedef struct margen_animtimeline_animation margen_animtimeline_animation;
 typedef struct margen_animtimeline_recorder margen_animtimeline_recorder;
+typedef struct margen_animtimeline_timeline margen_animtimeline_timeline;
 #endif
+
+/*
+ * A time of a timeline or an animation. A document timeline and its animations count milliseconds; a scroll or view timeline and
+ * its animations count percent. An unresolved time is the web's null.
+ */
+typedef enum margen_animtimeline_time_unit {
+    MARGEN_ANIMTIMELINE_TIME_UNRESOLVED = 0,
+    MARGEN_ANIMTIMELINE_TIME_MILLISECONDS = 1,
+    MARGEN_ANIMTIMELINE_TIME_PERCENT = 2
+} margen_animtimeline_time_unit;
+
+typedef struct margen_animtimeline_time {
+    int unit;
+    double value;
+} margen_animtimeline_time;
+
+/*
+ * The geometry of a scroll container that the host scrolls, in CSS pixels, with the meaning of the CSSOM View members of the same
+ * names: the scroll position, the visible size without borders, and the size of the content.
+ */
+typedef struct margen_animtimeline_scroll_container {
+    double scroll_left;
+    double scroll_top;
+    double client_width;
+    double client_height;
+    double scroll_width;
+    double scroll_height;
+} margen_animtimeline_scroll_container;
+
+/*
+ * The border box of an element that the host lays out, in CSS pixels. x and y count from the padding box of the element's scroll
+ * container, as if nothing were scrolled or transformed.
+ */
+typedef struct margen_animtimeline_box {
+    double x;
+    double y;
+    double width;
+    double height;
+} margen_animtimeline_box;
 
 /*
  * One recorded event. The strings are UTF-8, freed with margen_animtimeline_string_free(); the target is an owning
@@ -110,7 +150,8 @@ typedef struct margen_animtimeline_timing {
  * The arguments of Element.animate() and of the constructors: keyframes, timing, the effect's composite (0
  * replace, 1 add, 2 accumulate), the animation's id and, for a pseudo-element target, its selector text (length
  * 0: the element itself). play is 1 for animate() (the animation plays at once) and 0 for the constructors (the
- * animation is idle until played).
+ * animation is idle until played). With has_timeline 0 the animation is on the document's timeline; with 1 it is on
+ * `timeline`, which may be null for none. range_start and range_end are CSS text, or null for "normal".
  */
 typedef struct margen_animtimeline_animate_request {
     const margen_animtimeline_keyframe* keyframes;
@@ -122,13 +163,21 @@ typedef struct margen_animtimeline_animate_request {
     const char* pseudo_element;
     size_t pseudo_element_len;
     int play;
+    int has_timeline;
+    margen_animtimeline_timeline* timeline;
+    const char* range_start;
+    size_t range_start_len;
+    const char* range_end;
+    size_t range_end_len;
 } margen_animtimeline_animate_request;
 
 /*
  * An effect's timing, specified (AnimationEffect.getTiming()) or computed (getComputedTiming()). duration_auto
- * is 1 when the specified duration is "auto" (the computed one is always a number). Times are in milliseconds; an
- * unresolved value has its *_resolved flag 0. start_time, end_time, active_duration, local_time, progress and
- * current_iteration are filled for the computed timing only (0 for the specified one). easing is owned: free it with
+ * is 1 when the specified duration is "auto" (the computed one is always a number). Times are in milliseconds, or in
+ * percent of the timeline: the duration when duration_percent is 1, and start_time, end_time, active_duration and
+ * local_time when in_percent is 1 (the computed timing of an effect on a scroll or view timeline). An unresolved value
+ * has its *_resolved flag 0. start_time, end_time, active_duration, local_time, progress and current_iteration are
+ * filled for the computed timing only (0 for the specified one). easing is owned: free it with
  * margen_animtimeline_string_free().
  */
 typedef struct margen_animtimeline_timing_values {
@@ -138,10 +187,12 @@ typedef struct margen_animtimeline_timing_values {
     double iteration_start;
     double iterations;
     int duration_auto;
+    int duration_percent;
     double duration;
     int direction;
     char* easing;
     size_t easing_len;
+    int in_percent;
     double start_time;
     double end_time;
     double active_duration;
@@ -205,6 +256,12 @@ void margen_animtimeline_set_keeps_layout(margen_dom_node* document_node, int ke
  * Whether the document's animations need another update step: some are running or have events to send. 0 or 1.
  */
 int margen_animtimeline_needs_update(margen_dom_node* document_node);
+
+/*
+ * When the document's animations need the next update: returns 1 and sets *delay to the milliseconds after the last update (0 for
+ * the next frame), or returns 0 when only a change of the document or of its geometry can make one necessary.
+ */
+int margen_animtimeline_next_update(margen_dom_node* document_node, double* delay);
 
 /*
  * document.timeline.currentTime: sets *resolved to 1 and returns it, or sets *resolved to 0 before the first update.
@@ -324,12 +381,12 @@ size_t margen_animtimeline_keyframes(margen_animtimeline_animation* handle, marg
 int margen_animtimeline_set_keyframes(margen_animtimeline_animation* handle, const margen_animtimeline_keyframe* keyframes, size_t count);
 
 /*
- * animation.playbackRate = rate, animation.updatePlaybackRate(rate) and animation.reverse() (0 or the exception
- * code + 1).
+ * animation.playbackRate = rate, animation.updatePlaybackRate(rate) and animation.reverse(). Return 0 or the exception
+ * code + 1: a TypeError for a rate that is NaN or infinite.
  */
-void margen_animtimeline_set_playback_rate(margen_animtimeline_animation* handle, double rate);
+int margen_animtimeline_set_playback_rate(margen_animtimeline_animation* handle, double rate);
 
-void margen_animtimeline_update_playback_rate(margen_animtimeline_animation* handle, double rate);
+int margen_animtimeline_update_playback_rate(margen_animtimeline_animation* handle, double rate);
 
 int margen_animtimeline_reverse(margen_animtimeline_animation* handle);
 
@@ -347,6 +404,96 @@ int margen_animtimeline_replace_state(margen_animtimeline_animation* handle);
 void margen_animtimeline_persist(margen_animtimeline_animation* handle);
 
 int margen_animtimeline_commit_styles(margen_animtimeline_animation* handle);
+
+/* ---- Timelines, and what an animation has of them ---- */
+
+/*
+ * document.timeline (origin_time null) or new DocumentTimeline({ originTime }), in milliseconds. This and the two functions below
+ * store an owning handle in *out (release it with margen_animtimeline_timeline_release()) and return 0, or the exception code + 1.
+ */
+int margen_animtimeline_document_timeline(margen_dom_node* document_node, const double* origin_time, margen_animtimeline_timeline** out);
+
+/*
+ * new ScrollTimeline({ source, axis }). `source` is an element, or a document for its scrolling element. axis: 0 block, 1 inline,
+ * 2 x, 3 y.
+ */
+int margen_animtimeline_scroll_timeline(margen_dom_node* source, int axis, margen_animtimeline_timeline** out);
+
+/*
+ * new ViewTimeline({ subject, axis, inset }). `inset` is the CSS text of a view-timeline-inset: "auto", "10px 20%"; a TypeError for
+ * other text.
+ */
+int margen_animtimeline_view_timeline(margen_dom_node* subject, int axis, const char* inset, size_t inset_length, margen_animtimeline_timeline** out);
+
+void margen_animtimeline_timeline_retain(margen_animtimeline_timeline* handle);
+
+void margen_animtimeline_timeline_release(margen_animtimeline_timeline* handle);
+
+/*
+ * 0: a document timeline, 1: a scroll timeline, 2: a view timeline.
+ */
+int margen_animtimeline_timeline_kind(margen_animtimeline_timeline* handle);
+
+/*
+ * The axis of a scroll or view timeline (as above), or -1.
+ */
+int margen_animtimeline_timeline_axis(margen_animtimeline_timeline* handle);
+
+/*
+ * The scroll container that a scroll or view timeline follows, and the subject of a view timeline: owning node handles, or null.
+ */
+margen_dom_node* margen_animtimeline_timeline_source(margen_animtimeline_timeline* handle);
+
+margen_dom_node* margen_animtimeline_timeline_subject(margen_animtimeline_timeline* handle);
+
+/*
+ * timeline.currentTime.
+ */
+void margen_animtimeline_timeline_time(margen_animtimeline_timeline* handle, margen_animtimeline_time* out);
+
+/*
+ * startOffset and endOffset of a view timeline, in CSS pixels. Returns 1, or 0 for another timeline or an inactive one.
+ */
+int margen_animtimeline_timeline_offsets(margen_animtimeline_timeline* handle, double* start, double* end);
+
+/*
+ * animation.timeline: an owning handle, or null. The setter takes null for no timeline.
+ */
+margen_animtimeline_timeline* margen_animtimeline_timeline_of(margen_animtimeline_animation* handle);
+
+void margen_animtimeline_set_timeline(margen_animtimeline_animation* handle, margen_animtimeline_timeline* timeline);
+
+/*
+ * animation.rangeStart (is_end 0) and animation.rangeEnd (is_end 1), as CSS text: "normal", "25%", "entry 10px". The text is owned.
+ * The setter returns 0 or the exception code + 1: a TypeError for text that is not an animation range.
+ */
+void margen_animtimeline_range(margen_animtimeline_animation* handle, int is_end, char** text, size_t* length);
+
+int margen_animtimeline_set_range(margen_animtimeline_animation* handle, int is_end, const char* text, size_t length);
+
+/*
+ * animation.currentTime (is_start 0) and animation.startTime (is_start 1), with their unit. The setter returns 0 or the exception
+ * code + 1: a TypeError for a time that is not in the unit of the animation's timeline.
+ */
+void margen_animtimeline_time_of(margen_animtimeline_animation* handle, int is_start, margen_animtimeline_time* out);
+
+int margen_animtimeline_set_time_of(margen_animtimeline_animation* handle, int is_start, margen_animtimeline_time time);
+
+/*
+ * animation.overallProgress: returns 1 and sets *progress, or returns 0 for null.
+ */
+int margen_animtimeline_overall_progress(margen_animtimeline_animation* handle, double* progress);
+
+/* ---- Geometry the host gives ---- */
+
+/*
+ * For a host that scrolls or lays out the document itself. An element, or a document for its scrolling element, is a scroll container
+ * with this geometry; an element has this box. Null takes it back. What the host gives comes before what a layout of the document
+ * says. It counts from the next update.
+ */
+void margen_animtimeline_set_scroll_container(margen_dom_node* node, const margen_animtimeline_scroll_container* container);
+
+void margen_animtimeline_set_box(margen_dom_node* element, const margen_animtimeline_box* box);
 
 /*
  * The strings and arrays returned here are allocated here, so they are freed here.
