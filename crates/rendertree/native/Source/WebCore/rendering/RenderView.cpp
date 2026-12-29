@@ -454,7 +454,9 @@ void RenderView::repaintViewAndCompositedLayers()
 {
     repaintRootContents();
 
-    paintState().repaintCompositedLayersIfCompositing();
+    // Margen: a document laid out by a program that does not paint has no composited layers.
+    if (auto* paintState = paintStateIfAvailable())
+        paintState->repaintCompositedLayersIfCompositing();
 }
 
 auto RenderView::computeVisibleRectsInContainer(const RepaintRects& rects, const RenderLayerModelObject* container, VisibleRectContext context) const -> std::optional<RepaintRects>
