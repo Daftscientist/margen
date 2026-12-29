@@ -76,7 +76,7 @@ These run in the whole engine and compare pictures or computed values.
 
 ## The script tests
 
-[gaps/script-animations.md](gaps/script-animations.md) sorts the failing script tests of the animation areas into groups 380 to 395. At the start 7,565 failed, at the end 7,529. The groups in which the engine gave the answer:
+[gaps/script-animations.md](gaps/script-animations.md) sorts the failing script tests of the animation areas into groups 380 to 395. At the start 7,565 failed. `main` has 7,561 before this package is merged, and 7,525 with it. The groups in which the engine gave the answer:
 
 | Group | At the start | At the end | What is left, and whose it is |
 |---|---|---|---|
@@ -87,6 +87,6 @@ These run in the whole engine and compare pictures or computed values.
 | 394 | 32 | 23 | Single tests. WebKit 2.54.3 fails them or does not have the page: **left out**. Frames and the clock of the test layer: other owner, the test tools |
 | 385 | 54 | 37 | Scroll and view timelines. A `Window` has no scroll positions: other owner, `window-treelayout` (boxes) and `pagerun` (scrolling) |
 
-In the whole run 260,992 of 324,050 script tests pass, where 260,955 of 324,048 did before: 37 more, and none that passed fails (engine run of 2026-12-29).
+In the whole run 262,078 of 324,050 script tests pass, where `main` has 262,041 of 324,048: 37 more, and none that passed fails (engine run of 2026-12-29, commit a70a19588).
 
 The decision to leave out what WebKit 2.54.3 does otherwise is in [DECISIONS.md](../DECISIONS.md), "animtimeline: what it reads, and what it leaves to others".
