@@ -35,6 +35,12 @@ class SVGScriptElement final : public SVGElement, public SVGURIReference, public
 public:
     static Ref<SVGScriptElement> create(const QualifiedName&, Document&, bool wasInsertedByParser, bool alreadyStarted = false);
 
+    // The attributes that say how the script would be fetched. No script runs here, so only the DOM reads them.
+    void setCrossOrigin(const AtomString&);
+    String crossOrigin() const;
+    String referrerPolicyForBindings() const;
+    String fetchPriorityForBindings() const;
+
     using PropertyRegistry = SVGPropertyOwnerRegistry<SVGScriptElement, SVGElement, SVGURIReference>;
 
 private:

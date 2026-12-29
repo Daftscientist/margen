@@ -2687,6 +2687,7 @@ svg/SVGPathBlender.cpp
 css/values/shapes/path-data/SVGPathBuilder.cpp
 css/values/shapes/path-data/SVGPathByteStreamBuilder.cpp
 css/values/shapes/path-data/SVGPathByteStreamSource.cpp
+svg/SVGPathData.cpp @no-unify
 svg/SVGPathElement.cpp @header:RenderStyleGetters
 css/values/shapes/path-data/SVGPathParser.cpp
 svg/SVGPathSegListBuilder.cpp

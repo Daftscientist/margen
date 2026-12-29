@@ -11,7 +11,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 | [`htmlparse`](../crates/htmlparse/README.md) | HTML text | HTML tokens (the spec tokenizer) |
 | [`markdom`](../crates/markdom/README.md) | HTML or XML text | A document, built exactly as a browser builds it |
 | [`domtree`](../crates/domtree/README.md) | API calls | The DOM: nodes, attributes, selectors, mutation, serialization, CSSOM objects |
-| [`svgdom`](../crates/svgdom/README.md) | SVG markup | SVG elements with parsed attributes |
+| [`svgdom`](../crates/svgdom/README.md) | SVG markup | SVG elements with parsed attributes, and the SVG DOM |
 
 ## 2. CSS into computed styles
 

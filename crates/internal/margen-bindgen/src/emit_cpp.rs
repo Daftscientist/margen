@@ -911,7 +911,7 @@ fn emit_union_out(o: &mut String, m: &Model, u: &types::Union) {
 
 fn emit_dict_out(o: &mut String, m: &Model, n: &str) {
     let r = abi::dict_result(n);
-    let _ = writeln!(o, "template<> struct Out<{r}> {{\n    template<typename D> static {r} from(const D& value)\n    {{\n        {r} result {{ }};");
+    let _ = writeln!(o, "template<> struct Out<{r}> {{\n    template<typename D> static {r} from(const std::optional<D>& value) {{ return value ? from(*value) : {r} {{ }}; }}\n    template<typename D> static {r} from(const D& value)\n    {{\n        {r} result {{ }};");
     for (t, cname, f) in emit_c::dict_result_fields(m, n) {
         let _ = writeln!(o, "        result.{cname} = Out<{t}>::from(value.{});", f.cpp_name);
     }

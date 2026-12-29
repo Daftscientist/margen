@@ -165,7 +165,7 @@ Two results, which test different things and are not added together:
 | Loading of style sheets, fonts and images | none | n/a | 72 of 134 | 53.7% | 54 of 90 | 60.0% |
 | **All** | **33,063 of 35,268** | **93.7%** | **287,501 of 334,319** | **86.0%** | **32,886 of 41,578** | **79.1%** |
 
-Measured on 2026-12-29 at commit [`c70926c5`](https://github.com/Daftscientist/margen/commit/c70926c50f8caf6a9c065e97c7e2bbe998081354), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-29 at commit [`d18fb32e`](https://github.com/Daftscientist/margen/commit/d18fb32ebddc5bad12101311bd4585b24d9c9089), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -199,8 +199,8 @@ Replayed on 2026-12-29 at commit [`915e5441`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,399 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C399-536F0A?labelColor=181B17">
-  <img alt="1,319,538 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C319%2C538-536F0A?labelColor=181B17">
+  <img alt="1,421 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C421-536F0A?labelColor=181B17">
+  <img alt="1,336,376 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C336%2C376-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

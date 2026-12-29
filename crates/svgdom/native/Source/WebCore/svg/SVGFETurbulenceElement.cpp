@@ -24,6 +24,7 @@
 
 #include "NodeDocument.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
@@ -60,25 +61,21 @@ void SVGFETurbulenceElement::attributeChanged(const QualifiedName& name, const A
 {
     switch (name.nodeName()) {
     case AttributeNames::typeAttr: {
-        TurbulenceType propertyValue = SVGPropertyTraits<TurbulenceType>::fromString(*this, newValue);
-        if (propertyValue != TurbulenceType::Unknown)
-            Ref { m_type }->setBaseValInternal<TurbulenceType>(propertyValue);
+        Ref { m_type }->setBaseValInternal(keywordOrInitialValue(*this, newValue, TurbulenceType::Turbulence));
         break;
     }
     case AttributeNames::stitchTilesAttr: {
-        SVGStitchOptions propertyValue = SVGPropertyTraits<SVGStitchOptions>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            Ref { m_stitchTiles }->setBaseValInternal<SVGStitchOptions>(propertyValue);
+        Ref { m_stitchTiles }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVG_STITCHTYPE_NOSTITCH));
         break;
     }
-    case AttributeNames::baseFrequencyAttr:
-        if (auto result = parseNumberOptionalNumber(newValue)) {
-            m_baseFrequencyX->setBaseValInternal(result->first);
-            m_baseFrequencyY->setBaseValInternal(result->second);
-        }
+    case AttributeNames::baseFrequencyAttr: {
+        auto [x, y] = numberPairOrInitialValue(newValue, 0);
+        m_baseFrequencyX->setBaseValInternal(x);
+        m_baseFrequencyY->setBaseValInternal(y);
         break;
+    }
     case AttributeNames::seedAttr:
-        m_seed->setBaseValInternal(newValue.toFloat());
+        m_seed->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::numOctavesAttr: {
         auto result = parseInteger<int>(newValue);

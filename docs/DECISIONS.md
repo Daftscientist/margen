@@ -2774,3 +2774,41 @@ Considered for Bun:
 **A computed `mask` is written as its shortest text**, in the crate, the web API and the whole engine alike. The engine's own check (`g4_p5_plumbing.cpp`) asked for every value and follows now.
 
 **A cycle of `revert-rule` and `revert-layer` is `unset`.** With `!important` the two can point at each other: the important declaration of an earlier layer reverts to a normal one of a later layer, which reverts to the earlier layer. The specification does not say what that means. `unset` is what it says for a cycle of custom properties without a value.
+
+## 2026-12-28: The SVG DOM is complete (svgdom-complete)
+
+**Decided.** `svgdom` has no open part of its own any more. The SVG DOM is in the API of the five languages, and what SVG still cannot do belongs to another package or is left out on purpose. The list is in [plans/svgdom-complete.md](plans/svgdom-complete.md).
+
+- **The SVG interfaces are one group of the web API, `svg`, compiled by `svgdom`.** They are generated like the rest: `margen/svg.h` in C, and from it Rust, C++, Python and Bun. An element of a document comes as the class of its name (`SVGRectElement`), as an HTML element does.
+- **Building filter effects is painting.** An effect such as `feBlend` is an object that draws, in `paintlist`, two layers above `svgdom`; a dependency on it would point up. `svgdom` holds what an effect is built from: the attributes, their defaults and their changes. When an attribute changes it tells the render layer, which updates the effect or has it built again. A program without painting has nothing that could use an effect.
+- **A shape knows its own geometry.** `getTotalLength()` and `getPointAtLength()` answer for a shape that is not displayed, not in a document, or in a program without layout. The size of a circle, an ellipse or a rectangle then comes from its computed style, or from its attributes where there are no styles. WebKit answered with 0 or an error, and SVG 2 asks for the length. Clip paths still take the shape of displayed elements only.
+- **The path data API of SVG 2 is new code in `svgdom`**: `getPathData()`, `setPathData()` and `getPathSegmentAtLength()`. WebKit does not have it. It works on the `d` attribute and uses WebKit's path parser.
+- **Links, images and scripts of SVG have the members of HTML's.** SVG 2 gives `<a>` the parts of its address (`protocol`, `host`, `hash` and the rest), `download`, `ping` and `referrerPolicy`, and `<image>` and `<script>` `referrerPolicy` and `fetchPriority`. WebKit lacks them. `svgdom` has them, over the same code as the elements of HTML.
+- **`href` counts before `xlink:href`, also when it is written.** `element.href.baseVal = ...` changes `href`, unless the element has only `xlink:href`. WebKit wrote both.
+- **A value that only the cascade can know reads as 0.** `width="var(--w)"` is a length of unknown type with the text as written (SVG 2). The drawing gets the real value through the style, as before.
+- **The items of a list live as long as the list has a place for them.** When `points` or `transform` changes, the points and transforms that a program holds take the new values, and only those past the new end leave the list (SVG 2). WebKit made new ones, so a held item went dead at the first change.
+- **A negative length that a program writes counts as the same length in the markup.** The attribute keeps `-20`, the value is the initial one.
+- **`overflow: auto` clips an inner `<svg>`,** as it does the outermost one. SVG 1.1 read `auto` as `visible` inside a drawing; the working group has changed that for `<svg>` ([issue 1072](https://github.com/w3c/svgwg/issues/1072)). Markers, patterns and `<foreignObject>` keep the old meaning.
+- **`SVGMatrix.multiply()` takes a matrix or any object with its numbers.** SVG 2 has only the second, which in C would mean copying six numbers out of a matrix you already have. JavaScript and Python have one method for both, C++ and Rust and C two functions.
+- **An `<svg>` in an HTML page has a scale and a translation of its own** (`currentScale`, `currentTranslate`). In a standalone document the scale is the zoom of the page, as in WebKit.
+- **The C function `margen_svg_transform()` of `margen/svgdom.h` is now `margen_svg_transform_attribute()`.** It gives the matrix of an element's `transform` attribute. Its old name is now the type of an `SVGTransform`, by the naming rule of every interface, and C has one space for functions and types.
+- **A dictionary that a function may return as null is a struct of zeros in C.** `getPathSegmentAtLength()` is the first. The other languages give their own null.
+
+**Left out.**
+
+- **SMIL.** The scope says no ([PROJECT.md](PROJECT.md)). The animation elements have their interfaces and attributes; the members that start, stop or read their clock are not in the API, because they would seem to work and do nothing.
+- **What SVG 2 removed**: `SVGPathSeg` and its lists, `getPathSegAtLength()`, `SVGViewSpec` with `currentView` and `useCurrentView`, `SVGFontElement` and `SVGTRefElement`. No browser but Safari has them, and a new API should not start with them. The elements `<font>` and `<tref>` are plain `SVGElement`s.
+- **The attributes `transform`, `gradientTransform` and `patternTransform` in the computed style.** They transform the drawing, but `getComputedStyle(g).transform` does not show them, except on an outermost `<svg>`. SVG 2 makes them presentation attributes. Their syntax is not that of the CSS property and the renderer reads the attribute itself, so the change belongs in the renderer and the style together, and only five web-platform-tests ask for it.
+- **The path command `B`.** The specification marks it as at risk and no browser has it. Three web-platform-tests ask for it.
+- **The CSS property `d`** stays off, as WebKit ships it. Switching such features on or off is the job of `crate-settings`.
+- **WebKit's newer SVG engine** (the "layer-based" one), which gives SVG elements `z-index` and a place in 3D space. WebKit has it off, and SVG 2 has put `z-index` off to a later version.
+- **`<use>` of a `<foreignObject>`.** SVG 2 allows it. WebKit leaves the element out, and six of its own tests, which pass, ask for that.
+- **`<altGlyph>` as an unknown element.** SVG 2 removed it, so its text should not show. WebKit draws it as a `<tspan>`, and a passing test of WebKit asks for that.
+- **`href` on `<filter>`.** Filter Effects 1 removed it. One web-platform-test still asks for it.
+- **`width` and `height` in the style of an inner `<svg>`.** Two older web-platform-tests size it by the style, fourteen newer ones in the same folder say that only the attributes count. The newer ones pass.
+- **`<tref>` before its text** and `SVGImageElement.decode()`: see [STUBS.md](STUBS.md#svg-dom-2026-12-28).
+
+**Alternatives.**
+
+- Moving the effect classes down into `svgdom`. Rejected: they need the image buffers and the drawing library, and the DOM would no longer build without them.
+- Classes for effects without pictures, so that `filterEffect()` is not null in the DOM. Rejected: nothing could use them.

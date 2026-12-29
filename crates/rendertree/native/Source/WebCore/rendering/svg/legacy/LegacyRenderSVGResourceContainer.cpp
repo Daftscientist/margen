@@ -23,6 +23,7 @@
 #include "ContainerNodeInlines.h"
 #include "LegacyRenderSVGModelObjectInlines.h"
 #include "LegacyRenderSVGRoot.h"
+#include "LegacyRenderSVGShape.h"
 #include "LocalFrameViewBase.h"
 #include "RenderLayer.h"
 #include "RenderObjectInlines.h"
@@ -255,13 +256,12 @@ float LegacyRenderSVGResourceContainer::computeTextPaintingScale(const RenderEle
 // FIXME: This does not belong here.
 AffineTransform LegacyRenderSVGResourceContainer::transformOnNonScalingStroke(RenderObject* object, const AffineTransform& resourceTransform)
 {
-    if (!object->isRenderOrLegacyRenderSVGShape())
+    // The same transform as the outline of the stroke has. getScreenCTM() is not that one: it counts the CSS transforms of the
+    // elements around the drawing too, which are applied to the finished stroke, so the gradient or pattern would get them twice.
+    CheckedPtr shape = dynamicDowncast<LegacyRenderSVGShape>(*object);
+    if (!shape)
         return resourceTransform;
-
-    RefPtr element = downcast<SVGGraphicsElement>(object->node());
-    AffineTransform transform = element->getScreenCTM(StyleUpdateStrategy::Disallow);
-    transform *= resourceTransform;
-    return transform;
+    return shape->nonScalingStrokeTransform() * resourceTransform;
 }
 
 }

@@ -15,7 +15,7 @@ use crate::emit_c;
 use crate::idl::Value;
 use crate::naming;
 use crate::plan::{FnKind, Function, Param};
-use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, runs_no_callback, Scope, PROMISES_OF_ANIMATION};
+use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, object_or_dictionary, runs_no_callback, Scope, PROMISES_OF_ANIMATION};
 use crate::types::{Ty, Union};
 use std::fmt::Write;
 
@@ -67,6 +67,7 @@ fn kind(c: &str) -> String {
         "uint16_t" => "u16",
         "int32_t" => "i32",
         "uint32_t" => "u32",
+        "float" => "f32",
         "double" => "f64",
         "size_t" => "size",
         "margen_status" => "status",
@@ -152,6 +153,7 @@ fn result(t: &Ty, x: &str) -> String {
             Ty::Dictionary(n) => format!("{}.takeList({x}, _c.{}_free)", result_table(n), abi::array(e)),
             _ => unreachable!("no function returns this sequence"),
         },
+        Ty::Dictionary(n) if nullable => format!("{}.takeNullable({x}, {})", result_table(n), quote(abi::null_mark(n))),
         Ty::Dictionary(n) => format!("{}.take({x})", result_table(n)),
         _ => x.to_string(),
     }
@@ -168,6 +170,7 @@ fn copied(t: &Ty, x: &str) -> String {
         Ty::Sequence(e) => match &**e {
             Ty::Interface(n) => format!("rt.borrowAll({x}, {n})"),
             Ty::Dictionary(n) => format!("{}.copyList({x})", result_table(n)),
+            Ty::Float { double: true, .. } => format!("copyNumbers({x})"),
             e => unreachable!("no returned dictionary has a list of {e}"),
         },
         _ => x.to_string(),
@@ -181,6 +184,7 @@ fn out_reader(t: &Ty) -> &'static str {
         _ if t.is_nullable() && t.inner().is_plain() => unreachable!("no result is a {t}"),
         Ty::Bool => "bool",
         Ty::Int(k) => k.rust(),
+        Ty::Float { double: false, .. } => "f32",
         Ty::Float { .. } => "f64",
         Ty::Enum(_) => "i32",
         Ty::Str { .. } => "string",
@@ -310,6 +314,11 @@ fn call(o: &mut String, f: &Function, pad: &str) {
 /// One method for every overload of it: the longest signature, and the number of arguments chooses.
 fn method(o: &mut String, name: &str, fs: &[&Function]) {
     let longest = fs.last().expect("a method has a function");
+    if let [options, values] = fs {
+        if object_or_dictionary(options, values) {
+            return object_or_options(o, name, options, values);
+        }
+    }
     for f in &fs[..fs.len() - 1] {
         assert!(
             is_beginning_of(f, longest) || differs_in_count(f, longest),
@@ -348,6 +357,19 @@ fn method(o: &mut String, name: &str, fs: &[&Function]) {
         }
         o.push_str("    }\n");
     }
+    o.push_str("  }\n");
+}
+
+/// A method that takes either an object or a dictionary: the class of the argument chooses.
+fn object_or_options(o: &mut String, name: &str, options: &Function, object: &Function) {
+    let Ty::Interface(class) = object.params[0].ty.inner() else { unreachable!("object_or_dictionary() checked it") };
+    let _ = writeln!(o, "\n  /** {}; {} */\n  {name}({}) {{", doc(object), doc(options), options.params[0].idl_name);
+    let _ = writeln!(o, "    if ({} instanceof {class}) {{", options.params[0].idl_name);
+    let mut object = object.clone();
+    object.params[0].idl_name = options.params[0].idl_name.clone();
+    call(o, &object, "      ");
+    o.push_str("    }\n");
+    call(o, options, "    ");
     o.push_str("  }\n");
 }
 
@@ -461,7 +483,7 @@ fn module(s: &Scope) -> String {
 const rt = require('./runtime');
 const {{ SIGNATURES }} = require('./abi');
 const {{ keyframeOf, keyframesOf }} = require('./keyframes');
-const {{ ResultDictionary, copyUnion }} = require('./results');
+const {{ ResultDictionary, copyNumbers, copyUnion }} = require('./results');
 
 const _c = rt.library(SIGNATURES);
 "#,
@@ -734,6 +756,9 @@ fn ts_class(o: &mut String, s: &Scope, name: &str) {
                 t => t,
             };
             let _ = writeln!(o, "  /** {} */", doc(f));
+            if s.retypes_parent(name, &web, f) {
+                o.push_str("  // @ts-ignore: another type than the parent interface's\n");
+            }
             match m.setter.or_else(|| s.forwarded(f)).map(|s| ts(&s.params[0].ty, false)) {
                 None => {
                     let _ = writeln!(o, "  readonly {web}: {t};");

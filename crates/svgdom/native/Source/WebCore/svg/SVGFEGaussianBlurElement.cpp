@@ -24,6 +24,7 @@
 
 #include "NodeDocument.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
@@ -64,20 +65,18 @@ void SVGFEGaussianBlurElement::setStdDeviation(float x, float y)
 void SVGFEGaussianBlurElement::attributeChanged(const QualifiedName& name, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason attributeModificationReason)
 {
     switch (name.nodeName()) {
-    case AttributeNames::stdDeviationAttr:
-        if (auto result = parseNumberOptionalNumber(newValue)) {
-            m_stdDeviationX->setBaseValInternal(result->first);
-            m_stdDeviationY->setBaseValInternal(result->second);
-        }
+    case AttributeNames::stdDeviationAttr: {
+        auto [x, y] = numberPairOrInitialValue(newValue, 0);
+        m_stdDeviationX->setBaseValInternal(x);
+        m_stdDeviationY->setBaseValInternal(y);
         break;
+    }
     case AttributeNames::inAttr:
         Ref { m_in1 }->setBaseValInternal(newValue);
         break;
     case AttributeNames::edgeModeAttr: {
-        auto propertyValue = SVGPropertyTraits<EdgeModeType>::fromString(*this, newValue);
-        if (propertyValue != EdgeModeType::Unknown)
-            Ref { m_edgeMode }->setBaseValInternal<EdgeModeType>(propertyValue);
-        else
+        Ref { m_edgeMode }->setBaseValInternal(keywordOrInitialValue(*this, newValue, EdgeModeType::None));
+        if (!newValue.isNull() && SVGPropertyTraits<EdgeModeType>::fromString(*this, newValue) == EdgeModeType::Unknown)
             protect(protect(document())->svgExtensions())->reportWarning(makeString("feGaussianBlur: problem parsing edgeMode=\""_s, newValue, "\". Filtered element will not be displayed."_s));
         break;
     }

@@ -152,8 +152,17 @@ content-visibility/content-visibility-layout-containment-001.html	0/8	00SVF46aGA
 content-visibility/content-visibility-layout-paint-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
 content-visibility/content-visibility-size-containment-001.html	0/14	00SV47DEF46aGA7nJgrZR-uDSEMNYWRjfTFRfw2RkYALtLAGwi4Wx29A
 content-visibility/content-visibility-style-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
-content-visibility/content-visibility-svg-path.html	0/9	96eWEIqUQUkqQqfwT-T8agzkiSRRnG7ZnbWc
-content-visibility/content-visibility-svg-rect.html	0/4	EIqUT-T8iSRRnbWc
+content-visibility/content-visibility-svg-path.html	2/9	EIqUT-T8
+	F	checkEnclosure() should …den subtree.~QUkq
+	F	checkIntersection() shou…den subtree.~96eW
+	F	getEnclosureList() shoul…den subtree.~nG7Z
+	F	getIntersectionList() sh…den subtree.~Qqfw
+	F	isPointInFill() should r…den subtree.~iSRR
+	F	isPointInStroke() should…den subtree.~nbWc
+	F	path getBBox() should re…den subtree.~agzk
+content-visibility/content-visibility-svg-rect.html	2/4	EIqUT-T8
+	F	isPointInFill() should r…den subtree.~iSRR
+	F	isPointInStroke() should…den subtree.~nbWc
 content-visibility/content-visibility-svg-text.html	0/5	JVnVKzvCPehMnNVLvz7u
 content-visibility/content-visibility-svg-textpath.html	0/2	AyCbV1Bz
 content-visibility/content-visibility-svg.html	0/1	cksB

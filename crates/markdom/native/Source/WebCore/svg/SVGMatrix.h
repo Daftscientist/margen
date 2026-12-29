@@ -26,6 +26,8 @@
 #pragma once
 
 #include "AffineTransform.h"
+#include "DOMMatrix2DInit.h"
+#include "DOMMatrixReadOnly.h"
 #include "ExceptionOr.h"
 #include "SVGValueProperty.h"
 
@@ -149,6 +151,17 @@ public:
     {
         auto copy = m_value;
         copy.multiply(secondMatrix.value());
+        return SVGMatrix::create(copy);
+    }
+
+    // SVG 2: also any object with the numbers of a matrix.
+    ExceptionOr<Ref<SVGMatrix>> multiply(DOMMatrix2DInit&& other) const
+    {
+        auto validated = DOMMatrixReadOnly::validateAndFixup(other);
+        if (validated.hasException())
+            return validated.releaseException();
+        auto copy = m_value;
+        copy.multiply(AffineTransform { *other.m11, *other.m12, *other.m21, *other.m22, *other.m41, *other.m42 });
         return SVGMatrix::create(copy);
     }
 

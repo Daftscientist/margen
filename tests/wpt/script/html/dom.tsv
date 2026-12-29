@@ -1414,9 +1414,8 @@ elements/global-attributes/dataset-get-invalid-names.html	28/28	-3pp0W4L2wE87YDj
 elements/global-attributes/dataset-get.html	10/10	-7aX0QNp2fBKWrh4Z8fchdSlmphLuItTvHjOvKYU
 elements/global-attributes/dataset-prototype.html	2/2	fzWZmPMm
 elements/global-attributes/dataset-set.html	11/11	0P3x4Q9b7PZqH3SlOpLDPFtbUGwwapVNelg1iIf7jM7M
-elements/global-attributes/dataset.html	6/8	7yQSGnMqj0rpplZqu8sMwkzB
+elements/global-attributes/dataset.html	7/8	7yQSGnMqeS6Kj0rpplZqu8sMwkzB
 	F	MathML elements should have a .dataset
-	F	SVG elements should have a .dataset
 elements/global-attributes/dir-assorted.window.js	41/41	-Nmc0DGj1BBA1iCK2j3M8c8X8pj3AfAKAhClEnawGW3FJwvbL0jqLHmxMRQeMyhcPs0MTTdeWlf6XRy5XnZEYjVIZSq-ZVq2bS38cWc9dpSAfdy5hp2TidokjMNbkJT1kK5lnR7yo4vjozzWqAS4tGxWtbzQuBeBzJoT
 elements/global-attributes/dir-auto-div-append-child.html	1/1	UGVl
 elements/global-attributes/dir-auto-dynamic-changes.window.js	20/21	0V0Q1pb-5qGt6d0X8AKaLw_gMclANRDONpDGSXFeX-6e_5OiewRvmw1UoMAAygTMz3S-zXoVzbJNzz7k

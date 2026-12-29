@@ -86,6 +86,9 @@ public:
 
     ShapeType shapeType() const { return m_shapeType; }
 
+    // The space a non-scaling stroke is drawn in: from the units of the shape to those of the page around the outermost <svg>.
+    AffineTransform nonScalingStrokeTransform() const;
+
 protected:
     void element() const = delete;
 
@@ -99,7 +102,6 @@ protected:
     float strokeWidthForMarkerUnits() const;
 
     inline bool hasNonScalingStroke() const;
-    AffineTransform nonScalingStrokeTransform() const;
     Path* nonScalingStrokePath(const Path*, const AffineTransform&) const;
 
     virtual FloatRect adjustStrokeBoundingBoxForMarkersAndZeroLengthLinecaps(RepaintRectCalculation, FloatRect strokeBoundingBox) const { return strokeBoundingBox; }

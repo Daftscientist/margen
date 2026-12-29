@@ -958,6 +958,9 @@ done
 done
 == Document.replaceChildren
 done
+== Document.rootElement
+root_element = None
+done
 == Document.scripts
 scripts = HTMLCollection
 done
@@ -3156,6 +3159,1486 @@ done
 == Range.toString
 result = "LemonOrangePlum"
 done
+== SVGAElement.download
+! NotSupportedError: SVGAElement.download is disabled by a runtime setting
+== SVGAElement.hash
+hash = "#end"
+done
+== SVGAElement.host
+host = "shop.example:8080"
+done
+== SVGAElement.hostname
+hostname = "shop.example"
+done
+== SVGAElement.href
+href = SVGAnimatedString
+done
+== SVGAElement.hreflang
+hreflang = "en"
+done
+== SVGAElement.origin
+origin = "https://fruit.example"
+done
+== SVGAElement.password
+password = "secret"
+done
+== SVGAElement.pathname
+pathname = "/plums"
+done
+== SVGAElement.ping
+ping = "/ping"
+done
+== SVGAElement.port
+port = "8080"
+done
+== SVGAElement.protocol
+protocol = "https:"
+done
+== SVGAElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== SVGAElement.rel
+rel = "noopener"
+done
+== SVGAElement.relList
+rel_list = DOMTokenList
+done
+== SVGAElement.search
+search = "?ripe=no"
+done
+== SVGAElement.target
+target = SVGAnimatedString
+done
+== SVGAElement.type
+type = ""
+done
+== SVGAElement.username
+username = "ada"
+done
+== SVGAngle.convertToSpecifiedUnits
+text = "3.141593rad"
+done
+== SVGAngle.newValueSpecifiedUnits
+text = "45deg"
+done
+== SVGAngle.unitType
+unit_type = 1
+done
+== SVGAngle.value
+value = 45.0
+done
+== SVGAngle.valueAsString
+value_as_string = "45deg"
+done
+== SVGAngle.valueInSpecifiedUnits
+value_in_specified_units = 45.0
+done
+== SVGAnimatedAngle.animVal
+anim_val = SVGAngle
+done
+== SVGAnimatedAngle.baseVal
+base_val = SVGAngle
+done
+== SVGAnimatedBoolean.animVal
+anim_val = False
+done
+== SVGAnimatedBoolean.baseVal
+base_val = True
+done
+== SVGAnimatedEnumeration.animVal
+anim_val = 2
+done
+== SVGAnimatedEnumeration.baseVal
+base_val = 1
+done
+== SVGAnimatedInteger.animVal
+anim_val = 1
+done
+== SVGAnimatedInteger.baseVal
+base_val = 3
+done
+== SVGAnimatedLength.animVal
+anim_val = SVGLength
+done
+== SVGAnimatedLength.baseVal
+base_val = SVGLength
+done
+== SVGAnimatedLengthList.animVal
+anim_val = SVGLengthList
+done
+== SVGAnimatedLengthList.baseVal
+base_val = SVGLengthList
+done
+== SVGAnimatedNumber.animVal
+anim_val = 0.0
+done
+== SVGAnimatedNumber.baseVal
+base_val = 0.5
+done
+== SVGAnimatedNumberList.animVal
+anim_val = SVGNumberList
+done
+== SVGAnimatedNumberList.baseVal
+base_val = SVGNumberList
+done
+== SVGAnimatedPreserveAspectRatio.animVal
+anim_val = SVGPreserveAspectRatio
+done
+== SVGAnimatedPreserveAspectRatio.baseVal
+base_val = SVGPreserveAspectRatio
+done
+== SVGAnimatedRect.animVal
+anim_val = SVGRect
+done
+== SVGAnimatedRect.baseVal
+base_val = SVGRect
+done
+== SVGAnimatedString.animVal
+anim_val = ""
+done
+== SVGAnimatedString.baseVal
+base_val = "ripe"
+done
+== SVGAnimatedTransformList.animVal
+anim_val = SVGTransformList
+done
+== SVGAnimatedTransformList.baseVal
+base_val = SVGTransformList
+done
+== SVGAnimationElement.requiredExtensions
+required_extensions = SVGStringList
+done
+== SVGAnimationElement.systemLanguage
+system_language = SVGStringList
+done
+== SVGAnimationElement.targetElement
+target_element = None
+done
+== SVGCircleElement.cx
+cx = SVGAnimatedLength
+done
+== SVGCircleElement.cy
+cy = SVGAnimatedLength
+done
+== SVGCircleElement.r
+r = SVGAnimatedLength
+done
+== SVGClipPathElement.clipPathUnits
+clip_path_units = SVGAnimatedEnumeration
+done
+== SVGClipPathElement.transform
+transform = SVGAnimatedTransformList
+done
+== SVGComponentTransferFunctionElement.amplitude
+amplitude = SVGAnimatedNumber
+done
+== SVGComponentTransferFunctionElement.exponent
+exponent = SVGAnimatedNumber
+done
+== SVGComponentTransferFunctionElement.intercept
+intercept = SVGAnimatedNumber
+done
+== SVGComponentTransferFunctionElement.offset
+offset = SVGAnimatedNumber
+done
+== SVGComponentTransferFunctionElement.slope
+slope = SVGAnimatedNumber
+done
+== SVGComponentTransferFunctionElement.tableValues
+table_values = SVGAnimatedNumberList
+done
+== SVGComponentTransferFunctionElement.type
+type = SVGAnimatedEnumeration
+done
+== SVGElement.autofocus
+autofocus = False
+done
+== SVGElement.blur
+done
+== SVGElement.className
+class_name = SVGAnimatedString
+done
+== SVGElement.dataset
+dataset = DOMStringMap
+done
+== SVGElement.focus
+done
+== SVGElement.nonce
+nonce = "abc"
+done
+== SVGElement.ownerSVGElement
+owner_svg_element = <svg>
+done
+== SVGElement.style
+value = CSSStyleProperties
+done
+== SVGElement.tabIndex
+tab_index = -1
+done
+== SVGElement.viewportElement
+viewport_element = <svg>
+done
+== SVGEllipseElement.cx
+cx = SVGAnimatedLength
+done
+== SVGEllipseElement.cy
+cy = SVGAnimatedLength
+done
+== SVGEllipseElement.rx
+rx = SVGAnimatedLength
+done
+== SVGEllipseElement.ry
+ry = SVGAnimatedLength
+done
+== SVGFEBlendElement.height
+height = SVGAnimatedLength
+done
+== SVGFEBlendElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEBlendElement.in2
+in2 = SVGAnimatedString
+done
+== SVGFEBlendElement.mode
+mode = SVGAnimatedEnumeration
+done
+== SVGFEBlendElement.result
+result = SVGAnimatedString
+done
+== SVGFEBlendElement.width
+width = SVGAnimatedLength
+done
+== SVGFEBlendElement.x
+x = SVGAnimatedLength
+done
+== SVGFEBlendElement.y
+y = SVGAnimatedLength
+done
+== SVGFEColorMatrixElement.height
+height = SVGAnimatedLength
+done
+== SVGFEColorMatrixElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEColorMatrixElement.result
+result = SVGAnimatedString
+done
+== SVGFEColorMatrixElement.type
+type = SVGAnimatedEnumeration
+done
+== SVGFEColorMatrixElement.values
+values = SVGAnimatedNumberList
+done
+== SVGFEColorMatrixElement.width
+width = SVGAnimatedLength
+done
+== SVGFEColorMatrixElement.x
+x = SVGAnimatedLength
+done
+== SVGFEColorMatrixElement.y
+y = SVGAnimatedLength
+done
+== SVGFEComponentTransferElement.height
+height = SVGAnimatedLength
+done
+== SVGFEComponentTransferElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEComponentTransferElement.result
+result = SVGAnimatedString
+done
+== SVGFEComponentTransferElement.width
+width = SVGAnimatedLength
+done
+== SVGFEComponentTransferElement.x
+x = SVGAnimatedLength
+done
+== SVGFEComponentTransferElement.y
+y = SVGAnimatedLength
+done
+== SVGFECompositeElement.height
+height = SVGAnimatedLength
+done
+== SVGFECompositeElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFECompositeElement.in2
+in2 = SVGAnimatedString
+done
+== SVGFECompositeElement.k1
+k1 = SVGAnimatedNumber
+done
+== SVGFECompositeElement.k2
+k2 = SVGAnimatedNumber
+done
+== SVGFECompositeElement.k3
+k3 = SVGAnimatedNumber
+done
+== SVGFECompositeElement.k4
+k4 = SVGAnimatedNumber
+done
+== SVGFECompositeElement.operator
+operator = SVGAnimatedEnumeration
+done
+== SVGFECompositeElement.result
+result = SVGAnimatedString
+done
+== SVGFECompositeElement.width
+width = SVGAnimatedLength
+done
+== SVGFECompositeElement.x
+x = SVGAnimatedLength
+done
+== SVGFECompositeElement.y
+y = SVGAnimatedLength
+done
+== SVGFEConvolveMatrixElement.bias
+bias = SVGAnimatedNumber
+done
+== SVGFEConvolveMatrixElement.divisor
+divisor = SVGAnimatedNumber
+done
+== SVGFEConvolveMatrixElement.edgeMode
+edge_mode = SVGAnimatedEnumeration
+done
+== SVGFEConvolveMatrixElement.height
+height = SVGAnimatedLength
+done
+== SVGFEConvolveMatrixElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEConvolveMatrixElement.kernelMatrix
+kernel_matrix = SVGAnimatedNumberList
+done
+== SVGFEConvolveMatrixElement.kernelUnitLengthX
+kernel_unit_length_x = SVGAnimatedNumber
+done
+== SVGFEConvolveMatrixElement.kernelUnitLengthY
+kernel_unit_length_y = SVGAnimatedNumber
+done
+== SVGFEConvolveMatrixElement.orderX
+order_x = SVGAnimatedInteger
+done
+== SVGFEConvolveMatrixElement.orderY
+order_y = SVGAnimatedInteger
+done
+== SVGFEConvolveMatrixElement.preserveAlpha
+preserve_alpha = SVGAnimatedBoolean
+done
+== SVGFEConvolveMatrixElement.result
+result = SVGAnimatedString
+done
+== SVGFEConvolveMatrixElement.targetX
+target_x = SVGAnimatedInteger
+done
+== SVGFEConvolveMatrixElement.targetY
+target_y = SVGAnimatedInteger
+done
+== SVGFEConvolveMatrixElement.width
+width = SVGAnimatedLength
+done
+== SVGFEConvolveMatrixElement.x
+x = SVGAnimatedLength
+done
+== SVGFEConvolveMatrixElement.y
+y = SVGAnimatedLength
+done
+== SVGFEDiffuseLightingElement.diffuseConstant
+diffuse_constant = SVGAnimatedNumber
+done
+== SVGFEDiffuseLightingElement.height
+height = SVGAnimatedLength
+done
+== SVGFEDiffuseLightingElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEDiffuseLightingElement.kernelUnitLengthX
+kernel_unit_length_x = SVGAnimatedNumber
+done
+== SVGFEDiffuseLightingElement.kernelUnitLengthY
+kernel_unit_length_y = SVGAnimatedNumber
+done
+== SVGFEDiffuseLightingElement.result
+result = SVGAnimatedString
+done
+== SVGFEDiffuseLightingElement.surfaceScale
+surface_scale = SVGAnimatedNumber
+done
+== SVGFEDiffuseLightingElement.width
+width = SVGAnimatedLength
+done
+== SVGFEDiffuseLightingElement.x
+x = SVGAnimatedLength
+done
+== SVGFEDiffuseLightingElement.y
+y = SVGAnimatedLength
+done
+== SVGFEDisplacementMapElement.height
+height = SVGAnimatedLength
+done
+== SVGFEDisplacementMapElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEDisplacementMapElement.in2
+in2 = SVGAnimatedString
+done
+== SVGFEDisplacementMapElement.result
+result = SVGAnimatedString
+done
+== SVGFEDisplacementMapElement.scale
+scale = SVGAnimatedNumber
+done
+== SVGFEDisplacementMapElement.width
+width = SVGAnimatedLength
+done
+== SVGFEDisplacementMapElement.x
+x = SVGAnimatedLength
+done
+== SVGFEDisplacementMapElement.xChannelSelector
+x_channel_selector = SVGAnimatedEnumeration
+done
+== SVGFEDisplacementMapElement.y
+y = SVGAnimatedLength
+done
+== SVGFEDisplacementMapElement.yChannelSelector
+y_channel_selector = SVGAnimatedEnumeration
+done
+== SVGFEDistantLightElement.azimuth
+azimuth = SVGAnimatedNumber
+done
+== SVGFEDistantLightElement.elevation
+elevation = SVGAnimatedNumber
+done
+== SVGFEDropShadowElement.dx
+dx = SVGAnimatedNumber
+done
+== SVGFEDropShadowElement.dy
+dy = SVGAnimatedNumber
+done
+== SVGFEDropShadowElement.height
+height = SVGAnimatedLength
+done
+== SVGFEDropShadowElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEDropShadowElement.result
+result = SVGAnimatedString
+done
+== SVGFEDropShadowElement.setStdDeviation
+value = 4.0
+done
+== SVGFEDropShadowElement.stdDeviationX
+std_deviation_x = SVGAnimatedNumber
+done
+== SVGFEDropShadowElement.stdDeviationY
+std_deviation_y = SVGAnimatedNumber
+done
+== SVGFEDropShadowElement.width
+width = SVGAnimatedLength
+done
+== SVGFEDropShadowElement.x
+x = SVGAnimatedLength
+done
+== SVGFEDropShadowElement.y
+y = SVGAnimatedLength
+done
+== SVGFEFloodElement.height
+height = SVGAnimatedLength
+done
+== SVGFEFloodElement.result
+result = SVGAnimatedString
+done
+== SVGFEFloodElement.width
+width = SVGAnimatedLength
+done
+== SVGFEFloodElement.x
+x = SVGAnimatedLength
+done
+== SVGFEFloodElement.y
+y = SVGAnimatedLength
+done
+== SVGFEGaussianBlurElement.edgeMode
+edge_mode = SVGAnimatedEnumeration
+done
+== SVGFEGaussianBlurElement.height
+height = SVGAnimatedLength
+done
+== SVGFEGaussianBlurElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEGaussianBlurElement.result
+result = SVGAnimatedString
+done
+== SVGFEGaussianBlurElement.setStdDeviation
+value = 4.0
+done
+== SVGFEGaussianBlurElement.stdDeviationX
+std_deviation_x = SVGAnimatedNumber
+done
+== SVGFEGaussianBlurElement.stdDeviationY
+std_deviation_y = SVGAnimatedNumber
+done
+== SVGFEGaussianBlurElement.width
+width = SVGAnimatedLength
+done
+== SVGFEGaussianBlurElement.x
+x = SVGAnimatedLength
+done
+== SVGFEGaussianBlurElement.y
+y = SVGAnimatedLength
+done
+== SVGFEImageElement.height
+height = SVGAnimatedLength
+done
+== SVGFEImageElement.href
+href = SVGAnimatedString
+done
+== SVGFEImageElement.preserveAspectRatio
+preserve_aspect_ratio = SVGAnimatedPreserveAspectRatio
+done
+== SVGFEImageElement.result
+result = SVGAnimatedString
+done
+== SVGFEImageElement.width
+width = SVGAnimatedLength
+done
+== SVGFEImageElement.x
+x = SVGAnimatedLength
+done
+== SVGFEImageElement.y
+y = SVGAnimatedLength
+done
+== SVGFEMergeElement.height
+height = SVGAnimatedLength
+done
+== SVGFEMergeElement.result
+result = SVGAnimatedString
+done
+== SVGFEMergeElement.width
+width = SVGAnimatedLength
+done
+== SVGFEMergeElement.x
+x = SVGAnimatedLength
+done
+== SVGFEMergeElement.y
+y = SVGAnimatedLength
+done
+== SVGFEMergeNodeElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEMorphologyElement.height
+height = SVGAnimatedLength
+done
+== SVGFEMorphologyElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEMorphologyElement.operator
+operator = SVGAnimatedEnumeration
+done
+== SVGFEMorphologyElement.radiusX
+radius_x = SVGAnimatedNumber
+done
+== SVGFEMorphologyElement.radiusY
+radius_y = SVGAnimatedNumber
+done
+== SVGFEMorphologyElement.result
+result = SVGAnimatedString
+done
+== SVGFEMorphologyElement.width
+width = SVGAnimatedLength
+done
+== SVGFEMorphologyElement.x
+x = SVGAnimatedLength
+done
+== SVGFEMorphologyElement.y
+y = SVGAnimatedLength
+done
+== SVGFEOffsetElement.dx
+dx = SVGAnimatedNumber
+done
+== SVGFEOffsetElement.dy
+dy = SVGAnimatedNumber
+done
+== SVGFEOffsetElement.height
+height = SVGAnimatedLength
+done
+== SVGFEOffsetElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFEOffsetElement.result
+result = SVGAnimatedString
+done
+== SVGFEOffsetElement.width
+width = SVGAnimatedLength
+done
+== SVGFEOffsetElement.x
+x = SVGAnimatedLength
+done
+== SVGFEOffsetElement.y
+y = SVGAnimatedLength
+done
+== SVGFEPointLightElement.x
+x = SVGAnimatedNumber
+done
+== SVGFEPointLightElement.y
+y = SVGAnimatedNumber
+done
+== SVGFEPointLightElement.z
+z = SVGAnimatedNumber
+done
+== SVGFESpecularLightingElement.height
+height = SVGAnimatedLength
+done
+== SVGFESpecularLightingElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFESpecularLightingElement.kernelUnitLengthX
+kernel_unit_length_x = SVGAnimatedNumber
+done
+== SVGFESpecularLightingElement.kernelUnitLengthY
+kernel_unit_length_y = SVGAnimatedNumber
+done
+== SVGFESpecularLightingElement.result
+result = SVGAnimatedString
+done
+== SVGFESpecularLightingElement.specularConstant
+specular_constant = SVGAnimatedNumber
+done
+== SVGFESpecularLightingElement.specularExponent
+specular_exponent = SVGAnimatedNumber
+done
+== SVGFESpecularLightingElement.surfaceScale
+surface_scale = SVGAnimatedNumber
+done
+== SVGFESpecularLightingElement.width
+width = SVGAnimatedLength
+done
+== SVGFESpecularLightingElement.x
+x = SVGAnimatedLength
+done
+== SVGFESpecularLightingElement.y
+y = SVGAnimatedLength
+done
+== SVGFESpotLightElement.limitingConeAngle
+limiting_cone_angle = SVGAnimatedNumber
+done
+== SVGFESpotLightElement.pointsAtX
+points_at_x = SVGAnimatedNumber
+done
+== SVGFESpotLightElement.pointsAtY
+points_at_y = SVGAnimatedNumber
+done
+== SVGFESpotLightElement.pointsAtZ
+points_at_z = SVGAnimatedNumber
+done
+== SVGFESpotLightElement.specularExponent
+specular_exponent = SVGAnimatedNumber
+done
+== SVGFESpotLightElement.x
+x = SVGAnimatedNumber
+done
+== SVGFESpotLightElement.y
+y = SVGAnimatedNumber
+done
+== SVGFESpotLightElement.z
+z = SVGAnimatedNumber
+done
+== SVGFETileElement.height
+height = SVGAnimatedLength
+done
+== SVGFETileElement.in1
+in1 = SVGAnimatedString
+done
+== SVGFETileElement.result
+result = SVGAnimatedString
+done
+== SVGFETileElement.width
+width = SVGAnimatedLength
+done
+== SVGFETileElement.x
+x = SVGAnimatedLength
+done
+== SVGFETileElement.y
+y = SVGAnimatedLength
+done
+== SVGFETurbulenceElement.baseFrequencyX
+base_frequency_x = SVGAnimatedNumber
+done
+== SVGFETurbulenceElement.baseFrequencyY
+base_frequency_y = SVGAnimatedNumber
+done
+== SVGFETurbulenceElement.height
+height = SVGAnimatedLength
+done
+== SVGFETurbulenceElement.numOctaves
+num_octaves = SVGAnimatedInteger
+done
+== SVGFETurbulenceElement.result
+result = SVGAnimatedString
+done
+== SVGFETurbulenceElement.seed
+seed = SVGAnimatedNumber
+done
+== SVGFETurbulenceElement.stitchTiles
+stitch_tiles = SVGAnimatedEnumeration
+done
+== SVGFETurbulenceElement.type
+type = SVGAnimatedEnumeration
+done
+== SVGFETurbulenceElement.width
+width = SVGAnimatedLength
+done
+== SVGFETurbulenceElement.x
+x = SVGAnimatedLength
+done
+== SVGFETurbulenceElement.y
+y = SVGAnimatedLength
+done
+== SVGFilterElement.filterUnits
+filter_units = SVGAnimatedEnumeration
+done
+== SVGFilterElement.height
+height = SVGAnimatedLength
+done
+== SVGFilterElement.href
+href = SVGAnimatedString
+done
+== SVGFilterElement.primitiveUnits
+primitive_units = SVGAnimatedEnumeration
+done
+== SVGFilterElement.width
+width = SVGAnimatedLength
+done
+== SVGFilterElement.x
+x = SVGAnimatedLength
+done
+== SVGFilterElement.y
+y = SVGAnimatedLength
+done
+== SVGForeignObjectElement.height
+height = SVGAnimatedLength
+done
+== SVGForeignObjectElement.width
+width = SVGAnimatedLength
+done
+== SVGForeignObjectElement.x
+x = SVGAnimatedLength
+done
+== SVGForeignObjectElement.y
+y = SVGAnimatedLength
+done
+== SVGGeometryElement.getPointAtLength
+x = 20.0
+y = 45.0
+done
+== SVGGeometryElement.getTotalLength
+result = 30.0
+done
+== SVGGeometryElement.isPointInFill
+! NotSupportedError: SVGGeometryElement.isPointInFill is not supported yet: what is inside a shape is known to the painting code only
+== SVGGeometryElement.isPointInStroke
+! NotSupportedError: SVGGeometryElement.isPointInStroke is not supported yet: what is inside a shape is known to the painting code only
+== SVGGeometryElement.pathLength
+path_length = SVGAnimatedNumber
+done
+== SVGGradientElement.gradientTransform
+gradient_transform = SVGAnimatedTransformList
+done
+== SVGGradientElement.gradientUnits
+gradient_units = SVGAnimatedEnumeration
+done
+== SVGGradientElement.href
+href = SVGAnimatedString
+done
+== SVGGradientElement.spreadMethod
+spread_method = SVGAnimatedEnumeration
+done
+== SVGGraphicsElement.getBBox
+! NotSupportedError: SVGGraphicsElement.getBBox needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGGraphicsElement.getCTM
+! NotSupportedError: SVGGraphicsElement.getCTM needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGGraphicsElement.getScreenCTM
+! NotSupportedError: SVGGraphicsElement.getScreenCTM needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGGraphicsElement.requiredExtensions
+required_extensions = SVGStringList
+done
+== SVGGraphicsElement.systemLanguage
+system_language = SVGStringList
+done
+== SVGGraphicsElement.transform
+transform = SVGAnimatedTransformList
+done
+== SVGImageElement.crossOrigin
+cross_origin = "anonymous"
+done
+== SVGImageElement.fetchPriority
+fetch_priority = "high"
+done
+== SVGImageElement.height
+height = SVGAnimatedLength
+done
+== SVGImageElement.href
+href = SVGAnimatedString
+done
+== SVGImageElement.preserveAspectRatio
+preserve_aspect_ratio = SVGAnimatedPreserveAspectRatio
+done
+== SVGImageElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== SVGImageElement.width
+width = SVGAnimatedLength
+done
+== SVGImageElement.x
+x = SVGAnimatedLength
+done
+== SVGImageElement.y
+y = SVGAnimatedLength
+done
+== SVGLength.convertToSpecifiedUnits
+text = "20mm"
+done
+== SVGLength.newValueSpecifiedUnits
+text = "2cm"
+done
+== SVGLength.unitType
+unit_type = 1
+done
+== SVGLength.value
+value = 20.0
+done
+== SVGLength.valueAsString
+value_as_string = "2cm"
+done
+== SVGLength.valueInSpecifiedUnits
+value_in_specified_units = 2.0
+done
+== SVGLengthList.appendItem
+count = 3
+done
+== SVGLengthList.clear
+done
+== SVGLengthList.getItem
+value = "5"
+done
+== SVGLengthList.initialize
+count = 1
+done
+== SVGLengthList.insertItemBefore
+count = 3
+done
+== SVGLengthList.length
+length = 2
+done
+== SVGLengthList.numberOfItems
+number_of_items = 2
+done
+== SVGLengthList.removeItem
+old = SVGLength
+count = 1
+done
+== SVGLengthList.replaceItem
+count = 2
+done
+== SVGLengthList.setItem
+count = 2
+done
+== SVGLineElement.x1
+x1 = SVGAnimatedLength
+done
+== SVGLineElement.x2
+x2 = SVGAnimatedLength
+done
+== SVGLineElement.y1
+y1 = SVGAnimatedLength
+done
+== SVGLineElement.y2
+y2 = SVGAnimatedLength
+done
+== SVGLinearGradientElement.x1
+x1 = SVGAnimatedLength
+done
+== SVGLinearGradientElement.x2
+x2 = SVGAnimatedLength
+done
+== SVGLinearGradientElement.y1
+y1 = SVGAnimatedLength
+done
+== SVGLinearGradientElement.y2
+y2 = SVGAnimatedLength
+done
+== SVGMPathElement.href
+href = SVGAnimatedString
+done
+== SVGMarkerElement.markerHeight
+marker_height = SVGAnimatedLength
+done
+== SVGMarkerElement.markerUnits
+marker_units = SVGAnimatedEnumeration
+done
+== SVGMarkerElement.markerWidth
+marker_width = SVGAnimatedLength
+done
+== SVGMarkerElement.orient
+orient = ""
+done
+== SVGMarkerElement.orientAngle
+orient_angle = SVGAnimatedAngle
+done
+== SVGMarkerElement.orientType
+orient_type = SVGAnimatedEnumeration
+done
+== SVGMarkerElement.preserveAspectRatio
+preserve_aspect_ratio = SVGAnimatedPreserveAspectRatio
+done
+== SVGMarkerElement.refX
+ref_x = SVGAnimatedLength
+done
+== SVGMarkerElement.refY
+ref_y = SVGAnimatedLength
+done
+== SVGMarkerElement.setOrientToAngle
+text = "0"
+done
+== SVGMarkerElement.setOrientToAuto
+done
+== SVGMarkerElement.viewBox
+view_box = SVGAnimatedRect
+done
+== SVGMaskElement.height
+height = SVGAnimatedLength
+done
+== SVGMaskElement.maskContentUnits
+mask_content_units = SVGAnimatedEnumeration
+done
+== SVGMaskElement.maskUnits
+mask_units = SVGAnimatedEnumeration
+done
+== SVGMaskElement.requiredExtensions
+required_extensions = SVGStringList
+done
+== SVGMaskElement.systemLanguage
+system_language = SVGStringList
+done
+== SVGMaskElement.width
+width = SVGAnimatedLength
+done
+== SVGMaskElement.x
+x = SVGAnimatedLength
+done
+== SVGMaskElement.y
+y = SVGAnimatedLength
+done
+== SVGMatrix.a
+a = 2.0
+done
+== SVGMatrix.b
+b = 0.5
+done
+== SVGMatrix.c
+c = 0.5
+done
+== SVGMatrix.d
+d = 2.0
+done
+== SVGMatrix.e
+e = 10.0
+done
+== SVGMatrix.f
+f = 20.0
+done
+== SVGMatrix.flipX
+result = SVGMatrix
+done
+== SVGMatrix.flipY
+result = SVGMatrix
+done
+== SVGMatrix.inverse
+result = SVGMatrix
+done
+== SVGMatrix.multiply
+e = 10.0
+done
+== SVGMatrix.rotate
+b = 1.0
+done
+== SVGMatrix.rotateFromVector
+b = 0.7071067811865475
+done
+== SVGMatrix.scale
+a = 2.0
+done
+== SVGMatrix.scaleNonUniform
+d = 3.0
+done
+== SVGMatrix.skewX
+c = 0.9999999999999999
+done
+== SVGMatrix.skewY
+b = 0.9999999999999999
+done
+== SVGMatrix.translate
+e = 10.0
+done
+== SVGNumber.value
+value = 0.5
+done
+== SVGNumberList.appendItem
+count = 3
+done
+== SVGNumberList.clear
+done
+== SVGNumberList.getItem
+value = 0.0
+done
+== SVGNumberList.initialize
+count = 1
+done
+== SVGNumberList.insertItemBefore
+count = 3
+done
+== SVGNumberList.length
+length = 2
+done
+== SVGNumberList.numberOfItems
+number_of_items = 2
+done
+== SVGNumberList.removeItem
+old = SVGNumber
+count = 1
+done
+== SVGNumberList.replaceItem
+count = 2
+done
+== SVGNumberList.setItem
+count = 2
+done
+== SVGPathElement.getPathData
+result = 3 items
+done
+== SVGPatternElement.height
+height = SVGAnimatedLength
+done
+== SVGPatternElement.href
+href = SVGAnimatedString
+done
+== SVGPatternElement.patternContentUnits
+pattern_content_units = SVGAnimatedEnumeration
+done
+== SVGPatternElement.patternTransform
+pattern_transform = SVGAnimatedTransformList
+done
+== SVGPatternElement.patternUnits
+pattern_units = SVGAnimatedEnumeration
+done
+== SVGPatternElement.preserveAspectRatio
+preserve_aspect_ratio = SVGAnimatedPreserveAspectRatio
+done
+== SVGPatternElement.requiredExtensions
+required_extensions = SVGStringList
+done
+== SVGPatternElement.systemLanguage
+system_language = SVGStringList
+done
+== SVGPatternElement.viewBox
+view_box = SVGAnimatedRect
+done
+== SVGPatternElement.width
+width = SVGAnimatedLength
+done
+== SVGPatternElement.x
+x = SVGAnimatedLength
+done
+== SVGPatternElement.y
+y = SVGAnimatedLength
+done
+== SVGPoint.matrixTransform
+x = 10.0
+done
+== SVGPoint.x
+x = 10.0
+done
+== SVGPoint.y
+y = 20.0
+done
+== SVGPointList.appendItem
+count = 4
+done
+== SVGPointList.clear
+done
+== SVGPointList.getItem
+value = 50.0
+done
+== SVGPointList.initialize
+count = 1
+done
+== SVGPointList.insertItemBefore
+count = 4
+done
+== SVGPointList.length
+length = 3
+done
+== SVGPointList.numberOfItems
+number_of_items = 3
+done
+== SVGPointList.removeItem
+old = SVGPoint
+count = 2
+done
+== SVGPointList.replaceItem
+count = 3
+done
+== SVGPointList.setItem
+count = 3
+done
+== SVGPolygonElement.animatedPoints
+animated_points = SVGPointList
+done
+== SVGPolygonElement.points
+points = SVGPointList
+done
+== SVGPolylineElement.animatedPoints
+animated_points = SVGPointList
+done
+== SVGPolylineElement.points
+points = SVGPointList
+done
+== SVGPreserveAspectRatio.align
+align = 2
+done
+== SVGPreserveAspectRatio.meetOrSlice
+meet_or_slice = 2
+done
+== SVGRadialGradientElement.cx
+cx = SVGAnimatedLength
+done
+== SVGRadialGradientElement.cy
+cy = SVGAnimatedLength
+done
+== SVGRadialGradientElement.fr
+fr = SVGAnimatedLength
+done
+== SVGRadialGradientElement.fx
+fx = SVGAnimatedLength
+done
+== SVGRadialGradientElement.fy
+fy = SVGAnimatedLength
+done
+== SVGRadialGradientElement.r
+r = SVGAnimatedLength
+done
+== SVGRect.height
+height = 30.0
+done
+== SVGRect.width
+width = 50.0
+done
+== SVGRect.x
+x = 0.0
+done
+== SVGRect.y
+y = 0.0
+done
+== SVGRectElement.height
+height = SVGAnimatedLength
+done
+== SVGRectElement.rx
+rx = SVGAnimatedLength
+done
+== SVGRectElement.ry
+ry = SVGAnimatedLength
+done
+== SVGRectElement.width
+width = SVGAnimatedLength
+done
+== SVGRectElement.x
+x = SVGAnimatedLength
+done
+== SVGRectElement.y
+y = SVGAnimatedLength
+done
+== SVGSVGElement.checkEnclosure
+! NotSupportedError: SVGSVGElement.checkEnclosure needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGSVGElement.checkIntersection
+! NotSupportedError: SVGSVGElement.checkIntersection needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGSVGElement.createSVGAngle
+result = SVGAngle
+done
+== SVGSVGElement.createSVGLength
+result = SVGLength
+done
+== SVGSVGElement.createSVGMatrix
+result = SVGMatrix
+done
+== SVGSVGElement.createSVGNumber
+result = SVGNumber
+done
+== SVGSVGElement.createSVGPoint
+result = SVGPoint
+done
+== SVGSVGElement.createSVGRect
+result = SVGRect
+done
+== SVGSVGElement.createSVGTransform
+result = SVGTransform
+done
+== SVGSVGElement.createSVGTransformFromMatrix
+result = SVGTransform
+done
+== SVGSVGElement.currentScale
+current_scale = 2.0
+done
+== SVGSVGElement.currentTranslate
+current_translate = SVGPoint
+done
+== SVGSVGElement.deselectAll
+done
+== SVGSVGElement.forceRedraw
+done
+== SVGSVGElement.getElementById
+name = "path"
+done
+== SVGSVGElement.getEnclosureList
+! NotSupportedError: SVGSVGElement.getEnclosureList needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGSVGElement.getIntersectionList
+! NotSupportedError: SVGSVGElement.getIntersectionList needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGSVGElement.height
+height = SVGAnimatedLength
+done
+== SVGSVGElement.preserveAspectRatio
+preserve_aspect_ratio = SVGAnimatedPreserveAspectRatio
+done
+== SVGSVGElement.suspendRedraw
+handle = 1
+done
+== SVGSVGElement.unsuspendRedraw
+done
+== SVGSVGElement.unsuspendRedrawAll
+done
+== SVGSVGElement.viewBox
+view_box = SVGAnimatedRect
+done
+== SVGSVGElement.width
+width = SVGAnimatedLength
+done
+== SVGSVGElement.x
+x = SVGAnimatedLength
+done
+== SVGSVGElement.y
+y = SVGAnimatedLength
+done
+== SVGSVGElement.zoomAndPan
+zoom_and_pan = 2
+done
+== SVGScriptElement.crossOrigin
+cross_origin = "anonymous"
+done
+== SVGScriptElement.fetchPriority
+fetch_priority = "high"
+done
+== SVGScriptElement.href
+href = SVGAnimatedString
+done
+== SVGScriptElement.referrerPolicy
+referrer_policy = "no-referrer"
+done
+== SVGScriptElement.type
+type = ""
+done
+== SVGStopElement.offset
+offset = SVGAnimatedNumber
+done
+== SVGStringList.appendItem
+count = 1
+done
+== SVGStringList.clear
+done
+== SVGStringList.getItem
+word = "en"
+done
+== SVGStringList.initialize
+count = 1
+done
+== SVGStringList.insertItemBefore
+count = 1
+done
+== SVGStringList.length
+length = 0
+done
+== SVGStringList.numberOfItems
+number_of_items = 0
+done
+== SVGStringList.removeItem
+old = "en"
+count = 0
+done
+== SVGStringList.replaceItem
+word = "fr"
+done
+== SVGStringList.setItem
+word = "fr"
+done
+== SVGStyleElement.disabled
+disabled = True
+done
+== SVGStyleElement.media
+media = "print"
+done
+== SVGStyleElement.sheet
+sheet = CSSStyleSheet
+done
+== SVGStyleElement.title
+title = "Fresh"
+done
+== SVGStyleElement.type
+type = ""
+done
+== SVGSymbolElement.preserveAspectRatio
+preserve_aspect_ratio = SVGAnimatedPreserveAspectRatio
+done
+== SVGSymbolElement.viewBox
+view_box = SVGAnimatedRect
+done
+== SVGTextContentElement.getCharNumAtPosition
+! NotSupportedError: SVGTextContentElement.getCharNumAtPosition needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getComputedTextLength
+! NotSupportedError: SVGTextContentElement.getComputedTextLength needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getEndPositionOfChar
+! NotSupportedError: SVGTextContentElement.getEndPositionOfChar needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getExtentOfChar
+! NotSupportedError: SVGTextContentElement.getExtentOfChar needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getNumberOfChars
+! NotSupportedError: SVGTextContentElement.getNumberOfChars needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getRotationOfChar
+! NotSupportedError: SVGTextContentElement.getRotationOfChar needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getStartPositionOfChar
+! NotSupportedError: SVGTextContentElement.getStartPositionOfChar needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.getSubStringLength
+! NotSupportedError: SVGTextContentElement.getSubStringLength needs the Layout engine (the boxlayout crate): add MARGEN_ENGINE_STYLE and MARGEN_ENGINE_LAYOUT to the window's engines
+== SVGTextContentElement.lengthAdjust
+length_adjust = SVGAnimatedEnumeration
+done
+== SVGTextContentElement.selectSubString
+! IndexSizeError: The index is not in the allowed range.
+== SVGTextContentElement.textLength
+text_length = SVGAnimatedLength
+done
+== SVGTextPathElement.href
+href = SVGAnimatedString
+done
+== SVGTextPathElement.method
+method = SVGAnimatedEnumeration
+done
+== SVGTextPathElement.side
+side = SVGAnimatedEnumeration
+done
+== SVGTextPathElement.spacing
+spacing = SVGAnimatedEnumeration
+done
+== SVGTextPathElement.startOffset
+start_offset = SVGAnimatedLength
+done
+== SVGTextPositioningElement.dx
+dx = SVGAnimatedLengthList
+done
+== SVGTextPositioningElement.dy
+dy = SVGAnimatedLengthList
+done
+== SVGTextPositioningElement.rotate
+rotate = SVGAnimatedNumberList
+done
+== SVGTextPositioningElement.x
+x = SVGAnimatedLengthList
+done
+== SVGTextPositioningElement.y
+y = SVGAnimatedLengthList
+done
+== SVGTransform.angle
+angle = 0.0
+done
+== SVGTransform.matrix
+matrix = SVGMatrix
+done
+== SVGTransform.setMatrix
+done
+== SVGTransform.setRotate
+kind = 4
+done
+== SVGTransform.setScale
+kind = 3
+done
+== SVGTransform.setSkewX
+kind = 5
+done
+== SVGTransform.setSkewY
+kind = 6
+done
+== SVGTransform.setTranslate
+kind = 2
+done
+== SVGTransform.type
+type = 1
+done
+== SVGTransformList.appendItem
+count = 3
+done
+== SVGTransformList.clear
+done
+== SVGTransformList.consolidate
+result = SVGTransform
+done
+== SVGTransformList.createSVGTransformFromMatrix
+result = SVGTransform
+done
+== SVGTransformList.getItem
+value = 2
+done
+== SVGTransformList.initialize
+count = 1
+done
+== SVGTransformList.insertItemBefore
+count = 3
+done
+== SVGTransformList.length
+length = 2
+done
+== SVGTransformList.numberOfItems
+number_of_items = 2
+done
+== SVGTransformList.removeItem
+old = SVGTransform
+count = 1
+done
+== SVGTransformList.replaceItem
+count = 2
+done
+== SVGTransformList.setItem
+count = 2
+done
+== SVGUseElement.height
+height = SVGAnimatedLength
+done
+== SVGUseElement.href
+href = SVGAnimatedString
+done
+== SVGUseElement.width
+width = SVGAnimatedLength
+done
+== SVGUseElement.x
+x = SVGAnimatedLength
+done
+== SVGUseElement.y
+y = SVGAnimatedLength
+done
+== SVGViewElement.preserveAspectRatio
+preserve_aspect_ratio = SVGAnimatedPreserveAspectRatio
+done
+== SVGViewElement.viewBox
+view_box = SVGAnimatedRect
+done
+== SVGViewElement.zoomAndPan
+zoom_and_pan = 2
+done
 == ScrollTimeline.axis
 done
 == ScrollTimeline.constructor
@@ -3229,7 +4712,7 @@ done
 kind = "text/css"
 done
 == StyleSheetList.length
-length = 1
+length = 2
 done
 == StyleSheetList.namedItem
 sheet = CSSStyleSheet
@@ -3531,4 +5014,10 @@ color = "rgb(0, 128, 0)"
 done
 == Cache.constructor
 from_cache = True
+done
+== SVGPathElement.setPathData
+commands = 2 items
+done
+== SVGPathElement.getPathSegmentAtLength
+letter = "L"
 done

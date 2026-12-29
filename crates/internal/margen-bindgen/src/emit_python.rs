@@ -16,7 +16,7 @@ use crate::idl::Value;
 use crate::model::{value_is_null, Model};
 use crate::naming;
 use crate::plan::{FnKind, Function, Param, Plan};
-use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, Scope, KEYFRAMES, PROMISES_OF_ANIMATION};
+use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, object_or_dictionary, Scope, KEYFRAMES, PROMISES_OF_ANIMATION};
 use crate::types::{Ty, Union};
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -162,6 +162,7 @@ fn result(t: &Ty, x: &str) -> String {
             Ty::Dictionary(n) => format!("{}.take_list({x}, _c.{}_free)", result_table(n), abi::array(e)),
             _ => unreachable!("no function returns this sequence"),
         },
+        Ty::Dictionary(n) if nullable => format!("{}.take({x}) if {x}.{}.data else None", result_table(n), abi::null_mark(n)),
         Ty::Dictionary(n) => format!("{}.take({x})", result_table(n)),
         _ if nullable => format!("take_optional({x})"),
         _ => x.to_string(),
@@ -180,6 +181,7 @@ fn copied(t: &Ty) -> String {
         Ty::Sequence(e) => match &**e {
             Ty::Interface(n) => format!("lambda x: {n}._borrow_all(x)"),
             Ty::Dictionary(n) => format!("lambda x: {}.copy_list(x)", result_table(n)),
+            Ty::Float { double: true, .. } => "copy_numbers".into(),
             e => unreachable!("no returned dictionary has a list of {e}"),
         },
         _ if nullable => "take_optional".into(),
@@ -222,6 +224,7 @@ pub(crate) fn literal(v: &Value) -> String {
         "true" => "True".into(),
         "false" => "False".into(),
         "null" | "{}" => "None".into(),
+        "NaN" => "float(\"nan\")".into(),
         "[]" => "()".into(),
         s => s.to_string(),
     }
@@ -392,7 +395,7 @@ fn method(o: &mut String, s: &Scope, name: &str, fs: &[&Function]) {
     let constructor = fs[0].kind == FnKind::Constructor;
     let longest = fs.last().expect("a method has a function");
     if let [options, values] = fs {
-        if !constructor && !values.is_static && !is_beginning_of(options, values) && differs_in_count(options, values) && options.params.len() == 1 && keyword_dictionary(options).is_some() {
+        if !constructor && !values.is_static && !is_beginning_of(options, values) && (differs_in_count(options, values) || object_or_dictionary(options, values)) && options.params.len() == 1 && keyword_dictionary(options).is_some() {
             return options_or_values(o, name, options, values);
         }
     }
@@ -494,7 +497,7 @@ fn converter(t: &Ty) -> String {
 fn abi_module(s: &Scope) -> String {
     let mut o = String::new();
     let _ = writeln!(o, "\"\"\"The C ABI of the web APIs for ctypes: the structs of the web API's headers (margen/dom.h and the others) and the signature of\nevery function.\n\n{}\n\"\"\"\n", emit_c::BANNER);
-    o.push_str("import ctypes\nfrom ctypes import c_bool, c_double, c_int16, c_int32, c_size_t, c_uint16, c_uint32, c_void_p\n\n");
+    o.push_str("import ctypes\nfrom ctypes import c_bool, c_double, c_float, c_int16, c_int32, c_size_t, c_uint16, c_uint32, c_void_p\n\n");
     o.push_str("from ._runtime import Array, OptionalBool, OptionalF64, OptionalU32, OwnedString, Slice, Str\n");
     let mut structs: BTreeMap<String, String> = BTreeMap::new();
     let mut unions: Vec<(String, Vec<(String, String)>)> = Vec::new();
@@ -644,7 +647,7 @@ is what the web platform specifies. An options dictionary at the end of a call i
 A failing call raises `margen.DOMException` or a subclass. The types are in web.pyi.
 """
 
-from ctypes import byref, c_bool, c_double, c_int16, c_int32, c_uint16, c_uint32, c_void_p
+from ctypes import byref, c_bool, c_double, c_float, c_int16, c_int32, c_uint16, c_uint32, c_void_p
 from typing import Callable, Literal
 
 from . import _web_abi as abi
@@ -655,7 +658,7 @@ from ._runtime import (
     optional_handle_arg, optional_str_arg, str_arg, str_or_empty_arg, str_slice_arg, take_handle_array, take_nullable_string, take_optional, take_string, take_string_array, wrap, wrap_new,
 )
 from ._keyframes import ComputedKeyframe, Keyframe, PropertyIndexedKeyframes, keyframes_arg, keyframes_from
-from ._results import ResultDictionary, copy_nullable_string, copy_string, copy_union, dictionary_slice_arg, value_or_members
+from ._results import ResultDictionary, copy_nullable_string, copy_numbers, copy_string, copy_union, dictionary_slice_arg, value_or_members
 
 _c = Library(abi.SIGNATURES)
 "#,
@@ -920,7 +923,9 @@ fn stubs(s: &Scope) -> String {
         for (web, g) in s.members(&name) {
             let n = ident(&web);
             if let Some(f) = g.getter {
-                let _ = writeln!(o, "    @property\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
+                // Another type than in the parent, and read-only where the parent's can be set: mypy counts these as two mistakes.
+                let (read_only, retyped) = if s.retypes_parent(&name, &web, f) { ("  # type: ignore[misc]", "  # type: ignore[override]") } else { ("", "") };
+                let _ = writeln!(o, "    @property{read_only}\n    def {n}(self) -> {}:{retyped}\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
             }
             if let Some(f) = g.setter.or_else(|| g.getter.and_then(|f| s.forwarded(f))) {
                 let _ = writeln!(o, "    @{n}.setter\n    def {n}(self, value: {}) -> None: ...", hint(&f.params[0].ty, false));

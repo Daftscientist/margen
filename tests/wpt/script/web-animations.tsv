@@ -246,7 +246,7 @@ responsive/assorted-lengths.html	10/10	3owkCX8nEEiiHyV4I7vDLo2zWcJKkcjUmU3mrSyy
 responsive/background-position-responsive.html	2/2	8CWXkcEF
 responsive/backgroundPosition.html	1/1	rZqq
 responsive/backgroundSize.html	1/1	Qlng
-responsive/baselineShift.html	0/2	JX_Lw5QS
+responsive/baselineShift.html	2/2	JX_Lw5QS
 responsive/borderImageWidth.html	1/1	Qlng
 responsive/borderRadius.html	2/2	4wP_CjmB
 responsive/borderWidth.html	2/2	6jlzArmT
@@ -274,9 +274,7 @@ responsive/shapeOutside.html	2/3	BCv8tWh1
 responsive/strokeDasharray.html	1/1	9DFq
 responsive/text-size-adjust.html	0/1	mDxL
 responsive/textIndent.html	2/2	YQcTx6oK
-responsive/to-color-change.html	11/13	O9_oP84bcSiGkdi1njtur2s_tr_qwZqUxF--xXTxyvvB
-	F	Fill color responsive to…olor changes~itcQ
-	F	Stroke color responsive …olor changes~jvOr
+responsive/to-color-change.html	13/13	O9_oP84bcSiGitcQjvOrkdi1njtur2s_tr_qwZqUxF--xXTxyvvB
 responsive/to-inherited-change.html	3/3	FNEOZgc7qTgR
 responsive/to-style-change.html	3/3	YBrUeBBUkudg
 responsive/transform.html	1/1	i7fM

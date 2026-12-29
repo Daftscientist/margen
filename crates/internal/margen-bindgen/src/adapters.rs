@@ -180,8 +180,8 @@ pub fn has_downcast(name: &str) -> bool {
 }
 
 /// How the glue checks that an object is of C++ class `class`, for the classes WebKit gives no `is<T>()` check (the
-/// HTML element classes shared by several tags, and a few events). `{x}` stands for the object, as a reference to the
-/// parent class. `None`: use `WTF::is<T>()`.
+/// HTML element classes shared by several tags, and a few events) and those whose check says something else than the
+/// interfaces do. `{x}` stands for the object, as a reference to the parent class. `None`: use `WTF::is<T>()`.
 pub fn type_check(class: &str) -> Option<String> {
     let tags = |names: &[&str]| names.iter().map(|t| format!("{{x}}.hasTagName(WebCore::HTMLNames::{t}Tag)")).collect::<Vec<_>>().join(" || ");
     Some(match class.trim_start_matches("WebCore::") {
@@ -194,6 +194,8 @@ pub fn type_check(class: &str) -> Option<String> {
         "HTMLUnknownElement" => "{x}.isHTMLUnknownElement()".to_string(),
         // RadioNodeList's type check is declared against LiveNodeList, not NodeList.
         "RadioNodeList" => "{x}.isLiveNodeList() && WTF::is<WebCore::RadioNodeList>(static_cast<const WebCore::LiveNodeList&>({x}))".to_string(),
+        // In WebCore a <clipPath> is a graphics element. In the API it is not one: `interface SVGClipPathElement : SVGElement`.
+        "SVGGraphicsElement" => "WTF::is<WebCore::SVGGraphicsElement>({x}) && !WTF::is<WebCore::SVGClipPathElement>({x})".to_string(),
         _ => return None,
     })
 }
@@ -215,6 +217,9 @@ pub fn extra_headers(_g: Group, group: &str) -> &'static [&'static str] {
             "ShadowRoot.h",
         ],
         "html" | "ui_events" => &["EventInterfaces.h", "HTMLNames.h"],
+        // SVGAnimatedLength and the other animated attributes are names for templates. The path data types are ours, and
+        // SVGPathElement.h only names them.
+        "svg" => &["SVGAnimatedPropertyImpl.h", "SVGPathData.h"],
         "web_animations" => &["CSSNumericValue.h", "NodeDocument.h", "WebAnimationTime.h"],
         _ => &[],
     }

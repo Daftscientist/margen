@@ -113,6 +113,8 @@ On 2026-12-29 `margen` went over again, from 414,376 to 450,790 bytes. A `Window
 
 On 2026-12-29 `cssstyle` grew from 18,455,196 to 18,766,172 bytes and went 6,040 bytes over its limit of 18,760,132. It now has typed values for transforms, images and calculations, style sheets of shadow roots, and the user's preferences and pointers for media queries (#231). Its limit is 19,704,481 bytes, 5% above.
 
+The same day four more went over. `svgdom` grew from about 14,886,000 to 19,295,868 bytes: it now holds the generated web API of the SVG interfaces, and SVG 2's path data (#234). `animtimeline` grew from 3,705,130 to 4,219,248 bytes, for scroll timelines, timeline ranges and animations on a layout (#233). `margen-bindgen` (6,846,864 bytes) and `margen-docgen` (6,498,660 bytes) grew with the SVG interfaces. Their limits are 20,260,662, 4,430,211, 7,189,208 and 6,823,593 bytes, 5% above.
+
 ## Reproduce and review a change
 
 Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):

@@ -120,7 +120,7 @@ The DOM crates' tests pass ([plans/stage1-link.md](plans/stage1-link.md), "The t
 
 | What | Status |
 |---|---|
-| SVG filter primitives without a render layer | `filterEffect()` of an `feBlend`, `feFlood`, ... element is null, and its attribute changes update no effect, when only the DOM crates are linked: the effects are built in the render layer (`SVGFilterEffectBuilder`, `webkit/`), as they were only ever built for a renderer. Designed. Removed for a program when the render layer is in a crate (Stage 3). |
+| ~~SVG filter primitives without a render layer~~ | ~~`filterEffect()` of an `feBlend`, `feFlood`, ... element is null, and its attribute changes update no effect, when only the DOM crates are linked: the effects are built in the render layer (`SVGFilterEffectBuilder`, `webkit/`), as they were only ever built for a renderer. Designed. Removed for a program when the render layer is in a crate (Stage 3).~~ **Settled** (2026-12-28): the attributes are complete in `svgdom`, and building effects is painting ([DECISIONS.md](DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete)). See "SVG DOM (2026-12-28)" below. |
 | The DOM layers the crates leave null (style, render, animation, link loading, cross-origin access control, meta charset parser, editor notifications) | In the DOM crates these give the answers of the null implementations in `domtree`'s `DOMLayerRegistry.cpp`, which are those of a document with no style, renderer or frame. `registerEngineDOMLayers()` registers them in the integrated engine. Removed layer by layer as each layer's crate registers its own (the pattern `markdom` and `svgdom` now follow). |
 
 ## One engine thread (2026-12-17)
@@ -627,7 +627,7 @@ Per-file licences, `MIT OR Apache-2.0` for the project's own code, the LGPL guid
 
 ## Bindings on the real engine (2026-12-22)
 
-The generated web API is compiled into `domtree`, `markdom` and `cssstyle`; the `margen` crate adds the `Window` and builds `libmargen.so`; Rust, C, C++, Python and Bun have the whole generated API and run two conformance suites against it (34 cases for how a binding behaves, 33 for selectors, text, the tree, styles and the CSS object model), on GitHub's runners in the bindings workflow's engine job ([DECISIONS.md](DECISIONS.md), "the language bindings run on the real engine"). Nothing was stubbed to make them pass. This is what the public API of [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) asks for and the code does not do yet, each with the work that removes it.
+The generated web API is compiled into `domtree`, `markdom` and `cssstyle`; the `margen` crate adds the `Window` and builds `libmargen.so`; Rust, C, C++, Python and Bun have the whole generated API and run two conformance suites against it (34 cases for how a binding behaves, 40 for selectors, text, the tree, styles, the CSS object model and SVG), on GitHub's runners in the bindings workflow's engine job ([DECISIONS.md](DECISIONS.md), "the language bindings run on the real engine"). Nothing was stubbed to make them pass. This is what the public API of [BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21) asks for and the code does not do yet, each with the work that removes it.
 
 | What | Status | Owner |
 |---|---|---|
@@ -1138,3 +1138,22 @@ What the package `gap-decorations` leaves out of [CSS Gap Decorations](https://d
 | Flex containers inside columns | A gap ends at the break. Forced breaks between flex items (`break-before: column`) have no effect, and an item whose first line does not fit is cut instead of moved ([group 171](plans/gaps/css-gap-decorations.md)). |
 | Grid lanes inside columns | The columns clip the rules, which get no insets there; the gaps between the items of a lane keep their size there. |
 | Columns that stack in the block direction (`-webkit-column-axis`) | WebKit's own property, which the specification does not know. The rules between such columns are drawn as before: one for each gap from edge to edge, with the width, style and colour lists, without insets and breaks. |
+
+## SVG DOM (2026-12-28)
+
+What the package `svgdom-complete` leaves out of the SVG DOM. Every open limit, with the package it belongs to, is in [plans/svgdom-complete.md](plans/svgdom-complete.md); the reasons are in [DECISIONS.md](DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete).
+
+| What | Status |
+|---|---|
+| The effects of filter primitives (`feBlend`, `feFlood` and the rest) in a program made from the crates | `svgdom` holds, parses and changes everything an effect is built from. The effects draw, so painting builds them: `SVGFilterEffectBuilder.cpp` and `FilterPainting.cpp`, still in `webkit/`, for `paintcompose` |
+| `isPointInFill()` and `isPointInStroke()` in a `Window` | Refused with `NotSupportedError`. Whether a point is inside a path is known to the drawing library only, which a program without painting does not have. They answer in the whole engine |
+| `getBBox()`, `getCTM()`, `getScreenCTM()` and the text metrics (`getComputedTextLength()` and the like) without the Layout engine | Refused with `NotSupportedError`: the answers come from layout |
+| The clock of SVG's own animations (`pauseAnimations()`, `beginElement()` and the like) | Not in the API: SMIL is off ([PROJECT.md](PROJECT.md)), so the calls could do nothing |
+| `SVGPathSeg` and the lists of them, `SVGViewSpec`, `SVGFontElement`, `SVGTRefElement` | Not in the API: SVG 2 removed them. `getPathData()` and `setPathData()` take the place of the first |
+| `transform`, `gradientTransform` and `patternTransform` in the computed style | The attributes transform the drawing, but the computed `transform` does not show them, except on an outermost `<svg>` |
+| The `referrerpolicy` of an SVG `<image>` | The API reads and writes it. The image loader does not look at it yet: it asks HTML images only (`ImageLoader.cpp` in `domtree`; loading belongs to `loader-2`) |
+| `SVGImageElement.decode()` | Not in the API: it gives a promise ([BINDINGS.md](BINDINGS.md#14-promise-returning-members)) |
+| The path command `B` (bearing) | An error in the path data, as in every browser |
+| An arc with a radius of 0 in `getPathData()` | Comes back as the line it draws: WebKit's path parser reads it as one |
+
+Older rows about SVG that are not `svgdom`'s to settle: animations of SVG elements outside an `<svg>` (`animtimeline`), `color-interpolation-filters` without a renderer in a program without the composer (`stylecompose`), SVG documents by URL (`loader-2`, which gives `CachedSVGDocument.cpp` a crate), the outline of a stroke and drawing through the `Window` (`paintcompose`), masks and clip paths (`paintcompose`, group 129).

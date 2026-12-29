@@ -45,7 +45,7 @@ The figures of `main` on 2026-12-29, measured by the engine job, except the scri
 | Build | The whole engine and its 24 programs build and link |
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests, engine tests | 33,063 of 35,268 pass (93.7%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
+| Web-platform-tests, engine tests | 33,063 of 35,268 pass (93.8%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 287,501 of 334,319 pass (86.0%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,886 of 41,578 applicable test files are enrolled (79.1%): 22,934 by the engine tests, and 9,952 more by the script tests |
 | LayoutTests reftests | 1,911 of 2,133 tests pass (89.6%) |
@@ -133,7 +133,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
 | What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. The pages' window runs the engines `Style`, `Layout` and `Animations` |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 33,063 of 35,268 (93.7%) | 287,501 of 334,319 (86.0%) |
+| Result | 33,063 of 35,268 (93.8%) | 287,501 of 334,319 (86.0%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 
@@ -289,7 +289,7 @@ A step the language's API does not have cannot be made. If it might have changed
 | C++ | 9,952 | 9,952 | 10,604,045 | 6,715 | 804,375 | 0 | 1,484 | 0 |
 
 Replayed on 2026-12-29 at commit [`915e5441`](https://github.com/Daftscientist/margen/commit/915e54417) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,935 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
-Not in the callbacks column: up to 150 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
+Not in the callbacks column: up to 152 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:

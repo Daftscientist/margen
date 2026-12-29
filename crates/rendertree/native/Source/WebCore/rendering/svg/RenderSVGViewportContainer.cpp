@@ -100,7 +100,7 @@ bool RenderSVGViewportContainer::needsHasSVGTransformFlags() const
     if (isOutermostSVGViewportContainer()) {
         if (useSVGSVGElement->useCurrentView())
             return true;
-        if (!useSVGSVGElement->currentTranslateValue().isZero() || useSVGSVGElement->renderer()->style().usedZoom() != 1)
+        if (!useSVGSVGElement->currentTranslateValue().isZero() || useSVGSVGElement->currentScaleForRenderer() != 1 || useSVGSVGElement->renderer()->style().usedZoom() != 1)
             return true;
         // Need transform flags when the SVG root has a non-zero content box location
         // (e.g., due to border or padding), so that the content box offset is propagated
@@ -144,9 +144,10 @@ void RenderSVGViewportContainer::updateLayerTransform()
         if (auto translation = useSVGSVGElement->currentTranslateValue(); !translation.isZero())
             m_supplementalLayerTransform.translate(translation);
 
-        // Handle zoom - take effective zoom from outermost <svg> element.
+        // Handle zoom - take effective zoom from outermost <svg> element, and the scale that scripts set with currentScale.
         CheckedRef svgRoot = downcast<RenderSVGRoot>(*useSVGSVGElement->renderer());
-        if (auto scale = svgRoot->style().usedZoom(); scale != 1) {
+        auto zoom = svgRoot->style().usedZoom();
+        if (auto scale = zoom * useSVGSVGElement->currentScaleForRenderer(); scale != 1) {
             // The outermost viewport container is positioned at the content box origin
             // (border + padding offset from the SVG root's border box). In paintLayerByApplyingTransform(),
             // the layer's positional offset is applied via translateRight AFTER the supplemental transform.
@@ -162,8 +163,10 @@ void RenderSVGViewportContainer::updateLayerTransform()
                 m_supplementalLayerTransform.translate(-cbx, -cby);
             } else
                 m_supplementalLayerTransform.scale(scale);
-            viewportSize.scale(1.0 / scale);
         }
+        // The drawing still fits the same viewport: currentScale magnifies the result.
+        if (zoom != 1)
+            viewportSize.scale(1.0 / zoom);
     } else if (!m_viewport.location().isZero())
         m_supplementalLayerTransform.translate(m_viewport.location());
 

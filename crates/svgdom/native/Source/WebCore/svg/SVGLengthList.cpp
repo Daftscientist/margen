@@ -33,8 +33,7 @@ namespace WebCore {
 
 bool SVGLengthList::parse(StringView value)
 {
-    clearItems();
-
+    Vector<SVGLengthValue> values;
     bool parsingSucceeded = readCharactersForParsing(value, [&](auto buffer) {
         skipOptionalSVGSpaces(buffer);
 
@@ -51,13 +50,15 @@ bool SVGLengthList::parse(StringView value)
             if (parseError != SVGParsingError::None)
                 return false;
 
-            append(SVGLength::create(WTF::move(length)));
+            values.append(WTF::move(length));
             skipOptionalSVGSpacesOrDelimiter(buffer);
         }
 
         return buffer.atEnd();
     });
-    if (!parsingSucceeded)
+    if (parsingSucceeded)
+        setValuesKeepingItems(WTF::move(values));
+    else
         clearItems();
     return parsingSucceeded;
 }
