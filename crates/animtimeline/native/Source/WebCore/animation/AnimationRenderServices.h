@@ -39,7 +39,7 @@ struct AnimationStickyConstraints {
     float rightOffset { 0 };
 };
 
-// The scroll position of a scroll timeline's source, in CSS pixels.
+// The scroll position of a scroll timeline's source, in the pixels of the layout: CSS pixels times the zoom.
 struct AnimationScrollOffsets {
     FloatPoint scrollOffset;
     FloatPoint maximumScrollOffset;
@@ -58,7 +58,8 @@ struct HostScrollContainer {
 
 // What a view timeline measures along its axis: the scroll position and visible size of the subject's scroll
 // container, and the subject's offset from the container's padding box (positioning included, transforms and sticky
-// offsets left out) and size, in CSS pixels.
+// offsets left out) and size, in the pixels of the layout. (This class cannot leave the sticky offset out of a box it takes
+// from a layout.)
 struct ViewTimelineSubjectGeometry {
     float scrollOffset { 0 };
     float maximumScrollOffset { 0 };
@@ -93,10 +94,10 @@ public:
 
     // Boxes.
 
-    // Whether the target has a box (a renderer). Without a render tree the answer comes from the styles that exist: an element
+    // Whether the target has a box (a renderer). Without installed services the answer comes from the styles that exist: an element
     // whose style is not resolved yet may have one.
     virtual bool hasBox(const Styleable&) const;
-    // Whether the target is being rendered (HTML's definition: it has a box). Without a render tree the answer comes
+    // Whether the target is being rendered (HTML's definition: it has a box). Without installed services the answer comes
     // from style: a connected element that is not display: none or display: contents, in no display: none subtree.
     virtual bool isBeingRendered(const Styleable&) const;
     // The style the target's box has (renderer style: the animated style of the last style update), or null.

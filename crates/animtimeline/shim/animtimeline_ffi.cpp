@@ -322,7 +322,7 @@ private:
 extern "C" {
 
 // Registers the animation layer with the DOM layer registry: documents then have a timeline, elements keep their
-// animations, and style resolved without a render tree runs the animation steps of a style change event. Called once,
+// animations, and style that is resolved when it is read runs the animation steps of a style change event. Called once,
 // by the Rust side's ANIMATION_LAYER initializer on the engine thread, after the style layer. The integrated engine
 // registers the same layer (registerEngineDOMLayers()).
 void margen_animtimeline_register_layer()
@@ -403,10 +403,10 @@ size_t margen_animtimeline_list(Node* node, WebAnimation*** out)
     *out = nullptr;
     Vector<Ref<WebAnimation>> animations;
     if (RefPtr document = documentOf(node)) {
-        DocumentAnimationExtension::resolveStyleWithoutRenderTree(*document);
+        DocumentAnimationExtension::resolveStyle(*document);
         animations = document->getAnimations();
     } else if (RefPtr element = dynamicDowncast<Element>(node)) {
-        DocumentAnimationExtension::resolveStyleWithoutRenderTree(protect(element->document()));
+        DocumentAnimationExtension::resolveStyle(protect(element->document()));
         animations = element->getAnimations({ });
     }
     if (animations.isEmpty())

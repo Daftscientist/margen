@@ -66,7 +66,7 @@ public:
     static AnimationTimelinesController* timelinesController(Document&);
     static StyleOriginatedTimelinesController* styleOriginatedTimelinesController(Document&);
 
-    // Whether style resolved without a render tree runs the document's animations. It does unless the program that made the
+    // Whether style that no style composer drives runs the document's animations. It does unless the program that made the
     // document turned it off (a window whose engines do not include Animations): then CSS animations and transitions are
     // computed values only, as they are without an animation layer.
     static bool runsAnimations(Document&);
@@ -77,18 +77,18 @@ public:
     static bool keepsLayout(Document&);
     static void setKeepsLayout(Document&, bool);
 
-    // A style change event for the whole of a document without a render tree: the computed style of every element that is
-    // not in a display: none subtree, and of its pseudo-elements, resolved where it is missing or out of date. Resolving a
-    // style is what starts and stops CSS animations and transitions (the style tree resolver does it for a rendered document
-    // in each rendering update).
-    static void resolveStyleWithoutRenderTree(Document&);
+    // A style change event for the whole document. Resolving a style is what starts and stops CSS animations and transitions.
+    // The style composer does it in the document's style update. A document that no composer drives (isRendererFree()) has no
+    // style update, whether a program built a render tree for it or not: there it is the computed style of every element that is
+    // not in a display: none subtree, and of its pseudo-elements, resolved where it is missing or out of date.
+    static void resolveStyle(Document&);
 
     // The style change event a member of an animation makes before it answers, so that the answer is that of the style as it
-    // is now: the document's style update and, for a document without a render tree whose time a host moves, the above,
-    // unless no style can have changed since the last one.
+    // is now: the above, but in a document that no composer drives only when a host moves its time and a style can have changed
+    // since the last one.
     static void updateStyle(Document&);
-    // Whether a style can have changed since the last such event, in a document that gets them: the next style that is read
-    // begins one. The style tree resolver makes the events of a document with a render tree.
+    // Whether a style can have changed since the last such event, in a document that gets them from here: the next style that is
+    // read begins one. The style composer makes the events of the documents it drives.
     static bool styleChangeEventIsDue(Document&);
     // Whether a style of the document names a transition, an animation or a timeline. While none does, reading the style of an
     // element is no event for the others: there is nothing that could start, and a large document would be resolved for each
@@ -122,7 +122,7 @@ private:
     bool m_runsAnimations { true };
     bool m_keepsLayout { false };
     bool m_isResolvingStyle { false };
-    // How often the document's computed styles had been discarded at the last style change event without a render tree.
+    // How often the document's computed styles had been discarded at the last style change event made here.
     std::optional<uint64_t> m_resolvedStyleGeneration;
     // The same count when no style named an animation; once one did, that is not asked again.
     std::optional<uint64_t> m_generationWithoutStyleOriginatedAnimations;
@@ -149,7 +149,7 @@ public:
     static void setResolver(Resolver);
     static ElementAnimationExtension* resolve(const Element&);
 
-    // Without a render tree, the style the animation layer last produced for the element or one of its pseudo-elements
+    // In a document without a style composer, the style the animation layer last produced for the element or one of its pseudo-elements
     // (animations applied): the before-change style of its next style change event, which a renderer holds otherwise.
     // Kept apart from the animation data so that an element without animations does not look as if it may have some.
     std::unique_ptr<const Style::ComputedStyle> takeRendererFreeStyle(const std::optional<Style::PseudoElementIdentifier>&);
@@ -191,7 +191,7 @@ public:
     void customPropertyRegistrationDidChange(Document&, const AtomString& name) final;
     ComputedStyleHandle animateRendererFreeStyle(Element&, const std::optional<Style::PseudoElementIdentifier>&, ComputedStyleHandle&&, const Style::ResolutionContext&) final;
 
-    // Whether a style without a render tree is being animated (animateRendererFreeStyle): the animations it creates or
+    // Whether a style that no style composer drives is being animated (animateRendererFreeStyle): the animations it creates or
     // updates must not discard the computed styles being resolved.
     static bool isAnimatingRendererFreeStyle();
 };

@@ -20,16 +20,16 @@
 //! assert_eq!(cssstyle::computed_value(&p, "opacity").unwrap(), "0.25");
 //! ```
 //!
-//! # Without a render tree
+//! # Style and layout
 //!
-//! There is no render tree, layout or compositor here. Animations run on style alone: an element is "being rendered" when its
+//! This crate has no layout and no compositor. Animations run on style alone: an element is "being rendered" when its
 //! style gives it a box, and no animation runs on a compositing layer. The first style you read after a change is a style change
 //! event for the whole document, as in a browser: it starts the transitions and animations of every element and pseudo-element at
 //! the same moment.
 //!
-//! Scroll and view timelines, and percentages in a `transform`, need the geometry of the document. The crate takes it from the
-//! render tree when a crate above laid the document out, or from you: [`set_scroll_container`] and [`set_box`]. With neither, scroll
-//! and view timelines are inactive.
+//! Scroll and view timelines, and percentages in a `transform`, need the geometry of the document. The crate takes it from you
+//! ([`set_scroll_container`] and [`set_box`]), or else from the last layout of a document that a crate above laid out, such as
+//! `boxlayout` with its `TreeLayout`. With neither, scroll and view timelines are inactive.
 //!
 //! # When to update
 //!
@@ -90,7 +90,7 @@ pub mod web {
 
 /// This crate's animation layer, registered with the DOM's layer registry on the [engine thread](margen_wtf::engine)
 /// before the crate's first call, after the style layer ([`cssstyle::STYLE_LAYER`]). With it, documents have a timeline,
-/// elements keep their animations, and every style resolved without a render tree starts, updates and applies the
+/// elements keep their animations, and every style that is resolved when it is read starts, updates and applies the
 /// element's animations. Ensure it before the first style of a document is read, so that no style change event is
 /// missed. The integrated engine registers the same layer.
 pub static ANIMATION_LAYER: Initializer = Initializer::new("animtimeline: the animation layer", register_animation_layer);

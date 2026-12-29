@@ -224,7 +224,7 @@ typedef struct margen_animtimeline_computed_keyframe {
 
 /*
  * Registers the animation layer with the DOM layer registry: documents then have a timeline, elements keep their
- * animations, and style resolved without a render tree runs the animation steps of a style change event. Called once,
+ * animations, and style that is resolved when it is read runs the animation steps of a style change event. Called once,
  * by the Rust side's ANIMATION_LAYER initializer on the engine thread, after the style layer. The integrated engine
  * registers the same layer (registerEngineDOMLayers()).
  */

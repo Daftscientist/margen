@@ -25,6 +25,7 @@
 #include "ShadowRoot.h"
 #include "StyleAdjuster.h"
 #include "PropertyCascade.h"
+#include "RendererFreeDocumentUpdateDriver.h"
 #include "ResolvedStyle.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleBuilder.h"
@@ -241,7 +242,7 @@ static void forgetAnimatedStyles(Element& element, ForgetFor forgetFor = ForgetF
         extension->takeRendererFreeStyle(identifier);
 }
 
-// What the teardown of renderers does in a document that has them, for what is in an element with display: none: its
+// What the teardown of renderers does in a document that the style composer drives, for what is in an element with display: none: its
 // pseudo-elements and its descendants. An animation of the element itself may be the one that hides or shows it.
 static void cancelAnimationsInUndisplayedElement(Element& undisplayed)
 {
@@ -252,8 +253,13 @@ static void cancelAnimationsInUndisplayedElement(Element& undisplayed)
     }
 }
 
-void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& document)
+void DocumentAnimationExtension::resolveStyle(Document& document)
 {
+    if (!isRendererFree(document)) {
+        document.updateStyleIfNeeded();
+        return;
+    }
+
     auto& style = DOMLayerRegistry::style();
     auto& extension = ensure(document);
     SetForScope resolving(extension.m_isResolvingStyle, true);
@@ -293,7 +299,7 @@ bool DocumentAnimationExtension::styleChangeEventIsDue(Document& document)
     // A document whose time a host moves gets the event; one that nothing drives (DOMImplementation.createHTMLDocument()) is
     // not displayed and has no animations of its style.
     auto* extension = resolve(document);
-    if (document.hasLivingRenderTree() || !extension || !extension->m_timelinesController || !extension->m_timelinesController->isDrivenByHost())
+    if (!isRendererFree(document) || !extension || !extension->m_timelinesController || !extension->m_timelinesController->isDrivenByHost())
         return false;
     // A program that reads many animations asks many times; there is nothing to do while no style can have changed. Nor
     // while the styles are being resolved: the event is going on.
@@ -372,7 +378,7 @@ ComputedStyleHandle DocumentAnimationExtension::resolveStyleOfDocumentAndElement
     Ref document = element.document();
     // Also for the read below: what an animation that ends during the event changes waits for the next one.
     SetForScope resolving(ensure(document).m_isResolvingStyle, true);
-    resolveStyleWithoutRenderTree(document);
+    resolveStyle(document);
     CheckedPtr style = DOMLayerRegistry::style().resolveComputedStyle(element, ResolveComputedStyleMode::Normal);
     return ComputedStyleHandle { style ? Style::ComputedStyle::clonePtr(*style).release() : nullptr };
 }
@@ -392,10 +398,8 @@ void DocumentAnimationExtension::forgetInheritedAfterChangeStyles()
 
 void DocumentAnimationExtension::updateStyle(Document& document)
 {
-    document.updateStyleIfNeeded();
-    // Without a render tree there is no style update.
-    if (styleChangeEventIsDue(document))
-        resolveStyleWithoutRenderTree(document);
+    if (!isRendererFree(document) || styleChangeEventIsDue(document))
+        resolveStyle(document);
 }
 
 void DocumentAnimationExtension::updateFromHost(Document& document, ReducedResolutionSeconds time)
@@ -403,7 +407,7 @@ void DocumentAnimationExtension::updateFromHost(Document& document, ReducedResol
     auto& extension = ensure(document);
     CheckedRef controller = extension.ensureTimelinesController();
     controller->updateAnimationsAndSendEventsFromHost(time);
-    resolveStyleWithoutRenderTree(document);
+    resolveStyle(document);
 
     if (controller->hasProgressBasedTimeline() || !extension.m_effectsThatDependOnReferenceBox.isEmptyIgnoringNullReferences()) {
         document.updateLayoutIgnorePendingStylesheets();
@@ -628,9 +632,9 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
 void DocumentAnimationLayer::elementWasRemoved(Element& element)
 {
     StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
-    // Its pseudo-elements have no renderer whose teardown would end their animations. An element that is put back, or moved,
+    // Without the style composer no teardown of renderers ends the animations of its pseudo-elements. An element that is put back, or moved,
     // starts no transition from the style it had before.
-    if (!element.document().hasLivingRenderTree())
+    if (isRendererFree(element.document()))
         forgetAnimatedStyles(element);
 }
 
@@ -685,11 +689,11 @@ void DocumentAnimationLayer::keyframesRuleDidChange(Document& document, const St
 void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 {
     Style::PseudoElementIdentifier backdrop { PseudoElementType::Backdrop };
-    bool hasLivingRenderTree = element.document().hasLivingRenderTree();
-    if (!hasLivingRenderTree || AnimationRenderServices::singleton().hasBackdropBox(element))
+    bool rendererFree = isRendererFree(element.document());
+    if (rendererFree || AnimationRenderServices::singleton().hasBackdropBox(element))
         StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable { element, backdrop });
     // The next backdrop of the element is a new one.
-    if (auto* extension = ElementAnimationExtension::resolve(element); extension && !hasLivingRenderTree)
+    if (auto* extension = ElementAnimationExtension::resolve(element); extension && rendererFree)
         extension->setRendererFreeStyle(backdrop, nullptr);
 }
 

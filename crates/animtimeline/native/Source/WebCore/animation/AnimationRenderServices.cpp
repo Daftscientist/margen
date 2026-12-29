@@ -15,7 +15,9 @@
 #include "HTMLBodyElement.h"
 #include "HTMLElement.h"
 #include "NodeDocument.h"
+#include "PseudoElement.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "StyleEnvironment.h"
 #include "Styleable.h"
 #include <wtf/NeverDestroyed.h>
 #include <wtf/WeakHashMap.h>
@@ -120,6 +122,22 @@ static bool isLaidOut(const Element& element)
     return element.document().hasLivingRenderTree() && element.renderer();
 }
 
+// The element whose box the layout knows: that of the target, or the one ::before and ::after have in the tree. The other
+// pseudo-elements have none, and the layout queries cannot name them.
+static RefPtr<const Element> laidOutElement(const Styleable& target)
+{
+    RefPtr<const Element> element = [&] -> const Element* {
+        if (!target.pseudoElementIdentifier)
+            return &target.element;
+        if (target.pseudoElementIdentifier->type == PseudoElementType::Before)
+            return target.element.beforePseudoElement();
+        if (target.pseudoElementIdentifier->type == PseudoElementType::After)
+            return target.element.afterPseudoElement();
+        return nullptr;
+    }();
+    return element && isLaidOut(*element) ? element : nullptr;
+}
+
 static DocumentLayoutQueries& layoutQueries(const Element& element)
 {
     return DOMLayerRegistry::render().layoutQueries(protect(element.document()));
@@ -131,24 +149,46 @@ static Element& mutableElement(const Element& element)
     return const_cast<Element&>(element);
 }
 
-std::optional<LayoutSize> AnimationRenderServices::borderBoxSize(const Styleable& target) const
+// The layout queries answer in CSS pixels, as the DOM members do: they divide by the zoom of the element they are asked about. The
+// runtime counts in the pixels of the layout, as the lengths of a style do, so that a box and its scroll container with another
+// zoom can be compared. This is the factor between the two.
+static float zoomForQueries(const Element& element)
 {
-    // Neither the program nor the DOM's questions about geometry can name a pseudo-element.
-    if (target.pseudoElementIdentifier)
-        return std::nullopt;
-    Ref element = target.element;
-    if (auto* geometry = hostGeometry(element); geometry && geometry->box)
-        return LayoutSize { geometry->box->size() };
-    if (!isLaidOut(element))
+    Ref document = element.document();
+    // These two stand for the viewport, which has the zoom of the page and not that of the element.
+    if (document->documentElement() == &element || document->scrollingElement() == &element) {
+        if (auto* environment = document->styleEnvironment())
+            return environment->pageZoomFactor() * environment->frameScaleFactor();
+        return 1;
+    }
+    return layoutQueries(element).usedZoom(element);
+}
+
+// The border box of an element that is laid out. Only a box has one: the renderer of an inline element or of an SVG shape is none.
+static std::optional<LayoutSize> laidOutBorderBoxSize(const Element& laidOut)
+{
+    auto& queries = layoutQueries(laidOut);
+    if (!queries.contentBoxWidth(laidOut))
         return std::nullopt;
 
     LayoutSize contentSize;
     LayoutSize logicalContentSize;
     LayoutSize logicalBorderBoxSize;
-    if (!layoutQueries(element).resizeObservationSizes(element, contentSize, logicalContentSize, logicalBorderBoxSize))
+    if (!queries.resizeObservationSizes(mutableElement(laidOut), contentSize, logicalContentSize, logicalBorderBoxSize))
         return std::nullopt;
-    CheckedPtr style = element->existingComputedStyle();
+    logicalBorderBoxSize.scale(queries.usedZoom(laidOut));
+    CheckedPtr style = laidOut.existingComputedStyle();
     return style && !style->writingMode().isHorizontal() ? logicalBorderBoxSize.transposedSize() : logicalBorderBoxSize;
+}
+
+std::optional<LayoutSize> AnimationRenderServices::borderBoxSize(const Styleable& target) const
+{
+    // The program cannot name a pseudo-element.
+    if (auto* geometry = hostGeometry(target.element); geometry && geometry->box && !target.pseudoElementIdentifier)
+        return LayoutSize { geometry->box->size() };
+    if (RefPtr laidOut = laidOutElement(target))
+        return laidOutBorderBoxSize(*laidOut);
+    return std::nullopt;
 }
 
 std::optional<TransformOperationData> AnimationRenderServices::transformOperationData(const Styleable& target) const
@@ -221,44 +261,50 @@ RefPtr<Element> AnimationRenderServices::nearestScrollContainer(const Styleable&
     return documentElement;
 }
 
-std::optional<AnimationScrollOffsets> AnimationRenderServices::scrollOffsets(const Element& source) const
+// How far the layout has scrolled an element, which may be one that cannot scroll.
+static HostScrollContainer laidOutScrollContainer(const Element& laidOut)
 {
-    auto geometry = [&] -> std::optional<HostScrollContainer> {
-        if (!isDisplayed(source))
-            return std::nullopt;
-        if (auto* geometry = hostGeometry(source); geometry && geometry->scrollContainer)
-            return geometry->scrollContainer;
-        if (!isLaidOut(source))
-            return std::nullopt;
-        if (source.document().scrollingElement() != &source && !isScrollContainer(source, source.existingComputedStyle()))
-            return std::nullopt;
-        auto& queries = layoutQueries(source);
-        auto& element = mutableElement(source);
-        return HostScrollContainer {
-            FloatPoint(queries.scrollLeft(element), queries.scrollTop(element)),
-            FloatSize(queries.clientWidth(element), queries.clientHeight(element)),
-            FloatSize(queries.scrollWidth(element), queries.scrollHeight(element)),
-        };
-    }();
-    if (!geometry)
-        return std::nullopt;
+    auto& queries = layoutQueries(laidOut);
+    auto& element = mutableElement(laidOut);
+    auto zoom = zoomForQueries(laidOut);
+    return {
+        FloatPoint(queries.scrollLeft(element), queries.scrollTop(element)).scaled(zoom),
+        FloatSize(queries.clientWidth(element), queries.clientHeight(element)).scaled(zoom),
+        FloatSize(queries.scrollWidth(element), queries.scrollHeight(element)).scaled(zoom),
+    };
+}
 
-    // scrollLeft and scrollTop count from where the content starts; a scroll offset counts from the left and from the top.
-    auto maximumOffset = FloatPoint { (geometry->scrollSize - geometry->clientSize).expandedTo({ }) };
-    auto offset = geometry->scrollPosition;
+// scrollLeft and scrollTop count from where the content starts; a scroll offset counts from the left and from the top.
+static AnimationScrollOffsets toScrollOffsets(const Element& source, const HostScrollContainer& geometry)
+{
+    auto maximumOffset = FloatPoint { (geometry.scrollSize - geometry.clientSize).expandedTo({ }) };
+    auto offset = geometry.scrollPosition;
     if (CheckedPtr style = source.existingComputedStyle()) {
         if (!style->writingMode().isAnyLeftToRight())
             offset.move(maximumOffset.x(), 0);
         if (!style->writingMode().isAnyTopToBottom())
             offset.move(0, maximumOffset.y());
     }
-    return AnimationScrollOffsets { offset, maximumOffset };
+    return { offset, maximumOffset };
+}
+
+std::optional<AnimationScrollOffsets> AnimationRenderServices::scrollOffsets(const Element& source) const
+{
+    if (!isDisplayed(source))
+        return std::nullopt;
+    if (auto* geometry = hostGeometry(source); geometry && geometry->scrollContainer)
+        return toScrollOffsets(source, *geometry->scrollContainer);
+    if (!isLaidOut(source))
+        return std::nullopt;
+    if (source.document().scrollingElement() != &source && !isScrollContainer(source, source.existingComputedStyle()))
+        return std::nullopt;
+    return toScrollOffsets(source, laidOutScrollContainer(source));
 }
 
 std::optional<ViewTimelineSubjectGeometry> AnimationRenderServices::viewTimelineSubjectGeometry(const Styleable& subject, bool isVertical) const
 {
     RefPtr container = nearestScrollContainer(subject);
-    if (!container || subject.pseudoElementIdentifier)
+    if (!container)
         return std::nullopt;
 
     // The document element stands for the viewport, which the scrolling element (the body of a page in quirks mode) scrolls.
@@ -271,21 +317,26 @@ std::optional<ViewTimelineSubjectGeometry> AnimationRenderServices::viewTimeline
     if (!offsets)
         return std::nullopt;
 
-    Ref element = subject.element;
     auto box = [&] -> std::optional<FloatRect> {
-        if (auto* geometry = hostGeometry(element); geometry && geometry->box)
+        if (auto* geometry = hostGeometry(subject.element); geometry && geometry->box && !subject.pseudoElementIdentifier)
             return geometry->box;
-        auto size = borderBoxSize(subject);
-        if (!size || !isLaidOut(*container))
+        RefPtr laidOut = laidOutElement(subject);
+        if (!laidOut || !isLaidOut(*container))
             return std::nullopt;
-        // Where the box is now without its transforms, and from that where it is when nothing is scrolled.
-        auto& queries = layoutQueries(element);
-        auto location = queries.localToAbsolute(element, { }, CoordinateTransforms::Ignore);
+        // Where the box is now without its transforms, and from that where it is when nothing is scrolled. What moves the box is how
+        // far the layout has scrolled, also when the program says that it scrolls the container itself.
+        auto& queries = layoutQueries(*laidOut);
+        // An inline element and an SVG shape have no border box, only the rectangle around what they draw.
+        FloatRect box = queries.absoluteBoundingBoxRect(*laidOut);
+        if (auto size = laidOutBorderBoxSize(*laidOut))
+            box = { queries.localToAbsolute(*laidOut, { }, CoordinateTransforms::Ignore), FloatSize { *size } };
         if (container != container->document().documentElement()) {
+            auto scrolled = toScrollOffsets(*container, laidOutScrollContainer(*container)).scrollOffset;
             auto containerLocation = queries.localToAbsolute(*container, { }, CoordinateTransforms::Ignore);
-            location.move(offsets->scrollOffset.x() - containerLocation.x() - queries.clientLeft(*container), offsets->scrollOffset.y() - containerLocation.y() - queries.clientTop(*container));
+            auto zoom = zoomForQueries(*container);
+            box.move(scrolled.x() - containerLocation.x() - queries.clientLeft(*container) * zoom, scrolled.y() - containerLocation.y() - queries.clientTop(*container) * zoom);
         }
-        return FloatRect { location, FloatSize { *size } };
+        return box;
     }();
     if (!box)
         return std::nullopt;
@@ -293,11 +344,11 @@ std::optional<ViewTimelineSubjectGeometry> AnimationRenderServices::viewTimeline
     auto clientSize = [&] -> FloatSize {
         if (auto* geometry = hostGeometry(*scrollingElement); geometry && geometry->scrollContainer)
             return geometry->scrollContainer->clientSize;
-        auto& queries = layoutQueries(*scrollingElement);
-        return FloatSize(queries.clientWidth(*scrollingElement), queries.clientHeight(*scrollingElement));
+        return laidOutScrollContainer(*scrollingElement).clientSize;
     }();
 
-    // No sticky positioning: it moves a box only while its container is scrolled, which is the work of whoever scrolls.
+    // No sticky positioning: the program gives a box as if nothing were stuck, and the layout queries do not say how far a box is
+    // moved because it sticks, so such a box counts where the layout has it.
     return ViewTimelineSubjectGeometry {
         .scrollOffset = isVertical ? offsets->scrollOffset.y() : offsets->scrollOffset.x(),
         .maximumScrollOffset = isVertical ? offsets->maximumScrollOffset.y() : offsets->maximumScrollOffset.x(),

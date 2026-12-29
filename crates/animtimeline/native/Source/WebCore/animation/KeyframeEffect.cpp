@@ -59,6 +59,7 @@
 #include "MutableStyleProperties.h"
 #include "PostResolutionCallbackScope.h"
 #include "PropertyAllowlist.h"
+#include "RendererFreeDocumentUpdateDriver.h"
 #include "ScriptDisallowedScope.h"
 #include "ScrollTimeline.h"
 #include "Settings.h"
@@ -128,10 +129,10 @@ static inline void invalidateElement(const std::optional<const Styleable>& style
     if (element->document().inStyleRecalc())
         return;
     element->invalidateStyleForAnimation();
-    // Without a render tree no style update follows the invalidation: the computed styles of the element and its
+    // Without the style composer no style update follows the invalidation: the computed styles of the element and its
     // descendants are discarded instead, so that the next read resolves them with the new animated values. Not while
     // such a style is being animated: the effect is then applied to the style being resolved.
-    if (element->document().hasLivingRenderTree() || DocumentAnimationLayer::isAnimatingRendererFreeStyle())
+    if (!isRendererFree(element->document()) || DocumentAnimationLayer::isAnimatingRendererFreeStyle())
         return;
     DocumentAnimationExtension::animatedStyleDidChange(element->document());
     // Nor while the style of another element is being resolved, which needs those of its ancestors: the rules of a shadow tree
@@ -1976,8 +1977,8 @@ const Style::ComputedStyle& KeyframeEffect::currentStyle() const
     if (auto target = targetStyleable()) {
         if (auto* boxStyle = AnimationRenderServices::singleton().boxStyle(*target))
             return *boxStyle;
-        // Without a render tree the style of the target is its computed style, when it has been resolved.
-        if (!target->element.document().hasLivingRenderTree()) {
+        // Without the style composer the style of the target is its computed style, when it has been resolved.
+        if (isRendererFree(target->element.document())) {
             if (auto* style = target->element.existingComputedStyle()) {
                 if (!target->pseudoElementIdentifier)
                     return *style;
