@@ -51,18 +51,28 @@ GROUPS = {
     446: ("`AccentColor` follows `accent-color`; system colours", "`cssstyle`"),
     447: ("An empty custom property is written as a space", "`cssstyle` and `cssparse`"),
     448: ("Font-relative units in font properties and style queries", "`cssstyle`"),
-    449: ("`random()` and `random-item()`", "`cssstyle` and `cssparse`"),
+    449: ("`random()` in custom properties, its keys, and `random-item()`", "`cssparse` and `crate-settings`"),
     450: ("Registered custom properties", "`cssstyle`"),
-    451: ("Layers in adopted sheets", "`cssstyle`"),
-    452: ("`:has-slotted()`, `:host` and shadow trees", "`cssstyle`"),
+    452: ("`:has-slotted` looks at the nodes of a slot, not at the flattened ones", "`domtree`"),
     453: ("Single differences in computed values", "`cssstyle`"),
+    454: ("Tests that expect something else than the specification or Margen's decisions", "left out"),
 }
 
 # (group, page, name or message or None), the first that matches decides.
 RULES = [
     (430, r"", r"matchMedia|computedStyleMap|attributeStyleMap|\.pseudo\(|\.pseudo is not|matchContainer|CSSPseudoElement|rule\.(syntax|inherits|initialValue|style)|privateRule|StyleSheetList|adoptedStyleSheets"),
     (430, r"at-property(-cssom)?\.html|CSS-supports-CSSStyleDeclaration|getComputedStyle-listing|appearance-cssom|webkit-appearance|webkit-user-modify|mediaqueries/preferences-|match-container|register-property\.html|declaration-context|at-(supports|media)-matches\.html|css-nesting/cssom", None),
+    (436, r"", r":host-context\(\)"),
+    (430, r"layer-(replaceSync|stylesheet)|swash\.get", None),
     (432, r"calc-size|interpolate-size", None),
+    (434, r"url-resolution", None),
+    (433, r"variable-reference-perspective-origin|trig-functions-with-runtime|selectors-case-sensitive", None),
+    (431, r"set-selector-text", None),
+    (439, r"calc-sibling-function-parsing|sibling-function-descriptors|cross-fade", None),
+    (436, r"block-skipping|determine-registration|host-context|host-has-shadow-tree-element|forgiving-selector|lang-singleton"
+          r"|class-prefix|featureless-006|before-marker", None),
+    (454, r"variable-presentation-attribute|at-property-shadow|tree-scoped-sibling-function|has-slotted-functional-changing"
+          r"|var-reference-registered-properties", None),
     (433, r"css-values/.*-serialize", r"as a computed value should serialize as 'matrix"),
     (431, r"mediaqueries/", r"@container"),
     (435, r"fullscreen|location-pseudo|media-pseudo-classes", None),
@@ -82,8 +92,7 @@ RULES = [
     (443, r"fallback-braces|name-substitution|var-parsing|indexed-env|env-parsing|env/syntax|env-fallback-substitution|variable-reference\.html|attr-(argument-grammar|cycle|all-types)", None),
     (447, r"variable-definition|empty-custom-property|variable-cssText|variable-substitution-variable-declaration", None),
     (445, r"css-mixins/", None),
-    (451, r"layer-(replaceSync|stylesheet)", None),
-    (452, r"css-shadow/(has-slotted|shadow-host|host-)|featureless|is-where-shadow|class-prefix|forgiving-selector|lang-singleton", None),
+    (452, r"css-shadow/(has-slotted|shadow-host|host-)|featureless|is-where-shadow", None),
     (436, r"css-color-hdr|forced-color-adjust|css-color-adjust/inheritance|caret-|css-ui/inheritance|css-content/inheritance|supports-(at-rule|named|details)|supports-at-rule|part/|slotted-parsing|url-request-modifiers|open-pseudo|percentage-without|var-ident", None),
     (438, r"animat|interpolation|transition|keyframe", None),
     (433, r"css-logical/|first-letter-punct|marker-(computed|intrinsic|display)|pseudo-replaced|percent|mixed-units|calc-nesting|presentational-hints", None),

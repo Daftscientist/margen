@@ -8,16 +8,15 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 - **Fixed**: it works, and a test says so.
 - **Left out**: decided, with the reason in [DECISIONS.md](../DECISIONS.md) or here.
 - **Other owner**: the code that has to change is in another crate or package, which is named.
-- **Open**: `cssstyle` has the code, and it is not done yet.
 
 ## The Rust API
 
 | Limit | Where it was named | Result |
 |---|---|---|
-| A shadow root cannot be attached, so its style sheets were never tested | README, STUBS "cssstyle: the CSSOM" | Open. The call itself, `Node::attach_shadow`, comes from `domtree` (package `document-crates`) |
-| Forced colours, contrast, reduced motion, pointer and hover cannot be set | README, STUBS "cssstyle" | Open |
-| The listeners of a `MediaQueryList` go when its last handle is dropped | README, STUBS "cssstyle: the CSSOM" | Open |
-| `computed_typed_value` gives keywords and numbers with a unit; everything else is text | README, STUBS "cssstyle: the CSSOM" and "First pixels" | Open |
+| A shadow root cannot be attached, so its style sheets were never tested | README, STUBS "cssstyle: the CSSOM" | **Fixed.** `Element::attach_shadow` of `domtree`'s web API attaches one, and `cssom::style_sheets`, `adopted_style_sheets` and `set_adopted_style_sheets` take it. Tests: `tests/shadow.rs`. The same call on `Node` comes with package `document-crates` |
+| Forced colours, contrast, reduced motion, pointer and hover cannot be set | README, STUBS "cssstyle" | **Fixed.** Fields of `Environment`. Tests: `tests/environment.rs`. The colours of a page in forced colours are replaced by the program that paints ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete") |
+| The listeners of a `MediaQueryList` go when its last handle is dropped | README, STUBS "cssstyle: the CSSOM" | **Fixed.** A listener stays until it is removed or the document is gone. Tests: `tests/conditional.rs` |
+| `computed_typed_value` gives keywords and numbers with a unit; everything else is text | README, STUBS "cssstyle: the CSSOM" and "First pixels" | **Fixed.** Every type of CSS Typed OM level 1: keywords, numbers with a unit, calculations, transforms, images and unparsed values. What stays text (colours, lists, shadows, strings) has no type in the specification: it is a plain `CSSStyleValue`. Tests: `tests/computed.rs` |
 | `matchMedia()` is not a method of the `Window` | STUBS "cssstyle: the CSSOM" | Other owner: `margen-bindgen` and `margen`, which make the window's calls in all five languages |
 | `getComputedStyle()` gives computed values, not used ones (`width: 50%`) | README, STUBS | Other owner: the layout package after `window-treelayout` |
 | Container size queries, anchor positioning, `position-try` | README, STUBS | Other owner: the same layout package |
@@ -35,9 +34,9 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 | Limit | Where it was named | Result |
 |---|---|---|
-| `.foo-*` rules are checked for every element | STUBS "Selectors" | Open |
-| `:has-slotted()` does not restyle | STUBS "Selectors" | Open |
-| `:visited` inside `:is()` in the prelude of `@scope` never matches | STUBS "Selectors" | Open |
+| `.foo-*` rules are checked for every element | STUBS "Selectors" | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): it is only about speed, and the bucket would cost every other page |
+| `:has-slotted()` does not restyle | STUBS "Selectors" | **Fixed**: it does; there was no test. Tests: `tests/shadow.rs`. That a slot with only an empty slot matches is `domtree`'s (`SelectorChecker.cpp`), package `document-crates` |
+| `:visited` inside `:is()` in the prelude of `@scope` never matches | STUBS "Selectors" | **Fixed.** Tests: `tests/style.rs` |
 | A script test about `2ch`, one about invalid registered values, and the font unit cycles | KNOWN-ISSUES KI-19, KI-22, KI-24 | Open for KI-22 and KI-24. KI-19 is left out: the page expects a font that is not in the test fonts |
 
 ## The script tests
@@ -53,9 +52,16 @@ The reference tests compare two pictures. 48 fail in "CSS cascade, values and sy
 | Tests | Cause | Result |
 |---|---|---|
 | 19 of `css-values/calc-size/` | `calc-size()` | Other owner: layout ([group](gaps/css-calc-size.md)) |
-| 6 of `css-conditional/at-supports-*` | `at-rule()` and namespaces in `@supports` | Other owner: `cssparse` |
-| 22 of `css-pseudo/marker-*` | Properties of `::marker` | Open: to be read one by one |
+| 6 of `css-conditional/at-supports-*` | `at-rule()` and namespaces in `@supports` | Other owner: `cssparse` (`document-crates`) |
+| 22 of `css-pseudo/marker-*` | Properties of `::marker` | Other owner: `rendertree` and `boxlayout`. Style gives a marker every property it allows; the marker's box does not use them |
 | 7 of `css-pseudo/slider/` | `::slider-*` | Other owner: `rendertree` |
-| `css-shadow/` (6) | `:has-slotted()`, `:host:has()`, `::part()` in layers | Open |
-| `css-variables/` (3), `css-cascade`, `css-conditional/container-queries/` (3) | Not known | Open: to be read one by one |
+| `css-shadow/has-slotted-*` (4), `part/exportparts-layered` | `:has-slotted` and `:host::part()` look at the wrong nodes | Other owner: `domtree` (`SelectorChecker.cpp`), package `document-crates` |
+| `css-shadow/host-has-002` | `:host(:has(a b))` is dropped as invalid | Other owner: `cssparse` (`document-crates`) |
+| `css-variables/` (3) | The name in `var()` can be any value | Other owner: `cssparse` (`document-crates`) |
+| `container-queries/query-style-color` | A style query compared how colours are written | **Fixed**: it compares the colours. Tests: `tests/conditional.rs` |
+| `container-queries/inline-size-bfc-floats`, `multiple-conditions-001` | Container sizes | Other owner: layout |
+| 12 of `css-pseudo/` about `::first-line`, `::first-letter` and the order of boxes | The boxes of these pseudo-elements | Other owner: `rendertree` and `boxlayout` |
+| `spelling-error-001`, `grammar-error-001` | They need a spelling checker | **Left out**: Margen has none |
+| `at-custom-media-basic` | Off by default | Other owner: `crate-settings` |
+| `css-color/deprecated-sameas-002` | `ActiveCaption` is the text colour, as WebKit has it, and a check of the engine holds it there | Other owner: the engine's checks (`webkit/Source/Margen`) |
 | The rest: `ch` and `ic` units, scroll bars, SVG images | Fonts, layout and images | Other owner: `textshape`, `boxlayout`, `svgdom` |
