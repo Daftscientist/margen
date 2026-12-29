@@ -50,7 +50,7 @@ static void checkStyleTheme()
         CHECK(theme.systemColor(CSSValueCanvastext, options) == Color(dark ? Color::white : Color::black, Color::Flags::Semantic));
         CHECK(theme.systemColor(CSSValueField, options) == (dark ? Color(Adwaita::textFieldBackgroundColorDark, Color::Flags::Semantic) : Color(Adwaita::textFieldBackgroundColorLight, Color::Flags::Semantic)));
         CHECK(theme.systemColor(CSSValueButtontext, options) == (dark ? Color(Adwaita::buttonTextColorDark, Color::Flags::Semantic) : Color(Adwaita::buttonTextColorLight, Color::Flags::Semantic)));
-        CHECK(theme.systemColor(CSSValueHighlight, options) == Color(SRGBA<uint8_t> { 52, 132, 228 }, Color::Flags::Semantic));
+        CHECK(theme.systemColor(CSSValueHighlight, options) == (dark ? Color(SRGBA<uint8_t> { 26, 95, 180 }, Color::Flags::Semantic) : Color(SRGBA<uint8_t> { 52, 132, 228 }, Color::Flags::Semantic)));
         CHECK(theme.systemColor(CSSValueHighlighttext, options) == Color(Color::white, Color::Flags::Semantic));
         CHECK(theme.systemColor(CSSValueWebkitLink, options) == (dark ? Color(SRGBA<uint8_t> { 158, 158, 255 }) : Color(SRGBA<uint8_t> { 0, 0, 238 })));
         auto visited = options;

@@ -101,7 +101,7 @@ The table is made by [script-style-groups.py](script-style-groups.py) from the r
 
 ### 444
 
-**`inherit()` and `ident()`.** Two functions of CSS Values 5. The parser does not have them. `cssstyle` can replace `inherit()` when it does.
+**`inherit()` and `ident()`.** Two functions of CSS Values 5. `inherit()` works since 2026-12-29. `ident()` is not in the parser.
 
 ### 445
 
@@ -129,7 +129,7 @@ The table is made by [script-style-groups.py](script-style-groups.py) from the r
 
 ### 452
 
-**`:has-slotted`.** It looks at the nodes assigned to a slot. The specification means the flattened ones, so a slot that holds only an empty slot does not match. The matching is in `domtree` (`SelectorChecker.cpp`).
+**`:has-slotted`.** Fixed (2026-12-29): it looks at the flattened nodes of a slot, so a slot that holds only an empty slot does not match.
 
 ### 453
 

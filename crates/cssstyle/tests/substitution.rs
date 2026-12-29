@@ -160,25 +160,32 @@ fn value_below_a_parent(css: &str) -> String {
     computed_value(&element(&doc, "p"), "--r").unwrap()
 }
 
-// The parser of `cssparse` does not take `inherit()` as a value of its own yet, nor a name in `var()` that another function
-// gives. In the fallback of a `var()` it lets both through, so there the rest of the work can be tested.
-
 #[test]
 fn inherit_reads_the_property_of_the_parent() {
-    assert_eq!(value_below_a_parent("--x: own; --r: var(--missing, inherit(--x))"), "outer");
-    assert_eq!(value_below_a_parent("--r: var(--missing, inherit(--none, fallback))"), "fallback");
-    assert_eq!(value_below_a_parent("--own: 1; --r: var(--missing, inherit(--own, fallback))"), "fallback");
-    assert_eq!(value_below_a_parent("--r: var(--missing, inherit(--none))"), "");
-    // A property may refer to its own value on the parent; that is not a cycle.
-    let doc = document("<!DOCTYPE html><div style='--r: 1px'><p style='--r: calc(var(--missing, inherit(--r)) + 2px); width: var(--r)'>");
-    assert_eq!(computed_value(&element(&doc, "p"), "width").unwrap(), "3px");
+    // Alone, and in the fallback of another function.
+    for (start, end) in [("", ""), ("var(--missing, ", ")")] {
+        let r = |value: &str| format!("--r: {start}{value}{end}");
+        assert_eq!(value_below_a_parent(&format!("--x: own; {}", r("inherit(--x)"))), "outer");
+        assert_eq!(value_below_a_parent(&r("inherit(--none, fallback)")), "fallback");
+        assert_eq!(value_below_a_parent(&format!("--own: 1; {}", r("inherit(--own, fallback)"))), "fallback");
+        assert_eq!(value_below_a_parent(&r("inherit(--none)")), "");
+        // A property may refer to its own value on the parent; that is not a cycle.
+        let doc = document(&format!(
+            "<!DOCTYPE html><div style='--r: 1px'><p style='--r: calc({start}inherit(--r){end} + 2px); width: var(--r)'>"
+        ));
+        assert_eq!(computed_value(&element(&doc, "p"), "width").unwrap(), "3px");
+    }
 }
 
 #[test]
 fn the_name_of_a_reference_can_come_from_another_one() {
-    assert_eq!(value_below_a_parent("--x: own; --r: var(--missing, inherit(var(--name)))"), "outer");
-    assert_eq!(value_below_a_parent("--r: var(--missing, inherit({--x}))"), "outer");
+    assert_eq!(value_below_a_parent("--x: own; --r: inherit(var(--name))"), "outer");
+    assert_eq!(value_below_a_parent("--x: own; --r: var(var(--name))"), "own");
+    assert_eq!(value_below_a_parent("--r: var({--x})"), "outer");
+    assert_eq!(value_below_a_parent("--n: no-such-name; --r: env(var(--n), fallback)"), "fallback");
     // What is not a name has no value, so the fallback is used.
-    assert_eq!(value_below_a_parent("--n: 1px; --r: var(--missing, inherit(var(--n), fallback))"), "fallback");
-    assert_eq!(value_below_a_parent("--r: var(--missing, inherit(--x --name, fallback))"), "fallback");
+    for name in ["1px", "x", "--x --name", "var(--missing)"] {
+        assert_eq!(value_below_a_parent(&format!("--r: var({name}, fallback)")), "fallback", "{name}");
+        assert_eq!(value_below_a_parent(&format!("--r: inherit({name}, fallback)")), "fallback", "{name}");
+    }
 }

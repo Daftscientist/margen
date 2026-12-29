@@ -17,6 +17,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | Forced colours, contrast, reduced motion, pointer and hover cannot be set | README, STUBS "cssstyle" | The environment without a window answered with fixed values | **Fixed.** Fields of `Environment`. Tests: `tests/environment.rs`. The colours of a page in forced colours are replaced by the program that paints ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete") |
 | The listeners of a `MediaQueryList` go when its last handle is dropped | README, STUBS "cssstyle: the CSSOM" | The document did not hold on to a list that had a listener | **Fixed.** A listener stays until it is removed or the document is gone. Tests: `tests/conditional.rs` |
 | `computed_typed_value` gives keywords and numbers with a unit; everything else is text | README, STUBS "cssstyle: the CSSOM" and "First pixels" | The C interface passed on two of the types | **Fixed.** Every type of CSS Typed OM level 1: keywords, numbers with a unit, calculations, transforms, images and unparsed values. What stays text (colours, lists, shadows, strings) has no type in the specification: it is a plain `CSSStyleValue`. Tests: `tests/computed.rs` |
+| Contrast, reduced motion, forced colours and pointers cannot be set on a `Window` | `WindowInit` | The `Environment` of the crate has them, `WindowInit` does not | Other owner: `margen-bindgen` and `margen` |
 | `matchMedia()` is not a method of the `Window` | STUBS "cssstyle: the CSSOM" | The `Window` of the web API does not have the call yet | Other owner: `margen-bindgen` and `margen`, which make the window's calls in all five languages |
 | `getComputedStyle()` gives computed values, not used ones (`width: 50%`) | README, STUBS | A used value comes from the size of a box | Other owner: the layout package after `window-treelayout` |
 | Container size queries, anchor positioning, `position-try` | README, STUBS | They ask for the size and place of a box | Other owner: the same layout package |
@@ -36,7 +37,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | Limit | Where it was named | Cause | Result |
 |---|---|---|---|
 | `.foo-*` rules are checked for every element | STUBS "Selectors" | The lists of rules are looked up by one whole name, and a prefix matches many | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): it is only about speed, and the bucket would cost every other page |
-| `:has-slotted()` does not restyle | STUBS "Selectors" | A note that was no longer true | **Fixed**: it does; there was no test. Tests: `tests/shadow.rs`. That a slot with only an empty slot matches is `domtree`'s (`SelectorChecker.cpp`), package `document-crates` |
+| `:has-slotted()` does not restyle | STUBS "Selectors" | A note that was no longer true | **Fixed**: it does; there was no test. Tests: `tests/shadow.rs`. A slot with only an empty slot no longer matches either (`domtree`, `SelectorChecker.cpp`) |
 | `:visited` inside `:is()` in the prelude of `@scope` never matches | STUBS "Selectors" | The start of a scope was matched for one state of the link only | **Fixed.** Tests: `tests/style.rs` |
 | `background-position-x` and `-y` with only `x-start`, `x-end`, `y-start` or `y-end` compute to 0% or 100% | STUBS "cssstyle: overflow: clip next to a scrolling axis" | The keyword becomes a side of the box when the style is computed | **Left out** ([DECISIONS.md](../DECISIONS.md), 2026-12-22 "overflow: clip stays clip next to a scrolling axis"): four tests want the keyword kept when it is alone, and the same file wants it resolved in a list |
 | A script test about `2ch`, one about invalid registered values, and the font unit cycles | KNOWN-ISSUES KI-19, KI-22, KI-24 | A missing font, tests of an older specification, and rounding in fonts | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): KI-19 wants a font that is not among the test fonts, KI-22 an older specification, and KI-24 fractions that a font does not keep |
@@ -51,7 +52,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | Passing script tests, of 324,048 (Engine run) | 260,955 | 261,270 |
 | Passing engine tests, of 35,268 | 33,033 | 33,045 |
 
-"Before" is main without this package: c5fb2eeaa for the first row and 355b0d3bb for the others. 315 script tests and 12 engine tests were gained, and none was lost (Engine run 52468804862). `tests/wpt/baseline.tsv` has the 12. The expected results in `tests/wpt/script/` and the badge in the README still say 260,955: they are taken over from the run together with `tests/wpt/script-causes.tsv` when this is merged. The other checks of the run passed too: 18 plumbing programs, 29 feature tests, and the LayoutTests without a regression. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface, frames, or a test runner that loads the files of these pages; 43 tests are left out by decision (group 454).
+"Before" is main without this package: c5fb2eeaa for the first row and 355b0d3bb for the others. 315 script tests and 13 engine tests were gained, and none was lost (Engine run 52468804862). `tests/wpt/baseline.tsv` has the 13. The expected results in `tests/wpt/script/` and the badge in the README still say 260,955: they are taken over from the run together with `tests/wpt/script-causes.tsv` when this is merged. The other checks of the run passed too: 18 plumbing programs, 29 feature tests, and the LayoutTests without a regression. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface, frames, or a test runner that loads the files of these pages; 43 tests are left out by decision (group 454).
 
 The tests in the `parsing/` directories and in `cssom` are sorted by package `document-crates`, in `gaps/script-css-parsing.md`. Its group 421 is about computed values:
 
@@ -63,7 +64,7 @@ The tests in the `parsing/` directories and in `cssom` are sorted by package `do
 | `webkit-box-computed` (8) | A `-webkit-box` with a line limit is a `flow-root` | **Fixed**, same file |
 | `vertical-align-computed` (2 of 11) | `0` is `baseline` | **Fixed**, same file |
 | `mask-computed` (5), `vertical-align-computed` (9), `white-space-shorthand-longhands` (8), `position-visibility-computed` (2) | The keywords are not in the grammar | Other owner: `cssparse` (`document-crates`) |
-| `getComputedStyle-margins-roundtrip`, `-insets-absolute-roundtrip` (8) | `20.7px` is written `20.700001px`: every number of the engine becomes text in one function of `cssparse` | Other owner: `cssparse`; the package's report has the change |
+| `getComputedStyle-margins-roundtrip`, `-insets-absolute-roundtrip` (8) | `20.7px` is written `20.700001px`: every number of the engine becomes text in one function of `cssparse` | **Fixed** by package `document-crates` |
 | `line-height-computed` (3) | Container units | Other owner: layout |
 
 Groups 418 to 420 need the parser first.
@@ -78,9 +79,9 @@ The reference tests compare two pictures. In "CSS cascade, values and syntax" 62
 | 6 of `css-conditional/at-supports-*` | `at-rule()` and namespaces in `@supports` | Other owner: `cssparse` (`document-crates`) |
 | 22 of `css-pseudo/marker-*` | Properties of `::marker` | Other owner: `rendertree` and `boxlayout`. Style gives a marker every property it allows; the marker's box does not use them |
 | 7 of `css-pseudo/slider/` | `::slider-*` | Other owner: `rendertree` |
-| `css-shadow/has-slotted-*` (4), `part/exportparts-layered` | `:has-slotted` and `:host::part()` look at the wrong nodes | Other owner: `domtree` (`SelectorChecker.cpp`), package `document-crates` |
-| `css-shadow/host-has-002` | `:host(:has(a b))` is dropped as invalid | Other owner: `cssparse` (`document-crates`) |
-| `css-variables/` (3) | The name in `var()` can be any value | Other owner: `cssparse` (`document-crates`) |
+| `css-shadow/has-slotted-*` (4), `part/exportparts-layered` | `:has-slotted` and `:host::part()` looked at the wrong nodes | **Fixed** in `domtree` (`SelectorChecker.cpp`) |
+| `css-shadow/host-has-002` | `:host(:has(a b))` was dropped as invalid | **Fixed** in `cssparse` |
+| `css-variables/` (3) | The name in `var()` can be any value | **Fixed** in `cssparse`, with `inherit()` as a value of its own |
 | `container-queries/query-style-color` | A style query compared how colours are written, and a query for `::before` did not see the new style of its element | **Fixed**. Tests: `tests/conditional.rs`, `tests/pseudo_elements.rs` |
 | `container-queries/inline-size-bfc-floats`, `multiple-conditions-001` | Container sizes | Other owner: layout |
 | 12 of `css-pseudo/` about `::first-line`, `::first-letter` and the order of boxes | The boxes of these pseudo-elements | Other owner: `rendertree` and `boxlayout` |
