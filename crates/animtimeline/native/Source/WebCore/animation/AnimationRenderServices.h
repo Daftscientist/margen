@@ -7,7 +7,9 @@
 #include <wtf/FastMalloc.h>
 #include <wtf/Forward.h>
 #include <wtf/RefPtr.h>
+#include <WebCore/FloatPoint.h>
 #include <WebCore/FloatRect.h>
+#include <WebCore/FloatSize.h>
 #include <WebCore/LayoutSize.h>
 #include <WebCore/TransformOperationData.h>
 
@@ -37,15 +39,27 @@ struct AnimationStickyConstraints {
     float rightOffset { 0 };
 };
 
-// The scroll position of a scroll timeline's source, in CSS pixels.
+// The scroll position of a scroll timeline's source, in the pixels of the layout: CSS pixels times the zoom.
 struct AnimationScrollOffsets {
     FloatPoint scrollOffset;
     FloatPoint maximumScrollOffset;
 };
 
+// The scroll container a program that draws a document itself says an element is, as the element's CSSOM View members would: the
+// scroll position (scrollLeft and scrollTop, so zero or less along an axis that scrolls backwards), the size of the padding box
+// that scrolls (clientWidth and clientHeight) and the size of the content (scrollWidth and scrollHeight), in CSS pixels.
+struct HostScrollContainer {
+    FloatPoint scrollPosition;
+    FloatSize clientSize;
+    FloatSize scrollSize;
+
+    bool operator==(const HostScrollContainer&) const = default;
+};
+
 // What a view timeline measures along its axis: the scroll position and visible size of the subject's scroll
 // container, and the subject's offset from the container's padding box (positioning included, transforms and sticky
-// offsets left out) and size, in CSS pixels.
+// offsets left out) and size, in the pixels of the layout. (This class cannot leave the sticky offset out of a box it takes
+// from a layout.)
 struct ViewTimelineSubjectGeometry {
     float scrollOffset { 0 };
     float maximumScrollOffset { 0 };
@@ -63,10 +77,14 @@ struct ViewTimelineSubjectGeometry {
 // of accelerated animations. The render tree sits above the runtime, so it answers through this interface: the integrated
 // engine installs its implementation (RenderAnimationServices, in rendering/) with setAnimationRenderServices().
 //
-// Without a render tree this class itself answers, as the render tree answers for an element that has no box: there is
-// no box and no box style, nothing is composited (no animation runs accelerated), there is no scroll container (scroll
-// and view timelines stay inactive) and there is no layout to force. Animations then run on style alone: their values
-// are applied when style is resolved (DocumentAnimationLayer::animateRendererFreeStyle).
+// Without an installed implementation this class itself answers. Nothing is composited (no animation runs accelerated), and
+// animations run on style alone: their values are applied when style is resolved
+// (DocumentAnimationLayer::animateRendererFreeStyle). Geometry comes from the first of these that knows it:
+//  - the program, which may say where an element's box is and how far a scroll container is scrolled (setHostBox(),
+//    setHostScrollContainer()). A program that lays out or scrolls a document itself does.
+//  - the layout of the document, when it has a render tree: through the DOM's own questions about geometry
+//    (DocumentLayoutQueries), as of the last layout.
+// With neither, an element has no size, and scroll and view timelines are inactive.
 class AnimationRenderServices {
 public:
     virtual ~AnimationRenderServices() = default;
@@ -76,18 +94,19 @@ public:
 
     // Boxes.
 
-    // Whether the target has a box (a renderer).
-    virtual bool hasBox(const Styleable&) const { return false; }
-    // Whether the target is being rendered (HTML's definition: it has a box). Without a render tree the answer comes
+    // Whether the target has a box (a renderer). Without installed services the answer comes from the styles that exist: an element
+    // whose style is not resolved yet may have one.
+    virtual bool hasBox(const Styleable&) const;
+    // Whether the target is being rendered (HTML's definition: it has a box). Without installed services the answer comes
     // from style: a connected element that is not display: none or display: contents, in no display: none subtree.
     virtual bool isBeingRendered(const Styleable&) const;
     // The style the target's box has (renderer style: the animated style of the last style update), or null.
     virtual const Style::ComputedStyle* boxStyle(const Styleable&) const { return nullptr; }
     // The size of the border box of the target's box when it is a block-level or replaced box (a RenderBox), which
     // transform blending uses as the reference box.
-    virtual std::optional<LayoutSize> borderBoxSize(const Styleable&) const { return std::nullopt; }
+    virtual std::optional<LayoutSize> borderBoxSize(const Styleable&) const;
     // The reference box data that transforms of the target resolve against, when the target has such a box.
-    virtual std::optional<TransformOperationData> transformOperationData(const Styleable&) const { return std::nullopt; }
+    virtual std::optional<TransformOperationData> transformOperationData(const Styleable&) const;
     // Whether the element's box is skipped content (content-visibility).
     virtual bool isSkippedContent(const Element&) const { return false; }
     // Whether the element has a ::backdrop box (only an element in the top layer does).
@@ -116,13 +135,20 @@ public:
 
     // Scrolling (scroll and view timelines).
 
-    // The element of the nearest ancestor box of the target that is a scroll container, or null.
-    virtual RefPtr<Element> nearestScrollContainer(const Styleable&) const { return nullptr; }
+    // The element of the nearest ancestor box of the target that is a scroll container (the document element for the
+    // viewport), or null.
+    virtual RefPtr<Element> nearestScrollContainer(const Styleable&) const;
     // The scroll position of `source` when its box is a scroll container (or it is the document's scrolling element).
-    virtual std::optional<AnimationScrollOffsets> scrollOffsets(const Element& /* source */) const { return std::nullopt; }
+    virtual std::optional<AnimationScrollOffsets> scrollOffsets(const Element& /* source */) const;
     // The geometry a view timeline of `subject` measures along the vertical axis (`isVertical`) or the horizontal one.
-    virtual std::optional<ViewTimelineSubjectGeometry> viewTimelineSubjectGeometry(const Styleable& /* subject */, bool /* isVertical */) const { return std::nullopt; }
+    virtual std::optional<ViewTimelineSubjectGeometry> viewTimelineSubjectGeometry(const Styleable& /* subject */, bool /* isVertical */) const;
 };
+
+// The geometry the program gives for an element of a document it lays out or scrolls itself; std::nullopt takes it back. The box is
+// the border box, placed in the padding box of its scroll container as if nothing were scrolled, transformed or stuck. Both are used
+// from the next update of the document's animations on.
+void setHostScrollContainer(Element&, std::optional<HostScrollContainer>&&);
+void setHostBox(Element&, std::optional<FloatRect>&&);
 
 // Installs the render tree's implementation, once, before the first document animates. The object lives as long as
 // the process.

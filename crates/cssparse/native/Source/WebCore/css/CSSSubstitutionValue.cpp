@@ -93,6 +93,9 @@ void CSSSubstitutionValue::cacheSimpleReference()
 
     variableRange.consumeWhitespace();
 
+    // The argument can be anything; only a single identifier is a name as it stands.
+    if (variableRange.peek().type() != IdentToken)
+        return;
     auto variableName = variableRange.consumeIncludingWhitespace().value().toAtomString();
 
     // No fallback support on this path.

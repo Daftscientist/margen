@@ -355,6 +355,8 @@ void AnimationTimelinesController::updateAnimationsAndSendEventsFromHost(Reduced
     ASSERT(!m_document->windowServices());
 
     m_hostCurrentTime = timestamp;
+    m_geometryDidChange = false;
+    m_updatedScrollTimelines.clear();
 
     // The animations made pending since the last update (the host played, paused or created them in between, as a task
     // of the event loop would) become ready at this one: their pending start time is its time.
@@ -382,8 +384,53 @@ void AnimationTimelinesController::runPendingAnimationsTaskFromHost()
     processPendingAnimations();
 }
 
+std::optional<Seconds> AnimationTimelinesController::timeToNextUpdateFromHost() const
+{
+    if (m_geometryDidChange || m_pendingAnimationsProcessingTaskCancellationGroup.hasPendingTask() || !m_pendingAnimations.isEmptyIgnoringNullReferences())
+        return 0_s;
+
+    auto result = Seconds::infinity();
+    for (Ref timeline : m_timelines) {
+        RefPtr documentTimeline = dynamicDowncast<DocumentTimeline>(timeline);
+        if (documentTimeline && documentTimeline->hasPendingAnimationEvents())
+            return 0_s;
+        for (auto& animation : timeline->relevantAnimations()) {
+            if (documentTimeline) {
+                if (animation->isRelevant())
+                    result = std::min(result, animation->timeToNextTick());
+            } else if (animation->pending() && timeline->currentTime()) {
+                // An animation on a scroll or view timeline moves with the geometry, not with time; it only starts at an update.
+                return 0_s;
+            }
+        }
+    }
+    if (result.isInfinity())
+        return std::nullopt;
+    return std::max(result, 0_s);
+}
+
+bool AnimationTimelinesController::hasProgressBasedTimeline() const
+{
+    for (Ref timeline : m_timelines) {
+        if (timeline->isProgressBased())
+            return true;
+    }
+    return false;
+}
+
+void AnimationTimelinesController::updateAllScrollTimelines()
+{
+    m_updatedScrollTimelines.clear();
+    for (Ref timeline : copyToVectorOf<Ref<AnimationTimeline>>(m_timelines)) {
+        if (RefPtr scrollTimeline = dynamicDowncast<ScrollTimeline>(timeline))
+            scrollTimeline->updateCurrentTimeIfStale();
+    }
+}
+
 bool AnimationTimelinesController::needsUpdateFromHost() const
 {
+    if (m_geometryDidChange)
+        return true;
     if (m_pendingAnimationsProcessingTaskCancellationGroup.hasPendingTask() || !m_pendingAnimations.isEmptyIgnoringNullReferences())
         return true;
     for (Ref timeline : m_timelines) {

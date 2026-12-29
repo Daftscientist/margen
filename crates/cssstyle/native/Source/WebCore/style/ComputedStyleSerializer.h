@@ -10,6 +10,8 @@ class ComputedStyleSerializer {
 public:
     static RefPtr<CSSValue> propertyValue(const ComputedStyle&, CSSPropertyID, CSSValuePool&, bool allowVisitedStyle = false);
     static WTF::String propertyValueSerialization(const ComputedStyle&, CSSPropertyID, const CSS::SerializationContext&, CSSValuePool&, bool allowVisitedStyle = false);
+    // With a state of its own, a caller can ask for the resolved value, which getComputedStyle() answers with, and give
+    // the used values that only it knows.
     static RefPtr<CSSValue> propertyValue(ExtractorState&, CSSPropertyID);
     static WTF::String propertyValueSerialization(ExtractorState&, CSSPropertyID, const CSS::SerializationContext&);
     static void appendPropertyValueSerialization(ExtractorState&, StringBuilder&, const CSS::SerializationContext&, CSSPropertyID);

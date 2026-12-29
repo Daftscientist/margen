@@ -2611,6 +2611,26 @@ Considered for Bun:
 - Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
 - Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
 
+## 2026-12-29, animtimeline: what it reads, and what it leaves to others (animtimeline-complete)
+
+**Context.** The first goal wants every crate up to layout finished, with no open limit. The list of what was open in `animtimeline`, with the result of each line, is [plans/animtimeline-complete.md](plans/animtimeline-complete.md).
+
+**Decisions.**
+
+- **The first style read after a change is a style change event for the whole document.** Before, each element had its own event when its style was read, so transitions of other elements started late or not at all. In a document whose time a host moves and that no style composer drives (also when `boxlayout::TreeLayout` laid it out), a read now resolves every displayed element and its pseudo-elements once, and nothing more until a style changes again. The cost of the first read after a change grows with the document, as `getComputedStyle()` does in a browser. A document that nobody gives a time has no events and pays nothing.
+- **A document whose styles name no transition, animation or timeline has no events.** Before the first event the author's style sheets and the inline styles are searched for those properties, again at the first read after each change until one is found (KI-140). Nothing could start, so the read resolves one element and its ancestors. The search is all that a large document pays for, and it does grow with the document. One order comes out differently from a browser: the value of an element changes, only another element is read, and then the document's first `transition` arrives together with a second value. That transition starts from the value of the last rendering update and not from the one between.
+- **Geometry has two sources.** A program that lays out or scrolls a document itself says so with `set_scroll_container` and `set_box`; what it says comes first. Otherwise the crate asks the DOM's layout queries, which the render tree answers as of the last layout. So scroll and view timelines and transforms in percent need no dependency on a crate above, and work with any layout.
+- **Sticky boxes and scrolling belong to whoever scrolls.** The crate moves no scroll position. A program that gives a box with `position: sticky` gives its place without scrolling. Of a box that a layout placed, the layout queries only know where it is stuck, so a view timeline measures it there ([STUBS.md](STUBS.md), "animtimeline (2026-12-18)").
+- **Animations on a compositing layer, and threaded animations, wait for painting.** They change where the work is done and not a single computed value. Until `paintcompose` composites there is nothing to hand them to, so every animation is applied to the style and `ENABLE_THREADED_ANIMATIONS` stays off.
+- **The frame rate is the host's.** `next_update` says "next frame", "at this time" or "never". WebKit's frame rate per animation is an experiment behind a setting that is off, and is not offered.
+- **The public API stays as it is.** `getAnimations({ pseudoElement })`, `ComputedEffectTiming.startTime`, keyframe offsets that name a range, and times as CSS Typed OM objects need new members or types in the C interface and in every language. They are changes of [BINDINGS.md](BINDINGS.md) and not of this crate. In Rust the crate has percentages, ranges and timelines already.
+- **Newer drafts wait for the next WebKit.** Where the web-platform-tests ask for what WebKit 2.54.3 does otherwise, and WebKit's own expected results at that version agree with WebKit, nothing is changed: doing it would make the tests of that version fail. Defects without such a conflict are fixed: an effect that leaves its CSS animation keeps its keyframes, and a copied effect follows the style of its target.
+
+**Alternatives.**
+
+- Resolving only the elements that changed. Rejected for now: without a style composer nothing keeps the list of them; `stylecompose` does, for a document that it drives.
+- Moving WebKit's `RenderAnimationServices` into a crate for the geometry. Rejected: it needs the renderers, and the layout queries of the DOM already answer the same questions.
+
 ## 2026-12-25: What the four document crates do not do, and why (document-crates)
 
 **Problem.** `htmlparse`, `markdom`, `domtree` and `cssparse` were called done, and their READMEs and the list of stubs still named limits. Every one was looked at ([plans/document-crates.md](plans/document-crates.md)). Most were repaired. These are the choices behind the others.
@@ -2652,6 +2672,35 @@ Considered for Bun:
 - Claiming `HTMLMetaCharsetParser` for `markdom` and registering it with the decoder. Rejected: the crate would need the text decoder of the loader, for an answer that 300 lines of tested Rust give without it.
 - Returning the engine's rule objects to Rust. Rejected: they belong to the engine thread, and every field would need a call.
 - Adding properties of newer drafts to the parser alone, so that their parsing tests pass. Rejected: a property that parses and does nothing makes `@supports` lie to the page. Each needs its place in the style and a use; [the groups of CSS parsing](plans/gaps/script-css-parsing.md) say which.
+
+## 2026-12-28: cssstyle is complete: what it does, and what it leaves out (cssstyle-complete)
+
+**Decided.** Every limit of `cssstyle` was read again; [plans/cssstyle-complete.md](plans/cssstyle-complete.md) has the list. These are the choices behind it.
+
+- **The user's preferences and pointers are fields of `Environment`.** Contrast, reduced motion, forced colours and one or two pointing devices, next to the colour scheme that was there. A new document has no preference and no pointer, as before. This is the Rust API of the crate; the `Window` did not change.
+- **Forced colours change what media queries answer, and nothing else.** Replacing the page's colours with the system's belongs to the program that paints, which knows the system.
+- **A listener of `matchMedia()` stays until it is removed, or the document is gone.** That is what the web does. It used to go with the last handle to its list, which no page expects.
+- **A typed value follows CSS Typed OM level 1.** A value that the specification gives no type is `TypedValue::Other` with its text. A type of our own for colours or lists was rejected: it would be a second value model beside the web's.
+- **Shadow roots are attached with the calls of `domtree`.** `cssstyle` takes a shadow root wherever it takes a document's tree, and has no call of its own to make one.
+
+**Left out.**
+
+- **No bucket for `.foo-*` rules.** The matching is right and a class change restyles; only pages with very many such rules would be faster. The buckets are looked up by one name, so a bucket by prefix means a second lookup for every prefix of every class name of every element, which slows down the pages that do not use the selector.
+- **`sibling-index()` and `sibling-count()` in a rule from an outer tree give 0**, for example in a `::part()` rule. CSS Values 5 says so, because the number would tell the outer page about the inside of the component. One web-platform-test expects the number.
+- **`@property` in the style sheet of a shadow tree is ignored,** as WebKit does and the first text of the specification said. Today's text registers it for the whole document. The registry is built from the document's sheets and cleared when they change, so rules from shadow trees would need an order over all trees and a rebuild whenever a component comes or goes. One web-platform-test covers it (`at-property-shadow.html`); a page can put the rule in the document or call `CSS.registerProperty()`.
+- **Default values that the web-platform-tests take from older specifications** (`variable-presentation-attribute.html`, and one test of `var-reference-registered-properties.html`): Margen follows the current ones.
+- **The exact fraction of a unit in the properties of the font** (20 tests of `font-property-unit-cycles.tentative.html`). The page wants 21.42 where WebKit's fonts keep a weight, a width and a slant in quarters (21.25), and where an `<integer>` and a number in `font-feature-settings` are whole numbers. It also wants a registered length of `1em`, used in `font-size`, to be the parent's font size, while `var-reference-unit-cycles.html` wants the same pair to be invalid because it is a cycle. The specification says that it is a cycle, and so does Margen.
+- **`currentcolor` inside a `color-mix()` that a highlight inherits** (`highlight-cascade-currentcolor-color-mix.html`). A computed style holds its `color` as a finished colour, as every painter expects, so the highlight of a child inherits the mixed colour of its parent. `currentcolor` alone does follow the element.
+- **The test that wants `2ch` to be 16px** (KI-19). It assumes a font whose `0` is half an em wide, as in Times. Margen's default font is Noto Serif, whose `0` is 0.559em wide, and the test names no font.
+- **`:has-slotted()` with a selector in its brackets.** The specification has only `:has-slotted`; four tentative tests use the other form.
+
+**`getComputedStyle()` without a render tree gives the resolved value where styles are enough for it.** CSSOM calls what a script reads the resolved value. For most properties it is the computed value or comes from the layout. For `line-height` (a length), an automatic `min-width` or `min-height` (`0px`, except for a flex or grid item and a box with a ratio), a `-webkit-box` with a limited number of lines (`flow-root`) and `vertical-align: 0` (`baseline`), the styles are enough. The computed value stays as it was for `computed_value`, typed values, inheritance and layout. `transform` keeps its computed form: its matrix needs the size of the box.
+
+**A computed `list-style` leaves out initial values only when one value is left.** CSSOM asks for the shortest text. The web platform tests do not agree with each other: `list-style-computed` wants `square` and `none`, while the tests of `::marker` and of animations want `outside none disc` and `outside url(…) square` in full. One rule passes them all: when exactly one of the three differs from its initial value it is written alone, and otherwise all three are written. Every form means the same when it is read back.
+
+**A computed `mask` is written as its shortest text**, in the crate, the web API and the whole engine alike. The engine's own check (`g4_p5_plumbing.cpp`) asked for every value and follows now.
+
+**A cycle of `revert-rule` and `revert-layer` is `unset`.** With `!important` the two can point at each other: the important declaration of an earlier layer reverts to a normal one of a later layer, which reverts to the earlier layer. The specification does not say what that means. `unset` is what it says for a cycle of custom properties without a value.
 
 ## 2026-12-28: The SVG DOM is complete (svgdom-complete)
 

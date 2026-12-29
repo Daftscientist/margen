@@ -24,11 +24,11 @@ GROUPS = {
     387: ("The `Layout` engine cannot lay the page out", LAYOUT, None),
     388: ("SVG's own animations (`<animate>`, `<set>`)", API, 3),
     389: ("CSS Typed OM: times, offsets and values as objects", API, None),
-    390: ("When a style change starts, cancels or keeps a transition", ENGINE, 4),
-    391: ("Animations of pseudo-elements", ENGINE, 3),
-    392: ("Keyframes: offsets that are calculated, and clamping", ENGINE, 1),
+    390: ("When a style change starts, cancels or keeps a transition", WEBKIT, None),
+    391: ("Animations of pseudo-elements", WEBKIT, None),
+    392: ("Keyframes: offsets that are calculated, and clamping", WEBKIT, None),
     393: ("`<dialog>`, frames, the load event, simulated clicks", PURPOSE, None),
-    394: ("Single defects", ENGINE, 2),
+    394: ("Single defects", WEBKIT, None),
 }
 
 UNREAD = r"should be supported|property should be set|(is|be) a (supported|valid)|doesn't seem to be supported"

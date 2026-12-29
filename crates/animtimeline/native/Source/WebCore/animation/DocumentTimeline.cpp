@@ -255,7 +255,7 @@ IGNORE_GCC_WARNINGS_BEGIN("dangling-reference")
     CheckedRef style = [&]() -> const Style::ComputedStyle& {
         if (auto* boxStyle = AnimationRenderServices::singleton().boxStyle(*target))
             return *boxStyle;
-        // Without a render tree no box has the style; the last style change event left one with the same writing mode.
+        // Without the render tree's services nobody knows the style of the box; the last style change event left one with the same writing mode.
         if (auto* lastStyle = target->lastStyleChangeEventStyle())
             return *lastStyle;
         return Style::ComputedStyle::defaultStyleSingleton();

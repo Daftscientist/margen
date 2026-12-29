@@ -8,16 +8,12 @@ CSSTransition-not-canceling.tentative.html	2/2	XFE__o2-
 CSSTransition-ready.tentative.html	2/2	pcgFwSiB
 CSSTransition-startTime.tentative.html	5/5	0UvjgY1jpTwLz9_LzMd3
 CSSTransition-transitionProperty.tentative.html	1/1	OT_p
-Document-getAnimations.tentative.html	5/7	C6jEQKCQRum8cypYyIKP
-	F	CSS Transitions targetti…fter sorting~B3TN
-	F	CSS Transitions targetti…g (::marker)~SiX2
+Document-getAnimations.tentative.html	7/7	B3TNC6jEQKCQRum8SiX2cypYyIKP
 Element-getAnimations.tentative.html	7/7	1JtM3t923tt2JoYlc3GAeuJ3t8Au
 KeyframeEffect-getKeyframes-width-and-height-transition.tentative.html	2/2	OPpBfNa1
 KeyframeEffect-getKeyframes.tentative.html	5/5	255B5z6uZFlzl9JJlupB
 KeyframeEffect-setKeyframes.tentative.html	8/8	3sY14HV488wWIr1jWZ2md3hlevqsniGy
-KeyframeEffect-target.tentative.html	1/3	uEUQ
-	F	effect.target from the s…d transition~EQk5
-	F	effect.target should ret…ct each time~bG99
+KeyframeEffect-target.tentative.html	3/3	EQk5bG99uEUQ
 after-change-style-inherited-try-fallback.html	0/1	CMIj
 after-change-style-inherited.html	1/6	zMyX
 	F	@container rules apply t…change style~_Ptu
@@ -95,23 +91,23 @@ animations/text-shadow-interpolation.html	168/168
 animations/transition-end-event-shorthands.html	1/1	Foi2
 animations/transition-timing-function.html	1/1	9Eu0
 animations/vertical-align-composition.html	40/40	-9ba22TG2VNk4tGA66q3B7TNBGmdDeCyFIwmH1iQKejZLceLOCdhOPKXRFcoTMIzWUbbXQpRYcS5_4K4_nl9a5ctb-C2ba4xgjXCiGc8kEXikNGUobaOqHUMqJCPqbejrXFCs3GEtlIPuJ8UuVkswDIsyEkEz1na
-animations/vertical-align-interpolation.html	142/182	
-	+	-4dP8sfPxITA4uhe
+animations/vertical-align-interpolation.html	146/182	
+	+	-4dP8sfPxITA4ud7uhe
 	+	0789iuRsKl
 	+	23CyEC1
 	+	4RwE
 	+	5Tq4jhj
 	+	6-CwGxkLSF
-	+	77BQK5BLC7gpvl3rxDPzRC
+	+	77BQK5BLC7gpvl3rmRSxDPzRC
 	+	8YzAnz2
 	+	9x6Y
 	+	ASqt
 	+	B5oXgGT
-	+	CJdjofT
+	+	C-f_JdjofT
 	+	DTHMdOjeZL
 	+	E9aVeYNzGz
 	+	FDouXHi
-	+	G8zsjd0
+	+	G8zsjd0oPX
 	+	HqhT
 	+	IX4pqj1
 	+	Jkmq
@@ -163,8 +159,6 @@ animations/vertical-align-interpolation.html	142/182
 	F	CSS Animations: property…ld be [30px]~sUor
 	F	CSS Animations: property…ld be [60px]~jSNB
 	F	CSS Animations: property…ld be [60px]~qsi0
-	F	CSS Animations: property…uld be [0px]~C-f_
-	F	CSS Animations: property…uld be [0px]~GoPX
 	F	CSS Transitions with tra…d be [-50px]~GTTc
 	F	CSS Transitions with tra…d be [-50px]~wsod
 	F	CSS Transitions with tra…d be [150px]~0_oD
@@ -193,8 +187,6 @@ animations/vertical-align-interpolation.html	142/182
 	F	Web Animations: property…ld be [30px]~eLaC
 	F	Web Animations: property…ld be [60px]~H6c2
 	F	Web Animations: property…ld be [60px]~PH6f
-	F	Web Animations: property…uld be [0px]~-ud7
-	F	Web Animations: property…uld be [0px]~7mRS
 animations/z-index-interpolation.html	250/250	
 	+	-1Hk3UjFLLqM_toi
 	+	0EmaH33kNF
@@ -283,6 +275,7 @@ events-002.html	2/2	QQuElBvS
 events-003.html	1/1	83F_
 events-004.html	2/2	32qu4x4D
 events-005.html	3/3	5ZNGUg11cvZ1
+events-006.html	2/2	0gLzsDjD
 events-007.html	1/1	6FMC
 events-008.html	3/3	2qFDOYq6rn1u
 inert-while-transitioning-to-display-none.html	0/1	eGfJ
@@ -561,22 +554,19 @@ properties-value-inherit-002.html	576/580
 	F	text-decoration-inset pe…(%) / events~rTdM
 	F	text-decoration-inset pe…(%) / values~fMFV
 properties-value-inherit-003.html	62/62	-x1N00IP1PZg4pCj5C-d5FY16I9T6IEx72ZY7Aig7i6e7pll9lpC9u0BB-0dD30XGQJdI3c8ITr7IgOdInghJmFrJuXoKcr3PP23QEo2QZvZS8dVSM7JSNB5T5xtTf-gWVm5Xa84Xjg1Y41cd0SKf8umfXPlgUwbgtqQhi4PikQRiomZkKFzknjYl0t2m3Jvo7iPpXidrIqosGhOsOe2sRyWtmGlttz-u9xRvorhvup2w3t-wKLizfLM
-pseudo-elements-001.html	0/4	30txDOXGqaQnv7rY
+pseudo-elements-001.html	4/4	30txDOXGqaQnv7rY
 pseudo-elements-002.html	1/1	Zx5h
 retargetted-transition-with-box-sizing.html	0/1	vURW
 shadow-root-insertion.html	1/1	bbFs
 starting-of-transitions-001.html	1/1	Zx4M
 starting-style-adjustment.html	1/1	4IAU
-starting-style-cascade.html	5/6	BN5lWnphmDSBnEo9oz97
-	F	Starting style inheritin…ransitioning~1XYn
+starting-style-cascade.html	6/6	1XYnBN5lWnphmDSBnEo9oz97
 starting-style-name-defining-rules.html	1/2	ZPZU
 	F	Load @font-face from @starting-style rule
 starting-style-revert-layer-cascade.html	0/2	G6tWNE-M
 starting-style-rule-basic.html	3/3	8S58HF3Yp3oa
 starting-style-rule-none.html	1/1	tMw5
-starting-style-rule-pseudo-elements.html	1/3	8S58
-	F	Triggered transition fro…isplay:block~HF3Y
-	F	Triggered transition on DOM insertion
+starting-style-rule-pseudo-elements.html	3/3	8S58HF3Yp3oa
 starting-style-size-container.html	0/2	Hqm7zcjr
 transition-001.html	13/13	22Dy2ybc57sZ6-5iGlmDLTyRPH14PQASS6S4V-fan2wSszRbz1JE
 transition-after-animation-001.html	1/1	KFox

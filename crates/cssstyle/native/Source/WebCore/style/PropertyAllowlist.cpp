@@ -26,6 +26,10 @@
 #include "config.h"
 #include "PropertyAllowlist.h"
 
+#include "CSSProperty.h"
+#include "CSSPropertyNames.h"
+#include "PseudoElementUtilities.h"
+
 namespace WebCore {
 namespace Style {
 
@@ -42,6 +46,119 @@ PropertyAllowlist propertyAllowlistForPseudoElement(PseudoElementType type)
         return PropertyAllowlist::Marker;
     default:
         return PropertyAllowlist::None;
+    }
+}
+
+// https://drafts.csswg.org/css-pseudo-4/#first-line-styling
+static bool isValidFirstLineStyleProperty(CSSPropertyID id)
+{
+    switch (id) {
+    // They belong to the block that the line is in.
+    case CSSPropertyDirection:
+    case CSSPropertyTextOrientation:
+    case CSSPropertyWordBreak:
+    case CSSPropertyWritingMode:
+        return false;
+    case CSSPropertyAlignmentBaseline:
+    case CSSPropertyAnimationComposition:
+    case CSSPropertyAnimationDelay:
+    case CSSPropertyAnimationDirection:
+    case CSSPropertyAnimationDuration:
+    case CSSPropertyAnimationFillMode:
+    case CSSPropertyAnimationIterationCount:
+    case CSSPropertyAnimationName:
+    case CSSPropertyAnimationPlayState:
+    case CSSPropertyAnimationRangeEnd:
+    case CSSPropertyAnimationRangeStart:
+    case CSSPropertyAnimationTimeline:
+    case CSSPropertyAnimationTimingFunction:
+    case CSSPropertyAnimationTrigger:
+    case CSSPropertyBackgroundAttachment:
+    case CSSPropertyBackgroundBlendMode:
+    case CSSPropertyBackgroundClip:
+    case CSSPropertyBackgroundColor:
+    case CSSPropertyBackgroundImage:
+    case CSSPropertyBackgroundOrigin:
+    case CSSPropertyBackgroundPositionX:
+    case CSSPropertyBackgroundPositionY:
+    case CSSPropertyBackgroundRepeat:
+    case CSSPropertyBackgroundSize:
+    case CSSPropertyBaselineShift:
+    case CSSPropertyBaselineSource:
+    case CSSPropertyCustom:
+    case CSSPropertyDominantBaseline:
+    case CSSPropertyMixBlendMode:
+    case CSSPropertyOpacity:
+    case CSSPropertyTextDecorationColor:
+    case CSSPropertyTextDecorationInset:
+    case CSSPropertyTextDecorationLine:
+    case CSSPropertyTextDecorationStyle:
+    case CSSPropertyTextDecorationThickness:
+    case CSSPropertyVerticalAlign:
+        return true;
+    default:
+        // The rest of the list is text properties. All of them inherit, and an inherited property that has nothing to do
+        // on a line is harmless there.
+        return CSSProperty::isInheritedProperty(id);
+    }
+}
+
+// https://drafts.csswg.org/css-pseudo-4/#first-letter-styling
+static bool isValidFirstLetterStyleProperty(CSSPropertyID id)
+{
+    switch (id) {
+    case CSSPropertyBorderBottomColor:
+    case CSSPropertyBorderBottomLeftRadius:
+    case CSSPropertyBorderBottomRightRadius:
+    case CSSPropertyBorderBottomStyle:
+    case CSSPropertyBorderBottomWidth:
+    case CSSPropertyBorderImageOutset:
+    case CSSPropertyBorderImageRepeat:
+    case CSSPropertyBorderImageSlice:
+    case CSSPropertyBorderImageSource:
+    case CSSPropertyBorderImageWidth:
+    case CSSPropertyBorderLeftColor:
+    case CSSPropertyBorderLeftStyle:
+    case CSSPropertyBorderLeftWidth:
+    case CSSPropertyBorderRightColor:
+    case CSSPropertyBorderRightStyle:
+    case CSSPropertyBorderRightWidth:
+    case CSSPropertyBorderTopColor:
+    case CSSPropertyBorderTopLeftRadius:
+    case CSSPropertyBorderTopRightRadius:
+    case CSSPropertyBorderTopStyle:
+    case CSSPropertyBorderTopWidth:
+    case CSSPropertyBoxDecorationBreak:
+    case CSSPropertyBoxShadow:
+    case CSSPropertyFloat:
+    case CSSPropertyInitialLetter:
+    case CSSPropertyMarginBottom:
+    case CSSPropertyMarginLeft:
+    case CSSPropertyMarginRight:
+    case CSSPropertyMarginTop:
+    case CSSPropertyPaddingBottom:
+    case CSSPropertyPaddingLeft:
+    case CSSPropertyPaddingRight:
+    case CSSPropertyPaddingTop:
+    case CSSPropertyShapeImageThreshold:
+    case CSSPropertyShapeMargin:
+    case CSSPropertyShapeOutside:
+    case CSSPropertyWebkitBoxShadow:
+        return true;
+    default:
+        return isValidFirstLineStyleProperty(id);
+    }
+}
+
+bool propertyAppliesToPseudoElement(PseudoElementType type, CSSPropertyID id)
+{
+    switch (type) {
+    case PseudoElementType::FirstLine:
+        return isValidFirstLineStyleProperty(id);
+    case PseudoElementType::FirstLetter:
+        return isValidFirstLetterStyleProperty(id);
+    default:
+        return true;
     }
 }
 

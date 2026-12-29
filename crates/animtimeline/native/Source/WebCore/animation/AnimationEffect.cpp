@@ -159,10 +159,6 @@ ExceptionOr<void> AnimationEffect::bindingsUpdateTiming(Document& document, cons
     // delay, endDelay and iterationStart are declared as plain (restricted) doubles, so NaN and the infinities throw a
     // TypeError. (iterations and duration are unrestricted: the steps below decide what they accept.) A script engine does
     // this in its generated bindings; the hosts that have none (the C API, the WPT runner) get it here, once.
-    //
-    // NaN is the exception, for now: these three members are Markable<double>s, whose empty value is NaN, so a NaN given in one
-    // arrives as "not given" and cannot be told from it here. The check below covers NaN too, for the day they hold std::optional
-    // (as `iterations` does, for this reason); until then a host refuses NaN itself when it converts its own numbers.
     auto isFiniteOrAbsent = [](const auto& value) {
         return !value || std::isfinite(*value);
     };
