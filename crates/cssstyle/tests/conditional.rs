@@ -150,6 +150,31 @@ fn container_queries_need_a_container() {
 }
 
 #[test]
+fn style_queries_compare_colors_and_not_how_they_are_written() {
+    let matches = |value: &str, query: &str| {
+        let doc = document(&format!(
+            "<!DOCTYPE html><style>@property --c {{ syntax: '<color>'; inherits: true; initial-value: transparent }}
+             @container style(--c: {query}) {{ p {{ color: green }} }}</style><div style='--c: {value}'><p>text</p></div>"
+        ));
+        self::value(&doc, "p", "color") == "rgb(0, 128, 0)"
+    };
+    for black in ["#000", "hsl(0 0 0)", "color(srgb 0 0 0)", "color(display-p3 0 0 0)", "lab(0 0 0)", "oklch(0 0 0)", "oklab(from black l a b)"] {
+        assert!(matches(black, "black"), "{black}");
+    }
+    assert!(!matches("#010000", "black"));
+    assert!(!matches("rgb(0 0 0 / 0.5)", "black"));
+    // A missing component is not the same as 0.
+    for missing in ["hsl(none 0 0)", "color(srgb none 0 0)", "oklab(0 none none)"] {
+        assert!(!matches(missing, "black"), "{missing}");
+    }
+    assert!(matches("color(srgb none 0 0)", "color(srgb none 0 0)"));
+    // The hue of a gray does not count, that of any other color does.
+    assert!(matches("oklch(50% 0 40)", "oklch(50% 0 200)"));
+    assert!(matches("lch(50% 0.001 30)", "lch(50% 0.001 200)"));
+    assert!(!matches("oklch(50% 0.2 40)", "oklch(50% 0.2 200)"));
+}
+
+#[test]
 fn media_rules_and_sheets_follow_the_environment() {
     let doc = document(
         "<!DOCTYPE html><style>\

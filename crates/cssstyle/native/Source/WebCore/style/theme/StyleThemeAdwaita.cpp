@@ -185,8 +185,6 @@ Color StyleThemeAdwaita::systemColor(CSSValueID cssValueID, OptionSet<StyleColor
 
     case CSSValueHighlight:
         // Hardcoded to avoid exposing a user appearance preference to the web for fingerprinting.
-        if (useDarkAppearance)
-            return { SRGBA<uint8_t> { 26, 95, 180 }, Color::Flags::Semantic };
         return { SRGBA<uint8_t> { 52, 132, 228 }, Color::Flags::Semantic };
 
     case CSSValueHighlighttext:
