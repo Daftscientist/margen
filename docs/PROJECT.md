@@ -1,8 +1,8 @@
 # Margen: project reference
 
-> **Historical reference.** This was the project's single source of truth during planning and Phase 1. The current design is in [ARCHITECTURE.md](ARCHITECTURE.md) and current work in [ROADMAP.md](ROADMAP.md); where they differ (for example, the one-library-in-four-layers design below was replaced by separate crates), they win. The decision log in section 11 is still appended to.
+> **Historical reference.** This was the project's single source of truth during planning and Phase 1. The current design is in [ARCHITECTURE.md](ARCHITECTURE.md) and current work in [ROADMAP.md](ROADMAP.md); where they differ (for example, the one-library-in-four-layers design below was replaced by separate crates), they win. Decisions made now go in [DECISIONS.md](DECISIONS.md).
 
-Single source of truth for scope, decisions, design notes and verified facts. `PHASE1-GOAL.md` holds the steps; this file holds the what and the why. When a decision changes, edit it here and add a line to section 11.
+Scope, decisions, design notes and verified facts, as they were written down then. `PHASE1-GOAL.md` holds the steps; this file holds the what and the why.
 
 Labels used throughout:
 

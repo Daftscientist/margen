@@ -4,6 +4,8 @@ One plan per crate that is built or still to be built, written on 2026-12-16 and
 
 **Read the steps with the source flip in mind.** Several plans were written before 2026-12-16 and tell you to run `scripts/vendor-crates.sh`, `extract-native.py`, or to write `scripts/native/<crate>.sources` and `.flags`. Those tools are retired. Now a crate takes its files with `git mv` from `webkit/` or another crate into its own `native/Source/...` and lists its `.cpp` files in `native/sources.txt` (see [ARCHITECTURE.md](../ARCHITECTURE.md#how-code-reaches-a-crate)). The analysis in each plan (what to cut, in what order) still stands; only the mechanics changed.
 
+**Depot.** Builds ran on Depot, a paid service, when these plans were written, and some still name it. They run on GitHub's runners now ([BUILDING.md](../BUILDING.md)). The `.depot/` folder kept its name and holds the build images.
+
 Listed bottom to top, in the order of the [layer table](../ARCHITECTURE.md#layers).
 
 | Crate | What it is or will be |
@@ -16,7 +18,7 @@ Listed bottom to top, in the order of the [layer table](../ARCHITECTURE.md#layer
 | [`textshape`](textshape.md) | Exists. Fonts, font matching and text shaping, with the font backend on `margen-skia` |
 | [`imgcodec`](imgcodec.md) | Exists. Image decoding to plain pixels |
 | [`pixpaint`](pixpaint.md) | Exists (first part). Turns a display list into pixels with Skia |
-| [`cssstyle`](cssstyle.md) | Exists (first part). Selector matching, the cascade and computed style |
+| [`cssstyle`](cssstyle.md) | Exists; complete, [except what needs a laid-out page](cssstyle-complete.md). Selector matching, the cascade and computed style |
 | [`animtimeline`](animtimeline.md) | Exists (first part). CSS animations, transitions and the Web Animations timeline (optional) |
 | [`rendertree`](rendertree.md) | Exists. The tree of boxes built from DOM and style; built, walked and updated on its own |
 | [`boxlayout`](boxlayout.md) | Exists. Layout: block, inline, flex, grid, tables, columns, text lines. A `Window` does not use all of it yet |
@@ -30,6 +32,7 @@ Crates that exist without a plan here: `margen-build`, `margen-wtf`, `webnames` 
 
 Also here:
 
+- [cssstyle-complete.md](cssstyle-complete.md): every limit that `cssstyle` had, and what became of it.
 - [document-crates.md](document-crates.md): every limit that `htmlparse`, `markdom`, `domtree` and `cssparse` had, and what became of it.
 - [stage1-link.md](stage1-link.md): how the DOM crates (`domtree`, `markdom`, `svgdom`) were made to link and pass their tests (Stage 1, done 2026-12-17).
 - [host-strings-locale.md](host-strings-locale.md): how user-visible strings, numbers, dates and locales reach the crates through host providers.
