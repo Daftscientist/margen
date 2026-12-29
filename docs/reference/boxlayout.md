@@ -8,7 +8,7 @@ engine: Layout
 The layout package's output function. `boxes` lays out the window (if anything changed since the last layout) and
 returns its box tree, or the boxes of one element and its descendants.
 
-Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet.
+Note: not implemented yet.
 
 ## boxes
 
@@ -29,7 +29,7 @@ print(tree.length, "boxes")
 ```
 
 ```ts
-import { boxes } from "@margen/boxlayout";
+import { boxes } from "margen/boxlayout";
 
 const tree = boxes(window);
 console.log(tree.length, "boxes");
@@ -43,18 +43,4 @@ println!("{} boxes", tree.length());
 ```cpp
 auto tree = margen::boxlayout::boxes(&window);
 std::cout << tree.length() << " boxes\n";
-```
-
-```c
-static margen_status count_boxes(margen_window* window, uint32_t* count)
-{
-    margen_box_tree* tree = NULL;
-    margen_window_or_element target = { .tag = MARGEN_WINDOW_OR_ELEMENT_WINDOW, .value.window = window };
-    margen_status status = margen_boxlayout_boxes(target, &tree);
-    if (status != MARGEN_OK)
-        return status;
-    *count = margen_box_tree_length(tree);
-    margen_box_tree_release(tree);
-    return MARGEN_OK;
-}
 ```

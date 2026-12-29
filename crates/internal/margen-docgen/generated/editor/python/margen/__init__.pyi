@@ -65,7 +65,7 @@ class ImportNodeOptions(TypedDict, total=False):
     self_only: bool
 
 class KeyInput(TypedDict, total=False):
-    """The `KeyInput` dictionary: a dict with these keys; keys left out take their defaults."""
+    """The `KeyInput` dictionary: a dict with these keys; keys left out take their defaults. Only for calls that are not implemented yet."""
     type: Required[KeyInputType]
     key: Required[str]
     code: str
@@ -110,7 +110,7 @@ class MutationObserverInit(TypedDict, total=False):
     attribute_filter: Sequence[str]
 
 class PointerInput(TypedDict, total=False):
-    """The `PointerInput` dictionary: a dict with these keys; keys left out take their defaults."""
+    """The `PointerInput` dictionary: a dict with these keys; keys left out take their defaults. Only for calls that are not implemented yet."""
     type: Required[PointerInputType]
     x: Required[float]
     y: Required[float]
@@ -168,6 +168,7 @@ class TogglePopoverOptions(ShowPopoverOptions, total=False):
 class WindowInit(TypedDict, total=False):
     """The `WindowInit` dictionary: a dict with these keys; keys left out take their defaults."""
     html: str
+    # Not implemented yet.
     url: str
     content_type: str
     base_url: str
@@ -176,7 +177,9 @@ class WindowInit(TypedDict, total=False):
     device_pixel_ratio: float
     media_type: MediaType
     color_scheme: ColorScheme
+    # Not implemented yet.
     fonts: Sequence[FontSource]
+    # Not implemented yet.
     user_style_sheets: Sequence[str]
     engines: Sequence[Engine]
 
@@ -192,12 +195,14 @@ ColorScheme = Literal["light", "dark"]
 
 DocumentReadyState = Literal["loading", "interactive", "complete"]
 
+# Only for calls that are not implemented yet.
 KeyInputType = Literal["down", "up"]
 
-LoadKind = Literal["document", "style", "font", "image", "object", "svg"]
+LoadKind = Literal["style", "font", "image", "object", "svg", "other"]
 
 MediaType = Literal["screen", "print"]
 
+# Only for calls that are not implemented yet.
 PointerInputType = Literal["move", "down", "up", "wheel"]
 
 ShadowRootMode = Literal["user-agent", "closed", "open"]
@@ -514,20 +519,11 @@ class DOMTokenList:
         ...
 
 class Engine:
-    """One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package), `Layout`
-    (geometry, from `margen-boxlayout`) or `Animations` (time, from `margen-animtimeline`). More arrive as their crates do. You make each engine on its own and list them in
-    the window's `engines`; the window checks the list and reports any engine that is missing one it builds on.
+    """One of the engines a `Window` can run: `Style` (computed styles), `Layout` (the place and size of boxes), `Animations`
+    (what moves) or `Load` (the files a page names). You list them in the window's `engines`; the window checks the list and
+    reports any engine that is missing one it builds on.
 
     An engine object is only a choice: it holds no state of its own, and the same object can be listed in many windows.
-
-    Designed, not implemented yet.
-
-    Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet.
-
-    Example:
-    ```python
-    engines = window.engines
-    ```
 
     See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -536,7 +532,7 @@ class Engine:
     def name(self) -> str:
         """The engine's name, as error messages and `engines` report it: `"Style"`, `"Layout"` or `"Animations"`.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Returns: the name.
 
@@ -968,9 +964,9 @@ class FontSource:
     Fonts a page asks for with `@font-face` are loaded through the `Load` engine, like other resources. Font matching,
     fallback and shaping are WebKit's; the list of sources is the only input.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
-    Note: designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+    Note: A window lays out text with the fonts that Margen brings.
 
     Example:
     ```python
@@ -2854,7 +2850,7 @@ class ValidityState:
 def file(path: str) -> FontSource:
     """One font file: TrueType (`.ttf`), OpenType (`.otf`), a collection (`.ttc`) or WOFF and WOFF2.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Returns: a `FontSource` for the file.
 
@@ -2872,7 +2868,7 @@ def file(path: str) -> FontSource:
 def directory(path: str) -> FontSource:
     """Every font file in a directory and its subdirectories. Files that are not fonts are skipped.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Returns: a `FontSource` for the directory.
 
@@ -2890,7 +2886,7 @@ def directory(path: str) -> FontSource:
 def bytes(data: Sequence[int]) -> FontSource:
     """Font data you already have in memory, in any of the formats `file` reads. The data is copied.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Returns: a `FontSource` for the data.
 
@@ -2911,7 +2907,7 @@ def system() -> FontSource:
     """The fonts installed on the machine, found the way the operating system finds them. Use it when matching the machine's
     look matters more than getting the same result everywhere.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Note: with `system()` the same page can lay out differently on two computers, because they have different fonts.
 
@@ -3091,8 +3087,6 @@ class Load(Engine):
     That keeps you in control of what a page can reach. A hook can read files from one directory, call an HTTP client,
     answer from a recording, or refuse. docs/LOADING.md describes requests, answers, limits and recordings in full.
 
-    Designed, not implemented yet.
-
     See: https://daftscientist.github.io/margen/python/reference/Load.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/LOADING.md
     """
@@ -3107,7 +3101,7 @@ class Load(Engine):
         The checks of a browser are on, for fonts and pictures of other sites (CORS) and for the page's own
         Content-Security-Policy. You can turn each off.
 
-        Designed, not implemented yet.
+        In Python: `Load(hook: Hook, cors: bool = True, csp: bool = True, limits: Limits | None = None)`.
 
         Returns: the engine, for the window's `engines`.
 
@@ -3998,10 +3992,6 @@ class Window(EventTarget):
     or laid out. Add `Style` for computed styles, `Layout` with it for the place and size of boxes, and `Animations` with it
     for what moves.
 
-    Designed, not implemented yet.
-
-    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer` and `key`. The site leaves them out, because it lists only what the bindings declare.
-
     Example:
     ```python
     from margen import Window
@@ -4027,7 +4017,9 @@ class Window(EventTarget):
         Every setting has a value when you leave it out, so some HTML is enough. Style sheets, fonts and pictures named by an
         address are left out unless `engines` has a `Load`, which asks your code for them. Scripts never run.
 
-        Designed, not implemented yet.
+        Settings not implemented yet: `url`, `fonts`, `user_style_sheets`.
+
+        In Python: `Window(html=None, content_type=None, base_url=None, width=1280, height=720, device_pixel_ratio=1.0, media_type=None, color_scheme=None, engines=())`.
 
         Note: `engines` is the only way to choose what runs. Listing an engine twice is allowed and has no extra effect.
 
@@ -4048,8 +4040,6 @@ class Window(EventTarget):
     def document(self) -> Document:
         """The window's document: the tree parsed from your content. It is always the same document for the life of the window.
 
-        Designed, not implemented yet.
-
         Returns: the document.
 
         Example:
@@ -4066,7 +4056,9 @@ class Window(EventTarget):
     def engines(self) -> list[Engine]:
         """The engines the window runs, in the order you listed them.
 
-        Designed, not implemented yet.
+        Not implemented yet.
+
+        Note: `hasEngine` says whether the window runs one engine.
 
         Returns: a list of `Engine` objects; empty for a DOM-only window.
 
@@ -4084,8 +4076,6 @@ class Window(EventTarget):
         """The width of the viewport in CSS pixels: the `width` the window was made with. Media queries such as
         `(min-width: 600px)` and the `vw` unit measure against it.
 
-        Designed, not implemented yet.
-
         Returns: a whole number of CSS pixels.
 
         Example:
@@ -4102,8 +4092,6 @@ class Window(EventTarget):
         """The height of the viewport in CSS pixels: the `height` the window was made with. The `vh` unit and height media
         queries measure against it.
 
-        Designed, not implemented yet.
-
         Returns: a whole number of CSS pixels.
 
         Example:
@@ -4119,8 +4107,6 @@ class Window(EventTarget):
     def device_pixel_ratio(self) -> float:
         """How many device pixels make one CSS pixel. It decides which images `srcset` picks, what the `resolution` media
         feature matches.
-
-        Designed, not implemented yet.
 
         Returns: the ratio, 1 by default.
 
@@ -4140,7 +4126,7 @@ class Window(EventTarget):
 
         `pseudoElement` asks for the style of a pseudo-element of the element instead, such as `"::before"`.
 
-        Designed, not implemented yet.
+        In Python: `get_computed_style(element: Element, pseudo_element: Optional[str] = None) -> CSSStyleProperties`.
 
         Needs the Style engine in the window.
 
@@ -4163,7 +4149,7 @@ class Window(EventTarget):
         """Asks for a function to be called before the next frame. Frames happen when you move time forward with `advance`: the
         callback runs once, receiving the window's time in milliseconds, and must request again to run on the next frame.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Returns: a handle (a whole number greater than 0) to pass to `cancelAnimationFrame`.
 
@@ -4186,7 +4172,7 @@ class Window(EventTarget):
         """Cancels a callback requested with `requestAnimationFrame` before it runs. Cancelling a handle that has already run, or
         was never given out, does nothing.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Example:
         ```python
@@ -4197,19 +4183,17 @@ class Window(EventTarget):
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
-    def advance(self, ms: float) -> None:
-        """Moves the window's clock forward by `ms` milliseconds. CSS animations, transitions and those of `animate` then show what
+    def advance(self, milliseconds: float) -> None:
+        """Moves the window's clock forward by `milliseconds`. CSS animations, transitions and those of `animate` then show what
         they show at that time, and their events are sent. Time in a window only moves when you call this, so the same steps
         always give the same result.
 
         A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
         time.
 
-        Designed, not implemented yet.
-
         Needs the Animations engine (and Style) in the window.
 
-        Raises: `ValueError` if `ms` is negative or not a finite number.
+        Raises: `ValueError` if `milliseconds` is negative or not a finite number.
 
         Example:
         ```python
@@ -4228,7 +4212,7 @@ class Window(EventTarget):
         `x`, `y` (CSS pixels from the top left of the viewport). The window runs hit testing and dispatches the same events a
         browser would (`pointermove`, `pointerdown`, `click`, `wheel` and so on) to the element under the point.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Needs the Layout engine (and Style) in the window.
 
@@ -4249,7 +4233,7 @@ class Window(EventTarget):
         and `code` you give, as a browser does for a real keyboard. Typing into an editable element through `key` changes its
         value.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Example:
         ```python
@@ -4265,7 +4249,7 @@ class Window(EventTarget):
         your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
         for hundreds of calls in a row. It returns when the function has finished.
 
-        Designed, not implemented yet.
+        In Python: `batch(function: Callable[[Document], Any]) -> Any`.
 
         Note: do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
 
@@ -4290,8 +4274,6 @@ class Window(EventTarget):
         """Loads the page: waits until every style sheet, font and picture it asked for has arrived or failed. Your hook is called
         meanwhile, on the thread that waits. The page's `load` event has then fired. A file that fails does not stop the others.
         Call it again after a change that needs another file, such as a picture you added.
-
-        Designed, not implemented yet.
 
         Note: without a `Load` engine there is nothing to wait for.
 
@@ -4482,8 +4464,8 @@ class Document(Node):
 
     Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
     make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
-    Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
-    everything else works on a DOM-only window.
+    Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) need a window with the
+    `Layout` engine; everything else works on a DOM-only window.
 
     A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
     are not fetched or executed, and `currentScript` is always null. Your own program is the script: it uses the same

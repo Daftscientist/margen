@@ -96,11 +96,11 @@ class BoxTree:
     Use it to draw the page with your own renderer, to test layout, or to measure many elements at once instead of
     calling `getBoundingClientRect` on each.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Needs the Layout engine (and Style) in the window.
 
-    Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet. Reading individual boxes is not designed in detail yet; `length` is the part that is.
+    Note: How a program will read each box is not decided. To measure an element today, use `getBoundingClientRect` in a window with the `Layout` engine.
 
     Example:
     ```python
@@ -115,7 +115,7 @@ class BoxTree:
     def length(self) -> int:
         """The number of boxes in the tree.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Needs the Layout engine (and Style) in the window.
 
@@ -799,7 +799,7 @@ class DOMRectReadOnly:
 def boxes(target: Window | Element) -> BoxTree:
     """The box tree of a whole window or of one element, in CSS pixels relative to the viewport.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Needs the Layout engine (and Style) in the window.
 
@@ -1375,11 +1375,7 @@ class Layout(Engine):
     `getComputedStyle` gives the sizes boxes really have. The output functions `boxes`, `record` and `rasterize` will need it
     too.
 
-    Designed, not implemented yet.
-
-    Note: "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
-
-    Note: the output functions are designed in docs/BINDINGS.md ("The public API"), not implemented yet.
+    Note: in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
 
     See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -1387,15 +1383,17 @@ class Layout(Engine):
     def __init__(self) -> None:
         """Makes the layout engine, to put in a window's `engines` together with `Style`. It takes no settings.
 
-        Designed, not implemented yet.
-
         Returns: a `Layout` engine.
 
         Raises: none here; a window whose engines include `Layout` but not `Style` fails to construct with `margen.NotSupportedError`.
 
         Example:
         ```python
-        layout = Layout()
+        from margen import Window
+        from margen.boxlayout import Layout
+        from margen.cssstyle import Style
+
+        window = Window(html="<h1>Hello</h1>", engines=[Style(), Layout()])
         ```
 
         See: https://daftscientist.github.io/margen/status.html

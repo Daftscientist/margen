@@ -14,8 +14,8 @@ dictionary WindowInit {
 [Package=margen] interface Window : EventTarget {
     constructor(WindowInit init);
     readonly attribute Document document;
-    readonly attribute long innerWidth;
-    undefined advance(double ms);
+    readonly attribute unsigned long innerWidth;
+    undefined advance(double milliseconds);
     undefined batch(BatchCallback callback);
 };
 
@@ -26,6 +26,14 @@ callback BatchCallback = undefined ();
 };
 
 [Package=margen-cssstyle] interface Style : Engine {
+    constructor();
+};
+
+[Package=margen-boxlayout] interface Layout : Engine {
+    constructor();
+};
+
+[Package=margen-animtimeline] interface Animations : Engine {
     constructor();
 };
 

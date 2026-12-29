@@ -121,7 +121,7 @@ pub fn read(inputs: &Inputs) -> Result<Docs, String> {
     let margen_idl = std::fs::read_to_string(&margen_idl_path).map_err(|e| format!("cannot read {}: {e}", margen_idl_path.display()))?;
     let mut api = api::Api::build(files, features, &margen_idl)?;
     let reference = reference::Reference::load(&inputs.reference)?;
-    let surface = surface::Surface::read(&inputs.root)?;
+    let surface = surface::Surface::read(&inputs.root, &api)?;
     api.cpp_names = surface.names_with_arguments(lang::Lang::Cpp);
     let words = words::Words::load(&inputs.reference)?;
     let library = library::Library::load(&inputs.reference, &inputs.root)?;
@@ -159,6 +159,7 @@ pub fn check(docs: &Docs) -> Vec<String> {
             problems.push(format!("{}: no interface {} in the WebIDL or margen.idl", page.path, page.interface));
             continue;
         };
+        problems.extend(not_yet(docs, iface, page));
         for (name, d) in &page.members {
             if !iface.members.iter().any(|m| &m.name == name) {
                 problems.push(format!("{}: {} has no member {name}", page.path, iface.name));
@@ -190,6 +191,31 @@ pub fn check(docs: &Docs) -> Vec<String> {
     problems.extend(status::check_crates(docs));
     problems.extend(refpages::check(docs));
     problems.extend(docs.examples.check(docs));
+    problems
+}
+
+/// Whether a page of `docs/reference` says "not implemented yet" exactly where the bindings say so: of an interface or a
+/// member that no language has. The editor files and the site ask the bindings themselves; this keeps the page true for
+/// someone who reads it as it is.
+fn not_yet(docs: &Docs, iface: &api::Interface, page: &reference::Page) -> Vec<String> {
+    let all = |d: &reference::Description| [&d.text].into_iter().chain(&d.returns).chain(&d.errors).chain(&d.notes).any(|t| t.to_lowercase().contains("not implemented"));
+    let who = |built: &dyn Fn(lang::Lang) -> bool| lang::Lang::ALL.into_iter().filter(|l| built(*l)).map(lang::Lang::title).collect::<Vec<_>>().join(", ");
+    let compare = |what: &str, have: String, d: &reference::Description, page_says: bool| {
+        if !have.is_empty() && all(d) {
+            Some(format!("{}: {what} is said to be not implemented, and these languages have it: {have}", page.path))
+        } else if have.is_empty() && !page_says && !d.notes.iter().any(|n| n.starts_with(editor::NOT_YET_NOTE)) {
+            Some(format!("{}: no language has {what}, so the page must say `Note: {}`", page.path, editor::NOT_YET_NOTE))
+        } else {
+            None
+        }
+    };
+    let interface = who(&|l| !iface.margen_only || docs.surface.built_interface(l, &iface.name));
+    let planned = interface.is_empty();
+    let mut problems: Vec<String> = compare(&iface.name, interface, &page.intro, false).into_iter().collect();
+    for (name, d) in page.members.iter().filter(|(name, _)| iface.margen_only && iface.members.iter().any(|m| m.name == *name)) {
+        // The note at the top of a planned interface is about its members too.
+        problems.extend(compare(&format!("{}.{name}", iface.name), who(&|l| docs.surface.built(l, &iface.name, name).is_some()), d, planned));
+    }
     problems
 }
 

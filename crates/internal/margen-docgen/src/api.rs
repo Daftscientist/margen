@@ -2,9 +2,10 @@
 //!
 //! Two sources feed it. The web APIs come from margen-bindgen's model and binding plan, so a member is listed with exactly
 //! the C functions the generated headers declare, or with the reason the generator skipped it. The Margen-only parts of
-//! the public API (`Window`, the engines, the output functions) are designed in docs/BINDINGS.md but not generated yet;
-//! they are written as WebIDL in `docs/reference/margen.idl` and planned here by the same rules (docs/BINDINGS.md,
-//! sections 9 to 13), so their signatures read like every other member's.
+//! the public API (`Window`, the engines, the output functions) are written by hand in each binding, and some are only
+//! planned; they are described as WebIDL in `docs/reference/margen.idl` and get their signatures here by the same rules
+//! (docs/BINDINGS.md, sections 9 to 13). Which language has which of them is not said here: [`crate::surface`] reads that
+//! from the bindings.
 
 use margen_bindgen::groups::{self, Group};
 use margen_bindgen::idl::{self, Argument, DefKind, Definition, ExtAttrs, Member as IdlMember, MemberKind as IdlKind, Type, Value};
@@ -57,8 +58,9 @@ pub enum Availability {
     Generated,
     /// Not generated; `reason` is margen-bindgen's label for why, `detail` its explanation.
     Skipped { reason: String, detail: String },
-    /// A Margen-only member designed in docs/BINDINGS.md that no binding implements yet.
-    Designed,
+    /// A Margen-only member. The bindings write it by hand, or it is only planned: [`crate::surface::Surface::built`] knows,
+    /// for each language.
+    MargenOnly,
 }
 
 impl Availability {
@@ -109,12 +111,12 @@ pub struct Interface {
     pub parent: Option<String>,
     /// The main IDL file.
     pub file: String,
-    /// Its group in the C ABI; `None` for the Margen-only interfaces, which are not generated yet.
+    /// Its group in the C ABI; `None` for the Margen-only interfaces, which no generator writes.
     pub group: Option<Group>,
     /// The package that provides it in every language (`margen`, `margen-boxlayout`).
     pub package: String,
     pub members: Vec<Member>,
-    /// Designed in docs/BINDINGS.md and documented here, not generated yet.
+    /// From `docs/reference/margen.idl`: no web standard has it.
     pub margen_only: bool,
 }
 
@@ -567,7 +569,7 @@ fn margen_interface(r: &Resolver, def: &Definition) -> Result<Option<Interface>,
             }
             _ => continue,
         };
-        out.push(Member { name, kind: mkind, idl: vec![decl], file: "margen.idl".into(), mixin: None, functions, constant: None, availability: Availability::Designed });
+        out.push(Member { name, kind: mkind, idl: vec![decl], file: "margen.idl".into(), mixin: None, functions, constant: None, availability: Availability::MargenOnly });
     }
     Ok(Some(Interface { name: def.name.clone(), kind, parent, file: "margen.idl".into(), group: None, package, members: out, margen_only: true }))
 }

@@ -34661,7 +34661,7 @@ done:
 static margen_status window_inner_height(margen_window* window)
 {
     margen_status status = MARGEN_OK;
-    int32_t height = 0;
+    uint32_t height = 0;
 
     height = margen_window_inner_height(window);
     show_whole("height", height);
@@ -34675,7 +34675,7 @@ static margen_status window_inner_height(margen_window* window)
 static margen_status window_inner_width(margen_window* window)
 {
     margen_status status = MARGEN_OK;
-    int32_t width = 0;
+    uint32_t width = 0;
 
     width = margen_window_inner_width(window);
     show_whole("width", width);

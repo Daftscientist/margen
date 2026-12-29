@@ -1167,23 +1167,20 @@ class Style(Engine):
     values works. Without it the document is a plain tree: inline `style` attributes can still be read and written
     through `element.style`, because that needs no cascade.
 
-    Designed, not implemented yet.
-
-    Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet.
-
     See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     def __init__(self) -> None:
         """Makes the style engine, to put in a window's `engines`. It takes no settings.
 
-        Designed, not implemented yet.
-
         Returns: a `Style` engine.
 
         Example:
         ```python
-        style = Style()
+        from margen import Window
+        from margen.cssstyle import Style
+
+        window = Window(html="<h1>Hello</h1>", engines=[Style()])
         ```
 
         See: https://daftscientist.github.io/margen/status.html

@@ -11,8 +11,8 @@ that window.
 
 Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
 make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
-Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
-everything else works on a DOM-only window.
+Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) need a window with the
+`Layout` engine; everything else works on a DOM-only window.
 
 A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
 are not fetched or executed, and `currentScript` is always null. Your own program is the script: it uses the same

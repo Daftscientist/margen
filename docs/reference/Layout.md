@@ -14,12 +14,9 @@ Geometry members need it: `getBoundingClientRect` and `getClientRects` of an ele
 `getComputedStyle` gives the sizes boxes really have. The output functions `boxes`, `record` and `rasterize` will need it
 too.
 
-Note: "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window`
-in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out
-(`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the
-content. Scrolling fails the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
-
-Note: the output functions are designed in docs/BINDINGS.md ("The public API"), not implemented yet.
+Note: in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry
+members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in
+docs/STUBS.md ("The Layout engine on the Window").
 
 ## constructor
 
@@ -30,6 +27,45 @@ Returns: a `Layout` engine.
 Errors: none here; a window whose engines include `Layout` but not `Style` fails to construct with
 `NotSupportedError`.
 
-```example
-layout = new Layout()
+```python
+from margen import Window
+from margen.boxlayout import Layout
+from margen.cssstyle import Style
+
+window = Window(html="<h1>Hello</h1>", engines=[Style(), Layout()])
+```
+
+```ts
+import { Window } from "margen";
+import { Layout } from "margen/boxlayout";
+import { Style } from "margen/cssstyle";
+
+const window = new Window({ html: "<h1>Hello</h1>", engines: [new Style(), new Layout()] });
+```
+
+```rust
+use margen::{Engine, Window, WindowInit};
+
+let window = Window::new(WindowInit {
+    html: Some("<h1>Hello</h1>".into()),
+    engines: vec![Engine::Style, Engine::Layout],
+    ..Default::default()
+})?;
+```
+
+```cpp
+margen::Window window({ .html = "<h1>Hello</h1>", .engines = { margen::Engine::Style, margen::Engine::Layout } });
+```
+
+```c
+static margen_status example(margen_window** out)
+{
+    const margen_engine engines[] = { MARGEN_ENGINE_STYLE, MARGEN_ENGINE_LAYOUT };
+    margen_window_init init;
+    margen_window_init_default(&init);
+    init.html = margen_str_from_cstr("<h1>Hello</h1>");
+    init.engines = engines;
+    init.engine_count = 2;
+    return margen_window_new(&init, out);
+}
 ```
