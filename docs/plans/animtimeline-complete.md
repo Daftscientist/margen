@@ -42,10 +42,12 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 | Limit | Where it was named | Cause | Result |
 |---|---|---|---|
-| A transform with percentages resolves against an empty box | README, STUBS "animtimeline (2026-12-18)" | Without a render tree there is no box | **Fixed** in the crate: it asks for the size of the box, which a layout or the program (`set_box`) gives (`tests/timelines.rs`). A `Window` has it when `window-treelayout` gives it a layout that answers |
+| A transform with percentages resolves against an empty box | README, STUBS "animtimeline (2026-12-18)" | Without a render tree there is no box | **Fixed** in the crate: it asks for the size of the box, which the program (`set_box`, tested in `tests/timelines.rs`) or a layout gives. A `Window` has it when `window-treelayout` gives it a layout that answers |
 | An animated transform does not move geometry | STUBS "The Animations engine on the Window" | The layout without a render tree does not apply transforms | Other owner: `window-treelayout`, whose layout applies transforms |
-| Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | **Fixed** in the crate: they follow the offsets of a layout, or those given with `set_scroll_container` and `set_box` (`tests/timelines.rs`). Other owner for the `Window`: it has no scroll positions until `window-treelayout` (geometry) and `pagerun` (scrolling) give them |
+| Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | **Fixed** in the crate: they follow the offsets given with `set_scroll_container` and `set_box` (tested in `tests/timelines.rs`), or else those of a layout. Other owner for the `Window`: it has no scroll positions until `window-treelayout` (geometry) and `pagerun` (scrolling) give them |
 | Animations on a compositing layer, and threaded animations | README, STUBS "animtimeline (2026-12-18)" | Nothing composites yet | **Left out** until a crate composites. No computed value depends on it |
+
+One thing is still to be shown here: that the crate reads these figures right from a living layout. No crate on `main` gives a document one yet, so nothing tests that path. When `window-treelayout` has merged, transforms in percent and scroll and view timelines get a test on a document that is laid out.
 
 ## The engine tests
 

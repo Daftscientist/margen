@@ -91,7 +91,8 @@ public:
     // begins one. The style tree resolver makes the events of a document with a render tree.
     static bool styleChangeEventIsDue(Document&);
     // Whether a style of the document names a transition, an animation or a timeline. While none does, reading the style of an
-    // element is no event for the others: there is nothing that could start, and a large document would pay for each read.
+    // element is no event for the others: there is nothing that could start, and a large document would be resolved for each
+    // read. The answer yes is kept; the answer no is searched for again after each change, in all style sheets and inline styles.
     static bool mayHaveStyleOriginatedAnimations(Document&);
     // The event, and the style of the element whose style was read; null if the element is not in the document any more.
     static ComputedStyleHandle resolveStyleOfDocumentAndElement(Element&);
