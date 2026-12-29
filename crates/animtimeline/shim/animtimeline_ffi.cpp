@@ -40,7 +40,10 @@
 #include "WebAnimation.h"
 #include "WebAnimationTimePrecision.h"
 #include <array>
+#include <algorithm>
 #include <cmath>
+#include <initializer_list>
+#include <limits>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -1060,9 +1063,19 @@ int margen_animtimeline_overall_progress(WebAnimation* handle, double* progress)
 
 // ---- Geometry the host gives ----
 
+// Geometry is kept in floats. Infinite, NaN and larger numbers have no place in it.
+static bool isGeometry(std::initializer_list<double> numbers)
+{
+    return std::ranges::all_of(numbers, [](double number) {
+        return std::abs(number) <= std::numeric_limits<float>::max();
+    });
+}
+
 // The element is a scroll container with this geometry; null takes it back. A document stands for its scrolling element.
 void margen_animtimeline_set_scroll_container(Node* node, const margen_animtimeline_scroll_container* container)
 {
+    if (container && !isGeometry({ container->scroll_left, container->scroll_top, container->client_width, container->client_height, container->scroll_width, container->scroll_height }))
+        return;
     RefPtr element = dynamicDowncast<Element>(node);
     if (RefPtr document = documentOf(node)) {
         // Whether the body scrolls in quirks mode depends on its style.
@@ -1086,7 +1099,7 @@ void margen_animtimeline_set_scroll_container(Node* node, const margen_animtimel
 void margen_animtimeline_set_box(Node* node, const margen_animtimeline_box* box)
 {
     RefPtr element = dynamicDowncast<Element>(node);
-    if (!element)
+    if (!element || (box && !isGeometry({ box->x, box->y, box->width, box->height })))
         return;
     std::optional<FloatRect> rect;
     if (box)

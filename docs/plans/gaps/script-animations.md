@@ -22,11 +22,11 @@ Before that package a `Window` ran no animations, and 46,241 [script tests](../.
 | [387](#387) | The `Layout` engine cannot lay the page out | layout | 61 | - |
 | [388](#388) | SVG's own animations (`<animate>`, `<set>`) | C interface | 219 | 3 |
 | [389](#389) | CSS Typed OM: times, offsets and values as objects | C interface | 20 | - |
-| [390](#390) | When a style change starts, cancels or keeps a transition | engine | 14 | 4 |
-| [391](#391) | Animations of pseudo-elements | engine | 9 | 3 |
-| [392](#392) | Keyframes: offsets that are calculated, and clamping | engine | 14 | 1 |
+| [390](#390) | When a style change starts, cancels or keeps a transition | not in WebKit 2.54.3 | 14 | - |
+| [391](#391) | Animations of pseudo-elements | not in WebKit 2.54.3 | 9 | - |
+| [392](#392) | Keyframes: offsets that are calculated, and clamping | not in WebKit 2.54.3 | 14 | - |
 | [393](#393) | `<dialog>`, frames, the load event, simulated clicks | left out on purpose | 9 | - |
-| [394](#394) | Single defects | engine | 23 | 2 |
+| [394](#394) | Single defects | not in WebKit 2.54.3 | 23 | - |
 | | **All** | | **7,525** | |
 <!-- script-groups:end -->
 

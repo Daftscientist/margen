@@ -489,7 +489,7 @@ int margen_animtimeline_overall_progress(margen_animtimeline_animation* handle, 
 /*
  * For a host that scrolls or lays out the document itself. An element, or a document for its scrolling element, is a scroll container
  * with this geometry; an element has this box. Null takes it back. What the host gives comes before what a layout of the document
- * says. It counts from the next update.
+ * says. It counts from the next update. A call with a number that is infinite, not a number or outside the range of a float does nothing.
  */
 void margen_animtimeline_set_scroll_container(margen_dom_node* node, const margen_animtimeline_scroll_container* container);
 

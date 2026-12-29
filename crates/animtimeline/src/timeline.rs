@@ -382,7 +382,8 @@ pub struct ElementBox {
 /// view timelines follow it from the next [`update`](crate::update) on. Give [`Document::node`] for the scroll position of the page.
 /// `None` takes it back.
 ///
-/// What you give comes before what a layout of the document says.
+/// What you give comes before what a layout of the document says. A call with a number that is infinite, not a number or outside the range
+/// of an `f32` does nothing: what you gave before stays.
 pub fn set_scroll_container(node: &Node, container: Option<ScrollContainer>) {
     let target = NativePtr::new(node.as_ptr());
     run(move || {
@@ -401,7 +402,8 @@ pub fn set_scroll_container(node: &Node, container: Option<ScrollContainer>) {
 /// Says where the box of an element is, for a program that lays out a document itself. View timelines measure their subject with it,
 /// and percentages in an animated `transform` count of its size where the animation has to work with numbers. `None` takes it back.
 ///
-/// What you give comes before what a layout of the document says.
+/// What you give comes before what a layout of the document says. A call with a number that is infinite, not a number or outside the range
+/// of an `f32` does nothing: what you gave before stays.
 pub fn set_box(element: &Node, element_box: Option<ElementBox>) {
     let target = NativePtr::new(element.as_ptr());
     run(move || {

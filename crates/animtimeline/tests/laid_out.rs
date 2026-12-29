@@ -151,7 +151,41 @@ fn the_layout_follows_an_animation() {
     }
 }
 
+#[test]
+fn a_layout_can_be_the_first_to_read_a_change() {
+    let _test = begin("a_layout_can_be_the_first_to_read_a_change");
+    let (doc, mut layout) = laid_out("#a { width: 100px; transition: width 1s linear } #a.wide { width: 200px }", "<div id=a></div>");
+    update(&doc, 0.0);
+    element(&doc, "#a").set_attribute("class", "wide").unwrap();
+    layout.update().unwrap();
+    assert_eq!(animations(&doc).len(), 1);
+    assert_eq!(width(&doc, &layout, "#a"), 100.0);
+    update(&doc, 0.0);
+    for (time, expected) in [(500.0, 150.0), (1000.0, 200.0)] {
+        update(&doc, time);
+        layout.update().unwrap();
+        assert_eq!(width(&doc, &layout, "#a"), expected);
+    }
+}
+
 // Geometry
+
+#[test]
+fn geometry_that_is_not_a_number_is_not_taken() {
+    let _test = begin("geometry_that_is_not_a_number_is_not_taken");
+    let (doc, layout) = laid_out("#box { width: 100px; height: 100px; overflow: hidden } p { margin: 0; height: 300px }", "<div id=box><p id=a></p></div>");
+    let (container, subject) = (element(&doc, "#box"), element(&doc, "#a"));
+    let timeline = Timeline::scroll(&container, ScrollAxis::Block);
+    scroll_to(&doc, &layout, "#box", 0.0, 50.0);
+    update(&doc, 0.0);
+    assert_eq!(percent(&timeline), 25.0);
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::MAX] {
+        set_scroll_container(&container, Some(ScrollContainer { scroll_top: bad, client_height: 100.0, scroll_height: 300.0, ..ScrollContainer::default() }));
+        set_box(&subject, Some(ElementBox { width: bad, ..ElementBox::default() }));
+        update(&doc, 0.0);
+        assert_eq!(percent(&timeline), 25.0);
+    }
+}
 
 #[test]
 fn percentages_in_a_blended_transform_count_of_the_laid_out_box() {
