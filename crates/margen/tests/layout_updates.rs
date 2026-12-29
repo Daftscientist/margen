@@ -466,6 +466,24 @@ fn computed_styles_have_the_sizes_of_the_layout() {
     assert_eq!(html_element(&document, "div").offset_width().unwrap(), 195);
 }
 
+/// The rules of `::first-line` have a computed style also where no first line is laid out, with a render tree as without one.
+/// `::first-letter` is a box, so there it needs an element that can have one.
+#[test]
+fn computed_styles_of_first_line_do_not_need_a_first_line() {
+    let page = "<!doctype html><style>div::first-line { color: rgb(1, 2, 3) } div::first-letter { color: rgb(4, 5, 6) }</style><div>text</div>";
+    for engines in [LAYOUT, &[Engine::Style]] {
+        let window = window(page, engines);
+        let div = element(&window.document(), "div");
+        for display in ["block", "inline", "flex", "block"] {
+            div.set_attribute("style", &format!("display: {display}")).unwrap();
+            let color = |pseudo: &str| window.get_computed_style(&div, Some(pseudo)).unwrap().get_property_value("color").unwrap();
+            assert_eq!(color("::first-line"), "rgb(1, 2, 3)", "display: {display}");
+            let letter = if display == "block" { "rgb(4, 5, 6)" } else { "rgb(0, 0, 0)" };
+            assert_eq!(color("::first-letter"), letter, "display: {display}");
+        }
+    }
+}
+
 #[test]
 fn what_is_displayed_does_not_depend_on_what_was_asked_before() {
     let page = "<!doctype html><style>img { width: 60px; height: 25% } div { height: 80px }</style>\
