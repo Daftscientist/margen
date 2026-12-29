@@ -47,7 +47,7 @@ The figures of `main` on 2026-12-29, measured by the engine job, except the scri
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 33,077 of 35,268 pass (93.8%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 264,500 of 324,289 pass (81.6%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
-| Web-platform-tests, coverage | 32,741 of 41,578 applicable test files are enrolled (78.7%): 22,934 by the engine tests, and 9,807 more by the script tests |
+| Web-platform-tests, coverage | 32,742 of 41,578 applicable test files are enrolled (78.7%): 22,934 by the engine tests, and 9,808 more by the script tests |
 | LayoutTests reftests | 1,911 of 2,133 tests pass (89.6%) |
 | LayoutTests render tree dumps | 1,981 of 2,070 tests are exact (95.7%). 73 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
@@ -235,7 +235,7 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 
-In the run of 2026-12-29, 12,122 pages were run and 9,807 enrolled, with 324,289 cases, of which 264,500 pass. Of the other pages, 1,742 came to no result and 573 did not test the engine. The run sorts the 59,789 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
+In the run of 2026-12-29, 12,122 pages were run and 9,808 enrolled, with 324,289 cases, of which 264,500 pass. Of the other pages, 1,741 came to no result and 573 did not test the engine. The run sorts the 59,789 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
 
 | Why cases do not pass | Cases | Share | Pages |
 |---|---:|---:|---:|
@@ -283,12 +283,12 @@ A step the language's API does not have cannot be made. If it might have changed
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,807 | 9,807 | 9,911,003 | 6,594 | 801,117 | 0 | 1,526 | 0 |
-| Rust | 9,807 | 9,807 | 9,911,003 | 6,594 | 801,117 | 0 | 1,720 | 0 |
-| C | 9,807 | 9,807 | 9,911,003 | 6,594 | 801,117 | 0 | 1,518 | 0 |
-| C++ | 9,807 | 9,807 | 9,911,003 | 6,594 | 801,117 | 0 | 1,445 | 0 |
+| Python | 9,808 | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 1,662 | 0 |
+| Rust | 9,808 | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 1,636 | 0 |
+| C | 9,808 | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 1,622 | 0 |
+| C++ | 9,808 | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 1,804 | 0 |
 
-Replayed on 2026-12-29 at commit [`d5baa2bb`](https://github.com/Daftscientist/margen/commit/d5baa2bb9cd01d789a6648d91bb5f1f290282a83) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,720 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`87349270`](https://github.com/Daftscientist/margen/commit/87349270e4f4820a17d74aefb64bee3b3e30fca3) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,804 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 Not in the callbacks column: up to 152 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 <!-- replay-results:end -->
 

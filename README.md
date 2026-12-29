@@ -186,12 +186,12 @@ Measured on 2026-12-29 at commit [`f618754c`](https://github.com/Daftscientist/m
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|
-| Python | 9,807 | 9,911,003 | 6,594 | 801,117 | 0 | 0 |
-| Rust | 9,807 | 9,911,003 | 6,594 | 801,117 | 0 | 0 |
-| C | 9,807 | 9,911,003 | 6,594 | 801,117 | 0 | 0 |
-| C++ | 9,807 | 9,911,003 | 6,594 | 801,117 | 0 | 0 |
+| Python | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
+| Rust | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
+| C | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
+| C++ | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
 
-Replayed on 2026-12-29 at commit [`d5baa2bb`](https://github.com/Daftscientist/margen/commit/d5baa2bb9cd01d789a6648d91bb5f1f290282a83) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,720 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`87349270`](https://github.com/Daftscientist/margen/commit/87349270e4f4820a17d74aefb64bee3b3e30fca3) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,804 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).
@@ -200,7 +200,7 @@ Replayed on 2026-12-29 at commit [`d5baa2bb`](https://github.com/Daftscientist/m
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
   <img alt="1,375 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C375-536F0A?labelColor=181B17">
-  <img alt="1,333,919 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C333%2C919-536F0A?labelColor=181B17">
+  <img alt="1,333,922 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C333%2C922-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

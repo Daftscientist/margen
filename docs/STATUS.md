@@ -45,8 +45,8 @@ Two results, measured on 2026-12-29. They test different things on different bui
 | Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 33,077 of 35,268 (93.8%) | How well Margen renders and computes styles |
 | Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 264,500 of 324,289 (81.6%) | How much of the web API works for a program today. Of those that do not pass, 31% need layout that a `Window` does not have yet (flexbox, grid, columns, form controls, scrolling); 26% need an interface that is not in the C interface yet; in 25% the engine gave another answer; and 11% are animations with another value than the test wants, most of them values that WebKit does not have ([all groups](TESTING.md#running-a-page-under-bun)) |
 
-Together they enroll 32,741 of 41,578 applicable test files (78.7% coverage).
+Together they enroll 32,742 of 41,578 applicable test files (78.7% coverage).
 
-**One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Python, Rust, C and C++ each make all 9,911,003 calls of the 9,807 enrolled pages and get what Bun got, but for differences that are listed with their reasons. The `margen` package for Bun is not what runs the pages, so they do not test it.
+**One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Python, Rust, C and C++ each make all 9,906,388 calls of the 9,808 enrolled pages and get what Bun got, but for differences that are listed with their reasons. The `margen` package for Bun is not what runs the pages, so they do not test it.
 
 The results per area are in the [README](../README.md#web-platform-tests-results), and [TESTING.md](TESTING.md#web-platform-tests-conformance-and-coverage) says how they are measured.
