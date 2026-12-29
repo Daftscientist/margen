@@ -141,7 +141,10 @@ def c_put_part(model, kind, var, depth=0):
         for n, f in enumerate(model.records[arg]):
             lines.append("rp_put_raw(\"%s\\\"%s\\\":\");" % ("," if n else "{", f.name))
             lines += c_put_part(model, f.kind, "%s.%s" % (var, f.name), depth)
-        return lines + ["rp_put_raw(\"}\");"]
+        lines.append("rp_put_raw(\"}\");")
+        if arg in capi.NULL_MARKS:
+            return ["if (!%s.%s.data) rp_put_raw(\"null\"); else {" % (var, capi.NULL_MARKS[arg])] + ["    " + line for line in lines] + ["}"]
+        return lines
     if k == "union-result":
         lines = ["if ((int64_t)%s.tag < 0) rp_put_raw(\"null\"); else {" % var,
                  "rp_put_raw(\"{\\\"u\\\":\"); rp_put_int((int64_t)%s.tag); rp_put_raw(\",\\\"v\\\":\");" % var,
@@ -386,6 +389,7 @@ def read_cpp(model):
 
 # The generated Rust layer: each file and its module in the margen crate.
 RUST_MODULES = [("crates/domtree/webapi/rust/dom.rs", "dom"), ("crates/markdom/webapi/rust/html.rs", "html"),
+                ("crates/svgdom/webapi/rust/svg.rs", "svg"),
                 ("crates/cssstyle/webapi/rust/cssom.rs", "cssom"),
                 ("crates/boxlayout/webapi/rust/cssom_view.rs", "cssom_view"),
                 ("crates/animtimeline/webapi/rust/web_animations.rs", "web_animations")]
@@ -470,13 +474,14 @@ class Untranslatable(Exception):
 def check_dictionary(model, layer, name, fields):
     """Stops when the layer's struct `name`, as read here, lacks a member of the C dictionary it mirrors: the replayer
     would drop that member without a word, and the language would seem to behave differently. Returns the C name of each
-    field: C has an underscore after a name that is a word of its own (`inline_`), a layer only when it is one there too."""
+    field: C has an underscore after a name that is a word of its own (`inline_`), a layer only when it is one there too, and
+    Rust after its own words (`type_`)."""
     key = "margen" + name.lower()
     for c_name, c_fields in model.dicts.items():
         if c_name.replace("_", "") != key:
             continue
         names = [f.name for f in c_fields]
-        c_names = {n: n if n in names else n + "_" for n in fields}
+        c_names = {n: n if n in names else n[:-1] if n.endswith("_") and n[:-1] in names else n + "_" for n in fields}
         have = set(c_names.values())
         lacking = [n for n in names if n not in have and not (n.startswith("has_") and n[4:] in names)]
         if lacking:
@@ -781,9 +786,9 @@ def rust_put(t, var, ctx):
             root, var, "rp_keep_derived(root.as_raw() as usize, &%s); " % var if both else "")
     if t in enums:
         return "rp_put_int(out, %s.to_c() as i64);" % var
-    if t in structs:   # a returned dictionary
+    if t in structs:   # a returned dictionary, whose member `type` has another name in Rust
         parts = "".join("rp_put_raw(out, \"%s\\\"%s\\\":\"); %s " % (
-            "," if i else "{", fname, rust_put(ft, "r.%s" % fname, ctx)) for i, (ft, fname) in enumerate(structs[t][1]))
+            "," if i else "{", "type" if fname == "type_" else fname, rust_put(ft, "r.%s" % fname, ctx)) for i, (ft, fname) in enumerate(structs[t][1]))
         return "{ let r = %s; %s rp_put_raw(out, \"}\"); }" % (var, parts)
     m = re.match(r"Option<(.+)>$", t)
     if m:
