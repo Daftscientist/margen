@@ -6,7 +6,7 @@ What works today, part by part. The [README](../README.md) has the short version
 
 | Crates | State |
 |---|---|
-| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-25). Parse HTML and XML, from text or from bytes in any encoding, and query, change and serialize the document, with shadow trees, with no style or layout code linked. The tokenizer gives the place of every token in the source. SVG elements and their attributes; the whole engine draws them (`paintcompose` below) |
+| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-25). Parse HTML (from text, or from bytes in any encoding) and XML (from text), and query, change and serialize the document, with shadow trees, with no style or layout code linked. The tokenizer gives the place of every token in the source. SVG elements and their attributes; the whole engine draws them (`paintcompose` below) |
 | **2. Style**<br>`cssparse` | **Done** (2026-12-25). Style sheets with all their nested rules, selectors, and values as text or as a tree to walk. What was open in these crates, and what became of it, is in [one list](plans/document-crates.md) |
 | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives. A `Window` with the `Animations` engine has them in all five languages |
