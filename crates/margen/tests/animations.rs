@@ -145,6 +145,48 @@ fn animations_run_in_a_window_with_layout() {
     }
 }
 
+/// The first style read after a change is a style change event for the whole document, whichever element is read.
+#[test]
+fn a_style_read_starts_the_transitions_of_other_elements() {
+    let page = "<style>#a { margin-left: 0px } #a.ready { margin-left: 100px } #a.go { margin-left: 200px; transition: margin-left 1s linear }</style>\
+        <div id=a></div><p id=b></p>";
+    for engines in [RUNNING, &[Engine::Style, Engine::Layout, Engine::Animations]] {
+        let w = window(page, engines);
+        w.advance(0.0).unwrap();
+        let a = element(&w, "#a");
+        a.set_attribute("class", "ready").unwrap();
+        value(&w, "#b", "color");
+        a.set_attribute("class", "go").unwrap();
+        value(&w, "#b", "color");
+        w.advance(0.0).unwrap();
+        w.advance(500.0).unwrap();
+        // Without the first read it would go from 0px, and without the second it would start with the step.
+        assert_eq!(value(&w, "#a", "margin-left"), "150px");
+    }
+}
+
+/// What an animation takes from the layout: the size of the box for a transform in percent that is blended as a matrix, and the
+/// boxes for scroll and view timelines. Nothing scrolls in a window, so a timeline is where it is with a scroll position of 0.
+#[test]
+fn animations_use_the_boxes_of_the_layout() {
+    let page = "<!doctype html><style>
+        @keyframes go { from { transform: translateX(50%) } to { transform: scale(1) translateX(100%) } }
+        @keyframes grow { from { width: 100px } to { width: 200px } }
+        #a { width: 200px; height: 10px; animation: go 1s linear }
+        #box { overflow: hidden; height: 100px } #box div { height: 100px } #before { height: 50px }
+        #scrolled { animation: grow 1s linear; animation-timeline: scroll() }
+        #viewed { animation: grow 1s linear; animation-timeline: view() }</style>
+        <div id=a></div><div id=box><p id=before style='margin: 0'></p><div id=viewed></div><div id=scrolled></div></div>";
+    let w = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    w.advance(0.0).unwrap();
+    w.advance(500.0).unwrap();
+    assert_eq!(value(&w, "#a", "transform"), "matrix(1, 0, 0, 1, 150, 0)");
+    assert_eq!(value(&w, "#scrolled", "width"), "100px");
+    // The box is in view while the scroll position is between -50px (its top at the bottom of #box) and 150px (its bottom at the top).
+    assert_eq!(value(&w, "#viewed", "width"), "125px");
+    assert_eq!(element(&w, "#viewed").get_bounding_client_rect().unwrap().width(), 125.0);
+}
+
 #[test]
 fn an_animation_can_take_an_element_away_and_bring_it_back() {
     let all = &[Engine::Style, Engine::Layout, Engine::Animations];

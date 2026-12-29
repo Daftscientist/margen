@@ -29,6 +29,7 @@
 #include "FontKeywordSizeInlines.h"
 #include "StyleUsedValueExtractorCustom.h"
 
+#include "AnimationTimelinesController.h"
 #include "CSSProperty.h"
 #include "CSSRegisteredCustomProperty.h"
 #include "CSSSerializationContext.h"
@@ -36,6 +37,7 @@
 #include "ComposedTreeAncestorIterator.h"
 #include "ContainerNodeInlines.h"
 #include "DeprecatedCSSOMValue.h"
+#include "DocumentAnimationExtension.h"
 #include "FontCascade.h"
 #include "HTMLFrameOwnerElement.h"
 #include "KeyframeEffectStack.h"
@@ -234,7 +236,14 @@ bool StyleUsedValueExtractor::updateStyleIfNeededForProperty(Element& element, C
         return hasValidStyleForProperty(element, propertyID);
     }();
 
-    if (hasValidStyle)
+    // Where a program moves the time of the animations, the first style read after a change is a style change event for the whole
+    // document, also when the style that is read did not change: the transitions of other elements start now (docs/DECISIONS.md,
+    // "animtimeline: what it reads, and what it leaves to others"). A page has its events when it is rendered.
+    auto readIsStyleChangeEvent = [&] {
+        CheckedPtr controller = DocumentAnimationExtension::timelinesController(document);
+        return controller && controller->isDrivenByHost();
+    };
+    if (hasValidStyle && !readIsStyleChangeEvent())
         return false;
 
     document->updateStyleIfNeeded();
