@@ -38,7 +38,7 @@ The job is fast enough for every pull request: [BUILDING.md](BUILDING.md#times) 
 
 ## Results
 
-The figures of `main` on 2026-12-25, measured by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
+The figures of `main` on 2026-12-28, measured by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
 
 | Step | Result |
 |---|---|
@@ -46,7 +46,7 @@ The figures of `main` on 2026-12-25, measured by the engine job, except the scri
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 33,032 of 35,268 pass (93.7%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
-| Web-platform-tests, script tests under Bun | 260,446 of 322,346 pass (80.8%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
+| Web-platform-tests, script tests under Bun | 260,465 of 322,346 pass (80.8%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,610 of 41,488 applicable test files are enrolled (78.6%): 22,934 by the engine tests, and 9,676 more by the script tests |
 | LayoutTests reftests | 1,911 of 2,133 tests pass (89.6%) |
 | LayoutTests render tree dumps | 1,981 of 2,070 tests are exact (95.7%). 73 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
@@ -133,7 +133,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
 | What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. The pages' window runs the engines `Style`, `Layout` and `Animations` |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 33,032 of 35,268 (93.7%) | 260,446 of 322,346 (80.8%) |
+| Result | 33,032 of 35,268 (93.7%) | 260,465 of 322,346 (80.8%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 
@@ -235,13 +235,13 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 
-In the run of 2026-12-25, 12,037 pages were run and 9,676 enrolled, with 322,346 cases, of which 260,446 pass. Of the other pages, 1,759 came to no result and 602 did not test the engine. The run sorts the 61,900 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
+In the run of 2026-12-28, 12,037 pages were run and 9,676 enrolled, with 322,346 cases, of which 260,465 pass. Of the other pages, 1,759 came to no result and 602 did not test the engine. The run sorts the 61,881 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
 
 | Why cases do not pass | Cases | Share | Pages |
 |---|---:|---:|---:|
 | The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points | 18,480 | 29.9% | 2,231 |
 | An interface or member is not in the C interface yet | 17,705 | 28.6% | 1,340 |
-| The engine gave another answer than the test expects | 14,947 | 24.1% | 1,618 |
+| The engine gave another answer than the test expects | 14,928 | 24.1% | 1,611 |
 | An animation or a transition gives another answer than the test expects | 6,710 | 10.8% | 300 |
 | Timed out, or never started because an earlier test did not end | 2,021 | 3.3% | 179 |
 | Switched off by a setting of the engine | 910 | 1.5% | 75 |
@@ -249,7 +249,7 @@ In the run of 2026-12-25, 12,037 pages were run and 9,676 enrolled, with 322,346
 | The page itself ended with an error or ran out of time | 270 | 0.4% | 270 |
 | Needs a document in a frame or another window | 71 | 0.1% | 46 |
 
-Until 2026-12-24 the largest row was "Animations and transitions do not run in the window", 46,212 cases: the pages ran without the `Animations` and `Layout` engines. What is left of it is the row "An animation or a transition gives another answer than the test expects", sorted by cause in [plans/gaps/script-animations.md](plans/gaps/script-animations.md): three quarters are values and properties that WebKit does not have. The first row needs the layout of flexbox, grid, columns and form controls in a `Window`, and scrolling ([STUBS.md](STUBS.md#the-layout-engine-on-the-window-2026-12-22)). In the group of missing interfaces, three stop more than a third of the tests: `getSelection()`, `customElements` and `DOMParser`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer. For the DOM and HTML they are sorted by what has to change in [plans/gaps/script-dom-html.md](plans/gaps/script-dom-html.md).
+Until 2026-12-24 the largest row was "Animations and transitions do not run in the window", 46,212 cases: the pages ran without the `Animations` and `Layout` engines. What is left of it is the row "An animation or a transition gives another answer than the test expects", sorted by cause in [plans/gaps/script-animations.md](plans/gaps/script-animations.md): three quarters are values and properties that WebKit does not have. The first row needs the layout of flexbox, grid, columns and form controls in a `Window`, and scrolling ([STUBS.md](STUBS.md#the-layout-engine-on-the-window-2026-12-22)). In the group of missing interfaces, three stop more than a third of the tests: `getSelection()`, `customElements` and `DOMParser`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer. For the DOM and HTML they are sorted by what has to change in [plans/gaps/script-dom-html.md](plans/gaps/script-dom-html.md), for the syntax of CSS and the CSSOM in [plans/gaps/script-css-parsing.md](plans/gaps/script-css-parsing.md). The tests of the DOM that stop earlier, at something that is missing, are in [plans/gaps/script-dom-members.md](plans/gaps/script-dom-members.md).
 
 ### The trace
 

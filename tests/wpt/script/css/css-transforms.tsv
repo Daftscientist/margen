@@ -2034,10 +2034,8 @@ parsing/transform-valid.html	32/42	-HqP1iSG3A8s4CdH5XJk69YE7mFH7oO399sBBb-rCFvRD
 parsing/translate-parsing-computed.html	19/19	-Hbq2Hv777t6DFkpDhkgGxy9HV4WOiaEPVorQkYqTJx8UIwtUxSeVOvrVwHcutU0vxcTx5FvxpuA
 parsing/translate-parsing-invalid.html	6/6	AKqxAYRTKaQfMe5NNMTUun3Z
 parsing/translate-parsing-valid.html	20/20	0lfy1jIR67SQ7p41EIBZFVx6FtflI35iQCYUQJFtUrQPcfJveDrqlWLvnUFGqfrRt4HBuqsJyhbtz93P
-parsing/webkit-perspective-invalid.tentative.html	0/2	AU6pZ1KU
-parsing/webkit-perspective-valid.tentative.html	8/10	-TgB2NtKDJ9TEfPhH0ZuLF1STEC3rjLh
-	F	e.style['-webkit-perspec…operty value~HT_m
-	F	e.style['-webkit-perspec…operty value~hDZc
+parsing/webkit-perspective-invalid.tentative.html	2/2	AU6pZ1KU
+parsing/webkit-perspective-valid.tentative.html	10/10	-TgB2NtKDJ9TEfPhH0ZuHT_mLF1STEC3hDZcrjLh
 parsing/webkit-transform-valid.tentative.html	7/9	16UGHe_bN0ERQ0iGdh0kfY9AqbF6
 	F	e.style['-webkit-transfo…operty value~fwVn
 	F	e.style['-webkit-transfo…operty value~wMEF
