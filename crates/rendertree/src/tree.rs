@@ -321,10 +321,11 @@ impl RenderTree {
     /// style sheets and the viewport. A renderer that still fits its element stays and takes the new style or text, so handles
     /// to it stay valid; one that does not (`display` changed from `block` to `flex`, say) is replaced.
     ///
-    /// The tree is then the one a new document with the same content gets, apart from three leftovers of an earlier state that
+    /// The tree is then the one a new document with the same content gets, apart from four leftovers of an earlier state that
     /// change nothing on the page:
     ///
     /// - the anonymous block that wrapped a line of text next to a block child can stay when that child leaves or becomes inline;
+    /// - a floating or absolutely positioned box can be first in such an anonymous block instead of just before it;
     /// - a text of nothing but white space that does not show can stay when `white-space` changes;
     /// - a text whose first letter had a box of its own stays a [`RenderKind::TextFragment`], of all of the text.
     ///

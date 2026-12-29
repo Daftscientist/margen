@@ -42,11 +42,12 @@ The new series of random edits, which also insert nodes between others, showed m
 | Content added to nested elements with `display: contents` went after the `::after` of the outer one | The iterator over the document gives a wrong depth after nested elements (`domtree`) | **fixed** in `RenderTreePosition`, which does not use the depth any more |
 | `::first-line` of a block was missing in the blocks and inline boxes inside it, in a tree without a composer | `RenderTree::build` resolved the rules of each element only | **fixed** in the crate's updater; `Renderer::first_line_style()` answers it |
 
-Three leftovers of an earlier state remain. The comparison leaves them out. In 120 more series of random edits that compared one of them at a time, each was still there:
+Four leftovers of an earlier state remain. The comparison leaves them out. Random edits that compared one of them at a time showed that each can still happen:
 
 | Limit | Cause | Result |
 |---|---|---|
 | An anonymous block stays although it is alone in its container | Its content is laid out already, and the block that needed it left or became inline | **left out** by decision: nothing on the page changes |
+| A floating or absolutely positioned box is first in an anonymous block instead of just before it (1 of about 1,700 series) | A table cell without a table was put before it. The content beside the cell is looked at again, and not the content beside the table made for the cell | **left out** by the same decision: the box comes before the first line either way |
 | White space at the start or end of a line keeps its renderer when `white-space` changes and it does not show any more | Only a change of the boxes beside it looks at it again | **left out** by the same decision |
 | A text stays a text fragment after its first letter had a box of its own | The kind of a renderer cannot change | **left out** by the same decision |
 

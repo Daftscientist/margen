@@ -2720,8 +2720,9 @@ Considered for Bun:
   - Content after an element with `display: contents` comes after that element's `::after`, as CSS Display 3 asks. The first tree used to have it before.
   - In a ruby box that is a block, text after a ruby element inside it stays after that element. Both trees used to have it before.
   - White space that collapses is never the first letter, so the search goes on behind it, as CSS Pseudo-Elements 4 asks. A new tree used to stop there.
-- **Three leftovers may stay in an updated tree.** They change nothing on the page, and WebKit leaves them too. To take them away would move lines that are laid out already, or make a renderer anew, for a tree that looks the same. The comparison of the random edits leaves them out (`crates/stylecompose/tests/shown/mod.rs`):
+- **Four leftovers may stay in an updated tree.** They change nothing on the page, and WebKit leaves them too. To take them away would move lines that are laid out already, or make a renderer anew, for a tree that looks the same. The comparison of the random edits leaves them out (`crates/stylecompose/tests/shown/mod.rs`):
   - An anonymous block that is alone in its container. It wrapped inline content beside a block, and the block left or became inline.
+  - A floating or absolutely positioned box that is first in an anonymous block, where a new tree has it just before that block. It comes before the first line either way. Of about 1,700 series of random edits, one ends there: a table cell without a table was put before the float.
   - A text of nothing but collapsible white space at the start or end of a line. It showed while `white-space` preserved it. An anonymous block that is empty without such a text goes with it.
   - A text that stays a text fragment, of all of the text, after its first letter had a box of its own.
 - **The number of a counter is not split for `::first-letter`.** It is only known when the tree is there, and can change with any other element. Quotation marks are split.
