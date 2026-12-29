@@ -62,6 +62,7 @@
 #include "RenderMenuList.h"
 #include "RenderMultiColumnFlow.h"
 #include "RenderObjectInlines.h"
+#include "RenderQuote.h"
 #include "RenderTableCell.h"
 #include "RenderTextControl.h"
 #include "RenderTextFragment.h"
@@ -1437,7 +1438,10 @@ std::pair<RenderObject*, RenderElement*> RenderBlock::firstLetterAndContainer(Re
             firstLetter = current.firstChild();
         } else if (!canHaveFirstLineOfParent(current))
             return { };
-        else if (!current.firstChild() && (is<RenderInline>(current) || current.isAnonymousBlock()))
+        else if (auto* quote = dynamicDowncast<RenderQuote>(current); quote && quote->isWaitingForText()) {
+            // The quote looks for the first letter again when it has its mark.
+            return { };
+        } else if (!current.firstChild() && (is<RenderInline>(current) || current.isAnonymousBlock()))
             firstLetter = nextAfter(current);
         else
             firstLetter = current.firstChild();

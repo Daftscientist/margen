@@ -31,6 +31,7 @@
 namespace WebCore {
 
 class RenderElement;
+class RenderInline;
 class RenderObject;
 class RenderTreeBuilder;
 
@@ -48,6 +49,10 @@ public:
     void normalizeBasesAround(RenderObject&);
 
 private:
+    RenderObject* splitBefore(RenderInline& box, RenderObject& beforeChild, Style::Display);
+    RenderObject* splitAnonymousRuby(RenderInline&, RenderObject& beforeChild);
+    void joinAnonymousRubiesAround(RenderObject&);
+
     RenderTreeBuilder& m_builder;
 };
 

@@ -35,6 +35,9 @@ public:
 
     void updateRenderer(RenderTreeBuilder&, RenderQuote* previousQuote);
 
+    // A new quote gets its text when the quotes before it are known, which can be after the tree is built.
+    bool isWaitingForText() const { return m_isWaitingForText; }
+
 private:
     ASCIILiteral renderName() const override { return "RenderQuote"_s; }
     bool NODELETE isOpen() const;
@@ -50,6 +53,7 @@ private:
     String m_text;
 
     bool m_needsTextUpdate { false };
+    bool m_isWaitingForText { true };
 };
 
 } // namespace WebCore

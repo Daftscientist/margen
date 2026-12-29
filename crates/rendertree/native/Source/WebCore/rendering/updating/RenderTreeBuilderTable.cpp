@@ -49,10 +49,26 @@ RenderTreeBuilder::Table::Table(RenderTreeBuilder& builder)
 {
 }
 
+// The anonymous child of a table part that `beforeChild` is in, at any depth: it can hold tables of its own.
+template<typename TablePart>
+static TablePart* anonymousPartAround(const RenderElement& parent, RenderObject* beforeChild)
+{
+    if (!beforeChild || beforeChild->parent() == &parent)
+        return nullptr;
+    auto* ancestor = beforeChild->parent();
+    while (ancestor && ancestor->parent() != &parent)
+        ancestor = ancestor->parent();
+    auto* part = dynamicDowncast<TablePart>(ancestor);
+    return part && part->isAnonymous() && !part->isBeforeOrAfterContent() ? part : nullptr;
+}
+
 RenderElement& RenderTreeBuilder::Table::findOrCreateParentForChild(RenderTableRow& parent, const RenderObject& child, RenderObject*& beforeChild)
 {
     if (is<RenderTableCell>(child))
         return parent;
+
+    if (auto* cell = anonymousPartAround<RenderTableCell>(parent, beforeChild))
+        return *cell;
 
     if (beforeChild && !beforeChild->isAnonymous() && beforeChild->parent() == &parent) {
         auto* previousSibling = beforeChild->previousSibling();
@@ -101,6 +117,9 @@ RenderElement& RenderTreeBuilder::Table::findOrCreateParentForChild(RenderTableS
     if (is<RenderTableRow>(child))
         return parent;
 
+    if (auto* row = anonymousPartAround<RenderTableRow>(parent, beforeChild))
+        return *row;
+
     auto* lastChild = beforeChild ? beforeChild : parent.lastRow();
     if (auto* tableRow = dynamicDowncast<RenderTableRow>(lastChild); tableRow && tableRow->isAnonymous() && !tableRow->isBeforeOrAfterContent()) {
         if (beforeChild == lastChild)
@@ -148,6 +167,9 @@ RenderElement& RenderTreeBuilder::Table::findOrCreateParentForChild(RenderTable&
         beforeChild = nullptr;
         return colGroup;
     }
+
+    if (auto* section = anonymousPartAround<RenderTableSection>(parent, beforeChild))
+        return *section;
 
     auto* lastChild = parent.lastChild();
     if (auto* tableSection = dynamicDowncast<RenderTableSection>(lastChild); !beforeChild && tableSection && tableSection->isAnonymous() && !tableSection->isBeforeContent())

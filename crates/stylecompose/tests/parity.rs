@@ -217,6 +217,55 @@ fn text_in_a_grid_stays_on_its_side_of_a_box_out_of_the_flow() {
     }
 }
 
+/// A ruby box that is a block has its content in anonymous ruby boxes, with the ruby elements inside it between them.
+#[test]
+fn a_ruby_block_keeps_the_order_of_its_content() {
+    let ruby = |content: &str| format!("<ruby id=p style='display:block ruby'>{content}</ruby>");
+    assert_eq!(
+        shown_body(&ruby("a<ruby>b</ruby>c")),
+        ["BlockFlow ruby", "  Inline (anonymous)", "    Inline (anonymous)", "      Text \"a\"", "  Inline ruby", "    Inline (anonymous)", "      Text \"b\"", "  Inline (anonymous)", "    Inline (anonymous)", "      Text \"c\""]
+    );
+    let new = |doc: &Document, tag: &str| doc.create_element(tag).unwrap();
+    for style in ["", ";columns:2"] {
+        let ruby = |content: &str| ruby(content).replace("ruby'", &format!("ruby{style}'"));
+        for tag in ["ruby", "rt", "b", "div"] {
+            for before in [None, Some("#d"), Some("#e")] {
+                assert_follows(&ruby("<i id=e>a</i><ruby id=d>b</ruby>c"), |doc| insert(doc, "#p", before, &new(doc, tag)));
+                assert_follows(&ruby("a<rt>x</rt><i id=d>b</i><i id=e>c</i>d"), |doc| insert(doc, "#p", before, &new(doc, tag)));
+            }
+        }
+        assert_follows(&ruby("a<ruby id=d>b</ruby>c"), |doc| remove(doc, "#d"));
+        assert_follows(&ruby("a<ruby id=d>b</ruby><rt>c</rt>"), |doc| remove(doc, "#d"));
+        assert_follows(&ruby("<ruby id=d>b</ruby>c"), |doc| remove(doc, "#d"));
+        assert_follows(&ruby("a<ruby id=d>b</ruby>c"), |doc| set_style(doc, "#d", "position:absolute"));
+    }
+}
+
+/// A table inside the anonymous cell of another table does not take what is put before its rows.
+#[test]
+fn content_before_a_table_inside_an_anonymous_cell_stays_in_the_cell() {
+    for outer in ["table-row", "table-row-group", "table"] {
+        for inner in ["table-row", "table-cell", "table-row-group"] {
+            let html = format!("<div id=p style='display:{outer}'>c<span id=d style='display:{inner}'>w</span></div>");
+            for tag in ["fieldset", "b"] {
+                assert_follows(&html, |doc| insert(doc, "#p", Some("#d"), &doc.create_element(tag).unwrap()));
+            }
+        }
+    }
+}
+
+/// The `::after` of an element without a box comes after everything in it, however deep.
+#[test]
+fn after_content_of_an_element_without_a_box_stays_last() {
+    let html = "<style>.a::after{content:'z'}</style><div id=p class=a style='display:contents'><s id=q style='display:contents'><u id=d>x</u></s></div>y";
+    for tag in ["b", "div"] {
+        assert_follows(html, |doc| insert(doc, "#q", None, &doc.create_element(tag).unwrap()));
+        assert_follows(html, |doc| insert(doc, "#p", None, &doc.create_element(tag).unwrap()));
+    }
+    assert_follows(html, |doc| insert(doc, "#q", None, &doc.create_text("w")));
+    assert_follows(html, |doc| set_style(doc, "#d", "display:block"));
+}
+
 /// Columns are made for content, and go with it.
 #[test]
 fn columns_follow_their_content() {

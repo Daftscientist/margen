@@ -37,6 +37,9 @@ The new series of random edits, which also insert nodes between others, showed m
 | A column set stayed that no content needed any more | Only the boxes that span the columns were looked at | **fixed** in `RenderTreeBuilder::MultiColumn` |
 | A positioned box between two texts of a grid or flex box did not divide them | The builder put it at the edge of the texts' item | **fixed** in `RenderTreeBuilder::Block` |
 | White space before a table row got a cell of its own | It was put into the anonymous table that was made for the row | **fixed** in `RenderTreeBuilder::attachInternal` |
+| The content of a ruby box that is a block changed its order around a ruby element inside it, in new trees too | All text went into the first anonymous ruby box | **fixed** in `RenderTreeBuilder::Ruby`: the content goes into the box beside it |
+| Content put before a table row inside an anonymous cell went into that inner table | The builder expected the row to be a part of the outer table | **fixed** in `RenderTreeBuilder::Table` |
+| Content added to nested elements with `display: contents` went after the `::after` of the outer one | The iterator over the document gives a wrong depth after nested elements (`domtree`) | **fixed** in `RenderTreePosition`, which does not use the depth any more |
 | `::first-line` of a block was missing in the blocks and inline boxes inside it, in a tree without a composer | `RenderTree::build` resolved the rules of each element only | **fixed** in the crate's updater; `Renderer::first_line_style()` answers it |
 
 ## The crate's own interface

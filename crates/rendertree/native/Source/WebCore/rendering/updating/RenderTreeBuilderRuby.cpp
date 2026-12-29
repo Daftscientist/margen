@@ -27,7 +27,9 @@
 #include "RenderTreeBuilderRuby.h"
 
 #include "RenderBlock.h"
+#include "RenderBlockFlow.h"
 #include "RenderInline.h"
+#include "RenderMultiColumnFlow.h"
 #include "RenderObjectInlines.h"
 #include "RenderTreeBuilder.h"
 #include "RenderTreeBuilderBlock.h"
@@ -69,6 +71,29 @@ static bool isAnonymousBase(const RenderObject& renderer)
     return renderer.isAnonymous() && is<RenderInline>(renderer) && renderer.style().display() == Style::DisplayType::RubyBase;
 }
 
+static bool isAnonymousRuby(const RenderObject& renderer)
+{
+    return renderer.isAnonymous() && is<RenderInline>(renderer) && renderer.style().display() == Style::DisplayType::InlineRuby;
+}
+
+// Where the children of a block are: in its columns, if it has some.
+static RenderElement& contentContainer(RenderElement& parent)
+{
+    auto* blockFlow = dynamicDowncast<RenderBlockFlow>(parent);
+    return blockFlow && blockFlow->multiColumnFlow() ? *blockFlow->multiColumnFlow() : parent;
+}
+
+// The child of `parent` that is `renderer` or has it inside.
+static RenderObject* childAround(RenderElement& parent, RenderObject* renderer)
+{
+    auto& container = contentContainer(parent);
+    if (renderer == &container)
+        return container.firstChild();
+    while (renderer && renderer->parent() != &container)
+        renderer = renderer->parent();
+    return renderer;
+}
+
 static bool isRubyText(const RenderObject* renderer)
 {
     auto* element = dynamicDowncast<RenderElement>(renderer);
@@ -80,6 +105,26 @@ bool RenderTreeBuilder::Ruby::isBaseOfRubyText(const RenderObject& renderer)
     return isAnonymousBase(renderer) && isRubyText(renderer.nextSibling());
 }
 
+// Two anonymous ruby boxes meet when the ruby between them leaves.
+void RenderTreeBuilder::Ruby::joinAnonymousRubiesAround(RenderObject& renderer)
+{
+    auto* ruby = &renderer;
+    if (ruby->parent() && isAnonymousRuby(*ruby->parent()))
+        ruby = ruby->parent();
+    if (!isAnonymousRuby(*ruby))
+        return;
+    auto join = [&](RenderObject* first, RenderObject* second) {
+        if (!first || !second || !isAnonymousRuby(*first) || !isAnonymousRuby(*second))
+            return;
+        m_builder.moveAllChildren(downcast<RenderInline>(*second), downcast<RenderInline>(*first), NormalizeAfterInsertion::No);
+        m_builder.destroy(*second, CanCollapseAnonymousBlock::No);
+    };
+    join(ruby, ruby->nextSibling());
+    // The caller still uses the renderer it gave.
+    if (ruby != &renderer)
+        join(ruby->previousSibling(), ruby);
+}
+
 // In a new tree, where every child is attached after the last one, inline content goes into the base before it, and ruby text
 // without a base before it gets an empty one.
 void RenderTreeBuilder::Ruby::normalizeBasesAround(RenderObject& renderer)
@@ -87,7 +132,8 @@ void RenderTreeBuilder::Ruby::normalizeBasesAround(RenderObject& renderer)
     auto* child = &renderer;
     if (child->parent() && isAnonymousBase(*child->parent()))
         child = child->parent();
-    CheckedPtr ruby = dynamicDowncast<RenderInline>(child->parent());
+    joinAnonymousRubiesAround(*child);
+    CheckedPtr ruby = dynamicDowncast<RenderInline>(isAnonymousRuby(*child) ? child : child->parent());
     if (!ruby || ruby->style().display() != Style::DisplayType::InlineRuby)
         return;
 
@@ -117,21 +163,18 @@ CheckedRef<RenderElement> RenderTreeBuilder::Ruby::findOrCreateParentForStyleBas
         return beforeChildAncestor;
 
     if (beforeChildAncestor->style().display() == Style::DisplayType::BlockRuby) {
-        // See if we have an anonymous ruby box already.
-        // FIXME: It should be the immediate child but continuations can break this assumption.
-        for (CheckedPtr first = beforeChildAncestor->firstChild(); first; first = first->firstChildSlow()) {
-            if (!first->isAnonymous()) {
-                // <ruby blockified><ruby> is valid and still requires construction of an anonymous inline ruby box.
-                ASSERT(first->style().display() == Style::DisplayType::InlineRuby);
-                break;
-            }
-            if (first->style().display() == Style::DisplayType::InlineRuby) {
-                if (beforeChild && !beforeChild->isDescendantOf(first.get()))
-                    beforeChild = nullptr;
-                if (first.get() != beforeChild)
-                    return downcast<RenderElement>(*first);
-                break;
-            }
+        // Content goes into the anonymous ruby box beside it. <ruby blockified><ruby> is valid, and such a ruby stands beside the
+        // anonymous ones, so there can be several of them.
+        if (auto* rubyAround = childAround(beforeChildAncestor, beforeChild); rubyAround && isAnonymousRuby(*rubyAround)) {
+            if (beforeChild == rubyAround)
+                beforeChild = downcast<RenderElement>(*rubyAround).firstChild();
+            return downcast<RenderElement>(*rubyAround);
+        } else if (rubyAround)
+            beforeChild = rubyAround;
+        auto* previous = beforeChild ? beforeChild->previousSibling() : contentContainer(beforeChildAncestor).lastChild();
+        if (previous && isAnonymousRuby(*previous)) {
+            beforeChild = nullptr;
+            return downcast<RenderElement>(*previous);
         }
     }
 
@@ -163,11 +206,37 @@ CheckedRef<RenderElement> RenderTreeBuilder::Ruby::findOrCreateParentForStyleBas
     return *newParent;
 }
 
+// Moves `beforeChild` and what follows it into an anonymous box of its own, unless the box begins with it. Returns the box that
+// begins with it.
+RenderObject* RenderTreeBuilder::Ruby::splitBefore(RenderInline& box, RenderObject& beforeChild, Style::Display display)
+{
+    ASSERT(beforeChild.parent() == &box);
+    if (!beforeChild.previousSibling())
+        return &box;
+    auto newBox = createAnonymousRendererForRuby(*box.parent(), display);
+    CheckedRef secondBox = downcast<RenderInline>(*newBox);
+    m_builder.attachToRenderElementInternal(*box.parent(), WTF::move(newBox), box.nextSibling());
+    m_builder.moveChildren(box, secondBox, &beforeChild, nullptr, NormalizeAfterInsertion::No);
+    return secondBox.ptr();
+}
+
+RenderObject* RenderTreeBuilder::Ruby::splitAnonymousRuby(RenderInline& ruby, RenderObject& beforeChild)
+{
+    CheckedPtr child = &beforeChild;
+    while (child->parent() != &ruby) {
+        CheckedPtr base = dynamicDowncast<RenderInline>(child->parent());
+        child = base && base->parent() == &ruby && isAnonymousBase(*base) ? splitBefore(*base, *child, Style::DisplayType::RubyBase) : child->parent();
+    }
+    return splitBefore(ruby, *child, Style::DisplayType::InlineRuby);
+}
+
 void RenderTreeBuilder::Ruby::attachForStyleBasedRuby(RenderElement& parent, RenderPtr<RenderObject> child, RenderObject* beforeChild)
 {
     if (parent.style().display() == Style::DisplayType::BlockRuby) {
         ASSERT(child->style().display() == Style::DisplayType::InlineRuby);
-        m_builder.attachToRenderElementInternal(parent, WTF::move(child), beforeChild);
+        if (auto* rubyAround = childAround(parent, beforeChild); rubyAround && rubyAround != beforeChild && isAnonymousRuby(*rubyAround))
+            beforeChild = splitAnonymousRuby(downcast<RenderInline>(*rubyAround), *beforeChild);
+        m_builder.attachToRenderElementInternal(contentContainer(parent), WTF::move(child), beforeChild);
         return;
     }
     ASSERT(parent.style().display() == Style::DisplayType::InlineRuby);
@@ -176,12 +245,8 @@ void RenderTreeBuilder::Ruby::attachForStyleBasedRuby(RenderElement& parent, Ren
     while (beforeChild && beforeChild->parent() && beforeChild->parent() != &parent) {
         // In the middle of an anonymous base: what follows gets a base of its own.
         CheckedPtr base = dynamicDowncast<RenderInline>(beforeChild->parent());
-        if (base && base->parent() == &parent && isAnonymousBase(*base) && beforeChild->previousSibling()) {
-            auto newBase = createAnonymousRendererForRuby(parent, Style::DisplayType::RubyBase);
-            CheckedRef secondBase = downcast<RenderInline>(*newBase);
-            m_builder.attachToRenderElementInternal(parent, WTF::move(newBase), base->nextSibling());
-            m_builder.moveChildren(*base, secondBase, beforeChild, nullptr, NormalizeAfterInsertion::No);
-            beforeChild = secondBase.ptr();
+        if (base && base->parent() == &parent && isAnonymousBase(*base)) {
+            beforeChild = splitBefore(*base, *beforeChild, Style::DisplayType::RubyBase);
             break;
         }
         beforeChild = beforeChild->parent();

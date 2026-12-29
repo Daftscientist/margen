@@ -448,8 +448,13 @@ void RenderQuote::updateTextRenderer(RenderTreeBuilder& builder)
 {
     ASSERT_WITH_SECURITY_IMPLICATION(document().inRenderTreeUpdate());
     String text = computeText();
-    if (m_text == text)
+    bool wasWaitingForText = std::exchange(m_isWaitingForText, false);
+    if (m_text == text) {
+        // Without a mark the first letter is in the text after it.
+        if (wasWaitingForText)
+            builder.updateMarkersAndFirstLettersAround(*this);
         return;
+    }
     m_text = text;
     if (CheckedPtr renderText = dynamicDowncast<RenderTextFragment>(lastChild()))
         renderText->setContentString(m_text);
@@ -513,7 +518,7 @@ void RenderQuote::updateRenderer(RenderTreeBuilder& builder, RenderQuote* previo
     else if (depth < 0)
         depth = 0;
 
-    if (m_depth == depth && !m_needsTextUpdate)
+    if (m_depth == depth && !m_needsTextUpdate && !m_isWaitingForText)
         return;
 
     m_depth = depth;

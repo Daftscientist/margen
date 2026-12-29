@@ -2698,6 +2698,7 @@ Considered for Bun:
   - A counter in `::before` counts as content when a list marker is placed, before its text is there. A new tree used to put the marker in another box than an updated one.
   - Counters are numbered by the scopes of CSS Lists 3, also when the elements that count are in anonymous boxes. Some new documents get other numbers than before.
   - Content after an element with `display: contents` comes after that element's `::after`, as CSS Display 3 asks. The first tree used to have it before.
+  - In a ruby box that is a block, text after a ruby element inside it stays after that element. Both trees used to have it before.
   - White space that collapses is never the first letter, so the search goes on behind it, as CSS Pseudo-Elements 4 asks. A new tree used to stop there.
 - **The number of a counter is not split for `::first-letter`.** It is only known when the tree is there, and can change with any other element. Quotation marks are split.
 - **The tests' count of work is what it was.** `Work` counts elements that are resolved and renderers that are made for elements, `::before`, `::after` and text. The repairs make a few objects it never counted: the space after a box that left, and the style of `::first-letter` for a box that gets it by a change around it. They cost a walk to the ancestors and over the siblings of the node that changed.

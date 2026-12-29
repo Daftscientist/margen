@@ -123,8 +123,10 @@ RenderObject* RenderTreePosition::nextSiblingRenderer(const Node& node) const
         return nullptr;
     };
 
-    auto popCheckingForAfterPseudoElementRenderers = [&] (unsigned iteratorDepthToMatch) -> RenderElement* {
-        while (elementStack.size() > iteratorDepthToMatch) {
+    // Leaves the elements around the last node, up to the parent of the next one. An iterator that starts at a node inside several
+    // elements does not know the depth of what follows them.
+    auto popCheckingForAfterPseudoElementRenderers = [&] (const Element* nextParent) -> RenderElement* {
+        while (!elementStack.isEmpty() && elementStack.last() != nextParent) {
             RefPtr element = elementStack.takeLast();
             // In the render tree, the order should be the following:
             // <element>
@@ -151,7 +153,7 @@ RenderObject* RenderTreePosition::nextSiblingRenderer(const Node& node) const
     auto end = composedDescendants.end();
 
     while (it != end) {
-        if (auto* renderer = popCheckingForAfterPseudoElementRenderers(it.depth()))
+        if (auto* renderer = popCheckingForAfterPseudoElementRenderers(it->parentElementInComposedTree()))
             return renderer;
 
         if (auto* renderer = it->renderer())
@@ -169,7 +171,7 @@ RenderObject* RenderTreePosition::nextSiblingRenderer(const Node& node) const
         it.traverseNextSkippingChildren();
     }
 
-    return popCheckingForAfterPseudoElementRenderers(0);
+    return popCheckingForAfterPseudoElementRenderers(nullptr);
 }
 
 RenderElement* RenderTreeWhiteSpace::renderingParent(const Node& node)
