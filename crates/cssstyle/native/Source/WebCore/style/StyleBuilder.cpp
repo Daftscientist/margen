@@ -415,13 +415,17 @@ void Builder::applyProperty(CSSPropertyID id, CSSValue& value, SelectorChecker::
     auto valueToApply = resolveSubstitutionFunctions(id, value);
 
     // `accent-color: AccentColor` is the accent-color of the parent, also when this is not the first time that it applies.
-    if (id == CSSPropertyAccentColor)
+    // Inside a link each property applies up to three times (applyCascadeProperty()). A value for one state of the link must
+    // leave what the other state already has, so only what this call writes goes back to the parent's.
+    if (id == CSSPropertyAccentColor && m_state->applyPropertyToRegularStyle())
         style.setAccentColor(AccentColor { m_state->parentStyle().accentColor() });
 
     // The same for `color: AccentColor` with an accent-color that names currentcolor: it is the color of the parent.
     if (id == CSSPropertyColor && !style.accentColor().isAuto()) {
-        style.setColor(WebCore::Color { m_state->parentStyle().color() });
-        style.setVisitedLinkColor(WebCore::Color { m_state->parentStyle().visitedLinkColor() });
+        if (m_state->applyPropertyToRegularStyle())
+            style.setColor(WebCore::Color { m_state->parentStyle().color() });
+        if (m_state->applyPropertyToVisitedLinkStyle())
+            style.setVisitedLinkColor(WebCore::Color { m_state->parentStyle().visitedLinkColor() });
     }
 
     if (m_state->positionTryFallback())

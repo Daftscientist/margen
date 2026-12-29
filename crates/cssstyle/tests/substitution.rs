@@ -153,3 +153,32 @@ fn a_cycle_makes_everything_in_it_invalid_and_nothing_else() {
     assert_eq!(value_of("", css, "--b"), "");
     assert_eq!(value_of("", css, "--c"), "13px");
 }
+
+/// The value of `--r` on a `<p>` with this inline style, whose parent has `--x: outer; --name: --x`.
+fn value_below_a_parent(css: &str) -> String {
+    let doc = document(&format!("<!DOCTYPE html><div style='--x: outer; --name: --x'><p style='{css}'>text</p></div>"));
+    computed_value(&element(&doc, "p"), "--r").unwrap()
+}
+
+// The parser of `cssparse` does not take `inherit()` as a value of its own yet, nor a name in `var()` that another function
+// gives. In the fallback of a `var()` it lets both through, so there the rest of the work can be tested.
+
+#[test]
+fn inherit_reads_the_property_of_the_parent() {
+    assert_eq!(value_below_a_parent("--x: own; --r: var(--missing, inherit(--x))"), "outer");
+    assert_eq!(value_below_a_parent("--r: var(--missing, inherit(--none, fallback))"), "fallback");
+    assert_eq!(value_below_a_parent("--own: 1; --r: var(--missing, inherit(--own, fallback))"), "fallback");
+    assert_eq!(value_below_a_parent("--r: var(--missing, inherit(--none))"), "");
+    // A property may refer to its own value on the parent; that is not a cycle.
+    let doc = document("<!DOCTYPE html><div style='--r: 1px'><p style='--r: calc(var(--missing, inherit(--r)) + 2px); width: var(--r)'>");
+    assert_eq!(computed_value(&element(&doc, "p"), "width").unwrap(), "3px");
+}
+
+#[test]
+fn the_name_of_a_reference_can_come_from_another_one() {
+    assert_eq!(value_below_a_parent("--x: own; --r: var(--missing, inherit(var(--name)))"), "outer");
+    assert_eq!(value_below_a_parent("--r: var(--missing, inherit({--x}))"), "outer");
+    // What is not a name has no value, so the fallback is used.
+    assert_eq!(value_below_a_parent("--n: 1px; --r: var(--missing, inherit(var(--n), fallback))"), "fallback");
+    assert_eq!(value_below_a_parent("--r: var(--missing, inherit(--x --name, fallback))"), "fallback");
+}

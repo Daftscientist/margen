@@ -131,6 +131,35 @@ fn accent_color_can_be_the_color_of_the_element() {
 }
 
 #[test]
+fn links_keep_their_colors_with_an_accent_color() {
+    // Inside a link a declaration applies once for each state of the link, and one must not undo the other.
+    let body = "<a id=plain href=''>link <b>bold</b></a>
+                <a id=author href='' style='color: green'>link <b>inherits</b> <i style='color: blue'>own</i></a>
+                <a id=keyword href='' style='color: AccentColor'>link</a>
+                <a id=accent href='' style='accent-color: rgb(4, 5, 6)'>link <u style='background-color: AccentColor'>text</u></a>";
+    let without = document(&format!("<!DOCTYPE html><body style='color: rgb(9, 9, 9)'>{body}"));
+    let link_color = computed(&without, "#plain", "", "color");
+    assert_ne!(link_color, "rgb(9, 9, 9)", "the user agent's style sheet colors links");
+
+    let doc = document(&format!(
+        "<!DOCTYPE html><style>:root {{ accent-color: rgb(1, 2, 3) }}</style><body style='color: rgb(9, 9, 9)'>{body}"
+    ));
+    assert_eq!(computed(&doc, "#plain", "", "color"), link_color);
+    assert_eq!(computed(&doc, "#plain b", "", "color"), link_color);
+    assert_eq!(computed(&doc, "#author", "", "color"), "rgb(0, 128, 0)");
+    assert_eq!(computed(&doc, "#author b", "", "color"), "rgb(0, 128, 0)");
+    assert_eq!(computed(&doc, "#author i", "", "color"), "rgb(0, 0, 255)");
+    assert_eq!(computed(&doc, "#keyword", "", "color"), "rgb(1, 2, 3)");
+
+    // The accent-color of the link itself, and what it is inside the link.
+    for doc in [&without, &doc] {
+        assert_eq!(computed(doc, "#accent", "", "color"), link_color);
+        assert_eq!(computed(doc, "#accent", "", "accent-color"), "rgb(4, 5, 6)");
+        assert_eq!(computed(doc, "#accent u", "", "background-color"), "rgb(4, 5, 6)");
+    }
+}
+
+#[test]
 fn a_visited_link_as_a_scoping_limit_does_not_show() {
     // Script reads the style that the link has while it is not visited, and then :visited is no limit.
     let doc = document(
