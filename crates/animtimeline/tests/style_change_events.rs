@@ -171,3 +171,70 @@ fn svg_elements_animate_outside_an_svg_root() {
         assert_eq!(value(&doc, id, "stroke-width"), "5px", "{id}");
     }
 }
+
+#[test]
+fn a_transition_that_is_named_later_makes_the_events() {
+    let _test = begin("a_transition_that_is_named_later_makes_the_events");
+    let doc = document("<!DOCTYPE html><div id=a style='margin-left: 0px'></div><div id=b></div>");
+    update(&doc, 0.0);
+    // No style names a transition yet.
+    let a = element(&doc, "#a");
+    a.set_attribute("style", "margin-left: 50px").unwrap();
+    assert_eq!(value(&doc, "#b", "margin-left"), "0px");
+    a.set_attribute("style", "margin-left: 100px; transition: margin-left 1s linear").unwrap();
+    value(&doc, "#b", "margin-left");
+    a.set_attribute("style", "margin-left: 200px; transition: margin-left 1s linear").unwrap();
+    value(&doc, "#b", "margin-left");
+    assert_eq!(animations(&doc).len(), 1);
+    // A nested rule counts too.
+    let doc = document("<!DOCTYPE html><style>#a { opacity: 1; &.go { opacity: 0; transition: opacity 1s linear } }</style><div id=a></div><div id=b></div>");
+    update(&doc, 0.0);
+    set_class(&doc, "#a", "go");
+    value(&doc, "#b", "opacity");
+    assert_eq!(animations(&doc).len(), 1);
+}
+
+#[test]
+fn a_transition_of_a_registered_property_survives_a_change_of_the_style_sheets() {
+    let _test = begin("a_transition_of_a_registered_property_survives_a_change_of_the_style_sheets");
+    let doc = document(
+        "<!DOCTYPE html><style>@property --turn { syntax: '<angle>'; initial-value: 0deg; inherits: false }\
+         #a { --turn: 100deg } #a.go { --turn: 180deg; transition: --turn 1s linear }</style>\
+         <style id=other>#b { color: red }</style><div id=a></div><div id=b></div>",
+    );
+    update(&doc, 0.0);
+    set_class(&doc, "#a", "go");
+    value(&doc, "#b", "color");
+    // Every style sheet is read again, and with them the registration of the property.
+    element(&doc, "#other").set_text_content("#b { color: green } #b::before { content: 'x' }").unwrap();
+    update(&doc, 0.0);
+    update(&doc, 500.0);
+    assert_eq!(value(&doc, "#a", "--turn"), "140deg");
+}
+
+#[test]
+fn nothing_in_a_hidden_element_has_transitions() {
+    let _test = begin("nothing_in_a_hidden_element_has_transitions");
+    let doc = document(
+        "<!DOCTYPE html><style>#a::before, #inner { content: 'x'; background-color: white; transition: background-color 1s linear }\
+         #a.red::before, .red #inner { background-color: red }\
+         @starting-style { #a::before, #inner { background-color: black } }</style><div id=a><div id=inner></div></div>",
+    );
+    update(&doc, 0.0);
+    update(&doc, 1000.0);
+    let a = element(&doc, "#a");
+    a.set_attribute("style", "display: none").unwrap();
+    for (class, color) in [("red", "rgb(255, 0, 0)"), ("", "rgb(255, 255, 255)"), ("red", "rgb(255, 0, 0)")] {
+        a.set_attribute("class", class).unwrap();
+        assert_eq!(pseudo_value(&doc, "#a", "::before", "background-color"), color);
+        assert_eq!(value(&doc, "#inner", "background-color"), color);
+    }
+    // Shown again, both begin with their starting style.
+    a.set_attribute("style", "").unwrap();
+    a.set_attribute("class", "").unwrap();
+    update(&doc, 2000.0);
+    update(&doc, 2000.0);
+    update(&doc, 2500.0);
+    assert_eq!(pseudo_value(&doc, "#a", "::before", "background-color"), "rgb(128, 128, 128)");
+    assert_eq!(value(&doc, "#inner", "background-color"), "rgb(128, 128, 128)");
+}

@@ -90,6 +90,9 @@ public:
     // Whether a style can have changed since the last such event, in a document that gets them: the next style that is read
     // begins one. The style tree resolver makes the events of a document with a render tree.
     static bool styleChangeEventIsDue(Document&);
+    // Whether a style of the document names a transition, an animation or a timeline. While none does, reading the style of an
+    // element is no event for the others: there is nothing that could start, and a large document would pay for each read.
+    static bool mayHaveStyleOriginatedAnimations(Document&);
     // The event, and the style of the element whose style was read; null if the element is not in the document any more.
     static ComputedStyleHandle resolveStyleOfDocumentAndElement(Element&);
     // One rendering update of a document without a window, at the time its host gives: the timelines and animations move there and
@@ -120,6 +123,9 @@ private:
     bool m_isResolvingStyle { false };
     // How often the document's computed styles had been discarded at the last style change event without a render tree.
     std::optional<uint64_t> m_resolvedStyleGeneration;
+    // The same count when no style named an animation; once one did, that is not asked again.
+    std::optional<uint64_t> m_generationWithoutStyleOriginatedAnimations;
+    bool m_mayHaveStyleOriginatedAnimations { false };
     Vector<WeakPtr<Element, WeakPtrImplWithEventTargetData>> m_elementsWithInheritedAfterChangeStyle;
     WeakHashSet<AnimationEffect> m_effectsThatDependOnReferenceBox;
 };

@@ -192,6 +192,32 @@ fn a_view_timeline_follows_its_subject_through_the_scroll_container() {
 }
 
 #[test]
+fn the_source_scrolls_in_one_axis_at_least_and_has_a_box() {
+    let _test = begin("the_source_scrolls_in_one_axis_at_least_and_has_a_box");
+    let (doc, timeline) = viewed("#scroller { overflow-x: clip; overflow-y: scroll }");
+    let source = |timeline: &Timeline| timeline.source().map(|source| source.attribute("id").unwrap_or_default());
+    update(&doc, 0.0);
+    assert_eq!(source(&timeline).as_deref(), Some("scroller"));
+    element(&doc, "#a").set_attribute("style", "display: none").unwrap();
+    assert_eq!(source(&timeline), None);
+    element(&doc, "#a").set_attribute("style", "").unwrap();
+    element(&doc, "#scroller").set_attribute("style", "overflow: clip").unwrap();
+    // The document element.
+    assert_eq!(source(&timeline).as_deref(), Some(""));
+
+    // A scroll container that is not displayed has no scroll position.
+    let scroller = element(&doc, "#scroller");
+    let scrolling = Timeline::scroll(&scroller, ScrollAxis::Y);
+    set_scroll_container(&scroller, scrolled(0.0, 100.0));
+    update(&doc, 16.0);
+    assert_eq!(percent(&scrolling), 25.0);
+    scroller.set_attribute("style", "display: none").unwrap();
+    update(&doc, 32.0);
+    update(&doc, 48.0);
+    assert_eq!(scrolling.current_time(), None);
+}
+
+#[test]
 fn css_scroll_driven_animations_follow_the_geometry() {
     let _test = begin("css_scroll_driven_animations_follow_the_geometry");
     let (doc, _) = viewed(

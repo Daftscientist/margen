@@ -158,12 +158,25 @@ std::optional<TransformOperationData> AnimationRenderServices::transformOperatio
     return std::nullopt;
 }
 
-// Whether the box is a scroll container. The overflow of the document element, or else of the body, is the viewport's.
+// Whether the element has a box, as far as the styles that are known say. An element in a display: none subtree has none.
+static bool isDisplayed(const Element& target)
+{
+    for (RefPtr element = &target; element; element = element->parentElementInComposedTree()) {
+        if (CheckedPtr style = element->existingComputedStyle(); style && style->display() == Style::DisplayType::None)
+            return false;
+    }
+    return true;
+}
+
+// Whether the box is a scroll container, in one axis or in both. The overflow of the document element, or else of the body, is the viewport's.
 static bool isScrollContainer(const Element& element, const Style::ComputedStyle* style)
 {
     if (auto* geometry = hostGeometry(element); geometry && geometry->scrollContainer)
         return true;
-    if (!style || style->isOverflowVisible() || style->overflowX() == Overflow::Clip)
+    auto scrolls = [](Overflow overflow) {
+        return overflow == Overflow::Hidden || overflow == Overflow::Scroll || overflow == Overflow::Auto;
+    };
+    if (!style || !(scrolls(style->overflowX()) || scrolls(style->overflowY())))
         return false;
     Ref document = element.document();
     if (document->documentElement() == &element)
@@ -180,7 +193,7 @@ RefPtr<Element> AnimationRenderServices::nearestScrollContainer(const Styleable&
     // https://drafts.csswg.org/css-overflow-3/#nearest-scrollport
     // The nearest box on the chain of containing blocks that is a scroll container, which ends at the viewport.
     Ref element = target.element;
-    if (!element->isConnected())
+    if (!element->isConnected() || !isDisplayed(element))
         return nullptr;
 
     auto positionOf = [](const Style::ComputedStyle* style) {
@@ -211,6 +224,8 @@ RefPtr<Element> AnimationRenderServices::nearestScrollContainer(const Styleable&
 std::optional<AnimationScrollOffsets> AnimationRenderServices::scrollOffsets(const Element& source) const
 {
     auto geometry = [&] -> std::optional<HostScrollContainer> {
+        if (!isDisplayed(source))
+            return std::nullopt;
         if (auto* geometry = hostGeometry(source); geometry && geometry->scrollContainer)
             return geometry->scrollContainer;
         if (!isLaidOut(source))

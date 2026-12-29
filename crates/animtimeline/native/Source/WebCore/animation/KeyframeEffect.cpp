@@ -617,6 +617,11 @@ void KeyframeEffect::customPropertyRegistrationDidChange(const AtomString& custo
     if (!m_blendingKeyframes.properties().contains(customProperty))
         return;
 
+    // The keyframes of a transition are the two styles it was started with, and nothing computes them again. If the values
+    // of the element mean something else now, its next style change event cancels or replaces the transition.
+    if (is<CSSTransition>(animation()))
+        return;
+
     clearBlendingKeyframes();
     invalidate();
 }
