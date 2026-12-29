@@ -4,7 +4,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 
 | | |
 |---|---|
-| Tests in this group | 40 (40 WPT reftests); the list is [tests/css2-other.txt](tests/css2-other.txt) |
+| Tests in this group | 39 (39 WPT reftests); the list is [tests/css2-other.txt](tests/css2-other.txt) |
 | First goal (stage) | layout |
 | Crates | `rendertree`, `boxlayout`, `stylecompose` |
 | Effort estimate | 4 days |
@@ -17,6 +17,8 @@ Small groups of their own: `::first-letter` takes the quote and not the letter a
 Examples: `css/CSS2/bidi-text/bidi-003.xht`, `css/CSS2/fonts/fonts-012.xht`.
 
 `abspos-inline-007.xht` passes since 2026-12-23 (`gap-layout-f`) and left the list: the containing block that a positioned inline makes goes from its first line box to its last one.
+
+`first-letter-nested-006.xht` passes since 2026-12-29 (`rendertree-complete`) and left the list: the search for the first letter goes on behind white space and empty inline boxes.
 
 ### Brief
 

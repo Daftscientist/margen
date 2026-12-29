@@ -31,6 +31,12 @@ The new series of random edits, which also insert nodes between others, showed m
 | A white-space-only text was taken for the first letter | WebKit's search stops at the first text | **fixed** in `RenderBlock::firstLetterAndContainer` |
 | Columns stayed when their content left | They were only made anew, never dropped, when a node left | **fixed** in `RenderTreeBuilder::MultiColumn` |
 | Two anonymous ruby bases beside each other, or ruby text without a base | Ruby boxes were only right when children came in order | **fixed** in `RenderTreeBuilder::Ruby::normalizeBasesAround` |
+| A quotation mark kept its level when a quote before it left | Quotes were only counted in a style update, and nothing gets a new style when a node just leaves | **fixed**: `RenderTreeTeardown` counts them again, as it does the counters |
+| Content after an element with `display: contents` and an `::after` went before that `::after`, in new trees too | The builder took any `::after` at the end of an inline box for the box's own | **fixed** in `RenderTreeBuilder::Inline` |
+| New children of a `<button>` with columns went beside the columns | The form controls' builder did not know that the box inside a button can have them | **fixed** in `RenderTreeBuilder::FormControls` |
+| A column set stayed that no content needed any more | Only the boxes that span the columns were looked at | **fixed** in `RenderTreeBuilder::MultiColumn` |
+| A positioned box between two texts of a grid or flex box did not divide them | The builder put it at the edge of the texts' item | **fixed** in `RenderTreeBuilder::Block` |
+| White space before a table row got a cell of its own | It was put into the anonymous table that was made for the row | **fixed** in `RenderTreeBuilder::attachInternal` |
 | `::first-line` of a block was missing in the blocks and inline boxes inside it, in a tree without a composer | `RenderTree::build` resolved the rules of each element only | **fixed** in the crate's updater; `Renderer::first_line_style()` answers it |
 
 ## The crate's own interface

@@ -6,7 +6,6 @@ wpt-reftest	css/css-ruby/empty-ruby-base-container.html
 wpt-reftest	css/css-ruby/improperly-contained-annotation-001.html
 wpt-reftest	css/css-ruby/intra-base-white-space-001.html
 wpt-reftest	css/css-ruby/nested-ruby-pairing-001.html
-wpt-reftest	css/css-ruby/pseudo-first-letter.html
 wpt-reftest	css/css-ruby/pseudo-first-line.html
 wpt-reftest	css/css-ruby/rb-display-001.html
 wpt-reftest	css/css-ruby/rbc-rtc-basic-001.html
