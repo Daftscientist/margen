@@ -302,6 +302,7 @@ pub fn rust_out(t: &Ty) -> String {
             Ty::Interface(n) => format!("Option<{}>", rty(n)),
             Ty::Sequence(e) => format!("Option<Vec<{}>>", rust_elem_out(e)),
             Ty::Union(u) => format!("Option<{}>", rust_union(u)),
+            Ty::Dictionary(d) => format!("Option<{}>", rty(d)),
             other => rust_out(other),
         },
         p if p.is_plain() => rust_scalar(p),

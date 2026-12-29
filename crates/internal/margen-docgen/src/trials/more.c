@@ -947,3 +947,40 @@ static margen_status animation_effect_update_timing(margen_window* window)
     show_finished();
     return status;
 }
+
+static margen_status svg_path_element_set_path_data(margen_window* window)
+{
+    margen_status status;
+    margen_svg_path_element* path = make_svg_path_element(window);
+    /* [example SVGPathElement.setPathData] */
+    static const double start[] = { 0, 0 }, end[] = { 10, 5 };
+    margen_svg_path_segment line[2];
+    margen_svg_path_segment_default(&line[0]);
+    line[0].type = margen_str_from_cstr("M");
+    line[0].values = (margen_f64_slice) { start, 2 };
+    margen_svg_path_segment_default(&line[1]);
+    line[1].type = margen_str_from_cstr("L");
+    line[1].values = (margen_f64_slice) { end, 2 };
+    status = margen_svg_path_element_set_path_data(path, (margen_svg_path_segment_slice) { line, 2 });
+    margen_svg_path_segment_array commands;
+    status = margen_svg_path_element_get_path_data(path, NULL, &commands);
+    show_count("commands", commands.len);
+    margen_svg_path_segment_array_free(commands);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status svg_path_element_get_path_segment_at_length(margen_window* window)
+{
+    margen_status status;
+    margen_svg_path_element* path = make_svg_path_element(window);
+    /* [example SVGPathElement.getPathSegmentAtLength] */
+    margen_svg_path_segment_result command;
+    status = margen_svg_path_element_get_path_segment_at_length(path, 25, &command);
+    show_text("letter", command.type);
+    margen_svg_path_segment_result_clear(&command);
+    /* [example end] */
+    show_finished();
+    return status;
+}

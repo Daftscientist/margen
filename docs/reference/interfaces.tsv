@@ -141,3 +141,84 @@ Other elements	HTMLPreElement	Text with its spaces kept.
 Other elements	HTMLBRElement	A line break.
 Other elements	HTMLHRElement	A dividing line.
 Other elements	HTMLFontElement	The old `<font>`.
+Drawings	SVGElement	What every element of a drawing adds, such as its class and its `<svg>`.
+Drawings	SVGGraphicsElement	Anything that can be drawn: its box and its transform.
+Drawings	SVGGeometryElement	A shape: how long its line is, and where a point on it lies.
+Drawings	SVGSVGElement	An `<svg>`: the drawing itself.
+Drawings	SVGPathElement	A `<path>`: a line of any form.
+Drawings	SVGRectElement	A `<rect>`.
+Drawings	SVGCircleElement	A `<circle>`.
+Drawings	SVGEllipseElement	An `<ellipse>`.
+Drawings	SVGLineElement	A `<line>`.
+Drawings	SVGPolylineElement	A `<polyline>`: a line through points.
+Drawings	SVGPolygonElement	A `<polygon>`: a closed line through points.
+Drawings	SVGTextContentElement	What text in a drawing has: its length and the place of each letter.
+Drawings	SVGTextPositioningElement	Text that says where it stands, `<text>` or `<tspan>`.
+Drawings	SVGTextPathElement	Text along a path.
+Drawings	SVGImageElement	A picture in a drawing.
+Drawings	SVGUseElement	A `<use>`: a copy of another element.
+Drawings	SVGSymbolElement	A `<symbol>`: something to draw with `<use>`.
+Drawings	SVGForeignObjectElement	A place for HTML in a drawing.
+Drawings	SVGAElement	A link in a drawing.
+Drawings	SVGViewElement	A named view of a drawing.
+Drawings	SVGStyleElement	A `<style>` in a drawing.
+Drawings	SVGScriptElement	A script in a drawing. Margen never runs it.
+Drawings	SVGMarkerElement	A sign at the points of a line, such as an arrow head.
+Drawings	SVGClipPathElement	A form that cuts what is drawn.
+Drawings	SVGMaskElement	A picture that hides parts of what is drawn.
+Drawings	SVGPatternElement	A tile to fill a shape with.
+Drawings	SVGGradientElement	What every gradient has.
+Drawings	SVGLinearGradientElement	Colours along a line.
+Drawings	SVGRadialGradientElement	Colours around a point.
+Drawings	SVGStopElement	One colour of a gradient.
+Drawings	SVGAnimationElement	An animation written in the drawing. Margen does not run it.
+Drawings	SVGMPathElement	The path that a written animation follows.
+Values of drawings	SVGLength	A length with its unit, such as `2cm`.
+Values of drawings	SVGLengthList	A list of lengths.
+Values of drawings	SVGNumber	A number.
+Values of drawings	SVGNumberList	A list of numbers.
+Values of drawings	SVGPoint	A point.
+Values of drawings	SVGPointList	A list of points.
+Values of drawings	SVGRect	A place and a size.
+Values of drawings	SVGAngle	An angle with its unit.
+Values of drawings	SVGMatrix	The six numbers of a transform.
+Values of drawings	SVGTransform	One step of a transform, such as `rotate(45)`.
+Values of drawings	SVGTransformList	The steps of a transform.
+Values of drawings	SVGStringList	A list of words.
+Values of drawings	SVGPreserveAspectRatio	How a drawing fits into its place.
+Values of drawings	SVGUnitTypes	What the numbers of a pattern, mask or filter count from.
+Values of drawings	SVGAnimatedLength	An attribute that is a length.
+Values of drawings	SVGAnimatedLengthList	An attribute that is a list of lengths.
+Values of drawings	SVGAnimatedNumber	An attribute that is a number.
+Values of drawings	SVGAnimatedNumberList	An attribute that is a list of numbers.
+Values of drawings	SVGAnimatedInteger	An attribute that is a whole number.
+Values of drawings	SVGAnimatedBoolean	An attribute that is true or false.
+Values of drawings	SVGAnimatedEnumeration	An attribute that is one of a few words.
+Values of drawings	SVGAnimatedString	An attribute that is text.
+Values of drawings	SVGAnimatedAngle	An attribute that is an angle.
+Values of drawings	SVGAnimatedRect	An attribute that is a place and a size.
+Values of drawings	SVGAnimatedTransformList	An attribute that is a transform.
+Values of drawings	SVGAnimatedPreserveAspectRatio	An attribute that says how a drawing fits into its place.
+Filters	SVGFilterElement	A `<filter>`: steps that change a picture.
+Filters	SVGFEBlendElement	Blends two pictures.
+Filters	SVGFEColorMatrixElement	Changes every colour with a table of numbers.
+Filters	SVGFEComponentTransferElement	Changes red, green, blue and alpha, each on its own.
+Filters	SVGComponentTransferFunctionElement	How one of the four changes.
+Filters	SVGFECompositeElement	Puts two pictures together by their alpha.
+Filters	SVGFEConvolveMatrixElement	Mixes each pixel with the ones around it.
+Filters	SVGFEDiffuseLightingElement	Lights a picture like a dull surface.
+Filters	SVGFESpecularLightingElement	Lights a picture like a shiny surface.
+Filters	SVGFEDistantLightElement	Light from far away.
+Filters	SVGFEPointLightElement	Light from a point.
+Filters	SVGFESpotLightElement	Light from a point in one direction.
+Filters	SVGFEDisplacementMapElement	Moves pixels as the colours of another picture say.
+Filters	SVGFEDropShadowElement	Adds a shadow.
+Filters	SVGFEFloodElement	Fills with one colour.
+Filters	SVGFEGaussianBlurElement	Blurs.
+Filters	SVGFEImageElement	Brings in a picture.
+Filters	SVGFEMergeElement	Lays pictures on top of each other.
+Filters	SVGFEMergeNodeElement	One picture of a merge.
+Filters	SVGFEMorphologyElement	Makes a picture thicker or thinner.
+Filters	SVGFEOffsetElement	Moves a picture.
+Filters	SVGFETileElement	Repeats a picture as tiles.
+Filters	SVGFETurbulenceElement	Makes noise, such as clouds or marble.
