@@ -38,6 +38,11 @@ function read(view, offset, kind) {
   }
 }
 
+/** The numbers in a list that something else owns. */
+function copyNumbers([items, length]) {
+  return length ? Array.from(new Float64Array(library.copyOf(items, length * 8).buffer)) : [];
+}
+
 /** The JavaScript value of a union inside a returned dictionary, which stays the owner of a string in it. */
 function copyUnion(union, view) {
   const tag = view.getInt32(0, true);
@@ -80,6 +85,11 @@ class ResultDictionary {
     }
   }
 
+  /** The same, or null for a struct whose string `mark`, which every such dictionary has, is null. */
+  takeNullable(view, mark) {
+    return addressAt(view, layoutOf(this.c).offsets[mark]) ? this.take(view) : null;
+  }
+
   /** The dictionaries in a list that something else owns. */
   copyList([items, length]) {
     const { size } = layoutOf(this.c);
@@ -97,4 +107,4 @@ class ResultDictionary {
   }
 }
 
-module.exports = { ResultDictionary, copyUnion };
+module.exports = { ResultDictionary, copyNumbers, copyUnion };

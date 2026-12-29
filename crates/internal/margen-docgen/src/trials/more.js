@@ -613,3 +613,23 @@ async function cacheConstructor() {
   // [example end]
   show_finished();
 }
+
+function svgPathElementSetPathData(window) {
+  const path = makeSvgPathElement(window);
+  // [example SVGPathElement.setPathData]
+  path.setPathData([{ type: "M", values: [0, 0] }, { type: "L", values: [10, 5] }]);
+  const commands = path.getPathData();
+  show_count("commands", commands);
+  // [example end]
+  show_finished();
+}
+
+function svgPathElementGetPathSegmentAtLength(window) {
+  const path = makeSvgPathElement(window);
+  // [example SVGPathElement.getPathSegmentAtLength]
+  const command = path.getPathSegmentAtLength(25);
+  const letter = command.type;
+  show_text("letter", letter);
+  // [example end]
+  show_finished();
+}

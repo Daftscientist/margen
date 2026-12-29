@@ -59,14 +59,14 @@ historical.html	77/80
 	F	Historical DOM features …: xmlVersion~-kVb
 	F	Historical DOM features …mlStandalone~vM1D
 lists/DOMTokenList-Iterable.html	6/6	D14VO2zUP4MGWYYmZVa3khvq
-lists/DOMTokenList-coverage-for-attributes.html	172/175	
+lists/DOMTokenList-coverage-for-attributes.html	173/175	
 	+	-4y9VtYe3wmpkvXh
 	+	00340W08OVdRSupU
 	+	1ERuI17J1hKZyccJ
 	+	2kWV
 	+	4BzT
 	+	5S4IUtLazuhIwpvb
-	+	6ivc
+	+	6SQ3ivc
 	+	7TFqlGHwC9
 	+	8GnDXh6gDaiK7vJB
 	+	9-ls3sbHDh
@@ -118,7 +118,6 @@ lists/DOMTokenList-coverage-for-attributes.html	172/175
 	+	w-SOfwc
 	+	xT0laXUldclkF
 	+	zht9
-	F	a.relList in http://www.…OMTokenList.~6SQ3
 	F	a.relList in http://www.…OMTokenList.~w5op
 	F	iframe.sandbox in http:/…OMTokenList.~ljAl
 lists/DOMTokenList-iteration.html	6/6	GsfsSOt_W1ZxcWkeik1yjynL
@@ -1984,12 +1983,8 @@ nodes/moveBefore/selection-preserve.html	0/6	DjVMOhzxUcOqVvpHZG4Zh133
 nodes/moveBefore/style-applies.html	0/1	-XKu
 nodes/moveBefore/throws-exception.html	0/1	i5XE
 nodes/name-validation.html	5/5	-cn3Romkd9AGs9yrwIcY
-nodes/namespaced-attribute-mutations.html	19/24	0YLU1aM129r-5iHz95ApCXTcDWqcK5B3SMslTuQ7Z_QgatorcEFddbx9eOKygnFyiDdhl8usw8uI
+nodes/namespaced-attribute-mutations.html	23/24	-Teh0YLU1aM129r-5iHz95ApCXTcDWqcK5B3SMslTuQ7W3gyZ_QgatorcEFdcsTCdbx9eOKyfT1JgnFyiDdhl8usw8uI
 	F	A namespaced src attribu…te an iframe~ofx_
-	F	append a namespaced styl…inline style~-Teh
-	F	change a namespaced styl…inline style~W3gy
-	F	remove a namespaced styl…inline style~csTC
-	F	replace a namespaced sty…inline style~fT1J
 nodes/node-creation-realm.html	0/13	1c584p8vAqwjG22_HFqEHsQNIeAoJHCoPK-rQNq4RydJqF7Nv4Er
 nodes/node-realm-adoption-after-frame-removal.html	0/3	9Q8Cac_pfwzi
 nodes/node-realm-mixed-across-adoption.html	0/4	DWc6iQGciopNoMkA
