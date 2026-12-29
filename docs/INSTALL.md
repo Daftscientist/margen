@@ -10,8 +10,8 @@ Margen supports five languages: Rust, C, C++, Python and JavaScript on Bun. Each
 
 | Language | Install | Needs on the machine |
 |---|---|---|
-| [Rust](#rust) | `cargo add margen` | `curl` and `tar` for the build; at run time, `libxml2`, `glib` and `ICU` |
-| [C and C++](#c-and-c) | the SDK archive from the release page | a compiler; at run time, `libxml2`, `glib` and `ICU` |
+| [Rust](#rust) | `cargo add margen` | `curl` and `tar` for the build; at run time, [the system libraries](#system-libraries) |
+| [C and C++](#c-and-c) | the SDK archive from the release page | a compiler; at run time, [the system libraries](#system-libraries) |
 | [Python](#python) | `pip install margen-engine` | Python 3.9 or newer; nothing else |
 | [Bun](#bun) | `bun add margen` | Bun 1.1 or newer; nothing else |
 | Node, Go, C#, Swift | not distributed | see [below](#node-go-c-and-swift) |
@@ -48,7 +48,7 @@ When there is no library to download for your platform, or no network, or you se
 | `MARGEN_SOURCE_DIR` | A checkout of the repository to build from, instead of cloning it |
 | `MARGEN_SOURCE_TARGET_DIR` | Where that build keeps its files, so that it can be reused |
 
-`libmargen` is a shared library. `cargo run` and `cargo test` find it. A program you copy elsewhere needs the library next to it or on the loader's path: copy `libmargen.so` from the build's `OUT_DIR`, or install it from the [SDK](#c-and-c). It needs the same system libraries as the SDK, below.
+`libmargen` is a shared library. `cargo run` and `cargo test` find it. A program you copy elsewhere needs the library next to it or on the loader's path: copy `libmargen.so` from the build's `OUT_DIR`, or install it from the [SDK](#c-and-c). It needs [the same system libraries](#system-libraries) as the SDK.
 
 ## C and C++
 
@@ -64,7 +64,15 @@ tar -xzf margen-$v-$t.tar.gz
 
 The folder is relocatable: `lib/libmargen.so`, `include/margen/` (`margen.h` for C, `margen.hpp` for C++20), `lib/cmake/margen/`, `lib/pkgconfig/margen.pc` and `share/doc/margen/` (the licences and notices).
 
-The library needs three system libraries. On Ubuntu 24.04: `sudo apt install libxml2 libglib2.0-0t64 libicu74`. The exact list for the build you downloaded is in `share/doc/margen/system-libraries.json`.
+### System libraries
+
+The SDK, and a Rust program, need libraries of the system: for fonts (FreeType, HarfBuzz), images (libpng, libjpeg-turbo, libwebp, Little CMS), Unicode (ICU) and XML (libxml2, Expat). On Ubuntu 24.04:
+
+```sh
+sudo apt install libexpat1 libfreetype6 libharfbuzz-icu0 libharfbuzz0b libicu74 libjpeg-turbo8 liblcms2-2 libpng16-16t64 libwebp7 libwebpdemux2 libxml2
+```
+
+`apt` adds the few that these need themselves. The library is built for the versions of Ubuntu 24.04. Another system must have the same ones: ICU 74, for example, and not a newer ICU. `share/doc/margen/system/libraries.json` in the SDK lists every library with its version, its licence and the address of its source. The Python wheel and the Bun package bring their own copies.
 
 **CMake.**
 
@@ -97,7 +105,7 @@ int main() {
 }
 ```
 
-The release rehearsal builds the 34-case conformance suite in C and C++ against an unpacked SDK, once with pkg-config and once with CMake, in a machine that has only the compilers and the three libraries.
+The release rehearsal builds the 34-case conformance suite in C and C++ against an unpacked SDK, once with pkg-config and once with CMake, in a machine that has only the compilers and the libraries above.
 
 ## Python
 
@@ -155,5 +163,5 @@ For Rust, depend on the workspace's crates by path or git instead of `margen` fr
 
 - **Cargo says the SDK archive has the wrong SHA-256.** The file you got is not the one published: a broken mirror, a proxy, or a damaged download. Nothing was used. Try again from the release page itself.
 - **Cargo prints "building Margen's engine from source".** There was nothing to download for your platform, or the download failed. Check the network, or set `MARGEN_SDK_DIR` to an SDK you downloaded another way.
-- **`error while loading shared libraries: libxml2.so.2` (or `libglib`, `libicu`).** The SDK or the Rust program needs the system libraries listed above. The wheel and the npm package bring their own.
+- **`error while loading shared libraries: libxml2.so.2` (or `libfreetype`, `libicuuc` and so on).** The SDK or the Rust program needs [the system libraries](#system-libraries). The wheel and the npm package bring their own.
 - **`pip` finds no matching distribution.** Only Linux x86-64 with glibc 2.38 or newer has a wheel. Check with `python3 -c "import platform; print(platform.libc_ver())"`.

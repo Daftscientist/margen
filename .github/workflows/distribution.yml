@@ -1,5 +1,6 @@
-# The checks of the release tooling that need no engine build: the packaging tool's own tests, the third-party notices file against
-# Cargo's list of what the library is made of, and the release configuration. A release itself (building libmargen, packing it,
+# The checks of a release that need no engine build: the packaging tool's own tests, the third-party notices file against Cargo's
+# list of what the library is made of, the release configuration, and that every system library the crates link is listed with its
+# licence. A release itself (building libmargen, packing it,
 # trying every package in a clean image) is release.yml, which runs on a version tag, or by hand as a rehearsal that publishes
 # nothing; docs/DISTRIBUTION.md says how.
 name: Distribution
@@ -17,6 +18,13 @@ on:
       - 'Cargo.toml'
       - 'Cargo.lock'
       - 'docs/licences.tsv'
+      # What decides which libraries are linked, and what installs them.
+      - 'crates/**/build.rs'
+      - 'crates/**/Cargo.toml'
+      - 'crates/internal/margen-build/**'
+      - 'docker/cargo.Dockerfile'
+      - 'scripts/gha-build/libraries.sh'
+      - 'docs/INSTALL.md'
   workflow_dispatch:
 
 permissions:
@@ -45,3 +53,29 @@ jobs:
 
       - name: A rehearsal tag for the workspace version is accepted
         run: python3 distribution/package.py plan --tag "test-v$(python3 -c 'import tomllib;print(tomllib.load(open("Cargo.toml","rb"))["workspace"]["package"]["version"])')"
+
+  libraries:
+    name: Linked libraries are listed with their licences
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      # Read only: the toolchain image is the one the remote builds keep on ghcr.io, and is built here if it is not there yet.
+      packages: read
+    env:
+      CACHE_NAME: shared
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The checkout is mounted into the build container: keep the token out of .git/config.
+          persist-credentials: false
+      - name: Choose a disk with room
+        run: scripts/gha-build/runner.sh prepare 10
+      - name: Get the toolchain image
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: scripts/gha-build/runner.sh image cargo
+      - name: Every library that the crates link is in release.json
+        # The build scripts run with a stand-in for the C++ compiler, so this takes minutes (distribution/libraries.py).
+        run: docker run --rm -v "$PWD:/src" -v "$WORK:/work" -w /src -e CARGO_TARGET_DIR=/work/target "$IMAGE" scripts/gha-build/libraries.sh

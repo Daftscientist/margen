@@ -2,7 +2,7 @@
 
 What `libmargen`, the shared library every Margen release contains, is made of, and under which licences. It is written by [`distribution/notices.py`](distribution/notices.py) from Cargo's list of the crates that are compiled into the library and from [`docs/licences.tsv`](docs/licences.tsv), the licence of every file that is not Margen's own; do not edit it. The obligations that come with the licences, for a program that gives Margen to other people, are in [`docs/LICENSING.md`](docs/LICENSING.md).
 
-The text of every licence named here is in `LICENSES/` (in a release, in `share/doc/margen/licenses/` of the SDK and in the `licenses/` folder of each package). Copyright notices stay in the source files that carry them, in the repository at the release's tag.
+The text of every licence named in the next two sections is in `LICENSES/` (in a release, in `share/doc/margen/licenses/` of the SDK and in the `licenses/` folder of each package). Copyright notices stay in the source files that carry them, in the repository at the release's tag.
 
 ## The crates in the library
 
@@ -46,13 +46,31 @@ Each crate's `native/` folder holds the C++ it compiles, most of it WebKit's Web
 
 ## System libraries
 
-`libmargen` calls these libraries of the operating system. The wheel and npm packages carry the ones the platform's rules (manylinux) do not allow them to rely on, so each has its licence here; the C and C++ SDK does not carry them, and lists the ones it needs, with their copyright files, in `share/doc/margen/system-libraries.json`.
+`libmargen` calls these libraries of the operating system, directly or through each other. The wheel and the npm package `@margen/margen-linux-x64` carry them as separate files, unchanged but for the name of the file and of the libraries it asks for, so each has its licence here. The C and C++ SDK does not carry them: the system it runs on has to have them.
 
-| Library | Licence |
-|---|---|
-| libxml2 | MIT |
-| glib | LGPL-2.1-or-later |
-| icu | Unicode-3.0 |
-| pcre2 | BSD-3-Clause |
-| xz | 0BSD |
-| zlib | Zlib |
+The licence is the one of the code in the library's file. The full notices of each library are in the folder `system/` beside the licence texts (`share/doc/margen/system/` of the SDK, `licenses/system/` of the packages), with the licence texts they refer to in `system/common-licenses/`. `system/libraries.json` has the exact version of each library and the address of its source code.
+
+| Library | Licence | What it is for |
+|---|---|---|
+| brotli | MIT | FreeType unpacks WOFF2 fonts with it |
+| bzip2 | bzip2-1.0.6 | FreeType unpacks bitmap fonts stored as .bz2 with it; no web font is |
+| expat | MIT | reading XML, in the drawing library Skia |
+| freetype | (FTL OR GPL-2.0-or-later) AND MIT AND MIT-open-group | reading fonts and measuring their glyphs |
+| glib | LGPL-2.1-or-later AND LGPL-2.0-or-later AND bzip2-1.0.6 AND LicenseRef-Janik-permissive | nothing in Margen: Ubuntu's HarfBuzz links it |
+| graphite2 | LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later | HarfBuzz places the letters of fonts that carry Graphite rules with it |
+| harfbuzz | MIT-Modern-Variant AND ISC AND Unicode-DFS-2016 | choosing and placing the glyphs of a text |
+| icu | Unicode-3.0 AND ICU AND BSD-2-Clause AND BSD-3-Clause AND NAIST-2003 | Unicode data, line breaking, text direction and text encodings |
+| lcms2 | MIT | colour profiles in images |
+| libjpeg-turbo | IJG AND Zlib | JPEG images |
+| libpng | libpng-2.0 | PNG images, and the pictures in colour fonts |
+| libsharpyuv | BSD-3-Clause | libwebp converts colours with it |
+| libwebp | BSD-3-Clause | WebP images |
+| libxml2 | MIT AND ISC-Veillard | XHTML and SVG documents |
+| pcre2 | BSD-3-Clause WITH PCRE2-exception AND BSD-2-Clause | nothing in Margen: GLib links it |
+| xz | LicenseRef-Public-Domain | nothing in Margen: Ubuntu's libxml2 links it to read .xz files |
+| zlib | Zlib | libpng unpacks images with it, and FreeType WOFF fonts |
+
+Two of the licences ask for these words in the documentation of a program that carries the library:
+
+- Portions of this software are copyright © 1996-2023 The FreeType Project (https://freetype.org). All rights reserved.
+- This software is based in part on the work of the Independent JPEG Group.

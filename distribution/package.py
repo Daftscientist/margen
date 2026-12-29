@@ -13,6 +13,7 @@ the files each language needs beside it, per target:
     npm         the npm package with the JavaScript bindings
     rust        the two crates.io packages (margen-abi, margen): Rust sources and the build script that fetches the SDK
     sums        SHA256SUMS of every file in a folder
+    contents    check that every library in the packages, or needed by them, is listed with its licence and has its notice
     verify      check that a folder holds every file a release publishes, and that each matches SHA256SUMS
 
 The design, and why each piece is as it is: docs/DISTRIBUTION.md. How to use the results: docs/INSTALL.md.
@@ -22,6 +23,7 @@ SHA-256, which is what the crates embed.
 """
 import argparse
 import base64
+import functools
 import gzip
 import hashlib
 import io
@@ -38,7 +40,9 @@ import tomllib
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+import libraries
+
+ROOT = libraries.ROOT
 HERE = Path(__file__).resolve().parent
 CONFIG = json.loads((HERE / "release.json").read_text())
 REPOSITORY = CONFIG["repository"]
@@ -60,8 +64,6 @@ HEADER_ROOTS = [
 ]
 # What a program includes; the SDK ships these and every header they include, found by following the includes.
 ENTRY_HEADERS = ["margen/margen.h", "margen/margen.hpp"]
-# Libraries every Linux system has, that a wheel's tag (manylinux) allows it to rely on: no copyright notice is shipped for them.
-BASE_LIBRARIES = re.compile(r"^(linux-vdso|ld-linux|libc|libm|libdl|librt|libpthread|libutil|libgcc_s|libstdc\+\+)(?![A-Za-z0-9_])")
 
 
 def die(message):
@@ -212,34 +214,28 @@ def header_closure(entries):
     return found
 
 
-def system_libraries(library):
-    """The shared libraries `library` needs at run time, as `ldd` resolves them, with the package that provides each (Debian
-    and Ubuntu: dpkg) and its copyright file. Empty where `ldd` is not available."""
-    if not shutil.which("ldd"):
-        return []
-    listing = run("ldd", library, capture_output=True, text=True).stdout
-    found = []
-    for line in listing.splitlines():
-        match = re.match(r"\s*(\S+)\s*=>\s*(\S+)", line)
-        if not match:
-            continue
-        soname, path = match.groups()
-        if BASE_LIBRARIES.match(soname) or soname.startswith("libmargen"):
-            continue
-        entry = {"soname": soname, "path": os.path.realpath(path), "package": None, "version": None, "copyright": None}
-        if shutil.which("dpkg"):
-            owner = run("dpkg", "-S", os.path.realpath(path), capture_output=True, text=True, check=False)
-            if owner.returncode != 0:
-                owner = run("dpkg", "-S", path, capture_output=True, text=True, check=False)
-            if owner.returncode == 0:
-                package = owner.stdout.split(":")[0].strip()
-                entry["package"] = package
-                entry["version"] = run("dpkg-query", "-W", "-f=${Version}", package, capture_output=True, text=True).stdout
-                notice = Path("/usr/share/doc") / package / "copyright"
-                if notice.is_file():
-                    entry["copyright"] = str(notice)
-        found.append(entry)
-    return sorted(found, key=lambda e: e["soname"])
+def copy_library_notices(found, destination):
+    """The notices of the system libraries `found` (libraries.system_libraries) into `destination`: the licence files of each,
+    the licence texts those point to, and libraries.json, which says for each library its version, its licence, the names of
+    its notices and where the source of that version is."""
+    destination.mkdir(parents=True, exist_ok=True)
+    listing, common = [], set()
+    for entry in found:
+        notices = libraries.notice_files(entry)
+        for name, file in notices.items():
+            if not file.is_file():
+                die(f"{entry['soname']} has no notice {file}: every library comes with its licence")
+            shutil.copyfile(file, destination / name)
+            common.update(libraries.COMMON_LICENCE.findall(file.read_text(errors="replace")))
+        key = libraries.listed_as(Path(entry["path"]).name)
+        listing.append({
+            "soname": entry["soname"], "library": key, "licence": CONFIG["bundled_libraries"][key]["licence"], "notices": sorted(notices),
+            "package": entry["package"], "version": entry["version"],
+            "source": f"https://launchpad.net/ubuntu/+source/{entry['source_package']}/{entry['source_version']}"})
+    (destination / "common-licenses").mkdir(exist_ok=True)
+    for name in sorted(common):
+        shutil.copyfile(libraries.COMMON_LICENCES / name, destination / "common-licenses" / name)
+    (destination / "libraries.json").write_text(json.dumps(listing, indent=2) + "\n")
 
 
 def sdk(args):
@@ -256,6 +252,11 @@ def sdk(args):
     if b"margen_testdouble" in data:
         die(f"{library} is the bindings' test double, not the engine")
     del data
+    # Before anything is packed: a library whose licence is not known stops the release here.
+    try:
+        found = libraries.check(library)
+    except libraries.LibraryError as error:
+        die(error)
 
     name = f"margen-{version}-{target}"
     output = Path(args.output).resolve()
@@ -270,7 +271,8 @@ def sdk(args):
         shutil.copy2(path, stage / "include" / header)
 
     major, minor, _ = version.split(".")
-    substitutions = {"@VERSION@": version, "@MAJOR@": major, "@MINOR@": minor, "@REPOSITORY@": REPOSITORY, "@LIBRARY@": config["library"]}
+    substitutions = {"@VERSION@": version, "@MAJOR@": major, "@MINOR@": minor, "@REPOSITORY@": REPOSITORY, "@LIBRARY@": config["library"],
+                     "@PACKAGES@": " ".join(libraries.packages_to_install())}
 
     def render(template, destination):
         text = (HERE / "sdk" / template).read_text()
@@ -286,18 +288,13 @@ def sdk(args):
 
     docs = stage / "share/doc/margen"
     copy_licences(docs)
-    libraries = system_libraries(library)
-    (docs / "system").mkdir(parents=True, exist_ok=True)
-    for entry in libraries:
-        if entry["copyright"]:
-            shutil.copy2(entry["copyright"], docs / "system" / f"{entry['package']}.copyright")
-    (docs / "system-libraries.json").write_text(json.dumps(libraries, indent=2, sort_keys=True) + "\n")
+    copy_library_notices(found, docs / "system")
 
     archive = output / f"{name}.tar.gz"
     write_tar(stage, archive, name)
     (output / f"{name}.tar.gz.sha256").write_text(f"{sha256_file(archive)}  {archive.name}\n")
     print(f"sdk: {archive} {archive.stat().st_size} bytes, {len(list((stage / 'include').rglob('*.h*')))} headers, "
-          f"needs {', '.join(e['soname'] for e in libraries) or 'only the C and C++ runtime'}")
+          f"needs {', '.join(e['soname'] for e in found)}")
 
 
 # ---- the wheel --------------------------------------------------------------------------------------------------------
@@ -323,7 +320,7 @@ def split_and(expression):
 
 
 def engine_crates(target="x86_64-unknown-linux-gnu"):
-    """Every crate that is compiled into libmargen, from Cargo's own resolution: [{name, version, licence, workspace}]. Build
+    """Every crate that is compiled into libmargen, from Cargo's own resolution: [{id, name, version, licence, workspace}]. Build
     scripts and their tools are not part of the library, so only normal dependencies count."""
     metadata = json.loads(run("cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", target, cwd=ROOT,
                               capture_output=True, text=True).stdout)
@@ -337,7 +334,7 @@ def engine_crates(target="x86_64-unknown-linux-gnu"):
             continue
         seen.add(current)
         pending.extend(dep["pkg"] for dep in nodes[current]["deps"] if any(kind["kind"] is None for kind in dep["dep_kinds"]))
-    return sorted(({"name": packages[i]["name"], "version": packages[i]["version"], "licence": packages[i]["license"],
+    return sorted(({"id": i, "name": packages[i]["name"], "version": packages[i]["version"], "licence": packages[i]["license"],
                     "workspace": packages[i]["source"] is None} for i in seen), key=lambda c: c["name"])
 
 
@@ -347,6 +344,9 @@ def licence_expression():
     terms = []
     for expression in (*(crate["licence"] for crate in engine_crates()), *(entry["licence"] for entry in CONFIG["bundled_libraries"].values())):
         for term in split_and(expression):
+            # A choice keeps its brackets among the other terms: "A AND B OR C" would mean "(A AND B) OR C".
+            if " OR " in term and not term.startswith("("):
+                term = f"({term})"
             if term not in terms:
                 terms.append(term)
     return " AND ".join(terms)
@@ -359,7 +359,7 @@ def pyproject():
 def bundled_check(names, what):
     """Every library a package bundles must be one whose licence this release knows."""
     for name in names:
-        if not any(re.match(entry["match"], name) for entry in CONFIG["bundled_libraries"].values()):
+        if not libraries.listed_as(name):
             die(f"{what} bundles {name}, whose licence release.json does not list under bundled_libraries: add it, and its notice")
 
 
@@ -371,7 +371,7 @@ def bundle_system_libraries(library, destination):
     This is what `auditwheel repair` does, except that auditwheel leaves out libraries its policy lists as always present, and
     glib is one of them; a machine without it would not load the wheel."""
     destination.mkdir(parents=True, exist_ok=True)
-    needed = {entry["soname"]: entry["path"] for entry in system_libraries(library)}
+    needed = {entry["soname"]: entry["path"] for entry in libraries.system_libraries(library)}
     new_names = {}
     for soname, path in sorted(needed.items()):
         stem, dot_so, rest = Path(path).name.partition(".so")
@@ -407,6 +407,9 @@ def wheel(args):
     module = CONFIG["packages"]["margen"]["python_module"]
     stem = name.replace("-", "_")
     expression = licence_expression()
+    # PyPI refuses an expression that is not SPDX. auditwheel, which the wheel needs anyway, brings PyPI's own parser.
+    from packaging.licenses import canonicalize_license_expression
+    canonicalize_license_expression(expression)
 
     with tempfile.TemporaryDirectory() as temporary:
         work = Path(temporary)
@@ -811,6 +814,51 @@ def release_files(version):
     return sorted(files)
 
 
+def contents(args):
+    """Checks what is in the packages that carry or need the libraries: every one is listed in release.json and in the
+    package's own list, with the notices that the list names. Prints the list of each package."""
+    version = args.version or workspace_version()
+    folder = Path(args.folder).resolve()
+    for name in release_files(version):
+        if not name.endswith((".whl", ".tar.gz")) and "-margen-" not in name:
+            continue    # no library in it: the JavaScript, the crates and the checksum
+        files = archive_files(folder / name)
+        lists = [path for path in files if path.endswith("/system/libraries.json")]
+        if len(lists) != 1:
+            die(f"{name} has {len(lists)} lists of its libraries (system/libraries.json), expected one")
+        system = lists[0].removesuffix("libraries.json")
+        listing = json.loads(files[lists[0]]())
+        carried = sorted(Path(path).name for path in files if "/margen.libs/" in f"/{path}")
+        bundled_check(carried, name)
+        # The SDK leaves the libraries to the system. The other two carry every one that is on the list, and no other.
+        stems = {libraries.file_stem(file) for file in carried}
+        listed = {libraries.file_stem(entry["soname"]) for entry in listing}
+        if not name.endswith(".tar.gz") and stems != listed:
+            die(f"{name} carries {', '.join(sorted(stems))}, and lists {', '.join(sorted(listed))}")
+        for entry in listing:
+            if entry["licence"] != CONFIG["bundled_libraries"][entry["library"]]["licence"]:
+                die(f"{name} gives {entry['library']} the licence {entry['licence']}, and release.json another")
+            for notice in entry["notices"]:
+                text = files[system + notice]().decode(errors="replace") if system + notice in files else ""
+                if not text.strip():
+                    die(f"{name} has no notice {notice} for {entry['soname']}")
+                for common in libraries.COMMON_LICENCE.findall(text):
+                    if f"{system}common-licenses/{common}" not in files:
+                        die(f"{name} lacks the licence text {common}, which {notice} points to")
+        print(f"{name}: {len(carried)} libraries inside, {len(listing)} needed, each listed with its licence and notice")
+        for entry in listing:
+            print(f"    {entry['soname']:<24}{entry['version']:<34}{entry['licence']}")
+
+
+def archive_files(path):
+    """The files in an archive as {name: function that reads it}."""
+    if path.suffix == ".whl":
+        archive = zipfile.ZipFile(path)
+        return {name: functools.partial(archive.read, name) for name in archive.namelist() if not name.endswith("/")}
+    archive = tarfile.open(path)
+    return {member.name: (lambda member=member: archive.extractfile(member).read()) for member in archive.getmembers() if member.isfile()}
+
+
 def verify(args):
     folder = Path(args.folder).resolve()
     if not (folder / "SHA256SUMS").is_file():
@@ -847,6 +895,7 @@ def main():
     command("npm", npm, output=required, version={})
     command("rust", rust, tag=required, commit=required, archives=required, ffi_abi=required, ffi_window=required, output=required, version={})
     command("sums", sums, folder=required)
+    command("contents", contents, folder=required, version={})
     command("verify", verify, folder=required, version={})
     args = parser.parse_args()
     args.function(args)

@@ -61,7 +61,7 @@ steps() {
 }
 
 # check DIR: prints the results in DIR, with the end of the log of each step that did not pass. Returns 0 only if every step
-# passed and every file a release publishes is there and matches its checksum.
+# passed, every file a release publishes is there and matches its checksum, and every library in it has its licence.
 check() {
   local out=$1 status=0 step smoke
   [ -f "$out/summary.txt" ] || { echo "release.sh: $out has no results"; return 1; }
@@ -74,6 +74,8 @@ check() {
     grep -q "^$smoke=OK" "$out"/smoke-*.txt 2>/dev/null || { status=1; echo "--- $smoke failed (end of its log)"; tail -25 "$out/$smoke.log" 2>/dev/null; }
   done
   python3 distribution/package.py verify --folder "$out/release" || status=1
+  # What is in the packages, read from the files that would be published.
+  if [ $status = 0 ]; then python3 distribution/package.py contents --folder "$out/release" | tee "$out/contents.txt"; status=${PIPESTATUS[0]}; fi
   return $status
 }
 

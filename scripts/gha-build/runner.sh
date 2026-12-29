@@ -102,7 +102,7 @@ bindings() {
     -v "$WORK/out:/out" -e JOBS -e OUT=/out -e GOFLAGS=-buildvcs=false \
     -e SCCACHE_GHA_ENABLED=true -e SCCACHE_GHA_VERSION="margen-bindings-$IMAGE_TAG-$CACHE_NAME" "${args[@]}" \
     "$IMAGE" bash scripts/gha-build/bindings.sh
-  for step in build rust languages check; do
+  for step in build libraries rust languages check; do
     grep -q "^$step=OK" "$WORK/out/summary.txt" 2>/dev/null && continue
     status=1; echo "::error::$step did not pass"
     grep -E "error|FAILED|panicked|not ok|undefined" "$WORK/out/$step.log" 2>/dev/null | head -30

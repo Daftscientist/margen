@@ -5,6 +5,7 @@
 # of the toolchain image of docker/bindings.Dockerfile (scripts/gha-build/runner.sh bindings).
 #
 #   build       libmargen, from the margen crate
+#   libraries   the system libraries it needs are the ones distribution/release.json lists, with their licences, for a release
 #   rust        the margen crate's tests (the Window, the library's exports, the threads and semantics tests, Rust's
 #               conformance runner); then, with the C++ under AddressSanitizer, all of them but the exports, and margen-abi's
 #               hand-over tests
@@ -47,6 +48,7 @@ rust_tests() {
 }
 
 step build cargo build --release -j "$jobs" -p margen
+step libraries python3 distribution/libraries.py check --library target/release/libmargen.so
 step rust rust_tests
 step languages sh bindings/conformance/run-engine.sh target/release/libmargen.so "$OUT/reports"
 step check python3 bindings/conformance/check.py --engine "$OUT/reports"

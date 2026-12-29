@@ -6,7 +6,6 @@
 """
 import base64
 import hashlib
-import json
 import shutil
 import subprocess
 import sys
@@ -35,9 +34,10 @@ class Licences(unittest.TestCase):
         self.assertEqual(package.split_and("A OR B"), ["A OR B"])
         self.assertEqual(package.split_and("(A AND B) OR C"), ["(A AND B) OR C"])
 
-    def test_every_bundled_library_names_a_licence_text_or_a_notice(self):
-        for name, entry in package.CONFIG["bundled_libraries"].items():
-            self.assertTrue(entry["licence"] and entry["match"], name)
+    def test_a_choice_of_licences_keeps_its_brackets(self):
+        """The crate margen-host-std is `MIT OR Apache-2.0`, without brackets of its own."""
+        for term in package.split_and(package.licence_expression()):
+            self.assertTrue(" OR " not in term or term.startswith("("), term)
 
     def test_the_licence_files_every_package_carries_exist(self):
         for name in package.LICENCE_FILES:
@@ -99,7 +99,7 @@ class Headers(unittest.TestCase):
     def test_the_templates_leave_no_placeholder_behind(self):
         for template in sorted((package.HERE / "sdk").glob("*.in")):
             text = template.read_text()
-            for key in ("@VERSION@", "@MAJOR@", "@MINOR@", "@REPOSITORY@", "@LIBRARY@"):
+            for key in ("@VERSION@", "@MAJOR@", "@MINOR@", "@REPOSITORY@", "@LIBRARY@", "@PACKAGES@"):
                 text = text.replace(key, "x")
             self.assertNotIn("@", text.replace("@margen", ""), template.name)
 
@@ -172,9 +172,6 @@ class Configuration(unittest.TestCase):
         self.assertEqual(package.pyproject()["name"], names["python"])
         self.assertEqual(names["python"], "margen-engine")
         self.assertTrue((package.ROOT / "bindings/python/src" / names["python_module"] / "__init__.py").is_file())
-
-    def test_the_bundled_libraries_are_json_the_tool_can_match(self):
-        json.dumps(package.CONFIG)
 
 
 if __name__ == "__main__":

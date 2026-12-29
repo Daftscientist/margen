@@ -24,8 +24,13 @@ cc main.c $(pkg-config --cflags --libs margen) -o app
 LD_LIBRARY_PATH=/path/to/this/folder/lib ./app     # or link with -Wl,-rpath,/path/to/this/folder/lib
 ```
 
-The library needs the system libraries listed in `share/doc/margen/system-libraries.json` (on Ubuntu 24.04: `libxml2`,
-`libglib2.0-0t64`, `libicu74`). Installation, the languages and what is not supported yet: [docs/INSTALL.md](@REPOSITORY@/blob/v@VERSION@/docs/INSTALL.md).
+The library needs libraries of the system. On Ubuntu 24.04:
+
+```sh
+sudo apt install @PACKAGES@
+```
+
+`share/doc/margen/system/libraries.json` lists them all, with the versions the library was built with. Installation, the languages and what is not supported yet: [docs/INSTALL.md](@REPOSITORY@/blob/v@VERSION@/docs/INSTALL.md).
 
 Margen is licensed file by file; read `LICENSE.md`, `NOTICE.md` and `THIRD_PARTY_NOTICES.md` before you give a program that uses
 this library to anyone else.

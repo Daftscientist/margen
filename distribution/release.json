@@ -24,29 +24,252 @@
     }
   },
   "bundled_libraries": {
-    "libxml2": {
+    "brotli": {
       "licence": "MIT",
-      "match": "libxml2"
+      "files": [
+        "libbrotlicommon",
+        "libbrotlidec"
+      ],
+      "packages": [
+        "libbrotli1"
+      ],
+      "needed_by": [
+        "freetype"
+      ],
+      "used_for": "FreeType unpacks WOFF2 fonts with it"
+    },
+    "bzip2": {
+      "licence": "bzip2-1.0.6",
+      "files": [
+        "libbz2"
+      ],
+      "packages": [
+        "libbz2-1.0"
+      ],
+      "needed_by": [
+        "freetype"
+      ],
+      "used_for": "FreeType unpacks bitmap fonts stored as .bz2 with it; no web font is"
+    },
+    "expat": {
+      "licence": "MIT",
+      "files": [
+        "libexpat"
+      ],
+      "packages": [
+        "libexpat1"
+      ],
+      "needed_by": [
+        "libmargen"
+      ],
+      "used_for": "reading XML, in the drawing library Skia"
+    },
+    "freetype": {
+      "licence": "(FTL OR GPL-2.0-or-later) AND MIT AND MIT-open-group",
+      "files": [
+        "libfreetype"
+      ],
+      "packages": [
+        "libfreetype6"
+      ],
+      "needed_by": [
+        "libmargen",
+        "harfbuzz"
+      ],
+      "used_for": "reading fonts and measuring their glyphs",
+      "upstream_notices": [
+        "LICENSE.TXT",
+        "FTL.TXT",
+        "GPLv2.TXT"
+      ],
+      "credit": "Portions of this software are copyright © 1996-2023 The FreeType Project (https://freetype.org). All rights reserved."
     },
     "glib": {
-      "licence": "LGPL-2.1-or-later",
-      "match": "libglib-2.0"
+      "licence": "LGPL-2.1-or-later AND LGPL-2.0-or-later AND bzip2-1.0.6 AND LicenseRef-Janik-permissive",
+      "files": [
+        "libglib-2.0"
+      ],
+      "packages": [
+        "libglib2.0-0t64"
+      ],
+      "needed_by": [
+        "harfbuzz"
+      ],
+      "used_for": "nothing in Margen: Ubuntu's HarfBuzz links it"
+    },
+    "graphite2": {
+      "licence": "LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later",
+      "files": [
+        "libgraphite2"
+      ],
+      "packages": [
+        "libgraphite2-3"
+      ],
+      "needed_by": [
+        "harfbuzz"
+      ],
+      "used_for": "HarfBuzz places the letters of fonts that carry Graphite rules with it"
+    },
+    "harfbuzz": {
+      "licence": "MIT-Modern-Variant AND ISC AND Unicode-DFS-2016",
+      "files": [
+        "libharfbuzz",
+        "libharfbuzz-icu"
+      ],
+      "packages": [
+        "libharfbuzz0b",
+        "libharfbuzz-icu0"
+      ],
+      "needed_by": [
+        "libmargen"
+      ],
+      "used_for": "choosing and placing the glyphs of a text"
     },
     "icu": {
-      "licence": "Unicode-3.0",
-      "match": "libicu"
+      "licence": "Unicode-3.0 AND ICU AND BSD-2-Clause AND BSD-3-Clause AND NAIST-2003",
+      "files": [
+        "libicudata",
+        "libicui18n",
+        "libicuuc"
+      ],
+      "packages": [
+        "libicu74"
+      ],
+      "needed_by": [
+        "libmargen",
+        "libxml2"
+      ],
+      "used_for": "Unicode data, line breaking, text direction and text encodings",
+      "upstream_notices": [
+        "LICENSE"
+      ]
+    },
+    "lcms2": {
+      "licence": "MIT",
+      "files": [
+        "liblcms2"
+      ],
+      "packages": [
+        "liblcms2-2"
+      ],
+      "needed_by": [
+        "libmargen"
+      ],
+      "used_for": "colour profiles in images"
+    },
+    "libjpeg-turbo": {
+      "licence": "IJG AND Zlib",
+      "files": [
+        "libjpeg"
+      ],
+      "packages": [
+        "libjpeg-turbo8"
+      ],
+      "needed_by": [
+        "libmargen"
+      ],
+      "used_for": "JPEG images",
+      "credit": "This software is based in part on the work of the Independent JPEG Group."
+    },
+    "libpng": {
+      "licence": "libpng-2.0",
+      "files": [
+        "libpng16"
+      ],
+      "packages": [
+        "libpng16-16t64"
+      ],
+      "needed_by": [
+        "libmargen",
+        "freetype"
+      ],
+      "used_for": "PNG images, and the pictures in colour fonts"
+    },
+    "libsharpyuv": {
+      "licence": "BSD-3-Clause",
+      "files": [
+        "libsharpyuv"
+      ],
+      "packages": [
+        "libsharpyuv0"
+      ],
+      "needed_by": [
+        "libwebp"
+      ],
+      "used_for": "libwebp converts colours with it"
+    },
+    "libwebp": {
+      "licence": "BSD-3-Clause",
+      "files": [
+        "libwebp",
+        "libwebpdemux"
+      ],
+      "packages": [
+        "libwebp7",
+        "libwebpdemux2"
+      ],
+      "needed_by": [
+        "libmargen"
+      ],
+      "used_for": "WebP images"
+    },
+    "libxml2": {
+      "licence": "MIT AND ISC-Veillard",
+      "files": [
+        "libxml2"
+      ],
+      "packages": [
+        "libxml2"
+      ],
+      "needed_by": [
+        "libmargen"
+      ],
+      "used_for": "XHTML and SVG documents"
     },
     "pcre2": {
-      "licence": "BSD-3-Clause",
-      "match": "libpcre2"
+      "licence": "BSD-3-Clause WITH PCRE2-exception AND BSD-2-Clause",
+      "files": [
+        "libpcre2-8"
+      ],
+      "packages": [
+        "libpcre2-8-0"
+      ],
+      "needed_by": [
+        "glib"
+      ],
+      "used_for": "nothing in Margen: GLib links it"
     },
     "xz": {
-      "licence": "0BSD",
-      "match": "liblzma"
+      "licence": "LicenseRef-Public-Domain",
+      "files": [
+        "liblzma"
+      ],
+      "packages": [
+        "liblzma5"
+      ],
+      "needed_by": [
+        "libxml2"
+      ],
+      "used_for": "nothing in Margen: Ubuntu's libxml2 links it to read .xz files"
     },
     "zlib": {
       "licence": "Zlib",
-      "match": "libz"
+      "files": [
+        "libz"
+      ],
+      "packages": [
+        "zlib1g"
+      ],
+      "needed_by": [
+        "freetype",
+        "libpng",
+        "libxml2"
+      ],
+      "used_for": "libpng unpacks images with it, and FreeType WOFF fonts"
     }
+  },
+  "unused_libraries": {
+    "atomic": "margen-wtf names GCC's library of atomic operations, which x86-64 does not need",
+    "fontconfig": "margen-skia names it for Skia's list of the machine's fonts, which libmargen leaves out: its fonts are margen-fonts and those of the page"
   }
 }

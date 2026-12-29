@@ -36,7 +36,7 @@ def render():
                "[`docs/licences.tsv`](docs/licences.tsv), the licence of every file that is not Margen's own; do not edit it. The "
                "obligations that come with the licences, for a program that gives Margen to other people, are in "
                "[`docs/LICENSING.md`](docs/LICENSING.md).\n")
-    out.append("The text of every licence named here is in `LICENSES/` (in a release, in `share/doc/margen/licenses/` of the SDK and in the "
+    out.append("The text of every licence named in the next two sections is in `LICENSES/` (in a release, in `share/doc/margen/licenses/` of the SDK and in the "
                "`licenses/` folder of each package). Copyright notices stay in the source files that carry them, in the repository at the "
                "release's tag.\n")
 
@@ -63,13 +63,21 @@ def render():
     out.append("")
 
     out.append("## System libraries\n")
-    out.append("`libmargen` calls these libraries of the operating system. The wheel and npm packages carry the ones the platform's rules "
-               "(manylinux) do not allow them to rely on, so each has its licence here; the C and C++ SDK does not carry them, and lists the "
-               "ones it needs, with their copyright files, in `share/doc/margen/system-libraries.json`.\n")
-    out.append("| Library | Licence |")
-    out.append("|---|---|")
+    out.append("`libmargen` calls these libraries of the operating system, directly or through each other. The wheel and the npm package "
+               "`@margen/margen-linux-x64` carry them as separate files, unchanged but for the name of the file and of the libraries it "
+               "asks for, so each has its licence here. The C and C++ SDK does not carry them: the system it runs on has to have them.\n")
+    out.append("The licence is the one of the code in the library's file. The full notices of each library are in the folder `system/` beside the "
+               "licence texts (`share/doc/margen/system/` of the SDK, `licenses/system/` of the packages), with the licence texts they "
+               "refer to in `system/common-licenses/`. `system/libraries.json` has the exact version of each library and the address of its "
+               "source code.\n")
+    out.append("| Library | Licence | What it is for |")
+    out.append("|---|---|---|")
     for name, entry in package.CONFIG["bundled_libraries"].items():
-        out.append(f"| {name} | {entry['licence']} |")
+        out.append(f"| {name} | {entry['licence']} | {entry['used_for']} |")
+    out.append("")
+    credits = [entry["credit"] for entry in package.CONFIG["bundled_libraries"].values() if "credit" in entry]
+    out.append("Two of the licences ask for these words in the documentation of a program that carries the library:\n")
+    out.extend(f"- {credit}" for credit in credits)
     out.append("")
     return "\n".join(out)
 
