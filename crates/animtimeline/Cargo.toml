@@ -37,6 +37,10 @@ margen-abi = { path = "../internal/margen-abi", default-features = false }
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.
 markdom = { path = "../markdom" }
+# The tests of documents that have a layout: it builds a render tree and answers where the boxes are.
+boxlayout = { path = "../boxlayout" }
+# The font backend that layout measures lines of text with.
+textshape = { path = "../support/textshape" }
 
 [build-dependencies]
 margen-build = { path = "../internal/margen-build" }

@@ -121,7 +121,7 @@ private:
         StickinessAdjustmentData stickinessData { };
     };
 
-    void cacheCurrentTime();
+    bool cacheCurrentTime() final;
 
     struct SpecifiedViewTimelineInsets {
         RefPtr<CSSValue> start;

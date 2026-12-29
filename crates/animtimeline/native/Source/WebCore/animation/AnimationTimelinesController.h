@@ -73,6 +73,14 @@ public:
     // Whether the animations of a document without a window need another update from the host (they are running, or
     // have events to send).
     bool needsUpdateFromHost() const;
+    // How long from the last update until an animation of such a document needs the next one: zero for one that changes all the
+    // time, or when something waits to be done; nothing when only a change of the document or its geometry can make one necessary.
+    std::optional<Seconds> timeToNextUpdateFromHost() const;
+    // The geometry the host gave for an element changed, and with it perhaps the time of a scroll or view timeline.
+    void geometryDidChange() { m_geometryDidChange = true; }
+    bool hasProgressBasedTimeline() const;
+    // Every scroll and view timeline reads its geometry again, the ones made since the last update too.
+    void updateAllScrollTimelines();
     // Whether the host drives the time of this document (it has given it a time with updateAnimationsAndSendEventsFromHost).
     // Such a host renders the document's frames itself, so it stands in for the browsing context the animations need.
     bool isDrivenByHost() const { return !!m_hostCurrentTime; }
@@ -120,6 +128,7 @@ private:
     Markable<ReducedResolutionSeconds> m_cachedCurrentTime;
     Markable<ReducedResolutionSeconds> m_hostCurrentTime;
     bool m_isSuspended { false };
+    bool m_geometryDidChange { false };
 };
 
 } // namespace WebCore

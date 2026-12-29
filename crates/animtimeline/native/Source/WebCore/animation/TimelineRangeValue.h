@@ -27,6 +27,7 @@
 
 #include <WebCore/CSSNumericValue.h>
 #include <WebCore/CSSOMKeywordValue.h>
+#include <WebCore/ExceptionOr.h>
 #include <WebCore/TimelineRangeOffset.h>
 #include <wtf/Variant.h>
 #include <wtf/text/WTFString.h>
@@ -40,15 +41,21 @@ struct SingleAnimationRangeEnd;
 struct ZoomFactor;
 }
 
-class Element;
+class Document;
 
 using TimelineRangeValue = Variant<TimelineRangeOffset, Ref<CSSNumericValue>, Ref<CSSOMKeywordValue>, String>;
 
-RefPtr<CSSValue> convertToCSSValue(TimelineRangeValue&&, RefPtr<Element>, Style::SingleAnimationRangeType);
+// The CSS value of an edge given to an animation: null when none was given (a null string, a dictionary without members), a TypeError
+// when it is not an animation range, or depends on the style of an element.
+ExceptionOr<RefPtr<CSSValue>> convertToCSSValue(TimelineRangeValue&&, Document&, Style::SingleAnimationRangeType);
 
 // The web-animations bindings form of a style animation range edge (it was a member of the style value types).
 TimelineRangeValue toTimelineRangeValue(const Style::SingleAnimationRangeStart&, Style::ZoomFactor);
 TimelineRangeValue toTimelineRangeValue(const Style::SingleAnimationRangeEnd&, Style::ZoomFactor);
+
+// The same edge as CSS text: "normal", "50%", "entry 10px".
+String timelineRangeText(const Style::SingleAnimationRangeStart&, Style::ZoomFactor);
+String timelineRangeText(const Style::SingleAnimationRangeEnd&, Style::ZoomFactor);
 
 } // namespace WebCore
 
