@@ -716,3 +716,16 @@ TransitionEvent.pseudoElement	The part of the element that changed, such as `::b
 AnimationPlaybackEvent.constructor	Makes such an event yourself.
 AnimationPlaybackEvent.currentTime	How far the animation was, in milliseconds, or null.
 AnimationPlaybackEvent.timelineTime	The time of its clock, in milliseconds, or null.
+# --- loading
+Window.pollLoaded	Goes on with loading and returns at once, for programs with an event loop. It gives true when the page has everything.
+Window.eventTarget	The window as a place to listen: the page's `load` event fires here.
+Window.addEventListener	Runs your function when an event happens. The page's `load` event fires on the window.
+Window.removeEventListener	Stops a listener that you added to the window.
+Window.dispatchEvent	Sends an event to the window's listeners. It gives false if one of them cancelled it.
+Controls.constructor	Puts rules, limits, a cache and a recording around a hook. Without rules it still refuses private and local addresses.
+Controls.log	Every request so far and how it ended, refused ones too.
+Recording.constructor	Makes an empty recording. Give it to `Controls`, and it keeps every answer.
+Recording.save	The recording as bytes, to keep in a file.
+Recording.load	Reads a recording that was saved.
+Recording.replay	A hook that answers from the recording alone, so the page loads the same way each time.
+Cache.constructor	Makes a store for answers that several windows share.

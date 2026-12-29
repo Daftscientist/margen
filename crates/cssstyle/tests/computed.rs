@@ -351,3 +351,26 @@ fn two_properties_are_read_back_with_another_keyword() {
     // Typed OM has the computed value, which is still the length.
     assert_eq!(computed_typed_value(&element(&doc, "#zero"), "vertical-align").unwrap(), Some(TypedValue::Unit { value: 0.0, unit: "px".into() }));
 }
+
+#[test]
+fn computed_shorthands_leave_out_what_is_implied() {
+    let doc = document("<!DOCTYPE html><p id=p></p>");
+    let p = element(&doc, "#p");
+    for (property, written, computed) in [
+        ("list-style", "outside none none", "none"),
+        ("list-style", "inside none disc", "inside"),
+        ("list-style", "outside url(https://example.com/) disc", "url(\"https://example.com/\")"),
+        ("list-style", "outside none square", "square"),
+        ("list-style", "inside url(https://example.com/) square", "inside url(\"https://example.com/\") square"),
+        ("list-style", "initial", "outside"),
+        // The end of the range is the end of `entry` when it is left out, and the end of the timeline when it is `normal`.
+        ("animation-range", "entry normal", "entry normal"),
+        ("animation-range", "entry 10% normal", "entry 10% normal"),
+        ("animation-range", "entry", "entry"),
+        ("animation-range", "10% normal", "10%"),
+        ("animation-range", "normal", "normal"),
+    ] {
+        p.set_attribute("style", &format!("{property}: {written}")).unwrap();
+        assert_eq!(value(&p, property), computed, "{property}: {written}");
+    }
+}

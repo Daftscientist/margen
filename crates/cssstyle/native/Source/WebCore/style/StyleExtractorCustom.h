@@ -2589,9 +2589,10 @@ static Ref<CSSValueList> convertAnimationRange(ExtractorState& state, const Sing
     if (startValue->length())
         list.append(WTF::move(startValue));
 
-    bool isNormal = range.end.isNormal();
-    bool isDefaultAndSameNameAsStart = range.start.name() == range.end.name() && range.end.hasDefaultOffset();
-    if (endValue->length() && !endValueEqualsStart && !isNormal && !isDefaultAndSameNameAsStart)
+    // An end that is left out means the end of the range that the start names, so `normal` is written after a name.
+    bool startHasRangeName = range.start.name() != SingleAnimationRangeName::Normal && range.start.name() != SingleAnimationRangeName::Omitted;
+    bool isDefault = range.end.isNormal() ? !startHasRangeName : range.start.name() == range.end.name() && range.end.hasDefaultOffset();
+    if (endValue->length() && !endValueEqualsStart && !isDefault)
         list.append(WTF::move(endValue));
 
     return CSSValueList::createSpaceSeparated(WTF::move(list));

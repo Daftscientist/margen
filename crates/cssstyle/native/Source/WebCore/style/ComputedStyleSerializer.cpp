@@ -3,11 +3,14 @@
 #include "ComputedStyleSerializer.h"
 #include "CSSKeywordValueInlines.h"
 #include "CSSValue.h"
+#include "CSSValueList.h"
 #include "CSSProperty.h"
 #include "ShorthandSerializer.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomProperty.h"
 #include "StyleExtractorGenerated.h"
+#include "StylePropertyShorthand.h"
+#include "StylePropertyShorthandFunctions.h"
 #include <wtf/text/StringBuilder.h>
 namespace WebCore::Style {
 // Two properties have a resolved value that is a keyword other than the computed one. The style itself, which layout reads,
@@ -40,6 +43,31 @@ static std::optional<CSSValueID> resolvedValueKeyword(const ExtractorState& stat
         return std::nullopt;
     }
 }
+// The shortest list-style that means the same: its initial values are left out.
+static Ref<CSSValue> listStyleValue(ExtractorState& state)
+{
+    auto& style = state.style;
+    auto isInitial = [&](CSSPropertyID longhand) {
+        switch (longhand) {
+        case CSSPropertyListStylePosition:
+            return style.listStylePosition() == ComputedStyle::initialListStylePosition();
+        case CSSPropertyListStyleImage:
+            return style.listStyleImage() == ComputedStyle::initialListStyleImage();
+        default:
+            return style.listStyleType() == ComputedStyle::initialListStyleType();
+        }
+    };
+
+    CSSValueListBuilder values;
+    for (auto longhand : listStyleShorthand()) {
+        if (!isInitial(longhand))
+            values.append(ComputedStyleSerializer::propertyValue(state, longhand).releaseNonNull());
+    }
+    if (values.isEmpty())
+        values.append(ComputedStyleSerializer::propertyValue(state, CSSPropertyListStylePosition).releaseNonNull());
+    return CSSValueList::createSpaceSeparated(WTF::move(values));
+}
+
 RefPtr<CSSValue> ExtractorState::usedValue(CSSPropertyID id) const
 {
     if (!usedValues)
@@ -81,6 +109,8 @@ RefPtr<CSSValue> ComputedStyleSerializer::propertyValue(ExtractorState& state, C
         return value;
     if (auto keyword = resolvedValueKeyword(state, id))
         return CSSKeywordValue::create(*keyword);
+    if (id == CSSPropertyListStyle)
+        return listStyleValue(state);
     return ExtractorGenerated::extractValue(state, id);
 }
 WTF::String ComputedStyleSerializer::propertyValueSerialization(ExtractorState& state, CSSPropertyID id, const CSS::SerializationContext& context)
@@ -98,6 +128,10 @@ void ComputedStyleSerializer::appendPropertyValueSerialization(ExtractorState& s
     }
     if (auto keyword = resolvedValueKeyword(state, id)) {
         builder.append(nameLiteralForSerialization(*keyword));
+        return;
+    }
+    if (id == CSSPropertyListStyle) {
+        builder.append(listStyleValue(state)->cssText(context));
         return;
     }
     ExtractorGenerated::extractValueSerialization(state, builder, context, id);

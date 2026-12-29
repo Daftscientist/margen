@@ -3,17 +3,17 @@
 //! Record and replay: a recording made through the controls answers the same requests the same way, with no hook,
 //! after a round trip through bytes.
 
-use std::cell::Cell;
-use std::rc::Rc;
+use std::sync::atomic::{AtomicU32, Ordering::SeqCst};
+use std::sync::Arc;
 
 use loader::{hook, Controls, ErrorKind, Kind, Recording, Request, Response};
 
 #[test]
 fn record_then_replay_gives_the_same_answers() {
-    let count = Rc::new(Cell::new(0));
+    let count = Arc::new(AtomicU32::new(0));
     let counter = count.clone();
     let site = hook::from_fn(move |request: &Request| {
-        counter.set(counter.get() + 1);
+        counter.fetch_add(1, SeqCst);
         match request.url.as_str() {
             "https://a.example/style.css" => {
                 let mut response = Response::ok("text/css; charset=utf-8", "@import url(more.css); p { color: red }");
@@ -29,7 +29,7 @@ fn record_then_replay_gives_the_same_answers() {
     let controls = Controls::new(site).record(&recording);
     let urls = ["https://a.example/style.css", "https://a.example/font.woff2", "https://a.example/gone.png", "https://a.example/broken"];
     let first: Vec<_> = urls.iter().map(|url| hook::load_blocking(&controls, Request::get(*url, Kind::Other))).collect();
-    assert_eq!(count.get(), 4);
+    assert_eq!(count.load(SeqCst), 4);
     assert_eq!(recording.len(), 4);
 
     let bytes = recording.to_bytes();
@@ -38,7 +38,7 @@ fn record_then_replay_gives_the_same_answers() {
     let replay = restored.replay();
     let second: Vec<_> = urls.iter().map(|url| hook::load_blocking(&replay, Request::get(*url, Kind::Other))).collect();
     assert_eq!(first, second);
-    assert_eq!(count.get(), 4, "replay never reaches the site");
+    assert_eq!(count.load(SeqCst), 4, "replay never reaches the site");
 
     let missing = hook::load_blocking(&replay, Request::get("https://a.example/new.css", Kind::Style)).unwrap_err();
     assert_eq!(missing.kind, ErrorKind::NotFound);

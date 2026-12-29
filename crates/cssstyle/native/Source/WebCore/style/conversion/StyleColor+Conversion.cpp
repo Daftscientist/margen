@@ -176,7 +176,14 @@ auto Blending<Color>::blend(const Color& a, const Color& b, const Style::Compute
     ColorResolver aColorResolver { aStyle };
     ColorResolver bColorResolver { bStyle };
 
-    return WebCore::blend(aColorResolver.colorResolvingCurrentColor(a), bColorResolver.colorResolvingCurrentColor(b), context);
+    auto blended = WebCore::blend(aColorResolver.colorResolvingCurrentColor(a), bColorResolver.colorResolvingCurrentColor(b), context);
+
+    // Between currentcolor and currentcolor there is only currentcolor, which follows the `color` of the element also while
+    // that is animated. A sum can be another colour; the keyword is kept when it is not.
+    if (a.isCurrentColor() && b.isCurrentColor() && (context.compositeOperation == CompositeOperation::Replace || blended == bColorResolver.colorResolvingCurrentColor(b)))
+        return CSS::Keyword::Currentcolor { };
+
+    return blended;
 }
 
 } // namespace Style

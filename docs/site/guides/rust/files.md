@@ -2,19 +2,25 @@
 title: Load files
 group: Tasks
 order: 8
-summary: Bring your own style sheets.
-short: Margen fetches nothing. Find each link, get its file, and put a `<style>` in its place.
-search: open, read, download, image, css, stylesheet
+summary: Answer what a page asks for.
+short: Margen never opens files or the network. It asks a function of yours for each file a page needs.
+search: open, read, download, image, css, stylesheet, font, fetch, hook, Load, Response, Request, Controls, Limits, Rule
 ---
 
-{{program load}}
+{{program load-page}}
 
-The file `theme.css` holds `h1 { color: seagreen }`.
+The file `theme.css` holds `h1 { color: seagreen }`. [Loading](../loading.md) explains the idea.
 
-## You are in control
+## Your function
 
-Your `fetch` decides what a page may have. It can read a folder, ask a cache or use an HTTP client. It can also say no.
+It gets a `Request` with `url`, `kind` and `headers`. It returns a `Response`, or a `LoadError` when there is none. A panic in it comes out of {{Window.loaded}}.
 
-## Addresses
+## Answer later
 
-Set `base_url` in {{Window.constructor as WindowInit}}. The `href` property of a link then gives the full address.
+{{program load-later}}
+
+Keep the `Reply` and use it from any thread. Dropping it ends the request. For an `async` function, use `hook::from_future`.
+
+## Rules and limits
+
+Put {{Controls}} around your hook to allow hosts, set limits or share a {{Cache}}. A {{Recording}} loads the same page again without the network. Private and local addresses are then refused unless you allow them.

@@ -20,6 +20,10 @@
     "./animtimeline": {
       "types": "./lib/animtimeline.d.ts",
       "default": "./lib/animtimeline.js"
+    },
+    "./loader": {
+      "types": "./lib/loader.d.ts",
+      "default": "./lib/loader.js"
     }
   },
   "license": "LGPL-2.1-or-later",

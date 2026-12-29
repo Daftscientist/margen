@@ -34,6 +34,7 @@
 
 namespace WebCore {
 
+class Document;
 class Page;
 class WeakPtrImplWithEventTargetData;
 
@@ -48,6 +49,10 @@ public:
     void cancelEvent(T&);
     void cancelEvent(T&, const AtomString& eventType);
     void dispatchPendingEvents(Page*);
+    // Dispatches the events that are due for the elements of one document, and leaves the others. For documents without a
+    // host, whose owner decides when their events fire. Events that listeners schedule meanwhile wait for the next call.
+    // Returns whether any event was due.
+    bool dispatchPendingEvents(Document&);
 
 #if ASSERT_ENABLED
     bool hasPendingEvents(T& sender) const
@@ -142,6 +147,29 @@ template<typename T, typename WeakPtrImpl> void EventSender<T, WeakPtrImpl>::dis
             dispatchEventSoon(*sender, eventType);
     }
     m_dispatchingList.clear();
+}
+
+template<typename T, typename WeakPtrImpl> bool EventSender<T, WeakPtrImpl>::dispatchPendingEvents(Document& document)
+{
+    bool dispatched = false;
+    // A listener may add events, cancel some or call this again, so the list is read afresh each time.
+    size_t index = 0;
+    for (size_t remaining = m_dispatchSoonList.size(); remaining && index < m_dispatchSoonList.size(); --remaining) {
+        auto* sender = m_dispatchSoonList[index].sender.get();
+        if (sender && &sender->document() != &document) {
+            ++index;
+            continue;
+        }
+        auto task = WTF::move(m_dispatchSoonList[index]);
+        m_dispatchSoonList.removeAt(index);
+        if (!sender)
+            continue;
+        dispatched = true;
+        sender->dispatchPendingEvent(this, task.eventType);
+    }
+    if (m_dispatchSoonList.isEmpty())
+        m_timer.stop();
+    return dispatched;
 }
 
 } // namespace WebCore
