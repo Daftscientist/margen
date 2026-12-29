@@ -7,7 +7,7 @@ from collections.abc import Callable, Sequence
 from typing import Any, Final, Literal, Required, TypedDict, overload
 
 from margen.animtimeline import Animation, DocumentTimeline, GetAnimationsOptions, Keyframe, KeyframeAnimationOptions
-from margen.boxlayout import CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions
+from margen.boxlayout import CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMMatrix2DInit, DOMPointInit, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions
 from margen.cssstyle import CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, StyleSheet, StyleSheetList
 from margen.pagerun import Selection
 
@@ -121,6 +121,15 @@ class PointerInput(TypedDict, total=False):
     ctrl_key: bool
     alt_key: bool
     meta_key: bool
+
+class SVGPathDataSettings(TypedDict, total=False):
+    """The `SVGPathDataSettings` dictionary: a dict with these keys; keys left out take their defaults."""
+    normalize: bool
+
+class SVGPathSegment(TypedDict, total=False):
+    """The `SVGPathSegment` dictionary: a dict with these keys; keys left out take their defaults."""
+    type: Required[str]
+    values: Required[Sequence[float]]
 
 class ShadowRootInit(TypedDict, total=False):
     """The `ShadowRootInit` dictionary: a dict with these keys; keys left out take their defaults."""
@@ -1397,6 +1406,1269 @@ class NodeList:
         See: https://developer.mozilla.org/en-US/docs/Web/API/NodeList/length
         """
         ...
+
+class SVGAngle:
+    """The `SVGAngle` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAngle.html
+    See: https://dom.spec.whatwg.org/#interface-svgangle
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAngle
+    """
+    SVG_ANGLETYPE_UNKNOWN: Final = 0
+    SVG_ANGLETYPE_UNSPECIFIED: Final = 1
+    SVG_ANGLETYPE_DEG: Final = 2
+    SVG_ANGLETYPE_RAD: Final = 3
+    SVG_ANGLETYPE_GRAD: Final = 4
+    @property
+    def unit_type(self) -> int:
+        """The `unitType` property of `SVGAngle`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAngle.html#unitType
+        See: https://dom.spec.whatwg.org/#dom-svgangle-unittype
+        """
+        ...
+    @property
+    def value(self) -> float:
+        """The `value` property of `SVGAngle`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAngle.html#value
+        See: https://dom.spec.whatwg.org/#dom-svgangle-value
+        """
+        ...
+    @value.setter
+    def value(self, value: float) -> None:
+        ...
+    @property
+    def value_in_specified_units(self) -> float:
+        """The `valueInSpecifiedUnits` property of `SVGAngle`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAngle.html#valueInSpecifiedUnits
+        See: https://dom.spec.whatwg.org/#dom-svgangle-valueinspecifiedunits
+        """
+        ...
+    @value_in_specified_units.setter
+    def value_in_specified_units(self, value: float) -> None:
+        ...
+    @property
+    def value_as_string(self) -> str:
+        """The `valueAsString` property of `SVGAngle`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAngle.html#valueAsString
+        See: https://dom.spec.whatwg.org/#dom-svgangle-valueasstring
+        """
+        ...
+    @value_as_string.setter
+    def value_as_string(self, value: str) -> None:
+        ...
+    def new_value_specified_units(self, unit_type: int, value_in_specified_units: float) -> None:
+        """The `newValueSpecifiedUnits` method of `SVGAngle`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAngle.html#newValueSpecifiedUnits
+        See: https://dom.spec.whatwg.org/#dom-svgangle-newvaluespecifiedunits
+        """
+        ...
+    def convert_to_specified_units(self, unit_type: int) -> None:
+        """The `convertToSpecifiedUnits` method of `SVGAngle`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAngle.html#convertToSpecifiedUnits
+        See: https://dom.spec.whatwg.org/#dom-svgangle-converttospecifiedunits
+        """
+        ...
+
+class SVGAnimatedAngle:
+    """The `SVGAnimatedAngle` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedAngle.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedangle
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedAngle
+    """
+    @property
+    def base_val(self) -> SVGAngle:
+        """The `baseVal` property of `SVGAnimatedAngle`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedAngle.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedangle-baseval
+        """
+        ...
+    @property
+    def anim_val(self) -> SVGAngle:
+        """The `animVal` property of `SVGAnimatedAngle`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedAngle.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedangle-animval
+        """
+        ...
+
+class SVGAnimatedBoolean:
+    """The `SVGAnimatedBoolean` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedBoolean.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedboolean
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedBoolean
+    """
+    @property
+    def base_val(self) -> bool:
+        """The `baseVal` property of `SVGAnimatedBoolean`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedBoolean.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedboolean-baseval
+        """
+        ...
+    @base_val.setter
+    def base_val(self, value: bool) -> None:
+        ...
+    @property
+    def anim_val(self) -> bool:
+        """The `animVal` property of `SVGAnimatedBoolean`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedBoolean.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedboolean-animval
+        """
+        ...
+
+class SVGAnimatedEnumeration:
+    """The `SVGAnimatedEnumeration` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedEnumeration.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedenumeration
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedEnumeration
+    """
+    @property
+    def base_val(self) -> int:
+        """The `baseVal` property of `SVGAnimatedEnumeration`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedEnumeration.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedenumeration-baseval
+        """
+        ...
+    @base_val.setter
+    def base_val(self, value: int) -> None:
+        ...
+    @property
+    def anim_val(self) -> int:
+        """The `animVal` property of `SVGAnimatedEnumeration`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedEnumeration.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedenumeration-animval
+        """
+        ...
+
+class SVGAnimatedInteger:
+    """The `SVGAnimatedInteger` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedInteger.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedinteger
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedInteger
+    """
+    @property
+    def base_val(self) -> int:
+        """The `baseVal` property of `SVGAnimatedInteger`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedInteger.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedinteger-baseval
+        """
+        ...
+    @base_val.setter
+    def base_val(self, value: int) -> None:
+        ...
+    @property
+    def anim_val(self) -> int:
+        """The `animVal` property of `SVGAnimatedInteger`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedInteger.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedinteger-animval
+        """
+        ...
+
+class SVGAnimatedLength:
+    """The `SVGAnimatedLength` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedLength.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedlength
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedLength
+    """
+    @property
+    def base_val(self) -> SVGLength:
+        """The `baseVal` property of `SVGAnimatedLength`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedLength.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedlength-baseval
+        """
+        ...
+    @property
+    def anim_val(self) -> SVGLength:
+        """The `animVal` property of `SVGAnimatedLength`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedLength.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedlength-animval
+        """
+        ...
+
+class SVGAnimatedLengthList:
+    """The `SVGAnimatedLengthList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedLengthList.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedlengthlist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedLengthList
+    """
+    @property
+    def base_val(self) -> SVGLengthList:
+        """The `baseVal` property of `SVGAnimatedLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedLengthList.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedlengthlist-baseval
+        """
+        ...
+    @property
+    def anim_val(self) -> SVGLengthList:
+        """The `animVal` property of `SVGAnimatedLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedLengthList.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedlengthlist-animval
+        """
+        ...
+
+class SVGAnimatedNumber:
+    """The `SVGAnimatedNumber` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedNumber.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatednumber
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedNumber
+    """
+    @property
+    def base_val(self) -> float:
+        """The `baseVal` property of `SVGAnimatedNumber`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedNumber.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatednumber-baseval
+        """
+        ...
+    @base_val.setter
+    def base_val(self, value: float) -> None:
+        ...
+    @property
+    def anim_val(self) -> float:
+        """The `animVal` property of `SVGAnimatedNumber`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedNumber.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatednumber-animval
+        """
+        ...
+
+class SVGAnimatedNumberList:
+    """The `SVGAnimatedNumberList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedNumberList.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatednumberlist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedNumberList
+    """
+    @property
+    def base_val(self) -> SVGNumberList:
+        """The `baseVal` property of `SVGAnimatedNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedNumberList.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatednumberlist-baseval
+        """
+        ...
+    @property
+    def anim_val(self) -> SVGNumberList:
+        """The `animVal` property of `SVGAnimatedNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedNumberList.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatednumberlist-animval
+        """
+        ...
+
+class SVGAnimatedPreserveAspectRatio:
+    """The `SVGAnimatedPreserveAspectRatio` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedPreserveAspectRatio.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedpreserveaspectratio
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedPreserveAspectRatio
+    """
+    @property
+    def base_val(self) -> SVGPreserveAspectRatio:
+        """The `baseVal` property of `SVGAnimatedPreserveAspectRatio`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedPreserveAspectRatio.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedpreserveaspectratio-baseval
+        """
+        ...
+    @property
+    def anim_val(self) -> SVGPreserveAspectRatio:
+        """The `animVal` property of `SVGAnimatedPreserveAspectRatio`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedPreserveAspectRatio.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedpreserveaspectratio-animval
+        """
+        ...
+
+class SVGAnimatedRect:
+    """The `SVGAnimatedRect` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedRect.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedrect
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedRect
+    """
+    @property
+    def base_val(self) -> SVGRect:
+        """The `baseVal` property of `SVGAnimatedRect`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedRect.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedrect-baseval
+        """
+        ...
+    @property
+    def anim_val(self) -> SVGRect:
+        """The `animVal` property of `SVGAnimatedRect`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedRect.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedrect-animval
+        """
+        ...
+
+class SVGAnimatedString:
+    """The `SVGAnimatedString` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedString.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedstring
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedString
+    """
+    @property
+    def base_val(self) -> str:
+        """The `baseVal` property of `SVGAnimatedString`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedString.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedstring-baseval
+        """
+        ...
+    @base_val.setter
+    def base_val(self, value: str) -> None:
+        ...
+    @property
+    def anim_val(self) -> str:
+        """The `animVal` property of `SVGAnimatedString`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedString.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedstring-animval
+        """
+        ...
+
+class SVGAnimatedTransformList:
+    """The `SVGAnimatedTransformList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedTransformList.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatedtransformlist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedTransformList
+    """
+    @property
+    def base_val(self) -> SVGTransformList:
+        """The `baseVal` property of `SVGAnimatedTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedTransformList.html#baseVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedtransformlist-baseval
+        """
+        ...
+    @property
+    def anim_val(self) -> SVGTransformList:
+        """The `animVal` property of `SVGAnimatedTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimatedTransformList.html#animVal
+        See: https://dom.spec.whatwg.org/#dom-svganimatedtransformlist-animval
+        """
+        ...
+
+class SVGLength:
+    """The `SVGLength` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGLength.html
+    See: https://dom.spec.whatwg.org/#interface-svglength
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGLength
+    """
+    SVG_LENGTHTYPE_UNKNOWN: Final = 0
+    SVG_LENGTHTYPE_NUMBER: Final = 1
+    SVG_LENGTHTYPE_PERCENTAGE: Final = 2
+    SVG_LENGTHTYPE_EMS: Final = 3
+    SVG_LENGTHTYPE_EXS: Final = 4
+    SVG_LENGTHTYPE_PX: Final = 5
+    SVG_LENGTHTYPE_CM: Final = 6
+    SVG_LENGTHTYPE_MM: Final = 7
+    SVG_LENGTHTYPE_IN: Final = 8
+    SVG_LENGTHTYPE_PT: Final = 9
+    SVG_LENGTHTYPE_PC: Final = 10
+    @property
+    def unit_type(self) -> int:
+        """The `unitType` property of `SVGLength`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLength.html#unitType
+        See: https://dom.spec.whatwg.org/#dom-svglength-unittype
+        """
+        ...
+    @property
+    def value(self) -> float:
+        """The `value` property of `SVGLength`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLength.html#value
+        See: https://dom.spec.whatwg.org/#dom-svglength-value
+        """
+        ...
+    @value.setter
+    def value(self, value: float) -> None:
+        ...
+    @property
+    def value_in_specified_units(self) -> float:
+        """The `valueInSpecifiedUnits` property of `SVGLength`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLength.html#valueInSpecifiedUnits
+        See: https://dom.spec.whatwg.org/#dom-svglength-valueinspecifiedunits
+        """
+        ...
+    @value_in_specified_units.setter
+    def value_in_specified_units(self, value: float) -> None:
+        ...
+    @property
+    def value_as_string(self) -> str:
+        """The `valueAsString` property of `SVGLength`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLength.html#valueAsString
+        See: https://dom.spec.whatwg.org/#dom-svglength-valueasstring
+        """
+        ...
+    @value_as_string.setter
+    def value_as_string(self, value: str) -> None:
+        ...
+    def new_value_specified_units(self, unit_type: int, value_in_specified_units: float) -> None:
+        """The `newValueSpecifiedUnits` method of `SVGLength`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLength.html#newValueSpecifiedUnits
+        See: https://dom.spec.whatwg.org/#dom-svglength-newvaluespecifiedunits
+        """
+        ...
+    def convert_to_specified_units(self, unit_type: int) -> None:
+        """The `convertToSpecifiedUnits` method of `SVGLength`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLength.html#convertToSpecifiedUnits
+        See: https://dom.spec.whatwg.org/#dom-svglength-converttospecifiedunits
+        """
+        ...
+
+class SVGLengthList:
+    """The `SVGLengthList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html
+    See: https://dom.spec.whatwg.org/#interface-svglengthlist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGLengthList
+    """
+    @property
+    def length(self) -> int:
+        """The `length` property of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#length
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-length
+        """
+        ...
+    @property
+    def number_of_items(self) -> int:
+        """The `numberOfItems` property of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#numberOfItems
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-numberofitems
+        """
+        ...
+    def clear(self) -> None:
+        """The `clear` method of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#clear
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-clear
+        """
+        ...
+    def initialize(self, new_item: SVGLength) -> SVGLength:
+        """The `initialize` method of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#initialize
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-initialize
+        """
+        ...
+    def get_item(self, index: int) -> SVGLength:
+        """The `getItem` method of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#getItem
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-getitem
+        """
+        ...
+    def insert_item_before(self, new_item: SVGLength, index: int) -> SVGLength:
+        """The `insertItemBefore` method of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#insertItemBefore
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-insertitembefore
+        """
+        ...
+    def replace_item(self, new_item: SVGLength, index: int) -> SVGLength:
+        """The `replaceItem` method of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#replaceItem
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-replaceitem
+        """
+        ...
+    def remove_item(self, index: int) -> SVGLength:
+        """The `removeItem` method of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#removeItem
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-removeitem
+        """
+        ...
+    def append_item(self, new_item: SVGLength) -> SVGLength:
+        """The `appendItem` method of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#appendItem
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-appenditem
+        """
+        ...
+    def set_item(self, index: int, new_item: SVGLength) -> None:
+        """The `setItem` method of `SVGLengthList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLengthList.html#setItem
+        See: https://dom.spec.whatwg.org/#dom-svglengthlist-setitem
+        """
+        ...
+
+class SVGMatrix:
+    """The `SVGMatrix` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html
+    See: https://dom.spec.whatwg.org/#interface-svgmatrix
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGMatrix
+    """
+    @property
+    def a(self) -> float:
+        """The `a` property of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#a
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-a
+        """
+        ...
+    @a.setter
+    def a(self, value: float) -> None:
+        ...
+    @property
+    def b(self) -> float:
+        """The `b` property of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#b
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-b
+        """
+        ...
+    @b.setter
+    def b(self, value: float) -> None:
+        ...
+    @property
+    def c(self) -> float:
+        """The `c` property of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#c
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-c
+        """
+        ...
+    @c.setter
+    def c(self, value: float) -> None:
+        ...
+    @property
+    def d(self) -> float:
+        """The `d` property of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#d
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-d
+        """
+        ...
+    @d.setter
+    def d(self, value: float) -> None:
+        ...
+    @property
+    def e(self) -> float:
+        """The `e` property of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#e
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-e
+        """
+        ...
+    @e.setter
+    def e(self, value: float) -> None:
+        ...
+    @property
+    def f(self) -> float:
+        """The `f` property of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#f
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-f
+        """
+        ...
+    @f.setter
+    def f(self, value: float) -> None:
+        ...
+    def inverse(self) -> SVGMatrix:
+        """The `inverse` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#inverse
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-inverse
+        """
+        ...
+    def translate(self, x: float, y: float) -> SVGMatrix:
+        """The `translate` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#translate
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-translate
+        """
+        ...
+    def scale(self, scale_factor: float) -> SVGMatrix:
+        """The `scale` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#scale
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-scale
+        """
+        ...
+    def scale_non_uniform(self, scale_factor_x: float, scale_factor_y: float) -> SVGMatrix:
+        """The `scaleNonUniform` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#scaleNonUniform
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-scalenonuniform
+        """
+        ...
+    def rotate(self, angle: float) -> SVGMatrix:
+        """The `rotate` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#rotate
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-rotate
+        """
+        ...
+    def rotate_from_vector(self, x: float, y: float) -> SVGMatrix:
+        """The `rotateFromVector` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#rotateFromVector
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-rotatefromvector
+        """
+        ...
+    def flip_x(self) -> SVGMatrix:
+        """The `flipX` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#flipX
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-flipx
+        """
+        ...
+    def flip_y(self) -> SVGMatrix:
+        """The `flipY` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#flipY
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-flipy
+        """
+        ...
+    def skew_x(self, angle: float) -> SVGMatrix:
+        """The `skewX` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#skewX
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-skewx
+        """
+        ...
+    def skew_y(self, angle: float) -> SVGMatrix:
+        """The `skewY` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#skewY
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-skewy
+        """
+        ...
+    @overload
+    def multiply(self, second_matrix: SVGMatrix) -> SVGMatrix:
+        """The `multiply` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#multiply
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-multiply
+        """
+        ...
+    @overload
+    def multiply(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> SVGMatrix:
+        """The `multiply` method of `SVGMatrix`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMatrix.html#multiply
+        See: https://dom.spec.whatwg.org/#dom-svgmatrix-multiply
+        """
+        ...
+
+class SVGNumber:
+    """The `SVGNumber` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGNumber.html
+    See: https://dom.spec.whatwg.org/#interface-svgnumber
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGNumber
+    """
+    @property
+    def value(self) -> float:
+        """The `value` property of `SVGNumber`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumber.html#value
+        See: https://dom.spec.whatwg.org/#dom-svgnumber-value
+        """
+        ...
+    @value.setter
+    def value(self, value: float) -> None:
+        ...
+
+class SVGNumberList:
+    """The `SVGNumberList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html
+    See: https://dom.spec.whatwg.org/#interface-svgnumberlist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGNumberList
+    """
+    @property
+    def length(self) -> int:
+        """The `length` property of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#length
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-length
+        """
+        ...
+    @property
+    def number_of_items(self) -> int:
+        """The `numberOfItems` property of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#numberOfItems
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-numberofitems
+        """
+        ...
+    def clear(self) -> None:
+        """The `clear` method of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#clear
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-clear
+        """
+        ...
+    def initialize(self, new_item: SVGNumber) -> SVGNumber:
+        """The `initialize` method of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#initialize
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-initialize
+        """
+        ...
+    def get_item(self, index: int) -> SVGNumber:
+        """The `getItem` method of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#getItem
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-getitem
+        """
+        ...
+    def insert_item_before(self, new_item: SVGNumber, index: int) -> SVGNumber:
+        """The `insertItemBefore` method of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#insertItemBefore
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-insertitembefore
+        """
+        ...
+    def replace_item(self, new_item: SVGNumber, index: int) -> SVGNumber:
+        """The `replaceItem` method of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#replaceItem
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-replaceitem
+        """
+        ...
+    def remove_item(self, index: int) -> SVGNumber:
+        """The `removeItem` method of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#removeItem
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-removeitem
+        """
+        ...
+    def append_item(self, new_item: SVGNumber) -> SVGNumber:
+        """The `appendItem` method of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#appendItem
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-appenditem
+        """
+        ...
+    def set_item(self, index: int, new_item: SVGNumber) -> None:
+        """The `setItem` method of `SVGNumberList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGNumberList.html#setItem
+        See: https://dom.spec.whatwg.org/#dom-svgnumberlist-setitem
+        """
+        ...
+
+class SVGPoint:
+    """The `SVGPoint` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGPoint.html
+    See: https://dom.spec.whatwg.org/#interface-svgpoint
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPoint
+    """
+    @property
+    def x(self) -> float:
+        """The `x` property of `SVGPoint`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPoint.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgpoint-x
+        """
+        ...
+    @x.setter
+    def x(self, value: float) -> None:
+        ...
+    @property
+    def y(self) -> float:
+        """The `y` property of `SVGPoint`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPoint.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgpoint-y
+        """
+        ...
+    @y.setter
+    def y(self, value: float) -> None:
+        ...
+    def matrix_transform(self, matrix: SVGMatrix) -> SVGPoint:
+        """The `matrixTransform` method of `SVGPoint`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPoint.html#matrixTransform
+        See: https://dom.spec.whatwg.org/#dom-svgpoint-matrixtransform
+        """
+        ...
+
+class SVGPointList:
+    """The `SVGPointList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html
+    See: https://dom.spec.whatwg.org/#interface-svgpointlist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPointList
+    """
+    @property
+    def length(self) -> int:
+        """The `length` property of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#length
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-length
+        """
+        ...
+    @property
+    def number_of_items(self) -> int:
+        """The `numberOfItems` property of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#numberOfItems
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-numberofitems
+        """
+        ...
+    def clear(self) -> None:
+        """The `clear` method of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#clear
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-clear
+        """
+        ...
+    def initialize(self, new_item: SVGPoint) -> SVGPoint:
+        """The `initialize` method of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#initialize
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-initialize
+        """
+        ...
+    def get_item(self, index: int) -> SVGPoint:
+        """The `getItem` method of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#getItem
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-getitem
+        """
+        ...
+    def insert_item_before(self, new_item: SVGPoint, index: int) -> SVGPoint:
+        """The `insertItemBefore` method of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#insertItemBefore
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-insertitembefore
+        """
+        ...
+    def replace_item(self, new_item: SVGPoint, index: int) -> SVGPoint:
+        """The `replaceItem` method of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#replaceItem
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-replaceitem
+        """
+        ...
+    def remove_item(self, index: int) -> SVGPoint:
+        """The `removeItem` method of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#removeItem
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-removeitem
+        """
+        ...
+    def append_item(self, new_item: SVGPoint) -> SVGPoint:
+        """The `appendItem` method of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#appendItem
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-appenditem
+        """
+        ...
+    def set_item(self, index: int, new_item: SVGPoint) -> None:
+        """The `setItem` method of `SVGPointList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPointList.html#setItem
+        See: https://dom.spec.whatwg.org/#dom-svgpointlist-setitem
+        """
+        ...
+
+class SVGPreserveAspectRatio:
+    """The `SVGPreserveAspectRatio` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGPreserveAspectRatio.html
+    See: https://dom.spec.whatwg.org/#interface-svgpreserveaspectratio
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPreserveAspectRatio
+    """
+    SVG_PRESERVEASPECTRATIO_UNKNOWN: Final = 0
+    SVG_PRESERVEASPECTRATIO_NONE: Final = 1
+    SVG_PRESERVEASPECTRATIO_XMINYMIN: Final = 2
+    SVG_PRESERVEASPECTRATIO_XMIDYMIN: Final = 3
+    SVG_PRESERVEASPECTRATIO_XMAXYMIN: Final = 4
+    SVG_PRESERVEASPECTRATIO_XMINYMID: Final = 5
+    SVG_PRESERVEASPECTRATIO_XMIDYMID: Final = 6
+    SVG_PRESERVEASPECTRATIO_XMAXYMID: Final = 7
+    SVG_PRESERVEASPECTRATIO_XMINYMAX: Final = 8
+    SVG_PRESERVEASPECTRATIO_XMIDYMAX: Final = 9
+    SVG_PRESERVEASPECTRATIO_XMAXYMAX: Final = 10
+    SVG_MEETORSLICE_UNKNOWN: Final = 0
+    SVG_MEETORSLICE_MEET: Final = 1
+    SVG_MEETORSLICE_SLICE: Final = 2
+    @property
+    def align(self) -> int:
+        """The `align` property of `SVGPreserveAspectRatio`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPreserveAspectRatio.html#align
+        See: https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-align
+        """
+        ...
+    @align.setter
+    def align(self, value: int) -> None:
+        ...
+    @property
+    def meet_or_slice(self) -> int:
+        """The `meetOrSlice` property of `SVGPreserveAspectRatio`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPreserveAspectRatio.html#meetOrSlice
+        See: https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-meetorslice
+        """
+        ...
+    @meet_or_slice.setter
+    def meet_or_slice(self, value: int) -> None:
+        ...
+
+class SVGRect:
+    """The `SVGRect` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGRect.html
+    See: https://dom.spec.whatwg.org/#interface-svgrect
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGRect
+    """
+    @property
+    def x(self) -> float:
+        """The `x` property of `SVGRect`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRect.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgrect-x
+        """
+        ...
+    @x.setter
+    def x(self, value: float) -> None:
+        ...
+    @property
+    def y(self) -> float:
+        """The `y` property of `SVGRect`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRect.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgrect-y
+        """
+        ...
+    @y.setter
+    def y(self, value: float) -> None:
+        ...
+    @property
+    def width(self) -> float:
+        """The `width` property of `SVGRect`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRect.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgrect-width
+        """
+        ...
+    @width.setter
+    def width(self, value: float) -> None:
+        ...
+    @property
+    def height(self) -> float:
+        """The `height` property of `SVGRect`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRect.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgrect-height
+        """
+        ...
+    @height.setter
+    def height(self, value: float) -> None:
+        ...
+
+class SVGStringList:
+    """The `SVGStringList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html
+    See: https://dom.spec.whatwg.org/#interface-svgstringlist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGStringList
+    """
+    @property
+    def length(self) -> int:
+        """The `length` property of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#length
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-length
+        """
+        ...
+    @property
+    def number_of_items(self) -> int:
+        """The `numberOfItems` property of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#numberOfItems
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-numberofitems
+        """
+        ...
+    def clear(self) -> None:
+        """The `clear` method of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#clear
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-clear
+        """
+        ...
+    def initialize(self, new_item: str) -> str:
+        """The `initialize` method of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#initialize
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-initialize
+        """
+        ...
+    def get_item(self, index: int) -> str:
+        """The `getItem` method of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#getItem
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-getitem
+        """
+        ...
+    def insert_item_before(self, new_item: str, index: int) -> str:
+        """The `insertItemBefore` method of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#insertItemBefore
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-insertitembefore
+        """
+        ...
+    def replace_item(self, new_item: str, index: int) -> str:
+        """The `replaceItem` method of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#replaceItem
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-replaceitem
+        """
+        ...
+    def remove_item(self, index: int) -> str:
+        """The `removeItem` method of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#removeItem
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-removeitem
+        """
+        ...
+    def append_item(self, new_item: str) -> str:
+        """The `appendItem` method of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#appendItem
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-appenditem
+        """
+        ...
+    def set_item(self, index: int, new_item: str) -> None:
+        """The `setItem` method of `SVGStringList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStringList.html#setItem
+        See: https://dom.spec.whatwg.org/#dom-svgstringlist-setitem
+        """
+        ...
+
+class SVGTransform:
+    """The `SVGTransform` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html
+    See: https://dom.spec.whatwg.org/#interface-svgtransform
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTransform
+    """
+    SVG_TRANSFORM_UNKNOWN: Final = 0
+    SVG_TRANSFORM_MATRIX: Final = 1
+    SVG_TRANSFORM_TRANSLATE: Final = 2
+    SVG_TRANSFORM_SCALE: Final = 3
+    SVG_TRANSFORM_ROTATE: Final = 4
+    SVG_TRANSFORM_SKEWX: Final = 5
+    SVG_TRANSFORM_SKEWY: Final = 6
+    @property
+    def type(self) -> int:
+        """The `type` property of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#type
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-type
+        """
+        ...
+    @property
+    def matrix(self) -> SVGMatrix:
+        """The `matrix` property of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#matrix
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-matrix
+        """
+        ...
+    @property
+    def angle(self) -> float:
+        """The `angle` property of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#angle
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-angle
+        """
+        ...
+    def set_matrix(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> None:
+        """The `setMatrix` method of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#setMatrix
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-setmatrix
+        """
+        ...
+    def set_translate(self, tx: float, ty: float) -> None:
+        """The `setTranslate` method of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#setTranslate
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-settranslate
+        """
+        ...
+    def set_scale(self, sx: float, sy: float) -> None:
+        """The `setScale` method of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#setScale
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-setscale
+        """
+        ...
+    def set_rotate(self, angle: float, cx: float, cy: float) -> None:
+        """The `setRotate` method of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#setRotate
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-setrotate
+        """
+        ...
+    def set_skew_x(self, angle: float) -> None:
+        """The `setSkewX` method of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#setSkewX
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-setskewx
+        """
+        ...
+    def set_skew_y(self, angle: float) -> None:
+        """The `setSkewY` method of `SVGTransform`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransform.html#setSkewY
+        See: https://dom.spec.whatwg.org/#dom-svgtransform-setskewy
+        """
+        ...
+
+class SVGTransformList:
+    """The `SVGTransformList` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html
+    See: https://dom.spec.whatwg.org/#interface-svgtransformlist
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTransformList
+    """
+    @property
+    def length(self) -> int:
+        """The `length` property of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#length
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-length
+        """
+        ...
+    @property
+    def number_of_items(self) -> int:
+        """The `numberOfItems` property of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#numberOfItems
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-numberofitems
+        """
+        ...
+    def clear(self) -> None:
+        """The `clear` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#clear
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-clear
+        """
+        ...
+    def initialize(self, new_item: SVGTransform) -> SVGTransform:
+        """The `initialize` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#initialize
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-initialize
+        """
+        ...
+    def get_item(self, index: int) -> SVGTransform:
+        """The `getItem` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#getItem
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-getitem
+        """
+        ...
+    def insert_item_before(self, new_item: SVGTransform, index: int) -> SVGTransform:
+        """The `insertItemBefore` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#insertItemBefore
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-insertitembefore
+        """
+        ...
+    def replace_item(self, new_item: SVGTransform, index: int) -> SVGTransform:
+        """The `replaceItem` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#replaceItem
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-replaceitem
+        """
+        ...
+    def remove_item(self, index: int) -> SVGTransform:
+        """The `removeItem` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#removeItem
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-removeitem
+        """
+        ...
+    def append_item(self, new_item: SVGTransform) -> SVGTransform:
+        """The `appendItem` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#appendItem
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-appenditem
+        """
+        ...
+    def create_svg_transform_from_matrix(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> SVGTransform:
+        """The `createSVGTransformFromMatrix` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#createSVGTransformFromMatrix
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-createsvgtransformfrommatrix
+        """
+        ...
+    def consolidate(self) -> SVGTransform | None:
+        """The `consolidate` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#consolidate
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-consolidate
+        """
+        ...
+    def set_item(self, index: int, new_item: SVGTransform) -> None:
+        """The `setItem` method of `SVGTransformList`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTransformList.html#setItem
+        See: https://dom.spec.whatwg.org/#dom-svgtransformlist-setitem
+        """
+        ...
+
+class SVGUnitTypes:
+    """The `SVGUnitTypes` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGUnitTypes.html
+    See: https://dom.spec.whatwg.org/#interface-svgunittypes
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGUnitTypes
+    """
+    SVG_UNIT_TYPE_UNKNOWN: Final = 0
+    SVG_UNIT_TYPE_USERSPACEONUSE: Final = 1
+    SVG_UNIT_TYPE_OBJECTBOUNDINGBOX: Final = 2
 
 class TreeWalker:
     """The `TreeWalker` interface, as the specification defines it.
@@ -4367,6 +5639,17 @@ class Document(Node):
         See: https://daftscientist.github.io/margen/python/reference/Document.html
         See: https://w3c.github.io/selection-api/#dom-document-getselection
         See: https://developer.mozilla.org/en-US/docs/Web/API/Document/getSelection
+        """
+        ...
+    @property
+    def root_element(self) -> SVGSVGElement | None:
+        """The `<svg>` that is the root of a file with a drawing.
+
+        Returns: the element, or null if the page is HTML.
+
+        See: https://daftscientist.github.io/margen/python/reference/Document.html#rootElement
+        See: https://dom.spec.whatwg.org/#dom-document-rootelement
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Document/rootElement
         """
         ...
     @property
@@ -8012,6 +9295,101 @@ class ProcessingInstruction(CharacterData):
 
         See: https://daftscientist.github.io/margen/python/reference/ProcessingInstruction.html#sheet
         See: https://dom.spec.whatwg.org/#dom-processinginstruction-sheet
+        """
+        ...
+
+class SVGElement(Element):
+    """The `SVGElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGElement
+    """
+    @property
+    def class_name(self) -> SVGAnimatedString:
+        """The `className` property of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#className
+        See: https://dom.spec.whatwg.org/#dom-svgelement-classname
+        """
+        ...
+    @property
+    def owner_svg_element(self) -> SVGSVGElement | None:
+        """The `ownerSVGElement` property of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#ownerSVGElement
+        See: https://dom.spec.whatwg.org/#dom-svgelement-ownersvgelement
+        """
+        ...
+    @property
+    def viewport_element(self) -> SVGElement | None:
+        """The `viewportElement` property of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#viewportElement
+        See: https://dom.spec.whatwg.org/#dom-svgelement-viewportelement
+        """
+        ...
+    @property
+    def dataset(self) -> DOMStringMap:
+        """The `dataset` property of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#dataset
+        See: https://html.spec.whatwg.org/#dom-dataset
+        """
+        ...
+    @property
+    def nonce(self) -> str:
+        """The `nonce` property of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#nonce
+        See: https://html.spec.whatwg.org/#dom-nonce
+        """
+        ...
+    @nonce.setter
+    def nonce(self, value: str) -> None:
+        ...
+    @property
+    def autofocus(self) -> bool:
+        """The `autofocus` property of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#autofocus
+        See: https://html.spec.whatwg.org/#dom-autofocus
+        """
+        ...
+    @autofocus.setter
+    def autofocus(self, value: bool) -> None:
+        ...
+    @property
+    def tab_index(self) -> int:
+        """The `tabIndex` property of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#tabIndex
+        See: https://html.spec.whatwg.org/#dom-tabindex
+        """
+        ...
+    @tab_index.setter
+    def tab_index(self, value: int) -> None:
+        ...
+    def focus(self, *, prevent_scroll: bool = False, focus_visible: bool | None = None) -> None:
+        """The `focus` method of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#focus
+        See: https://html.spec.whatwg.org/#dom-focus
+        """
+        ...
+    def blur(self) -> None:
+        """The `blur` method of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#blur
+        See: https://html.spec.whatwg.org/#dom-blur
+        """
+        ...
+    @property
+    def style(self) -> CSSStyleProperties:
+        """The `style` property of `SVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGElement.html#style
+        See: https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
         """
         ...
 
@@ -13224,4 +14602,3836 @@ class HTMLUnknownElement(HTMLElement):
     See: https://daftscientist.github.io/margen/status.html
     See: https://html.spec.whatwg.org/#interface-htmlunknownelement
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLUnknownElement
+    """
+
+class SVGAnimationElement(SVGElement):
+    """The `SVGAnimationElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAnimationElement.html
+    See: https://dom.spec.whatwg.org/#interface-svganimationelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimationElement
+    """
+    @property
+    def target_element(self) -> SVGElement | None:
+        """The `targetElement` property of `SVGAnimationElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimationElement.html#targetElement
+        See: https://dom.spec.whatwg.org/#dom-svganimationelement-targetelement
+        """
+        ...
+    @property
+    def required_extensions(self) -> SVGStringList:
+        """The `requiredExtensions` property of `SVGAnimationElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimationElement.html#requiredExtensions
+        See: https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+        """
+        ...
+    @property
+    def system_language(self) -> SVGStringList:
+        """The `systemLanguage` property of `SVGAnimationElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAnimationElement.html#systemLanguage
+        See: https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+        """
+        ...
+
+class SVGClipPathElement(SVGElement):
+    """The `SVGClipPathElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGClipPathElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgclippathelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGClipPathElement
+    """
+    @property
+    def clip_path_units(self) -> SVGAnimatedEnumeration:
+        """The `clipPathUnits` property of `SVGClipPathElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGClipPathElement.html#clipPathUnits
+        See: https://dom.spec.whatwg.org/#dom-svgclippathelement-clippathunits
+        """
+        ...
+    @property
+    def transform(self) -> SVGAnimatedTransformList:
+        """The `transform` property of `SVGClipPathElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGClipPathElement.html#transform
+        See: https://dom.spec.whatwg.org/#dom-svgclippathelement-transform
+        """
+        ...
+
+class SVGComponentTransferFunctionElement(SVGElement):
+    """The `SVGComponentTransferFunctionElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGComponentTransferFunctionElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgcomponenttransferfunctionelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGComponentTransferFunctionElement
+    """
+    SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN: Final = 0
+    SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY: Final = 1
+    SVG_FECOMPONENTTRANSFER_TYPE_TABLE: Final = 2
+    SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE: Final = 3
+    SVG_FECOMPONENTTRANSFER_TYPE_LINEAR: Final = 4
+    SVG_FECOMPONENTTRANSFER_TYPE_GAMMA: Final = 5
+    @property
+    def type(self) -> SVGAnimatedEnumeration:
+        """The `type` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGComponentTransferFunctionElement.html#type
+        See: https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-type
+        """
+        ...
+    @property
+    def table_values(self) -> SVGAnimatedNumberList:
+        """The `tableValues` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGComponentTransferFunctionElement.html#tableValues
+        See: https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-tablevalues
+        """
+        ...
+    @property
+    def slope(self) -> SVGAnimatedNumber:
+        """The `slope` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGComponentTransferFunctionElement.html#slope
+        See: https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-slope
+        """
+        ...
+    @property
+    def intercept(self) -> SVGAnimatedNumber:
+        """The `intercept` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGComponentTransferFunctionElement.html#intercept
+        See: https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-intercept
+        """
+        ...
+    @property
+    def amplitude(self) -> SVGAnimatedNumber:
+        """The `amplitude` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGComponentTransferFunctionElement.html#amplitude
+        See: https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-amplitude
+        """
+        ...
+    @property
+    def exponent(self) -> SVGAnimatedNumber:
+        """The `exponent` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGComponentTransferFunctionElement.html#exponent
+        See: https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-exponent
+        """
+        ...
+    @property
+    def offset(self) -> SVGAnimatedNumber:
+        """The `offset` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGComponentTransferFunctionElement.html#offset
+        See: https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-offset
+        """
+        ...
+
+class SVGDescElement(SVGElement):
+    """The `SVGDescElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgdescelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGDescElement
+    """
+
+class SVGFEBlendElement(SVGElement):
+    """The `SVGFEBlendElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfeblendelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEBlendElement
+    """
+    SVG_FEBLEND_MODE_UNKNOWN: Final = 0
+    SVG_FEBLEND_MODE_NORMAL: Final = 1
+    SVG_FEBLEND_MODE_MULTIPLY: Final = 2
+    SVG_FEBLEND_MODE_SCREEN: Final = 3
+    SVG_FEBLEND_MODE_DARKEN: Final = 4
+    SVG_FEBLEND_MODE_LIGHTEN: Final = 5
+    SVG_FEBLEND_MODE_OVERLAY: Final = 6
+    SVG_FEBLEND_MODE_COLOR_DODGE: Final = 7
+    SVG_FEBLEND_MODE_COLOR_BURN: Final = 8
+    SVG_FEBLEND_MODE_HARD_LIGHT: Final = 9
+    SVG_FEBLEND_MODE_SOFT_LIGHT: Final = 10
+    SVG_FEBLEND_MODE_DIFFERENCE: Final = 11
+    SVG_FEBLEND_MODE_EXCLUSION: Final = 12
+    SVG_FEBLEND_MODE_HUE: Final = 13
+    SVG_FEBLEND_MODE_SATURATION: Final = 14
+    SVG_FEBLEND_MODE_COLOR: Final = 15
+    SVG_FEBLEND_MODE_LUMINOSITY: Final = 16
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEBlendElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfeblendelement-in1
+        """
+        ...
+    @property
+    def in2(self) -> SVGAnimatedString:
+        """The `in2` property of `SVGFEBlendElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html#in2
+        See: https://dom.spec.whatwg.org/#dom-svgfeblendelement-in2
+        """
+        ...
+    @property
+    def mode(self) -> SVGAnimatedEnumeration:
+        """The `mode` property of `SVGFEBlendElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html#mode
+        See: https://dom.spec.whatwg.org/#dom-svgfeblendelement-mode
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEBlendElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEBlendElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEBlendElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEBlendElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEBlendElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEBlendElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEColorMatrixElement(SVGElement):
+    """The `SVGFEColorMatrixElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfecolormatrixelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEColorMatrixElement
+    """
+    SVG_FECOLORMATRIX_TYPE_UNKNOWN: Final = 0
+    SVG_FECOLORMATRIX_TYPE_MATRIX: Final = 1
+    SVG_FECOLORMATRIX_TYPE_SATURATE: Final = 2
+    SVG_FECOLORMATRIX_TYPE_HUEROTATE: Final = 3
+    SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA: Final = 4
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEColorMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-in1
+        """
+        ...
+    @property
+    def type(self) -> SVGAnimatedEnumeration:
+        """The `type` property of `SVGFEColorMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html#type
+        See: https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-type
+        """
+        ...
+    @property
+    def values(self) -> SVGAnimatedNumberList:
+        """The `values` property of `SVGFEColorMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html#values
+        See: https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-values
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEColorMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEColorMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEColorMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEColorMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEColorMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEColorMatrixElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEComponentTransferElement(SVGElement):
+    """The `SVGFEComponentTransferElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEComponentTransferElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfecomponenttransferelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEComponentTransferElement
+    """
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEComponentTransferElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEComponentTransferElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfecomponenttransferelement-in1
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEComponentTransferElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEComponentTransferElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEComponentTransferElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEComponentTransferElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEComponentTransferElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEComponentTransferElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEComponentTransferElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEComponentTransferElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEComponentTransferElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEComponentTransferElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFECompositeElement(SVGElement):
+    """The `SVGFECompositeElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfecompositeelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFECompositeElement
+    """
+    SVG_FECOMPOSITE_OPERATOR_UNKNOWN: Final = 0
+    SVG_FECOMPOSITE_OPERATOR_OVER: Final = 1
+    SVG_FECOMPOSITE_OPERATOR_IN: Final = 2
+    SVG_FECOMPOSITE_OPERATOR_OUT: Final = 3
+    SVG_FECOMPOSITE_OPERATOR_ATOP: Final = 4
+    SVG_FECOMPOSITE_OPERATOR_XOR: Final = 5
+    SVG_FECOMPOSITE_OPERATOR_ARITHMETIC: Final = 6
+    SVG_FECOMPOSITE_OPERATOR_LIGHTER: Final = 7
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfecompositeelement-in1
+        """
+        ...
+    @property
+    def in2(self) -> SVGAnimatedString:
+        """The `in2` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#in2
+        See: https://dom.spec.whatwg.org/#dom-svgfecompositeelement-in2
+        """
+        ...
+    @property
+    def operator(self) -> SVGAnimatedEnumeration:
+        """The `operator` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#operator
+        See: https://dom.spec.whatwg.org/#dom-svgfecompositeelement-operator
+        """
+        ...
+    @property
+    def k1(self) -> SVGAnimatedNumber:
+        """The `k1` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#k1
+        See: https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k1
+        """
+        ...
+    @property
+    def k2(self) -> SVGAnimatedNumber:
+        """The `k2` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#k2
+        See: https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k2
+        """
+        ...
+    @property
+    def k3(self) -> SVGAnimatedNumber:
+        """The `k3` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#k3
+        See: https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k3
+        """
+        ...
+    @property
+    def k4(self) -> SVGAnimatedNumber:
+        """The `k4` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#k4
+        See: https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k4
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFECompositeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFECompositeElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEConvolveMatrixElement(SVGElement):
+    """The `SVGFEConvolveMatrixElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfeconvolvematrixelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEConvolveMatrixElement
+    """
+    SVG_EDGEMODE_UNKNOWN: Final = 0
+    SVG_EDGEMODE_DUPLICATE: Final = 1
+    SVG_EDGEMODE_WRAP: Final = 2
+    SVG_EDGEMODE_NONE: Final = 3
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-in1
+        """
+        ...
+    @property
+    def order_x(self) -> SVGAnimatedInteger:
+        """The `orderX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#orderX
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-orderx
+        """
+        ...
+    @property
+    def order_y(self) -> SVGAnimatedInteger:
+        """The `orderY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#orderY
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-ordery
+        """
+        ...
+    @property
+    def kernel_matrix(self) -> SVGAnimatedNumberList:
+        """The `kernelMatrix` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#kernelMatrix
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelmatrix
+        """
+        ...
+    @property
+    def divisor(self) -> SVGAnimatedNumber:
+        """The `divisor` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#divisor
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-divisor
+        """
+        ...
+    @property
+    def bias(self) -> SVGAnimatedNumber:
+        """The `bias` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#bias
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-bias
+        """
+        ...
+    @property
+    def target_x(self) -> SVGAnimatedInteger:
+        """The `targetX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#targetX
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-targetx
+        """
+        ...
+    @property
+    def target_y(self) -> SVGAnimatedInteger:
+        """The `targetY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#targetY
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-targety
+        """
+        ...
+    @property
+    def edge_mode(self) -> SVGAnimatedEnumeration:
+        """The `edgeMode` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#edgeMode
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-edgemode
+        """
+        ...
+    @property
+    def kernel_unit_length_x(self) -> SVGAnimatedNumber:
+        """The `kernelUnitLengthX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#kernelUnitLengthX
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelunitlengthx
+        """
+        ...
+    @property
+    def kernel_unit_length_y(self) -> SVGAnimatedNumber:
+        """The `kernelUnitLengthY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#kernelUnitLengthY
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelunitlengthy
+        """
+        ...
+    @property
+    def preserve_alpha(self) -> SVGAnimatedBoolean:
+        """The `preserveAlpha` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#preserveAlpha
+        See: https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-preservealpha
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEConvolveMatrixElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEDiffuseLightingElement(SVGElement):
+    """The `SVGFEDiffuseLightingElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfediffuselightingelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDiffuseLightingElement
+    """
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-in1
+        """
+        ...
+    @property
+    def surface_scale(self) -> SVGAnimatedNumber:
+        """The `surfaceScale` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#surfaceScale
+        See: https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-surfacescale
+        """
+        ...
+    @property
+    def diffuse_constant(self) -> SVGAnimatedNumber:
+        """The `diffuseConstant` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#diffuseConstant
+        See: https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-diffuseconstant
+        """
+        ...
+    @property
+    def kernel_unit_length_x(self) -> SVGAnimatedNumber:
+        """The `kernelUnitLengthX` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#kernelUnitLengthX
+        See: https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-kernelunitlengthx
+        """
+        ...
+    @property
+    def kernel_unit_length_y(self) -> SVGAnimatedNumber:
+        """The `kernelUnitLengthY` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#kernelUnitLengthY
+        See: https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-kernelunitlengthy
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDiffuseLightingElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEDisplacementMapElement(SVGElement):
+    """The `SVGFEDisplacementMapElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfedisplacementmapelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDisplacementMapElement
+    """
+    SVG_CHANNEL_UNKNOWN: Final = 0
+    SVG_CHANNEL_R: Final = 1
+    SVG_CHANNEL_G: Final = 2
+    SVG_CHANNEL_B: Final = 3
+    SVG_CHANNEL_A: Final = 4
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-in1
+        """
+        ...
+    @property
+    def in2(self) -> SVGAnimatedString:
+        """The `in2` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#in2
+        See: https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-in2
+        """
+        ...
+    @property
+    def scale(self) -> SVGAnimatedNumber:
+        """The `scale` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#scale
+        See: https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-scale
+        """
+        ...
+    @property
+    def x_channel_selector(self) -> SVGAnimatedEnumeration:
+        """The `xChannelSelector` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#xChannelSelector
+        See: https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-xchannelselector
+        """
+        ...
+    @property
+    def y_channel_selector(self) -> SVGAnimatedEnumeration:
+        """The `yChannelSelector` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#yChannelSelector
+        See: https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-ychannelselector
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDisplacementMapElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEDistantLightElement(SVGElement):
+    """The `SVGFEDistantLightElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEDistantLightElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfedistantlightelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDistantLightElement
+    """
+    @property
+    def azimuth(self) -> SVGAnimatedNumber:
+        """The `azimuth` property of `SVGFEDistantLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDistantLightElement.html#azimuth
+        See: https://dom.spec.whatwg.org/#dom-svgfedistantlightelement-azimuth
+        """
+        ...
+    @property
+    def elevation(self) -> SVGAnimatedNumber:
+        """The `elevation` property of `SVGFEDistantLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDistantLightElement.html#elevation
+        See: https://dom.spec.whatwg.org/#dom-svgfedistantlightelement-elevation
+        """
+        ...
+
+class SVGFEDropShadowElement(SVGElement):
+    """The `SVGFEDropShadowElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfedropshadowelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDropShadowElement
+    """
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-in1
+        """
+        ...
+    @property
+    def dx(self) -> SVGAnimatedNumber:
+        """The `dx` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#dx
+        See: https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-dx
+        """
+        ...
+    @property
+    def dy(self) -> SVGAnimatedNumber:
+        """The `dy` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#dy
+        See: https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-dy
+        """
+        ...
+    @property
+    def std_deviation_x(self) -> SVGAnimatedNumber:
+        """The `stdDeviationX` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#stdDeviationX
+        See: https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-stddeviationx
+        """
+        ...
+    @property
+    def std_deviation_y(self) -> SVGAnimatedNumber:
+        """The `stdDeviationY` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#stdDeviationY
+        See: https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-stddeviationy
+        """
+        ...
+    def set_std_deviation(self, std_deviation_x: float, std_deviation_y: float) -> None:
+        """The `setStdDeviation` method of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#setStdDeviation
+        See: https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-setstddeviation
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEDropShadowElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEDropShadowElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEFloodElement(SVGElement):
+    """The `SVGFEFloodElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEFloodElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfefloodelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFloodElement
+    """
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEFloodElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEFloodElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEFloodElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEFloodElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEFloodElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEFloodElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEFloodElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEFloodElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEFloodElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEFloodElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEGaussianBlurElement(SVGElement):
+    """The `SVGFEGaussianBlurElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfegaussianblurelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEGaussianBlurElement
+    """
+    SVG_EDGEMODE_UNKNOWN: Final = 0
+    SVG_EDGEMODE_DUPLICATE: Final = 1
+    SVG_EDGEMODE_WRAP: Final = 2
+    SVG_EDGEMODE_NONE: Final = 3
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-in1
+        """
+        ...
+    @property
+    def std_deviation_x(self) -> SVGAnimatedNumber:
+        """The `stdDeviationX` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#stdDeviationX
+        See: https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-stddeviationx
+        """
+        ...
+    @property
+    def std_deviation_y(self) -> SVGAnimatedNumber:
+        """The `stdDeviationY` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#stdDeviationY
+        See: https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-stddeviationy
+        """
+        ...
+    @property
+    def edge_mode(self) -> SVGAnimatedEnumeration:
+        """The `edgeMode` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#edgeMode
+        See: https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-edgemode
+        """
+        ...
+    def set_std_deviation(self, std_deviation_x: float, std_deviation_y: float) -> None:
+        """The `setStdDeviation` method of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#setStdDeviation
+        See: https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-setstddeviation
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEGaussianBlurElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEImageElement(SVGElement):
+    """The `SVGFEImageElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEImageElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfeimageelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEImageElement
+    """
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """The `preserveAspectRatio` property of `SVGFEImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEImageElement.html#preserveAspectRatio
+        See: https://dom.spec.whatwg.org/#dom-svgfeimageelement-preserveaspectratio
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEImageElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEImageElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEImageElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEImageElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEImageElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGFEImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEImageElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGFEMergeElement(SVGElement):
+    """The `SVGFEMergeElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEMergeElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfemergeelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMergeElement
+    """
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEMergeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMergeElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEMergeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMergeElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEMergeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMergeElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEMergeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMergeElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEMergeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMergeElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEMergeNodeElement(SVGElement):
+    """The `SVGFEMergeNodeElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEMergeNodeElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfemergenodeelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMergeNodeElement
+    """
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEMergeNodeElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMergeNodeElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfemergenodeelement-in1
+        """
+        ...
+
+class SVGFEMorphologyElement(SVGElement):
+    """The `SVGFEMorphologyElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfemorphologyelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMorphologyElement
+    """
+    SVG_MORPHOLOGY_OPERATOR_UNKNOWN: Final = 0
+    SVG_MORPHOLOGY_OPERATOR_ERODE: Final = 1
+    SVG_MORPHOLOGY_OPERATOR_DILATE: Final = 2
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-in1
+        """
+        ...
+    @property
+    def operator(self) -> SVGAnimatedEnumeration:
+        """The `operator` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#operator
+        See: https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-operator
+        """
+        ...
+    @property
+    def radius_x(self) -> SVGAnimatedNumber:
+        """The `radiusX` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#radiusX
+        See: https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-radiusx
+        """
+        ...
+    @property
+    def radius_y(self) -> SVGAnimatedNumber:
+        """The `radiusY` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#radiusY
+        See: https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-radiusy
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEMorphologyElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEMorphologyElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEOffsetElement(SVGElement):
+    """The `SVGFEOffsetElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfeoffsetelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEOffsetElement
+    """
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFEOffsetElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-in1
+        """
+        ...
+    @property
+    def dx(self) -> SVGAnimatedNumber:
+        """The `dx` property of `SVGFEOffsetElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html#dx
+        See: https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-dx
+        """
+        ...
+    @property
+    def dy(self) -> SVGAnimatedNumber:
+        """The `dy` property of `SVGFEOffsetElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html#dy
+        See: https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-dy
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFEOffsetElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFEOffsetElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFEOffsetElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFEOffsetElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFEOffsetElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEOffsetElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFEPointLightElement(SVGElement):
+    """The `SVGFEPointLightElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFEPointLightElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfepointlightelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEPointLightElement
+    """
+    @property
+    def x(self) -> SVGAnimatedNumber:
+        """The `x` property of `SVGFEPointLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEPointLightElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfepointlightelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedNumber:
+        """The `y` property of `SVGFEPointLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEPointLightElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfepointlightelement-y
+        """
+        ...
+    @property
+    def z(self) -> SVGAnimatedNumber:
+        """The `z` property of `SVGFEPointLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFEPointLightElement.html#z
+        See: https://dom.spec.whatwg.org/#dom-svgfepointlightelement-z
+        """
+        ...
+
+class SVGFESpecularLightingElement(SVGElement):
+    """The `SVGFESpecularLightingElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfespecularlightingelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFESpecularLightingElement
+    """
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-in1
+        """
+        ...
+    @property
+    def surface_scale(self) -> SVGAnimatedNumber:
+        """The `surfaceScale` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#surfaceScale
+        See: https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-surfacescale
+        """
+        ...
+    @property
+    def specular_constant(self) -> SVGAnimatedNumber:
+        """The `specularConstant` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#specularConstant
+        See: https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-specularconstant
+        """
+        ...
+    @property
+    def specular_exponent(self) -> SVGAnimatedNumber:
+        """The `specularExponent` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#specularExponent
+        See: https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-specularexponent
+        """
+        ...
+    @property
+    def kernel_unit_length_x(self) -> SVGAnimatedNumber:
+        """The `kernelUnitLengthX` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#kernelUnitLengthX
+        See: https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-kernelunitlengthx
+        """
+        ...
+    @property
+    def kernel_unit_length_y(self) -> SVGAnimatedNumber:
+        """The `kernelUnitLengthY` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#kernelUnitLengthY
+        See: https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-kernelunitlengthy
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFESpecularLightingElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpecularLightingElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFESpotLightElement(SVGElement):
+    """The `SVGFESpotLightElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfespotlightelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFESpotLightElement
+    """
+    @property
+    def x(self) -> SVGAnimatedNumber:
+        """The `x` property of `SVGFESpotLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfespotlightelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedNumber:
+        """The `y` property of `SVGFESpotLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfespotlightelement-y
+        """
+        ...
+    @property
+    def z(self) -> SVGAnimatedNumber:
+        """The `z` property of `SVGFESpotLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html#z
+        See: https://dom.spec.whatwg.org/#dom-svgfespotlightelement-z
+        """
+        ...
+    @property
+    def points_at_x(self) -> SVGAnimatedNumber:
+        """The `pointsAtX` property of `SVGFESpotLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html#pointsAtX
+        See: https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsatx
+        """
+        ...
+    @property
+    def points_at_y(self) -> SVGAnimatedNumber:
+        """The `pointsAtY` property of `SVGFESpotLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html#pointsAtY
+        See: https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsaty
+        """
+        ...
+    @property
+    def points_at_z(self) -> SVGAnimatedNumber:
+        """The `pointsAtZ` property of `SVGFESpotLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html#pointsAtZ
+        See: https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsatz
+        """
+        ...
+    @property
+    def specular_exponent(self) -> SVGAnimatedNumber:
+        """The `specularExponent` property of `SVGFESpotLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html#specularExponent
+        See: https://dom.spec.whatwg.org/#dom-svgfespotlightelement-specularexponent
+        """
+        ...
+    @property
+    def limiting_cone_angle(self) -> SVGAnimatedNumber:
+        """The `limitingConeAngle` property of `SVGFESpotLightElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFESpotLightElement.html#limitingConeAngle
+        See: https://dom.spec.whatwg.org/#dom-svgfespotlightelement-limitingconeangle
+        """
+        ...
+
+class SVGFETileElement(SVGElement):
+    """The `SVGFETileElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFETileElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfetileelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFETileElement
+    """
+    @property
+    def in1(self) -> SVGAnimatedString:
+        """The `in1` property of `SVGFETileElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETileElement.html#in1
+        See: https://dom.spec.whatwg.org/#dom-svgfetileelement-in1
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFETileElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETileElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFETileElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETileElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFETileElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETileElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFETileElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETileElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFETileElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETileElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFETurbulenceElement(SVGElement):
+    """The `SVGFETurbulenceElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfeturbulenceelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFETurbulenceElement
+    """
+    SVG_TURBULENCE_TYPE_UNKNOWN: Final = 0
+    SVG_TURBULENCE_TYPE_FRACTALNOISE: Final = 1
+    SVG_TURBULENCE_TYPE_TURBULENCE: Final = 2
+    SVG_STITCHTYPE_UNKNOWN: Final = 0
+    SVG_STITCHTYPE_STITCH: Final = 1
+    SVG_STITCHTYPE_NOSTITCH: Final = 2
+    @property
+    def base_frequency_x(self) -> SVGAnimatedNumber:
+        """The `baseFrequencyX` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#baseFrequencyX
+        See: https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-basefrequencyx
+        """
+        ...
+    @property
+    def base_frequency_y(self) -> SVGAnimatedNumber:
+        """The `baseFrequencyY` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#baseFrequencyY
+        See: https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-basefrequencyy
+        """
+        ...
+    @property
+    def num_octaves(self) -> SVGAnimatedInteger:
+        """The `numOctaves` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#numOctaves
+        See: https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-numoctaves
+        """
+        ...
+    @property
+    def seed(self) -> SVGAnimatedNumber:
+        """The `seed` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#seed
+        See: https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-seed
+        """
+        ...
+    @property
+    def stitch_tiles(self) -> SVGAnimatedEnumeration:
+        """The `stitchTiles` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#stitchTiles
+        See: https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-stitchtiles
+        """
+        ...
+    @property
+    def type(self) -> SVGAnimatedEnumeration:
+        """The `type` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#type
+        See: https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-type
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+        """
+        ...
+    @property
+    def result(self) -> SVGAnimatedString:
+        """The `result` property of `SVGFETurbulenceElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFETurbulenceElement.html#result
+        See: https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+        """
+        ...
+
+class SVGFilterElement(SVGElement):
+    """The `SVGFilterElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGFilterElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgfilterelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFilterElement
+    """
+    @property
+    def filter_units(self) -> SVGAnimatedEnumeration:
+        """The `filterUnits` property of `SVGFilterElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFilterElement.html#filterUnits
+        See: https://dom.spec.whatwg.org/#dom-svgfilterelement-filterunits
+        """
+        ...
+    @property
+    def primitive_units(self) -> SVGAnimatedEnumeration:
+        """The `primitiveUnits` property of `SVGFilterElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFilterElement.html#primitiveUnits
+        See: https://dom.spec.whatwg.org/#dom-svgfilterelement-primitiveunits
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGFilterElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFilterElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgfilterelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGFilterElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFilterElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgfilterelement-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGFilterElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFilterElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgfilterelement-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGFilterElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFilterElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgfilterelement-height
+        """
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGFilterElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGFilterElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGGradientElement(SVGElement):
+    """The `SVGGradientElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGGradientElement.html
+    See: https://dom.spec.whatwg.org/#interface-svggradientelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGradientElement
+    """
+    SVG_SPREADMETHOD_UNKNOWN: Final = 0
+    SVG_SPREADMETHOD_PAD: Final = 1
+    SVG_SPREADMETHOD_REFLECT: Final = 2
+    SVG_SPREADMETHOD_REPEAT: Final = 3
+    @property
+    def gradient_units(self) -> SVGAnimatedEnumeration:
+        """The `gradientUnits` property of `SVGGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGradientElement.html#gradientUnits
+        See: https://dom.spec.whatwg.org/#dom-svggradientelement-gradientunits
+        """
+        ...
+    @property
+    def gradient_transform(self) -> SVGAnimatedTransformList:
+        """The `gradientTransform` property of `SVGGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGradientElement.html#gradientTransform
+        See: https://dom.spec.whatwg.org/#dom-svggradientelement-gradienttransform
+        """
+        ...
+    @property
+    def spread_method(self) -> SVGAnimatedEnumeration:
+        """The `spreadMethod` property of `SVGGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGradientElement.html#spreadMethod
+        See: https://dom.spec.whatwg.org/#dom-svggradientelement-spreadmethod
+        """
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGradientElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGGraphicsElement(SVGElement):
+    """Anything in a drawing that can be drawn: shapes, text, pictures and groups.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGGraphicsElement.html
+    See: https://dom.spec.whatwg.org/#interface-svggraphicselement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement
+    """
+    @property
+    def transform(self) -> SVGAnimatedTransformList:
+        """The `transform` property of `SVGGraphicsElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGraphicsElement.html#transform
+        See: https://dom.spec.whatwg.org/#dom-svggraphicselement-transform
+        """
+        ...
+    def get_bbox(self) -> SVGRect:
+        """The box around what it draws, in the units of the drawing.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGraphicsElement.html#getBBox
+        See: https://dom.spec.whatwg.org/#dom-svggraphicselement-getbbox
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getBBox
+        """
+        ...
+    def get_ctm(self) -> SVGMatrix | None:
+        """The transform from its own units to those of its `<svg>`, or null.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGraphicsElement.html#getCTM
+        See: https://dom.spec.whatwg.org/#dom-svggraphicselement-getctm
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getCTM
+        """
+        ...
+    def get_screen_ctm(self) -> SVGMatrix | None:
+        """The transform from its own units to those of the window, or null.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGraphicsElement.html#getScreenCTM
+        See: https://dom.spec.whatwg.org/#dom-svggraphicselement-getscreenctm
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getScreenCTM
+        """
+        ...
+    @property
+    def required_extensions(self) -> SVGStringList:
+        """The `requiredExtensions` property of `SVGGraphicsElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGraphicsElement.html#requiredExtensions
+        See: https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+        """
+        ...
+    @property
+    def system_language(self) -> SVGStringList:
+        """The `systemLanguage` property of `SVGGraphicsElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGraphicsElement.html#systemLanguage
+        See: https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+        """
+        ...
+
+class SVGMPathElement(SVGElement):
+    """The `SVGMPathElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGMPathElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgmpathelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGMPathElement
+    """
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGMPathElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMPathElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGMarkerElement(SVGElement):
+    """The `SVGMarkerElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgmarkerelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGMarkerElement
+    """
+    SVG_MARKERUNITS_UNKNOWN: Final = 0
+    SVG_MARKERUNITS_USERSPACEONUSE: Final = 1
+    SVG_MARKERUNITS_STROKEWIDTH: Final = 2
+    SVG_MARKER_ORIENT_UNKNOWN: Final = 0
+    SVG_MARKER_ORIENT_AUTO: Final = 1
+    SVG_MARKER_ORIENT_ANGLE: Final = 2
+    SVG_MARKER_ORIENT_AUTO_START_REVERSE: Final = 3
+    @property
+    def ref_x(self) -> SVGAnimatedLength:
+        """The `refX` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#refX
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-refx
+        """
+        ...
+    @property
+    def ref_y(self) -> SVGAnimatedLength:
+        """The `refY` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#refY
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-refy
+        """
+        ...
+    @property
+    def marker_units(self) -> SVGAnimatedEnumeration:
+        """The `markerUnits` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#markerUnits
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerunits
+        """
+        ...
+    @property
+    def marker_width(self) -> SVGAnimatedLength:
+        """The `markerWidth` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#markerWidth
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerwidth
+        """
+        ...
+    @property
+    def marker_height(self) -> SVGAnimatedLength:
+        """The `markerHeight` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#markerHeight
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerheight
+        """
+        ...
+    @property
+    def orient_type(self) -> SVGAnimatedEnumeration:
+        """The `orientType` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#orientType
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-orienttype
+        """
+        ...
+    @property
+    def orient_angle(self) -> SVGAnimatedAngle:
+        """The `orientAngle` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#orientAngle
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-orientangle
+        """
+        ...
+    @property
+    def orient(self) -> str:
+        """The `orient` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#orient
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-orient
+        """
+        ...
+    @orient.setter
+    def orient(self, value: str) -> None:
+        ...
+    def set_orient_to_auto(self) -> None:
+        """The `setOrientToAuto` method of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#setOrientToAuto
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-setorienttoauto
+        """
+        ...
+    def set_orient_to_angle(self, angle: SVGAngle) -> None:
+        """The `setOrientToAngle` method of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#setOrientToAngle
+        See: https://dom.spec.whatwg.org/#dom-svgmarkerelement-setorienttoangle
+        """
+        ...
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """The `viewBox` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#viewBox
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+        """
+        ...
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """The `preserveAspectRatio` property of `SVGMarkerElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMarkerElement.html#preserveAspectRatio
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+        """
+        ...
+
+class SVGMaskElement(SVGElement):
+    """The `SVGMaskElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgmaskelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGMaskElement
+    """
+    @property
+    def mask_units(self) -> SVGAnimatedEnumeration:
+        """The `maskUnits` property of `SVGMaskElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html#maskUnits
+        See: https://dom.spec.whatwg.org/#dom-svgmaskelement-maskunits
+        """
+        ...
+    @property
+    def mask_content_units(self) -> SVGAnimatedEnumeration:
+        """The `maskContentUnits` property of `SVGMaskElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html#maskContentUnits
+        See: https://dom.spec.whatwg.org/#dom-svgmaskelement-maskcontentunits
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGMaskElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgmaskelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGMaskElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgmaskelement-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGMaskElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgmaskelement-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGMaskElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgmaskelement-height
+        """
+        ...
+    @property
+    def required_extensions(self) -> SVGStringList:
+        """The `requiredExtensions` property of `SVGMaskElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html#requiredExtensions
+        See: https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+        """
+        ...
+    @property
+    def system_language(self) -> SVGStringList:
+        """The `systemLanguage` property of `SVGMaskElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGMaskElement.html#systemLanguage
+        See: https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+        """
+        ...
+
+class SVGMetadataElement(SVGElement):
+    """The `SVGMetadataElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgmetadataelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGMetadataElement
+    """
+
+class SVGPatternElement(SVGElement):
+    """The `SVGPatternElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgpatternelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPatternElement
+    """
+    @property
+    def pattern_units(self) -> SVGAnimatedEnumeration:
+        """The `patternUnits` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#patternUnits
+        See: https://dom.spec.whatwg.org/#dom-svgpatternelement-patternunits
+        """
+        ...
+    @property
+    def pattern_content_units(self) -> SVGAnimatedEnumeration:
+        """The `patternContentUnits` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#patternContentUnits
+        See: https://dom.spec.whatwg.org/#dom-svgpatternelement-patterncontentunits
+        """
+        ...
+    @property
+    def pattern_transform(self) -> SVGAnimatedTransformList:
+        """The `patternTransform` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#patternTransform
+        See: https://dom.spec.whatwg.org/#dom-svgpatternelement-patterntransform
+        """
+        ...
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgpatternelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgpatternelement-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgpatternelement-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgpatternelement-height
+        """
+        ...
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """The `viewBox` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#viewBox
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+        """
+        ...
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """The `preserveAspectRatio` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#preserveAspectRatio
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+        """
+        ...
+    @property
+    def required_extensions(self) -> SVGStringList:
+        """The `requiredExtensions` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#requiredExtensions
+        See: https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+        """
+        ...
+    @property
+    def system_language(self) -> SVGStringList:
+        """The `systemLanguage` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#systemLanguage
+        See: https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+        """
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGPatternElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPatternElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGScriptElement(SVGElement):
+    """The `SVGScriptElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGScriptElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgscriptelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGScriptElement
+    """
+    @property
+    def type(self) -> str:
+        """The `type` property of `SVGScriptElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGScriptElement.html#type
+        See: https://dom.spec.whatwg.org/#dom-svgscriptelement-type
+        """
+        ...
+    @type.setter
+    def type(self, value: str) -> None:
+        ...
+    @property
+    def cross_origin(self) -> str | None:
+        """The `crossOrigin` property of `SVGScriptElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGScriptElement.html#crossOrigin
+        See: https://dom.spec.whatwg.org/#dom-svgscriptelement-crossorigin
+        """
+        ...
+    @cross_origin.setter
+    def cross_origin(self, value: str | None) -> None:
+        ...
+    @property
+    def referrer_policy(self) -> str:
+        """The `referrerPolicy` property of `SVGScriptElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGScriptElement.html#referrerPolicy
+        See: https://dom.spec.whatwg.org/#dom-svgscriptelement-referrerpolicy
+        """
+        ...
+    @referrer_policy.setter
+    def referrer_policy(self, value: str) -> None:
+        ...
+    @property
+    def fetch_priority(self) -> str:
+        """The `fetchPriority` property of `SVGScriptElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGScriptElement.html#fetchPriority
+        See: https://dom.spec.whatwg.org/#dom-svgscriptelement-fetchpriority
+        """
+        ...
+    @fetch_priority.setter
+    def fetch_priority(self, value: str) -> None:
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGScriptElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGScriptElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGStopElement(SVGElement):
+    """The `SVGStopElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGStopElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgstopelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGStopElement
+    """
+    @property
+    def offset(self) -> SVGAnimatedNumber:
+        """The `offset` property of `SVGStopElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStopElement.html#offset
+        See: https://dom.spec.whatwg.org/#dom-svgstopelement-offset
+        """
+        ...
+
+class SVGStyleElement(SVGElement):
+    """The `SVGStyleElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGStyleElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgstyleelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGStyleElement
+    """
+    @property
+    def disabled(self) -> bool:
+        """The `disabled` property of `SVGStyleElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStyleElement.html#disabled
+        See: https://dom.spec.whatwg.org/#dom-svgstyleelement-disabled
+        """
+        ...
+    @disabled.setter
+    def disabled(self, value: bool) -> None:
+        ...
+    @property
+    def type(self) -> str:
+        """The `type` property of `SVGStyleElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStyleElement.html#type
+        See: https://dom.spec.whatwg.org/#dom-svgstyleelement-type
+        """
+        ...
+    @type.setter
+    def type(self, value: str) -> None:
+        ...
+    @property
+    def media(self) -> str:
+        """The `media` property of `SVGStyleElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStyleElement.html#media
+        See: https://dom.spec.whatwg.org/#dom-svgstyleelement-media
+        """
+        ...
+    @media.setter
+    def media(self, value: str) -> None:
+        ...
+    @property
+    def title(self) -> str:
+        """The `title` property of `SVGStyleElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStyleElement.html#title
+        See: https://dom.spec.whatwg.org/#dom-svgstyleelement-title
+        """
+        ...
+    @title.setter
+    def title(self, value: str) -> None:
+        ...
+    @property
+    def sheet(self) -> CSSStyleSheet | None:
+        """The `sheet` property of `SVGStyleElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGStyleElement.html#sheet
+        See: https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
+        """
+        ...
+
+class SVGTitleElement(SVGElement):
+    """The `SVGTitleElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgtitleelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTitleElement
+    """
+
+class SVGViewElement(SVGElement):
+    """The `SVGViewElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGViewElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgviewelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGViewElement
+    """
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """The `viewBox` property of `SVGViewElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGViewElement.html#viewBox
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+        """
+        ...
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """The `preserveAspectRatio` property of `SVGViewElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGViewElement.html#preserveAspectRatio
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+        """
+        ...
+    SVG_ZOOMANDPAN_UNKNOWN: Final = 0
+    SVG_ZOOMANDPAN_DISABLE: Final = 1
+    SVG_ZOOMANDPAN_MAGNIFY: Final = 2
+    @property
+    def zoom_and_pan(self) -> int:
+        """The `zoomAndPan` property of `SVGViewElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGViewElement.html#zoomAndPan
+        See: https://dom.spec.whatwg.org/#dom-svgzoomandpan-zoomandpan
+        """
+        ...
+    @zoom_and_pan.setter
+    def zoom_and_pan(self, value: int) -> None:
+        ...
+
+class SVGAElement(SVGGraphicsElement):
+    """The `SVGAElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgaelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAElement
+    """
+    @property
+    def target(self) -> SVGAnimatedString:
+        """The `target` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#target
+        See: https://dom.spec.whatwg.org/#dom-svgaelement-target
+        """
+        ...
+    @property
+    def hreflang(self) -> str:
+        """The `hreflang` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#hreflang
+        See: https://dom.spec.whatwg.org/#dom-svgaelement-hreflang
+        """
+        ...
+    @hreflang.setter
+    def hreflang(self, value: str) -> None:
+        ...
+    @property
+    def rel(self) -> str:
+        """The `rel` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#rel
+        See: https://dom.spec.whatwg.org/#dom-svgaelement-rel
+        """
+        ...
+    @rel.setter
+    def rel(self, value: str) -> None:
+        ...
+    @property
+    def rel_list(self) -> DOMTokenList:
+        """The `relList` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#relList
+        See: https://dom.spec.whatwg.org/#dom-svgaelement-rellist
+        """
+        ...
+    @property
+    def type(self) -> str:
+        """The `type` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#type
+        See: https://dom.spec.whatwg.org/#dom-svgaelement-type
+        """
+        ...
+    @type.setter
+    def type(self, value: str) -> None:
+        ...
+    @property
+    def download(self) -> str:
+        """The `download` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#download
+        See: https://dom.spec.whatwg.org/#dom-svgaelement-download
+        """
+        ...
+    @download.setter
+    def download(self, value: str) -> None:
+        ...
+    @property
+    def ping(self) -> str:
+        """The `ping` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#ping
+        See: https://dom.spec.whatwg.org/#dom-svgaelement-ping
+        """
+        ...
+    @ping.setter
+    def ping(self, value: str) -> None:
+        ...
+    @property
+    def referrer_policy(self) -> str:
+        """The `referrerPolicy` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#referrerPolicy
+        See: https://dom.spec.whatwg.org/#dom-svgaelement-referrerpolicy
+        """
+        ...
+    @referrer_policy.setter
+    def referrer_policy(self, value: str) -> None:
+        ...
+    @property
+    def origin(self) -> str:
+        """The `origin` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#origin
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-origin
+        """
+        ...
+    @property
+    def protocol(self) -> str:
+        """The `protocol` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#protocol
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-protocol
+        """
+        ...
+    @protocol.setter
+    def protocol(self, value: str) -> None:
+        ...
+    @property
+    def username(self) -> str:
+        """The `username` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#username
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-username
+        """
+        ...
+    @username.setter
+    def username(self, value: str) -> None:
+        ...
+    @property
+    def password(self) -> str:
+        """The `password` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#password
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-password
+        """
+        ...
+    @password.setter
+    def password(self, value: str) -> None:
+        ...
+    @property
+    def host(self) -> str:
+        """The `host` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#host
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-host
+        """
+        ...
+    @host.setter
+    def host(self, value: str) -> None:
+        ...
+    @property
+    def hostname(self) -> str:
+        """The `hostname` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#hostname
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hostname
+        """
+        ...
+    @hostname.setter
+    def hostname(self, value: str) -> None:
+        ...
+    @property
+    def port(self) -> str:
+        """The `port` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#port
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-port
+        """
+        ...
+    @port.setter
+    def port(self, value: str) -> None:
+        ...
+    @property
+    def pathname(self) -> str:
+        """The `pathname` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#pathname
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-pathname
+        """
+        ...
+    @pathname.setter
+    def pathname(self, value: str) -> None:
+        ...
+    @property
+    def search(self) -> str:
+        """The `search` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#search
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-search
+        """
+        ...
+    @search.setter
+    def search(self, value: str) -> None:
+        ...
+    @property
+    def hash(self) -> str:
+        """The `hash` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#hash
+        See: https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hash
+        """
+        ...
+    @hash.setter
+    def hash(self, value: str) -> None:
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGAElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGAElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGAnimateElement(SVGAnimationElement):
+    """The `SVGAnimateElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svganimateelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateElement
+    """
+
+class SVGAnimateMotionElement(SVGAnimationElement):
+    """The `SVGAnimateMotionElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatemotionelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateMotionElement
+    """
+
+class SVGAnimateTransformElement(SVGAnimationElement):
+    """The `SVGAnimateTransformElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svganimatetransformelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateTransformElement
+    """
+
+class SVGDefsElement(SVGGraphicsElement):
+    """The `SVGDefsElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgdefselement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGDefsElement
+    """
+
+class SVGFEFuncAElement(SVGComponentTransferFunctionElement):
+    """The `SVGFEFuncAElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgfefuncaelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncAElement
+    """
+
+class SVGFEFuncBElement(SVGComponentTransferFunctionElement):
+    """The `SVGFEFuncBElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgfefuncbelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncBElement
+    """
+
+class SVGFEFuncGElement(SVGComponentTransferFunctionElement):
+    """The `SVGFEFuncGElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgfefuncgelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncGElement
+    """
+
+class SVGFEFuncRElement(SVGComponentTransferFunctionElement):
+    """The `SVGFEFuncRElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgfefuncrelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncRElement
+    """
+
+class SVGForeignObjectElement(SVGGraphicsElement):
+    """The `SVGForeignObjectElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGForeignObjectElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgforeignobjectelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGForeignObjectElement
+    """
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGForeignObjectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGForeignObjectElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGForeignObjectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGForeignObjectElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGForeignObjectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGForeignObjectElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGForeignObjectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGForeignObjectElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-height
+        """
+        ...
+
+class SVGGElement(SVGGraphicsElement):
+    """The `SVGGElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svggelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGElement
+    """
+
+class SVGGeometryElement(SVGGraphicsElement):
+    """A shape of a drawing. It knows how long its line is, also when nothing draws it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGGeometryElement.html
+    See: https://dom.spec.whatwg.org/#interface-svggeometryelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement
+    """
+    @property
+    def path_length(self) -> SVGAnimatedNumber:
+        """The `pathLength` property of `SVGGeometryElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGeometryElement.html#pathLength
+        See: https://dom.spec.whatwg.org/#dom-svggeometryelement-pathlength
+        """
+        ...
+    def is_point_in_fill(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> bool:
+        """Whether a point is inside the shape.
+
+        Not finished: it answers without the layout, also in a window with the Layout engine.
+
+        Raises: `margen.NotSupportedError`: only the code that paints knows this.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGeometryElement.html#isPointInFill
+        See: https://dom.spec.whatwg.org/#dom-svggeometryelement-ispointinfill
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/isPointInFill
+        """
+        ...
+    def is_point_in_stroke(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> bool:
+        """Whether a point is on the line, as wide as it is drawn.
+
+        Not finished: it answers without the layout, also in a window with the Layout engine.
+
+        Raises: `margen.NotSupportedError`: only the code that paints knows this.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGeometryElement.html#isPointInStroke
+        See: https://dom.spec.whatwg.org/#dom-svggeometryelement-ispointinstroke
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/isPointInStroke
+        """
+        ...
+    def get_total_length(self) -> float:
+        """The `getTotalLength` method of `SVGGeometryElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGeometryElement.html#getTotalLength
+        See: https://dom.spec.whatwg.org/#dom-svggeometryelement-gettotallength
+        """
+        ...
+    def get_point_at_length(self, distance: float) -> SVGPoint:
+        """The `getPointAtLength` method of `SVGGeometryElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGGeometryElement.html#getPointAtLength
+        See: https://dom.spec.whatwg.org/#dom-svggeometryelement-getpointatlength
+        """
+        ...
+
+class SVGImageElement(SVGGraphicsElement):
+    """The `SVGImageElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgimageelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGImageElement
+    """
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgimageelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgimageelement-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgimageelement-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgimageelement-height
+        """
+        ...
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """The `preserveAspectRatio` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#preserveAspectRatio
+        See: https://dom.spec.whatwg.org/#dom-svgimageelement-preserveaspectratio
+        """
+        ...
+    @property
+    def cross_origin(self) -> str | None:
+        """The `crossOrigin` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#crossOrigin
+        See: https://dom.spec.whatwg.org/#dom-svgimageelement-crossorigin
+        """
+        ...
+    @cross_origin.setter
+    def cross_origin(self, value: str | None) -> None:
+        ...
+    @property
+    def referrer_policy(self) -> str:
+        """The `referrerPolicy` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#referrerPolicy
+        See: https://dom.spec.whatwg.org/#dom-svgimageelement-referrerpolicy
+        """
+        ...
+    @referrer_policy.setter
+    def referrer_policy(self, value: str) -> None:
+        ...
+    @property
+    def fetch_priority(self) -> str:
+        """The `fetchPriority` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#fetchPriority
+        See: https://dom.spec.whatwg.org/#dom-svgimageelement-fetchpriority
+        """
+        ...
+    @fetch_priority.setter
+    def fetch_priority(self, value: str) -> None:
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGImageElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGImageElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGLinearGradientElement(SVGGradientElement):
+    """The `SVGLinearGradientElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGLinearGradientElement.html
+    See: https://dom.spec.whatwg.org/#interface-svglineargradientelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGLinearGradientElement
+    """
+    @property
+    def x1(self) -> SVGAnimatedLength:
+        """The `x1` property of `SVGLinearGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLinearGradientElement.html#x1
+        See: https://dom.spec.whatwg.org/#dom-svglineargradientelement-x1
+        """
+        ...
+    @property
+    def y1(self) -> SVGAnimatedLength:
+        """The `y1` property of `SVGLinearGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLinearGradientElement.html#y1
+        See: https://dom.spec.whatwg.org/#dom-svglineargradientelement-y1
+        """
+        ...
+    @property
+    def x2(self) -> SVGAnimatedLength:
+        """The `x2` property of `SVGLinearGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLinearGradientElement.html#x2
+        See: https://dom.spec.whatwg.org/#dom-svglineargradientelement-x2
+        """
+        ...
+    @property
+    def y2(self) -> SVGAnimatedLength:
+        """The `y2` property of `SVGLinearGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLinearGradientElement.html#y2
+        See: https://dom.spec.whatwg.org/#dom-svglineargradientelement-y2
+        """
+        ...
+
+class SVGRadialGradientElement(SVGGradientElement):
+    """The `SVGRadialGradientElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGRadialGradientElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgradialgradientelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGRadialGradientElement
+    """
+    @property
+    def cx(self) -> SVGAnimatedLength:
+        """The `cx` property of `SVGRadialGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRadialGradientElement.html#cx
+        See: https://dom.spec.whatwg.org/#dom-svgradialgradientelement-cx
+        """
+        ...
+    @property
+    def cy(self) -> SVGAnimatedLength:
+        """The `cy` property of `SVGRadialGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRadialGradientElement.html#cy
+        See: https://dom.spec.whatwg.org/#dom-svgradialgradientelement-cy
+        """
+        ...
+    @property
+    def r(self) -> SVGAnimatedLength:
+        """The `r` property of `SVGRadialGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRadialGradientElement.html#r
+        See: https://dom.spec.whatwg.org/#dom-svgradialgradientelement-r
+        """
+        ...
+    @property
+    def fx(self) -> SVGAnimatedLength:
+        """The `fx` property of `SVGRadialGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRadialGradientElement.html#fx
+        See: https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fx
+        """
+        ...
+    @property
+    def fy(self) -> SVGAnimatedLength:
+        """The `fy` property of `SVGRadialGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRadialGradientElement.html#fy
+        See: https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fy
+        """
+        ...
+    @property
+    def fr(self) -> SVGAnimatedLength:
+        """The `fr` property of `SVGRadialGradientElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRadialGradientElement.html#fr
+        See: https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fr
+        """
+        ...
+
+class SVGSVGElement(SVGGraphicsElement):
+    """An `<svg>` in the page, or the root of a file with a drawing.
+
+    Example:
+    ```python
+    drawing = document.query_selector("svg")
+    ```
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgsvgelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement
+    """
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-height
+        """
+        ...
+    @property
+    def current_scale(self) -> float:
+        """The `currentScale` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#currentScale
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-currentscale
+        """
+        ...
+    @current_scale.setter
+    def current_scale(self, value: float) -> None:
+        ...
+    @property
+    def current_translate(self) -> SVGPoint:
+        """The `currentTranslate` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#currentTranslate
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-currenttranslate
+        """
+        ...
+    def get_intersection_list(self, rect: SVGRect, reference_element: SVGElement | None) -> NodeList:
+        """The elements that touch a rectangle.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        found = drawing.get_intersection_list(rect, None)
+        count = found.length
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#getIntersectionList
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-getintersectionlist
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/getIntersectionList
+        """
+        ...
+    def get_enclosure_list(self, rect: SVGRect, reference_element: SVGElement | None) -> NodeList:
+        """The elements that lie inside a rectangle.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        found = drawing.get_enclosure_list(rect, None)
+        count = found.length
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#getEnclosureList
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-getenclosurelist
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/getEnclosureList
+        """
+        ...
+    def check_intersection(self, element: SVGElement, rect: SVGRect) -> bool:
+        """Whether an element touches a rectangle.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        yes = drawing.check_intersection(element, rect)
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#checkIntersection
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-checkintersection
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/checkIntersection
+        """
+        ...
+    def check_enclosure(self, element: SVGElement, rect: SVGRect) -> bool:
+        """Whether an element lies inside a rectangle.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        yes = drawing.check_enclosure(element, rect)
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#checkEnclosure
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-checkenclosure
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/checkEnclosure
+        """
+        ...
+    def deselect_all(self) -> None:
+        """The `deselectAll` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#deselectAll
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-deselectall
+        """
+        ...
+    def create_svg_number(self) -> SVGNumber:
+        """The `createSVGNumber` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#createSVGNumber
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgnumber
+        """
+        ...
+    def create_svg_length(self) -> SVGLength:
+        """The `createSVGLength` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#createSVGLength
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvglength
+        """
+        ...
+    def create_svg_angle(self) -> SVGAngle:
+        """The `createSVGAngle` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#createSVGAngle
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgangle
+        """
+        ...
+    def create_svg_point(self) -> SVGPoint:
+        """The `createSVGPoint` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#createSVGPoint
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgpoint
+        """
+        ...
+    def create_svg_matrix(self) -> SVGMatrix:
+        """The `createSVGMatrix` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#createSVGMatrix
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgmatrix
+        """
+        ...
+    def create_svg_rect(self) -> SVGRect:
+        """The `createSVGRect` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#createSVGRect
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgrect
+        """
+        ...
+    def create_svg_transform(self) -> SVGTransform:
+        """The `createSVGTransform` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#createSVGTransform
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgtransform
+        """
+        ...
+    def create_svg_transform_from_matrix(self, *, a: float | None = None, b: float | None = None, c: float | None = None, d: float | None = None, e: float | None = None, f: float | None = None, m11: float | None = None, m12: float | None = None, m21: float | None = None, m22: float | None = None, m41: float | None = None, m42: float | None = None) -> SVGTransform:
+        """The `createSVGTransformFromMatrix` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#createSVGTransformFromMatrix
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgtransformfrommatrix
+        """
+        ...
+    def get_element_by_id(self, element_id: str) -> Element | None:
+        """The `getElementById` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#getElementById
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-getelementbyid
+        """
+        ...
+    def suspend_redraw(self, max_wait_milliseconds: int) -> int:
+        """The `suspendRedraw` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#suspendRedraw
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-suspendredraw
+        """
+        ...
+    def unsuspend_redraw(self, suspend_handle_id: int) -> None:
+        """The `unsuspendRedraw` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#unsuspendRedraw
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-unsuspendredraw
+        """
+        ...
+    def unsuspend_redraw_all(self) -> None:
+        """The `unsuspendRedrawAll` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#unsuspendRedrawAll
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-unsuspendredrawall
+        """
+        ...
+    def force_redraw(self) -> None:
+        """The `forceRedraw` method of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#forceRedraw
+        See: https://dom.spec.whatwg.org/#dom-svgsvgelement-forceredraw
+        """
+        ...
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """The `viewBox` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#viewBox
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+        """
+        ...
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """The `preserveAspectRatio` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#preserveAspectRatio
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+        """
+        ...
+    SVG_ZOOMANDPAN_UNKNOWN: Final = 0
+    SVG_ZOOMANDPAN_DISABLE: Final = 1
+    SVG_ZOOMANDPAN_MAGNIFY: Final = 2
+    @property
+    def zoom_and_pan(self) -> int:
+        """The `zoomAndPan` property of `SVGSVGElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSVGElement.html#zoomAndPan
+        See: https://dom.spec.whatwg.org/#dom-svgzoomandpan-zoomandpan
+        """
+        ...
+    @zoom_and_pan.setter
+    def zoom_and_pan(self, value: int) -> None:
+        ...
+
+class SVGSetElement(SVGAnimationElement):
+    """The `SVGSetElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgsetelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGSetElement
+    """
+
+class SVGSwitchElement(SVGGraphicsElement):
+    """The `SVGSwitchElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgswitchelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGSwitchElement
+    """
+
+class SVGSymbolElement(SVGGraphicsElement):
+    """The `SVGSymbolElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGSymbolElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgsymbolelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGSymbolElement
+    """
+    @property
+    def view_box(self) -> SVGAnimatedRect:
+        """The `viewBox` property of `SVGSymbolElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSymbolElement.html#viewBox
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+        """
+        ...
+    @property
+    def preserve_aspect_ratio(self) -> SVGAnimatedPreserveAspectRatio:
+        """The `preserveAspectRatio` property of `SVGSymbolElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGSymbolElement.html#preserveAspectRatio
+        See: https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+        """
+        ...
+
+class SVGTextContentElement(SVGGraphicsElement):
+    """Text of a drawing. Its letters have a place only when the drawing is laid out.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgtextcontentelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement
+    """
+    LENGTHADJUST_UNKNOWN: Final = 0
+    LENGTHADJUST_SPACING: Final = 1
+    LENGTHADJUST_SPACINGANDGLYPHS: Final = 2
+    @property
+    def text_length(self) -> SVGAnimatedLength:
+        """The `textLength` property of `SVGTextContentElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#textLength
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-textlength
+        """
+        ...
+    @property
+    def length_adjust(self) -> SVGAnimatedEnumeration:
+        """The `lengthAdjust` property of `SVGTextContentElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#lengthAdjust
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust
+        """
+        ...
+    def get_number_of_chars(self) -> int:
+        """How many letters are drawn.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#getNumberOfChars
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getnumberofchars
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getNumberOfChars
+        """
+        ...
+    def get_computed_text_length(self) -> float:
+        """How long the text is.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#getComputedTextLength
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getcomputedtextlength
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getComputedTextLength
+        """
+        ...
+    def get_sub_string_length(self, charnum: int, nchars: int) -> float:
+        """How long a part of the text is.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        length = text.get_sub_string_length(0, 2)
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#getSubStringLength
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getsubstringlength
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getSubStringLength
+        """
+        ...
+    def get_start_position_of_char(self, charnum: int) -> SVGPoint:
+        """Where a letter starts.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        point = text.get_start_position_of_char(0)
+        x = point.x
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#getStartPositionOfChar
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getstartpositionofchar
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getStartPositionOfChar
+        """
+        ...
+    def get_end_position_of_char(self, charnum: int) -> SVGPoint:
+        """Where a letter ends.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        point = text.get_end_position_of_char(0)
+        x = point.x
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#getEndPositionOfChar
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getendpositionofchar
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getEndPositionOfChar
+        """
+        ...
+    def get_extent_of_char(self, charnum: int) -> SVGRect:
+        """The box around a letter.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        box = text.get_extent_of_char(0)
+        width = box.width
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#getExtentOfChar
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getextentofchar
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getExtentOfChar
+        """
+        ...
+    def get_rotation_of_char(self, charnum: int) -> float:
+        """How far a letter is turned, in degrees.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        angle = text.get_rotation_of_char(0)
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#getRotationOfChar
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getrotationofchar
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getRotationOfChar
+        """
+        ...
+    def get_char_num_at_position(self, *, x: float = 0, y: float = 0, z: float = 0, w: float = 1) -> int:
+        """The position of the letter at a point, or -1.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#getCharNumAtPosition
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getcharnumatposition
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getCharNumAtPosition
+        """
+        ...
+    def select_sub_string(self, charnum: int, nchars: int) -> None:
+        """Selects a part of the text.
+
+        Needs the Layout engine (and Style) in the window.
+
+        Raises: `margen.NotSupportedError` as long as the Layout engine does not lay out drawings.
+
+        Example:
+        ```python
+        text.select_sub_string(0, 2)
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextContentElement.html#selectSubString
+        See: https://dom.spec.whatwg.org/#dom-svgtextcontentelement-selectsubstring
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/selectSubString
+        """
+        ...
+
+class SVGUseElement(SVGGraphicsElement):
+    """The `SVGUseElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGUseElement.html
+    See: https://dom.spec.whatwg.org/#interface-svguseelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGUseElement
+    """
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGUseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGUseElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svguseelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGUseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGUseElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svguseelement-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGUseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGUseElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svguseelement-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGUseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGUseElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svguseelement-height
+        """
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGUseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGUseElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGCircleElement(SVGGeometryElement):
+    """The `SVGCircleElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGCircleElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgcircleelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGCircleElement
+    """
+    @property
+    def cx(self) -> SVGAnimatedLength:
+        """The `cx` property of `SVGCircleElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGCircleElement.html#cx
+        See: https://dom.spec.whatwg.org/#dom-svgcircleelement-cx
+        """
+        ...
+    @property
+    def cy(self) -> SVGAnimatedLength:
+        """The `cy` property of `SVGCircleElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGCircleElement.html#cy
+        See: https://dom.spec.whatwg.org/#dom-svgcircleelement-cy
+        """
+        ...
+    @property
+    def r(self) -> SVGAnimatedLength:
+        """The `r` property of `SVGCircleElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGCircleElement.html#r
+        See: https://dom.spec.whatwg.org/#dom-svgcircleelement-r
+        """
+        ...
+
+class SVGEllipseElement(SVGGeometryElement):
+    """The `SVGEllipseElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGEllipseElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgellipseelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGEllipseElement
+    """
+    @property
+    def cx(self) -> SVGAnimatedLength:
+        """The `cx` property of `SVGEllipseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGEllipseElement.html#cx
+        See: https://dom.spec.whatwg.org/#dom-svgellipseelement-cx
+        """
+        ...
+    @property
+    def cy(self) -> SVGAnimatedLength:
+        """The `cy` property of `SVGEllipseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGEllipseElement.html#cy
+        See: https://dom.spec.whatwg.org/#dom-svgellipseelement-cy
+        """
+        ...
+    @property
+    def rx(self) -> SVGAnimatedLength:
+        """The `rx` property of `SVGEllipseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGEllipseElement.html#rx
+        See: https://dom.spec.whatwg.org/#dom-svgellipseelement-rx
+        """
+        ...
+    @property
+    def ry(self) -> SVGAnimatedLength:
+        """The `ry` property of `SVGEllipseElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGEllipseElement.html#ry
+        See: https://dom.spec.whatwg.org/#dom-svgellipseelement-ry
+        """
+        ...
+
+class SVGLineElement(SVGGeometryElement):
+    """The `SVGLineElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGLineElement.html
+    See: https://dom.spec.whatwg.org/#interface-svglineelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGLineElement
+    """
+    @property
+    def x1(self) -> SVGAnimatedLength:
+        """The `x1` property of `SVGLineElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLineElement.html#x1
+        See: https://dom.spec.whatwg.org/#dom-svglineelement-x1
+        """
+        ...
+    @property
+    def y1(self) -> SVGAnimatedLength:
+        """The `y1` property of `SVGLineElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLineElement.html#y1
+        See: https://dom.spec.whatwg.org/#dom-svglineelement-y1
+        """
+        ...
+    @property
+    def x2(self) -> SVGAnimatedLength:
+        """The `x2` property of `SVGLineElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLineElement.html#x2
+        See: https://dom.spec.whatwg.org/#dom-svglineelement-x2
+        """
+        ...
+    @property
+    def y2(self) -> SVGAnimatedLength:
+        """The `y2` property of `SVGLineElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGLineElement.html#y2
+        See: https://dom.spec.whatwg.org/#dom-svglineelement-y2
+        """
+        ...
+
+class SVGPathElement(SVGGeometryElement):
+    """A `<path>`: a line of any form.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGPathElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgpathelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement
+    """
+    def get_path_data(self, *, normalize: bool = False) -> list[SVGPathSegment]:
+        """The commands of the path, each with its letter and its numbers.
+
+        They are as the `d` attribute has them. With `normalize` set there are only `M`, `L`, `C` and `Z`: other curves and
+        arcs become `C`, and the numbers count from the corner of the drawing. If the attribute has a mistake, you get what
+        comes before it.
+
+        Returns: the commands, in order.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPathElement.html#getPathData
+        See: https://dom.spec.whatwg.org/#dom-svgpathelement-getpathdata
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/getPathData
+        """
+        ...
+    def set_path_data(self, path_data: Sequence[SVGPathSegment]) -> None:
+        """Writes the path from commands.
+
+        An unknown letter, or a command with too few or too many numbers, ends the path there. An empty path removes the `d`
+        attribute.
+
+        Example:
+        ```python
+        path.set_path_data([{"type": "M", "values": [0, 0]}, {"type": "L", "values": [10, 5]}])
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPathElement.html#setPathData
+        See: https://dom.spec.whatwg.org/#dom-svgpathelement-setpathdata
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/setPathData
+        """
+        ...
+    def get_path_segment_at_length(self, distance: float) -> SVGPathSegment | None:
+        """The command that draws the point at a distance from the start of the path.
+
+        Returns: the command, or null for an empty path.
+
+        Example:
+        ```python
+        command = path.get_path_segment_at_length(20)
+        if command:
+            letter = command["type"]
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPathElement.html#getPathSegmentAtLength
+        See: https://dom.spec.whatwg.org/#dom-svgpathelement-getpathsegmentatlength
+        See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/getPathSegmentAtLength
+        """
+        ...
+
+class SVGPolygonElement(SVGGeometryElement):
+    """The `SVGPolygonElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGPolygonElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgpolygonelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPolygonElement
+    """
+    @property
+    def points(self) -> SVGPointList:
+        """The `points` property of `SVGPolygonElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPolygonElement.html#points
+        See: https://dom.spec.whatwg.org/#dom-svgpolygonelement-points
+        """
+        ...
+    @property
+    def animated_points(self) -> SVGPointList:
+        """The `animatedPoints` property of `SVGPolygonElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPolygonElement.html#animatedPoints
+        See: https://dom.spec.whatwg.org/#dom-svgpolygonelement-animatedpoints
+        """
+        ...
+
+class SVGPolylineElement(SVGGeometryElement):
+    """The `SVGPolylineElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGPolylineElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgpolylineelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGPolylineElement
+    """
+    @property
+    def points(self) -> SVGPointList:
+        """The `points` property of `SVGPolylineElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPolylineElement.html#points
+        See: https://dom.spec.whatwg.org/#dom-svgpolylineelement-points
+        """
+        ...
+    @property
+    def animated_points(self) -> SVGPointList:
+        """The `animatedPoints` property of `SVGPolylineElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGPolylineElement.html#animatedPoints
+        See: https://dom.spec.whatwg.org/#dom-svgpolylineelement-animatedpoints
+        """
+        ...
+
+class SVGRectElement(SVGGeometryElement):
+    """The `SVGRectElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGRectElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgrectelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGRectElement
+    """
+    @property
+    def x(self) -> SVGAnimatedLength:
+        """The `x` property of `SVGRectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRectElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgrectelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLength:
+        """The `y` property of `SVGRectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRectElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgrectelement-y
+        """
+        ...
+    @property
+    def width(self) -> SVGAnimatedLength:
+        """The `width` property of `SVGRectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRectElement.html#width
+        See: https://dom.spec.whatwg.org/#dom-svgrectelement-width
+        """
+        ...
+    @property
+    def height(self) -> SVGAnimatedLength:
+        """The `height` property of `SVGRectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRectElement.html#height
+        See: https://dom.spec.whatwg.org/#dom-svgrectelement-height
+        """
+        ...
+    @property
+    def rx(self) -> SVGAnimatedLength:
+        """The `rx` property of `SVGRectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRectElement.html#rx
+        See: https://dom.spec.whatwg.org/#dom-svgrectelement-rx
+        """
+        ...
+    @property
+    def ry(self) -> SVGAnimatedLength:
+        """The `ry` property of `SVGRectElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGRectElement.html#ry
+        See: https://dom.spec.whatwg.org/#dom-svgrectelement-ry
+        """
+        ...
+
+class SVGTextPathElement(SVGTextContentElement):
+    """The `SVGTextPathElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGTextPathElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgtextpathelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextPathElement
+    """
+    TEXTPATH_METHODTYPE_UNKNOWN: Final = 0
+    TEXTPATH_METHODTYPE_ALIGN: Final = 1
+    TEXTPATH_METHODTYPE_STRETCH: Final = 2
+    TEXTPATH_SPACINGTYPE_UNKNOWN: Final = 0
+    TEXTPATH_SPACINGTYPE_AUTO: Final = 1
+    TEXTPATH_SPACINGTYPE_EXACT: Final = 2
+    @property
+    def start_offset(self) -> SVGAnimatedLength:
+        """The `startOffset` property of `SVGTextPathElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPathElement.html#startOffset
+        See: https://dom.spec.whatwg.org/#dom-svgtextpathelement-startoffset
+        """
+        ...
+    @property
+    def method(self) -> SVGAnimatedEnumeration:
+        """The `method` property of `SVGTextPathElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPathElement.html#method
+        See: https://dom.spec.whatwg.org/#dom-svgtextpathelement-method
+        """
+        ...
+    @property
+    def spacing(self) -> SVGAnimatedEnumeration:
+        """The `spacing` property of `SVGTextPathElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPathElement.html#spacing
+        See: https://dom.spec.whatwg.org/#dom-svgtextpathelement-spacing
+        """
+        ...
+    TEXTPATH_SIDETYPE_UNKNOWN: Final = 0
+    TEXTPATH_SIDETYPE_LEFT: Final = 1
+    TEXTPATH_SIDETYPE_RIGHT: Final = 2
+    @property
+    def side(self) -> SVGAnimatedEnumeration:
+        """The `side` property of `SVGTextPathElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPathElement.html#side
+        See: https://dom.spec.whatwg.org/#dom-svgtextpathelement-side
+        """
+        ...
+    @property
+    def href(self) -> SVGAnimatedString:
+        """The `href` property of `SVGTextPathElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPathElement.html#href
+        See: https://dom.spec.whatwg.org/#dom-svgurireference-href
+        """
+        ...
+
+class SVGTextPositioningElement(SVGTextContentElement):
+    """The `SVGTextPositioningElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/SVGTextPositioningElement.html
+    See: https://dom.spec.whatwg.org/#interface-svgtextpositioningelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextPositioningElement
+    """
+    @property
+    def x(self) -> SVGAnimatedLengthList:
+        """The `x` property of `SVGTextPositioningElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPositioningElement.html#x
+        See: https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-x
+        """
+        ...
+    @property
+    def y(self) -> SVGAnimatedLengthList:
+        """The `y` property of `SVGTextPositioningElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPositioningElement.html#y
+        See: https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-y
+        """
+        ...
+    @property
+    def dx(self) -> SVGAnimatedLengthList:
+        """The `dx` property of `SVGTextPositioningElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPositioningElement.html#dx
+        See: https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-dx
+        """
+        ...
+    @property
+    def dy(self) -> SVGAnimatedLengthList:
+        """The `dy` property of `SVGTextPositioningElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPositioningElement.html#dy
+        See: https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-dy
+        """
+        ...
+    @property
+    def rotate(self) -> SVGAnimatedNumberList:
+        """The `rotate` property of `SVGTextPositioningElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/SVGTextPositioningElement.html#rotate
+        See: https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-rotate
+        """
+        ...
+
+class SVGTSpanElement(SVGTextPositioningElement):
+    """The `SVGTSpanElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgtspanelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTSpanElement
+    """
+
+class SVGTextElement(SVGTextPositioningElement):
+    """The `SVGTextElement` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/status.html
+    See: https://dom.spec.whatwg.org/#interface-svgtextelement
+    See: https://developer.mozilla.org/en-US/docs/Web/API/SVGTextElement
     """

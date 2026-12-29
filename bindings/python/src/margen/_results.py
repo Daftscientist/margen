@@ -21,6 +21,11 @@ def copy_string(value: OwnedString) -> str:
     return copy_nullable_string(value) or ""
 
 
+def copy_numbers(array: Array) -> list:
+    """The numbers in a list that something else owns."""
+    return ctypes.cast(array.items, POINTER(ctypes.c_double))[: array.len] if array.len else []
+
+
 def copy_union(union: UnionType, value):
     """The Python value of a union inside a returned dictionary, which stays the owner of a string in it."""
     if value.tag < 0:

@@ -133,7 +133,7 @@ pub struct Api {
 /// `margen` holds `Window` and the DOM).
 pub fn package_of_group(g: Group) -> String {
     match groups::info(g).crate_name {
-        "domtree" | "markdom" => "margen".to_string(),
+        "domtree" | "markdom" | "svgdom" => "margen".to_string(),
         other => format!("margen-{other}"),
     }
 }
