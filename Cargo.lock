@@ -21,6 +21,7 @@ dependencies = [
 name = "animtimeline"
 version = "0.0.1"
 dependencies = [
+ "boxlayout",
  "cc",
  "cssparse",
  "cssstyle",
@@ -32,6 +33,7 @@ dependencies = [
  "markdom",
  "resload",
  "svgdom",
+ "textshape",
 ]
 
 [[package]]
