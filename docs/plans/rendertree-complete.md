@@ -14,34 +14,44 @@ A tree that was updated must be the tree that a new document with the same conte
 
 | Limit | Cause | Result |
 |---|---|---|
-| `::first-letter` after a change (31 of 100 series) | `RenderBlock::firstLetterAndContainer` stops at the first letter's box that is already there and does not ask whether a new tree would choose the same text | in work |
-| A list marker in another box than in a new document (4 of 100 series) | The place of a marker is looked for with the marker and its old anonymous block still in the tree, and a counter in `::before` counts as nothing until its text is there | in work |
-| A counter that is one too high (1 of 100 series) | A counter node keeps its place in the tree of counters when the scope around it changes | in work |
-| A space that is missing after a block leaves (8 of 199 series) | A space gets no renderer after a block. When the block leaves, nothing looks at the space again | in work |
-| A floating or absolutely positioned box beside the text it belongs to (8 of 199 series, two pages) | The tree builder puts such a box beside the anonymous block of the text, where a new tree has it inside | in work |
-| Texts on both sides of a block that begins to float stay on two lines (1 of 199 series) | `removeAnonymousWrappersForInlineChildrenIfNeeded` looks at the first child of each anonymous block only | in work |
-| Two anonymous tables, rows or cells where a new document has one (3 of 100 series) | Anonymous table parts are joined when a cell leaves between them, and not when another box or a comment does | in work |
-| An anonymous cell and row around white space only (2 of 100 series) | Nothing removes an anonymous table part when the last thing that needed it leaves | in work |
+| `::first-letter` after a change (31 of 100 series) | `RenderBlock::firstLetterAndContainer` stops at the first letter's box that is already there and does not ask whether a new tree would choose the same text | **fixed**: `updateMarkersAndFirstLettersAround` looks for the first letter again after each change and drops the box when a new tree would choose another text. The style comes from the block when the box around the text has none |
+| A list marker in another box than in a new document (4 of 100 series) | The place of a marker is looked for with the marker and its old anonymous block still in the tree, and a counter in `::before` counts as nothing until its text is there | **fixed**: the place is looked for as if the marker was not in the tree, and a counter counts as the content it will be. Markers of nested items on one line are told apart |
+| A counter that is one too high (1 of 100 series) | A counter node keeps its place in the tree of counters when the scope around it changes | **fixed**: the counters are numbered again when a node leaves and when the scope around them changes |
+| A space that is missing after a block leaves (8 of 199 series) | A space gets no renderer after a block. When the block leaves, nothing looks at the space again | **fixed**: `RenderTreeWhiteSpace` looks at the white space after a box that comes, goes or leaves the flow |
+| A floating or absolutely positioned box beside the text it belongs to (8 of 199 series, two pages) | The tree builder puts such a box beside the anonymous block of the text, where a new tree has it inside | **fixed**: `normalizeAround` puts it into the anonymous block of the text beside it |
+| Texts on both sides of a block that begins to float stay on two lines (1 of 199 series) | `removeAnonymousWrappersForInlineChildrenIfNeeded` looks at the first child of each anonymous block only | **fixed**: the anonymous blocks on both sides are joined whatever they begin with |
+| Two anonymous tables, rows or cells where a new document has one (3 of 100 series) | Anonymous table parts are joined when a cell leaves between them, and not when another box or a comment does | **fixed**: `joinAnonymousTableParts` runs whatever left between them |
+| An anonymous cell and row around white space only (2 of 100 series) | Nothing removes an anonymous table part when the last thing that needed it leaves | **fixed**: the parts go with the last thing that needed them |
+
+The new series of random edits, which also insert nodes between others, showed more causes that no document had named:
+
+| Limit | Cause | Result |
+|---|---|---|
+| A box inserted before a text whose first letter has a box of its own came between the two | The place was taken from the rest of the text | **fixed** in `RenderTreeBuilder::attachInternal` |
+| A white-space-only text was taken for the first letter | WebKit's search stops at the first text | **fixed** in `RenderBlock::firstLetterAndContainer` |
+| Columns stayed when their content left | They were only made anew, never dropped, when a node left | **fixed** in `RenderTreeBuilder::MultiColumn` |
+| Two anonymous ruby bases beside each other, or ruby text without a base | Ruby boxes were only right when children came in order | **fixed** in `RenderTreeBuilder::Ruby::normalizeBasesAround` |
+| `::first-line` of a block was missing in the blocks and inline boxes inside it, in a tree without a composer | `RenderTree::build` resolved the rules of each element only | **fixed** in the crate's updater; `Renderer::first_line_style()` answers it |
 
 ## The crate's own interface
 
 | Limit | Cause | Result |
 |---|---|---|
-| `RenderTree::update()` has the style of the cascade only | The crate has no composer: animations, transitions, view transitions, anchor positions and size container queries need `stylecompose`, and most of them a layout | in work |
-| `RenderTree::update()` visits the whole document | It has no list of what changed; the composer has one | in work |
-| No tree from a `Window` | [BINDINGS.md](../BINDINGS.md#the-public-api-decided-2026-12-21) has the output function `boxes(window)`, and no second one for the tree without its geometry | in work |
-| A tree with no stage installed tells no stage | It is the rule for a tree that is only built, read and edited | in work |
-| No mock scrollbars in the dump program | WebKit's test runner draws scrollbars of its own, which are no part of the engine | in work |
-| 393 of WebKit's render tree dump tests are left out | They need a script, a frame, a plugin, a server or a setting of WebKit's test runner | in work |
+| `RenderTree::update()` has the style of the cascade only | The crate has no composer: animations, transitions, view transitions, anchor positions and size container queries need `stylecompose`, and most of them a layout | **left out** by decision: the documentation of `update()` names each and points to `Composer` |
+| `RenderTree::update()` visits the whole document | It has no list of what changed; the composer has one | **left out** by decision, the same one |
+| No tree from a `Window` | [BINDINGS.md](../BINDINGS.md#the-public-api-decided-2026-12-21) has the output function `boxes(window)`, and no second one for the tree without its geometry | **left out** by decision: the tree is a Rust API of its crate |
+| A tree with no stage installed tells no stage | It is the rule for a tree that is only built, read and edited | **left out** by decision |
+| No mock scrollbars in the dump program | WebKit's test runner draws scrollbars of its own, which are no part of the engine | **left out** by decision |
+| 393 of WebKit's render tree dump tests are left out | They need a script, a frame, a plugin, a server or a setting of WebKit's test runner | **left out** by decision |
 
 ## Pages of the crate's own test
 
 | Limit | Cause | Result |
 |---|---|---|
-| `fast/text/international/001.html` (EUC-JP) and `wrap-CJK-001.html` (Shift_JIS) are left out | The test gave its pages to `Margen::Page::loadHTML`, which takes UTF-8 text | in work |
-| The test drops a byte order mark itself | The same | in work |
-| `fast/block/positioning/fixed-position-stacking-context.html` is left out | WebKitGTK fails it too ([webkit.org/b/160119](https://webkit.org/b/160119)) | in work |
-| KI-31, KI-81: some dumps have the same tree and other sizes | The sizes follow CSS Text and CSS Text Decoration, as the web-platform-tests ask. The trees are the same | in work |
+| `fast/text/international/001.html` (EUC-JP) and `wrap-CJK-001.html` (Shift_JIS) are left out | The test gave its pages to `Margen::Page::loadHTML`, which takes UTF-8 text | **fixed**: the test gives the bytes to `Page::loadBytes`; 95 of 95 pages have the expected tree |
+| The test drops a byte order mark itself | The same | **fixed**: `loadBytes` drops it as a browser does |
+| `fast/block/positioning/fixed-position-stacking-context.html` is left out | WebKitGTK fails it too ([webkit.org/b/160119](https://webkit.org/b/160119)) | **left out** by decision: there is no expected tree to compare with |
+| KI-31, KI-81: some dumps have the same tree and other sizes | The sizes follow CSS Text and CSS Text Decoration, as the web-platform-tests ask. The trees are the same | **left out**: recorded as expected in [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) |
 
 ## What the split of the renderers left behind
 

@@ -2663,6 +2663,15 @@ Considered for Bun:
 - **A tree without a stage answers "none", and a tree that lost its stage stops.** With no layout engine ever installed there are no sizes, scroll positions or lines, so the operations that would update them do nothing. After an engine was installed and taken away, its results are still in the renderers and nobody can keep them right, so a change stops the program with a message. A program that takes its layout engine away drops the tree first.
 - **A tree with no stage tells nobody about its changes.** There is nobody to tell. That is not a limit to remove.
 - **The options of a `<select>` are measured in the tree.** The crate has the fonts for it, and it needs no layout.
+- **The tree without its geometry is a Rust API of its crate.** A `Window` has the web's interface and output functions such as `boxes(window)` ([BINDINGS.md](BINDINGS.md#the-public-api-decided-2026-12-21)). A second function that gives the same boxes without positions would be one more thing to learn, and every user of a window that asked for boxes has them. A Rust program that wants the tree itself uses `rendertree` directly.
+- **`RenderTree::update()` has the style of the cascade, and visits the whole document.** Animations, transitions, view transitions, anchor positions and size container queries belong to the composer, which also knows what changed. Doing that a second time in this crate would be a second composer.
+- **An updated tree must be the tree of a new document.** Where the two differed, the new tree was the measure, except here:
+  - A counter in `::before` counts as content when a list marker is placed, before its text is there. A new tree used to put the marker in another box than an updated one.
+  - Counters are numbered by the scopes of CSS Lists 3, also when the elements that count are in anonymous boxes. Some new documents get other numbers than before.
+  - White space that collapses is never the first letter, so the search goes on behind it, as CSS Pseudo-Elements 4 asks. A new tree used to stop there.
+- **The number of a counter is not split for `::first-letter`.** It is only known when the tree is there, and can change with any other element. Quotation marks are split.
+- **The tests' count of work is what it was.** `Work` counts elements that are resolved and renderers that are made for elements, `::before`, `::after` and text. The repairs make a few objects it never counted: the space after a box that left, and the style of `::first-letter` for a box that gets it by a change around it. They cost a walk to the ancestors and over the siblings of the node that changed.
+- **The tests leave out what WebKit's test runner adds.** Its mock scrollbars are no part of the engine. 393 dump tests need a script, a frame, a plugin, a server or a setting of the runner, or WebKitGTK skips them. `fixed-position-stacking-context.html` has no tree to compare with, because WebKitGTK fails it too.
 
 **Alternatives.**
 
