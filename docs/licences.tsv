@@ -8488,8 +8488,12 @@ crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/fixed-pitch-c
 crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/fixed-pitch-control-characters.html	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
 crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/hyphenate-avoid-orphaned-word-expected.txt	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
 crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/hyphenate-avoid-orphaned-word.html	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
+crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/international/001-expected.txt	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
+crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/international/001.html	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
 crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/international/vertical-text-glyph-test-expected.txt	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
 crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/international/vertical-text-glyph-test.html	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
+crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/international/wrap-CJK-001-expected.txt	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
+crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/international/wrap-CJK-001.html	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
 crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/justify-ideograph-complex-expected.txt	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
 crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/justify-ideograph-complex.html	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
 crates/rendertree/native/Source/Margen/render-tree-dumps/fast/text/justify-ideograph-simple-expected.txt	LGPL-2.1-or-later	copyleft	rule	webkit	rendertree
