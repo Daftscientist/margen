@@ -159,8 +159,10 @@ bool SVGLinearGradientElement::collectGradientAttributes(LinearGradientAttribute
             if (processedGradients.contains(current))
                 return true;
 
+            // A gradient that has no renderer because of its place, such as a child of <text>, cannot be painted with. So there
+            // is nothing to inherit from it either: this gradient paints with what it has.
             if (!current->renderer())
-                return false;
+                return true;
 
             setGradientAttributes(current.get(), attributes, current->hasTagName(SVGNames::linearGradientTag));
             processedGradients.add(current.copyRef());
