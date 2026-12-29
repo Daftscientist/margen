@@ -175,6 +175,13 @@ def trace_name(page):
     return page.replace("/", "__") + ".jsonl"
 
 
+# Pages whose script never ends. They are not run: such a script makes objects until the machine has no memory left, and the
+# pages that run beside it are stopped with it.
+ENDLESS = {
+    "dom/events/Event-timestamp-safe-resolution.html": "not run: it loops until event.timeStamp changes, which is always 0 in a Window",
+}
+
+
 def loads_files(page):
     """Whether the page's window has the load engine (LOADING)."""
     return page.startswith(LOADING) and page not in WAITS_FOR_SCROLLING
@@ -182,6 +189,8 @@ def loads_files(page):
 
 def run_page(page, thunks, api, wpt, traces, bun, out):
     """The result of one page. With `traces`, its calls are left there for the replay in the other languages."""
+    if page in ENDLESS:
+        return {"page": page, "harness": "TIMEOUT", "message": ENDLESS[page], "tests": []}
     trace = traces and os.path.join(traces, trace_name(page))
     if not loads_files(page):
         return run_once(page, thunks, api, wpt, bun, out, trace=trace)

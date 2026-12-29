@@ -1,21 +1,13 @@
 # Expected results of the script tests in css/mediaqueries/ (scripts/verify/wpt_script_baseline.py has the format).
-aspect-ratio-calc-negative.html	2/18	FYh7vIlm
+aspect-ratio-calc-negative.html	11/18	2f6LEEnaEknvFYh7LLRoaVebfCsgfiFmhgY2n5tivIlm
 	F	@container (aspect-ratio > calc(-1))
 	F	@container (aspect-ratio > calc(1))
 	F	@container (min-aspect-ratio: calc(-1)/2)
 	F	@container not (aspect-ratio < calc(-1))
 	F	@container not (max-aspe… calc(-1)/2)~regz
-	F	@media (aspect-ratio < calc(-1))
-	F	@media (aspect-ratio > -1)
-	F	@media (aspect-ratio > 0)
 	F	@media (aspect-ratio > calc(-1))
-	F	@media (max-aspect-ratio: 2/calc(-1))
-	F	@media (min-aspect-ratio: 0/2)
-	F	@media (min-aspect-ratio: calc(-1)/2)
-	F	@media (min-aspect-ratio: calc(1)/2)
 	F	@media not (aspect-ratio < calc(-1))
-	F	@media not (aspect-ratio > -1)
-	F	@media not (max-aspect-ratio: calc(-1)/2)
+aspect-ratio-serialization.html	1/1	389-
 at-custom-media-cssom.html	0/10	25Fo6FwKBtGcI_YVaNGlpKcStcDJu8OYuMqKx_OU
 at-custom-media-parsing.html	7/14	7HNqK7HOKeBAb0vHdinCp0o0xVKp
 	F	@custom-media -- true is valid
@@ -25,9 +17,62 @@ at-custom-media-parsing.html	7/14	7HNqK7HOKeBAb0vHdinCp0o0xVKp
 	F	@custom-media --query false is valid
 	F	@custom-media --query no…er) is valid~e5rw
 	F	@custom-media --query true is valid
+display-mode.html	10/17	6qXNDNIoGwr1PeBRa80LgE7xqXpktTFjyeAyz41C
+	F	Check that display-mode …lean context~YnKv
+	F	Should be known: '(display-mode)'
+	F	Should be known: '(display-mode: browser)'
+	F	Should be known: '(displ…fullscreen)'~am7m
+	F	Should be known: '(displ…in-picture)'~no5S
+	F	Should be known: '(displ…minimal-ui)'~Y2iK
+	F	Should be known: '(displ…standalone)'~gdNP
+display-mode.tentative.html	0/2	0jHmpKPx
+display-state.tentative.html	10/16	5lDJ5re-8PFPDv8KFD1jLGIoOTQbTF3zXBXWfP5j
+	F	Check that display-state…lean context~jL4W
+	F	Should be known: '(display-state)'
+	F	Should be known: '(display-state: normal)'
+	F	Should be known: '(displ… maximized)'~dS_s
+	F	Should be known: '(displ… minimized)'~8i-7
+	F	Should be known: '(displ…fullscreen)'~mNqW
+dynamic-range.html	18/23	3Nt05uKS7o3LFICUKXmFOStSP8lkXEbUdFFKgKP9ifCIiq7OoPhyrPtuu7d0udZDxK-rxlsx
+	F	Check that video-dynamic…lean context~2gjy
+	F	Check that video-dynamic…s 'standard'~VBYh
+	F	Should be known: '(video-dynamic-range)'
+	F	Should be known: '(video…: standard)'~kYty
+	F	Should be known: '(video…ange: high)'~x9UL
+forced-colors.html	16/16	2Jum3Djp8aA48mqpCDm8CF8MFkiqFpxwGz7wUaeiXeE1aaQRhpW_sShwvmCFxBjM
+inverted-colors.html	15/15	6_F06vU99kJ0DuwOH16OI2l5RKofXeE1_Uvyat91bEd5hSjLsRbXvjRHzoHt
+match-media-parsing.html	34/34	47G35SbPB1WbBo5iH90OLWDJMmKtR-OvSQGMTzP9U1lVVm-CXlD0Z2D4ahnAb4-KbUNObXMkdH9udJzNdka8gQo9kASukUhRlZ7Ln55honL3ssrxw3ZZx3HLxCryxxk3yY6Rz2z_
 mq-escaped-serialization.html	1/1	fL-B
 mq-invalid-media-type-005.html	1/1	ShHN
 mq-invalid-media-type-layer-002.html	1/1	GcVB
 mq-unknown-feature-custom-property.html	1/1	3uvQ
+navigation-controls.tentative.html	4/8	L3CagfiMh9_Rs6kL
+	F	Check that none evaluate…lean context~XeE1
+	F	Should be known: '(navigation-controls)'
+	F	Should be known: '(navig…ack-button)'~04E4
+	F	Should be known: '(navig…rols: none)'~KnoG
 nested-media-queries.html	1/1	j5Ok
-relative-units-005.html	0/3	MVibXIMPXyuV
+overflow-media-features.html	28/28	1Mdf1U8i47U759j76HUUATZ6BCoVEUtcEtokGalZMI7vOG1APkB6QylXR4AiSYmUU0VFWL_IXfT3eZqzfXOvfriij5GsjI_KlIppnRT-qYm4tNuu
+prefers-color-scheme.html	18/18	0kjQ6M166jBU92CgCPL_FTKUGZzsONxKTBDoXkaeaVuffnfJgHO_j8pZmWq9toPivpjyykfN
+prefers-contrast.html	26/26	0JQm8mqb9K3F9j5EBb-vEpRmEz8RFgAxIEI5M5QqNIGuNrKvP0D3QBRJVgu7XbHjZMSvZY16_V7Aarf7d3WdgjmkseBquYWFx3x-yi7y
+prefers-reduced-data.html	13/17	1p2v8z6YDb9sJ2P-RKofZbTRbcqecMaDd1XdqlHSr2SAxTbVyOsd
+	F	Check that no-preference…lean context~wCJa
+	F	Should be known: '(prefers-reduced-data)'
+	F	Should be known: '(prefe…preference)'~VbkO
+	F	Should be known: '(prefe…ta: reduce)'~VkxG
+prefers-reduced-motion.html	16/16	0cet1Ygv2XYL2zeB3XofIpD_KPt7NBXcQXFOUlVaYcIPZPfpmo4Qp8b9shKLwCJa
+prefers-reduced-transparency.html	13/17	1hit2v8b6cz_6e1NDkkaRKofUNLBUe28WvygeKWPik6bpyH4wfG0
+	F	Check that no-preference…lean context~wCJa
+	F	Should be known: '(prefe…ansparency)'~sQeg
+	F	Should be known: '(prefe…cy: reduce)'~gc4g
+	F	Should be known: '(prefe…preference)'~mePq
+relative-units-005.html	3/3	MVibXIMPXyuV
+resizable.tentative.html	12/16	1eK08069A6PjDaA5L59DLEaoR4TZRSBzZ6hKh3Srmhq9ogqt
+	F	Check that resizable eva…lean context~ihlU
+	F	Should be known: '(resizable)'
+	F	Should be known: '(resizable: false)'
+	F	Should be known: '(resizable: true)'
+scripting.html	10/12	92zZBTFCC5WwE-_MIiTjSVKKUH17Uk3NgS7uvCrR
+	F	Check that scripting cur…es 'enabled'~xHkE
+	F	Check that scripting cur…lean context~DVU5
+update-media-feature.html	14/14	7aAT7sTyAJZ0ASD2M3HuRyYMb9_Nk-0am_Vtsy20tUTfv6WCwskEwyVM

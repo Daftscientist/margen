@@ -6,28 +6,28 @@ The [script tests](../../TESTING.md#running-a-page-under-bun) are sorted by the 
 
 ## The groups
 
-Counted again on 2026-12-25, after the package `document-crates`. "Days left" is a guess at the work to finish the group; "-" means that there is nothing to do here.
+Counted again on 2026-12-29, after the package `window-tasks`. "Days left" is a guess at the work to finish the group; "-" means that there is nothing to do here.
 
 <!-- script-groups:begin -->
 | Group | What | Whose | Tests failing | Days left |
 |---|---|---|---|---|
-| [300](#300) | A window's document did not count as active: focus, popovers, forms | engine | 3 | 1 |
+| [300](#300) | A window's document did not count as active: focus, popovers, forms | engine | 5 | 1 |
 | [301](#301) | The window's document has WebCore's bare settings: no date, time, colour, month and week inputs | engine | 0 | - |
 | [302](#302) | `popover="hint"` is switched off | engine | 2 | 0.2 |
 | [303](#303) | `<template shadowrootmode>` in a window's HTML makes no shadow tree | engine | 4 | 0.2 |
-| [304](#304) | Tasks and rendering updates of the engine do not run: `toggle`, `slotchange`, transient observers, focus on what is hidden | C interface | 76 | 2 |
-| [305](#305) | Single defects | engine | 0 | - |
-| [306](#306) | A click activated more than one element of its path | engine | 0 | - |
-| [310](#310) | Event handlers, the window as an event target, `window.event` | test layer | 5 | 0.5 |
-| [311](#311) | Names and conversions of JavaScript bindings | test layer | 3 | 0.5 |
-| [312](#312) | Limits of the layer: lone surrogates, other realms, page variants | test layer | 29 | - |
-| [321](#321) | `event.composedPath()` | C interface | 24 | 0.5 |
-| [322](#322) | `document.someName` | C interface | 42 | 0.5 |
-| [323](#323) | Event classes and `createEvent()` for them | C interface | 9 | 1 |
-| [324](#324) | `FormData` to read, element reflection of ARIA, `valueAsDate` and other members | C interface | 41 | 2 |
-| [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,819 | - |
-| [331](#331) | Loading and running: images, style sheets, scripts, cookies, navigation | left out on purpose | 318 | - |
-| [332](#332) | Needs layout or rendering | layout | 198 | - |
+| [304](#304) | Tasks and rendering updates of the engine: `toggle`, `slotchange`, transient observers, focus on what is hidden | C interface | 4 | 1 |
+| [305](#305) | Single defects | engine | 5 | 2 |
+| [306](#306) | A click activated more than one element of its path | engine | 1 | 1 |
+| [310](#310) | Event handlers, the window as an event target, `window.event` | test layer | 7 | 0.5 |
+| [311](#311) | Names and conversions of JavaScript bindings | test layer | 4 | 0.5 |
+| [312](#312) | Limits of the layer: lone surrogates, other realms, page variants | test layer | 33 | - |
+| [321](#321) | `event.composedPath()` | C interface | 0 | - |
+| [322](#322) | `document.someName` | C interface | 0 | - |
+| [323](#323) | Event classes and `createEvent()` for them: `view` and `TouchEvent` are left out | left out on purpose | 42 | - |
+| [324](#324) | Single members: `relList` of SVG and MathML elements and `files` of an input are left out | left out on purpose | 3 | - |
+| [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,839 | - |
+| [331](#331) | Loading and running: images, style sheets, scripts, cookies, navigation | left out on purpose | 347 | - |
+| [332](#332) | Needs layout or rendering | layout | 210 | - |
 | [333](#333) | Needs simulated keys and mouse, or WPT's server | test layer | 3 | - |
 | [334](#334) | Decoding bytes, HTTP headers, and parsing with scripts switched on | left out on purpose | 29 | - |
 | [335](#335) | Events of devices, messages, storage and touch | left out on purpose | 22 | - |
@@ -37,9 +37,9 @@ Counted again on 2026-12-25, after the package `document-crates`. "Days left" is
 | [342](#342) | Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups | not in WebKit 2.54.3 | 148 | - |
 | [343](#343) | Streaming and positional HTML insertion | not in WebKit 2.54.3 | 28 | - |
 | [344](#344) | Observables | not in WebKit 2.54.3 | 5 | - |
-| [345](#345) | Smaller features and newer text of the standard | not in WebKit 2.54.3 | 120 | - |
+| [345](#345) | Smaller features and newer text of the standard | not in WebKit 2.54.3 | 126 | - |
 | [346](#346) | Attributes of processing instructions | not in WebKit 2.54.3 | 1 | - |
-| | **All** | | **4,200** | |
+| | **All** | | **4,139** | |
 <!-- script-groups:end -->
 
 "Whose" says who can make the tests pass:
@@ -68,7 +68,7 @@ Failures with another cause ("Not in the C interface", "Switched off by a settin
 
 Fixed on 2026-12-25: an input that becomes a file input forgets what was typed; `valueAsNumber` takes NaN and refuses infinity as the standard says; an option in a disabled `<optgroup>` is not selected by default; a `<select>` with groups falls back to its first option and not to the one after it; and an image that leaves a form also leaves the form's names.
 
-What is left, 3 tests: the placeholder option of a required `<select>`, when text changes that is deeper inside the option (`<option><b><i>`). An option hears of changes of its own children only, and to look for an option above every text that changes would cost every page.
+What is left, 5 tests. Two need a click on a hidden `<input>` inside a `<label>` to act as a click on the label. In the other 3 it is the placeholder option of a required `<select>`, when text changes that is deeper inside the option (`<option><b><i>`). An option hears of changes of its own children only, and to look for an option above every text that changes would cost every page.
 
 ### 301
 
@@ -84,11 +84,13 @@ What is left, 3 tests: the placeholder option of a required `<select>`, when tex
 
 ### 305
 
-**Single defects**, each with its own cause. Fixed: white space in `<meta http-equiv=content-language>`, `[id=""]` in selectors, `dir=auto` through slots, `dataset` beside attributes with a namespace, `importNode()` of a doctype, and comments and processing instructions inside a doctype's brackets. The last one, `dir=auto` through several shadow trees when a slot is removed, was fixed on 2026-12-25.
+**Single defects**, each with its own cause. Fixed: white space in `<meta http-equiv=content-language>`, `[id=""]` in selectors, `dir=auto` through slots, `dataset` beside attributes with a namespace, `importNode()` of a doctype, and comments and processing instructions inside a doctype's brackets. `dir=auto` through several shadow trees when a slot is removed was fixed on 2026-12-25.
+
+What is left, 5 tests that could not run before 2026-12-29: `relatedTarget` after an event with no listener, and before a click acts (3 tests), and `slotchange` of a slot that loses its node to `assign()` of a slot in another tree (2 tests).
 
 ### 306
 
-**A click activated more than one element of its path.** The standard picks the nearest element that has an activation behaviour, before the event is dispatched, and only that one acts. WebKit let every element on the way up look at the event, so a checkbox around a submit button was ticked as well. `EventDispatcher.cpp` picks one element now. The rest of the page's tests need a link that navigates ([group 331](#331)) or the `toggle` event ([group 304](#304)).
+**A click activated more than one element of its path.** The standard picks the nearest element that has an activation behaviour, before the event is dispatched, and only that one acts. WebKit let every element on the way up look at the event, so a checkbox around a submit button was ticked as well. `EventDispatcher.cpp` picks one element now. The rest of the page's tests need a link that navigates ([group 331](#331)) or the `toggle` event ([group 304](#304)). One test is left: a click event that does not bubble still submits the form when it is dispatched on an element inside a button.
 
 ## The test layer
 
@@ -102,7 +104,7 @@ What is left, 3 tests: the placeholder option of a required `<select>`, when tex
 
 ### 312
 
-**Limits of the layer.** Strings cross the C interface as UTF-8, which cannot hold half of a surrogate pair. Objects of another realm need a frame. A page with variants (`?mode=closed`) is opened once, without its query. Scripts run after the whole page is parsed, so a script cannot see the page half read.
+**Limits of the layer.** Strings cross the C interface as UTF-8, which cannot hold half of a surrogate pair. Objects of another realm need a frame. A page with variants (`?mode=closed`) is opened once, without its query. Scripts run after the whole page is parsed, so a script cannot see the page half read. The time of an event (`timeStamp`) is 0, because the clock of a window belongs to the program.
 
 ### 333
 
@@ -192,7 +194,7 @@ These were for the package that completes the C interface.
 
 ## Result
 
-8,077 failures became 4,268, and 4,200 after `document-crates` (2026-12-25), 9 of them with a cause in the engine. In all script tests 6,158 more pass (206,482 to 212,640), because the fixes also help the pages of `css/`, `svg/` and `pointerevents/`; 74 more pages are enrolled. Four tests went from PASS to FAIL, all of which had passed for the wrong reason ([KI-20, KI-22 and KI-23](../../KNOWN-ISSUES.md)).
+8,077 failures became 4,268, and 4,200 after `document-crates` (2026-12-25), 9 of them with a cause in the engine. In all script tests 6,158 more pass (206,482 to 212,640), because the fixes also help the pages of `css/`, `svg/` and `pointerevents/`; 74 more pages were enrolled. Four tests went from PASS to FAIL, all of which had passed for the wrong reason ([KI-20, KI-22 and KI-23](../../KNOWN-ISSUES.md)).
 
 | Done in | What |
 |---|---|
@@ -202,4 +204,6 @@ These were for the package that completes the C interface.
 | The test layer | Groups 310 and 311 |
 | The C interface | Groups 304 and 321 to 324 (2026-12-29, [window-tasks](../window-tasks.md)) |
 
-**Next, by tests per day of work:** a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). Most of what is left, 3,761 tests, is left out on purpose or not in WebKit 2.54.3.
+With [window-tasks](../window-tasks.md) (2026-12-29), 4,572 more script tests pass (262,041 to 266,613 of 329,454), and none stopped passing. Of the groups here, 304 and 321 to 324 went from 192 tests to 49, and 45 of those are left out by decision. The number of all failures fell less, to 4,139, because pages now get past a constructor or an event that was missing, and other tests of theirs fail. Three pages are no longer enrolled, because none of their tests comes to a result, and none passed before: `form-double-submit-requestsubmit.html` waits for a form to load a frame, `eventbase-after-removal.html` for an SVG animation that a click starts, and `a.rel-noopener-policy.html` for a link that opens a window.
+
+**Next, by tests per day of work:** the single defects of the engine (groups 300, 305 and 306), and the rendering update that takes the focus from what is hidden or disabled (group 304). Most of what is left, 3,861 tests, is left out on purpose or not in WebKit 2.54.3.

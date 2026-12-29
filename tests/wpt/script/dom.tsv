@@ -936,44 +936,46 @@ nodes/Document-createElementNS.html	206/596
 	F	createElementNS test in …xmlfoo",null~oqDO
 	F	createElementNS test in …xmlfoo",null~ueMC
 nodes/Document-createEvent-touchevent.window.js	3/3	FGdAXLDilUZN
-nodes/Document-createEvent.https.html	215/279	
+nodes/Document-createEvent.https.html	239/279	
 	+	-DvVSW4h2UkqJ
-	+	0rIZ
+	+	0npgrIZ
+	+	1FOd
 	+	2B-5DnpMWs
-	+	30ajFgoXokywQz7M
+	+	30aj86mFgoXokywQz7M
 	+	4HWh
 	+	57JNsz1
-	+	6C8SIJgmS9vvJ
+	+	6C8SIJgS9JmS9vvJ
 	+	70QbZSLmoJsA7
 	+	8ULM_0rkXBknwwww
 	+	9ft-kj5nGqqEJ
 	+	AB4-FIZFza
 	+	BG2FHtAaDgkm0znj
 	+	CGAg
-	+	D3BkN_CfUjk1y
+	+	D3Bk6-fN_CfUjk1y
 	+	E7tJHfZIf1KthngYoiY
 	+	FWBU
-	+	GCR7EddIQBgn3
+	+	GCR7EddHO4IQBgn3
 	+	H5HP6sF8VOHT0SYfTDi
-	+	I2zeKdiTQznao
+	+	I2zeKdiTQzZEznao
 	+	J5ZuOnJ
-	+	K_HCa4rf7U
+	+	K_HCa4rf7UkkBu61
 	+	L2rS3dT4bbcCvkryl3Eo_vogZ
 	+	MD6ApE_
 	+	NWptnJM
+	+	ODk2
 	+	PWgD
 	+	Q58TVp0yZn
 	+	RBmXI8iKvvujZ
-	+	S5VW8HuN7I
+	+	S5VW8HuN7IdHR
 	+	T5a1Sy9dBHp4k
 	+	UoxL
-	+	V6ruNJHf_mlTennF
+	+	V6ruNJHf_mjrvlTennF
 	+	XaUqsj7
 	+	Y5LsCehch5ih9
-	+	Zp_n
+	+	Z17jp_n
 	+	_F4tMPCMxUWigey9vkR
-	+	a1F2BVef_6gMKmBP
-	+	b8oNqPfx1g
+	+	a1F2BVeWCmf_6gMKmBPquF
+	+	b8oNdL3mviqPfx1gxVW
 	+	cCUKuXR
 	+	d6vD90CD1qImDcSjtKW
 	+	eADHHUyc0d
@@ -981,17 +983,17 @@ nodes/Document-createEvent.https.html	215/279
 	+	gBgnuVH
 	+	hMKmXNJrk0
 	+	i8K_8oWBahdPnhjk
-	+	j5TvLL7WSPbeR
-	+	k21JZqJd80m7A
-	+	l2vJkVgvGR
+	+	j2-Q5TvLL7WSPbeR
+	+	k1Tk21JZqJd80m7A
+	+	l2vJg5EkVgvGR
 	+	mLdjx8Q
-	+	nR82ajneDxeEEnIBqZ7xM5
+	+	nR82ajneDxeEEnIBoJkqZ7xM5
 	+	oQeGQj_ti9uU5
 	+	p1ts
 	+	qN2-VqlYAz
 	+	rA6XbeAd1QnR_qk9rJ5
 	+	s5rgQ1ByU4
-	+	tI7nP1t
+	+	t5Sa7tPI7nP1t
 	+	uADvB_dbKX
 	+	vKWAMZsQbJWKac5Jx2R
 	+	wJolXVNY7OeZ4j4GoyJ
@@ -1000,39 +1002,22 @@ nodes/Document-createEvent.https.html	215/279
 	+	z--KkZI
 	F	BEFOREUNLOADEVENT should…UnloadEvent.~4xDf
 	F	BeforeUnloadEvent should…UnloadEvent.~zCcp
-	F	COMPOSITIONEVENT should …sitionEvent.~0npg
-	F	CompositionEvent should …sitionEvent.~k1Tk
 	F	DEVICEMOTIONEVENT should…MotionEvent.~XZw7
 	F	DEVICEORIENTATIONEVENT s…tationEvent.~xbY3
 	F	DRAGEVENT should be an a…r DragEvent.~55Z2
 	F	DeviceMotionEvent should…MotionEvent.~gvwN
 	F	DeviceOrientationEvent s…tationEvent.~eA9s
 	F	DragEvent should be an a…r DragEvent.~xPAQ
-	F	FOCUSEVENT should be an … FocusEvent.~t7tP
-	F	FocusEvent should be an … FocusEvent.~SdHR
 	F	HASHCHANGEEVENT should b…ChangeEvent.~-nli
 	F	HashChangeEvent should b…ChangeEvent.~n-rn
-	F	KEYBOARDEVENT should be …yboardEvent.~Ku61
-	F	KeyboardEvent should be …yboardEvent.~noJk
 	F	MESSAGEEVENT should be a…essageEvent.~A0xR
-	F	MOUSEEVENT should be an … MouseEvent.~D6-f
-	F	MOUSEEVENTS should be an… MouseEvent.~Z17j
 	F	MessageEvent should be a…essageEvent.~ZmhM
-	F	MouseEvent should be an … MouseEvent.~bmvi
-	F	MouseEvents should be an… MouseEvent.~KkkB
 	F	STORAGEEVENT should be a…torageEvent.~ifP9
 	F	Should throw NOT_SUPPORT…boardEvents"~9Ii4
 	F	StorageEvent should be a…torageEvent.~D_kS
-	F	TEXTEVENT should be an a…r TextEvent.~bxVW
 	P	TOUCHEVENT should be an … TouchEvent.~NzJD
-	F	TextEvent should be an a…r TextEvent.~386m
 	P	TouchEvent should be an … TouchEvent.~XZRF
-	F	UIEVENT should be an alias for UIEvent.
-	F	UIEVENTS should be an alias for UIEvent.
-	F	UIEvent should be an alias for UIEvent.
-	F	UIEvents should be an alias for UIEvent.
 	F	beforeunloadevent should…UnloadEvent.~SaRQ
-	F	compositionevent should …sitionEvent.~j2-Q
 	F	createEvent('DEVICEMOTIO…d correctly.~O9ar
 	F	createEvent('DEVICEORIEN…d correctly.~512K
 	F	createEvent('DeviceMotio…d correctly.~lk9n
@@ -1051,17 +1036,10 @@ nodes/Document-createEvent.https.html	215/279
 	F	devicemotionevent should…MotionEvent.~rY0R
 	F	deviceorientationevent s…tationEvent.~Y2CX
 	F	dragevent should be an a…r DragEvent.~ezhr
-	F	focusevent should be an … FocusEvent.~lg5E
 	F	hashchangeevent should b…ChangeEvent.~36GJ
-	F	keyboardevent should be …yboardEvent.~bdL3
 	F	messageevent should be a…essageEvent.~URb5
-	F	mouseevent should be an … MouseEvent.~IZEz
-	F	mouseevents should be an… MouseEvent.~ODk2
 	F	storageevent should be a…torageEvent.~uOB3
-	F	textevent should be an a…r TextEvent.~6S9J
 	P	touchevent should be an … TouchEvent.~TQw1
-	F	uievent should be an alias for UIEvent.
-	F	uievents should be an alias for UIEvent.
 nodes/Document-createProcessingInstruction-xhtml.xhtml	48/49	0aOw14yB1FDA1dU04oiA5MDM6xNM7gJj9LpQCTjnCoDeERTxHXo9HrcCHyZeIG2YLZ3sLmZbMINMN-DqSwgtTRdJV4ZfZO5kZPe4_9M4b6gvcVG4ezz5fZvNi-pokEkNkSD9kVyllFhrmbWZn1R2n7PFo7TFoWsGoveMqMwSrQPitvYFv0XAvDsyxb0cyOYO
 	F	Should throw an INVALID_…nd data "x".~Ny7O
 nodes/Document-createProcessingInstruction.html	48/49	0aOw14yB1FDA1dU04oiA5MDM6xNM7gJj9LpQCTjnCoDeERTxHXo9HrcCHyZeIG2YLZ3sLmZbMINMN-DqSwgtTRdJU9d6V4ZfZO5kZPe4_9M4b6gvcVG4ezz5fZvNi-pokEkNkSD9kVyllFhrmbWZn1R2n7PFo7TFoWsGoveMrQPitvYFv0XAvDsyxb0cyOYO
@@ -1224,13 +1202,7 @@ nodes/MutationObserver-takeRecords.html	3/3	PPwUYSWYa8s3
 nodes/MutationObserver-textContent.html	3/5	Aj77bBF1qeqT
 	E	
 	N	Setting Element.textCont…CDATASection~-L4S
-nodes/MutationObserver-transient-registered-observers.window.js	9/15	6T_CcdmZddchfN_jnbS7pBjevHHiwBeyyBff
-	F	A removed subtree is no … not invoked~IN9z
-	F	A removed subtree is no …are notified~Sfnv
-	F	A removed subtree is no …d was queued~ILTI
-	F	A subtree removed from a…are notified~nLJ4
-	F	Removing a node from an …er microtask~66T-
-	F	observe() on a node in a…are notified~wuEP
+nodes/MutationObserver-transient-registered-observers.window.js	15/15	66T-6T_CILTIIN9zSfnvcdmZddchfN_jnLJ4nbS7pBjevHHiwBeywuEPyBff
 nodes/MutationObserver-xml-parser.xhtml	0/1	y66-
 nodes/Node-appendChild.html	8/11	-IJjG9XhG_FEbtN6gpcWinrskVEIuaku
 	F	Adopting a non-orphan

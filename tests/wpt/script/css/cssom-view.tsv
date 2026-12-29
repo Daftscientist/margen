@@ -9,10 +9,30 @@ HTMLBody-ScrollArea_quirksmode.html	8/10	4cZgEH-0HiVtPOVOXKFicbDOlREXwhHI
 	F	When body potentially sc…t in quirks.~hBPW
 	F	scrollingElement in quir… scrollable.~-118
 HTMLImageElement-x-and-y-ignore-transforms.html	0/1	zHL4
-MediaQueryList-addListener-removeListener.html	0/9	0qAe47DEGmw8PPYcSva1YNmmdd5Btn9GxdSH
-MediaQueryList-extends-EventTarget-interop.html	0/9	47DEELg2FhfmI_12W3I0W3PGsd7LwnQXzzSA
+MediaQueryList-addListener-removeListener.html	1/9	Gmw8
+	T	
+	N	MediaQueryList::removeLi…ded listener~tn9G
+	N	listener that was added …ed only once~dd5B
+	N	listeners are called cor…ber of times~0qAe
+	N	listeners are called in …were created~Sva1
+	N	listeners are called in …y were added~YNmm
+	T	listeners are called whe…> is resized~xdSH
+	N	removing listener from o…rom all MQLs~PPYc
+MediaQueryList-extends-EventTarget-interop.html	1/9	W3PG
+	T	
+	N	capturing event listener…er at target~W3I0
+	T	listener added with addL… called once~sd7L
+	N	listener added with addL…called twice~zzSA
+	N	removeEventListener (cap… addListener~Fhfm
+	N	removeEventListener remo… addListener~wnQX
+	N	removeListener doesn't r…er (capture)~ELg2
+	N	removeListener removes l…ventListener~I_12
 MediaQueryList-extends-EventTarget.html	0/8	3W2O3zDU47DE7fabSccYhxlqmWF1qQS9
-MediaQueryListEvent.html	0/7	47DE6FNCQA0PUgCLXk0fZ3Veyxhm
+MediaQueryListEvent.html	3/7	UgCLXk0fZ3Ve
+	T	
+	T	argument of addListener
+	N	argument of onchange
+	N	constructor of "change" event
 checkVisibility.html	0/21	867BBN2vC7uTEfsxEmPOGGTcGfYLJu_oSItBW1OGXXuX_8qZ_ouyaNt9adkSatn5lDhWpxJTq24ktotWyrto
 client-props-inline-list-item.html	1/1	fmVm
 client-props-input.html	0/1	DhSZ
@@ -176,8 +196,16 @@ image-x-y-zoom.html	0/2	CyU4eyio
 inheritance.html	2/2	Ug9dY5-A
 interrupt-hidden-smooth-scroll.html	1/2	AsmU
 	F	scrollTop should be upda…llTop change~GZxK
-matchMedia.html	0/11	1u0i47DE7GISMHR3PfaIVQEiVXbQc5ANp4Gxsc99vfnb
+matchMedia.html	5/11	1u0iVXbQc5ANp4Gxvfnb
+	T	
+	T	iframe.matchMedia("(max-…ed w/o "all"~VQEi
+	N	iframe.matchMedia("(max-…x)") matches~sc99
+	N	iframe.matchMedia("(min-…1)") matches~PfaI
+	N	iframe.matchMedia("(min-…x)") matches~7GIS
+	N	iframe.matchMedia("(widt…x)") matches~MHR3
 mouseEvent-offsetXY-svg.html	0/2	JOoZNodx
+mouseEvent.html	2/3	DmXaYVXn
+	F	MouseEvent's pageX and p…entX/clientY~Hr3U
 negativeMargins.html	0/2	YIIzwz0q
 offsetParent-block-in-inline.html	0/1	yjz8
 offsetParent-body-and-html.html	3/6	ahMDbThMgQzb

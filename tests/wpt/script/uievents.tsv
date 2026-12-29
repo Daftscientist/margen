@@ -1,6 +1,9 @@
 # Expected results of the script tests in uievents/ (scripts/verify/wpt_script_baseline.py has the format).
-focusevents/blur-relatedTarget.html	0/2	SYH4fF-S
+constructors/event-getmodifierstate.html	16/16	60X6EM89IwX9KPFhLIRgNRxeSKHbTCNFeS9RgcSCiJgPiwdPjNjKrfwHwY8MyU0W
+focusevents/blur-relatedTarget.html	2/2	SYH4fF-S
+getModifierState.html	7/7	9YSiPNsCRJ9IV8sIX2kbaCkLpZT7
 interface/click-event.htm	0/1	8IfJ
+keyboard/keyboardevent-legacy.html	1/1	HpxM
 keyboard/keydown-input-events.html	0/3	47DEaYDhsDIr
 keyboard/keypress-not-fired-for-modifier-shortcuts.html	0/2	Vv0TcVKg
 keyboard/modifier-keys-combinations.html	0/4	Ib0zMu8WaivXwime
@@ -14,7 +17,44 @@ mouse/mouse_boundary_events_after_reappending_last_over_target.tentative.html	0/
 mouse/mouse_boundary_events_after_removing_last_over_element.html	0/2	4wKKLqQO
 mouse/mouse_boundary_events_modifier_no_mouse_movement.html	0/2	JCWnMZkC
 mouse/mouse_boundary_events_on_image_map.html	0/8	8mgBM013gEkJktDmnoeTt21uuQxZzplC
-mouse/mouseevent-constructor-button-range.html	0/59	0EdN0Eea0tpp2nm55FTu5IPb6bX87-_i8OM68XWX8z6QAruEB23aEUH_EfyqGptlI3hTI7vIJ2tZKt4aLzU3P5WlPMTXPbZoPypPQrMsRD9BSjAnTAs9V19pV4hcVD96aOdZadjLb2FabDpTcrIggC60irwBj4eajGfDjlzFkzXSluBfmhI7ox03pYJ_qLJnr0-kr4CdrK-JrU_nrc-VuhRAvz7FwAJwwnXpxEenxjct
+mouse/mouseevent-constructor-button-range.html	22/59	5FTu6bX88OM68XWXAruEEUH_I3hTPMTXPypPTAs9V19pV4hcadjLbDpTcrIgjGfDjlzFkzXSmhI7qLJnrU_nuhRA
+	F	initMouseEvent() with button -1
+	F	initMouseEvent() with button -2
+	F	initMouseEvent() with button -3
+	F	initMouseEvent() with button -32768
+	F	initMouseEvent() with button 0
+	F	initMouseEvent() with button 1
+	F	initMouseEvent() with button 2
+	F	initMouseEvent() with button 3
+	F	initMouseEvent() with button 32767
+	F	initMouseEvent() with button 4
+	F	initMouseEvent() with button 5
+	F	new DragEvent() with button -1
+	F	new DragEvent() with button -2
+	F	new DragEvent() with button -3
+	F	new DragEvent() with button -32768
+	F	new DragEvent() with button 0
+	F	new DragEvent() with button 1
+	F	new DragEvent() with button 2
+	F	new DragEvent() with button 3
+	F	new DragEvent() with button 32767
+	F	new DragEvent() with button 4
+	F	new DragEvent() with button 5
+	F	new DragEvent() without …efaults to 0~Efyq
+	F	new MouseEvent() with button -2
+	F	new PointerEvent() with button -1
+	F	new PointerEvent() with button -2
+	F	new PointerEvent() with button -3
+	F	new PointerEvent() with button -32768
+	F	new PointerEvent() with button 0
+	F	new PointerEvent() with button 1
+	F	new PointerEvent() with button 2
+	F	new PointerEvent() with button 3
+	F	new PointerEvent() with button 32767
+	F	new PointerEvent() with button 4
+	F	new PointerEvent() with button 5
+	F	new PointerEvent() witho…efaults to 0~b2Fa
+	F	new WheelEvent() with button -2
 mouse/mousemove-action-interpolation.html	0/1	EZ6q
 mouse/mousemove_after_mouseover_target_removed.html	0/4	A75_EF5QUsXG_yEe
 mouse/mousemove_prevent_default_action.html	0/2	7i-XyLhL
@@ -28,10 +68,8 @@ order-of-events/mouse-events/click-on-body.html	0/1	r5iy
 order-of-events/mouse-events/click-on-div.html	0/1	SvKC
 order-of-events/mouse-events/click-on-html.html	0/1	Z0Mz
 order-of-events/mouse-events/wheel-multiple-sources-deadlock.html	0/1	1TxL
-textInput/api.html	1/9	azyM
-	F	No constructor
+textInput/api.html	3/9	7hSeY9OEazyM
 	F	case sensitivity: textInput vs textinput
-	F	document.CreateEvent('Te…totype chain~7hSe
 	F	execCommand('insertText'…, <textarea>~ygjY
 	F	execCommand('insertText'…a'), <input>~yP6-
 	F	execCommand('insertText'…editable="">~_CAw

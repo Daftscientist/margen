@@ -1177,26 +1177,19 @@ forms/form-control-infrastructure/parser-reparented-open-element.html	1/2	PMDM
 forms/form-submission-0/FormDataEvent.window.js	2/2	RvSkix9t
 forms/form-submission-0/SubmitEvent.window.js	6/7	-oerCXccIXXTKdqcQI7NRPoj
 	F	SubmitEvent.submitter re… shadow tree~GP2l
-forms/form-submission-0/constructing-form-data-set.html	2/14	8Mm5lm12
-	E	
-	F	"formData" IDL attribute…rst handler.~1k2r
+forms/form-submission-0/constructing-form-data-set.html	7/14	1BO01k2r58V08Mm5F-H6K1nElm12
+	T	
 	T	Entries added to "formDa…e submitted.~jP0x
-	F	Entries added to the "fo…ing FormData~F-H6
 	F	Files in a application/x…DL attribute~5v9u
 	F	Files in a multipart/for…DL attribute~v1eb
 	F	Files in a text/plain fo…DL attribute~K2jx
-	F	FormData constructor alw…rset_ value.~K1nE
 	T	The button cannot be set…a submitter.~LMZi
-	F	The constructed FormData…it the form.~1BO0
-	F	The constructed FormData…it the form.~58V0
 	T	_charset_ control sets t…coding name.~cj-C
 forms/form-submission-0/form-data-set-usv.html	0/2	MSYJu-GC
-forms/form-submission-0/form-double-submit-requestsubmit.html	0/37	-XHP0p-B1GH347DE4xIq62uO8AT48cxm8nti9LNG9TICB_xRD0_fGTEEHbKMJfXPMuf0Nn_gRtHVUMjOViv_YbeU_UiLacckfRnjfa41gWzXgaxbiMTXjM3MmcuuohRQr6RyrNCVtF6dvuqhz8FD
-forms/form-submission-0/form-submission-algorithm.html	2/13	1IHCefh7
+forms/form-submission-0/form-submission-algorithm.html	3/13	1IHCAntPefh7
 	T	
 	N	Cannot navigate (after c… entry list)~Cfen
 	N	Cannot navigate when for…tting iframe~I2Dk
-	F	If firing submission eve… then return~AntP
 	T	If form's firing submiss…ubmit' event~lngC
 	N	Submission URL should al…l query part~axj-
 	N	firing an event named su…Submit(null)~nYG5
@@ -1209,7 +1202,11 @@ forms/form-submission-0/form-submit-invalid.html	3/3	2Ze85zyvPlKL
 forms/form-submission-0/form-submitters.html	5/5	Fdo3FvsQOFiAXzr0lXna
 forms/form-submission-0/historical.window.js	1/1	I8LH
 forms/form-submission-0/implicit-submission.optional.html	0/3	3hRWD202Zpiy
-forms/form-submission-0/newline-normalization.html	0/12	6n0NFt6XHUWqMjWkQMECR7bWVhyQaHjNbS-PffXtrLbMsG6f
+forms/form-submission-0/newline-normalization.html	8/12	HUWqMjWkR7bWaHjNbS-PffXtrLbMsG6f
+	F	Constructing the entry l…the filename~6n0N
+	F	Constructing the entry l…the filename~Ft6X
+	F	Constructing the entry l…the filename~QMEC
+	F	Constructing the entry l…the filename~VhyQ
 forms/form-submission-0/reparent-form-during-planned-navigation-task.html	0/1	vhoS
 forms/form-submission-0/submission-checks.window.js	0/3	FCWnI1C9bG_D
 forms/form-submission-0/submit-event-shadow-host.html	1/1	MRED
@@ -1235,6 +1232,71 @@ forms/resetting-a-form/reset-form-2.html	1/1	Rf60
 forms/resetting-a-form/reset-form.html	12/12	-pvi7xw08QL1Ndf8QA5sSrvSj9IflWz2tOWSuwHwvzY4welN
 forms/setCustomValidity-normalize-newlines.html	1/1	7fWL
 forms/textfieldselection/defaultSelection.html	6/6	85Cp8lKUHL3H_iSInopku6jp
+forms/textfieldselection/select-event.html	270/270	
+	+	-4rt5K-rP-wkU
+	+	0D5UO2sZILnCxs2c
+	+	10f84ASEgcP_SS49
+	+	2bKDutG
+	+	3CEz
+	+	44v9AvRWd2Ye7
+	+	5BcSLSdN7zhnCriR
+	+	6X-6Zi8nTcqX4rHs
+	+	75VcDb9GX-m9gzLg
+	+	8-DD6tTF6L
+	+	95-X
+	+	ASova2MfT7o3Z
+	+	B2ifNLJRr3_LNeVcqPn
+	+	C3vr4wl6iA8v3FI5K4QU7rUeRpL1tpVzjc
+	+	D5AV6OJFePI5wJgSJjibKOh9d
+	+	EFl5geNzxK
+	+	FhRhs2a
+	+	GKzENfaPDdW6A_trjiepgY
+	+	H_i-hqClHKm94sKe
+	+	IyKU
+	+	JNGBRK0UBW
+	+	K8aQjHp
+	+	LD-GYQvgeWwyB
+	+	MYh_inQ
+	+	N3Sf9pTN2dgzTuAX
+	+	O2JDEstX96mN0
+	+	P3YFKTvb95wyo
+	+	Q1Wvc5hpWAy7v
+	+	RAOpDKsFceO5zPnvQxhZMI
+	+	S59LW6ms0esLy
+	+	TEEyUerUmBYrEaxziu_
+	+	U7VDHx-r-7z-1
+	+	V8Fzk1SorD
+	+	W2ZbFwD
+	+	XFVjTiCjZmloOnvP
+	+	Y4NEHzkJ7ae9ujRH
+	+	Z-5U1w0DZdVAKWoMoeN
+	+	_BxiDx7e_7u83
+	+	aDMgM-DdZrg1px0R
+	+	b61SLwLUwB_FvwRK
+	+	c3r2h1jvhL
+	+	d46Q83BEDrMC9dyleYLzqR
+	+	e_Kfjpj
+	+	f7Sr9Vt
+	+	g6ZwHZbrmr
+	+	hFgkJUAfb8iXqjewn1K
+	+	i33cSez
+	+	jAKnF9yVTNbogmbL
+	+	k032IZiNn1PzaXtx_sSlEWuQ1
+	+	ldOiigH
+	+	mD1IDDakxV
+	+	nZO4crXdfqmgOovTtwM
+	+	oHdGOIf
+	+	p5XRTUpogr
+	+	qVD-WhBu3Qw9t
+	+	rGQcJMCmZMp9SwiKxFbzHg
+	+	s3BxS5tnWPukI
+	+	t3S8Pe_dV9
+	+	u_U7eWLnCVy1h
+	+	vNdMVdrlG-tGU
+	+	w2Gt8dlO-zPxWdYFdb8
+	+	xFlqNBoQCugay
+	+	y59wWNjh5Fl8I
+	+	z7JP7zKKlnWD-zHz
 forms/textfieldselection/selection-after-content-change.html	18/18	3_1q6pUO97H3FxSrHMbkKMH_LicqN27UR72CSvMSTl0xVf6edWi8e0Uqgsz5ks5vpPyGs_Ag
 forms/textfieldselection/selection-not-application-textarea.html	1/1	nVSE
 forms/textfieldselection/selection-not-application.html	63/71	0AFN17oy1cLv1j9r2_gd3NdQ56WR5VpS6G6S8-HQ89WP8qZEAkzUD19nDMiSDRwXE-a1EbCKGZvOIJDnIkVCIoKpJy9TK44KK5hXKocCN-ZLNkQDOj9uPhEiRUGWUCylWOt0WV3nWkPGX4gGYxr4_T8FbJ5ccuNHe7iveUmXezxJfeY9gQvzhh9Fi3Y7iySej0jZjMbMkN1XmT_jnujdo3ispEj5roK-rxtRt4dltLY9tejYuMlNvMGLwquC
@@ -1250,26 +1312,7 @@ forms/textfieldselection/selection-preserved-after-text-password-type-change.htm
 forms/textfieldselection/selection-readonly-keyboard.tentative.html	0/5	7SV28gYvSX2_pJ2itFqp
 forms/textfieldselection/selection-set-value-after-focus.html	0/1	CUxb
 forms/textfieldselection/selection-start-end-extra.html	11/11	1XCr6Jmc7saDN-nSZTpHgRjGhR8jjKutmVC5rvluzKH4
-forms/textfieldselection/selection-start-end.html	27/46	8k-79-_09ey09xbQCVnTCs6MFV0XHfikJRkNLh_IPjqTQ5UsWjCUZ-O8_J44adT2bPg_d4vfehuFej5IkOmoojugpC_cq7udrNYmtc89zFK7
-	T	
-	N	onselect should fire whe…d-prefocused~1y6-
-	N	onselect should fire whe…d-prefocused~2pLO
-	N	onselect should fire whe…d-prefocused~5zuP
-	N	onselect should fire whe…d-prefocused~NGTH
-	N	onselect should fire whe…d-prefocused~WLhq
-	N	onselect should fire whe…d-prefocused~l_f4
-	N	onselect should fire whe…d-prefocused~lpey
-	N	onselect should fire whe…d-prefocused~m9Om
-	N	onselect should fire whe…not-appended~YTa8
-	N	onselect should fire whe…not-appended~eEKT
-	N	onselect should fire whe…not-appended~jaSL
-	N	onselect should fire whe…not-appended~rLXH
-	N	onselect should fire whe…put-appended~Qpo0
-	N	onselect should fire whe…put-appended~ygwt
-	N	onselect should fire whe…rea-appended~0oT0
-	N	onselect should fire whe…rea-appended~Gvy0
-	N	onselect should fire whe…s changed on~BVbN
-	N	onselect should fire whe…s changed on~rzoE
+forms/textfieldselection/selection-start-end.html	45/45	0oT01y6-2pLO5zuP8k-79-_09ey09xbQBVbNCVnTCs6MFV0XGvy0HfikJRkNLh_INGTHPjqTQ5UsQpo0WLhqWjCUYTa8Z-O8_J44adT2bPg_d4vfeEKTehuFej5IjaSLkOmol_f4lpeym9OmojugpC_cq7udrLXHrNYmrzoEtc89ygwtzFK7
 forms/textfieldselection/selection-value-interactions.html	14/14	2gkc4nXv702t93JvI27NKgNrbkxmcYFwchB4dS02lPgTqiIhwMk0xNLW
 forms/textfieldselection/selection.html	14/18	3aOx6ZjC6rd0AM3zCRI3M2p7X9Upb6oMe9hIi7NYjKB1o3nBq4txve8l
 	F	test container.scrollTop for input
@@ -1278,37 +1321,45 @@ forms/textfieldselection/selection.html	14/18	3aOx6ZjC6rd0AM3zCRI3M2p7X9Upb6oMe9
 	F	test scrollLeft preservation for input
 forms/textfieldselection/setSelectionRange.html	1/1	J52Q
 forms/textfieldselection/textarea-selection-while-parsing.xhtml	1/1	1ysI
-forms/textfieldselection/textfieldselection-setRangeText.html	65/89	
+forms/textfieldselection/textfieldselection-setRangeText.html	88/88	
 	+	-wLe
-	+	1UtRvih
-	+	2IXNpI1z9q
+	+	1N7OUtRvih
+	+	2IXNYsvpI1z9q
 	+	3DwpnXw
+	+	6p5r
 	+	895o
 	+	ADYex_s
+	+	Brcj
+	+	CMd1
 	+	Dv5X
 	+	G-fWZI8
-	+	HOxiWF-
+	+	HOxiWF-vMm
+	+	IPn2
+	+	JZ8-
 	+	K1OdKzg
 	+	LBDeTAyoze
+	+	MF5_
 	+	NiWz
-	+	Od3P
-	+	PIuJp6-
+	+	Od3PvvF
+	+	PIuJUUEp6-
 	+	R9IXMzl
 	+	S3WaLgrjpgwsC
-	+	U-Hc
+	+	Tddw
+	+	U-HctHS
 	+	X1Js
 	+	YTEW
 	+	ZWdkvW0
-	+	a1xjSbTvBu
-	+	buVo
-	+	cKJabHh
-	+	dLKpd5C
+	+	_K91
+	+	a1xjMWZPgSSbTvBu
+	+	b64glTwuVo
+	+	cKJabHhr10
+	+	d8SnLKpd5C
 	+	eJzz
 	+	i2LhAdMqbE
-	+	j8V_K3v
+	+	j1Qp8V_K3v
 	+	krDp
 	+	lzrm
-	+	mI8z
+	+	mBR5I8z
 	+	n91uWC9
 	+	pKBY
 	+	rtCV
@@ -1318,42 +1369,14 @@ forms/textfieldselection/textfieldselection-setRangeText.html	65/89
 	+	whvN
 	+	xWhZ
 	+	yGJ1
-	T	
-	N	display_none setRangeTex…lly selected~z25G
-	N	display_none setRangeTex…select event~j1Qp
-	N	display_none setRangeTex…ter select()~MF5_
-	N	input_not_in_doc setRang…lly selected~OvvF
-	N	input_not_in_doc setRang…select event~aPgS
-	N	input_not_in_doc setRang…ter select()~cr10
-	N	password setRangeText fires a select event
-	N	password setRangeText fi…lly selected~aMWZ
-	N	password setRangeText fi…ter select()~JZ8-
-	N	search setRangeText fires a select event
-	N	search setRangeText fire…lly selected~Brcj
-	N	search setRangeText fire…ter select()~UtHS
-	N	tel setRangeText fires a select event
-	N	tel setRangeText fires a…lly selected~1N7O
-	N	tel setRangeText fires a…ter select()~HvMm
-	T	text setRangeText fires …lly selected~Tddw
-	N	text setRangeText fires …ter select()~blTw
-	N	textarea setRangeText fires a select event
-	N	textarea setRangeText fi…lly selected~2Ysv
-	N	textarea setRangeText fi…ter select()~_K91
-	N	url setRangeText fires a select event
-	N	url setRangeText fires a…lly selected~PUUE
-	N	url setRangeText fires a…ter select()~d8Sn
-forms/textfieldselection/textfieldselection-setSelectionRange.html	48/50	1YjO1pLH2Un93C3u7kRj8CWS9INhASUvBfXADsjRFhmmGB8jHh4VJRx7Jao1JhcOLkf4M_EgNGdVOMJaOVwLOaExQNwZUYerV9N3VaIiXCN2YGO9YPDWYy3GZjyMb10dby1Yf0PDgMH8jpa3kNdAl7NOlkNbn7R1n7y2npGgoFMZrGMnuE_ZuYjHudZIxqYY
-	T	
-	T	input setSelectionRange …select event~hjww
+	+	z25G
+forms/textfieldselection/textfieldselection-setSelectionRange.html	49/49	1YjO1pLH2Un93C3u7kRj8CWS9INhASUvBfXADsjRFhmmGB8jHh4VJRx7Jao1JhcOLkf4M_EgNGdVOMJaOVwLOaExQNwZUYerV9N3VaIiXCN2YGO9YPDWYy3GZjyMb10dby1Yf0PDgMH8hjwwjpa3kNdAl7NOlkNbn7R1n7y2npGgoFMZrGMnuE_ZuYjHudZIxqYY
 forms/the-button-element/active-onblur.html	0/1	7LNs
 forms/the-button-element/button-activate-keyup-prevented.html	0/1	4_nR
 forms/the-button-element/button-checkvalidity.html	1/1	hYRR
 forms/the-button-element/button-click-resets-with-commandfor.html	3/3	FMPEabjrrDVl
 forms/the-button-element/button-click-submits-with-commandfor.html	6/6	EriwEuTHHUqlUJAWXXsfjth6
-forms/the-button-element/button-click-submits.html	8/12	EuteF78RdoB4hR9kvVjpxYV6y8m_zDZj
-	F	clicking a button by dis…isconnected)~fQcy
-	F	clicking a button by dis…m connected)~iEqK
-	F	clicking the child of a …ger a submit~kjUa
+forms/the-button-element/button-click-submits.html	11/12	EuteF78RdoB4fQcyhR9kiEqKkjUavVjpxYV6y8m_zDZj
 	F	clicking the child of a …igger submit~jjaf
 forms/the-button-element/button-events.html	9/9	EYtlIW3tJvR7LcrDUoE1XfLBbKEDoZ2tvtEv
 forms/the-button-element/button-labels.html	1/1	hYRR
@@ -1440,9 +1463,8 @@ forms/the-form-element/form-indexed-property-names.html	1/1	JktK
 forms/the-form-element/form-length.html	1/1	hYRR
 forms/the-form-element/form-nameditem.html	16/17	0WNu0zWc2t1S313G3F9P6-jb87oxC2PWDordFZXJUIw6fmY0gf2ulbQsmfpiw5mi
 	F	All listed elements exce… in the form~5nK8
-forms/the-form-element/form-requestsubmit.html	8/11	B4DPIeUIMdf_PHgNSEBqSOEYf7NshbYE
+forms/the-form-element/form-requestsubmit.html	9/11	58V0B4DPIeUIMdf_PHgNSEBqSOEYf7NshbYE
 	T	
-	F	The constructed FormData…it the form.~58V0
 	T	The value of the submitt… be handled.~ku0P
 forms/the-input-element/button.html	5/5	WaKfYUDfZKoVliqFwsvx
 forms/the-input-element/change-set-value.html	1/2	klFe
@@ -1458,9 +1480,8 @@ forms/the-input-element/checkable-active-onblur-with-click.html	1/7	NVGA
 forms/the-input-element/checkable-active-onblur.html	0/2	-4nYWYwR
 forms/the-input-element/checkable-active-space-key-being-disabled.html	0/2	HjdVM2N1
 forms/the-input-element/checkable-active-space-key-prevented-default.html	0/2	hOJDj4xD
-forms/the-input-element/checkable-active-space-key-untrusted-event.html	0/2	gNCvoUyc
-forms/the-input-element/checkbox-click-events.html	3/4	-I49Vl-6yHtt
-	F	a checkbox input emits c… click event~fZW5
+forms/the-input-element/checkable-active-space-key-untrusted-event.html	2/2	gNCvoUyc
+forms/the-input-element/checkbox-click-events.html	4/4	-I49Vl-6fZW5yHtt
 forms/the-input-element/checkbox-defaultIndeterminate.tentative.html	3/21	L41JZVFdrDNF
 	F	Canceling a click with p…teness dirty~zkBw
 	F	Clicking a checkbox make…teness dirty~73PO
@@ -1551,7 +1572,7 @@ forms/the-input-element/color.window.js	196/196
 forms/the-input-element/date-readonly-keyboard.html	0/1	URC5
 forms/the-input-element/date.html	6/6	-gFQ6poVEihRcRfNgRT1j8M9
 forms/the-input-element/datetime-local-trailing-zeros.html	1/1	iRoH
-forms/the-input-element/datetime-local-valueasdate.html	0/1	ios8
+forms/the-input-element/datetime-local-valueasdate.html	1/1	ios8
 forms/the-input-element/datetime-local.html	17/17	3O4V5WOG6Zgg9fXUBQfiEuecGWXXHHJOPlSVQ8MjQD9fT90uWvrJbeVcrDR2ty1tyZcG
 forms/the-input-element/datetime-weekmonth.html	14/14	7VwH7eSC8nWY9bYSCZBSEWI-GgxOKuTpKui5LVPrYLVXm8lyoJmookXq
 forms/the-input-element/datetime.html	21/21	-bEj-gFQ-pA01LMG1qHQ6D0Y7uRODTaIF1yTM8aYPeDgQx4JUSmeUgjcf3oFg8x-j6QonxdWsIn3xs-Fy8HQ
@@ -1604,9 +1625,8 @@ forms/the-input-element/email-set-value.html	0/1	bvWS
 forms/the-input-element/email-value-idn.html	0/4	9Y6WV3ahgnvbxiyh
 forms/the-input-element/email.html	8/8	29q18EgfAu16N9vmYO8E_D3kbBs9iNBo
 forms/the-input-element/files.html	0/24	4h-o4uS-8oDYA0JKA1WjJfemOYvvQ_HPTpR3W5kDZJCEaXYMc7K9d2b7ewSffTcchRjEj6dBjXTSkcPkmFdTpB5TsYjZvO5Y
-forms/the-input-element/hidden.html	7/9	7Iqn8n5-BJsVMaJWoH3luEZjxP9O
+forms/the-input-element/hidden.html	8/9	7Iqn8n5-BJsVMaJWTLoVoH3luEZjxP9O
 	F	files attribute must ret…l for hidden~bc_L
-	F	valueAsDate attribute mu…l for hidden~TLoV
 forms/the-input-element/image-width-height.html	3/33	8vnjZD4jaA0D
 	T	
 	N	SVG image with a natural aspect ratio only
@@ -1662,37 +1682,11 @@ forms/the-input-element/input-validationmessage.html	1/1	hYRR
 forms/the-input-element/input-validity.html	1/1	hYRR
 forms/the-input-element/input-value-dirty-flag.html	5/5	4ev0VaSOW9fGlaTqpcDU
 forms/the-input-element/input-value-invalidstateerr.html	1/1	hYRR
-forms/the-input-element/input-valueasdate-invalidstateerr.html	0/1	hYRR
-forms/the-input-element/input-valueasdate-null.html	0/4	Hn1Umbeen8c7nA6R
-forms/the-input-element/input-valueasdate-stepping.html	0/4	aszns7vBwUgSwdFJ
-forms/the-input-element/input-valueasdate-typeerror.html	0/4	O-4uPCCtoxxEvwMT
-forms/the-input-element/input-valueasdate.html	4/30	7f2aDoyfFLx2k4gl
-	F	valueAsDate getter on ty… "0000-W50")~FSYH
-	F	valueAsDate getter on ty… "2019-W00")~XUdL
-	F	valueAsDate getter on ty… "2019-W50")~6hIB
-	F	valueAsDate getter on ty… "2019-W60")~seJh
-	F	valueAsDate getter on ty…0000-12-10")~a6bg
-	F	valueAsDate getter on ty…2016-02-29")~ZY5Q
-	F	valueAsDate getter on ty…2019-00-12")~jmO_
-	F	valueAsDate getter on ty…2019-02-29")~2LW0
-	F	valueAsDate getter on ty…2019-12-00")~IzpZ
-	F	valueAsDate getter on ty…2019-12-10")~RcH8
-	F	valueAsDate getter on ty…2019-13-10")~XSaF
-	F	valueAsDate getter on ty…: "0000-12")~ZMS3
-	F	valueAsDate getter on ty…: "2019-00")~jaHd
-	F	valueAsDate getter on ty…: "2019-12")~sldH
-	F	valueAsDate getter on ty…h value: "")~CSY9
-	F	valueAsDate getter on ty…h value: "")~DQwh
-	F	valueAsDate getter on ty…h value: "")~EruE
-	F	valueAsDate getter on ty…h value: "")~kp1c
-	F	valueAsDate getter on ty…ue: "00:00")~dhAA
-	F	valueAsDate getter on ty…ue: "00:60")~DYQB
-	F	valueAsDate getter on ty…ue: "12:00")~lyMa
-	F	valueAsDate getter on ty…ue: "23:59")~WE4A
-	F	valueAsDate getter on ty…ue: "24:00")~HcvA
-	F	valueAsDate setter on ty…0:00.000Z"))~0F73
-	F	valueAsDate setter on ty…0:00.000Z"))~ugX1
-	F	valueAsDate setter on ty…0:00.000Z"))~vnZw
+forms/the-input-element/input-valueasdate-invalidstateerr.html	1/1	hYRR
+forms/the-input-element/input-valueasdate-null.html	4/4	Hn1Umbeen8c7nA6R
+forms/the-input-element/input-valueasdate-stepping.html	4/4	aszns7vBwUgSwdFJ
+forms/the-input-element/input-valueasdate-typeerror.html	4/4	O-4uPCCtoxxEvwMT
+forms/the-input-element/input-valueasdate.html	30/30	0F732LW06hIB7f2aCSY9DQwhDYQBDoyfEruEFLx2FSYHHcvAIzpZRcH8WE4AXSaFXUdLZMS3ZY5Qa6bgdhAAjaHdjmO_k4glkp1clyMaseJhsldHugX1vnZw
 forms/the-input-element/input-valueasnumber-invalidstateerr.html	1/1	hYRR
 forms/the-input-element/input-valueasnumber-nan.html	1/1	wuq9
 forms/the-input-element/input-valueasnumber-stepping.html	7/7	Jsg1YNBrasznkruFs7vBwUgSwdFJ
@@ -1719,8 +1713,7 @@ forms/the-input-element/pattern_attribute.html	4/4	AyrwBOjtDzBPRDKJ
 forms/the-input-element/pattern_attribute_v_flag.html	1/3	r7Nb
 	F	<input pattern> enables the RegExp v flag
 	F	<input pattern> supports…teral syntax~i7fM
-forms/the-input-element/radio-click-events.html	3/4	ZRIVbhE_kuAd
-	F	radio input emits click,… click event~xeWB
+forms/the-input-element/radio-click-events.html	4/4	ZRIVbhE_kuAdxeWB
 forms/the-input-element/radio-disconnected-group-owner.html	8/8	0Pnd5tC77yi3G45SNoxNPpYZbaoOtFr5
 forms/the-input-element/radio-double-activate-pseudo.html	0/1	12RQ
 forms/the-input-element/radio-focus-navigation-checked.html	1/5	TFdy
@@ -1749,11 +1742,9 @@ forms/the-input-element/search_input.html	2/2	KOA2VopA
 forms/the-input-element/selection-weekmonth.html	6/6	7DWQ8SQ1AoxMEfrGoGeWzN9e
 forms/the-input-element/selection.html	42/42	-QUe-_S1-rSn4lDF8SQ1DinjEx9yIEGVJEjoKJIPKNPHLNw9NhNzQGyjQYS3V-gMVCD6W6jVW8nTY0SWYzp5_bjxaH-Ge1mLeEoNeckRfna2gZJEioNilNnblej9mVi4mZh0p0-fpdHXqjWss4dyswCUyWDGz0N9zN9ezqss
 forms/the-input-element/telephone.html	13/13	-rmo0TvO3-kHBj0INh3MPEzQPcELXF8VaP0KfruJsiebtJBAzE6D
-forms/the-input-element/text.html	14/18	-hGe-nJ61f8RBuARD-YlDLHRF8hSIke4Qo0YTzNVYtWinVjnuvqVyXqW
+forms/the-input-element/text.html	16/18	-hGe-nJ61f8RBuARD-YlDLHRF8hSIke4Qo0YTzNVYbn1YtWinVjnrJQ6uvqVyXqW
 	F	files attribute must return null for text
 	F	files attribute must ret…l for search~kOru
-	F	valueAsDate attribute mu…l for search~rJQ6
-	F	valueAsDate attribute mu…ull for text~Ybn1
 forms/the-input-element/time-2.html	17/17	9-I49fXUBQfiB_XWGs9ONH_LPlSVQD9fT90uTH6vaiJrbZhrcmxkd6nVeo6Sq9rAtqkT
 forms/the-input-element/time-datalist-crash.html	1/1	4914
 forms/the-input-element/time-focus-dynamic-value-change.html	1/1	ymtc
@@ -1883,7 +1874,9 @@ forms/the-label-element/clicking-interactive-content.html	32/36	14Nw5WUv87JLD8H0
 	F	interactive content <ifr…nder <label>~fvA0
 	F	interactive content <vid…nder <label>~Zjyo
 forms/the-label-element/clicking-noninteractive-labelable-content.html	9/9	5djs9N_WBhDwFqYOM4wl_6Tr_8iSdCtTmWUN
-forms/the-label-element/clicking-noninteractive-unlabelable-content.html	0/51	-D300ESE1yjy30uK6QN06fjr7OYB7f487kRT7wyY7xmF8bwKAIR7CyzbD0eYDMJ2Dj-iE8I-EKGjH90lI1C6JWLqKDDlMCYgOP3UOd3SRiZwUvA0VMZ5XX2cYDcsYvKpZ5MD_VlY_pk5a_iCaqkLcT0Vcy08dpTthWOZhdgliQqbj0Phma3Non03pRVUxwq0ya59ywhwz_ZB
+forms/the-label-element/clicking-noninteractive-unlabelable-content.html	49/51	-D300ESE1yjy30uK6QN06fjr7f487kRT7wyY7xmF8bwKAIR7CyzbD0eYDMJ2Dj-iE8I-EKGjH90lI1C6JWLqKDDlMCYgOP3UOd3SRiZwUvA0VMZ5XX2cYDcsYvKpZ5MD_pk5a_iCaqkLcT0Vcy08dpTthWOZhdgliQqbj0Phma3Non03pRVUxwq0ya59ywhwz_ZB
+	F	noninteractive unlabelab…nder <label>~7OYB
+	F	noninteractive unlabelab…nder <label>~_VlY
 forms/the-label-element/control-active-with-multiple-clicks.html	0/1	lbwK
 forms/the-label-element/disabled-labeled-control.html	8/8	-nms05H6DPSMbTwqdJ10ecdQnK3dugiv
 forms/the-label-element/forward-focus-to-associated-element.html	6/6	ChDbY8_Fd1OzhiNpwgvTycWE
@@ -2091,7 +2084,7 @@ forms/the-select-element/select-ancestor-subtree-removal.html	3/3	0hBn8QOXGPHd
 forms/the-select-element/select-ask-for-reset.html	4/4	MxatQAPMe8S5wZ8v
 forms/the-select-element/select-attribute-change-reset.html	8/8	9pFVT6os_B7jbPhjelTlk1Z4lH1-rlia
 forms/the-select-element/select-clear-reappend.tentative.html	1/1	z3Bx
-forms/the-select-element/select-click-does-not-open-picker.html	0/1	MUXO
+forms/the-select-element/select-click-does-not-open-picker.html	1/1	MUXO
 forms/the-select-element/select-csp-style-src-attr.html	0/1	OgpF
 forms/the-select-element/select-defineProperty.html	1/1	1Sg5
 forms/the-select-element/select-insertion-inherited-style.html	3/3	S1FQT2EElSWR
@@ -2144,7 +2137,9 @@ forms/the-textarea-element/textarea-validity-clone.html	1/1	LFvG
 forms/the-textarea-element/textarea-validity-valueMissing-inside-datalist.html	1/1	eQ0E
 forms/the-textarea-element/value-defaultValue-textContent-xhtml.xhtml	1/1	5W0C
 forms/the-textarea-element/value-defaultValue-textContent.html	12/12	IiZtMvp0Od_EPDmMSSSBZ0ImeW12mr7Moe9qsq18vT-dyfY4
-forms/the-textarea-element/wrapping-transformation.window.js	0/8	7ilmETi6EzBPKs7GUe4oWeV7kHLqxwuu
+forms/the-textarea-element/wrapping-transformation.window.js	6/8	ETi6EzBPUe4oWeV7kHLqxwuu
+	F	Textarea hard-wrapping s…nditionally,~Ks7G
+	F	Textarea wrapping transf…LF newlines.~7ilm
 grouping-content/the-dd-element/grouping-dd.html	1/1	SjB-
 grouping-content/the-div-element/grouping-div.html	1/1	GNN5
 grouping-content/the-dl-element/grouping-dl.html	1/1	NFpK
@@ -2168,37 +2163,13 @@ interactive-elements/the-details-element/closed-details-layout-apis.tentative.ht
 interactive-elements/the-details-element/details-keyboard-activation.html	0/1	B90D
 interactive-elements/the-details-element/details-name-exclusivity-fragment-insertion.html	1/1	CWJB
 interactive-elements/the-details-element/details-toggle-source-commandfor.tentative.html	0/1	tBDf
-interactive-elements/the-details-element/details-toggle-source.html	0/3	-MxW6e0DnTGH
+interactive-elements/the-details-element/details-toggle-source.html	2/3	-MxW6e0D
+	F	ToggleEvent.source on <d…ick details.~nTGH
 interactive-elements/the-details-element/details.html	5/5	b_dIlKwDsQUOyEKWz0JG
-interactive-elements/the-details-element/name-attribute.html	3/19	4KJk4RPfwPAf
-	T	
-	N	basic handling of mutual…'t connected~4dCj
-	N	closing as a result of p…ribute order~H25f
-	N	empty and missing name a…reate groups~bUY9
-	N	exclusivity enforcement …-in-template~afT-
-	N	exclusivity enforcement …ate-document~9mCZ
-	N	exclusivity enforcement …disconnected~2s7R
-	N	exclusivity enforcement …disconnected~AC3c
-	N	exclusivity enforcement …disconnected~neWG
-	N	exclusivity enforcement …io connected~5w7U
-	N	exclusivity enforcement …nario shadow~Llou
-	N	exclusivity enforcement …xhr-response~3WAB
-	N	handling of insertion of…s into group~QjFM
-	N	handling of name attribute changes
-	N	interaction of open attr…ation events~s6ob
-	T	mutation event and toggle event order
-interactive-elements/the-details-element/toggleEvent.html	1/12	hLFs
-	T	
-	N	Adding open to 'details'…State: open'~0nsg
-	T	Adding open to 'details'…State: open'~Kw-M
-	N	Adding open to 'details'…State: open'~OLs2
-	N	Adding open to 'details'…State: open'~rJe7
-	N	Adding open to 'details'…State: open'~sQjd
-	N	Adding open to 'details'…ate: closed'~h6Bp
-	F	Adding open to 'details'…ate: closed'~mg1T
-	N	Adding open to 'details'…ate: closed'~ycYL
+interactive-elements/the-details-element/name-attribute.html	17/18	2s7R4KJk4RPf4dCj5w7U9mCZAC3cGCgYH25fLlouQjFMafT-bUY9hztzneWGs6obwPAf
+	F	exclusivity enforcement …xhr-response~3WAB
+interactive-elements/the-details-element/toggleEvent.html	10/11	0nsgKw-MLIYROLs2h6BphLFsmg1TrJe7sQjdycYL
 	F	Setting open from the pa…toggle event~3hCj
-	N	Setting open=true on an …ils' element~LIYR
 interactive-elements/the-dialog-element/abspos-dialog-layout.html	0/10	BeVpIYslQQeeT16BTyK9V4ECba23cZJMiZfppv3H
 interactive-elements/the-dialog-element/backdrop-receives-element-events.html	0/1	xj2Y
 interactive-elements/the-dialog-element/child-sequential-focus.html	0/5	1PsEOO_uSYQfTYoly5f9
@@ -2325,8 +2296,7 @@ interactive-elements/the-dialog-element/synthetic-click-inert.html	0/1	iGKP
 interactive-elements/the-dialog-element/toggle-events.html	0/13	-jRe2lfg445d47DE4LMH7KwmFOXiNVP_PthxqWfutFI-umHwxkvf
 interactive-elements/the-dialog-element/top-layer-position.html	0/1	J919
 interactive-elements/the-dialog-element/top-layer-removal-invalidates-ua-styles.html	0/1	iESg
-interactive-elements/the-summary-element/activation-behavior.html	8/9	I-0SJyC_M3bQNhpES8TnakH_fewTxYtl
-	F	toggle events should be …of a summary~PeFM
+interactive-elements/the-summary-element/activation-behavior.html	9/9	I-0SJyC_M3bQNhpEPeFMS8TnakH_fewTxYtl
 interactive-elements/the-summary-element/anchor-without-link.html	2/2	BNCONBX8
 interactive-elements/the-summary-element/click-behavior-optional.tentative.html	0/1	Wo68
 interactive-elements/the-summary-element/interactive-content.html	0/34	12lc1Dau3ff-7RKIAUhLAwQQB48dE_2TFF49FXo_GczEJj7tK6edK8dKLydqNSPLOHVrP1-tPKkAWLVeY-xLZri8cyhLje7pkXmSop-zpaEBqdoqs8O6sll6xFs2xtl2y32mzK1G
@@ -3124,7 +3094,8 @@ popovers/popover-beforetoggle-opening-event.html	1/1	GYiB
 popovers/popover-change-type.html	0/1	qs46
 popovers/popover-close-request.html	0/1	wDDc
 popovers/popover-document-open.html	0/1	JNrG
-popovers/popover-events.html	0/6	MiuhQlmXR0ZWYrrXfAJgfmKv
+popovers/popover-events.html	5/6	MiuhQlmXR0ZWYrrXfAJg
+	F	The toggle event is stil…g focus/blur~fmKv
 popovers/popover-focus-3.html	0/9	OB7oQmC7WdltdlKXj50km3xSow_OwjDZxhas
 popovers/popover-focus-4.html	0/3	WKosdYl_sl5M
 popovers/popover-focus-5.html	0/6	9EajAsl2C0zCUfuJcdl1pNTy
@@ -3397,9 +3368,9 @@ popovers/popover-shadowhost-focus.html	2/4	HbgAstjo
 popovers/popover-stacking.html	4/6	388a9WNXHkiWk2eN
 	F	dialogs should not be closed by popovers
 	F	popovers should be closed by dialogs
-popovers/popover-synthetic-keydown.html	0/1	Ka5_
+popovers/popover-synthetic-keydown.html	1/1	Ka5_
 popovers/popover-target-element-disabled.html	7/7	7isDHSiRJbC7ZbbXeQsMn1EgnU90
-popovers/popover-toggle-source.html	0/7	7ecP8ggH8kO7Lg8uRj-1btbzucYw
+popovers/popover-toggle-source.html	7/7	7ecP8ggH8kO7Lg8uRj-1btbzucYw
 popovers/popover-top-layer-combinations.html	0/5	A_c1HZmVPqqcdTLZpsEd
 popovers/popover-top-layer-interactions.html	1/9	7qdB
 	F	A Fullscreen Element sho…e a Popover.~DhdG
@@ -3563,53 +3534,15 @@ text-level-semantics/the-a-element/a.text-getter-01.html	6/6	NNyfldkmmg3ypmJdqpS
 text-level-semantics/the-a-element/a.text-setter-01.html	5/5	NNyfTK7Uldkmmg3yqpSS
 text-level-semantics/the-time-element/001.html	8/8	C9QeHsdvY-2Tbm4KdPAkgRlHk1GwtGHy
 the-button-element/command-and-commandfor/button-event-dispatch-content-attribute.html	2/2	LJPnQiH6
-the-button-element/command-and-commandfor/button-event-dispatch.html	37/57	2xEx3UpS5QEiBazsCkVZEOM4HbxSIZTFJyplQha9SYWHTYnvVzD6ZPc2ZZkabgC_cXI9cejTeWDiepmGfv1xgpkfh8A8jJ1VjdvIkFp5kWCMmQL7mlMNpDtIpLG3pn7wqt03rVyqsE-FsjXHxjTL
-	F	event dispatches if butt… type=button~OAmX
-	F	event dispatches if invo…nd is custom~WOvL
-	F	event dispatches on clic…and property~wn2j
-	F	event dispatches on clic…ventListener~S6BI
-	F	setting custom command a…vent command~NOvF
-	F	setting custom command a…vent command~TyZB
-	F	setting custom command a…vent command~WXXY
-	F	setting custom command a…vent command~XOuO
-	F	setting custom command a…vent command~jxsG
-	F	setting custom command a…vent command~lVlI
-	F	setting custom command a…vent command~ns2c
-	F	setting custom command a…vent command~q6Js
-	F	setting custom command p…vent command~CRFa
-	F	setting custom command p…vent command~P0Zk
-	F	setting custom command p…vent command~dT-T
-	F	setting custom command p…vent command~fc7R
-	F	setting custom command p…vent command~q4Ok
-	F	setting custom command p…vent command~s94_
-	F	setting custom command p…vent command~tJxf
-	F	setting custom command p…vent command~zOqD
+the-button-element/command-and-commandfor/button-event-dispatch.html	57/57	2xEx3UpS5QEiBazsCRFaCkVZEOM4HbxSIZTFJyplNOvFOAmXP0ZkQha9S6BISYWHTYnvTyZBVzD6WOvLWXXYXOuOZPc2ZZkabgC_cXI9cejTdT-TeWDiepmGfc7Rfv1xgpkfh8A8jJ1VjdvIjxsGkFp5kWCMlVlImQL7mlMNns2cpDtIpLG3pn7wq4Okq6Jsqt03rVyqs94_sE-FsjXHtJxfwn2jxjTLzOqD
 the-button-element/command-and-commandfor/button-type-behavior.html	23/23	2Bo43PqSBYoWEPcmEpPYL6mELNEWMN-RUIxlXIHBYdv0iR3olHOdqLbSrOHvu0HVujz7vsijxE8cxgbCyJfOzKjJzd_t
 the-button-element/command-and-commandfor/button-type-reflection.html	27/27	-960-xw21A-28vpZ8zZVA8ZjBiBCPDiJPP4eQl2JU9Z_Wi1NY962ZHXBZkh1a0l-b6s7dCXOfTL4hdgSitGjloPNp4qGvDnQwTOryLjuzzK0
 the-button-element/command-and-commandfor/command-reflection.html	16/16	8t9o9hPzFuuPJ2KGKbYbOgL8Zki__pizdOrui9J9lVF0pR-3txXEuM1Xyk0Oze42
-the-button-element/command-and-commandfor/commandfor-shadow-host.html	0/6	2mBJ47DEX5I5YEinYbYUt_xc
-the-button-element/command-and-commandfor/event-dispatch-shadow.html	0/1	dPnD
-the-button-element/command-and-commandfor/event-interface.html	3/23	CW1VF3duhCO7
-	F	CommandEventInit properties set value
-	F	CommandEventInit properties set value 2
-	F	CommandEventInit properties set value 3
-	F	command explicitly set to empty string
-	F	command is a readonly defaulting to ''
-	F	command reflects initialized attribute
-	F	command set to [1, 2, 3]
-	F	command set to []
-	F	command set to a number
-	F	command set to an object
-	F	command set to an object…ing function~Pm-e
-	F	command set to false
-	F	command set to null
-	F	command set to true
-	F	command set to undefined
-	F	source is readonly defaulting to null
-	F	source retains legacy re… shadow tree~p0zj
+the-button-element/command-and-commandfor/commandfor-shadow-host.html	4/5	2mBJX5I5YbYUt_xc
+	F	A custom command targeti…dow boundary~YEin
+the-button-element/command-and-commandfor/event-dispatch-shadow.html	1/1	dPnD
+the-button-element/command-and-commandfor/event-interface.html	22/23	1PBS9HuB9d55B5T6CW1VF3duFW1zKPObLfgKM7yAPm-eTeZEThXRW0MpZBTGhCO7p0zjqyv0rPtHsszbumz8vaiJ
 	F	source set to non-Element EventTarget
-	F	source set to null
-	F	source set to undefined
 the-button-element/command-and-commandfor/fullscreen-behavior.tentative.html	0/11	2y7p3HI03Uaj5QbfK4cQM5HANqijXO1ldHUfgYQ0tpDA
 the-button-element/command-and-commandfor/interface.html	11/11	4zSL8WZKGXXCJPT0Lm8NOyvOStwIXaopkRddoaNctMsQ
 the-button-element/command-and-commandfor/on-audio-behavior.tentative.html	0/15	47DEJJVNOZXzPmN5THhyU5ieVvpVe_fJfif3gpxhlVeyoJCbokSLrlI9t_jG
@@ -3680,7 +3613,5 @@ the-button-element/command-and-commandfor/on-popover-disconnect.html	1/1	sFiw
 the-button-element/command-and-commandfor/on-popover-invalid-behavior.html	16/16	6O6x6YFP75HH7PZA88_s9od3C2Y7Di72EBrOJxB5OrY-Ryj2W5ZJYotclpsAnkPq
 the-button-element/command-and-commandfor/on-scroll-behavior.tentative.html	0/36	-SSj-gRL1DyT1qrB2rbF3-yA47DE4a954v4f7R8pBPL1Dm4JGw08HMJeJXglMqnQPRpzQGbgSw97TCN8UAIjYEaaZE4rZiA4_Ci1_fL2aAfjd25seMC0gZK_hwbFkZ4Zlss-mbNkn4VfsLFd
 the-button-element/command-and-commandfor/on-video-behavior.tentative.html	0/13	47DE72PZ9IdqDFDvDGVLNBs0UUENY26tekndj-qstaLYtpUpwTDa
-the-button-element/command-and-commandfor/source-attribute-retargeting.html	0/3	8cmNDnG5VcKR
-the-button-element/command-and-commandfor/toggleevent-source-attribute-retargeting.html	1/3	IWs1
-	F	ToggleEvent.source shoul…nt dispatch.~3q2x
-	F	ToggleEvent.source shoul…t ShadowDOM.~JVFq
+the-button-element/command-and-commandfor/source-attribute-retargeting.html	3/3	8cmNDnG5VcKR
+the-button-element/command-and-commandfor/toggleevent-source-attribute-retargeting.html	3/3	3q2xIWs1JVFq

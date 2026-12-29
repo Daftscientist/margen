@@ -4,7 +4,11 @@ webkit-box-item-shrink-001.html	0/20	-7Br3u6j3vHa7QqTBZqKI1UQJWhRQvxuV_byXMX7_k-
 webkit-box-item-shrink-002.html	0/18	-7Br3u6j3vHa7QqTBZqKI1UQJWhRV_byXMX7_k-tbfw5dcVNeAWjfgH_ioEakzwHpLLpr4Ix
 webkit-box-removing-triggering-anonymous-merge.html	0/1	AEnd
 webkit-box-vertically-centered.html	0/1	r7bf
-webkit-device-pixel-ratio-serialization.html	0/5	DpSaPUjMiw4Yq0gOtEzn
+webkit-device-pixel-ratio-serialization.html	1/5	DpSa
+	F	CSSMediaRule serializati…el-ratio: 1)~tEzn
+	F	matchMedia("(-webkit-max…: 2)").media~q0gO
+	F	matchMedia("(-webkit-min…: 1)").media~iw4Y
+	F	matchMedia("screen and (…1.5)").media~PUjM
 webkit-gradient-comma.html	2/2	Sf0vffvW
 webkit-gradient-sign.html	2/2	uZAzyGTr
 webkit-mask-box-enumeration.html	0/6	LJKKSeiwZCljbgWOfDbVvrcC
