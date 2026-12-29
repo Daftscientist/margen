@@ -94,7 +94,8 @@ There is no box tree here. Style is resolved on demand, element by element, as `
 |---|---|
 | Used values (the real width of a `width: 50%` box) | They need layout: [`boxlayout`](../boxlayout/README.md) and the layout package after `window-treelayout` |
 | Container size queries, anchor positioning and `position-try` | The same package: they need a laid-out box, so today a size query does not match. Style queries work |
-| `CSSStyleSheet.replace()`, and the files that style asks for: `<link>` and `@import` sheets, web fonts, background images | The package `loader-2`. Until then nothing is fetched: a `<link rel=stylesheet>` has no sheet, a web font never arrives and the family list falls back. A constructed sheet drops `@import`, as on the web |
+| The files that style asks for: `<link>` and `@import` sheets, web fonts, background images | A `Window` of [`margen`](../margen/README.md) with the `Load` engine loads them ([LOADING.md](../../docs/LOADING.md)). This crate alone fetches nothing: a `<link rel=stylesheet>` has no sheet, a web font never arrives and the family list falls back. A constructed sheet drops `@import`, as on the web |
+| `CSSStyleSheet.replace()` | The generator of the web API, `margen-bindgen`: the call returns a promise. `replace_sync` is here |
 | `:hover`, `:active` and the other states that follow the events of a pointer | The planned `pagerun` |
 | `inherit()`, `ident()`, `random-item()`, `random()` in custom properties, and a name in `var()` that comes from another function | The parser, [`cssparse`](../cssparse/README.md), and the list of features that are on (package `crate-settings`) |
 | Methods on a `Window` and a `Document` | [`margen`](../margen/README.md). Here they are functions of `cssstyle::cssom` that take the element or document, with the web's names |

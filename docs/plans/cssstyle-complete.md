@@ -20,8 +20,9 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | `matchMedia()` is not a method of the `Window` | STUBS "cssstyle: the CSSOM" | Other owner: `margen-bindgen` and `margen`, which make the window's calls in all five languages |
 | `getComputedStyle()` gives computed values, not used ones (`width: 50%`) | README, STUBS | Other owner: the layout package after `window-treelayout` |
 | Container size queries, anchor positioning, `position-try` | README, STUBS | Other owner: the same layout package |
-| `CSSStyleSheet.replace()`, `@import`, `<link>` | README, STUBS | Other owner: `loader-2` |
-| Files that style asks for: fonts, background images | README, STUBS | Other owner: `loader-2` |
+| `@import`, `<link>` | README, STUBS | Works since 2026-12-29 in a `Window` with the `Load` engine ([LOADING.md](../LOADING.md)), made by package `loader-2` |
+| `CSSStyleSheet.replace()` | README, STUBS | Other owner: `margen-bindgen`: it returns a promise. `replace_sync` works |
+| Files that style asks for: fonts, background images | README, STUBS | Works since 2026-12-29 in a `Window` with the `Load` engine, made by package `loader-2` |
 | `:hover`, `:active` and the other states of a pointer | README, STUBS | Other owner: `pagerun`, which will have the events |
 | Animations and transitions | README, STUBS | Works since 2026-12-24 through [`animtimeline`](../../crates/animtimeline/README.md); the README said "planned" |
 | Methods on a `Window` and a `Document` | README | Left out: the crate offers free functions, and [`margen`](../../crates/margen/README.md) has the methods ([DECISIONS.md](../DECISIONS.md), "cssstyle: the live CSSOM without a render tree") |
