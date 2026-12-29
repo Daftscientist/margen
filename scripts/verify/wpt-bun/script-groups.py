@@ -57,7 +57,7 @@ GROUPS = {
     321: ("`event.composedPath()`", API, 0.5),
     322: ("`document.someName`", API, 0.5),
     323: ("Event classes and `createEvent()` for them: `view` and `TouchEvent` are left out", PURPOSE, None),
-    324: ("Single members: `relList` of SVG and MathML elements and `files` of an input are left out", PURPOSE, None),
+    324: ("Single members: `relList` of MathML elements and `files` of an input are left out", PURPOSE, None),
     330: ("Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts", PURPOSE, None),
     331: ("Loading and running: images, style sheets, scripts, cookies, navigation", PURPOSE, None),
     332: ("Needs layout or rendering", LAYOUT, None),

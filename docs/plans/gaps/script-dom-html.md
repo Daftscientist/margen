@@ -19,12 +19,12 @@ Counted again on 2026-12-29, after the package `window-tasks`. "Days left" is a 
 | [305](#305) | Single defects | engine | 5 | 2 |
 | [306](#306) | A click activated more than one element of its path | engine | 1 | 1 |
 | [310](#310) | Event handlers, the window as an event target, `window.event` | test layer | 7 | 0.5 |
-| [311](#311) | Names and conversions of JavaScript bindings | test layer | 4 | 0.5 |
+| [311](#311) | Names and conversions of JavaScript bindings | test layer | 3 | 0.5 |
 | [312](#312) | Limits of the layer: lone surrogates, other realms, page variants | test layer | 33 | - |
 | [321](#321) | `event.composedPath()` | C interface | 0 | - |
 | [322](#322) | `document.someName` | C interface | 0 | - |
 | [323](#323) | Event classes and `createEvent()` for them: `view` and `TouchEvent` are left out | left out on purpose | 42 | - |
-| [324](#324) | Single members: `relList` of SVG and MathML elements and `files` of an input are left out | left out on purpose | 3 | - |
+| [324](#324) | Single members: `relList` of MathML elements and `files` of an input are left out | left out on purpose | 2 | - |
 | [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,839 | - |
 | [331](#331) | Loading and running: images, style sheets, scripts, cookies, navigation | left out on purpose | 347 | - |
 | [332](#332) | Needs layout or rendering | layout | 210 | - |
@@ -39,7 +39,7 @@ Counted again on 2026-12-29, after the package `window-tasks`. "Days left" is a 
 | [344](#344) | Observables | not in WebKit 2.54.3 | 5 | - |
 | [345](#345) | Smaller features and newer text of the standard | not in WebKit 2.54.3 | 126 | - |
 | [346](#346) | Attributes of processing instructions | not in WebKit 2.54.3 | 1 | - |
-| | **All** | | **4,139** | |
+| | **All** | | **4,137** | |
 <!-- script-groups:end -->
 
 "Whose" says who can make the tests pass:
@@ -100,7 +100,7 @@ What is left, 5 tests that could not run before 2026-12-29: `relatedTarget` afte
 
 ### 311
 
-**Names and conversions.** Names of `dataset`, forms, collections and attribute maps, `null` and `undefined` for strings, `[PutForwards]`, the length of methods, required dictionary members. What is left: named properties on an object whose prototype is a collection, and `dataset` of SVG and MathML elements, which the C interface has on HTML elements only.
+**Names and conversions.** Names of `dataset`, forms, collections and attribute maps, `null` and `undefined` for strings, `[PutForwards]`, the length of methods, required dictionary members. What is left: named properties on an object whose prototype is a collection, and `dataset` of MathML elements, which the C interface has on HTML and SVG elements only.
 
 ### 312
 
@@ -132,7 +132,7 @@ These were for the package that completes the C interface.
 
 ### 324
 
-**Single members.** Done on 2026-12-29: reading the entries of a `FormData`, the element lists of ARIA attributes, `valueAsDate`, and a button's command. Left out by decision ([DECISIONS.md](../../DECISIONS.md)): `files` of an input, because `File` is not in the interface, and `relList` and `dataset` of MathML elements, for which the interface has no class. Those of SVG elements come with the SVG interfaces.
+**Single members.** Done on 2026-12-29: reading the entries of a `FormData`, the element lists of ARIA attributes, `valueAsDate`, and a button's command. Left out by decision ([DECISIONS.md](../../DECISIONS.md)): `files` of an input, because `File` is not in the interface, and `relList` and `dataset` of MathML elements, for which the interface has no class. SVG elements have theirs since the SVG interfaces are in the API (2026-12-29).
 
 ## Layout
 
@@ -204,6 +204,6 @@ These were for the package that completes the C interface.
 | The test layer | Groups 310 and 311 |
 | The C interface | Groups 304 and 321 to 324 (2026-12-29, [window-tasks](../window-tasks.md)) |
 
-With [window-tasks](../window-tasks.md) (2026-12-29), 4,572 more script tests pass (262,454 to 267,026 of 329,454), and none stopped passing. Of the groups here, 304 and 321 to 324 went from 192 tests to 49, and 45 of those are left out by decision. The number of all failures fell less, to 4,139, because pages now get past a constructor or an event that was missing, and other tests of theirs fail. Three pages are no longer enrolled, because none of their tests comes to a result, and none passed before: `form-double-submit-requestsubmit.html` waits for a form to load a frame, `eventbase-after-removal.html` for an SVG animation that a click starts, and `a.rel-noopener-policy.html` for a link that opens a window.
+With [window-tasks](../window-tasks.md) (2026-12-29), 4,572 more script tests pass (262,454 to 267,026 of 329,454, before the SVG DOM joined), and none stopped passing. Of the groups here, 304 and 321 to 324 went from 192 tests to 48, and 44 of those are left out by decision. The number of all failures fell less, to 4,137, because pages now get past a constructor or an event that was missing, and other tests of theirs fail. Three pages are no longer enrolled, because none of their tests comes to a result, and none passed before: `form-double-submit-requestsubmit.html` waits for a form to load a frame, `eventbase-after-removal.html` for an SVG animation that a click starts, and `a.rel-noopener-policy.html` for a link that opens a window.
 
 **Next, by tests per day of work:** the single defects of the engine (groups 300, 305 and 306), and the rendering update that takes the focus from what is hidden or disabled (group 304). Most of what is left, 3,861 tests, is left out on purpose or not in WebKit 2.54.3.
