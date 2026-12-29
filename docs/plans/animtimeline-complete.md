@@ -8,7 +8,6 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 - **Fixed**: it works, and a test says so.
 - **Left out**: decided, with the reason in [DECISIONS.md](../DECISIONS.md).
 - **Other owner**: the code that has to change is in another crate or package, which is named.
-- **Open**: not done yet. No line may end this way.
 
 "The composer" is `stylecompose`, which computes the styles of a document that has a render tree. Without a render tree, `cssstyle` computes the style of one element when somebody reads it, and `animtimeline` adds the animations.
 
@@ -16,37 +15,37 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 | Limit | Where it was named | Cause | Result |
 |---|---|---|---|
-| Reading one element's style starts the transitions of that element and its ancestors only | STUBS "The Animations engine on the Window" | Style is worked out per element, so a change of the document counts when each element is read | Open |
-| A read of geometry does not count as a style change for `::before` and `::after` | STUBS "The Animations engine on the Window" | The same | Open |
-| Animated styles of `::selection`, `::placeholder`, `::backdrop` and the others have no test | README, STUBS "animtimeline (2026-12-18)" | They have no box, so only a read works them out | Open |
-| A descendant of a transitioning element inherits the wrong value for its own `@starting-style` | STUBS "animtimeline (2026-12-21)" | The after-change style of elements without animations was not kept | Open |
-| SVG elements outside an `<svg>` root are not animated | STUBS "HTML parser and animation gaps" | Not looked for | Open |
-| Anchor-positioned elements are not deferred | STUBS "animtimeline (2026-12-18)" | Without a render tree there are no anchors, so there is nothing to wait for | Open |
+| Reading one element's style starts the transitions of that element and its ancestors only | STUBS "The Animations engine on the Window" | Style is worked out per element, so a change of the document counts when each element is read | **Fixed**: the first style read after a change is a style change event for the whole document (`tests/style_change_events.rs`) |
+| A read of geometry does not count as a style change for `::before` and `::after` | STUBS "The Animations engine on the Window" | The same | **Fixed**: the event covers `::before`, `::after` and `::marker` (`tests/style_change_events.rs`) |
+| Animated styles of `::selection`, `::placeholder`, `::backdrop` and the others have no test | README, STUBS "animtimeline (2026-12-18)" | They have no box, so only a read works them out | **Fixed** for `::first-line`, `::first-letter` and `::backdrop`, with tests (`tests/style_change_events.rs`). `::selection` and the other highlights take no `transition` or `animation`, by their specification; `animate()` on them is tested. `::placeholder` is an ordinary element inside the control |
+| A descendant of a transitioning element inherits the wrong value for its own `@starting-style` | STUBS "animtimeline (2026-12-21)" | The after-change style of elements without animations was not kept | **Fixed**: the event keeps the after-change style of the elements between (`tests/style_change_events.rs`) |
+| SVG elements outside an `<svg>` root are not animated | STUBS "HTML parser and animation gaps" | Not looked for | **Fixed**, with a test (`tests/style_change_events.rs`) |
+| Anchor-positioned elements are not deferred | STUBS "animtimeline (2026-12-18)" | Without a render tree there are no anchors, so there is nothing to wait for | **Left out**: nothing is missing, because without a render tree nothing is anchored |
 
 ## The Rust API
 
 | Limit | Where it was named | Cause | Result |
 |---|---|---|---|
-| No timeline in `animate()` or on an `Animation` | STUBS "animtimeline (2026-12-21)" | Not offered; the web API of the `Window` has it | Open |
-| No `rangeStart` and `rangeEnd` | STUBS "animtimeline (2026-12-21)" | The same | Open |
-| Text that is no range is ignored instead of refused | STUBS "The Animations engine on the Window" | WebKit's setters return nothing | Open |
-| Reading a range written with `calc()` | Found in the code | `TimelineRangeValue.cpp` reads a percentage that is not there | Open |
-| NaN is refused by each host, not by the engine | STUBS "animtimeline (2026-12-22)" | The engine's own check knows only infinity | Open |
-| Nothing says when the next update is needed | README, STUBS "animtimeline (2026-12-18)" and "The Animations engine on the Window" | `needs_update` answers yes or no, also through a delay of an hour | Open |
-| Keyframes are a list, not the web's object of arrays | STUBS "animtimeline (2026-12-21)" | Rust has no such object; Python and Bun convert it | Open |
+| No timeline in `animate()` or on an `Animation` | STUBS "animtimeline (2026-12-21)" | Not offered; the web API of the `Window` has it | **Fixed**: `Timeline`, `AnimateOptions::timeline`, `Animation::set_timeline` (`tests/timelines.rs`) |
+| No `rangeStart` and `rangeEnd` | STUBS "animtimeline (2026-12-21)" | The same | **Fixed**: `range_start` and `range_end` in the options and on the animation (`tests/timelines.rs`) |
+| Text that is no range is ignored instead of refused | STUBS "The Animations engine on the Window" | WebKit's setters return nothing | **Fixed**: a `TypeError`, in Rust and in the web API (`tests/timelines.rs`) |
+| Reading a range written with `calc()` | Found in the code | `TimelineRangeValue.cpp` reads a percentage that is not there | **Fixed** (`tests/timelines.rs`) |
+| NaN is refused by each host, not by the engine | STUBS "animtimeline (2026-12-22)" | The engine's own check knows only infinity | **Fixed**: the engine's check refuses it for every host (`tests/timelines.rs`) |
+| Nothing says when the next update is needed | README, STUBS "animtimeline (2026-12-18)" and "The Animations engine on the Window" | `needs_update` answers yes or no, also through a delay of an hour | **Fixed**: `next_update` (`tests/timelines.rs`) |
+| Keyframes are a list, not the web's object of arrays | STUBS "animtimeline (2026-12-21)" | Rust has no such object; Python and Bun convert it | **Left out**: a list says the same, and Python and Bun convert the web's object |
 | Promises, `onfinish` and `oncancel` | STUBS "animtimeline (2026-12-21)" and "The Animations engine on the Window" | The C interface has neither completions nor handler attributes | Other owner: the C interface ([BINDINGS.md](../BINDINGS.md#14-promise-returning-members)). In the crate `play_state()`, `pending()` and `EventRecorder` say the same |
-| Times that are a percentage, `ViewTimeline.startOffset` and `endOffset` | STUBS "The Animations engine on the Window" | They are CSS Typed OM objects, which the C interface does not have | Open for the crate. Other owner for the `Window`: the C interface |
+| Times that are a percentage, `ViewTimeline.startOffset` and `endOffset` | STUBS "The Animations engine on the Window" | They are CSS Typed OM objects, which the C interface does not have | **Fixed** for the crate: `TimelineTime::Percent` and `Timeline::offsets` (`tests/timelines.rs`). Other owner for the `Window`: the C interface |
 | The settings cannot be changed from Rust | STUBS "animtimeline (2026-12-18)" | A document of the crates has fixed settings | Other owner: `crate-settings` |
-| `ComputedEffectTiming.startTime` is not in the IDL | STUBS "HTML parser and animation gaps" | The member is commented out | Open |
+| `ComputedEffectTiming.startTime` is not in the IDL | STUBS "HTML parser and animation gaps" | The member is commented out | **Left out**: a change of the public API in every language. It is always 0 |
 
 ## With boxes
 
 | Limit | Where it was named | Cause | Result |
 |---|---|---|---|
-| A transform with percentages resolves against an empty box | README, STUBS "animtimeline (2026-12-18)" | Without a render tree there is no box | Open; needs `window-treelayout` |
-| An animated transform does not move geometry | STUBS "The Animations engine on the Window" | The layout without a render tree does not apply transforms | Open; needs `window-treelayout` |
-| Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | Open; needs `window-treelayout` |
-| Animations on a compositing layer, and threaded animations | README, STUBS "animtimeline (2026-12-18)" | Nothing composites yet | Open |
+| A transform with percentages resolves against an empty box | README, STUBS "animtimeline (2026-12-18)" | Without a render tree there is no box | **Fixed** in the crate: it asks for the size of the box, which a layout or the program (`set_box`) gives (`tests/timelines.rs`). A `Window` has it when `window-treelayout` gives it a layout that answers |
+| An animated transform does not move geometry | STUBS "The Animations engine on the Window" | The layout without a render tree does not apply transforms | Other owner: `window-treelayout`, whose layout applies transforms |
+| Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | **Fixed** in the crate: they follow the offsets of a layout, or those given with `set_scroll_container` and `set_box` (`tests/timelines.rs`). Other owner for the `Window`: it has no scroll positions until `window-treelayout` (geometry) and `pagerun` (scrolling) give them |
+| Animations on a compositing layer, and threaded animations | README, STUBS "animtimeline (2026-12-18)" | Nothing composites yet | **Left out** until a crate composites. No computed value depends on it |
 
 ## The engine tests
 
@@ -61,7 +60,15 @@ These run in the whole engine and compare pictures or computed values.
 | Left-out tests: promises, events, frames, comparison helpers, reftests with script | The engine job has no script engine | **Fixed** on 2026-12-24 for all but the reftests: the pages run as written under Bun. The reftests with script stay out: [excluded.tsv](../../tests/reftests/excluded.tsv) has the reason |
 | `margen_wpt` does not step the page's clock | It sets `currentTime`, as the pages do | **Left out** ([DECISIONS.md](../DECISIONS.md), "the WPT runner sets the current time"). The script tests step the clock |
 | The reader of animation cases has an interpreter of its own | `jsliteral.py` cannot read negative numbers or template strings | Other owner: the test tools. It limits no program |
-| The other rows of [baseline.tsv](../../tests/wpt/baseline.tsv) | Sorted below | Open |
+| `scroll-timeline-on-pseudo-002` | The scroll container is a pseudo-element, and a timeline's source can only be an element | **Left out**: WebKit 2.54.3 fails it too. WebKit fixed it in December 2026 (its commit 487c48bdc8) |
+| `view-timeline-pseudo-on-scroller-002` | A timeline gets its time after the first layout, in the step of a rendering update that the engine's `Page` does not have | Other owner: the engine's `Page` (`webkit/Source/Margen/Engine.cpp`), which has to call `Document::updateStaleScrollTimelines()` after layout |
+| `animation-trigger-fill-mode-none` | `animation-trigger` is not in WebKit 2.54.3 | **Left out** |
+| `parsing/animation-range-shorthand`, `entry normal` | The shorthand is written as `entry` | Other owner: `cssparse` ([group 20](conformance-gaps.md)). WebKit fails it too |
+| `css-image-animation/image-animation-pseudo-animated-image` | Animated pictures, which are not animations of a style | Other owner: painting |
+| `css-view-transitions/animation-name-ua-prefix` | The keyframes that view transitions bring along | Other owner: view transitions |
+| `motion/offset-path-url-003` and `-004` | Rounding along a circle ([css-motion-path.md](gaps/css-motion-path.md)) | **Left out**: WebKit fails them too |
+| `mask` with a `url()` (7 cases) | The shorthand is written with all its parts, where the test wants the shortest form | Other owner: `cssstyle`. WebKit fails them too |
+| 3 pages of `svg/animations` | SVG's own animations (`<animate>`) | **Left out**: they stay off ([DECISIONS.md](../DECISIONS.md), "SMIL stays off") |
 
 ## The script tests
 

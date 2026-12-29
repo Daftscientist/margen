@@ -2610,3 +2610,22 @@ Considered for Bun:
 
 - Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
 - Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
+
+## 2026-12-29, animtimeline is complete: what it reads, and what it leaves to others (animtimeline-complete)
+
+**Context.** The first goal wants every crate up to layout finished, with no open limit. The list of what was open in `animtimeline`, with the result of each line, is [plans/animtimeline-complete.md](plans/animtimeline-complete.md).
+
+**Decisions.**
+
+- **The first style read after a change is a style change event for the whole document.** Before, each element had its own event when its style was read, so transitions of other elements started late or not at all. In a document whose time a host moves and that has no render tree, a read now resolves every displayed element and its pseudo-elements once, and nothing more until a style changes again. The cost of the first read after a change grows with the document, as `getComputedStyle()` does in a browser. A document that nobody gives a time has no events and pays nothing.
+- **Geometry has two sources.** A program that lays out or scrolls a document itself says so with `set_scroll_container` and `set_box`; what it says comes first. Otherwise the crate asks the DOM's layout queries, which the render tree answers. So scroll and view timelines and transforms in percent need no dependency on a crate above, and work with any layout.
+- **Sticky boxes and scrolling belong to whoever scrolls.** The crate moves no scroll position. A view timeline measures a box with `position: sticky` where it is without scrolling.
+- **Animations on a compositing layer, and threaded animations, wait for painting.** They change where the work is done and not a single computed value. Until `paintcompose` composites there is nothing to hand them to, so every animation is applied to the style and `ENABLE_THREADED_ANIMATIONS` stays off.
+- **The frame rate is the host's.** `next_update` says "next frame", "at this time" or "never". WebKit's frame rate per animation is an experiment behind a setting that is off, and is not offered.
+- **The public API stays as it is.** `getAnimations({ pseudoElement })`, `ComputedEffectTiming.startTime`, keyframe offsets that name a range, and times as CSS Typed OM objects need new members or types in the C interface and in every language. They are changes of [BINDINGS.md](BINDINGS.md) and not of this crate. In Rust the crate has percentages, ranges and timelines already.
+- **Newer drafts wait for the next WebKit.** Where the web-platform-tests ask for what WebKit 2.54.3 does otherwise, and WebKit's own expected results at that version agree with WebKit, nothing is changed: doing it would make the tests of that version fail. Defects without such a conflict are fixed: an effect that leaves its CSS animation keeps its keyframes, and a copied effect follows the style of its target.
+
+**Alternatives.**
+
+- Resolving only the elements that changed. Rejected for now: without a render tree nothing keeps the list of them; `stylecompose` does, for a document that has one.
+- Moving WebKit's `RenderAnimationServices` into a crate for the geometry. Rejected: it needs the renderers, and the layout queries of the DOM already answer the same questions.
