@@ -117,6 +117,26 @@ fn after_any_change_a_window_answers_what_a_new_window_would() {
     }
 }
 
+/// Styles are shared by elements that match the same declarations. `lh` in one is not the same length when the line height
+/// comes from the parent and the parents differ.
+#[test]
+fn lh_is_the_line_height_of_each_parent() {
+    let html = "<!doctype html><style>p { margin: 0 0 1lh; height: 1lh; width: calc(2lh + 1px) }</style>\
+        <div id=a style='line-height: 50px'><p></p></div><div id=b style='line-height: 100px'><p></p></div>\
+        <div id=c style='line-height: 1.5; font-size: 20px'><p></p></div><div id=d style='line-height: 3; font-size: 20px'><p></p></div>";
+    let sizes = |document: &Document| {
+        ["a", "b", "c", "d"].map(|id| {
+            let rect = element(document, &format!("#{id} p")).get_bounding_client_rect().unwrap();
+            (rect.width(), rect.height(), element(document, &format!("#{id}")).get_bounding_client_rect().unwrap().y())
+        })
+    };
+    let page = window(html, LAYOUT);
+    let document = page.document();
+    assert_eq!(sizes(&document), [(101.0, 50.0, 8.0), (201.0, 100.0, 108.0), (61.0, 30.0, 308.0), (121.0, 60.0, 368.0)]);
+    html_element(&document, "#a").style().set_property("line-height", "70px", None).unwrap();
+    assert_eq!(sizes(&document), [(141.0, 70.0, 8.0), (201.0, 100.0, 148.0), (61.0, 30.0, 348.0), (121.0, 60.0, 408.0)]);
+}
+
 /// The width of a container that follows from its content is found before a percentage of it means anything. Whether the
 /// window has laid out the page before must not matter.
 #[test]
