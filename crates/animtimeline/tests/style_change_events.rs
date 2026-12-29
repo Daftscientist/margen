@@ -92,18 +92,21 @@ fn a_highlight_has_no_transitions_but_can_be_animated() {
 #[test]
 fn css_animations_run_on_the_other_pseudo_elements() {
     let _test = begin("css_animations_run_on_the_other_pseudo_elements");
+    // https://drafts.csswg.org/css-pseudo-4/#first-line-styling: `animation` applies to ::first-line and ::first-letter,
+    // `transition` does not (css/css-pseudo/first-letter-allowed-properties.html in web-platform-tests).
     let doc = document(
         "<!DOCTYPE html><style>@keyframes fade { from { color: rgb(0, 0, 0) } to { color: rgb(200, 0, 0) } }\
-         #p::first-letter { color: rgb(1, 1, 1); transition: color 1s linear } #q::first-line { animation: fade 1s linear }\
-         #p.on::first-letter { color: rgb(101, 1, 1) }</style>\
-         <p id=p>some text</p><p id=q>some text</p>",
+         #p::first-letter { color: rgb(1, 1, 1); transition: color 1s linear } #p.on::first-letter { color: rgb(101, 1, 1) }\
+         #q::first-line { animation: fade 1s linear } #r::first-letter { animation: fade 1s linear }</style>\
+         <p id=p>some text</p><p id=q>some text</p><p id=r>some text</p>",
     );
     update(&doc, 0.0);
     set_class(&doc, "#p", "on");
     update(&doc, 0.0);
     update(&doc, 500.0);
-    assert_eq!(pseudo_value(&doc, "#p", "::first-letter", "color"), "rgb(51, 1, 1)");
+    assert_eq!(pseudo_value(&doc, "#p", "::first-letter", "color"), "rgb(101, 1, 1)");
     assert_eq!(pseudo_value(&doc, "#q", "::first-line", "color"), "rgb(100, 0, 0)");
+    assert_eq!(pseudo_value(&doc, "#r", "::first-letter", "color"), "rgb(100, 0, 0)");
 }
 
 #[test]
