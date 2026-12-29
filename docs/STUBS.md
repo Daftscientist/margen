@@ -1138,7 +1138,6 @@ What the package `gap-decorations` leaves out of [CSS Gap Decorations](https://d
 | A task runs only while the program is in a call | By design ([DECISIONS.md](DECISIONS.md)): `run_tasks()`, `advance(ms)`, `loaded()` and `poll_loaded()` run what waits. A program that calls none of them gets no `toggle` or `slotchange` event and no call of a `MutationObserver`. |
 | Tasks between two listeners of one event | A browser runs the microtasks after each listener. A `Window` runs them when the event is over, because no task runs in the middle of another call. |
 | Documents without a window | `domtree`, `markdom` and `cssstyle` used on their own have no call that runs waiting tasks. Removed if a program needs it there. |
-| Child documents of two windows that load the same site | A document that `createHTMLDocument()` made in a window with a `url` can share its queue with one of another window of the same site, as WebKit shares a queue between pages of a site. `run_tasks()` on one window can then run a task of the other. A window's own document is not affected ([KI-150](KNOWN-ISSUES.md)). |
 | WebKit's timers and the work it leaves for the main thread | Not run. Nothing that a `Window` does needs them. |
 | The `resize` event | Not fired by `resize_to()`. The window has no event of its own; `matchMedia()` tells when an answer changes. |
 | `matchMedia()` on a window without a page | A window made without `html` has no root element, and WebKit answers no query about the size of such a document: `matches` is false. `html: ""` is enough to have one. |

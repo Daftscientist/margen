@@ -283,12 +283,12 @@ A step the language's API does not have cannot be made. If it might have changed
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,808 | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 1,662 | 0 |
-| Rust | 9,808 | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 1,636 | 0 |
-| C | 9,808 | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 1,622 | 0 |
-| C++ | 9,808 | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 1,804 | 0 |
+| Python | 9,899 | 9,899 | 10,442,231 | 7,972 | 797,291 | 0 | 1,342 | 0 |
+| Rust | 9,899 | 9,899 | 10,442,231 | 7,972 | 797,291 | 0 | 1,648 | 0 |
+| C | 9,899 | 9,899 | 10,442,231 | 7,972 | 797,291 | 0 | 1,741 | 0 |
+| C++ | 9,899 | 9,899 | 10,442,231 | 7,972 | 797,291 | 0 | 1,749 | 0 |
 
-Replayed on 2026-12-29 at commit [`87349270`](https://github.com/Daftscientist/margen/commit/87349270e4f4820a17d74aefb64bee3b3e30fca3) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,804 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`d422698a`](https://github.com/Daftscientist/margen/commit/d422698a8f87fcdafef6986f72231bb0c98df3f7) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,749 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:

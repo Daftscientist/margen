@@ -21,6 +21,8 @@
 #include "MediaQueryList.h"
 #include "MediaQueryMatcher.h"
 #include "Microtasks.h"
+#include "MutationCallback.h"
+#include "MutationObserver.h"
 #include "ParserContentPolicy.h"
 #include "PseudoElementUtilities.h"
 #include "Settings.h"
@@ -30,6 +32,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <utility>
 #include <wtf/ListHashSet.h>
 #include <wtf/URL.h>
 #include <wtf/Vector.h>
@@ -169,8 +172,24 @@ void dropWaitingTasks(Document& windowDocument)
         loop->removeMutationObserversForContext(document);
         loop->removeMutationObserversForContext(windowDocument);
     });
-    // The microtasks of a group that has stopped are thrown away when their turn comes.
     Ref loop = windowDocument.windowEventLoop();
+    // What is left are observers that another window's document made and that watch nodes of this one. They wait in the loop
+    // of the nodes; they go to the loop of their own window, which calls them when it runs its tasks, and not now.
+    auto handBack = [&](HashSet<Ref<MutationObserver>>& observers) {
+        for (auto& observer : std::exchange(observers, { })) {
+            RefPtr owner = dynamicDowncast<Document>(observer->callback().scriptExecutionContext());
+            if (!owner)
+                continue;
+            Ref ownLoop = owner->windowEventLoop();
+            if (ownLoop.ptr() == loop.ptr())
+                continue;
+            ownLoop->activeMutationObservers().add(observer.copyRef());
+            ownLoop->queueMutationObserverCompoundMicrotask();
+        }
+    };
+    handBack(loop->activeMutationObservers());
+    handBack(loop->suspendedMutationObservers());
+    // The microtasks of a group that has stopped are thrown away when their turn comes.
     loop->performMicrotaskCheckpoint();
 }
 

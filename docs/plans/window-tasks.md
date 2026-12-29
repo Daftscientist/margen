@@ -44,8 +44,8 @@ queued meanwhile waits for the next call, so a call always returns.
 - **Each window has a loop of its own.** WebKit gives documents of one site one loop, and one window would then run the tasks of
   another. The window asks for its document's loop before the document has an origin, which gives it its own.
 - **Documents made from the window's document belong to it:** those of `createHTMLDocument()` and `cloneNode()`, and the one that
-  holds the contents of `<template>`. Each has its own loop, and the window runs them after its own, in the order of
-  their last change.
+  holds the contents of `<template>`. They share the window's loop (`Document::windowEventLoop`), so all their tasks run in
+  the order in which they were queued.
 - **Closing drops what waits.** A waiting task holds a node, the node its document, and the document the loop. So the window stops
   the task groups of its documents and lets go of the observers and slots. Nothing waits in these documents afterwards.
 - **Callbacks use what is there:** the adapters of the generated glue, which call on the thread that waits, and each language's

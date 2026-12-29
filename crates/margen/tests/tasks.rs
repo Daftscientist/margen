@@ -379,8 +379,8 @@ fn documents_made_from_the_windows_belong_to_it() {
     assert!(window.run_tasks().unwrap());
     assert_eq!(
         entries(&log),
-        ["own 1", "7 1", "6 1", "5 1", "4 1", "3 1", "2 1", "1 1", "0 1"],
-        "the window's document first, then the others in the order of their last change"
+        ["0 1", "1 1", "2 1", "3 1", "4 1", "5 1", "6 1", "7 1", "own 1"],
+        "all in one queue, where observers are called in the order in which they were made"
     );
 }
 
@@ -452,6 +452,48 @@ fn closing_a_window_drops_what_waits() {
         assert!(held.upgrade().is_none(), "the callbacks are freed");
         assert_eq!(testing::live_objects(), before, "a closed window leaves nothing behind (run first: {run_first})");
     }
+}
+
+#[test]
+fn closing_a_window_calls_no_observer_of_another_window() {
+    let _turn = turn();
+    let before = testing::live_objects();
+    {
+        let log = Log::default();
+        let (watched, watching) = (window("<body>", &[]), window("<body>", &[]));
+        let body = element(&watched.document(), "body");
+        let observer = observe(&watching.document(), &body, "other", &log);
+        append(&watched.document(), &body, "p");
+        drop(watched);
+        assert!(entries(&log).is_empty(), "nothing runs when a window closes");
+        assert!(watching.run_tasks().unwrap(), "the records wait in the window that asked for them");
+        assert_eq!(entries(&log), ["other 1"]);
+        drop(observer);
+    }
+    assert_eq!(testing::live_objects(), before);
+}
+
+/// Documents that two windows of one site made have an origin, by which WebKit would give them one loop.
+#[test]
+fn documents_made_in_windows_of_one_site_keep_their_tasks_apart() {
+    let _turn = turn();
+    let page = || Window::new(WindowInit { html: Some("<body>".into()), base_url: Some("https://example.com/".into()), ..Default::default() }).unwrap();
+    let (first, second) = (page(), page());
+    let (first_log, second_log) = (Log::default(), Log::default());
+    let mut kept = Vec::new();
+    for (window, log) in [(&first, &first_log), (&second, &second_log)] {
+        let made = Document::clone(&window.document().implementation().create_html_document(None).unwrap());
+        let body = element(&made, "body");
+        kept.push(observe(&window.document(), &body, "made", log));
+        append(&made, &body, "p");
+        kept.push(observe(&made, &body, "own", log));
+    }
+    first.run_tasks().unwrap();
+    assert_eq!(entries(&first_log), ["made 1"]);
+    assert!(entries(&second_log).is_empty(), "the other window's tasks wait");
+    drop(first);
+    second.run_tasks().unwrap();
+    assert_eq!(entries(&second_log), ["made 1"]);
 }
 
 #[test]
