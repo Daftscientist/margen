@@ -51,7 +51,20 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 257 tests were gained and none was lost. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface or files that a page loads; 43 tests are left out by decision (group 454).
 
-Of the groups of `gaps/script-css-parsing.md`, which package `document-crates` adds, 421 is `cssstyle`'s, and 418 to 420 need the parser first.
+The tests in the `parsing/` directories and in `cssom` are sorted by package `document-crates`, in `gaps/script-css-parsing.md`. Its group 421 is about computed values:
+
+| Tests | Cause | Result |
+|---|---|---|
+| `mask-computed` (24 of 29) | The computed `mask` had every initial value in it | **Fixed**. Tests: `tests/computed.rs` |
+| `line-height-computed` (4 of 7), `getComputedStyle-line-height` | A `line-height` without a unit was read as a number, and a percentage lost its fraction | **Fixed**, same file |
+| `getComputedStyle-resolved-min-size-auto` (7) | `auto` where the minimum is zero | **Fixed**, same file |
+| `webkit-box-computed` (8) | A `-webkit-box` with a line limit is a `flow-root` | **Fixed**, same file |
+| `vertical-align-computed` (2 of 11) | `0` is `baseline` | **Fixed**, same file |
+| `mask-computed` (5), `vertical-align-computed` (9), `white-space-shorthand-longhands` (8), `position-visibility-computed` (2) | The keywords are not in the grammar | Other owner: `cssparse` (`document-crates`) |
+| `getComputedStyle-margins-roundtrip`, `-insets-absolute-roundtrip` (8) | `20.7px` is written `20.700001px`: every number of the engine becomes text in one function of `cssparse` | Other owner: `cssparse`; the package's report has the change |
+| `line-height-computed` (3) | Container units | Other owner: layout |
+
+Groups 418 to 420 need the parser first.
 
 ## The engine tests
 
@@ -72,4 +85,5 @@ The reference tests compare two pictures. In "CSS cascade, values and syntax" 62
 | `spelling-error-001`, `grammar-error-001` | They need a spelling checker | **Left out**: Margen has none |
 | `at-custom-media-basic` | Off by default | Other owner: `crate-settings` |
 | `css-color/deprecated-sameas-002` | `ActiveCaption` is the text colour, as WebKit has it, and a check of the engine holds it there | Other owner: the engine's checks (`webkit/Source/Margen`) |
+| `list-style-computed` (4), `animation-range-shorthand` (1), and `mask` and `text-decoration` in `web-animations/` (14), of [group 20](gaps/css-serialization-details.md) | Computed shorthands with their initial values, `normal` after a named range, and `currentcolor` that an animation turned into a colour | **Fixed**. Tests: `tests/computed.rs` |
 | The rest: `ch` and `ic` units, scroll bars, SVG images | Fonts, layout and images | Other owner: `textshape`, `boxlayout`, `svgdom` |

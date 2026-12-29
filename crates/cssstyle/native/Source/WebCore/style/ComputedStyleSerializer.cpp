@@ -26,7 +26,7 @@ static std::optional<CSSValueID> resolvedValueKeyword(const ExtractorState& stat
     case CSSPropertyDisplay:
         // A vertical -webkit-box whose lines are limited is a block container.
         // https://drafts.csswg.org/css-overflow-4/#webkit-line-clamp
-        if (style.boxOrient() != BoxOrient::Vertical || style.overflowContinue() == OverflowContinue::Normal)
+        if (style.boxOrient() != BoxOrient::Vertical || (style.lineClamp().isNone() && style.overflowContinue() == OverflowContinue::Normal))
             return std::nullopt;
         if (style.display() == DisplayType::BlockDeprecatedFlex)
             return CSSValueFlowRoot;
