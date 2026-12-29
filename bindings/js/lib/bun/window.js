@@ -189,7 +189,7 @@ class Window {
    *
    * The clock starts at 0 and only this moves it, so the same calls give the same values. One call is one frame, however
    * long: use `advance(1000 / 60)` in a loop to see each frame of a 60 Hz screen. `advance(0)` applies what the program did
-   * since the last call without moving the time.
+   * since the last call without moving the time. In a callback it throws an InvalidStateError, as `runTasks` does.
    */
   advance(milliseconds) {
     rt.need(arguments, 1);

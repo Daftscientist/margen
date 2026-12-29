@@ -72,7 +72,6 @@ struct margen_window {
     double time { 0 };
     // Whether the animations have had their first frame, which waits for the style sheets the page loads.
     bool hasFirstFrame { false };
-    bool isAdvancing { false };
     margen_cssstyle_environment_values environment { };
     // Set when the window is made and until it goes, so that any thread may look whether there is one.
     std::unique_ptr<margen::WindowLoading> loading { };

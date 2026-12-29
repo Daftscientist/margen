@@ -3335,7 +3335,7 @@ declare module "margen" {
          *
          * Needs the Animations engine (and Style) in the window.
          *
-         * @throws `RangeError` if `ms` is negative or not a finite number.
+         * @throws `RangeError` if `ms` is negative or not a finite number. `DOMException` named `InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
          *
          * @example
          * ```ts

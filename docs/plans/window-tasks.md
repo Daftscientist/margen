@@ -38,7 +38,9 @@ queued meanwhile waits for the next call, so a call always returns.
 ## Rules
 
 - **Never in the middle of another call.** The glue counts how many callbacks of the program are running. While there is one,
-  `run_tasks()` fails with `InvalidStateError`, and `advance()` and `loaded()` leave the tasks alone.
+  `run_tasks()` and `advance()` fail with `InvalidStateError`: a frame runs microtasks and dispatches events, so it is a step of
+  the event loop too. `loaded()` and `poll_loaded()` load the page there, and leave the tasks and the first frame of the
+  animations for the next call.
 - **Each window has a loop of its own.** WebKit gives documents of one site one loop, and one window would then run the tasks of
   another. The window asks for its document's loop before the document has an origin, which gives it its own.
 - **Documents made from the window's document belong to it:** those of `createHTMLDocument()` and `cloneNode()`, and the one that

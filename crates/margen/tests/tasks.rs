@@ -11,7 +11,8 @@ use std::sync::{Arc, Mutex, MutexGuard, Once, Weak};
 use margen::dom::{Document, Element, EventListener, EventTarget, MutationObserver, MutationObserverInit, MutationRecord, Node};
 use margen::html::{DomImplementationHtml, ElementHtml, HtmlTextAreaElement};
 use margen::loader::{hook, Response};
-use margen::{DomException, Engine, Load, Window, WindowInit};
+use margen::web_animations::{ElementWebAnimations, F64orKeyframeAnimationOptions, Keyframe, KeyframeProperty};
+use margen::{sys, DomException, Engine, Load, Window, WindowInit};
 use margen_abi::testing;
 
 static TURN: Mutex<()> = Mutex::new(());
@@ -173,10 +174,10 @@ fn a_callback_may_use_the_window_but_not_run_its_tasks() {
                 Some(&EventListener::new(move |_| {
                     details.set_attribute("open", "").unwrap();
                     is_invalid_state(window.run_tasks());
-                    // These may be called here, as before, and leave the tasks alone.
+                    is_invalid_state(window.advance(10.0));
+                    // These may be called here, and leave the tasks alone.
                     window.loaded().unwrap();
                     assert!(window.poll_loaded().unwrap());
-                    window.advance(10.0).unwrap();
                     assert!(log.lock().unwrap().is_empty(), "no task ran in the middle of dispatch_event");
                     assert_eq!(window.inner_width(), 1280);
                     *seen.lock().unwrap() += 1;
@@ -190,6 +191,95 @@ fn a_callback_may_use_the_window_but_not_run_its_tasks() {
     assert_eq!(*seen.lock().unwrap(), 1);
     assert!(window.run_tasks().unwrap());
     assert_eq!(entries(&log), ["toggle"]);
+}
+
+/// Starts an animation of `target` that runs for a second, so that every frame has something to do.
+fn animate(target: &Element) {
+    let keyframe = |value: &str| Keyframe {
+        properties: Some(vec![KeyframeProperty { name: "opacity".into(), value: value.into() }]),
+        ..Default::default()
+    };
+    target.animate(&[keyframe("0"), keyframe("1")], Some(&F64orKeyframeAnimationOptions::F64(1000.0))).unwrap();
+}
+
+/// A frame of an animated page runs the microtasks, and the first round of loading has a frame. Neither may call an observer
+/// or fire slotchange in the middle of the call whose listener asks for it.
+#[test]
+fn no_frame_runs_microtasks_in_a_callback() {
+    let _turn = turn();
+    let answer = || Load::new(hook::from_fn(|_| Ok(Response::ok("text/css", "p { width: 70px }"))));
+    let animated = vec![Engine::Style, Engine::Animations];
+    let loading = vec![Engine::Style, Engine::Animations, Engine::Load(answer())];
+    // A page with a style sheet on its way has its first frame when the sheet has arrived, here inside the listener.
+    for (engines, sheet, starts) in [(animated, "", true), (loading.clone(), "", true), (loading, "<link rel=stylesheet href=a.css>", false)] {
+        let html = format!("{sheet}<p></p><details></details><div id=host><template shadowrootmode=open><slot></slot></template></div>");
+        let base_url = Some("https://example.com/".into());
+        let window = Window::new(WindowInit { html: Some(html), base_url, engines, ..Default::default() }).unwrap();
+        let document = window.document();
+        let (paragraph, details, host) = (element(&document, "p"), element(&document, "details"), element(&document, "#host"));
+        window.run_tasks().unwrap(); // the slot was assigned nodes by the parser
+        animate(&paragraph);
+        if starts {
+            window.advance(0.0).unwrap();
+        }
+        let log = Log::default();
+        let _observer = observe(&document, &host, "host", &log);
+        listen(&host.shadow_root().unwrap(), &["slotchange"], &log);
+        listen(&details, &["toggle"], &log);
+        {
+            let (window, document, log) = (window.clone(), document.clone(), log.clone());
+            paragraph
+                .add_event_listener(
+                    "ask",
+                    Some(&EventListener::new(move |_| {
+                        append(&document, &host, "b");
+                        details.set_attribute("open", "").unwrap();
+                        is_invalid_state(window.advance(10.0));
+                        is_invalid_state(window.advance(0.0));
+                        window.loaded().unwrap();
+                        assert!(window.poll_loaded().unwrap());
+                        log.lock().unwrap().push("end of the listener".into());
+                    })),
+                    None,
+                )
+                .unwrap();
+        }
+        paragraph.dispatch_event(&margen::dom::Event::new("ask", None).unwrap()).unwrap();
+        assert_eq!(entries(&log), ["end of the listener"], "nothing ran in the middle of dispatch_event ({sheet:?})");
+        window.advance(10.0).unwrap();
+        assert_eq!(entries(&log), ["host 1", "slotchange", "toggle"]);
+        let opacity = window.get_computed_style(&paragraph, None).unwrap().get_property_value("opacity").unwrap();
+        assert_eq!(opacity, "0.01", "the clock moved by the last advance only ({sheet:?})");
+    }
+}
+
+#[test]
+fn what_advance_calls_cannot_call_advance() {
+    let _turn = turn();
+    let style = "<style>@keyframes fade { from { opacity: 0 } } p.in { animation: fade 1s }</style>";
+    let window = window(&format!("{style}<p></p><details id=before></details><details id=after></details>"), &[Engine::Style, Engine::Animations]);
+    let document = window.document();
+    let log = Log::default();
+    for (selector, event) in [("#before", "toggle"), ("p", "animationstart"), ("#after", "toggle")] {
+        let (window, document, log) = (window.clone(), document.clone(), log.clone());
+        element(&document.clone(), selector)
+            .add_event_listener(
+                event,
+                Some(&EventListener::new(move |_| {
+                    log.lock().unwrap().push(format!("{selector} {}", window.advance(10.0).unwrap_err().name));
+                    if event == "animationstart" {
+                        element(&document, "#after").set_attribute("open", "").unwrap();
+                    }
+                })),
+                None,
+            )
+            .unwrap();
+    }
+    element(&document, "p").set_class_name("in").unwrap();
+    element(&document, "#before").set_attribute("open", "").unwrap();
+    window.advance(100.0).unwrap();
+    // The tasks before the frame, the frame's own events, and the tasks after it.
+    assert_eq!(entries(&log), ["#before InvalidStateError", "p InvalidStateError", "#after InvalidStateError"]);
 }
 
 #[test]
@@ -380,36 +470,46 @@ fn a_document_that_outlives_its_window_queues_nothing() {
     assert_eq!(testing::live_objects(), before);
 }
 
+/// A call that runs the tasks of a window, through its C function: the caller holds no reference of its own.
+type RunsTasks = fn(*mut sys::margen_window) -> Result<(), DomException>;
+
 #[test]
 fn a_callback_may_close_the_window_while_its_tasks_run() {
     let _turn = turn();
     let before = testing::live_objects();
-    let log = Log::default();
-    {
-        let window = window("<details id=a></details><details id=b></details>", &[]);
-        let document = window.document();
-        let own = Arc::new(Mutex::new(Some(window)));
-        for id in ["#a", "#b"] {
-            let (own, log) = (own.clone(), log.clone());
-            let details = element(&document, id);
-            details
-                .add_event_listener(
-                    "toggle",
-                    Some(&EventListener::new(move |_| {
-                        log.lock().unwrap().push("toggle".into());
-                        own.lock().unwrap().take();
-                    })),
-                    None,
-                )
-                .unwrap();
-            details.set_attribute("open", "").unwrap();
-        }
-        let window = own.lock().unwrap().as_ref().unwrap().clone();
-        drop(document);
-        let raw = window.clone();
-        drop(window);
-        assert!(raw.run_tasks().unwrap());
+    let calls: [RunsTasks; 3] = [
+        // SAFETY (of all three): `only` holds the window until a listener takes it, and the call keeps it from then on.
+        |window| margen::runtime::check(unsafe { sys::margen_window_run_tasks(window, &mut false) }),
+        |window| margen::runtime::check(unsafe { sys::margen_window_advance(window, 10.0) }),
+        |window| margen::runtime::check(unsafe { sys::margen_window_loaded(window) }),
+    ];
+    for call in calls {
+        let log = Log::default();
+        let only = Arc::new(Mutex::new(Some(window("<details id=a></details><details id=b></details>", &[Engine::Style, Engine::Animations]))));
+        let raw = {
+            let guard = only.lock().unwrap();
+            let window = guard.as_ref().unwrap();
+            for id in ["#a", "#b"] {
+                let (only, log) = (only.clone(), log.clone());
+                let details = element(&window.document(), id);
+                details
+                    .add_event_listener(
+                        "toggle",
+                        Some(&EventListener::new(move |_| {
+                            // The first of the two releases the last reference that the program has.
+                            let closed = only.lock().unwrap().take().is_some();
+                            log.lock().unwrap().push(format!("closed {closed}"));
+                        })),
+                        None,
+                    )
+                    .unwrap();
+                details.set_attribute("open", "").unwrap();
+            }
+            window.as_raw()
+        };
+        call(raw).unwrap();
+        assert_eq!(entries(&log), ["closed true", "closed false"], "the call ends as it would have");
+        assert!(only.lock().unwrap().is_none());
+        assert_eq!(testing::live_objects(), before, "the window went when the call was done");
     }
-    assert_eq!(entries(&log), ["toggle", "toggle"]);
-    assert_eq!(testing::live_objects(), before);
 }

@@ -8136,7 +8136,7 @@ public:
      *
      * Needs the Animations engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `RangeError` if `ms` is negative or not a finite number.
+     * @throws margen::DomException `margen::DomException` named `RangeError` if `ms` is negative or not a finite number. `margen::DomException` named `InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
      *
      * @par Example
      * ```cpp

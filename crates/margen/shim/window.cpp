@@ -480,13 +480,15 @@ margen_status margen_window_advance(margen_window* self, double milliseconds)
         return setLastError(MARGEN_RANGE_ERROR, "advance: the window's clock does not go back"_s);
     if (!std::isfinite(self->time + milliseconds))
         return setLastError(MARGEN_RANGE_ERROR, "advance: the window's clock cannot count that far"_s);
-    if (self->isAdvancing)
-        return setLastError(MARGEN_INVALID_STATE_ERR, "advance was called by a listener of an event that advance dispatches"_s);
+    // A frame is a step of the event loop, like a task: it runs the microtasks (AnimationTimelinesController,
+    // updateAnimationsAndSendEvents) and dispatches the events of the animations. This also refuses the listeners that
+    // advance itself calls, whose frame is not finished.
+    if (margen::glue::isCallingProgram())
+        return setLastError(MARGEN_INVALID_STATE_ERR, "the window's clock cannot move in a callback, in the middle of the call that runs it: call advance after that call"_s);
 
     // The listeners the step runs may release the window.
     margen_window_retain(self);
     margen::runWaitingTasks(*self);
-    self->isAdvancing = true;
     self->hasFirstFrame = true;
     // First a frame at the current time: what the program did since the last one happened then, so the transitions and
     // animations it asked for start there and not at the end of this step.
@@ -496,7 +498,6 @@ margen_status margen_window_advance(margen_window* self, double milliseconds)
         margen_animtimeline_update(self->document.ptr(), self->time);
     }
     margen::runWaitingTasks(*self);
-    self->isAdvancing = false;
     margen_window_release(self);
     return MARGEN_OK;
 }

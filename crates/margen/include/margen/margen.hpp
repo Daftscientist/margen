@@ -265,7 +265,8 @@ public:
     void resize_to(uint32_t width, uint32_t height) const { detail::check(margen_window_resize_to(m_raw, width, height)); }
 
     /* Moves the window's clock forward and runs the animations to that time, with their events. The clock starts at 0 and
-       nothing else moves it; one call is one frame, however long (margen_window_advance). Needs Engine::Animations. */
+       nothing else moves it; one call is one frame, however long (margen_window_advance). Needs Engine::Animations.
+       Throws DomException (InvalidStateError) in a callback. */
     void advance(double milliseconds) const { detail::check(margen_window_advance(m_raw, milliseconds)); }
     /* Runs what waits in the window, as a browser does when a script has ended: the callbacks of mutation observers, and the
        slotchange, toggle and select events. Returns whether anything ran; `while (window.run_tasks()) { }` runs until nothing

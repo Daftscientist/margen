@@ -3124,7 +3124,7 @@ class Window(EventTarget):
 
         Needs the Animations engine (and Style) in the window.
 
-        Raises: `ValueError` if `ms` is negative or not a finite number.
+        Raises: `ValueError` if `ms` is negative or not a finite number. `margen.InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
 
         Example:
         ```python

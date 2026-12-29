@@ -106,7 +106,9 @@ margen_window_load_progress step(margen_window& window, margen::WindowLoading& l
     // As in a browser, a page is not styled before its style sheets have arrived: its images may be others with them, and the
     // change would start transitions.
     bool canStyle = window.style && (document->haveStylesheetsLoaded() || !requester->pendingCount());
-    if (canStyle && window.animations && !window.hasFirstFrame) {
+    // A frame runs microtasks, so there is none in the middle of another call: called from a callback, this leaves the first
+    // frame for the next call, as it leaves the waiting tasks.
+    if (canStyle && window.animations && !window.hasFirstFrame && !margen::glue::isCallingProgram()) {
         window.hasFirstFrame = true;
         margen_animtimeline_update(document.ptr(), window.time);
     }

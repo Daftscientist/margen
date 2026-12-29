@@ -352,7 +352,8 @@ always give the same result.
 A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
 time.
 
-Errors: `RangeError` if `ms` is negative or not a finite number.
+Errors: `RangeError` if `ms` is negative or not a finite number. `InvalidStateError` inside a callback or a listener,
+because the call that made it has not ended.
 
 Engine: Animations
 

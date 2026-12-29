@@ -985,7 +985,7 @@ MARGEN_API margen_status margen_window_cancel_animation_frame(margen_window* sel
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_RANGE_ERROR` if `ms` is negative or not a finite number.
+ * `MARGEN_RANGE_ERROR` if `ms` is negative or not a finite number. `MARGEN_INVALID_STATE_ERR` inside a callback or a listener, because the call that made it has not ended.
  *
  * @par Example
  * ```c

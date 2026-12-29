@@ -143,7 +143,8 @@ export class Window {
   resizeTo(width: number, height: number): void;
   /**
    * Moves the window's clock forward and runs the animations to that time, with their events. The clock starts at 0 and
-   * nothing else moves it. One call is one frame, however long. Needs the `Animations` engine.
+   * nothing else moves it. One call is one frame, however long. Needs the `Animations` engine. Throws an
+   * `InvalidStateError` in a callback.
    */
   advance(milliseconds: number): void;
   /**

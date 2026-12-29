@@ -389,8 +389,8 @@ impl Window {
     ///
     /// What waits in the window runs too ([`Window::run_tasks`]), before the frame and after it.
     ///
-    /// Needs [`Engine::Animations`]. Fails for a time that is negative or not a finite number, and in a listener of an event
-    /// that `advance` dispatches.
+    /// Needs [`Engine::Animations`]. Fails for a time that is negative or not a finite number, and with `InvalidStateError` in a
+    /// callback, because a frame never runs in the middle of another call.
     pub fn advance(&self, milliseconds: f64) -> Result<(), DomException> {
         // SAFETY: the window is live; the call is handed to the document thread when made elsewhere.
         runtime::check(unsafe { sys::margen_window_advance(self.0.as_ptr(), milliseconds) })

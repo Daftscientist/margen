@@ -136,7 +136,8 @@ MARGEN_API bool margen_window_has_engine(margen_window* self, margen_engine engi
  * then "complete" and its load event has fired. The hook is called on this thread, never while the engine is busy, so a
  * hook may use the window; what it answers later, from any thread, ends the wait. A request that fails does not fail the page: its element gets an
  * error event. Call it again after a change that needs something new (an image added by the program). What waits in the
- * window runs too (margen_window_run_tasks). Without MARGEN_ENGINE_LOAD that is all it does.
+ * window runs too (margen_window_run_tasks). Without MARGEN_ENGINE_LOAD that is all it does. Called from a callback (a
+ * listener of an event the program dispatches, for example), it loads the page and leaves the tasks waiting.
  *
  * Fails with MARGEN_INVALID_STATE_ERR when it is called by the hook itself or by a listener of an event it fires, which
  * would wait for themselves, or inside a job of margen_run_on_document_thread, which keeps the engine busy; and with
@@ -194,10 +195,11 @@ MARGEN_API margen_status margen_window_resize_to(margen_window* self, uint32_t w
  *
  * Nothing else moves the clock: there is no timer, no thread and no wall clock, so the same calls give the same values.
  * Needs MARGEN_ENGINE_ANIMATIONS. Fails with MARGEN_RANGE_ERROR for a time below 0, MARGEN_TYPE_ERROR for one that is not a
- * finite number, and MARGEN_INVALID_STATE_ERR when a listener of an event this function dispatches calls it.
+ * finite number, and MARGEN_INVALID_STATE_ERR when a callback calls it (a listener, a node filter, an observer's callback):
+ * a frame runs what waits and dispatches events, which never happens in the middle of another call.
  *
  * What waits in the window runs too (margen_window_run_tasks): before the frame, and again after it for what the frame left
- * waiting. Called from a callback, it moves the clock and leaves the tasks for the next call.
+ * waiting.
  */
 MARGEN_API margen_status margen_window_advance(margen_window* self, double milliseconds);
 
