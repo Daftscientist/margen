@@ -332,6 +332,12 @@ fn the_c_abi_refuses_enumeration_values_that_are_not_members() {
                 pseudo_element: core::ptr::null(),
                 pseudo_element_len: 0,
                 play: 0,
+                has_timeline: 0,
+                timeline: core::ptr::null_mut(),
+                range_start: core::ptr::null(),
+                range_start_len: 0,
+                range_end: core::ptr::null(),
+                range_end_len: 0,
             };
             let mut out: *mut margen_animtimeline_animation = core::ptr::null_mut();
             let code = unsafe { margen_animtimeline_animate(element, &request, &mut out) };
@@ -500,7 +506,7 @@ fn playback_is_controlled_through_the_animation() {
     assert_eq!(animation.current_time(), Some(500.0));
 
     // A faster animation keeps its current time and moves on from there at the new rate.
-    animation.set_playback_rate(2.0);
+    animation.set_playback_rate(2.0).unwrap();
     assert_eq!(animation.playback_rate(), 2.0);
     assert_eq!(animation.current_time(), Some(500.0));
     update(&doc, 800.0);
@@ -508,7 +514,7 @@ fn playback_is_controlled_through_the_animation() {
     assert_eq!(value(&doc, "#a", "opacity"), "0.9");
 
     // reverse() plays it backwards from where it is when it is ready, at the next update.
-    animation.set_playback_rate(1.0);
+    animation.set_playback_rate(1.0).unwrap();
     animation.reverse().unwrap();
     // The new rate is pending, like the play: it applies when the animation is ready, at the next update.
     assert_eq!(animation.playback_rate(), 1.0);
@@ -521,7 +527,7 @@ fn playback_is_controlled_through_the_animation() {
     assert_eq!(value(&doc, "#a", "opacity"), "0.9");
 
     // Seeking by start time: the animation began at -500, so it is half way at 0.
-    animation.set_playback_rate(1.0);
+    animation.set_playback_rate(1.0).unwrap();
     animation.set_start_time(Some(500.0)).unwrap();
     assert_eq!(animation.current_time(), Some(500.0));
     assert_eq!(value(&doc, "#a", "opacity"), "0.5");

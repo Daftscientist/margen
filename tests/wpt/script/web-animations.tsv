@@ -35,7 +35,14 @@ interfaces/Animatable/getAnimations.html	29/34	0qUP1l8Q4X8X4r1L5ENz6rdq74bC7lN39
 	F	The legacy Selectors Lev… can be used~_ycO
 	F	Throws SyntaxError for an empty selector
 	F	Throws SyntaxError for a…ent selector~GZp_
-interfaces/Animation/animation-range-invalid.html	0/11	0Zr82XQ05vbSAfYVCwyuIheESsGA_prubKWSnWaIpN7r
+interfaces/Animation/animation-range-invalid.html	4/11	AfYV_prunWaIpN7r
+	F	Range with font-relative… range names~0Zr8
+	F	Range with font-relative… range names~2XQ0
+	F	Range with font-relative… range names~5vbS
+	F	Range with font-relative… range names~Cwyu
+	F	Range with font-relative… range names~IheE
+	F	Range with font-relative… range names~SsGA
+	F	Range with invalid range name with offset
 interfaces/Animation/cancel-event-on-element-removal.html	1/1	Uqyt
 interfaces/Animation/commitStyles.html	35/36	2VGY3UR561_h7eT_AkkhFTjXIFH-IZ78KAe5KjC_PvduPwJHS2BUSWV5TdxFUQqiUirE_Jwx_zYvbzusgCYulKPglYgymISWoMFaoot4p8Nmq6giqIXUrnHUtLnnu8g5x-7myzg4zGjn
 	F	Commits matrix-interpola…e transforms~vcVz
@@ -132,8 +139,7 @@ interfaces/KeyframeEffect/constructor.html	173/175
 	+	zRdGaIesmC
 	F	A KeyframeEffect can be …alc() offset~LGMt
 	F	A KeyframeEffect constru…t roundtrips~c88z
-interfaces/KeyframeEffect/copy-constructor-revert-layer.html	1/2	4kTd
-	F	revert-layer in a keyfra… constructor~bUt3
+interfaces/KeyframeEffect/copy-constructor-revert-layer.html	2/2	4kTdbUt3
 interfaces/KeyframeEffect/copy-constructor.html	5/5	3CWsGpP-IDgtiv-yjr48
 interfaces/KeyframeEffect/getKeyframes.html	1/1	qWXw
 interfaces/KeyframeEffect/iterationComposite.html	1/1	3nSR

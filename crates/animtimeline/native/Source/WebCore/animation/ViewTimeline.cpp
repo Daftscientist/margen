@@ -77,8 +77,11 @@ ExceptionOr<Ref<ViewTimeline>> ViewTimeline::create(Document& document, ViewTime
 
     viewTimeline->m_specifiedInsets = WTF::move(specifiedInsets);
     viewTimeline->setSubject(options.subject.get());
-    if (auto subject = options.subject)
-        protect(subject->document())->updateLayoutIgnorePendingStylesheets();
+    if (auto subject = options.subject) {
+        Ref subjectDocument = subject->document();
+        DocumentAnimationExtension::updateStyle(subjectDocument);
+        subjectDocument->updateLayoutIgnorePendingStylesheets();
+    }
     viewTimeline->cacheCurrentTime();
 
     return viewTimeline;
@@ -291,7 +294,7 @@ float StickinessAdjustmentData::rangeEndAdjustment() const
     return rangeEndAdjustment;
 }
 
-void ViewTimeline::cacheCurrentTime()
+bool ViewTimeline::cacheCurrentTime()
 {
     auto previousCurrentTimeData = m_cachedCurrentTimeData;
 
@@ -300,8 +303,7 @@ void ViewTimeline::cacheCurrentTime()
         if (!subject)
             return { };
 
-        // The render tree measures the subject and its scroll container (AnimationRenderServices): without one there is
-        // no scroll container and the timeline stays inactive.
+        // The timeline is inactive while nothing knows where the subject is and how far its scroll container is scrolled.
         auto scrollDirection = resolvedScrollDirection();
         auto geometry = AnimationRenderServices::singleton().viewTimelineSubjectGeometry(*subject, scrollDirection.isVertical);
         if (!geometry || !geometry->scrollContainerStyle)
@@ -391,6 +393,7 @@ void ViewTimeline::cacheCurrentTime()
 
     if (metricsChanged)
         sourceMetricsDidChange();
+    return metricsChanged;
 }
 
 WebAnimationTime ViewTimeline::epsilon() const
@@ -420,7 +423,7 @@ Style::SingleAnimationRange ViewTimeline::defaultRange() const
 RefPtr<Element> ViewTimeline::bindingsSource() const
 {
     if (auto subject = m_subject.styleable())
-        protect(subject->element.document())->updateStyleIfNeeded();
+        DocumentAnimationExtension::updateStyle(protect(subject->element.document()));
     return ScrollTimeline::bindingsSource();
 }
 

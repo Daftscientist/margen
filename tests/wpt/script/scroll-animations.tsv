@@ -634,18 +634,10 @@ css/named-range-keyframes-with-document-timeline.tentative.html	1/1	m7Ke
 css/progress-based-animation-animation-longhand-properties.tentative.html	0/12	1P_i9LLLAfc3GP0cGQR3Sl8oVcVMalyhe63QeTj0sBfszs3R
 css/pseudo-on-scroller-named-timeline.html	0/1	IYui
 css/pseudo-on-scroller.html	0/1	_0PD
-css/scroll-timeline-anonymous-source-quirks-mode.html	1/3	M1YO
-	F	CSS animation correctly … quirks mode~2NtG
-	F	CSS animation correctly … quirks mode~lO8D
-css/scroll-timeline-anonymous-source-scrollable-body-quirks-mode.html	1/3	hTIE
-	F	CSS animation correctly … quirks mode~M1YO
-	F	CSS animation correctly … quirks mode~lO8D
-css/scroll-timeline-anonymous-source-scrollable-body.html	1/3	aA4Z
-	F	CSS animation correctly …l() timeline~4JVn
-	F	CSS animation correctly …l() timeline~8EtJ
-css/scroll-timeline-anonymous-source.html	1/3	8EtJ
-	F	CSS animation correctly …l() timeline~3ZaK
-	F	CSS animation correctly …l() timeline~4JVn
+css/scroll-timeline-anonymous-source-quirks-mode.html	3/3	2NtGM1YOlO8D
+css/scroll-timeline-anonymous-source-scrollable-body-quirks-mode.html	3/3	M1YOhTIElO8D
+css/scroll-timeline-anonymous-source-scrollable-body.html	3/3	4JVn8EtJaA4Z
+css/scroll-timeline-anonymous-source.html	3/3	3ZaK4JVn8EtJ
 css/scroll-timeline-axis-computed.html	14/14	9DeCIEmVIebjJI4WNasnOVbGPZeARRamTJe3V4GIb0Dnezq6s7zqzOwA
 css/scroll-timeline-axis-parsing.html	18/18	1t3CDDaqFsJaIlU3K2Q-KPPpUOrTVHoUb4mEbROBdzuala5ynXZhnuOGpcD8phFnq2eVzIXt
 css/scroll-timeline-document-scroller-quirks.html	0/1	tWqy
@@ -867,7 +859,7 @@ scroll-timelines/scroll-timeline-range-with-zoom.html	0/1	WIIl
 scroll-timelines/scroll-timeline-source-single-axis-inactive.html	1/3	p5X9
 	F	CSS anonymous ScrollTime…hes the axis~pYdI
 	F	ScrollTimeline becomes i…display:none~_MUg
-scroll-timelines/scroll-timeline-source-single-axis-inner.html	0/1	m2C-
+scroll-timelines/scroll-timeline-source-single-axis-inner.html	1/1	m2C-
 scroll-timelines/scroll-timeline-source-single-axis-outer.html	0/1	PbIA
 scroll-timelines/scroll-timeline-source-single-axis-progress.html	0/3	47DEjunrp81T
 scroll-timelines/scroll-timeline-source-single-axis-viewport-writing-mode.html	0/1	-FEZ
@@ -887,7 +879,8 @@ view-timelines/sticky/view-timeline-sticky-offscreen-7.html	0/1	X4rQ
 view-timelines/sticky/view-timeline-sticky-zero-size-subject.tentative.html	0/1	GoxQ
 view-timelines/timeline-offset-in-keyframe.html	0/5	98D49QXY9yhUFalSbLiD
 view-timelines/unattached-subject-inset.html	0/1	IXZ3
-view-timelines/view-timeline-abspos-containing-block-outside-scroller.tentative.html	0/2	3vbvO_nO
+view-timelines/view-timeline-abspos-containing-block-outside-scroller.tentative.html	1/2	3vbv
+	F	View timeline ranges for…l container.~O_nO
 view-timelines/view-timeline-abspos-outside-scroll-range.html	0/2	GDlhSbjT
 view-timelines/view-timeline-abspos-subject.html	0/1	07nB
 view-timelines/view-timeline-get-current-time-range-name.tentative.html	0/1	CBi7
@@ -900,7 +893,7 @@ view-timelines/view-timeline-on-display-none-element.html	0/1	0d4s
 view-timelines/view-timeline-range.html	0/7	9bl_Bp5vS0SxUKUc_MYTePUveh6e
 view-timelines/view-timeline-relative-subject.html	0/2	oaUKuMcY
 view-timelines/view-timeline-snapport.html	0/1	LYkB
-view-timelines/view-timeline-source-single-axis-inner.html	0/1	OQ5B
+view-timelines/view-timeline-source-single-axis-inner.html	1/1	OQ5B
 view-timelines/view-timeline-source-single-axis-outer.html	0/1	Z8Ti
-view-timelines/view-timeline-source.tentative.html	0/3	IhG2OCTkrZF5
+view-timelines/view-timeline-source.tentative.html	3/3	IhG2OCTkrZF5
 view-timelines/view-timeline-sticky-inline-ancestor.html	0/3	7GJaDO8cS9NC

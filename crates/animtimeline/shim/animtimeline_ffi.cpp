@@ -9,6 +9,7 @@
 // `WebCore::WebAnimation*` handles (one reference each, released with margen_animtimeline_release). Every function runs on
 // the process's engine thread (margen_wtf::engine). Times are in milliseconds, as the Web Animations API reports them.
 #include "config.h"
+#include "AnimationRenderServices.h"
 #include "AnimationTimelinesController.h"
 #include "CSSAnimation.h"
 #include "CSSAnimationEvent.h"
@@ -28,14 +29,21 @@
 #include "ExceptionOr.h"
 #include "ComputedEffectTiming.h"
 #include "CSSPropertyNames.h"
+#include "CSSUnitValue.h"
 #include "GetAnimationsOptions.h"
 #include "KeyframeEffect.h"
 #include "OptionalEffectTiming.h"
+#include "ScrollTimeline.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "TimelineRangeValue.h"
+#include "ViewTimeline.h"
 #include "WebAnimation.h"
 #include "WebAnimationTimePrecision.h"
 #include <array>
+#include <algorithm>
 #include <cmath>
+#include <initializer_list>
+#include <limits>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -52,6 +60,7 @@ typedef WebCore::Node margen_dom_node;
 #define MARGEN_ANIMTIMELINE_HANDLE_TYPES
 typedef WebCore::WebAnimation margen_animtimeline_animation;
 typedef AnimationEventRecorder margen_animtimeline_recorder;
+typedef WebCore::AnimationTimeline margen_animtimeline_timeline;
 #include <margen/animtimeline.h>
 
 // Every C function defined here is declared in margen/animtimeline.h, which the compiler checks it against.
@@ -190,6 +199,54 @@ double milliseconds(const std::optional<WebAnimationTime>& time, int* resolved)
     return secondsToWebAnimationsAPITime(*time->time());
 }
 
+margen_animtimeline_time timeForHost(const std::optional<WebAnimationTime>& time)
+{
+    if (!time)
+        return { MARGEN_ANIMTIMELINE_TIME_UNRESOLVED, 0 };
+    if (auto percentage = time->percentage())
+        return { MARGEN_ANIMTIMELINE_TIME_PERCENT, *percentage };
+    int resolved;
+    return { MARGEN_ANIMTIMELINE_TIME_MILLISECONDS, milliseconds(time, &resolved) };
+}
+
+std::optional<WebAnimationTime> timeFromHost(margen_animtimeline_time time)
+{
+    switch (time.unit) {
+    case MARGEN_ANIMTIMELINE_TIME_MILLISECONDS:
+        return WebAnimationTime::fromMilliseconds(time.value);
+    case MARGEN_ANIMTIMELINE_TIME_PERCENT:
+        return WebAnimationTime::fromPercentage(time.value);
+    default:
+        return std::nullopt;
+    }
+}
+
+std::optional<ScrollAxis> scrollAxis(int value)
+{
+    switch (value) {
+    case 0:
+        return ScrollAxis::Block;
+    case 1:
+        return ScrollAxis::Inline;
+    case 2:
+        return ScrollAxis::X;
+    case 3:
+        return ScrollAxis::Y;
+    }
+    return std::nullopt;
+}
+
+Node* leakNode(Node* node)
+{
+    return node ? &Ref { *node }.leakRef() : nullptr;
+}
+
+ExceptionOr<void> setRange(WebAnimation& animation, bool isEnd, const char* text, size_t length)
+{
+    auto range = fromUTF8(text, length);
+    return isEnd ? animation.setBindingsRangeEnd(WTF::move(range)) : animation.setBindingsRangeStart(WTF::move(range));
+}
+
 // The events of CSS animations and CSS transitions dispatched to a document (they bubble to it from their targets), in
 // dispatch order.
 class AnimationEventRecorder final : public EventListener {
@@ -268,7 +325,7 @@ private:
 extern "C" {
 
 // Registers the animation layer with the DOM layer registry: documents then have a timeline, elements keep their
-// animations, and style resolved without a render tree runs the animation steps of a style change event. Called once,
+// animations, and style that is resolved when it is read runs the animation steps of a style change event. Called once,
 // by the Rust side's ANIMATION_LAYER initializer on the engine thread, after the style layer. The integrated engine
 // registers the same layer (registerEngineDOMLayers()).
 void margen_animtimeline_register_layer()
@@ -286,10 +343,7 @@ int margen_animtimeline_update(Node* documentNode, double time)
     RefPtr document = documentOf(documentNode);
     if (!document || document->windowServices())
         return 1;
-    auto& controller = DocumentAnimationExtension::ensureTimelinesController(*document);
-    controller.updateAnimationsAndSendEventsFromHost(ReducedResolutionSeconds::fromSeconds(Seconds::fromMilliseconds(time)));
-    DocumentAnimationExtension::resolveStyle(*document);
-    controller.runPendingAnimationsTaskFromHost();
+    DocumentAnimationExtension::updateFromHost(*document, ReducedResolutionSeconds::fromSeconds(Seconds::fromMilliseconds(time)));
     return 0;
 }
 
@@ -317,6 +371,20 @@ int margen_animtimeline_needs_update(Node* documentNode)
         return 0;
     CheckedPtr controller = DocumentAnimationExtension::timelinesController(*document);
     return controller && controller->needsUpdateFromHost();
+}
+
+// When the document's animations need the next update, in milliseconds after the last one: 1 and the delay (0 for the next frame), or
+// 0 when only a change of the document or its geometry can make one necessary.
+int margen_animtimeline_next_update(Node* documentNode, double* delay)
+{
+    *delay = 0;
+    RefPtr document = documentOf(documentNode);
+    CheckedPtr controller = document ? DocumentAnimationExtension::timelinesController(*document) : nullptr;
+    auto time = controller ? controller->timeToNextUpdateFromHost() : std::nullopt;
+    if (!time)
+        return 0;
+    *delay = time->milliseconds();
+    return 1;
 }
 
 // document.timeline.currentTime: sets *resolved to 1 and returns it, or sets *resolved to 0 before the first update.
@@ -546,22 +614,10 @@ static OptionalEffectTiming optionalEffectTiming(const margen_animtimeline_timin
     return result;
 }
 
-// What the C ABI's timing has to be, to become the engine's OptionalEffectTiming at all. The web's bindings convert a timing
-// dictionary before the steps of "update the timing properties" run, and refuse what does not convert; the engine does the
-// refusing that its types can express (`bindingsUpdateTiming` throws for an infinite delay, endDelay or iterationStart), and
-// this function does the two things they cannot:
-//  - NaN. OptionalEffectTiming keeps delay, endDelay and iterationStart in a Markable<double>, whose empty value is NaN: a
-//    NaN given there reads as "not given" and the engine could not tell. (When those members hold a std::optional, as
-//    `iterations` does for this reason, this case moves into the engine too.)
-//  - an enumeration value that is not a member (fill, direction): the ABI's integers have no such value in the engine's enums.
+// Whether the enumeration values of a timing are members of their enumerations: the ABI's integers can hold values that the engine's
+// enums cannot. (The engine itself refuses the numbers the web refuses, bindingsUpdateTiming().)
 static bool timingConvertsToEngineTypes(const margen_animtimeline_timing& timing)
 {
-    if ((timing.present & 1) && std::isnan(timing.delay))
-        return false;
-    if ((timing.present & 2) && std::isnan(timing.end_delay))
-        return false;
-    if ((timing.present & 8) && std::isnan(timing.iteration_start))
-        return false;
     if ((timing.present & 4) && (timing.fill < 0 || timing.fill > 4))
         return false;
     if ((timing.present & 128) && (timing.direction < 0 || timing.direction > 3))
@@ -614,10 +670,21 @@ int margen_animtimeline_animate(Node* elementNode, const margen_animtimeline_ani
         break;
     }
 
-    // The animation is created in the document's rendering context: its timeline is the document's, which the host's updates move.
+    // The animation is created in the document's rendering context: unless the request says otherwise, its timeline is the
+    // document's, which the host's updates move.
     DocumentAnimationExtension::ensureTimelinesController(document);
     Ref animation = WebAnimation::create(document, effect.ptr());
     animation->setId(fromUTF8(request->id, request->id_len));
+    if (request->has_timeline)
+        animation->setTimeline(request->timeline);
+    if (request->range_start) {
+        if (auto result = setRange(animation, false, request->range_start, request->range_start_len); result.hasException())
+            return exceptionCode(result);
+    }
+    if (request->range_end) {
+        if (auto result = setRange(animation, true, request->range_end, request->range_end_len); result.hasException())
+            return exceptionCode(result);
+    }
     if (request->play) {
         if (auto result = animation->play(); result.hasException())
             return exceptionCode(result);
@@ -658,16 +725,22 @@ static void copyEffectTiming(const EffectTiming& timing, margen_animtimeline_tim
     out.fill = fillModeValue(timing.fill);
     out.iteration_start = timing.iterationStart;
     out.iterations = timing.iterations;
-    out.duration_auto = 0;
+    out.duration_auto = out.duration_percent = 0;
     out.duration = std::nan("");
     WTF::switchOn(timing.duration,
         [&](double duration) { out.duration = duration; },
-        [&](const Ref<CSSNumericValue>&) { },
+        [&](const Ref<CSSNumericValue>& duration) {
+            // The engine gives the computed duration of an effect on a scroll or view timeline as a percentage.
+            if (RefPtr percentage = dynamicDowncast<CSSUnitValue>(duration)) {
+                out.duration_percent = 1;
+                out.duration = percentage->value();
+            }
+        },
         [&](const String&) { out.duration_auto = 1; });
     out.direction = playbackDirectionValue(timing.direction);
     out.easing = copyOut(timing.easing, &out.easing_len);
     out.start_time = out.end_time = out.active_duration = out.local_time = out.progress = out.current_iteration = 0;
-    out.local_time_resolved = out.progress_resolved = out.current_iteration_resolved = 0;
+    out.in_percent = out.local_time_resolved = out.progress_resolved = out.current_iteration_resolved = 0;
 }
 
 // effect.getTiming() (specified) or effect.getComputedTiming() (computed). Returns 1 for an animation without an effect.
@@ -682,11 +755,17 @@ int margen_animtimeline_effect_timing(WebAnimation* handle, int computed, margen
     }
     auto timing = effect->getBindingsComputedTiming();
     copyEffectTiming(timing, *out);
-    int resolved;
-    out->start_time = milliseconds(timing.startTime, &resolved);
-    out->end_time = milliseconds(timing.endTime, &resolved);
-    out->active_duration = milliseconds(timing.activeDuration, &resolved);
-    out->local_time = milliseconds(timing.localTime, &out->local_time_resolved);
+    // Milliseconds, or the percentage of a scroll or view timeline: the times of an effect are all of one kind.
+    auto value = [](const std::optional<WebAnimationTime>& time) {
+        auto result = timeForHost(time);
+        return result.value;
+    };
+    out->in_percent = !!timing.endTime.percentage();
+    out->start_time = value(timing.startTime);
+    out->end_time = value(timing.endTime);
+    out->active_duration = value(timing.activeDuration);
+    out->local_time = value(timing.localTime);
+    out->local_time_resolved = !!timing.localTime;
     if (timing.progress) {
         out->progress_resolved = 1;
         out->progress = *timing.progress;
@@ -763,14 +842,21 @@ int margen_animtimeline_set_keyframes(WebAnimation* handle, const margen_animtim
 }
 
 // animation.playbackRate = rate, animation.updatePlaybackRate(rate), animation.reverse().
-void margen_animtimeline_set_playback_rate(WebAnimation* handle, double rate)
+// The web's bindings refuse a rate that is NaN or infinite, before the engine sees it.
+int margen_animtimeline_set_playback_rate(WebAnimation* handle, double rate)
 {
+    if (!std::isfinite(rate))
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
     handle->setPlaybackRate(rate);
+    return 0;
 }
 
-void margen_animtimeline_update_playback_rate(WebAnimation* handle, double rate)
+int margen_animtimeline_update_playback_rate(WebAnimation* handle, double rate)
 {
+    if (!std::isfinite(rate))
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
     handle->updatePlaybackRate(rate);
+    return 0;
 }
 
 int margen_animtimeline_reverse(WebAnimation* handle)
@@ -809,6 +895,216 @@ void margen_animtimeline_persist(WebAnimation* handle)
 int margen_animtimeline_commit_styles(WebAnimation* handle)
 {
     return exceptionCode(handle->commitStyles());
+}
+
+// ---- Timelines, and what an animation has of them ----
+
+// document.timeline (`origin_time` null) or new DocumentTimeline({ originTime }). Like the functions below that make a timeline, it
+// stores an owning handle in *out and returns 0, or the exception code + 1.
+int margen_animtimeline_document_timeline(Node* documentNode, const double* originTime, AnimationTimeline** out)
+{
+    *out = nullptr;
+    RefPtr document = documentOf(documentNode);
+    if (!document || (originTime && !std::isfinite(*originTime)))
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
+    if (originTime)
+        *out = &DocumentTimeline::create(*document, DocumentTimelineOptions { *originTime }).leakRef();
+    else
+        *out = &Ref { DocumentAnimationExtension::timeline(*document) }.leakRef();
+    return 0;
+}
+
+// new ScrollTimeline({ source, axis }). A document stands for its scrolling element, which is what the web takes without a source.
+int margen_animtimeline_scroll_timeline(Node* source, int axis, AnimationTimeline** out)
+{
+    *out = nullptr;
+    auto scrollTimelineAxis = scrollAxis(axis);
+    RefPtr element = dynamicDowncast<Element>(source);
+    if (!scrollTimelineAxis || (!element && !documentOf(source)))
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
+    ScrollTimelineOptions options;
+    if (element)
+        options.source = element;
+    options.axis = *scrollTimelineAxis;
+    *out = &ScrollTimeline::create(protect(source->document()), WTF::move(options)).leakRef();
+    return 0;
+}
+
+// new ViewTimeline({ subject, axis, inset }), with the inset as CSS text.
+int margen_animtimeline_view_timeline(Node* subject, int axis, const char* inset, size_t insetLength, AnimationTimeline** out)
+{
+    *out = nullptr;
+    auto viewTimelineAxis = scrollAxis(axis);
+    RefPtr element = dynamicDowncast<Element>(subject);
+    if (!viewTimelineAxis || !element)
+        return static_cast<int>(ExceptionCode::TypeError) + 1;
+    auto timeline = ViewTimeline::create(protect(element->document()), ViewTimelineOptions { element, *viewTimelineAxis, fromUTF8(inset, insetLength) });
+    if (timeline.hasException())
+        return static_cast<int>(timeline.exception().code()) + 1;
+    *out = &timeline.releaseReturnValue().leakRef();
+    return 0;
+}
+
+void margen_animtimeline_timeline_retain(AnimationTimeline* handle)
+{
+    handle->ref();
+}
+
+void margen_animtimeline_timeline_release(AnimationTimeline* handle)
+{
+    handle->deref();
+}
+
+// 0 a document timeline, 1 a scroll timeline, 2 a view timeline.
+int margen_animtimeline_timeline_kind(AnimationTimeline* handle)
+{
+    return handle->isViewTimeline() ? 2 : handle->isScrollTimeline() ? 1 : 0;
+}
+
+// The axis of a scroll or view timeline: 0 block, 1 inline, 2 x, 3 y. -1 for a document timeline.
+int margen_animtimeline_timeline_axis(AnimationTimeline* handle)
+{
+    RefPtr timeline = dynamicDowncast<ScrollTimeline>(handle);
+    if (!timeline)
+        return -1;
+    switch (timeline->axis()) {
+    case ScrollAxis::Block:
+        return 0;
+    case ScrollAxis::Inline:
+        return 1;
+    case ScrollAxis::X:
+        return 2;
+    case ScrollAxis::Y:
+        return 3;
+    }
+    return -1;
+}
+
+// The scroll container a scroll or view timeline follows, and the subject of a view timeline: owning node handles, or null.
+Node* margen_animtimeline_timeline_source(AnimationTimeline* handle)
+{
+    RefPtr timeline = dynamicDowncast<ScrollTimeline>(handle);
+    return timeline ? leakNode(timeline->bindingsSource().get()) : nullptr;
+}
+
+Node* margen_animtimeline_timeline_subject(AnimationTimeline* handle)
+{
+    RefPtr timeline = dynamicDowncast<ViewTimeline>(handle);
+    return timeline ? leakNode(const_cast<Element*>(timeline->subject())) : nullptr;
+}
+
+// timeline.currentTime: milliseconds of a document timeline, a percentage of the others.
+void margen_animtimeline_timeline_time(AnimationTimeline* handle, margen_animtimeline_time* out)
+{
+    *out = timeForHost(handle->currentTime());
+}
+
+// The scroll offsets, in pixels, where the range of a view timeline starts and ends (startOffset and endOffset). Returns 0 for
+// another timeline, and for one that is inactive.
+int margen_animtimeline_timeline_offsets(AnimationTimeline* handle, double* start, double* end)
+{
+    *start = *end = 0;
+    RefPtr timeline = dynamicDowncast<ViewTimeline>(handle);
+    if (!timeline || !timeline->currentTime())
+        return 0;
+    auto pixels = [](Ref<CSSNumericValue>&& value) {
+        RefPtr unitValue = dynamicDowncast<CSSUnitValue>(value);
+        return unitValue ? unitValue->value() : 0;
+    };
+    *start = pixels(timeline->startOffset());
+    *end = pixels(timeline->endOffset());
+    return 1;
+}
+
+// animation.timeline: an owning handle, or null for an animation without one. The setter takes null too.
+AnimationTimeline* margen_animtimeline_timeline_of(WebAnimation* handle)
+{
+    RefPtr timeline = handle->bindingsTimeline();
+    return timeline.leakRef();
+}
+
+void margen_animtimeline_set_timeline(WebAnimation* handle, AnimationTimeline* timeline)
+{
+    handle->setBindingsTimeline(timeline);
+}
+
+// animation.rangeStart (`is_end` 0) and animation.rangeEnd (1), as CSS text: "normal", "25%", "entry 10px". The setter returns 0 or
+// the exception code + 1, a TypeError for text that is not a range.
+void margen_animtimeline_range(WebAnimation* handle, int isEnd, char** text, size_t* length)
+{
+    auto& range = handle->range();
+    *text = copyOut(isEnd ? timelineRangeText(range.end, range.endZoom) : timelineRangeText(range.start, range.startZoom), length);
+}
+
+int margen_animtimeline_set_range(WebAnimation* handle, int isEnd, const char* text, size_t length)
+{
+    return exceptionCode(setRange(*handle, isEnd, text, length));
+}
+
+// animation.currentTime (`is_start` 0) and animation.startTime (1), in the unit of the animation's timeline. The setter returns 0 or
+// the exception code + 1, a TypeError for a time of the other unit.
+void margen_animtimeline_time_of(WebAnimation* handle, int isStart, margen_animtimeline_time* out)
+{
+    *out = timeForHost(isStart ? handle->bindingsStartTime() : handle->bindingsCurrentTime());
+}
+
+int margen_animtimeline_set_time_of(WebAnimation* handle, int isStart, margen_animtimeline_time time)
+{
+    return exceptionCode(isStart ? handle->setBindingsStartTime(timeFromHost(time)) : handle->setBindingsCurrentTime(timeFromHost(time)));
+}
+
+// animation.overallProgress: 1 and the value, or 0 for null.
+int margen_animtimeline_overall_progress(WebAnimation* handle, double* progress)
+{
+    auto value = handle->overallProgress();
+    *progress = value.value_or(0);
+    return !!value;
+}
+
+// ---- Geometry the host gives ----
+
+// Geometry is kept in floats. Infinite, NaN and larger numbers have no place in it.
+static bool isGeometry(std::initializer_list<double> numbers)
+{
+    return std::ranges::all_of(numbers, [](double number) {
+        return std::abs(number) <= std::numeric_limits<float>::max();
+    });
+}
+
+// The element is a scroll container with this geometry; null takes it back. A document stands for its scrolling element.
+void margen_animtimeline_set_scroll_container(Node* node, const margen_animtimeline_scroll_container* container)
+{
+    if (container && !isGeometry({ container->scroll_left, container->scroll_top, container->client_width, container->client_height, container->scroll_width, container->scroll_height }))
+        return;
+    RefPtr element = dynamicDowncast<Element>(node);
+    if (RefPtr document = documentOf(node)) {
+        // Whether the body scrolls in quirks mode depends on its style.
+        DocumentAnimationExtension::updateStyle(*document);
+        element = document->scrollingElement();
+    }
+    if (!element)
+        return;
+    std::optional<HostScrollContainer> geometry;
+    if (container) {
+        geometry = HostScrollContainer {
+            { static_cast<float>(container->scroll_left), static_cast<float>(container->scroll_top) },
+            { static_cast<float>(container->client_width), static_cast<float>(container->client_height) },
+            { static_cast<float>(container->scroll_width), static_cast<float>(container->scroll_height) },
+        };
+    }
+    setHostScrollContainer(*element, WTF::move(geometry));
+}
+
+// The border box of the element, in the padding box of its scroll container as if nothing were scrolled; null takes it back.
+void margen_animtimeline_set_box(Node* node, const margen_animtimeline_box* box)
+{
+    RefPtr element = dynamicDowncast<Element>(node);
+    if (!element || (box && !isGeometry({ box->x, box->y, box->width, box->height })))
+        return;
+    std::optional<FloatRect> rect;
+    if (box)
+        rect = FloatRect(box->x, box->y, box->width, box->height);
+    setHostBox(*element, WTF::move(rect));
 }
 
 // The strings and arrays returned here are allocated here, so they are freed here.

@@ -8,6 +8,7 @@
 #include "AnimationRenderServices.h"
 #include "AnimationTimelinesController.h"
 #include "CSSAnimation.h"
+#include "CSSStyleSheet.h"
 #include "ComposedTreeIterator.h"
 #include "ContainerNodeInlines.h"
 #include "DOMLayerRegistry.h"
@@ -24,17 +25,25 @@
 #include "ShadowRoot.h"
 #include "StyleAdjuster.h"
 #include "PropertyCascade.h"
+#include "RendererFreeDocumentUpdateDriver.h"
 #include "ResolvedStyle.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleBuilder.h"
 #include "StyleBuilderState.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleComputedStyleBase+SettersInlines.h"
+#include "StyleDocumentScope.h"
 #include "StyleOriginatedAnimation.h"
 #include "StyleOriginatedTimelinesController.h"
+#include "StylePropertiesInlines.h"
 #include "StyleResolver.h"
+#include "StyleRule.h"
+#include "StyleScope.h"
+#include "StyleSheetContents.h"
 #include "Styleable.h"
 #include "StyleableInlines.h"
+#include "StyledElement.h"
+#include "TypedElementDescendantIteratorInlines.h"
 #include "WebAnimation.h"
 #include "WebAnimationUtilities.h"
 #include <wtf/NeverDestroyed.h>
@@ -181,41 +190,76 @@ void DocumentAnimationExtension::setKeepsLayout(Document& document, bool keeps)
         ensure(document).m_keepsLayout = keeps;
 }
 
-// The pseudo-elements of an element that have a box of their own, and so animations of their own.
-static Vector<PseudoElementType, 3> boxPseudoElements(const Style::ComputedStyle& elementStyle)
+// The pseudo-elements that a style change event of an element's document resolves with the element, as the style tree resolver
+// does for a rendered document: those that have a box of their own, those that style a part of the element's text, and the
+// ones that were read before (::selection and the other highlights, for example, are only resolved when somebody asks).
+static Vector<Style::PseudoElementIdentifier> pseudoElementsToResolve(const Element& element, const Style::ComputedStyle& elementStyle)
 {
-    Vector<PseudoElementType, 3> types;
-    for (auto type : { PseudoElementType::Marker, PseudoElementType::Before, PseudoElementType::After }) {
-        if (elementStyle.hasPseudoStyle(type) && (type != PseudoElementType::Marker || elementStyle.display().isListItemType()))
-            types.append(type);
+    Vector<Style::PseudoElementIdentifier> identifiers;
+    auto append = [&](PseudoElementType type) {
+        if (elementStyle.hasPseudoStyle(type))
+            identifiers.append({ type });
+    };
+    if (elementStyle.display().isListItemType())
+        append(PseudoElementType::Marker);
+    append(PseudoElementType::Before);
+    append(PseudoElementType::After);
+    append(PseudoElementType::FirstLine);
+    append(PseudoElementType::FirstLetter);
+    if (element.isInTopLayer())
+        append(PseudoElementType::Backdrop);
+    if (auto* extension = ElementAnimationExtension::resolve(element)) {
+        for (auto& identifier : extension->pseudoElementsWithRendererFreeStyle()) {
+            if (Style::isHighlightPseudoElement(identifier.type) && elementStyle.hasPseudoStyle(identifier.type))
+                identifiers.append(identifier);
+        }
     }
-    return types;
+    return identifiers;
 }
 
-// What the teardown of renderers does in a document that has them: the elements below one with display: none are not displayed,
-// so they keep no CSS animation or transition, and their style of before starts no transition when they are displayed again.
-static void cancelAnimationsOfUndisplayedDescendants(Element& undisplayed)
+// The element is not displayed any more, or not in the document: it and its pseudo-elements keep no CSS animation or
+// transition, and their style of before starts no transition when they are displayed again.
+enum class ForgetFor : bool { ElementAndPseudoElements, PseudoElements };
+static void forgetAnimatedStyles(Element& element, ForgetFor forgetFor = ForgetFor::ElementAndPseudoElements)
 {
-    auto cancel = [](const Styleable& styleable) {
+    auto* extension = ElementAnimationExtension::resolve(element);
+    if (!extension)
+        return;
+    for (auto& identifier : extension->animatedPseudoElements()) {
+        if (forgetFor == ForgetFor::PseudoElements && !identifier)
+            continue;
+        Styleable styleable { element, identifier };
         if (styleable.animations())
             StyleAnimationCoordinator::cancelStyleOriginatedAnimations(styleable);
         if (styleable.lastStyleChangeEventStyle())
             styleable.setLastStyleChangeEventStyle(nullptr);
-    };
+    }
+    if (forgetFor == ForgetFor::ElementAndPseudoElements) {
+        extension->clearRendererFreeStyles();
+        return;
+    }
+    for (auto& identifier : extension->pseudoElementsWithRendererFreeStyle())
+        extension->takeRendererFreeStyle(identifier);
+}
+
+// What the teardown of renderers does in a document that the style composer drives, for what is in an element with display: none: its
+// pseudo-elements and its descendants. An animation of the element itself may be the one that hides or shows it.
+static void cancelAnimationsInUndisplayedElement(Element& undisplayed)
+{
+    forgetAnimatedStyles(undisplayed, ForgetFor::PseudoElements);
     for (auto& node : composedTreeDescendants(undisplayed)) {
-        RefPtr element = dynamicDowncast<Element>(node);
-        if (!element)
-            continue;
-        cancel(Styleable::fromElement(*element));
-        for (auto type : { PseudoElementType::Marker, PseudoElementType::Before, PseudoElementType::After })
-            cancel(Styleable { *element, Style::PseudoElementIdentifier { type } });
-        if (auto* extension = ElementAnimationExtension::resolve(*element))
-            extension->clearRendererFreeStyles();
+        if (RefPtr element = dynamicDowncast<Element>(node))
+            forgetAnimatedStyles(*element);
     }
 }
 
-void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& document)
+void DocumentAnimationExtension::resolveStyle(Document& document)
 {
+    if (!isRendererFree(document)) {
+        document.updateStyleIfNeeded();
+        return;
+    }
+
     auto& style = DOMLayerRegistry::style();
     auto& extension = ensure(document);
     SetForScope resolving(extension.m_isResolvingStyle, true);
@@ -229,49 +273,178 @@ void DocumentAnimationExtension::resolveStyleWithoutRenderTree(Document& documen
             continue;
         }
         // What the style says is read at once: an animation that starts or is cancelled below replaces the style itself.
-        std::optional<Vector<PseudoElementType, 3>> pseudoElementsIfDisplayed;
+        std::optional<Vector<Style::PseudoElementIdentifier>> pseudoElementsIfDisplayed;
         if (element->isConnected()) {
             CheckedPtr computedStyle = style.resolveComputedStyle(*element, ResolveComputedStyleMode::Normal);
             if (computedStyle && computedStyle->display() != Style::DisplayType::None)
-                pseudoElementsIfDisplayed = boxPseudoElements(*computedStyle);
+                pseudoElementsIfDisplayed = pseudoElementsToResolve(*element, *computedStyle);
         }
         if (!pseudoElementsIfDisplayed) {
-            cancelAnimationsOfUndisplayedDescendants(*element);
+            cancelAnimationsInUndisplayedElement(*element);
             it.traverseNextSkippingChildren();
             continue;
         }
-        for (auto type : *pseudoElementsIfDisplayed)
-            element->computedStyle(Style::PseudoElementIdentifier { type });
+        for (auto& identifier : *pseudoElementsIfDisplayed)
+            element->computedStyle(identifier);
         it.traverseNext();
     }
     // An animation whose animation-timeline names a timeline waits until every style is known: only then is it certain
     // that no element has a timeline of that name, and the animation has none.
     extension.documentDidResolveStyle();
+    extension.forgetInheritedAfterChangeStyles();
 }
 
-void DocumentAnimationExtension::resolveStyle(Document& document)
+bool DocumentAnimationExtension::styleChangeEventIsDue(Document& document)
 {
-    if (document.hasLivingRenderTree())
-        document.updateStyleIfNeeded();
-    else
-        resolveStyleWithoutRenderTree(document);
+    // A document whose time a host moves gets the event; one that nothing drives (DOMImplementation.createHTMLDocument()) is
+    // not displayed and has no animations of its style.
+    auto* extension = resolve(document);
+    if (!isRendererFree(document) || !extension || !extension->m_timelinesController || !extension->m_timelinesController->isDrivenByHost())
+        return false;
+    // A program that reads many animations asks many times; there is nothing to do while no style can have changed. Nor
+    // while the styles are being resolved: the event is going on.
+    return !extension->m_isResolvingStyle && extension->m_resolvedStyleGeneration != DOMLayerRegistry::style().computedStyleGeneration(document);
+}
+
+static bool namesAnimation(const StyleProperties& properties)
+{
+    for (auto property : properties) {
+        switch (property.id()) {
+        case CSSPropertyTransitionDuration:
+        case CSSPropertyTransitionDelay:
+        case CSSPropertyAnimationName:
+        case CSSPropertyScrollTimelineName:
+        case CSSPropertyViewTimelineName:
+        case CSSPropertyTimelineScope:
+            return true;
+        default:
+            break;
+        }
+    }
+    return false;
+}
+
+// Rules that do not apply now (a media query, for example) count too: they may apply after the next change.
+static bool namesAnimation(const Vector<Ref<CSSStyleSheet>>& styleSheets)
+{
+    return std::ranges::any_of(styleSheets, [](auto& styleSheet) {
+        return protect(styleSheet->contents())->traverseRules([](const StyleRuleBase& rule) {
+            if (auto* styleRule = dynamicDowncast<StyleRule>(rule))
+                return namesAnimation(styleRule->properties());
+            if (auto* nestedDeclarations = dynamicDowncast<StyleRuleNestedDeclarations>(rule))
+                return namesAnimation(nestedDeclarations->properties());
+            return false;
+        });
+    });
+}
+
+static bool inlineStylesNameAnimation(ContainerNode& root)
+{
+    for (Ref element : descendantsOfType<Element>(root)) {
+        RefPtr styledElement = dynamicDowncast<StyledElement>(element);
+        if (!styledElement)
+            continue;
+        if (RefPtr inlineStyle = styledElement->inlineStyle(); inlineStyle && namesAnimation(*inlineStyle))
+            return true;
+    }
+    return false;
+}
+
+bool DocumentAnimationExtension::mayHaveStyleOriginatedAnimations(Document& document)
+{
+    auto& extension = ensure(document);
+    if (extension.m_mayHaveStyleOriginatedAnimations)
+        return true;
+    auto generation = DOMLayerRegistry::style().computedStyleGeneration(document);
+    if (extension.m_generationWithoutStyleOriginatedAnimations == generation)
+        return false;
+
+    extension.m_mayHaveStyleOriginatedAnimations = [&] {
+        if (namesAnimation(Style::documentScope(document).activeStyleSheets()) || inlineStylesNameAnimation(document))
+            return true;
+        for (Ref constShadowRoot : document.inDocumentShadowRoots()) {
+            auto& shadowRoot = const_cast<ShadowRoot&>(constShadowRoot.get());
+            if (namesAnimation(shadowRoot.styleScope().activeStyleSheets()) || inlineStylesNameAnimation(shadowRoot))
+                return true;
+        }
+        return false;
+    }();
+    extension.m_generationWithoutStyleOriginatedAnimations = generation;
+    return extension.m_mayHaveStyleOriginatedAnimations;
+}
+
+ComputedStyleHandle DocumentAnimationExtension::resolveStyleOfDocumentAndElement(Element& element)
+{
+    Ref document = element.document();
+    // Also for the read below: what an animation that ends during the event changes waits for the next one.
+    SetForScope resolving(ensure(document).m_isResolvingStyle, true);
+    resolveStyle(document);
+    CheckedPtr style = DOMLayerRegistry::style().resolveComputedStyle(element, ResolveComputedStyleMode::Normal);
+    return ComputedStyleHandle { style ? Style::ComputedStyle::clonePtr(*style).release() : nullptr };
+}
+
+void DocumentAnimationExtension::didInheritAfterChangeStyle(Element& element)
+{
+    ensure(element.document()).m_elementsWithInheritedAfterChangeStyle.append(element);
+}
+
+void DocumentAnimationExtension::forgetInheritedAfterChangeStyles()
+{
+    for (auto& weakElement : std::exchange(m_elementsWithInheritedAfterChangeStyle, { })) {
+        if (RefPtr element = weakElement.get(); element && !element->hasKeyframeEffects({ }))
+            element->setLastStyleChangeEventStyle({ }, nullptr);
+    }
 }
 
 void DocumentAnimationExtension::updateStyle(Document& document)
 {
-    document.updateStyleIfNeeded();
-    if (document.hasLivingRenderTree())
-        return;
-    // Without a render tree there is no style update. A document whose time a host moves gets the event all the same; one that
-    // nothing drives (DOMImplementation.createHTMLDocument()) is not displayed and has no animations of its style.
+    if (!isRendererFree(document) || styleChangeEventIsDue(document))
+        resolveStyle(document);
+}
+
+void DocumentAnimationExtension::updateFromHost(Document& document, ReducedResolutionSeconds time)
+{
+    auto& extension = ensure(document);
+    CheckedRef controller = extension.ensureTimelinesController();
+    controller->updateAnimationsAndSendEventsFromHost(time);
+    resolveStyle(document);
+
+    if (controller->hasProgressBasedTimeline() || !extension.m_effectsThatDependOnReferenceBox.isEmptyIgnoringNullReferences()) {
+        document.updateLayoutIgnorePendingStylesheets();
+        controller->updateAllScrollTimelines();
+        extension.invalidateEffectsWithChangedReferenceBox();
+        updateStyle(document);
+    }
+
+    controller->runPendingAnimationsTaskFromHost();
+}
+
+void DocumentAnimationExtension::effectDependsOnReferenceBox(Document& document, KeyframeEffect& effect)
+{
+    ensure(document).m_effectsThatDependOnReferenceBox.add(effect);
+}
+
+bool DocumentAnimationExtension::invalidateEffectsWithChangedReferenceBox()
+{
+    bool anyChanged = false;
+    for (Ref effect : copyToVectorOf<Ref<AnimationEffect>>(m_effectsThatDependOnReferenceBox)) {
+        Ref keyframeEffect = downcast<KeyframeEffect>(effect.get());
+        if (!keyframeEffect->referenceBoxSizeDidChange())
+            continue;
+        keyframeEffect->invalidate();
+        anyChanged = true;
+    }
+    return anyChanged;
+}
+
+void DocumentAnimationExtension::geometryDidChange(Document& document)
+{
     auto* extension = resolve(document);
-    if (!extension || !extension->m_timelinesController || !extension->m_timelinesController->isDrivenByHost())
+    if (!extension)
         return;
-    // A program that reads many animations asks many times; there is nothing to do while no style can have changed. Nor
-    // while the styles are being resolved: the event is going on.
-    if (extension->m_isResolvingStyle || extension->m_resolvedStyleGeneration == DOMLayerRegistry::style().computedStyleGeneration(document))
-        return;
-    resolveStyleWithoutRenderTree(document);
+    bool anyEffectChanged = extension->invalidateEffectsWithChangedReferenceBox();
+    if (CheckedPtr controller = extension->timelinesController(); controller && (anyEffectChanged || controller->hasProgressBasedTimeline()))
+        controller->geometryDidChange();
 }
 
 void DocumentAnimationExtension::animatedStyleDidChange(Document& document)
@@ -320,6 +493,21 @@ void ElementAnimationExtension::setRendererFreeStyle(const std::optional<Style::
         m_rendererFreeStyles.set(pseudoElementIdentifier, WTF::move(style));
     else
         m_rendererFreeStyles.remove(pseudoElementIdentifier);
+}
+
+Vector<std::optional<Style::PseudoElementIdentifier>> ElementAnimationExtension::animatedPseudoElements() const
+{
+    return copyToVector(m_animationRareData.keys());
+}
+
+Vector<Style::PseudoElementIdentifier> ElementAnimationExtension::pseudoElementsWithRendererFreeStyle() const
+{
+    Vector<Style::PseudoElementIdentifier> identifiers;
+    for (auto& identifier : m_rendererFreeStyles.keys()) {
+        if (identifier)
+            identifiers.append(*identifier);
+    }
+    return identifiers;
 }
 
 void ElementAnimationExtension::setResolver(Resolver resolver)
@@ -444,9 +632,10 @@ Vector<Ref<WebAnimation>> DocumentAnimationLayer::getAnimations(Element& element
 void DocumentAnimationLayer::elementWasRemoved(Element& element)
 {
     StyleAnimationCoordinator::elementWasRemoved(Styleable::fromElement(element));
-    // An element that is put back, or moved, starts no transition from the style it had before.
-    if (auto* extension = ElementAnimationExtension::resolve(element))
-        extension->clearRendererFreeStyles();
+    // Without the style composer no teardown of renderers ends the animations of its pseudo-elements. An element that is put back, or moved,
+    // starts no transition from the style it had before.
+    if (isRendererFree(element.document()))
+        forgetAnimatedStyles(element);
 }
 
 void DocumentAnimationLayer::detachFromDocument(Document& document)
@@ -499,8 +688,13 @@ void DocumentAnimationLayer::keyframesRuleDidChange(Document& document, const St
 // The backdrop half of Element::removeFromTopLayer, run while `element` is still in the top layer list.
 void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 {
-    if (AnimationRenderServices::singleton().hasBackdropBox(element))
-        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable { element, Style::PseudoElementIdentifier { PseudoElementType::Backdrop } });
+    Style::PseudoElementIdentifier backdrop { PseudoElementType::Backdrop };
+    bool rendererFree = isRendererFree(element.document());
+    if (rendererFree || AnimationRenderServices::singleton().hasBackdropBox(element))
+        StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable { element, backdrop });
+    // The next backdrop of the element is a new one.
+    if (auto* extension = ElementAnimationExtension::resolve(element); extension && rendererFree)
+        extension->setRendererFreeStyle(backdrop, nullptr);
 }
 
 // P0b (G4 P9): Styleable::viewportSizeDidChange as it was, over the element animation extension.
@@ -571,20 +765,12 @@ static std::optional<Style::ResolvedStyle> resolveAgainForCascade(Element& eleme
     return resolver->styleForElement(element, resolutionContext);
 }
 
-// The style an element would have if its @starting-style rules applied (TreeResolver::resolveStartingStyle): the whole
-// cascade again, with the starting style declarations included, on top of the parent's after-change style.
-static std::unique_ptr<Style::ComputedStyle> resolveStartingStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const Style::ComputedStyle& resolvedStyle, const Style::ResolutionContext& resolutionContext)
+// The style of an element or pseudo-element made again on top of its parent's after-change style, which has the values that
+// the parent's transitions lead to and not those they have now (TreeResolver::resolveAgainInDifferentContext).
+static std::unique_ptr<Style::ComputedStyle> resolveOnAfterChangeStyleOfParent(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const Style::ComputedStyle& resolvedStyle, const Style::MatchResult& matchResult, OptionSet<Style::PropertyCascade::PropertyType> properties, const Style::ResolutionContext& resolutionContext)
 {
-    if (!element.styleResolver().usesStartingStyleRules())
-        return nullptr;
-
-    auto resolved = resolveAgainForCascade(element, pseudoElementIdentifier, resolutionContext);
-    if (!resolved || !resolved->matchResult || !resolved->matchResult->hasStartingStyle)
-        return nullptr;
-
-    // "Starting style inherits from the parent's after-change style just like after-change style does." The parent of a
-    // pseudo-element is its element.
     const Style::ComputedStyle* parentStyle = resolutionContext.parentStyle;
+    // The parent of a pseudo-element is its element.
     RefPtr<Element> parentElement = pseudoElementIdentifier ? RefPtr<Element> { &element } : RefPtr<Element> { element.parentElementInComposedTree() };
     if (parentElement) {
         if (auto* afterChangeStyle = parentElement->lastStyleChangeEventStyle({ }))
@@ -594,21 +780,51 @@ static std::unique_ptr<Style::ComputedStyle> resolveStartingStyle(Element& eleme
         return nullptr;
 
     Ref document = element.document();
-    auto startingStyle = Style::ComputedStyle::createPtr();
-    startingStyle->inheritFrom(*parentStyle);
-    startingStyle->setPseudoElementIdentifier(resolvedStyle.pseudoElementIdentifier());
-    startingStyle->copyPseudoElementBitsFrom(resolvedStyle);
+    auto style = Style::ComputedStyle::createPtr();
+    style->inheritFrom(*parentStyle);
+    style->setPseudoElementIdentifier(resolvedStyle.pseudoElementIdentifier());
+    style->copyPseudoElementBitsFrom(resolvedStyle);
 
     Style::BuilderContext builderContext { document.get(), parentStyle, resolutionContext.documentElementStyle, &element, resolutionContext.session };
-    Style::Builder builder { *startingStyle, WTF::move(builderContext), *resolved->matchResult, { Style::PropertyCascade::startingStylePropertyTypes() } };
+    Style::Builder builder { *style, WTF::move(builderContext), matchResult, { properties } };
     builder.applyAllProperties();
 
-    if (startingStyle->display() == Style::DisplayType::None)
+    if (style->display() == Style::DisplayType::None)
         return nullptr;
 
     Style::Adjuster adjuster(document, *parentStyle, resolutionContext.parentBoxStyle, !pseudoElementIdentifier ? &element : nullptr, resolutionContext.session);
-    adjuster.adjust(*startingStyle);
-    return startingStyle;
+    adjuster.adjust(*style);
+    return style;
+}
+
+// The style an element would have if its @starting-style rules applied (TreeResolver::resolveStartingStyle): the whole
+// cascade again, with the starting style declarations included. "Starting style inherits from the parent's after-change style
+// just like after-change style does."
+static std::unique_ptr<Style::ComputedStyle> resolveStartingStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const Style::ComputedStyle& resolvedStyle, const Style::ResolutionContext& resolutionContext)
+{
+    if (!element.styleResolver().usesStartingStyleRules())
+        return nullptr;
+
+    auto resolved = resolveAgainForCascade(element, pseudoElementIdentifier, resolutionContext);
+    if (!resolved || !resolved->matchResult || !resolved->matchResult->hasStartingStyle)
+        return nullptr;
+    return resolveOnAfterChangeStyleOfParent(element, pseudoElementIdentifier, resolvedStyle, *resolved->matchResult, Style::PropertyCascade::startingStylePropertyTypes(), resolutionContext);
+}
+
+// The after-change style of an element that has no animations of its own but inherits from one that has
+// (TreeResolver::resolveAfterChangeStyleForNonAnimated). Only the starting styles of its descendants need it.
+static std::unique_ptr<Style::ComputedStyle> resolveInheritedAfterChangeStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const Style::ComputedStyle& resolvedStyle, const Style::ResolutionContext& resolutionContext)
+{
+    if (pseudoElementIdentifier || !element.styleResolver().usesStartingStyleRules())
+        return nullptr;
+    RefPtr parentElement = element.parentElementInComposedTree();
+    if (!parentElement || !parentElement->lastStyleChangeEventStyle({ }))
+        return nullptr;
+
+    auto resolved = resolveAgainForCascade(element, pseudoElementIdentifier, resolutionContext);
+    if (!resolved || !resolved->matchResult)
+        return nullptr;
+    return resolveOnAfterChangeStyleOfParent(element, pseudoElementIdentifier, resolvedStyle, *resolved->matchResult, Style::PropertyCascade::normalPropertyTypes(), resolutionContext);
 }
 
 // Which animations animate each property, for the cascade that follows them (the style tree resolver's
@@ -643,8 +859,11 @@ static HashSet<AnimatableCSSProperty> applyCascadeAfterAnimation(Style::Computed
 // render tree, in the same order: CSS transitions and timelines, then CSS animations, then every animation applied to
 // a copy of the style, then the cascade that follows animations. The before-change style is the style this function
 // returned last time for the same element (a renderer's style otherwise), and the starting style (@starting-style) for an
-// element that had none. Not done here (docs/STUBS.md): the anchor positioning deferral (there is no layout), and the
-// after-change style of descendants of an element with starting styles.
+// element that had none. The composer also holds back the animations of an element whose anchor it still looks for; there
+// are no anchors without a layout.
+//
+// The first style read after a change is a style change event of the whole document, as in a browser: the styles of all other
+// elements are resolved with it, so that their transitions start now too.
 ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, ComputedStyleHandle&& resolvedStyleHandle, const Style::ResolutionContext& resolutionContext)
 {
     if (!DocumentAnimationExtension::runsAnimations(element.document()))
@@ -653,6 +872,14 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
     std::unique_ptr<Style::ComputedStyle> resolvedStyle { resolvedStyleHandle.release() };
     if (!resolvedStyle)
         return { };
+
+    // Nothing here depends on the styles that the caller holds after this: the document's are replaced, never dropped, while a
+    // style is being resolved. A pseudo-element is only read after its element, which has had the event.
+    Ref elementDocument = element.document();
+    if (!rendererFreeStyleAnimationDepth && !pseudoElementIdentifier && DocumentAnimationExtension::styleChangeEventIsDue(elementDocument) && DocumentAnimationExtension::mayHaveStyleOriginatedAnimations(elementDocument)) {
+        if (auto style = DocumentAnimationExtension::resolveStyleOfDocumentAndElement(element))
+            return style;
+    }
 
     SetForScope animating(rendererFreeStyleAnimationDepth, rendererFreeStyleAnimationDepth + 1);
 
@@ -674,7 +901,7 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
 
     // An element that was not displayed has no before-change style (in a document with a render tree it had no renderer to
     // take one from): it starts from its @starting-style, if it has one, and not from what it was while hidden.
-    if (oldStyle && oldStyle->display() == Style::DisplayType::None)
+    if (oldStyle && (oldStyle->display() == Style::DisplayType::None || isInDisplayNoneTree == Style::IsInDisplayNoneTree::Yes))
         oldStyle = nullptr;
 
     auto unanimatedDisplay = resolvedStyle->display();
@@ -684,7 +911,7 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
     // "If an element does not have a before-change style for a given style change event, the starting style is used instead."
     // https://drafts.csswg.org/css-transitions-2/#at-ruledef-starting-style
     std::unique_ptr<Style::ComputedStyle> startingStyle;
-    if (!oldStyle && !resolvedStyle->transitions().isInitial())
+    if (!oldStyle && isInDisplayNoneTree == Style::IsInDisplayNoneTree::No && !resolvedStyle->transitions().isInitial())
         startingStyle = resolveStartingStyle(element, pseudoElementIdentifier, *resolvedStyle, resolutionContext);
     const Style::ComputedStyle* beforeChangeStyle = oldStyle ? oldStyle.get() : startingStyle.get();
 
@@ -712,7 +939,10 @@ ComputedStyleHandle DocumentAnimationLayer::animateRendererFreeStyle(Element& el
     // Now every animation of the element, CSS animations and transitions included, applies to the style.
     auto animatedStyle = [&]() -> std::unique_ptr<Style::ComputedStyle> {
         if (!styleable.hasKeyframeEffects()) {
-            styleable.setLastStyleChangeEventStyle(nullptr);
+            auto afterChangeStyle = resolveInheritedAfterChangeStyle(element, pseudoElementIdentifier, *resolvedStyle, resolutionContext);
+            if (afterChangeStyle)
+                DocumentAnimationExtension::didInheritAfterChangeStyle(element);
+            styleable.setLastStyleChangeEventStyle(WTF::move(afterChangeStyle));
             styleable.setHasPropertiesOverridenAfterAnimation(false);
             return WTF::move(resolvedStyle);
         }
