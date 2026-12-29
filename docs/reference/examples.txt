@@ -184,6 +184,12 @@ FormData.delete
   data.delete("email")
   known = data.has("email")
 
+FormData.get
+  email = data.get("email")
+
+FormData.getAll
+  sizes = data.getAll("size")
+
 FormData.has
   known = data.has("email")
 
@@ -682,3 +688,53 @@ ScrollTimeline.constructor
 
 ViewTimeline.constructor
   clock = new ViewTimeline()
+
+UIEvent.constructor
+  event = new UIEvent("scroll")
+
+FocusEvent.constructor
+  event = new FocusEvent("focus")
+
+CompositionEvent.constructor
+  event = new CompositionEvent("compositionupdate")
+
+MediaQueryListEvent.constructor
+  event = new MediaQueryListEvent("change")
+
+KeyboardEvent.getModifierState
+  held = event.getModifierState("Shift")
+
+MouseEvent.getModifierState
+  held = event.getModifierState("Shift")
+
+Element.ariaActionsElements
+  element.setAttribute("aria-actions", "send")
+  elements = element.ariaActionsElements
+
+Element.ariaControlsElements
+  element.setAttribute("aria-controls", "list")
+  elements = element.ariaControlsElements
+
+Element.ariaDescribedByElements
+  element.setAttribute("aria-describedby", "more")
+  elements = element.ariaDescribedByElements
+
+Element.ariaDetailsElements
+  element.setAttribute("aria-details", "more")
+  elements = element.ariaDetailsElements
+
+Element.ariaErrorMessageElements
+  element.setAttribute("aria-errormessage", "count")
+  elements = element.ariaErrorMessageElements
+
+Element.ariaFlowToElements
+  element.setAttribute("aria-flowto", "order")
+  elements = element.ariaFlowToElements
+
+Element.ariaLabelledByElements
+  element.setAttribute("aria-labelledby", "title")
+  elements = element.ariaLabelledByElements
+
+Element.ariaOwnsElements
+  element.setAttribute("aria-owns", "list")
+  elements = element.ariaOwnsElements

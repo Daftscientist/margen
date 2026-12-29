@@ -258,12 +258,12 @@ While a page runs, every step is written down, one JSON line each, with one of t
 | Tag | What it is | In a replay |
 |---|---|---|
 | `engine` | A call into the C interface: the function, its arguments as the C function received them (after JavaScript's conversions), the result, and the error if there was one | Translated into the language's own call, and compared |
-| `callback` | A call of a function the page gave the engine, with its arguments: an event listener or a node filter, which the engine calls, or a mutation observer's callback, which the page's event loop calls (see below) | The replay registers a callback of its own in that language. It must be called at the same point with the same arguments; then the page's steps inside it are replayed |
+| `callback` | A call of a function the page gave the engine, with its arguments: an event listener, a node filter, or the callback of a mutation observer (see below) | The replay registers a callback of its own in that language. It must be called at the same point with the same arguments; then the page's steps inside it are replayed |
 | `js-only` | What only JavaScript has: `instanceof`, prototype chains, listing and describing properties, converting a value of the wrong type | Never translated. Counted as skipped |
 
 Objects are numbered in the order the page first saw them, so the trace says when two calls gave the same node.
 
-**Mutation observers.** The engine queues an observer's records, but delivering them is the work of an event loop, and Margen's is the host's: the C interface has no call for it yet. Under Bun the test layer does that work after each script, timer and promise reaction: it takes the records (`takeRecords()`) and calls the page's callback with them. A replay does the same with the language's own objects. It takes the records through the language's API, compares them with the trace, and calls the callback it registered with them and the observer. So the records, their order and what the page did with them are checked in each language. That the engine can call the registered function is not, because it never does.
+**What the engine does later.** The engine queues some of its work: the calls of a mutation observer, and events such as `slotchange` and `toggle`. The test layer has it run them with `margen_window_run_tasks`, in a microtask after a script that changed the tree, as in a browser, and whenever nothing else is left to run at a moment. A replay calls the same function of its language at the same point. The engine then has to call the functions that the language registered, with the same records and events and in the same order as under Bun.
 
 **Promise reactions** are not callbacks here. The C interface has no promises, and those of a page are JavaScript's own. What a reaction calls in the engine is in the trace at the point it happened, and is replayed like any other step.
 
@@ -289,7 +289,6 @@ A step the language's API does not have cannot be made. If it might have changed
 | C++ | 9,802 | 9,802 | 9,895,562 | 6,588 | 809,838 | 0 | 1,679 | 0 |
 
 Replayed on 2026-12-25 at commit [`5371092d`](https://github.com/Daftscientist/margen/commit/5371092daf216ac66add38a73f315b62eee57eb2) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,736 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
-Not in the callbacks column: up to 150 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:
@@ -316,7 +315,6 @@ A replay can only make the calls in the trace, with values that a script passed.
 | Releasing objects and strings, leaks, releasing from another thread | The shared conformance suite, run in every language ([bindings/conformance](../bindings/conformance/README.md)) |
 | Arguments of the wrong type, which the language's compiler or its checks refuse | The conformance suite's cases, and each package's own tests ([bindings/README.md](../bindings/README.md#what-is-tested)) |
 | A lone surrogate, which UTF-8 cannot hold. Bun's side replaces it with U+FFFD before the C call, so the trace has none | The conformance suite's case `strings.an-unpaired-surrogate-does-not-fail`, in the languages that can build one |
-| The engine calling a mutation observer's callback | Nowhere yet: the engine has no call that delivers the records. The function the language registers for it has not been called by the engine |
 | Members a language's API does not have yet | Nowhere until they exist. [STUBS.md](STUBS.md#bindings-on-the-real-engine-2026-12-22) lists them |
 | The `margen` package for Bun | The conformance suite and the package's own tests. The pages under Bun use the test layer described above |
 | JavaScript-only steps | The page itself, under Bun |

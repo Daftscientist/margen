@@ -109,29 +109,29 @@ What is left, 16 tests:
 
 **Needs simulated input or WPT's server.** `testdriver.js` sends real keys and clicks, and a few pages are filled in by the server.
 
-## Not in the C interface
+## The C interface
 
-These are for the package that completes the C interface.
+These were for the package that completes the C interface.
 
 ### 304
 
-**Tasks and microtasks of the engine do not run.** WebKit queues the `toggle` and `slotchange` events and the delivery of mutation records on its run loop, and `libmargen` has no function that runs it. A call such as `margen_window_run_tasks()` would fix this group, and every program that waits for these events. The layer delivers mutation records itself, with `takeRecords()`.
+**Tasks and microtasks of the engine.** WebKit queues the `toggle` and `slotchange` events and the delivery of mutation records on its run loop. Done on 2026-12-29: `run_tasks()` on the window runs what waits (`margen_window_run_tasks` in C), and so do `advance()` and the loading functions. The layer calls it where a browser's event loop would, and no longer delivers mutation records itself. The plan is [window-tasks.md](../window-tasks.md).
 
 ### 321
 
-**`event.composedPath()`.** The interface has no function for it because it returns a list of event targets.
+**`event.composedPath()`.** Done on 2026-12-29. The path ends at the document; the layer adds the window, which is JavaScript's there.
 
 ### 322
 
-**`document.someName`**, the named properties of a document. The engine has `HTMLDocument::namedItem`.
+**`document.someName`**, the named properties of a document. Done on 2026-12-29: `named_item()` of the `HTMLDocument` (`namedItem` in C and Bun), from the engine's `HTMLDocument::namedItem`. The layer makes it `document.someName`.
 
 ### 323
 
-**Classes of events.** `Event`, `ToggleEvent`, `SubmitEvent` and `FormDataEvent` have constructors in `libmargen`. `UIEvent`, `MouseEvent`, `WheelEvent`, `KeyboardEvent` and `TouchEvent` do not.
+**Classes of events.** Done on 2026-12-29: `UIEvent`, `MouseEvent`, `WheelEvent`, `KeyboardEvent`, `FocusEvent`, `CompositionEvent` and `CommandEvent` have constructors in `libmargen`, as `Event`, `ToggleEvent`, `SubmitEvent` and `FormDataEvent` had. `TouchEvent` is left out: WebKit builds it only for touch platforms ([DECISIONS.md](../../DECISIONS.md)). So are `view` and `initMouseEvent()` with its relatives, whose type is the script engine's window.
 
 ### 324
 
-**Single members:** reading the entries of a `FormData`, lists of elements of ARIA attributes, `files` of an input, `relList` and `dataset` of SVG and MathML elements.
+**Single members.** Done on 2026-12-29: reading the entries of a `FormData`, the element lists of ARIA attributes, `valueAsDate`, and a button's command. Left out by decision ([DECISIONS.md](../../DECISIONS.md)): `files` of an input, because `File` is not in the interface, and `relList` and `dataset` of MathML elements, for which the interface has no class. Those of SVG elements come with the SVG interfaces.
 
 ## Layout
 
@@ -201,5 +201,6 @@ These are for the package that completes the C interface.
 | The window (`margen`) | Its settings and its parser policy: groups 301, 302 and 303 |
 | `fontcore` | The crash of KI-21 |
 | The test layer | Groups 310 and 311 |
+| The C interface | Groups 304 and 321 to 324 (2026-12-29, [window-tasks](../window-tasks.md)) |
 
 **Next, by tests per day of work:** a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). Most of what is left, 3,759 tests, is left out on purpose or not in WebKit 2.54.3.

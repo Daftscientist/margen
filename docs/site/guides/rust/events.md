@@ -23,4 +23,4 @@ Your closure runs inside that call. Any thread may fire an event, so the closure
 
 ## See what changed
 
-A {{MutationObserver}} notes every change you ask it to watch. A window has no event loop yet, so your function is not called: ask with {{MutationObserver.takeRecords}}.
+Some events come a moment after their cause, such as `toggle`, and so do the calls of a {{MutationObserver}}. {{Window.runTasks}} runs what waits.

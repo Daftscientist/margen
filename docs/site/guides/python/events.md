@@ -37,4 +37,4 @@ With {{Event.constructor as bubbles=True}} the event also reaches the elements a
 
 {{program watch}}
 
-A window has no event loop yet, so the function you give a {{MutationObserver}} is not called. Ask with {{MutationObserver.takeRecords}}.
+Some events come a moment after their cause, such as `toggle`, and so do the calls of a {{MutationObserver}}. {{Window.runTasks}} runs what waits.

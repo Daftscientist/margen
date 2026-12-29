@@ -21,4 +21,4 @@ Margen has no mouse. Your program makes an event and dispatches it. Your functio
 
 ## See what changed
 
-A {{MutationObserver}} notes every change you ask it to watch. A window has no event loop yet, so your function is not called: ask with {{MutationObserver.takeRecords}}.
+Some events come a moment after their cause, such as `toggle`, and so do the calls of a {{MutationObserver}}. {{Window.runTasks}} runs what waits.

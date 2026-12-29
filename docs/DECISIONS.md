@@ -2610,3 +2610,26 @@ Considered for Bun:
 
 - Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
 - Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
+
+## 2026-12-29: A `Window` runs the engine's waiting tasks when the program says so (window-tasks)
+
+**Decided.** `run_tasks()` on the `Window` (`runTasks()` in Bun, `margen_window_run_tasks` in C) runs what the engine left for later: the calls of a `MutationObserver`, `slotchange`, `toggle` and other events that come after their cause. It says whether anything ran. `advance(ms)`, `loaded()` and `poll_loaded()` run the tasks too.
+
+- **Nothing runs by itself.** Tasks run on the engine's thread while the program is in one of these calls. So the same calls give the same results on every machine, and a listener never surprises a program that is doing something else.
+- **The order is a browser's.** The microtasks come first, because the calls of the program are what a script is in a browser. Then comes each waiting task, with the microtasks it left. A task that is queued meanwhile waits for the next call, so a call always comes back.
+- **No task runs in the middle of another call.** `run_tasks()` in a callback fails with `InvalidStateError`. `advance()` and the loading functions leave the tasks alone there. A callback may call everything else on the window.
+- **A callback that fails does not stop the others.** It is reported as each language reports an error nobody caught. In Rust a panic in a callback ends the program, as before, and a C function has no way to fail.
+- **Each window has its own queue.** WebKit gives the pages of one site one queue, and one window would run the tasks of another. The documents made from a window's document run after it, in the order in which they last changed.
+- **Closing the window drops what waits.** No callback is called then, and the page is freed.
+- **`matchMedia()` is on the `Window`,** from the engine's code in `cssstyle`. The window keeps the lists that have a listener for `change`, so a program may let go of them. `resize_to(width, height)` changes the size of the viewport, and with it the answers; the events come before it returns, as `set_viewport` does it in `cssstyle`.
+- **The names of a page are asked with `named_item()`.** What a browser gives for `document.someName` is `named_item("someName")` on the `HTMLDocument` (`namedItem` in Bun, `margen_html_document_named_item` in C), as for forms and collections.
+- **A moment is what each language calls one.** `valueAsDate` is a `Date` in Bun, a `datetime` in UTC in Python, and milliseconds since 1970 in C, C++ and Rust.
+- **The entries of a `FormData` are text.** A file gives its file name. `keys()` and `values()` give lists; Bun and Python can also walk the entries.
+- **The mouse and keyboard events are in the `dom` group,** compiled by `domtree`, which has their classes. The plan had put them in a group of `pagerun`, where a program without a rendered page could not have made one.
+- **Left out:** `TouchEvent`, which WebKit does not build for Margen's platforms; `view` and the old `init...Event()` functions, whose type is the script engine's window; `files` of an input; `relList` and `dataset` of MathML elements, for which the interface has no class. The list is in [STUBS.md](STUBS.md#the-waiting-tasks-of-a-window-matchmedia-and-the-members-that-were-missing-2026-12-29).
+
+**Alternatives.**
+
+- A thread that runs the tasks when they come. Rejected: a callback could run between any two calls of the program, and the results would depend on the machine.
+- Running the tasks at the end of every call. Rejected: a program that makes ten changes would get ten calls of its observer instead of one, and a batch of calls would no longer be one step.
+- Handing the records to the callback in each language package, as the script tests did. Rejected: five copies of the event loop, and only the engine knows what else waits.

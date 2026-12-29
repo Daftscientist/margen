@@ -404,12 +404,12 @@ WebKit's IDL carries about 130 extended attributes. Most exist for the JavaScrip
 |---|---|---|---|
 | (runtime) | `margen/abi.h` | `margen-abi` | Strings, status codes, last error, optional values, the document thread, the release queue, the ABI version |
 | (shared) | `margen/common.h` | `domtree` | Number and boolean lists, with `glue/runtime.cpp` (exceptions to status codes) |
-| `dom` | `margen/dom.h` | `domtree` | DOM core: `EventTarget`, `Event`, `CustomEvent`, `Node`, `Document`, `DocumentFragment`, `ShadowRoot`, `Element`, `Attr`, `CharacterData`, `Text`, `Comment`, `CDATASection`, `ProcessingInstruction`, `DocumentType`, `NodeList`, `HTMLCollection`, `NamedNodeMap`, `DOMTokenList`, `DOMImplementation`, `NodeIterator`, `TreeWalker`, `NodeFilter`, `AbortController`, `AbortSignal`, `MutationObserver`, `MutationRecord`, `AbstractRange`, `Range`, `StaticRange`, ARIA reflection, and the mixins they include |
+| `dom` | `margen/dom.h` | `domtree` | DOM core: `EventTarget`, `Event`, `CustomEvent`, `Node`, `Document`, `DocumentFragment`, `ShadowRoot`, `Element`, `Attr`, `CharacterData`, `Text`, `Comment`, `CDATASection`, `ProcessingInstruction`, `DocumentType`, `NodeList`, `HTMLCollection`, `NamedNodeMap`, `DOMTokenList`, `DOMImplementation`, `NodeIterator`, `TreeWalker`, `NodeFilter`, `AbortController`, `AbortSignal`, `MutationObserver`, `MutationRecord`, `AbstractRange`, `Range`, `StaticRange`, `UIEvent`, `MouseEvent`, `WheelEvent`, `KeyboardEvent`, `FocusEvent`, `CompositionEvent`, `CommandEvent`, ARIA reflection, and the mixins they include |
 | `html` | `margen/html.h` | `markdom` | HTML element interfaces including forms and inputs, `ValidityState`, `HTMLFormControlsCollection`, `HTMLOptionsCollection`, `RadioNodeList`, `DOMStringMap`, the HTML parts of `Document` |
 | `cssom` | `margen/cssom.h` | `cssstyle` | `CSSStyleDeclaration`, `CSSStyleProperties`, `CSSStyleSheet`, `StyleSheet`, `StyleSheetList`, `MediaList`, `CSSRuleList` and the `CSSRule` family, `CSS` namespace, `element.style`, `document.styleSheets`, `getComputedStyle`-style members on nodes |
 | `web_animations` | `margen/web_animations.h` | `animtimeline` | `Animation`, `KeyframeEffect`, `AnimationEffect`, timelines, `CSSAnimation`, `CSSTransition`, animation events, `element.animate`, `getAnimations` |
 | `cssom_view` | `margen/cssom_view.h` | `boxlayout` | `DOMRect`, `DOMRectReadOnly`, `DOMRectList`, `DOMPoint`, `DOMQuad`, `DOMMatrix`, element geometry (`getBoundingClientRect`, `getClientRects`, `offset*`, `client*`, `scroll*`), scrolling operations, `elementFromPoint` |
-| `ui_events` | `margen/ui_events.h` | `pagerun` | `UIEvent`, `MouseEvent`, `KeyboardEvent`, `FocusEvent`, `WheelEvent`, `InputEvent`, `CompositionEvent` and their init dictionaries |
+| `ui_events` | `margen/ui_events.h` | `pagerun` | The events of real input, such as `InputEvent`, when the event engine is on the `Window`. `UIEvent`, `MouseEvent`, `KeyboardEvent`, `FocusEvent`, `WheelEvent` and `CompositionEvent` are in `dom` |
 | `pointer_events` | `margen/pointer_events.h` | `pagerun` | `PointerEvent`, pointer capture members of `Element` |
 | `drag_drop` | `margen/drag_drop.h` | `pagerun` | `DragEvent`, `DataTransfer`, `DataTransferItem`, `DataTransferItemList` |
 | `selection` | `margen/selection.h` | `pagerun` | `Selection`, `document.getSelection` |
@@ -745,12 +745,12 @@ margen_mutation_observer_init_default(&init);
 init.child_list = true;
 init.subtree = true;
 margen_mutation_observer_observe(observer, margen_element_as_node(root), &init);
-/* ... mutate the tree; the records arrive when the host runs pending work ... */
+/* ... mutate the tree; the records arrive when the program calls margen_window_run_tasks ... */
 margen_mutation_observer_disconnect(observer);
 margen_mutation_observer_release(observer);
 ```
 
-The callback is called when the engine performs its microtask checkpoint, which in Margen is part of the host's "run pending work" call: records are delivered in batches, after the mutations, never in the middle of a DOM call, exactly as in a browser.
+The callback is called when the engine performs its microtask checkpoint, which in Margen is part of the window's `run_tasks()` (and of `advance()`, `loaded()` and `poll_loaded()`): records are delivered in batches, after the mutations, never in the middle of a DOM call, exactly as in a browser.
 
 ```rust
 let observer = MutationObserver::new(&document, |records: &[MutationRecord], _observer: &MutationObserver| {

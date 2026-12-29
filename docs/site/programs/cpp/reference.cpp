@@ -95,6 +95,14 @@ SHOW_MAYBE(whole)
 SHOW_MAYBE(number)
 SHOW_MAYBE(node)
 
+template<typename T> void show_maybe_count(const char* name, const std::optional<std::vector<T>>& value)
+{
+    if (value)
+        show_count(name, value->size());
+    else
+        show(name, "std::nullopt");
+}
+
 static margen::ShadowRoot make_shadow_root(margen::Window& window)
 {
     auto root = window.document().query_selector("#host").value().attach_shadow({ .mode = margen::ShadowRootMode::Open });
@@ -394,6 +402,20 @@ static margen::Text make_text(margen::Window& window)
     return margen::Text::downcast(made.value()).value();
 }
 
+static margen::CommandEvent make_command_event(margen::Window& window)
+{
+    (void)window;
+    auto made = margen::CommandEvent::create("command");
+    return made;
+}
+
+static margen::CompositionEvent make_composition_event(margen::Window& window)
+{
+    (void)window;
+    auto made = margen::CompositionEvent::create("compositionupdate");
+    return made;
+}
+
 static margen::DOMImplementation make_dom_implementation(margen::Window& window)
 {
     auto document = window.document();
@@ -533,6 +555,13 @@ static margen::Event make_event(margen::Window& window)
 {
     (void)window;
     auto made = margen::Event::create("click");
+    return made;
+}
+
+static margen::FocusEvent make_focus_event(margen::Window& window)
+{
+    (void)window;
+    auto made = margen::FocusEvent::create("focus");
     return made;
 }
 
@@ -922,6 +951,13 @@ static margen::HTMLUListElement make_htmlu_list_element(margen::Window& window)
     return margen::HTMLUListElement::downcast(made.value()).value();
 }
 
+static margen::KeyboardEvent make_keyboard_event(margen::Window& window)
+{
+    (void)window;
+    auto made = margen::KeyboardEvent::create("keydown");
+    return made;
+}
+
 static margen::KeyframeEffect make_keyframe_effect(margen::Window& window)
 {
     auto animation = make_animation(window);
@@ -933,6 +969,27 @@ static margen::MediaList make_media_list(margen::Window& window)
 {
     auto rule = make_css_media_rule(window);
     auto made = rule.media();
+    return made;
+}
+
+static margen::MediaQueryList make_media_query_list(margen::Window& window)
+{
+    (void)window;
+    auto made = window.match_media("(min-width: 600px)");
+    return made;
+}
+
+static margen::MediaQueryListEvent make_media_query_list_event(margen::Window& window)
+{
+    (void)window;
+    auto made = margen::MediaQueryListEvent::create("change");
+    return made;
+}
+
+static margen::MouseEvent make_mouse_event(margen::Window& window)
+{
+    (void)window;
+    auto made = margen::MouseEvent::create("click");
     return made;
 }
 
@@ -1026,6 +1083,13 @@ static margen::SubmitEvent make_submit_event(margen::Window& window)
     return made;
 }
 
+static margen::TextEvent make_text_event(margen::Window& window)
+{
+    auto document = window.document();
+    auto made = document.create_event("TextEvent");
+    return margen::TextEvent::downcast(made).value();
+}
+
 static margen::ToggleEvent make_toggle_event(margen::Window& window)
 {
     (void)window;
@@ -1048,6 +1112,13 @@ static margen::TreeWalker make_tree_walker(margen::Window& window)
     return made;
 }
 
+static margen::UIEvent make_ui_event(margen::Window& window)
+{
+    (void)window;
+    auto made = margen::UIEvent::create("scroll");
+    return made;
+}
+
 static margen::ValidityState make_validity_state(margen::Window& window)
 {
     auto input = make_html_input_element(window);
@@ -1059,6 +1130,13 @@ static margen::ViewTimeline make_view_timeline(margen::Window& window)
 {
     auto document = window.document();
     auto made = margen::ViewTimeline::create(document);
+    return made;
+}
+
+static margen::WheelEvent make_wheel_event(margen::Window& window)
+{
+    (void)window;
+    auto made = margen::WheelEvent::create("wheel");
     return made;
 }
 
@@ -1304,6 +1382,99 @@ static void mutation_observer_observe(margen::Window& window)
     list.append_child(document.create_element("li"));
     auto changes = observer.take_records();
     show_count("changes", changes.size());
+    // [example end]
+    show_finished();
+}
+
+static void mouse_event_constructor(margen::Window&)
+{
+    // [example MouseEvent.constructor]
+    auto event = margen::MouseEvent::create("click", margen::MouseEventInit {
+        .bubbles = true,
+        .detail = 2,
+        .ctrl_key = true,
+        .client_x = 40,
+        .client_y = 12,
+    });
+    auto held = event.ctrl_key();
+    show_flag("held", held);
+    // [example end]
+    show_finished();
+}
+
+static void wheel_event_constructor(margen::Window&)
+{
+    // [example WheelEvent.constructor]
+    auto event = margen::WheelEvent::create("wheel", margen::WheelEventInit { .bubbles = true, .delta_y = 120 });
+    auto down = event.delta_y();
+    show_number("down", down);
+    // [example end]
+    show_finished();
+}
+
+static void keyboard_event_constructor(margen::Window&)
+{
+    // [example KeyboardEvent.constructor]
+    auto event = margen::KeyboardEvent::create("keydown", margen::KeyboardEventInit {
+        .bubbles = true,
+        .shift_key = true,
+        .key = "A",
+        .code = "KeyA",
+    });
+    auto key = event.key();
+    show_text("key", key);
+    // [example end]
+    show_finished();
+}
+
+static void command_event_constructor(margen::Window&)
+{
+    // [example CommandEvent.constructor]
+    auto event = margen::CommandEvent::create("command", margen::CommandEventInit { .command = "--sort" });
+    auto command = event.command();
+    show_text("command", command);
+    // [example end]
+    show_finished();
+}
+
+static void html_document_named_item(margen::Window& window)
+{
+    auto document = margen::HTMLDocument::downcast(window.document()).value();
+    // [example HTMLDocument.namedItem]
+    auto found = document.named_item("order");
+    if (!found)
+        std::cout << "nothing has this name\n";
+    else if (auto* many = std::get_if<margen::HTMLCollection>(&*found))
+        std::cout << many->length() << " of them\n";
+    else
+        std::cout << std::get<margen::Element>(*found).tag_name() << '\n';
+    // [example end]
+    show_finished();
+}
+
+static void media_query_list_add_listener(margen::Window& window)
+{
+    // [example MediaQueryList.addListener]
+    auto listener = margen::EventListener::create([](const margen::Event& event) {
+        std::cout << event.type() << '\n';
+    });
+    auto narrow = window.match_media("(max-width: 600px)");
+    narrow.add_listener(&listener);
+    window.resize_to(400, 700);
+    // [example end]
+    show_finished();
+}
+
+static void media_query_list_remove_listener(margen::Window& window)
+{
+    // [example MediaQueryList.removeListener]
+    auto listener = margen::EventListener::create([](const margen::Event&) {
+        std::cout << "never printed\n";
+    });
+    auto narrow = window.match_media("(max-width: 600px)");
+    narrow.add_listener(&listener);
+    narrow.remove_listener(&listener);
+    window.resize_to(400, 700);
     // [example end]
     show_finished();
 }
@@ -3244,12 +3415,51 @@ static void character_data_substring_data([[maybe_unused]] margen::Window& windo
     // [example end]
 }
 
+static void command_event_command([[maybe_unused]] margen::Window& window)
+{
+    auto command_event = make_command_event(window);
+    // [example CommandEvent.command]
+    auto command = command_event.command();
+    show_text("command", command);
+    show_finished();
+    // [example end]
+}
+
+static void command_event_source([[maybe_unused]] margen::Window& window)
+{
+    auto command_event = make_command_event(window);
+    // [example CommandEvent.source]
+    auto source = command_event.source();
+    show_maybe_node("source", source);
+    show_finished();
+    // [example end]
+}
+
 static void comment_constructor([[maybe_unused]] margen::Window& window)
 {
     auto document = window.document();
     // [example Comment.constructor]
     auto comment = margen::Comment::create(document, "Closed today");
     auto data = comment.data();
+    show_text("data", data);
+    show_finished();
+    // [example end]
+}
+
+static void composition_event_constructor([[maybe_unused]] margen::Window& window)
+{
+    // [example CompositionEvent.constructor]
+    auto event = margen::CompositionEvent::create("compositionupdate");
+    show_object("event", "CompositionEvent", true);
+    show_finished();
+    // [example end]
+}
+
+static void composition_event_data([[maybe_unused]] margen::Window& window)
+{
+    auto composition_event = make_composition_event(window);
+    // [example CompositionEvent.data]
+    auto data = composition_event.data();
     show_text("data", data);
     show_finished();
     // [example end]
@@ -5529,6 +5739,17 @@ static void element_append([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void element_aria_actions_elements([[maybe_unused]] margen::Window& window)
+{
+    auto element = make_element(window);
+    // [example Element.ariaActionsElements]
+    element.set_attribute("aria-actions", "send");
+    auto elements = element.aria_actions_elements();
+    show_maybe_count("elements", elements);
+    show_finished();
+    // [example end]
+}
+
 static void element_aria_active_descendant_element([[maybe_unused]] margen::Window& window)
 {
     auto element = make_element(window);
@@ -5629,11 +5850,33 @@ static void element_aria_col_span([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void element_aria_controls_elements([[maybe_unused]] margen::Window& window)
+{
+    auto element = make_element(window);
+    // [example Element.ariaControlsElements]
+    element.set_attribute("aria-controls", "list");
+    auto elements = element.aria_controls_elements();
+    show_maybe_count("elements", elements);
+    show_finished();
+    // [example end]
+}
+
 static void element_aria_current([[maybe_unused]] margen::Window& window)
 {
     auto element = make_element(window);
     // [example Element.ariaCurrent]
     element.set_aria_current("true");
+    show_finished();
+    // [example end]
+}
+
+static void element_aria_described_by_elements([[maybe_unused]] margen::Window& window)
+{
+    auto element = make_element(window);
+    // [example Element.ariaDescribedByElements]
+    element.set_attribute("aria-describedby", "more");
+    auto elements = element.aria_described_by_elements();
+    show_maybe_count("elements", elements);
     show_finished();
     // [example end]
 }
@@ -5647,6 +5890,17 @@ static void element_aria_description([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void element_aria_details_elements([[maybe_unused]] margen::Window& window)
+{
+    auto element = make_element(window);
+    // [example Element.ariaDetailsElements]
+    element.set_attribute("aria-details", "more");
+    auto elements = element.aria_details_elements();
+    show_maybe_count("elements", elements);
+    show_finished();
+    // [example end]
+}
+
 static void element_aria_disabled([[maybe_unused]] margen::Window& window)
 {
     auto element = make_element(window);
@@ -5656,11 +5910,33 @@ static void element_aria_disabled([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void element_aria_error_message_elements([[maybe_unused]] margen::Window& window)
+{
+    auto element = make_element(window);
+    // [example Element.ariaErrorMessageElements]
+    element.set_attribute("aria-errormessage", "count");
+    auto elements = element.aria_error_message_elements();
+    show_maybe_count("elements", elements);
+    show_finished();
+    // [example end]
+}
+
 static void element_aria_expanded([[maybe_unused]] margen::Window& window)
 {
     auto element = make_element(window);
     // [example Element.ariaExpanded]
     element.set_aria_expanded("true");
+    show_finished();
+    // [example end]
+}
+
+static void element_aria_flow_to_elements([[maybe_unused]] margen::Window& window)
+{
+    auto element = make_element(window);
+    // [example Element.ariaFlowToElements]
+    element.set_attribute("aria-flowto", "order");
+    auto elements = element.aria_flow_to_elements();
+    show_maybe_count("elements", elements);
     show_finished();
     // [example end]
 }
@@ -5706,6 +5982,17 @@ static void element_aria_label([[maybe_unused]] margen::Window& window)
     auto element = make_element(window);
     // [example Element.ariaLabel]
     element.set_aria_label("Close");
+    show_finished();
+    // [example end]
+}
+
+static void element_aria_labelled_by_elements([[maybe_unused]] margen::Window& window)
+{
+    auto element = make_element(window);
+    // [example Element.ariaLabelledByElements]
+    element.set_attribute("aria-labelledby", "title");
+    auto elements = element.aria_labelled_by_elements();
+    show_maybe_count("elements", elements);
     show_finished();
     // [example end]
 }
@@ -5769,6 +6056,17 @@ static void element_aria_orientation([[maybe_unused]] margen::Window& window)
     auto element = make_element(window);
     // [example Element.ariaOrientation]
     element.set_aria_orientation("true");
+    show_finished();
+    // [example end]
+}
+
+static void element_aria_owns_elements([[maybe_unused]] margen::Window& window)
+{
+    auto element = make_element(window);
+    // [example Element.ariaOwnsElements]
+    element.set_attribute("aria-owns", "list");
+    auto elements = element.aria_owns_elements();
+    show_maybe_count("elements", elements);
     show_finished();
     // [example end]
 }
@@ -6721,6 +7019,16 @@ static void event_composed([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void event_composed_path([[maybe_unused]] margen::Window& window)
+{
+    auto event = make_event(window);
+    // [example Event.composedPath]
+    auto result = event.composed_path();
+    show_count("result", result.size());
+    show_finished();
+    // [example end]
+}
+
 static void event_constructor([[maybe_unused]] margen::Window& window)
 {
     // [example Event.constructor]
@@ -6877,6 +7185,25 @@ static void event_target_dispatch_event([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void focus_event_constructor([[maybe_unused]] margen::Window& window)
+{
+    // [example FocusEvent.constructor]
+    auto event = margen::FocusEvent::create("focus");
+    show_object("event", "FocusEvent", true);
+    show_finished();
+    // [example end]
+}
+
+static void focus_event_related_target([[maybe_unused]] margen::Window& window)
+{
+    auto focus_event = make_focus_event(window);
+    // [example FocusEvent.relatedTarget]
+    auto related_target = focus_event.related_target();
+    show_object("related_target", "EventTarget", related_target.has_value());
+    show_finished();
+    // [example end]
+}
+
 static void form_data_append([[maybe_unused]] margen::Window& window)
 {
     auto data = make_form_data(window);
@@ -6909,6 +7236,26 @@ static void form_data_delete([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void form_data_get([[maybe_unused]] margen::Window& window)
+{
+    auto data = make_form_data(window);
+    // [example FormData.get]
+    auto email = data.get("email");
+    show_maybe_text("email", email);
+    show_finished();
+    // [example end]
+}
+
+static void form_data_get_all([[maybe_unused]] margen::Window& window)
+{
+    auto data = make_form_data(window);
+    // [example FormData.getAll]
+    auto sizes = data.get_all("size");
+    show_texts("sizes", sizes);
+    show_finished();
+    // [example end]
+}
+
 static void form_data_has([[maybe_unused]] margen::Window& window)
 {
     auto data = make_form_data(window);
@@ -6919,11 +7266,31 @@ static void form_data_has([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void form_data_keys([[maybe_unused]] margen::Window& window)
+{
+    auto data = make_form_data(window);
+    // [example FormData.keys]
+    auto result = data.keys();
+    show_texts("result", result);
+    show_finished();
+    // [example end]
+}
+
 static void form_data_set([[maybe_unused]] margen::Window& window)
 {
     auto data = make_form_data(window);
     // [example FormData.set]
     data.set("email", "bea@fruit.example");
+    show_finished();
+    // [example end]
+}
+
+static void form_data_values([[maybe_unused]] margen::Window& window)
+{
+    auto data = make_form_data(window);
+    // [example FormData.values]
+    auto result = data.values();
+    show_texts("result", result);
     show_finished();
     // [example end]
 }
@@ -9649,6 +10016,16 @@ static void html_input_element_value([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void html_input_element_value_as_date([[maybe_unused]] margen::Window& window)
+{
+    auto input = make_html_input_element(window);
+    // [example HTMLInputElement.valueAsDate]
+    auto value_as_date = input.value_as_date();
+    show_maybe_number("value_as_date", value_as_date);
+    show_finished();
+    // [example end]
+}
+
 static void html_input_element_value_as_number([[maybe_unused]] margen::Window& window)
 {
     auto input = make_html_input_element(window);
@@ -12214,6 +12591,136 @@ static void htmlu_list_element_type([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void keyboard_event_alt_key([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.altKey]
+    auto alt_key = keyboard_event.alt_key();
+    show_flag("alt_key", alt_key);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_char_code([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.charCode]
+    auto char_code = keyboard_event.char_code();
+    show_whole("char_code", char_code);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_code([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.code]
+    auto code = keyboard_event.code();
+    show_text("code", code);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_ctrl_key([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.ctrlKey]
+    auto ctrl_key = keyboard_event.ctrl_key();
+    show_flag("ctrl_key", ctrl_key);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_get_modifier_state([[maybe_unused]] margen::Window& window)
+{
+    auto event = make_keyboard_event(window);
+    // [example KeyboardEvent.getModifierState]
+    auto held = event.get_modifier_state("Shift");
+    show_flag("held", held);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_is_composing([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.isComposing]
+    auto is_composing = keyboard_event.is_composing();
+    show_flag("is_composing", is_composing);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_key([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.key]
+    auto key = keyboard_event.key();
+    show_text("key", key);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_key_code([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.keyCode]
+    auto key_code = keyboard_event.key_code();
+    show_whole("key_code", key_code);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_key_identifier([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.keyIdentifier]
+    auto key_identifier = keyboard_event.key_identifier();
+    show_text("key_identifier", key_identifier);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_location([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.location]
+    auto location = keyboard_event.location();
+    show_whole("location", location);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_meta_key([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.metaKey]
+    auto meta_key = keyboard_event.meta_key();
+    show_flag("meta_key", meta_key);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_repeat([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.repeat]
+    auto repeat = keyboard_event.repeat();
+    show_flag("repeat", repeat);
+    show_finished();
+    // [example end]
+}
+
+static void keyboard_event_shift_key([[maybe_unused]] margen::Window& window)
+{
+    auto keyboard_event = make_keyboard_event(window);
+    // [example KeyboardEvent.shiftKey]
+    auto shift_key = keyboard_event.shift_key();
+    show_flag("shift_key", shift_key);
+    show_finished();
+    // [example end]
+}
+
 static void keyframe_effect_composite([[maybe_unused]] margen::Window& window)
 {
     auto keyframe_effect = make_keyframe_effect(window);
@@ -12313,6 +12820,265 @@ static void media_list_media_text([[maybe_unused]] margen::Window& window)
     media.set_media_text("print");
     auto media_text = media.media_text();
     show_text("media_text", media_text);
+    show_finished();
+    // [example end]
+}
+
+static void media_query_list_matches([[maybe_unused]] margen::Window& window)
+{
+    auto media_query_list = make_media_query_list(window);
+    // [example MediaQueryList.matches]
+    auto matches = media_query_list.matches();
+    show_flag("matches", matches);
+    show_finished();
+    // [example end]
+}
+
+static void media_query_list_media([[maybe_unused]] margen::Window& window)
+{
+    auto media_query_list = make_media_query_list(window);
+    // [example MediaQueryList.media]
+    auto media = media_query_list.media();
+    show_text("media", media);
+    show_finished();
+    // [example end]
+}
+
+static void media_query_list_event_constructor([[maybe_unused]] margen::Window& window)
+{
+    // [example MediaQueryListEvent.constructor]
+    auto event = margen::MediaQueryListEvent::create("change");
+    show_object("event", "MediaQueryListEvent", true);
+    show_finished();
+    // [example end]
+}
+
+static void media_query_list_event_matches([[maybe_unused]] margen::Window& window)
+{
+    auto media_query_list_event = make_media_query_list_event(window);
+    // [example MediaQueryListEvent.matches]
+    auto matches = media_query_list_event.matches();
+    show_flag("matches", matches);
+    show_finished();
+    // [example end]
+}
+
+static void media_query_list_event_media([[maybe_unused]] margen::Window& window)
+{
+    auto media_query_list_event = make_media_query_list_event(window);
+    // [example MediaQueryListEvent.media]
+    auto media = media_query_list_event.media();
+    show_text("media", media);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_alt_key([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.altKey]
+    auto alt_key = mouse_event.alt_key();
+    show_flag("alt_key", alt_key);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_button([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.button]
+    auto button = mouse_event.button();
+    show_whole("button", button);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_buttons([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.buttons]
+    auto buttons = mouse_event.buttons();
+    show_whole("buttons", buttons);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_client_x([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.clientX]
+    auto client_x = mouse_event.client_x();
+    show_number("client_x", client_x);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_client_y([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.clientY]
+    auto client_y = mouse_event.client_y();
+    show_number("client_y", client_y);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_ctrl_key([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.ctrlKey]
+    auto ctrl_key = mouse_event.ctrl_key();
+    show_flag("ctrl_key", ctrl_key);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_from_element([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.fromElement]
+    auto from_element = mouse_event.from_element();
+    show_maybe_node("from_element", from_element);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_get_modifier_state([[maybe_unused]] margen::Window& window)
+{
+    auto event = make_mouse_event(window);
+    // [example MouseEvent.getModifierState]
+    auto held = event.get_modifier_state("Shift");
+    show_flag("held", held);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_meta_key([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.metaKey]
+    auto meta_key = mouse_event.meta_key();
+    show_flag("meta_key", meta_key);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_movement_x([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.movementX]
+    auto movement_x = mouse_event.movement_x();
+    show_number("movement_x", movement_x);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_movement_y([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.movementY]
+    auto movement_y = mouse_event.movement_y();
+    show_number("movement_y", movement_y);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_offset_x([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.offsetX]
+    auto offset_x = mouse_event.offset_x();
+    show_number("offset_x", offset_x);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_offset_y([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.offsetY]
+    auto offset_y = mouse_event.offset_y();
+    show_number("offset_y", offset_y);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_related_target([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.relatedTarget]
+    auto related_target = mouse_event.related_target();
+    show_object("related_target", "EventTarget", related_target.has_value());
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_screen_x([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.screenX]
+    auto screen_x = mouse_event.screen_x();
+    show_number("screen_x", screen_x);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_screen_y([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.screenY]
+    auto screen_y = mouse_event.screen_y();
+    show_number("screen_y", screen_y);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_shift_key([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.shiftKey]
+    auto shift_key = mouse_event.shift_key();
+    show_flag("shift_key", shift_key);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_to_element([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.toElement]
+    auto to_element = mouse_event.to_element();
+    show_maybe_node("to_element", to_element);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_webkit_force([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.webkitForce]
+    auto webkit_force = mouse_event.webkit_force();
+    show_number("webkit_force", webkit_force);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_x([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.x]
+    auto x = mouse_event.x();
+    show_number("x", x);
+    show_finished();
+    // [example end]
+}
+
+static void mouse_event_y([[maybe_unused]] margen::Window& window)
+{
+    auto mouse_event = make_mouse_event(window);
+    // [example MouseEvent.y]
+    auto y = mouse_event.y();
+    show_number("y", y);
     show_finished();
     // [example end]
 }
@@ -13600,6 +14366,16 @@ static void text_whole_text([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void text_event_data([[maybe_unused]] margen::Window& window)
+{
+    auto text_event = make_text_event(window);
+    // [example TextEvent.data]
+    auto data = text_event.data();
+    show_text("data", data);
+    show_finished();
+    // [example end]
+}
+
 static void toggle_event_constructor([[maybe_unused]] margen::Window& window)
 {
     // [example ToggleEvent.constructor]
@@ -13793,6 +14569,75 @@ static void tree_walker_what_to_show([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void ui_event_constructor([[maybe_unused]] margen::Window& window)
+{
+    // [example UIEvent.constructor]
+    auto event = margen::UIEvent::create("scroll");
+    show_object("event", "UIEvent", true);
+    show_finished();
+    // [example end]
+}
+
+static void ui_event_detail([[maybe_unused]] margen::Window& window)
+{
+    auto ui_event = make_ui_event(window);
+    // [example UIEvent.detail]
+    auto detail = ui_event.detail();
+    show_whole("detail", detail);
+    show_finished();
+    // [example end]
+}
+
+static void ui_event_layer_x([[maybe_unused]] margen::Window& window)
+{
+    auto ui_event = make_ui_event(window);
+    // [example UIEvent.layerX]
+    auto layer_x = ui_event.layer_x();
+    show_whole("layer_x", layer_x);
+    show_finished();
+    // [example end]
+}
+
+static void ui_event_layer_y([[maybe_unused]] margen::Window& window)
+{
+    auto ui_event = make_ui_event(window);
+    // [example UIEvent.layerY]
+    auto layer_y = ui_event.layer_y();
+    show_whole("layer_y", layer_y);
+    show_finished();
+    // [example end]
+}
+
+static void ui_event_page_x([[maybe_unused]] margen::Window& window)
+{
+    auto ui_event = make_ui_event(window);
+    // [example UIEvent.pageX]
+    auto page_x = ui_event.page_x();
+    show_number("page_x", page_x);
+    show_finished();
+    // [example end]
+}
+
+static void ui_event_page_y([[maybe_unused]] margen::Window& window)
+{
+    auto ui_event = make_ui_event(window);
+    // [example UIEvent.pageY]
+    auto page_y = ui_event.page_y();
+    show_number("page_y", page_y);
+    show_finished();
+    // [example end]
+}
+
+static void ui_event_which([[maybe_unused]] margen::Window& window)
+{
+    auto ui_event = make_ui_event(window);
+    // [example UIEvent.which]
+    auto which = ui_event.which();
+    show_whole("which", which);
+    show_finished();
+    // [example end]
+}
+
 static void validity_state_bad_input([[maybe_unused]] margen::Window& window)
 {
     auto validity = make_validity_state(window);
@@ -13923,6 +14768,86 @@ static void view_timeline_subject([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void wheel_event_delta_mode([[maybe_unused]] margen::Window& window)
+{
+    auto wheel_event = make_wheel_event(window);
+    // [example WheelEvent.deltaMode]
+    auto delta_mode = wheel_event.delta_mode();
+    show_whole("delta_mode", delta_mode);
+    show_finished();
+    // [example end]
+}
+
+static void wheel_event_delta_x([[maybe_unused]] margen::Window& window)
+{
+    auto wheel_event = make_wheel_event(window);
+    // [example WheelEvent.deltaX]
+    auto delta_x = wheel_event.delta_x();
+    show_number("delta_x", delta_x);
+    show_finished();
+    // [example end]
+}
+
+static void wheel_event_delta_y([[maybe_unused]] margen::Window& window)
+{
+    auto wheel_event = make_wheel_event(window);
+    // [example WheelEvent.deltaY]
+    auto delta_y = wheel_event.delta_y();
+    show_number("delta_y", delta_y);
+    show_finished();
+    // [example end]
+}
+
+static void wheel_event_delta_z([[maybe_unused]] margen::Window& window)
+{
+    auto wheel_event = make_wheel_event(window);
+    // [example WheelEvent.deltaZ]
+    auto delta_z = wheel_event.delta_z();
+    show_number("delta_z", delta_z);
+    show_finished();
+    // [example end]
+}
+
+static void wheel_event_webkit_direction_inverted_from_device([[maybe_unused]] margen::Window& window)
+{
+    auto wheel_event = make_wheel_event(window);
+    // [example WheelEvent.webkitDirectionInvertedFromDevice]
+    auto webkit_direction_inverted_from_device = wheel_event.webkit_direction_inverted_from_device();
+    show_flag("webkit_direction_inverted_from_device", webkit_direction_inverted_from_device);
+    show_finished();
+    // [example end]
+}
+
+static void wheel_event_wheel_delta([[maybe_unused]] margen::Window& window)
+{
+    auto wheel_event = make_wheel_event(window);
+    // [example WheelEvent.wheelDelta]
+    auto wheel_delta = wheel_event.wheel_delta();
+    show_whole("wheel_delta", wheel_delta);
+    show_finished();
+    // [example end]
+}
+
+static void wheel_event_wheel_delta_x([[maybe_unused]] margen::Window& window)
+{
+    auto wheel_event = make_wheel_event(window);
+    // [example WheelEvent.wheelDeltaX]
+    auto wheel_delta_x = wheel_event.wheel_delta_x();
+    show_whole("wheel_delta_x", wheel_delta_x);
+    show_finished();
+    // [example end]
+}
+
+static void wheel_event_wheel_delta_y([[maybe_unused]] margen::Window& window)
+{
+    auto wheel_event = make_wheel_event(window);
+    // [example WheelEvent.wheelDeltaY]
+    auto wheel_delta_y = wheel_event.wheel_delta_y();
+    show_whole("wheel_delta_y", wheel_delta_y);
+    show_finished();
+    // [example end]
+}
+
 static void window_advance([[maybe_unused]] margen::Window& window)
 {
     auto document = window.document();
@@ -13981,6 +14906,43 @@ static void window_inner_width([[maybe_unused]] margen::Window& window)
     // [example Window.innerWidth]
     auto width = window.inner_width();
     show_whole("width", width);
+    show_finished();
+    // [example end]
+}
+
+static void window_match_media([[maybe_unused]] margen::Window& window)
+{
+    // [example Window.matchMedia]
+    auto narrow = window.match_media("(max-width: 600px)");
+    auto before = narrow.matches();
+    show_flag("before", before);
+    window.resize_to(400, 700);
+    auto after = narrow.matches();
+    show_flag("after", after);
+    show_finished();
+    // [example end]
+}
+
+static void window_resize_to([[maybe_unused]] margen::Window& window)
+{
+    // [example Window.resizeTo]
+    window.resize_to(400, 700);
+    auto width = window.inner_width();
+    show_whole("width", width);
+    show_finished();
+    // [example end]
+}
+
+static void window_run_tasks([[maybe_unused]] margen::Window& window)
+{
+    auto document = window.document();
+    // [example Window.runTasks]
+    auto details = document.query_selector("details").value();
+    details.set_attribute("open", "");
+    auto ran = window.run_tasks();
+    show_flag("ran", ran);
+    auto more = window.run_tasks();
+    show_flag("more", more);
     show_finished();
     // [example end]
 }
@@ -14129,7 +15091,11 @@ int main()
     run("CharacterData.replaceData", character_data_replace_data);
     run("CharacterData.replaceWith", character_data_replace_with);
     run("CharacterData.substringData", character_data_substring_data);
+    run("CommandEvent.command", command_event_command);
+    run("CommandEvent.source", command_event_source);
     run("Comment.constructor", comment_constructor);
+    run("CompositionEvent.constructor", composition_event_constructor);
+    run("CompositionEvent.data", composition_event_data);
     run("DOMImplementation.createDocument", dom_implementation_create_document);
     run("DOMImplementation.createDocumentType", dom_implementation_create_document_type);
     run("DOMImplementation.createHTMLDocument", dom_implementation_create_html_document);
@@ -14349,6 +15315,7 @@ int main()
     run("DocumentType.systemId", document_type_system_id);
     run("Element.after", element_after);
     run("Element.append", element_append);
+    run("Element.ariaActionsElements", element_aria_actions_elements);
     run("Element.ariaActiveDescendantElement", element_aria_active_descendant_element);
     run("Element.ariaAtomic", element_aria_atomic);
     run("Element.ariaAutoComplete", element_aria_auto_complete);
@@ -14360,15 +15327,21 @@ int main()
     run("Element.ariaColIndex", element_aria_col_index);
     run("Element.ariaColIndexText", element_aria_col_index_text);
     run("Element.ariaColSpan", element_aria_col_span);
+    run("Element.ariaControlsElements", element_aria_controls_elements);
     run("Element.ariaCurrent", element_aria_current);
+    run("Element.ariaDescribedByElements", element_aria_described_by_elements);
     run("Element.ariaDescription", element_aria_description);
+    run("Element.ariaDetailsElements", element_aria_details_elements);
     run("Element.ariaDisabled", element_aria_disabled);
+    run("Element.ariaErrorMessageElements", element_aria_error_message_elements);
     run("Element.ariaExpanded", element_aria_expanded);
+    run("Element.ariaFlowToElements", element_aria_flow_to_elements);
     run("Element.ariaHasPopup", element_aria_has_popup);
     run("Element.ariaHidden", element_aria_hidden);
     run("Element.ariaInvalid", element_aria_invalid);
     run("Element.ariaKeyShortcuts", element_aria_key_shortcuts);
     run("Element.ariaLabel", element_aria_label);
+    run("Element.ariaLabelledByElements", element_aria_labelled_by_elements);
     run("Element.ariaLevel", element_aria_level);
     run("Element.ariaLive", element_aria_live);
     run("Element.ariaModal", element_aria_modal);
@@ -14376,6 +15349,7 @@ int main()
     run("Element.ariaMultiSelectable", element_aria_multi_selectable);
     run("Element.ariaNotify", element_aria_notify);
     run("Element.ariaOrientation", element_aria_orientation);
+    run("Element.ariaOwnsElements", element_aria_owns_elements);
     run("Element.ariaPlaceholder", element_aria_placeholder);
     run("Element.ariaPosInSet", element_aria_pos_in_set);
     run("Element.ariaPressed", element_aria_pressed);
@@ -14473,6 +15447,7 @@ int main()
     run("Event.cancelBubble", event_cancel_bubble);
     run("Event.cancelable", event_cancelable);
     run("Event.composed", event_composed);
+    run("Event.composedPath", event_composed_path);
     run("Event.constructor", event_constructor);
     run("Event.currentTarget", event_current_target);
     run("Event.defaultPrevented", event_default_prevented);
@@ -14489,11 +15464,17 @@ int main()
     run("Event.type", event_type);
     run("EventTarget.constructor", event_target_constructor);
     run("EventTarget.dispatchEvent", event_target_dispatch_event);
+    run("FocusEvent.constructor", focus_event_constructor);
+    run("FocusEvent.relatedTarget", focus_event_related_target);
     run("FormData.append", form_data_append);
     run("FormData.constructor", form_data_constructor);
     run("FormData.delete", form_data_delete);
+    run("FormData.get", form_data_get);
+    run("FormData.getAll", form_data_get_all);
     run("FormData.has", form_data_has);
+    run("FormData.keys", form_data_keys);
     run("FormData.set", form_data_set);
+    run("FormData.values", form_data_values);
     run("FormDataEvent.formData", form_data_event_form_data);
     run("HTMLAnchorElement.attributionDestination", html_anchor_element_attribution_destination);
     run("HTMLAnchorElement.attributionSourceId", html_anchor_element_attribution_source_id);
@@ -14751,6 +15732,7 @@ int main()
     run("HTMLInputElement.validationMessage", html_input_element_validation_message);
     run("HTMLInputElement.validity", html_input_element_validity);
     run("HTMLInputElement.value", html_input_element_value);
+    run("HTMLInputElement.valueAsDate", html_input_element_value_as_date);
     run("HTMLInputElement.valueAsNumber", html_input_element_value_as_number);
     run("HTMLInputElement.width", html_input_element_width);
     run("HTMLInputElement.willValidate", html_input_element_will_validate);
@@ -14994,6 +15976,19 @@ int main()
     run("HTMLTitleElement.text", html_title_element_text);
     run("HTMLUListElement.compact", htmlu_list_element_compact);
     run("HTMLUListElement.type", htmlu_list_element_type);
+    run("KeyboardEvent.altKey", keyboard_event_alt_key);
+    run("KeyboardEvent.charCode", keyboard_event_char_code);
+    run("KeyboardEvent.code", keyboard_event_code);
+    run("KeyboardEvent.ctrlKey", keyboard_event_ctrl_key);
+    run("KeyboardEvent.getModifierState", keyboard_event_get_modifier_state);
+    run("KeyboardEvent.isComposing", keyboard_event_is_composing);
+    run("KeyboardEvent.key", keyboard_event_key);
+    run("KeyboardEvent.keyCode", keyboard_event_key_code);
+    run("KeyboardEvent.keyIdentifier", keyboard_event_key_identifier);
+    run("KeyboardEvent.location", keyboard_event_location);
+    run("KeyboardEvent.metaKey", keyboard_event_meta_key);
+    run("KeyboardEvent.repeat", keyboard_event_repeat);
+    run("KeyboardEvent.shiftKey", keyboard_event_shift_key);
     run_animated("KeyframeEffect.composite", keyframe_effect_composite);
     run_animated("KeyframeEffect.getKeyframes", keyframe_effect_get_keyframes);
     run_animated("KeyframeEffect.iterationComposite", keyframe_effect_iteration_composite);
@@ -15004,6 +15999,32 @@ int main()
     run("MediaList.item", media_list_item);
     run("MediaList.length", media_list_length);
     run("MediaList.mediaText", media_list_media_text);
+    run("MediaQueryList.matches", media_query_list_matches);
+    run("MediaQueryList.media", media_query_list_media);
+    run("MediaQueryListEvent.constructor", media_query_list_event_constructor);
+    run("MediaQueryListEvent.matches", media_query_list_event_matches);
+    run("MediaQueryListEvent.media", media_query_list_event_media);
+    run("MouseEvent.altKey", mouse_event_alt_key);
+    run("MouseEvent.button", mouse_event_button);
+    run("MouseEvent.buttons", mouse_event_buttons);
+    run("MouseEvent.clientX", mouse_event_client_x);
+    run("MouseEvent.clientY", mouse_event_client_y);
+    run("MouseEvent.ctrlKey", mouse_event_ctrl_key);
+    run("MouseEvent.fromElement", mouse_event_from_element);
+    run("MouseEvent.getModifierState", mouse_event_get_modifier_state);
+    run("MouseEvent.metaKey", mouse_event_meta_key);
+    run("MouseEvent.movementX", mouse_event_movement_x);
+    run("MouseEvent.movementY", mouse_event_movement_y);
+    run("MouseEvent.offsetX", mouse_event_offset_x);
+    run("MouseEvent.offsetY", mouse_event_offset_y);
+    run("MouseEvent.relatedTarget", mouse_event_related_target);
+    run("MouseEvent.screenX", mouse_event_screen_x);
+    run("MouseEvent.screenY", mouse_event_screen_y);
+    run("MouseEvent.shiftKey", mouse_event_shift_key);
+    run("MouseEvent.toElement", mouse_event_to_element);
+    run("MouseEvent.webkitForce", mouse_event_webkit_force);
+    run("MouseEvent.x", mouse_event_x);
+    run("MouseEvent.y", mouse_event_y);
     run("MutationObserver.disconnect", mutation_observer_disconnect);
     run("MutationObserver.takeRecords", mutation_observer_take_records);
     run("MutationRecord.addedNodes", mutation_record_added_nodes);
@@ -15126,6 +16147,7 @@ int main()
     run("Text.constructor", text_constructor);
     run("Text.splitText", text_split_text);
     run("Text.wholeText", text_whole_text);
+    run("TextEvent.data", text_event_data);
     run("ToggleEvent.constructor", toggle_event_constructor);
     run("ToggleEvent.newState", toggle_event_new_state);
     run("ToggleEvent.oldState", toggle_event_old_state);
@@ -15145,6 +16167,13 @@ int main()
     run("TreeWalker.previousSibling", tree_walker_previous_sibling);
     run("TreeWalker.root", tree_walker_root);
     run("TreeWalker.whatToShow", tree_walker_what_to_show);
+    run("UIEvent.constructor", ui_event_constructor);
+    run("UIEvent.detail", ui_event_detail);
+    run("UIEvent.layerX", ui_event_layer_x);
+    run("UIEvent.layerY", ui_event_layer_y);
+    run("UIEvent.pageX", ui_event_page_x);
+    run("UIEvent.pageY", ui_event_page_y);
+    run("UIEvent.which", ui_event_which);
     run("ValidityState.badInput", validity_state_bad_input);
     run("ValidityState.customError", validity_state_custom_error);
     run("ValidityState.patternMismatch", validity_state_pattern_mismatch);
@@ -15158,12 +16187,23 @@ int main()
     run("ValidityState.valueMissing", validity_state_value_missing);
     run_animated("ViewTimeline.constructor", view_timeline_constructor);
     run_animated("ViewTimeline.subject", view_timeline_subject);
+    run("WheelEvent.deltaMode", wheel_event_delta_mode);
+    run("WheelEvent.deltaX", wheel_event_delta_x);
+    run("WheelEvent.deltaY", wheel_event_delta_y);
+    run("WheelEvent.deltaZ", wheel_event_delta_z);
+    run("WheelEvent.webkitDirectionInvertedFromDevice", wheel_event_webkit_direction_inverted_from_device);
+    run("WheelEvent.wheelDelta", wheel_event_wheel_delta);
+    run("WheelEvent.wheelDeltaX", wheel_event_wheel_delta_x);
+    run("WheelEvent.wheelDeltaY", wheel_event_wheel_delta_y);
     run_animated("Window.advance", window_advance);
     run("Window.devicePixelRatio", window_device_pixel_ratio);
     run("Window.document", window_document);
     run("Window.getComputedStyle", window_get_computed_style);
     run("Window.innerHeight", window_inner_height);
     run("Window.innerWidth", window_inner_width);
+    run("Window.matchMedia", window_match_media);
+    run("Window.resizeTo", window_resize_to);
+    run("Window.runTasks", window_run_tasks);
     run("AbortSignal.any", abort_signal_any);
     run("AbortController.constructor", abort_controller_constructor);
     run("CSS.escape", css_escape);
@@ -15181,6 +16221,13 @@ int main()
     run("HTMLSelectElement.add", html_select_element_add);
     run("MutationObserver.constructor", mutation_observer_constructor);
     run("MutationObserver.observe", mutation_observer_observe);
+    run("MouseEvent.constructor", mouse_event_constructor);
+    run("WheelEvent.constructor", wheel_event_constructor);
+    run("KeyboardEvent.constructor", keyboard_event_constructor);
+    run("CommandEvent.constructor", command_event_constructor);
+    run("HTMLDocument.namedItem", html_document_named_item);
+    run("MediaQueryList.addListener", media_query_list_add_listener);
+    run("MediaQueryList.removeListener", media_query_list_remove_listener);
     run("StaticRange.constructor", static_range_constructor);
     run("Window.constructor", window_constructor);
     run("Window.hasEngine", window_has_engine);

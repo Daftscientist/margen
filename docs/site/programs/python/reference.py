@@ -75,6 +75,7 @@ def maybe(show_value):
 show_flag = show_whole = show_number = show_maybe_flag = show_maybe_whole = show_maybe_number = show
 show_maybe_text = maybe(show_text)
 show_maybe_texts = maybe(show_texts)
+show_maybe_count = maybe(show_count)
 show_maybe_node = maybe(show_node)
 
 
@@ -330,6 +331,16 @@ def make_text(window):
     return made
 
 
+def make_command_event(window):
+    made = CommandEvent("command")
+    return made
+
+
+def make_composition_event(window):
+    made = CompositionEvent("compositionupdate")
+    return made
+
+
 def make_dom_implementation(window):
     document = window.document
     made = document.implementation
@@ -444,6 +455,11 @@ def make_node_named_item(window):
 
 def make_event(window):
     made = Event("click")
+    return made
+
+
+def make_focus_event(window):
+    made = FocusEvent("focus")
     return made
 
 
@@ -778,6 +794,11 @@ def make_htmlu_list_element(window):
     return made
 
 
+def make_keyboard_event(window):
+    made = KeyboardEvent("keydown")
+    return made
+
+
 def make_keyframe_effect(window):
     animation = make_animation(window)
     made = animation.effect
@@ -787,6 +808,21 @@ def make_keyframe_effect(window):
 def make_media_list(window):
     rule = make_css_media_rule(window)
     made = rule.media
+    return made
+
+
+def make_media_query_list(window):
+    made = window.match_media("(min-width: 600px)")
+    return made
+
+
+def make_media_query_list_event(window):
+    made = MediaQueryListEvent("change")
+    return made
+
+
+def make_mouse_event(window):
+    made = MouseEvent("click")
     return made
 
 
@@ -867,6 +903,12 @@ def make_submit_event(window):
     return made
 
 
+def make_text_event(window):
+    document = window.document
+    made = document.create_event("TextEvent")
+    return made
+
+
 def make_toggle_event(window):
     made = ToggleEvent("toggle")
     return made
@@ -884,6 +926,11 @@ def make_tree_walker(window):
     return made
 
 
+def make_ui_event(window):
+    made = UIEvent("scroll")
+    return made
+
+
 def make_validity_state(window):
     input = make_html_input_element(window)
     made = input.validity
@@ -893,6 +940,11 @@ def make_validity_state(window):
 def make_view_timeline(window):
     document = window.document
     made = ViewTimeline(document)
+    return made
+
+
+def make_wheel_event(window):
+    made = WheelEvent("wheel")
     return made
 
 
@@ -1093,6 +1145,76 @@ def mutation_observer_observe(window):
     fruit.append_child(document.create_element("li"))
     changes = observer.take_records()
     show_count("changes", changes)
+    # [example end]
+    show_finished()
+
+
+def mouse_event_constructor(window):
+    # [example MouseEvent.constructor]
+    event = MouseEvent("click", bubbles=True, detail=2, ctrl_key=True, client_x=40, client_y=12)
+    held = event.ctrl_key
+    show_flag("held", held)
+    # [example end]
+    show_finished()
+
+
+def wheel_event_constructor(window):
+    # [example WheelEvent.constructor]
+    event = WheelEvent("wheel", bubbles=True, delta_y=120)
+    down = event.delta_y
+    show_number("down", down)
+    # [example end]
+    show_finished()
+
+
+def keyboard_event_constructor(window):
+    # [example KeyboardEvent.constructor]
+    event = KeyboardEvent("keydown", bubbles=True, shift_key=True, key="A", code="KeyA")
+    key = event.key
+    show_text("key", key)
+    # [example end]
+    show_finished()
+
+
+def command_event_constructor(window):
+    # [example CommandEvent.constructor]
+    event = CommandEvent("command", command="--sort")
+    command = event.command
+    show_text("command", command)
+    # [example end]
+    show_finished()
+
+
+def html_document_named_item(window):
+    document = window.document
+    # [example HTMLDocument.namedItem]
+    action = document.named_item("order").action
+    show_text("action", action)
+    # [example end]
+    show_finished()
+
+
+def media_query_list_add_listener(window):
+    # [example MediaQueryList.addListener]
+    def on_change(event):
+        print(event.media, event.matches)
+
+    narrow = window.match_media("(max-width: 600px)")
+    narrow.add_listener(on_change)
+    window.resize_to(400, 700)
+    # [example end]
+    show_finished()
+
+
+def media_query_list_remove_listener(window):
+    # [example MediaQueryList.removeListener]
+    def on_change(event):
+        print("never printed")
+
+    narrow = window.match_media("(max-width: 600px)")
+    narrow.add_listener(on_change)
+    narrow.remove_listener(on_change)
+    window.resize_to(400, 700)
     # [example end]
     show_finished()
 
@@ -2854,11 +2976,46 @@ def character_data_substring_data(window):
     # [example end]
 
 
+def command_event_command(window):
+    command_event = make_command_event(window)
+    # [example CommandEvent.command]
+    command = command_event.command
+    show_text("command", command)
+    show_finished()
+    # [example end]
+
+
+def command_event_source(window):
+    command_event = make_command_event(window)
+    # [example CommandEvent.source]
+    source = command_event.source
+    show_maybe_node("source", source)
+    show_finished()
+    # [example end]
+
+
 def comment_constructor(window):
     document = window.document
     # [example Comment.constructor]
     comment = Comment(document, "Closed today")
     data = comment.data
+    show_text("data", data)
+    show_finished()
+    # [example end]
+
+
+def composition_event_constructor(window):
+    # [example CompositionEvent.constructor]
+    event = CompositionEvent("compositionupdate")
+    show_object("event", "CompositionEvent", event is not None)
+    show_finished()
+    # [example end]
+
+
+def composition_event_data(window):
+    composition_event = make_composition_event(window)
+    # [example CompositionEvent.data]
+    data = composition_event.data
     show_text("data", data)
     show_finished()
     # [example end]
@@ -4919,6 +5076,16 @@ def element_append(window):
     # [example end]
 
 
+def element_aria_actions_elements(window):
+    element = make_element(window)
+    # [example Element.ariaActionsElements]
+    element.set_attribute("aria-actions", "send")
+    elements = element.aria_actions_elements
+    show_maybe_count("elements", elements)
+    show_finished()
+    # [example end]
+
+
 def element_aria_active_descendant_element(window):
     element = make_element(window)
     # [example Element.ariaActiveDescendantElement]
@@ -5008,10 +5175,30 @@ def element_aria_col_span(window):
     # [example end]
 
 
+def element_aria_controls_elements(window):
+    element = make_element(window)
+    # [example Element.ariaControlsElements]
+    element.set_attribute("aria-controls", "list")
+    elements = element.aria_controls_elements
+    show_maybe_count("elements", elements)
+    show_finished()
+    # [example end]
+
+
 def element_aria_current(window):
     element = make_element(window)
     # [example Element.ariaCurrent]
     element.aria_current = "true"
+    show_finished()
+    # [example end]
+
+
+def element_aria_described_by_elements(window):
+    element = make_element(window)
+    # [example Element.ariaDescribedByElements]
+    element.set_attribute("aria-describedby", "more")
+    elements = element.aria_described_by_elements
+    show_maybe_count("elements", elements)
     show_finished()
     # [example end]
 
@@ -5024,6 +5211,16 @@ def element_aria_description(window):
     # [example end]
 
 
+def element_aria_details_elements(window):
+    element = make_element(window)
+    # [example Element.ariaDetailsElements]
+    element.set_attribute("aria-details", "more")
+    elements = element.aria_details_elements
+    show_maybe_count("elements", elements)
+    show_finished()
+    # [example end]
+
+
 def element_aria_disabled(window):
     element = make_element(window)
     # [example Element.ariaDisabled]
@@ -5032,10 +5229,30 @@ def element_aria_disabled(window):
     # [example end]
 
 
+def element_aria_error_message_elements(window):
+    element = make_element(window)
+    # [example Element.ariaErrorMessageElements]
+    element.set_attribute("aria-errormessage", "count")
+    elements = element.aria_error_message_elements
+    show_maybe_count("elements", elements)
+    show_finished()
+    # [example end]
+
+
 def element_aria_expanded(window):
     element = make_element(window)
     # [example Element.ariaExpanded]
     element.aria_expanded = "true"
+    show_finished()
+    # [example end]
+
+
+def element_aria_flow_to_elements(window):
+    element = make_element(window)
+    # [example Element.ariaFlowToElements]
+    element.set_attribute("aria-flowto", "order")
+    elements = element.aria_flow_to_elements
+    show_maybe_count("elements", elements)
     show_finished()
     # [example end]
 
@@ -5076,6 +5293,16 @@ def element_aria_label(window):
     element = make_element(window)
     # [example Element.ariaLabel]
     element.aria_label = "Close"
+    show_finished()
+    # [example end]
+
+
+def element_aria_labelled_by_elements(window):
+    element = make_element(window)
+    # [example Element.ariaLabelledByElements]
+    element.set_attribute("aria-labelledby", "title")
+    elements = element.aria_labelled_by_elements
+    show_maybe_count("elements", elements)
     show_finished()
     # [example end]
 
@@ -5132,6 +5359,16 @@ def element_aria_orientation(window):
     element = make_element(window)
     # [example Element.ariaOrientation]
     element.aria_orientation = "true"
+    show_finished()
+    # [example end]
+
+
+def element_aria_owns_elements(window):
+    element = make_element(window)
+    # [example Element.ariaOwnsElements]
+    element.set_attribute("aria-owns", "list")
+    elements = element.aria_owns_elements
+    show_maybe_count("elements", elements)
     show_finished()
     # [example end]
 
@@ -5987,6 +6224,15 @@ def event_composed(window):
     # [example end]
 
 
+def event_composed_path(window):
+    event = make_event(window)
+    # [example Event.composedPath]
+    result = event.composed_path()
+    show_count("result", result)
+    show_finished()
+    # [example end]
+
+
 def event_constructor(window):
     # [example Event.constructor]
     event = Event("refresh")
@@ -6127,6 +6373,23 @@ def event_target_dispatch_event(window):
     # [example end]
 
 
+def focus_event_constructor(window):
+    # [example FocusEvent.constructor]
+    event = FocusEvent("focus")
+    show_object("event", "FocusEvent", event is not None)
+    show_finished()
+    # [example end]
+
+
+def focus_event_related_target(window):
+    focus_event = make_focus_event(window)
+    # [example FocusEvent.relatedTarget]
+    related_target = focus_event.related_target
+    show_object("related_target", "EventTarget", related_target is not None)
+    show_finished()
+    # [example end]
+
+
 def form_data_append(window):
     data = make_form_data(window)
     # [example FormData.append]
@@ -6156,6 +6419,24 @@ def form_data_delete(window):
     # [example end]
 
 
+def form_data_get(window):
+    data = make_form_data(window)
+    # [example FormData.get]
+    email = data.get("email")
+    show_maybe_text("email", email)
+    show_finished()
+    # [example end]
+
+
+def form_data_get_all(window):
+    data = make_form_data(window)
+    # [example FormData.getAll]
+    sizes = data.get_all("size")
+    show_texts("sizes", sizes)
+    show_finished()
+    # [example end]
+
+
 def form_data_has(window):
     data = make_form_data(window)
     # [example FormData.has]
@@ -6165,10 +6446,28 @@ def form_data_has(window):
     # [example end]
 
 
+def form_data_keys(window):
+    data = make_form_data(window)
+    # [example FormData.keys]
+    result = data.keys()
+    show_texts("result", result)
+    show_finished()
+    # [example end]
+
+
 def form_data_set(window):
     data = make_form_data(window)
     # [example FormData.set]
     data.set("email", "bea@fruit.example")
+    show_finished()
+    # [example end]
+
+
+def form_data_values(window):
+    data = make_form_data(window)
+    # [example FormData.values]
+    result = data.values()
+    show_texts("result", result)
     show_finished()
     # [example end]
 
@@ -8637,6 +8936,15 @@ def html_input_element_value(window):
     # [example end]
 
 
+def html_input_element_value_as_date(window):
+    input = make_html_input_element(window)
+    # [example HTMLInputElement.valueAsDate]
+    value_as_date = input.value_as_date
+    show_maybe_number("value_as_date", value_as_date)
+    show_finished()
+    # [example end]
+
+
 def html_input_element_value_as_number(window):
     input = make_html_input_element(window)
     # [example HTMLInputElement.valueAsNumber]
@@ -10959,6 +11267,123 @@ def htmlu_list_element_type(window):
     # [example end]
 
 
+def keyboard_event_alt_key(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.altKey]
+    alt_key = keyboard_event.alt_key
+    show_flag("alt_key", alt_key)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_char_code(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.charCode]
+    char_code = keyboard_event.char_code
+    show_whole("char_code", char_code)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_code(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.code]
+    code = keyboard_event.code
+    show_text("code", code)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_ctrl_key(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.ctrlKey]
+    ctrl_key = keyboard_event.ctrl_key
+    show_flag("ctrl_key", ctrl_key)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_get_modifier_state(window):
+    event = make_keyboard_event(window)
+    # [example KeyboardEvent.getModifierState]
+    held = event.get_modifier_state("Shift")
+    show_flag("held", held)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_is_composing(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.isComposing]
+    is_composing = keyboard_event.is_composing
+    show_flag("is_composing", is_composing)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_key(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.key]
+    key = keyboard_event.key
+    show_text("key", key)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_key_code(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.keyCode]
+    key_code = keyboard_event.key_code
+    show_whole("key_code", key_code)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_key_identifier(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.keyIdentifier]
+    key_identifier = keyboard_event.key_identifier
+    show_text("key_identifier", key_identifier)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_location(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.location]
+    location = keyboard_event.location
+    show_whole("location", location)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_meta_key(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.metaKey]
+    meta_key = keyboard_event.meta_key
+    show_flag("meta_key", meta_key)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_repeat(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.repeat]
+    repeat = keyboard_event.repeat
+    show_flag("repeat", repeat)
+    show_finished()
+    # [example end]
+
+
+def keyboard_event_shift_key(window):
+    keyboard_event = make_keyboard_event(window)
+    # [example KeyboardEvent.shiftKey]
+    shift_key = keyboard_event.shift_key
+    show_flag("shift_key", shift_key)
+    show_finished()
+    # [example end]
+
+
 def keyframe_effect_composite(window):
     keyframe_effect = make_keyframe_effect(window)
     # [example KeyframeEffect.composite]
@@ -11048,6 +11473,239 @@ def media_list_media_text(window):
     media.media_text = "print"
     media_text = media.media_text
     show_text("media_text", media_text)
+    show_finished()
+    # [example end]
+
+
+def media_query_list_matches(window):
+    media_query_list = make_media_query_list(window)
+    # [example MediaQueryList.matches]
+    matches = media_query_list.matches
+    show_flag("matches", matches)
+    show_finished()
+    # [example end]
+
+
+def media_query_list_media(window):
+    media_query_list = make_media_query_list(window)
+    # [example MediaQueryList.media]
+    media = media_query_list.media
+    show_text("media", media)
+    show_finished()
+    # [example end]
+
+
+def media_query_list_event_constructor(window):
+    # [example MediaQueryListEvent.constructor]
+    event = MediaQueryListEvent("change")
+    show_object("event", "MediaQueryListEvent", event is not None)
+    show_finished()
+    # [example end]
+
+
+def media_query_list_event_matches(window):
+    media_query_list_event = make_media_query_list_event(window)
+    # [example MediaQueryListEvent.matches]
+    matches = media_query_list_event.matches
+    show_flag("matches", matches)
+    show_finished()
+    # [example end]
+
+
+def media_query_list_event_media(window):
+    media_query_list_event = make_media_query_list_event(window)
+    # [example MediaQueryListEvent.media]
+    media = media_query_list_event.media
+    show_text("media", media)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_alt_key(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.altKey]
+    alt_key = mouse_event.alt_key
+    show_flag("alt_key", alt_key)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_button(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.button]
+    button = mouse_event.button
+    show_whole("button", button)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_buttons(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.buttons]
+    buttons = mouse_event.buttons
+    show_whole("buttons", buttons)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_client_x(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.clientX]
+    client_x = mouse_event.client_x
+    show_number("client_x", client_x)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_client_y(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.clientY]
+    client_y = mouse_event.client_y
+    show_number("client_y", client_y)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_ctrl_key(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.ctrlKey]
+    ctrl_key = mouse_event.ctrl_key
+    show_flag("ctrl_key", ctrl_key)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_from_element(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.fromElement]
+    from_element = mouse_event.from_element
+    show_maybe_node("from_element", from_element)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_get_modifier_state(window):
+    event = make_mouse_event(window)
+    # [example MouseEvent.getModifierState]
+    held = event.get_modifier_state("Shift")
+    show_flag("held", held)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_meta_key(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.metaKey]
+    meta_key = mouse_event.meta_key
+    show_flag("meta_key", meta_key)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_movement_x(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.movementX]
+    movement_x = mouse_event.movement_x
+    show_number("movement_x", movement_x)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_movement_y(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.movementY]
+    movement_y = mouse_event.movement_y
+    show_number("movement_y", movement_y)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_offset_x(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.offsetX]
+    offset_x = mouse_event.offset_x
+    show_number("offset_x", offset_x)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_offset_y(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.offsetY]
+    offset_y = mouse_event.offset_y
+    show_number("offset_y", offset_y)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_related_target(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.relatedTarget]
+    related_target = mouse_event.related_target
+    show_object("related_target", "EventTarget", related_target is not None)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_screen_x(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.screenX]
+    screen_x = mouse_event.screen_x
+    show_number("screen_x", screen_x)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_screen_y(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.screenY]
+    screen_y = mouse_event.screen_y
+    show_number("screen_y", screen_y)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_shift_key(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.shiftKey]
+    shift_key = mouse_event.shift_key
+    show_flag("shift_key", shift_key)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_to_element(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.toElement]
+    to_element = mouse_event.to_element
+    show_maybe_node("to_element", to_element)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_webkit_force(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.webkitForce]
+    webkit_force = mouse_event.webkit_force
+    show_number("webkit_force", webkit_force)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_x(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.x]
+    x = mouse_event.x
+    show_number("x", x)
+    show_finished()
+    # [example end]
+
+
+def mouse_event_y(window):
+    mouse_event = make_mouse_event(window)
+    # [example MouseEvent.y]
+    y = mouse_event.y
+    show_number("y", y)
     show_finished()
     # [example end]
 
@@ -12213,6 +12871,15 @@ def text_whole_text(window):
     # [example end]
 
 
+def text_event_data(window):
+    text_event = make_text_event(window)
+    # [example TextEvent.data]
+    data = text_event.data
+    show_text("data", data)
+    show_finished()
+    # [example end]
+
+
 def toggle_event_constructor(window):
     # [example ToggleEvent.constructor]
     toggle = ToggleEvent("toggle")
@@ -12387,6 +13054,68 @@ def tree_walker_what_to_show(window):
     # [example end]
 
 
+def ui_event_constructor(window):
+    # [example UIEvent.constructor]
+    event = UIEvent("scroll")
+    show_object("event", "UIEvent", event is not None)
+    show_finished()
+    # [example end]
+
+
+def ui_event_detail(window):
+    ui_event = make_ui_event(window)
+    # [example UIEvent.detail]
+    detail = ui_event.detail
+    show_whole("detail", detail)
+    show_finished()
+    # [example end]
+
+
+def ui_event_layer_x(window):
+    ui_event = make_ui_event(window)
+    # [example UIEvent.layerX]
+    layer_x = ui_event.layer_x
+    show_whole("layer_x", layer_x)
+    show_finished()
+    # [example end]
+
+
+def ui_event_layer_y(window):
+    ui_event = make_ui_event(window)
+    # [example UIEvent.layerY]
+    layer_y = ui_event.layer_y
+    show_whole("layer_y", layer_y)
+    show_finished()
+    # [example end]
+
+
+def ui_event_page_x(window):
+    ui_event = make_ui_event(window)
+    # [example UIEvent.pageX]
+    page_x = ui_event.page_x
+    show_number("page_x", page_x)
+    show_finished()
+    # [example end]
+
+
+def ui_event_page_y(window):
+    ui_event = make_ui_event(window)
+    # [example UIEvent.pageY]
+    page_y = ui_event.page_y
+    show_number("page_y", page_y)
+    show_finished()
+    # [example end]
+
+
+def ui_event_which(window):
+    ui_event = make_ui_event(window)
+    # [example UIEvent.which]
+    which = ui_event.which
+    show_whole("which", which)
+    show_finished()
+    # [example end]
+
+
 def validity_state_bad_input(window):
     validity = make_validity_state(window)
     # [example ValidityState.badInput]
@@ -12504,6 +13233,78 @@ def view_timeline_subject(window):
     # [example end]
 
 
+def wheel_event_delta_mode(window):
+    wheel_event = make_wheel_event(window)
+    # [example WheelEvent.deltaMode]
+    delta_mode = wheel_event.delta_mode
+    show_whole("delta_mode", delta_mode)
+    show_finished()
+    # [example end]
+
+
+def wheel_event_delta_x(window):
+    wheel_event = make_wheel_event(window)
+    # [example WheelEvent.deltaX]
+    delta_x = wheel_event.delta_x
+    show_number("delta_x", delta_x)
+    show_finished()
+    # [example end]
+
+
+def wheel_event_delta_y(window):
+    wheel_event = make_wheel_event(window)
+    # [example WheelEvent.deltaY]
+    delta_y = wheel_event.delta_y
+    show_number("delta_y", delta_y)
+    show_finished()
+    # [example end]
+
+
+def wheel_event_delta_z(window):
+    wheel_event = make_wheel_event(window)
+    # [example WheelEvent.deltaZ]
+    delta_z = wheel_event.delta_z
+    show_number("delta_z", delta_z)
+    show_finished()
+    # [example end]
+
+
+def wheel_event_webkit_direction_inverted_from_device(window):
+    wheel_event = make_wheel_event(window)
+    # [example WheelEvent.webkitDirectionInvertedFromDevice]
+    webkit_direction_inverted_from_device = wheel_event.webkit_direction_inverted_from_device
+    show_flag("webkit_direction_inverted_from_device", webkit_direction_inverted_from_device)
+    show_finished()
+    # [example end]
+
+
+def wheel_event_wheel_delta(window):
+    wheel_event = make_wheel_event(window)
+    # [example WheelEvent.wheelDelta]
+    wheel_delta = wheel_event.wheel_delta
+    show_whole("wheel_delta", wheel_delta)
+    show_finished()
+    # [example end]
+
+
+def wheel_event_wheel_delta_x(window):
+    wheel_event = make_wheel_event(window)
+    # [example WheelEvent.wheelDeltaX]
+    wheel_delta_x = wheel_event.wheel_delta_x
+    show_whole("wheel_delta_x", wheel_delta_x)
+    show_finished()
+    # [example end]
+
+
+def wheel_event_wheel_delta_y(window):
+    wheel_event = make_wheel_event(window)
+    # [example WheelEvent.wheelDeltaY]
+    wheel_delta_y = wheel_event.wheel_delta_y
+    show_whole("wheel_delta_y", wheel_delta_y)
+    show_finished()
+    # [example end]
+
+
 def window_advance(window):
     document = window.document
     # [example Window.advance]
@@ -12556,6 +13357,40 @@ def window_inner_width(window):
     # [example Window.innerWidth]
     width = window.inner_width
     show_whole("width", width)
+    show_finished()
+    # [example end]
+
+
+def window_match_media(window):
+    # [example Window.matchMedia]
+    narrow = window.match_media("(max-width: 600px)")
+    before = narrow.matches
+    show_flag("before", before)
+    window.resize_to(400, 700)
+    after = narrow.matches
+    show_flag("after", after)
+    show_finished()
+    # [example end]
+
+
+def window_resize_to(window):
+    # [example Window.resizeTo]
+    window.resize_to(400, 700)
+    width = window.inner_width
+    show_whole("width", width)
+    show_finished()
+    # [example end]
+
+
+def window_run_tasks(window):
+    document = window.document
+    # [example Window.runTasks]
+    details = document.query_selector("details")
+    details.set_attribute("open", "")
+    ran = window.run_tasks()
+    show_flag("ran", ran)
+    more = window.run_tasks()
+    show_flag("more", more)
     show_finished()
     # [example end]
 
@@ -12702,7 +13537,11 @@ run("CharacterData.remove", character_data_remove)
 run("CharacterData.replaceData", character_data_replace_data)
 run("CharacterData.replaceWith", character_data_replace_with)
 run("CharacterData.substringData", character_data_substring_data)
+run("CommandEvent.command", command_event_command)
+run("CommandEvent.source", command_event_source)
 run("Comment.constructor", comment_constructor)
+run("CompositionEvent.constructor", composition_event_constructor)
+run("CompositionEvent.data", composition_event_data)
 run("DOMImplementation.createDocument", dom_implementation_create_document)
 run("DOMImplementation.createDocumentType", dom_implementation_create_document_type)
 run("DOMImplementation.createHTMLDocument", dom_implementation_create_html_document)
@@ -12922,6 +13761,7 @@ run("DocumentType.replaceWith", document_type_replace_with)
 run("DocumentType.systemId", document_type_system_id)
 run("Element.after", element_after)
 run("Element.append", element_append)
+run("Element.ariaActionsElements", element_aria_actions_elements)
 run("Element.ariaActiveDescendantElement", element_aria_active_descendant_element)
 run("Element.ariaAtomic", element_aria_atomic)
 run("Element.ariaAutoComplete", element_aria_auto_complete)
@@ -12933,15 +13773,21 @@ run("Element.ariaColCount", element_aria_col_count)
 run("Element.ariaColIndex", element_aria_col_index)
 run("Element.ariaColIndexText", element_aria_col_index_text)
 run("Element.ariaColSpan", element_aria_col_span)
+run("Element.ariaControlsElements", element_aria_controls_elements)
 run("Element.ariaCurrent", element_aria_current)
+run("Element.ariaDescribedByElements", element_aria_described_by_elements)
 run("Element.ariaDescription", element_aria_description)
+run("Element.ariaDetailsElements", element_aria_details_elements)
 run("Element.ariaDisabled", element_aria_disabled)
+run("Element.ariaErrorMessageElements", element_aria_error_message_elements)
 run("Element.ariaExpanded", element_aria_expanded)
+run("Element.ariaFlowToElements", element_aria_flow_to_elements)
 run("Element.ariaHasPopup", element_aria_has_popup)
 run("Element.ariaHidden", element_aria_hidden)
 run("Element.ariaInvalid", element_aria_invalid)
 run("Element.ariaKeyShortcuts", element_aria_key_shortcuts)
 run("Element.ariaLabel", element_aria_label)
+run("Element.ariaLabelledByElements", element_aria_labelled_by_elements)
 run("Element.ariaLevel", element_aria_level)
 run("Element.ariaLive", element_aria_live)
 run("Element.ariaModal", element_aria_modal)
@@ -12949,6 +13795,7 @@ run("Element.ariaMultiLine", element_aria_multi_line)
 run("Element.ariaMultiSelectable", element_aria_multi_selectable)
 run("Element.ariaNotify", element_aria_notify)
 run("Element.ariaOrientation", element_aria_orientation)
+run("Element.ariaOwnsElements", element_aria_owns_elements)
 run("Element.ariaPlaceholder", element_aria_placeholder)
 run("Element.ariaPosInSet", element_aria_pos_in_set)
 run("Element.ariaPressed", element_aria_pressed)
@@ -13046,6 +13893,7 @@ run("Event.bubbles", event_bubbles)
 run("Event.cancelBubble", event_cancel_bubble)
 run("Event.cancelable", event_cancelable)
 run("Event.composed", event_composed)
+run("Event.composedPath", event_composed_path)
 run("Event.constructor", event_constructor)
 run("Event.currentTarget", event_current_target)
 run("Event.defaultPrevented", event_default_prevented)
@@ -13062,11 +13910,17 @@ run("Event.timeStamp", event_time_stamp)
 run("Event.type", event_type)
 run("EventTarget.constructor", event_target_constructor)
 run("EventTarget.dispatchEvent", event_target_dispatch_event)
+run("FocusEvent.constructor", focus_event_constructor)
+run("FocusEvent.relatedTarget", focus_event_related_target)
 run("FormData.append", form_data_append)
 run("FormData.constructor", form_data_constructor)
 run("FormData.delete", form_data_delete)
+run("FormData.get", form_data_get)
+run("FormData.getAll", form_data_get_all)
 run("FormData.has", form_data_has)
+run("FormData.keys", form_data_keys)
 run("FormData.set", form_data_set)
+run("FormData.values", form_data_values)
 run("FormDataEvent.formData", form_data_event_form_data)
 run("HTMLAnchorElement.attributionDestination", html_anchor_element_attribution_destination)
 run("HTMLAnchorElement.attributionSourceId", html_anchor_element_attribution_source_id)
@@ -13324,6 +14178,7 @@ run("HTMLInputElement.useMap", html_input_element_use_map)
 run("HTMLInputElement.validationMessage", html_input_element_validation_message)
 run("HTMLInputElement.validity", html_input_element_validity)
 run("HTMLInputElement.value", html_input_element_value)
+run("HTMLInputElement.valueAsDate", html_input_element_value_as_date)
 run("HTMLInputElement.valueAsNumber", html_input_element_value_as_number)
 run("HTMLInputElement.width", html_input_element_width)
 run("HTMLInputElement.willValidate", html_input_element_will_validate)
@@ -13567,6 +14422,19 @@ run("HTMLTimeElement.dateTime", html_time_element_date_time)
 run("HTMLTitleElement.text", html_title_element_text)
 run("HTMLUListElement.compact", htmlu_list_element_compact)
 run("HTMLUListElement.type", htmlu_list_element_type)
+run("KeyboardEvent.altKey", keyboard_event_alt_key)
+run("KeyboardEvent.charCode", keyboard_event_char_code)
+run("KeyboardEvent.code", keyboard_event_code)
+run("KeyboardEvent.ctrlKey", keyboard_event_ctrl_key)
+run("KeyboardEvent.getModifierState", keyboard_event_get_modifier_state)
+run("KeyboardEvent.isComposing", keyboard_event_is_composing)
+run("KeyboardEvent.key", keyboard_event_key)
+run("KeyboardEvent.keyCode", keyboard_event_key_code)
+run("KeyboardEvent.keyIdentifier", keyboard_event_key_identifier)
+run("KeyboardEvent.location", keyboard_event_location)
+run("KeyboardEvent.metaKey", keyboard_event_meta_key)
+run("KeyboardEvent.repeat", keyboard_event_repeat)
+run("KeyboardEvent.shiftKey", keyboard_event_shift_key)
 run_animated("KeyframeEffect.composite", keyframe_effect_composite)
 run_animated("KeyframeEffect.getKeyframes", keyframe_effect_get_keyframes)
 run_animated("KeyframeEffect.iterationComposite", keyframe_effect_iteration_composite)
@@ -13577,6 +14445,32 @@ run("MediaList.deleteMedium", media_list_delete_medium)
 run("MediaList.item", media_list_item)
 run("MediaList.length", media_list_length)
 run("MediaList.mediaText", media_list_media_text)
+run("MediaQueryList.matches", media_query_list_matches)
+run("MediaQueryList.media", media_query_list_media)
+run("MediaQueryListEvent.constructor", media_query_list_event_constructor)
+run("MediaQueryListEvent.matches", media_query_list_event_matches)
+run("MediaQueryListEvent.media", media_query_list_event_media)
+run("MouseEvent.altKey", mouse_event_alt_key)
+run("MouseEvent.button", mouse_event_button)
+run("MouseEvent.buttons", mouse_event_buttons)
+run("MouseEvent.clientX", mouse_event_client_x)
+run("MouseEvent.clientY", mouse_event_client_y)
+run("MouseEvent.ctrlKey", mouse_event_ctrl_key)
+run("MouseEvent.fromElement", mouse_event_from_element)
+run("MouseEvent.getModifierState", mouse_event_get_modifier_state)
+run("MouseEvent.metaKey", mouse_event_meta_key)
+run("MouseEvent.movementX", mouse_event_movement_x)
+run("MouseEvent.movementY", mouse_event_movement_y)
+run("MouseEvent.offsetX", mouse_event_offset_x)
+run("MouseEvent.offsetY", mouse_event_offset_y)
+run("MouseEvent.relatedTarget", mouse_event_related_target)
+run("MouseEvent.screenX", mouse_event_screen_x)
+run("MouseEvent.screenY", mouse_event_screen_y)
+run("MouseEvent.shiftKey", mouse_event_shift_key)
+run("MouseEvent.toElement", mouse_event_to_element)
+run("MouseEvent.webkitForce", mouse_event_webkit_force)
+run("MouseEvent.x", mouse_event_x)
+run("MouseEvent.y", mouse_event_y)
 run("MutationObserver.disconnect", mutation_observer_disconnect)
 run("MutationObserver.takeRecords", mutation_observer_take_records)
 run("MutationRecord.addedNodes", mutation_record_added_nodes)
@@ -13699,6 +14593,7 @@ run("Text.assignedSlot", text_assigned_slot)
 run("Text.constructor", text_constructor)
 run("Text.splitText", text_split_text)
 run("Text.wholeText", text_whole_text)
+run("TextEvent.data", text_event_data)
 run("ToggleEvent.constructor", toggle_event_constructor)
 run("ToggleEvent.newState", toggle_event_new_state)
 run("ToggleEvent.oldState", toggle_event_old_state)
@@ -13718,6 +14613,13 @@ run("TreeWalker.previousNode", tree_walker_previous_node)
 run("TreeWalker.previousSibling", tree_walker_previous_sibling)
 run("TreeWalker.root", tree_walker_root)
 run("TreeWalker.whatToShow", tree_walker_what_to_show)
+run("UIEvent.constructor", ui_event_constructor)
+run("UIEvent.detail", ui_event_detail)
+run("UIEvent.layerX", ui_event_layer_x)
+run("UIEvent.layerY", ui_event_layer_y)
+run("UIEvent.pageX", ui_event_page_x)
+run("UIEvent.pageY", ui_event_page_y)
+run("UIEvent.which", ui_event_which)
 run("ValidityState.badInput", validity_state_bad_input)
 run("ValidityState.customError", validity_state_custom_error)
 run("ValidityState.patternMismatch", validity_state_pattern_mismatch)
@@ -13731,12 +14633,23 @@ run("ValidityState.valid", validity_state_valid)
 run("ValidityState.valueMissing", validity_state_value_missing)
 run_animated("ViewTimeline.constructor", view_timeline_constructor)
 run_animated("ViewTimeline.subject", view_timeline_subject)
+run("WheelEvent.deltaMode", wheel_event_delta_mode)
+run("WheelEvent.deltaX", wheel_event_delta_x)
+run("WheelEvent.deltaY", wheel_event_delta_y)
+run("WheelEvent.deltaZ", wheel_event_delta_z)
+run("WheelEvent.webkitDirectionInvertedFromDevice", wheel_event_webkit_direction_inverted_from_device)
+run("WheelEvent.wheelDelta", wheel_event_wheel_delta)
+run("WheelEvent.wheelDeltaX", wheel_event_wheel_delta_x)
+run("WheelEvent.wheelDeltaY", wheel_event_wheel_delta_y)
 run_animated("Window.advance", window_advance)
 run("Window.devicePixelRatio", window_device_pixel_ratio)
 run("Window.document", window_document)
 run("Window.getComputedStyle", window_get_computed_style)
 run("Window.innerHeight", window_inner_height)
 run("Window.innerWidth", window_inner_width)
+run("Window.matchMedia", window_match_media)
+run("Window.resizeTo", window_resize_to)
+run("Window.runTasks", window_run_tasks)
 run("AbortSignal.any", abort_signal_any)
 run("AbortController.constructor", abort_controller_constructor)
 run("CSS.escape", css_escape)
@@ -13753,6 +14666,13 @@ run("HTMLOptionsCollection.add", html_options_collection_add)
 run("HTMLSelectElement.add", html_select_element_add)
 run("MutationObserver.constructor", mutation_observer_constructor)
 run("MutationObserver.observe", mutation_observer_observe)
+run("MouseEvent.constructor", mouse_event_constructor)
+run("WheelEvent.constructor", wheel_event_constructor)
+run("KeyboardEvent.constructor", keyboard_event_constructor)
+run("CommandEvent.constructor", command_event_constructor)
+run("HTMLDocument.namedItem", html_document_named_item)
+run("MediaQueryList.addListener", media_query_list_add_listener)
+run("MediaQueryList.removeListener", media_query_list_remove_listener)
 run("StaticRange.constructor", static_range_constructor)
 run("Window.constructor", window_constructor)
 run("Window.hasEngine", window_has_engine)

@@ -90,6 +90,13 @@ fn show_count(name: &str, value: usize) {
     show(name, format!("{value} {}", if value == 1 { "item" } else { "items" }));
 }
 
+fn show_maybe_count(name: &str, value: Option<usize>) {
+    match value {
+        Some(value) => show_count(name, value),
+        None => show(name, "None"),
+    }
+}
+
 fn show_object(name: &str, title: &str, there: bool) {
     show(name, if there { title } else { "None" });
 }
@@ -389,6 +396,16 @@ fn make_text(window: &Window) -> Result<Text, DomException> {
     Ok(Text::downcast(&made).expect("this kind of object"))
 }
 
+fn make_command_event(window: &Window) -> Result<CommandEvent, DomException> {
+    let made = CommandEvent::new("command", None)?;
+    Ok(made)
+}
+
+fn make_composition_event(window: &Window) -> Result<CompositionEvent, DomException> {
+    let made = CompositionEvent::new("compositionupdate", None)?;
+    Ok(made)
+}
+
 fn make_dom_implementation(window: &Window) -> Result<DomImplementation, DomException> {
     let document = window.document();
     let made = document.implementation();
@@ -511,6 +528,11 @@ fn make_node_named_item(window: &Window) -> Result<Node, DomException> {
 
 fn make_event(window: &Window) -> Result<Event, DomException> {
     let made = Event::new("click", None)?;
+    Ok(made)
+}
+
+fn make_focus_event(window: &Window) -> Result<FocusEvent, DomException> {
+    let made = FocusEvent::new("focus", None)?;
     Ok(made)
 }
 
@@ -896,6 +918,11 @@ fn make_htmlu_list_element(window: &Window) -> Result<HtmluListElement, DomExcep
     Ok(HtmluListElement::downcast(&made).expect("this kind of object"))
 }
 
+fn make_keyboard_event(window: &Window) -> Result<KeyboardEvent, DomException> {
+    let made = KeyboardEvent::new("keydown", None)?;
+    Ok(made)
+}
+
 fn make_keyframe_effect(window: &Window) -> Result<KeyframeEffect, DomException> {
     let animation = make_animation(window)?;
     let made = animation.get_effect();
@@ -906,6 +933,21 @@ fn make_keyframe_effect(window: &Window) -> Result<KeyframeEffect, DomException>
 fn make_media_list(window: &Window) -> Result<MediaList, DomException> {
     let rule = make_css_media_rule(window)?;
     let made = rule.media();
+    Ok(made)
+}
+
+fn make_media_query_list(window: &Window) -> Result<MediaQueryList, DomException> {
+    let made = window.match_media("(min-width: 600px)")?;
+    Ok(made)
+}
+
+fn make_media_query_list_event(window: &Window) -> Result<MediaQueryListEvent, DomException> {
+    let made = MediaQueryListEvent::new("change", None)?;
+    Ok(made)
+}
+
+fn make_mouse_event(window: &Window) -> Result<MouseEvent, DomException> {
+    let made = MouseEvent::new("click", None)?;
     Ok(made)
 }
 
@@ -990,6 +1032,12 @@ fn make_submit_event(window: &Window) -> Result<SubmitEvent, DomException> {
     Ok(made)
 }
 
+fn make_text_event(window: &Window) -> Result<TextEvent, DomException> {
+    let document = window.document();
+    let made = document.create_event("TextEvent")?;
+    Ok(TextEvent::downcast(&made).expect("this kind of object"))
+}
+
 fn make_toggle_event(window: &Window) -> Result<ToggleEvent, DomException> {
     let made = ToggleEvent::new("toggle", None)?;
     Ok(made)
@@ -1007,6 +1055,11 @@ fn make_tree_walker(window: &Window) -> Result<TreeWalker, DomException> {
     Ok(made)
 }
 
+fn make_ui_event(window: &Window) -> Result<UiEvent, DomException> {
+    let made = UiEvent::new("scroll", None)?;
+    Ok(made)
+}
+
 fn make_validity_state(window: &Window) -> Result<ValidityState, DomException> {
     let input = make_html_input_element(window)?;
     let made = input.validity();
@@ -1016,6 +1069,11 @@ fn make_validity_state(window: &Window) -> Result<ValidityState, DomException> {
 fn make_view_timeline(window: &Window) -> Result<ViewTimeline, DomException> {
     let document = window.document();
     let made = ViewTimeline::new(&document, None)?;
+    Ok(made)
+}
+
+fn make_wheel_event(window: &Window) -> Result<WheelEvent, DomException> {
+    let made = WheelEvent::new("wheel", None)?;
     Ok(made)
 }
 
@@ -1251,6 +1309,99 @@ fn mutation_observer_observe(window: &Window) -> Result<(), DomException> {
     list.append(&[NodeOrString::String("Lime".into())])?;
     let changes = observer.take_records()?;
     show_count("changes", changes.len());
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn mouse_event_constructor(_: &Window) -> Result<(), DomException> {
+    // [example MouseEvent.constructor]
+    let settings = MouseEventInit {
+        bubbles: true,
+        detail: 2,
+        ctrl_key: true,
+        client_x: 40.0,
+        client_y: 12.0,
+        ..Default::default()
+    };
+    let event = MouseEvent::new("click", Some(&settings))?;
+    let held = event.ctrl_key();
+    show_flag("held", held);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn wheel_event_constructor(_: &Window) -> Result<(), DomException> {
+    // [example WheelEvent.constructor]
+    let settings = WheelEventInit { bubbles: true, delta_y: 120.0, ..Default::default() };
+    let event = WheelEvent::new("wheel", Some(&settings))?;
+    let down = event.delta_y();
+    show_number("down", down);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn keyboard_event_constructor(_: &Window) -> Result<(), DomException> {
+    // [example KeyboardEvent.constructor]
+    let settings = KeyboardEventInit {
+        bubbles: true,
+        shift_key: true,
+        key: "A".into(),
+        code: "KeyA".into(),
+        ..Default::default()
+    };
+    let event = KeyboardEvent::new("keydown", Some(&settings))?;
+    let key = event.key();
+    show_text("key", &key);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn command_event_constructor(_: &Window) -> Result<(), DomException> {
+    // [example CommandEvent.constructor]
+    let settings = CommandEventInit { command: "--sort".into(), ..Default::default() };
+    let event = CommandEvent::new("command", Some(&settings))?;
+    let command = event.command();
+    show_text("command", &command);
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn html_document_named_item(window: &Window) -> Result<(), DomException> {
+    let document = HtmlDocument::downcast(&window.document()).expect("an object");
+    // [example HTMLDocument.namedItem]
+    match document.named_item("order")? {
+        Some(ElementOrHtmlCollection::Element(one)) => println!("{}", one.tag_name()),
+        Some(ElementOrHtmlCollection::HtmlCollection(many)) => println!("{} of them", many.length()),
+        None => println!("nothing has this name"),
+    }
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn media_query_list_add_listener(window: &Window) -> Result<(), DomException> {
+    // [example MediaQueryList.addListener]
+    let listener = EventListener::new(|event| println!("{}", event.type_()));
+    let narrow = window.match_media("(max-width: 600px)")?;
+    narrow.add_listener(Some(&listener))?;
+    window.resize_to(400, 700)?;
+    // [example end]
+    show_finished();
+    Ok(())
+}
+
+fn media_query_list_remove_listener(window: &Window) -> Result<(), DomException> {
+    // [example MediaQueryList.removeListener]
+    let listener = EventListener::new(|_| println!("never printed"));
+    let narrow = window.match_media("(max-width: 600px)")?;
+    narrow.add_listener(Some(&listener))?;
+    narrow.remove_listener(Some(&listener))?;
+    window.resize_to(400, 700)?;
     // [example end]
     show_finished();
     Ok(())
@@ -3211,11 +3362,50 @@ fn character_data_substring_data(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn command_event_command(window: &Window) -> Result<(), DomException> {
+    let command_event = make_command_event(window)?;
+    // [example CommandEvent.command]
+    let command = command_event.command();
+    show_text("command", &command);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn command_event_source(window: &Window) -> Result<(), DomException> {
+    let command_event = make_command_event(window)?;
+    // [example CommandEvent.source]
+    let source = command_event.source();
+    show_maybe_node("source", source.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn comment_constructor(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Comment.constructor]
     let comment = Comment::new(&document, Some("Closed today"))?;
     let data = comment.data();
+    show_text("data", &data);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn composition_event_constructor(window: &Window) -> Result<(), DomException> {
+    // [example CompositionEvent.constructor]
+    let event = CompositionEvent::new("compositionupdate", None)?;
+    show_object("event", "CompositionEvent", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn composition_event_data(window: &Window) -> Result<(), DomException> {
+    let composition_event = make_composition_event(window)?;
+    // [example CompositionEvent.data]
+    let data = composition_event.data();
     show_text("data", &data);
     show_finished();
     // [example end]
@@ -5496,6 +5686,17 @@ fn element_append(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn element_aria_actions_elements(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaActionsElements]
+    element.set_attribute("aria-actions", "send")?;
+    let elements = element.aria_actions_elements()?;
+    show_maybe_count("elements", elements.map(|list| list.len()));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn element_aria_active_descendant_element(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.ariaActiveDescendantElement]
@@ -5596,10 +5797,32 @@ fn element_aria_col_span(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn element_aria_controls_elements(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaControlsElements]
+    element.set_attribute("aria-controls", "list")?;
+    let elements = element.aria_controls_elements();
+    show_maybe_count("elements", elements.map(|list| list.len()));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn element_aria_current(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.ariaCurrent]
     element.set_aria_current(Some("true"))?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn element_aria_described_by_elements(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaDescribedByElements]
+    element.set_attribute("aria-describedby", "more")?;
+    let elements = element.aria_described_by_elements();
+    show_maybe_count("elements", elements.map(|list| list.len()));
     show_finished();
     // [example end]
     Ok(())
@@ -5614,6 +5837,17 @@ fn element_aria_description(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn element_aria_details_elements(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaDetailsElements]
+    element.set_attribute("aria-details", "more")?;
+    let elements = element.aria_details_elements();
+    show_maybe_count("elements", elements.map(|list| list.len()));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn element_aria_disabled(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.ariaDisabled]
@@ -5623,10 +5857,32 @@ fn element_aria_disabled(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn element_aria_error_message_elements(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaErrorMessageElements]
+    element.set_attribute("aria-errormessage", "count")?;
+    let elements = element.aria_error_message_elements();
+    show_maybe_count("elements", elements.map(|list| list.len()));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn element_aria_expanded(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.ariaExpanded]
     element.set_aria_expanded(Some("true"))?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn element_aria_flow_to_elements(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaFlowToElements]
+    element.set_attribute("aria-flowto", "order")?;
+    let elements = element.aria_flow_to_elements();
+    show_maybe_count("elements", elements.map(|list| list.len()));
     show_finished();
     // [example end]
     Ok(())
@@ -5672,6 +5928,17 @@ fn element_aria_label(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.ariaLabel]
     element.set_aria_label(Some("Close"))?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn element_aria_labelled_by_elements(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaLabelledByElements]
+    element.set_attribute("aria-labelledby", "title")?;
+    let elements = element.aria_labelled_by_elements();
+    show_maybe_count("elements", elements.map(|list| list.len()));
     show_finished();
     // [example end]
     Ok(())
@@ -5735,6 +6002,17 @@ fn element_aria_orientation(window: &Window) -> Result<(), DomException> {
     let element = make_element(window)?;
     // [example Element.ariaOrientation]
     element.set_aria_orientation(Some("true"))?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn element_aria_owns_elements(window: &Window) -> Result<(), DomException> {
+    let element = make_element(window)?;
+    // [example Element.ariaOwnsElements]
+    element.set_attribute("aria-owns", "list")?;
+    let elements = element.aria_owns_elements();
+    show_maybe_count("elements", elements.map(|list| list.len()));
     show_finished();
     // [example end]
     Ok(())
@@ -6688,6 +6966,16 @@ fn event_composed(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn event_composed_path(window: &Window) -> Result<(), DomException> {
+    let event = make_event(window)?;
+    // [example Event.composedPath]
+    let result = event.composed_path()?;
+    show_count("result", result.len());
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn event_constructor(window: &Window) -> Result<(), DomException> {
     // [example Event.constructor]
     let event = Event::new("refresh", None)?;
@@ -6844,6 +7132,25 @@ fn event_target_dispatch_event(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn focus_event_constructor(window: &Window) -> Result<(), DomException> {
+    // [example FocusEvent.constructor]
+    let event = FocusEvent::new("focus", None)?;
+    show_object("event", "FocusEvent", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn focus_event_related_target(window: &Window) -> Result<(), DomException> {
+    let focus_event = make_focus_event(window)?;
+    // [example FocusEvent.relatedTarget]
+    let related_target = focus_event.related_target();
+    show_object("related_target", "EventTarget", related_target.is_some());
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn form_data_append(window: &Window) -> Result<(), DomException> {
     let data = make_form_data(window)?;
     // [example FormData.append]
@@ -6876,6 +7183,26 @@ fn form_data_delete(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn form_data_get(window: &Window) -> Result<(), DomException> {
+    let data = make_form_data(window)?;
+    // [example FormData.get]
+    let email = data.get("email")?;
+    show_maybe_text("email", &email);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn form_data_get_all(window: &Window) -> Result<(), DomException> {
+    let data = make_form_data(window)?;
+    // [example FormData.getAll]
+    let sizes = data.get_all("size")?;
+    show_texts("sizes", &sizes);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn form_data_has(window: &Window) -> Result<(), DomException> {
     let data = make_form_data(window)?;
     // [example FormData.has]
@@ -6886,10 +7213,30 @@ fn form_data_has(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn form_data_keys(window: &Window) -> Result<(), DomException> {
+    let data = make_form_data(window)?;
+    // [example FormData.keys]
+    let result = data.keys()?;
+    show_texts("result", &result);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn form_data_set(window: &Window) -> Result<(), DomException> {
     let data = make_form_data(window)?;
     // [example FormData.set]
     data.set("email", "bea@fruit.example")?;
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn form_data_values(window: &Window) -> Result<(), DomException> {
+    let data = make_form_data(window)?;
+    // [example FormData.values]
+    let result = data.values()?;
+    show_texts("result", &result);
     show_finished();
     // [example end]
     Ok(())
@@ -9616,6 +9963,16 @@ fn html_input_element_value(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn html_input_element_value_as_date(window: &Window) -> Result<(), DomException> {
+    let input = make_html_input_element(window)?;
+    // [example HTMLInputElement.valueAsDate]
+    let value_as_date = input.value_as_date()?;
+    show_maybe_number("value_as_date", value_as_date);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn html_input_element_value_as_number(window: &Window) -> Result<(), DomException> {
     let input = make_html_input_element(window)?;
     // [example HTMLInputElement.valueAsNumber]
@@ -12181,6 +12538,136 @@ fn htmlu_list_element_type(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn keyboard_event_alt_key(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.altKey]
+    let alt_key = keyboard_event.alt_key();
+    show_flag("alt_key", alt_key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_char_code(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.charCode]
+    let char_code = keyboard_event.char_code();
+    show_whole("char_code", char_code);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_code(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.code]
+    let code = keyboard_event.code();
+    show_text("code", &code);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_ctrl_key(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.ctrlKey]
+    let ctrl_key = keyboard_event.ctrl_key();
+    show_flag("ctrl_key", ctrl_key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_get_modifier_state(window: &Window) -> Result<(), DomException> {
+    let event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.getModifierState]
+    let held = event.get_modifier_state("Shift")?;
+    show_flag("held", held);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_is_composing(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.isComposing]
+    let is_composing = keyboard_event.is_composing();
+    show_flag("is_composing", is_composing);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_key(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.key]
+    let key = keyboard_event.key();
+    show_text("key", &key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_key_code(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.keyCode]
+    let key_code = keyboard_event.key_code();
+    show_whole("key_code", key_code);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_key_identifier(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.keyIdentifier]
+    let key_identifier = keyboard_event.key_identifier();
+    show_text("key_identifier", &key_identifier);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_location(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.location]
+    let location = keyboard_event.location();
+    show_whole("location", location);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_meta_key(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.metaKey]
+    let meta_key = keyboard_event.meta_key();
+    show_flag("meta_key", meta_key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_repeat(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.repeat]
+    let repeat = keyboard_event.repeat();
+    show_flag("repeat", repeat);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn keyboard_event_shift_key(window: &Window) -> Result<(), DomException> {
+    let keyboard_event = make_keyboard_event(window)?;
+    // [example KeyboardEvent.shiftKey]
+    let shift_key = keyboard_event.shift_key();
+    show_flag("shift_key", shift_key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn keyframe_effect_composite(window: &Window) -> Result<(), DomException> {
     let keyframe_effect = make_keyframe_effect(window)?;
     // [example KeyframeEffect.composite]
@@ -12279,6 +12766,265 @@ fn media_list_media_text(window: &Window) -> Result<(), DomException> {
     media.set_media_text("print")?;
     let media_text = media.media_text();
     show_text("media_text", &media_text);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn media_query_list_matches(window: &Window) -> Result<(), DomException> {
+    let media_query_list = make_media_query_list(window)?;
+    // [example MediaQueryList.matches]
+    let matches = media_query_list.matches();
+    show_flag("matches", matches);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn media_query_list_media(window: &Window) -> Result<(), DomException> {
+    let media_query_list = make_media_query_list(window)?;
+    // [example MediaQueryList.media]
+    let media = media_query_list.media();
+    show_text("media", &media);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn media_query_list_event_constructor(window: &Window) -> Result<(), DomException> {
+    // [example MediaQueryListEvent.constructor]
+    let event = MediaQueryListEvent::new("change", None)?;
+    show_object("event", "MediaQueryListEvent", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn media_query_list_event_matches(window: &Window) -> Result<(), DomException> {
+    let media_query_list_event = make_media_query_list_event(window)?;
+    // [example MediaQueryListEvent.matches]
+    let matches = media_query_list_event.matches();
+    show_flag("matches", matches);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn media_query_list_event_media(window: &Window) -> Result<(), DomException> {
+    let media_query_list_event = make_media_query_list_event(window)?;
+    // [example MediaQueryListEvent.media]
+    let media = media_query_list_event.media();
+    show_text("media", &media);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_alt_key(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.altKey]
+    let alt_key = mouse_event.alt_key();
+    show_flag("alt_key", alt_key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_button(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.button]
+    let button = mouse_event.button();
+    show_whole("button", button);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_buttons(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.buttons]
+    let buttons = mouse_event.buttons();
+    show_whole("buttons", buttons);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_client_x(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.clientX]
+    let client_x = mouse_event.client_x();
+    show_number("client_x", client_x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_client_y(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.clientY]
+    let client_y = mouse_event.client_y();
+    show_number("client_y", client_y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_ctrl_key(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.ctrlKey]
+    let ctrl_key = mouse_event.ctrl_key();
+    show_flag("ctrl_key", ctrl_key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_from_element(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.fromElement]
+    let from_element = mouse_event.from_element();
+    show_maybe_node("from_element", from_element.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_get_modifier_state(window: &Window) -> Result<(), DomException> {
+    let event = make_mouse_event(window)?;
+    // [example MouseEvent.getModifierState]
+    let held = event.get_modifier_state("Shift")?;
+    show_flag("held", held);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_meta_key(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.metaKey]
+    let meta_key = mouse_event.meta_key();
+    show_flag("meta_key", meta_key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_movement_x(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.movementX]
+    let movement_x = mouse_event.movement_x();
+    show_number("movement_x", movement_x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_movement_y(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.movementY]
+    let movement_y = mouse_event.movement_y();
+    show_number("movement_y", movement_y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_offset_x(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.offsetX]
+    let offset_x = mouse_event.offset_x();
+    show_number("offset_x", offset_x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_offset_y(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.offsetY]
+    let offset_y = mouse_event.offset_y();
+    show_number("offset_y", offset_y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_related_target(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.relatedTarget]
+    let related_target = mouse_event.related_target();
+    show_object("related_target", "EventTarget", related_target.is_some());
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_screen_x(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.screenX]
+    let screen_x = mouse_event.screen_x();
+    show_number("screen_x", screen_x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_screen_y(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.screenY]
+    let screen_y = mouse_event.screen_y();
+    show_number("screen_y", screen_y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_shift_key(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.shiftKey]
+    let shift_key = mouse_event.shift_key();
+    show_flag("shift_key", shift_key);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_to_element(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.toElement]
+    let to_element = mouse_event.to_element();
+    show_maybe_node("to_element", to_element.as_ref().map(|node| Node::clone(node)));
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_webkit_force(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.webkitForce]
+    let webkit_force = mouse_event.webkit_force();
+    show_number("webkit_force", webkit_force);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_x(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.x]
+    let x = mouse_event.x();
+    show_number("x", x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn mouse_event_y(window: &Window) -> Result<(), DomException> {
+    let mouse_event = make_mouse_event(window)?;
+    // [example MouseEvent.y]
+    let y = mouse_event.y();
+    show_number("y", y);
     show_finished();
     // [example end]
     Ok(())
@@ -13567,6 +14313,16 @@ fn text_whole_text(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn text_event_data(window: &Window) -> Result<(), DomException> {
+    let text_event = make_text_event(window)?;
+    // [example TextEvent.data]
+    let data = text_event.data();
+    show_text("data", &data);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn toggle_event_constructor(window: &Window) -> Result<(), DomException> {
     // [example ToggleEvent.constructor]
     let toggle = ToggleEvent::new("toggle", None)?;
@@ -13760,6 +14516,75 @@ fn tree_walker_what_to_show(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn ui_event_constructor(window: &Window) -> Result<(), DomException> {
+    // [example UIEvent.constructor]
+    let event = UiEvent::new("scroll", None)?;
+    show_object("event", "UiEvent", true);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn ui_event_detail(window: &Window) -> Result<(), DomException> {
+    let ui_event = make_ui_event(window)?;
+    // [example UIEvent.detail]
+    let detail = ui_event.detail();
+    show_whole("detail", detail);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn ui_event_layer_x(window: &Window) -> Result<(), DomException> {
+    let ui_event = make_ui_event(window)?;
+    // [example UIEvent.layerX]
+    let layer_x = ui_event.layer_x();
+    show_whole("layer_x", layer_x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn ui_event_layer_y(window: &Window) -> Result<(), DomException> {
+    let ui_event = make_ui_event(window)?;
+    // [example UIEvent.layerY]
+    let layer_y = ui_event.layer_y();
+    show_whole("layer_y", layer_y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn ui_event_page_x(window: &Window) -> Result<(), DomException> {
+    let ui_event = make_ui_event(window)?;
+    // [example UIEvent.pageX]
+    let page_x = ui_event.page_x();
+    show_number("page_x", page_x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn ui_event_page_y(window: &Window) -> Result<(), DomException> {
+    let ui_event = make_ui_event(window)?;
+    // [example UIEvent.pageY]
+    let page_y = ui_event.page_y();
+    show_number("page_y", page_y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn ui_event_which(window: &Window) -> Result<(), DomException> {
+    let ui_event = make_ui_event(window)?;
+    // [example UIEvent.which]
+    let which = ui_event.which();
+    show_whole("which", which);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn validity_state_bad_input(window: &Window) -> Result<(), DomException> {
     let validity = make_validity_state(window)?;
     // [example ValidityState.badInput]
@@ -13890,6 +14715,86 @@ fn view_timeline_subject(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn wheel_event_delta_mode(window: &Window) -> Result<(), DomException> {
+    let wheel_event = make_wheel_event(window)?;
+    // [example WheelEvent.deltaMode]
+    let delta_mode = wheel_event.delta_mode();
+    show_whole("delta_mode", delta_mode);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn wheel_event_delta_x(window: &Window) -> Result<(), DomException> {
+    let wheel_event = make_wheel_event(window)?;
+    // [example WheelEvent.deltaX]
+    let delta_x = wheel_event.delta_x();
+    show_number("delta_x", delta_x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn wheel_event_delta_y(window: &Window) -> Result<(), DomException> {
+    let wheel_event = make_wheel_event(window)?;
+    // [example WheelEvent.deltaY]
+    let delta_y = wheel_event.delta_y();
+    show_number("delta_y", delta_y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn wheel_event_delta_z(window: &Window) -> Result<(), DomException> {
+    let wheel_event = make_wheel_event(window)?;
+    // [example WheelEvent.deltaZ]
+    let delta_z = wheel_event.delta_z();
+    show_number("delta_z", delta_z);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn wheel_event_webkit_direction_inverted_from_device(window: &Window) -> Result<(), DomException> {
+    let wheel_event = make_wheel_event(window)?;
+    // [example WheelEvent.webkitDirectionInvertedFromDevice]
+    let webkit_direction_inverted_from_device = wheel_event.webkit_direction_inverted_from_device();
+    show_flag("webkit_direction_inverted_from_device", webkit_direction_inverted_from_device);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn wheel_event_wheel_delta(window: &Window) -> Result<(), DomException> {
+    let wheel_event = make_wheel_event(window)?;
+    // [example WheelEvent.wheelDelta]
+    let wheel_delta = wheel_event.wheel_delta();
+    show_whole("wheel_delta", wheel_delta);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn wheel_event_wheel_delta_x(window: &Window) -> Result<(), DomException> {
+    let wheel_event = make_wheel_event(window)?;
+    // [example WheelEvent.wheelDeltaX]
+    let wheel_delta_x = wheel_event.wheel_delta_x();
+    show_whole("wheel_delta_x", wheel_delta_x);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn wheel_event_wheel_delta_y(window: &Window) -> Result<(), DomException> {
+    let wheel_event = make_wheel_event(window)?;
+    // [example WheelEvent.wheelDeltaY]
+    let wheel_delta_y = wheel_event.wheel_delta_y();
+    show_whole("wheel_delta_y", wheel_delta_y);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn window_advance(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example Window.advance]
@@ -13947,6 +14852,43 @@ fn window_inner_width(window: &Window) -> Result<(), DomException> {
     // [example Window.innerWidth]
     let width = window.inner_width();
     show_whole("width", width);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn window_match_media(window: &Window) -> Result<(), DomException> {
+    // [example Window.matchMedia]
+    let narrow = window.match_media("(max-width: 600px)")?;
+    let before = narrow.matches();
+    show_flag("before", before);
+    window.resize_to(400, 700)?;
+    let after = narrow.matches();
+    show_flag("after", after);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn window_resize_to(window: &Window) -> Result<(), DomException> {
+    // [example Window.resizeTo]
+    window.resize_to(400, 700)?;
+    let width = window.inner_width();
+    show_whole("width", width);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn window_run_tasks(window: &Window) -> Result<(), DomException> {
+    let document = window.document();
+    // [example Window.runTasks]
+    let Some(details) = document.query_selector("details")? else { return Ok(()) };
+    details.set_attribute("open", "")?;
+    let ran = window.run_tasks()?;
+    show_flag("ran", ran);
+    let more = window.run_tasks()?;
+    show_flag("more", more);
     show_finished();
     // [example end]
     Ok(())
@@ -14095,7 +15037,11 @@ fn main() {
     run("CharacterData.replaceData", character_data_replace_data);
     run("CharacterData.replaceWith", character_data_replace_with);
     run("CharacterData.substringData", character_data_substring_data);
+    run("CommandEvent.command", command_event_command);
+    run("CommandEvent.source", command_event_source);
     run("Comment.constructor", comment_constructor);
+    run("CompositionEvent.constructor", composition_event_constructor);
+    run("CompositionEvent.data", composition_event_data);
     run("DOMImplementation.createDocument", dom_implementation_create_document);
     run("DOMImplementation.createDocumentType", dom_implementation_create_document_type);
     run("DOMImplementation.createHTMLDocument", dom_implementation_create_html_document);
@@ -14315,6 +15261,7 @@ fn main() {
     run("DocumentType.systemId", document_type_system_id);
     run("Element.after", element_after);
     run("Element.append", element_append);
+    run("Element.ariaActionsElements", element_aria_actions_elements);
     run("Element.ariaActiveDescendantElement", element_aria_active_descendant_element);
     run("Element.ariaAtomic", element_aria_atomic);
     run("Element.ariaAutoComplete", element_aria_auto_complete);
@@ -14326,15 +15273,21 @@ fn main() {
     run("Element.ariaColIndex", element_aria_col_index);
     run("Element.ariaColIndexText", element_aria_col_index_text);
     run("Element.ariaColSpan", element_aria_col_span);
+    run("Element.ariaControlsElements", element_aria_controls_elements);
     run("Element.ariaCurrent", element_aria_current);
+    run("Element.ariaDescribedByElements", element_aria_described_by_elements);
     run("Element.ariaDescription", element_aria_description);
+    run("Element.ariaDetailsElements", element_aria_details_elements);
     run("Element.ariaDisabled", element_aria_disabled);
+    run("Element.ariaErrorMessageElements", element_aria_error_message_elements);
     run("Element.ariaExpanded", element_aria_expanded);
+    run("Element.ariaFlowToElements", element_aria_flow_to_elements);
     run("Element.ariaHasPopup", element_aria_has_popup);
     run("Element.ariaHidden", element_aria_hidden);
     run("Element.ariaInvalid", element_aria_invalid);
     run("Element.ariaKeyShortcuts", element_aria_key_shortcuts);
     run("Element.ariaLabel", element_aria_label);
+    run("Element.ariaLabelledByElements", element_aria_labelled_by_elements);
     run("Element.ariaLevel", element_aria_level);
     run("Element.ariaLive", element_aria_live);
     run("Element.ariaModal", element_aria_modal);
@@ -14342,6 +15295,7 @@ fn main() {
     run("Element.ariaMultiSelectable", element_aria_multi_selectable);
     run("Element.ariaNotify", element_aria_notify);
     run("Element.ariaOrientation", element_aria_orientation);
+    run("Element.ariaOwnsElements", element_aria_owns_elements);
     run("Element.ariaPlaceholder", element_aria_placeholder);
     run("Element.ariaPosInSet", element_aria_pos_in_set);
     run("Element.ariaPressed", element_aria_pressed);
@@ -14439,6 +15393,7 @@ fn main() {
     run("Event.cancelBubble", event_cancel_bubble);
     run("Event.cancelable", event_cancelable);
     run("Event.composed", event_composed);
+    run("Event.composedPath", event_composed_path);
     run("Event.constructor", event_constructor);
     run("Event.currentTarget", event_current_target);
     run("Event.defaultPrevented", event_default_prevented);
@@ -14455,11 +15410,17 @@ fn main() {
     run("Event.type", event_type);
     run("EventTarget.constructor", event_target_constructor);
     run("EventTarget.dispatchEvent", event_target_dispatch_event);
+    run("FocusEvent.constructor", focus_event_constructor);
+    run("FocusEvent.relatedTarget", focus_event_related_target);
     run("FormData.append", form_data_append);
     run("FormData.constructor", form_data_constructor);
     run("FormData.delete", form_data_delete);
+    run("FormData.get", form_data_get);
+    run("FormData.getAll", form_data_get_all);
     run("FormData.has", form_data_has);
+    run("FormData.keys", form_data_keys);
     run("FormData.set", form_data_set);
+    run("FormData.values", form_data_values);
     run("FormDataEvent.formData", form_data_event_form_data);
     run("HTMLAnchorElement.attributionDestination", html_anchor_element_attribution_destination);
     run("HTMLAnchorElement.attributionSourceId", html_anchor_element_attribution_source_id);
@@ -14717,6 +15678,7 @@ fn main() {
     run("HTMLInputElement.validationMessage", html_input_element_validation_message);
     run("HTMLInputElement.validity", html_input_element_validity);
     run("HTMLInputElement.value", html_input_element_value);
+    run("HTMLInputElement.valueAsDate", html_input_element_value_as_date);
     run("HTMLInputElement.valueAsNumber", html_input_element_value_as_number);
     run("HTMLInputElement.width", html_input_element_width);
     run("HTMLInputElement.willValidate", html_input_element_will_validate);
@@ -14960,6 +15922,19 @@ fn main() {
     run("HTMLTitleElement.text", html_title_element_text);
     run("HTMLUListElement.compact", htmlu_list_element_compact);
     run("HTMLUListElement.type", htmlu_list_element_type);
+    run("KeyboardEvent.altKey", keyboard_event_alt_key);
+    run("KeyboardEvent.charCode", keyboard_event_char_code);
+    run("KeyboardEvent.code", keyboard_event_code);
+    run("KeyboardEvent.ctrlKey", keyboard_event_ctrl_key);
+    run("KeyboardEvent.getModifierState", keyboard_event_get_modifier_state);
+    run("KeyboardEvent.isComposing", keyboard_event_is_composing);
+    run("KeyboardEvent.key", keyboard_event_key);
+    run("KeyboardEvent.keyCode", keyboard_event_key_code);
+    run("KeyboardEvent.keyIdentifier", keyboard_event_key_identifier);
+    run("KeyboardEvent.location", keyboard_event_location);
+    run("KeyboardEvent.metaKey", keyboard_event_meta_key);
+    run("KeyboardEvent.repeat", keyboard_event_repeat);
+    run("KeyboardEvent.shiftKey", keyboard_event_shift_key);
     run_animated("KeyframeEffect.composite", keyframe_effect_composite);
     run_animated("KeyframeEffect.getKeyframes", keyframe_effect_get_keyframes);
     run_animated("KeyframeEffect.iterationComposite", keyframe_effect_iteration_composite);
@@ -14970,6 +15945,32 @@ fn main() {
     run("MediaList.item", media_list_item);
     run("MediaList.length", media_list_length);
     run("MediaList.mediaText", media_list_media_text);
+    run("MediaQueryList.matches", media_query_list_matches);
+    run("MediaQueryList.media", media_query_list_media);
+    run("MediaQueryListEvent.constructor", media_query_list_event_constructor);
+    run("MediaQueryListEvent.matches", media_query_list_event_matches);
+    run("MediaQueryListEvent.media", media_query_list_event_media);
+    run("MouseEvent.altKey", mouse_event_alt_key);
+    run("MouseEvent.button", mouse_event_button);
+    run("MouseEvent.buttons", mouse_event_buttons);
+    run("MouseEvent.clientX", mouse_event_client_x);
+    run("MouseEvent.clientY", mouse_event_client_y);
+    run("MouseEvent.ctrlKey", mouse_event_ctrl_key);
+    run("MouseEvent.fromElement", mouse_event_from_element);
+    run("MouseEvent.getModifierState", mouse_event_get_modifier_state);
+    run("MouseEvent.metaKey", mouse_event_meta_key);
+    run("MouseEvent.movementX", mouse_event_movement_x);
+    run("MouseEvent.movementY", mouse_event_movement_y);
+    run("MouseEvent.offsetX", mouse_event_offset_x);
+    run("MouseEvent.offsetY", mouse_event_offset_y);
+    run("MouseEvent.relatedTarget", mouse_event_related_target);
+    run("MouseEvent.screenX", mouse_event_screen_x);
+    run("MouseEvent.screenY", mouse_event_screen_y);
+    run("MouseEvent.shiftKey", mouse_event_shift_key);
+    run("MouseEvent.toElement", mouse_event_to_element);
+    run("MouseEvent.webkitForce", mouse_event_webkit_force);
+    run("MouseEvent.x", mouse_event_x);
+    run("MouseEvent.y", mouse_event_y);
     run("MutationObserver.disconnect", mutation_observer_disconnect);
     run("MutationObserver.takeRecords", mutation_observer_take_records);
     run("MutationRecord.addedNodes", mutation_record_added_nodes);
@@ -15092,6 +16093,7 @@ fn main() {
     run("Text.constructor", text_constructor);
     run("Text.splitText", text_split_text);
     run("Text.wholeText", text_whole_text);
+    run("TextEvent.data", text_event_data);
     run("ToggleEvent.constructor", toggle_event_constructor);
     run("ToggleEvent.newState", toggle_event_new_state);
     run("ToggleEvent.oldState", toggle_event_old_state);
@@ -15111,6 +16113,13 @@ fn main() {
     run("TreeWalker.previousSibling", tree_walker_previous_sibling);
     run("TreeWalker.root", tree_walker_root);
     run("TreeWalker.whatToShow", tree_walker_what_to_show);
+    run("UIEvent.constructor", ui_event_constructor);
+    run("UIEvent.detail", ui_event_detail);
+    run("UIEvent.layerX", ui_event_layer_x);
+    run("UIEvent.layerY", ui_event_layer_y);
+    run("UIEvent.pageX", ui_event_page_x);
+    run("UIEvent.pageY", ui_event_page_y);
+    run("UIEvent.which", ui_event_which);
     run("ValidityState.badInput", validity_state_bad_input);
     run("ValidityState.customError", validity_state_custom_error);
     run("ValidityState.patternMismatch", validity_state_pattern_mismatch);
@@ -15124,12 +16133,23 @@ fn main() {
     run("ValidityState.valueMissing", validity_state_value_missing);
     run_animated("ViewTimeline.constructor", view_timeline_constructor);
     run_animated("ViewTimeline.subject", view_timeline_subject);
+    run("WheelEvent.deltaMode", wheel_event_delta_mode);
+    run("WheelEvent.deltaX", wheel_event_delta_x);
+    run("WheelEvent.deltaY", wheel_event_delta_y);
+    run("WheelEvent.deltaZ", wheel_event_delta_z);
+    run("WheelEvent.webkitDirectionInvertedFromDevice", wheel_event_webkit_direction_inverted_from_device);
+    run("WheelEvent.wheelDelta", wheel_event_wheel_delta);
+    run("WheelEvent.wheelDeltaX", wheel_event_wheel_delta_x);
+    run("WheelEvent.wheelDeltaY", wheel_event_wheel_delta_y);
     run_animated("Window.advance", window_advance);
     run("Window.devicePixelRatio", window_device_pixel_ratio);
     run("Window.document", window_document);
     run("Window.getComputedStyle", window_get_computed_style);
     run("Window.innerHeight", window_inner_height);
     run("Window.innerWidth", window_inner_width);
+    run("Window.matchMedia", window_match_media);
+    run("Window.resizeTo", window_resize_to);
+    run("Window.runTasks", window_run_tasks);
     run("AbortSignal.any", abort_signal_any);
     run("AbortController.constructor", abort_controller_constructor);
     run("CSS.escape", css_escape);
@@ -15147,6 +16167,13 @@ fn main() {
     run("HTMLSelectElement.add", html_select_element_add);
     run("MutationObserver.constructor", mutation_observer_constructor);
     run("MutationObserver.observe", mutation_observer_observe);
+    run("MouseEvent.constructor", mouse_event_constructor);
+    run("WheelEvent.constructor", wheel_event_constructor);
+    run("KeyboardEvent.constructor", keyboard_event_constructor);
+    run("CommandEvent.constructor", command_event_constructor);
+    run("HTMLDocument.namedItem", html_document_named_item);
+    run("MediaQueryList.addListener", media_query_list_add_listener);
+    run("MediaQueryList.removeListener", media_query_list_remove_listener);
     run("StaticRange.constructor", static_range_constructor);
     run("Window.constructor", window_constructor);
     run("Window.hasEngine", window_has_engine);

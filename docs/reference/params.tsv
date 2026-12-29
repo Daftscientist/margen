@@ -378,3 +378,104 @@ Recording.save.capacity	how many bytes fit there
 Recording.save.destination	where to write; `NULL` to ask only for the size
 Recording.save.recording	the recording to save
 Window.pollLoaded.loaded	set to whether the page has everything
+# Events of the keyboard, the mouse and the window.
+CommandEventInit.bubbles	also tell the elements around it
+CommandEventInit.cancelable	a listener may stop what would follow
+CommandEventInit.composed	may leave a shadow tree
+CommandEventInit.trusted	count as an event of the browser itself
+CommandEventInit.source	the button that was clicked
+CommandEventInit.command	what to do, such as `"show-popover"` or your own `"--open"`
+CompositionEventInit.bubbles	also tell the elements around it
+CompositionEventInit.cancelable	a listener may stop what would follow
+CompositionEventInit.composed	may leave a shadow tree
+CompositionEventInit.trusted	count as an event of the browser itself
+CompositionEventInit.detail	a number of your own
+CompositionEventInit.data	the text that was typed
+FocusEventInit.bubbles	also tell the elements around it
+FocusEventInit.cancelable	a listener may stop what would follow
+FocusEventInit.composed	may leave a shadow tree
+FocusEventInit.trusted	count as an event of the browser itself
+FocusEventInit.detail	a number of your own
+FocusEventInit.related_target	the element that loses the focus, or gets it
+KeyboardEventInit.bubbles	also tell the elements around it
+KeyboardEventInit.cancelable	a listener may stop what would follow
+KeyboardEventInit.composed	may leave a shadow tree
+KeyboardEventInit.trusted	count as an event of the browser itself
+KeyboardEventInit.detail	a number of your own
+KeyboardEventInit.ctrl_key	the Ctrl key is down
+KeyboardEventInit.shift_key	the Shift key is down
+KeyboardEventInit.alt_key	the Alt key is down
+KeyboardEventInit.meta_key	the Command or Windows key is down
+KeyboardEventInit.modifier_alt_graph	the AltGr key is down
+KeyboardEventInit.modifier_caps_lock	Caps Lock is on
+KeyboardEventInit.key	what the key means, such as `"a"` or `"Enter"`
+KeyboardEventInit.code	which key it is on the keyboard, such as `"KeyA"`
+KeyboardEventInit.location	where the key is, for one that is there twice: 1 is left, 2 is right, 3 is the number pad
+KeyboardEventInit.repeat	the key is held down
+KeyboardEventInit.is_composing	it is part of a longer input, such as an accent and its letter
+KeyboardEventInit.key_identifier	an old name of the key
+KeyboardEventInit.char_code	an old number for the character
+KeyboardEventInit.key_code	an old number for the key
+KeyboardEventInit.which	an old number for the key
+MediaQueryListEventInit.bubbles	also tell the elements around it
+MediaQueryListEventInit.cancelable	a listener may stop what would follow
+MediaQueryListEventInit.composed	may leave a shadow tree
+MediaQueryListEventInit.trusted	count as an event of the browser itself
+MediaQueryListEventInit.media	the media query, as text
+MediaQueryListEventInit.matches	whether it matches now
+MouseEventInit.bubbles	also tell the elements around it
+MouseEventInit.cancelable	a listener may stop what would follow
+MouseEventInit.composed	may leave a shadow tree
+MouseEventInit.trusted	count as an event of the browser itself
+MouseEventInit.detail	how many clicks in a row
+MouseEventInit.ctrl_key	the Ctrl key is down
+MouseEventInit.shift_key	the Shift key is down
+MouseEventInit.alt_key	the Alt key is down
+MouseEventInit.meta_key	the Command or Windows key is down
+MouseEventInit.modifier_alt_graph	the AltGr key is down
+MouseEventInit.modifier_caps_lock	Caps Lock is on
+MouseEventInit.screen_x	how far from the left of the screen, in CSS pixels
+MouseEventInit.screen_y	how far from the top of the screen, in CSS pixels
+MouseEventInit.client_x	how far from the left of the viewport, in CSS pixels
+MouseEventInit.client_y	how far from the top of the viewport, in CSS pixels
+MouseEventInit.button	the button that changed: 0 is the main one, 1 the middle, 2 the second
+MouseEventInit.buttons	the buttons that are down, added up: 1 main, 2 second, 4 middle
+MouseEventInit.related_target	the other element: where the pointer or the focus came from, or went to
+MouseEventInit.movement_x	how far the pointer moved to the right
+MouseEventInit.movement_y	how far the pointer moved down
+UIEventInit.bubbles	also tell the elements around it
+UIEventInit.cancelable	a listener may stop what would follow
+UIEventInit.composed	may leave a shadow tree
+UIEventInit.trusted	count as an event of the browser itself
+UIEventInit.detail	a number of your own
+WheelEventInit.bubbles	also tell the elements around it
+WheelEventInit.cancelable	a listener may stop what would follow
+WheelEventInit.composed	may leave a shadow tree
+WheelEventInit.trusted	count as an event of the browser itself
+WheelEventInit.detail	how many clicks in a row
+WheelEventInit.ctrl_key	the Ctrl key is down
+WheelEventInit.shift_key	the Shift key is down
+WheelEventInit.alt_key	the Alt key is down
+WheelEventInit.meta_key	the Command or Windows key is down
+WheelEventInit.modifier_alt_graph	the AltGr key is down
+WheelEventInit.modifier_caps_lock	Caps Lock is on
+WheelEventInit.screen_x	how far from the left of the screen, in CSS pixels
+WheelEventInit.screen_y	how far from the top of the screen, in CSS pixels
+WheelEventInit.client_x	how far from the left of the viewport, in CSS pixels
+WheelEventInit.client_y	how far from the top of the viewport, in CSS pixels
+WheelEventInit.button	the button that changed: 0 is the main one, 1 the middle, 2 the second
+WheelEventInit.buttons	the buttons that are down, added up: 1 main, 2 second, 4 middle
+WheelEventInit.related_target	the other element: where the pointer or the focus came from, or went to
+WheelEventInit.movement_x	how far the pointer moved to the right
+WheelEventInit.movement_y	how far the pointer moved down
+WheelEventInit.delta_x	how far to scroll to the right
+WheelEventInit.delta_y	how far to scroll down
+WheelEventInit.delta_z	how far to scroll into the page
+WheelEventInit.delta_mode	what the numbers count: 0 pixels, 1 lines, 2 pages
+WheelEventInit.wheel_delta_x	an old number for the same, in steps of 120
+WheelEventInit.wheel_delta_y	an old number for the same, in steps of 120
+key_arg	a key that changes others: `"Control"`, `"Shift"`, `"Alt"`, `"Meta"`, `"CapsLock"`
+Window.matchMedia.query	the media query, such as `(max-width: 600px)`
+Window.runTasks.ran	set to whether anything ran; may be NULL
+Window.resizeTo.width	in CSS pixels, at least 1
+Window.resizeTo.height	in CSS pixels, at least 1

@@ -5,7 +5,7 @@
 // Each example runs on a fresh copy of pages/reference.html, of pages/boxes.html if it needs layout or of
 // pages/animated.html if it needs animations, and prints its results.
 
-import { AbortController, AbortSignal, AbstractRange, Animation, AnimationEffect, AnimationEvent, AnimationPlaybackEvent, AnimationTimeline, Attr, CSS, CSSAnimation, CSSConditionRule, CSSContainerRule, CSSCounterStyleRule, CSSFontFaceRule, CSSFontFeatureValuesRule, CSSFontPaletteValuesRule, CSSGroupingRule, CSSImportRule, CSSKeyframeRule, CSSKeyframesRule, CSSLayerBlockRule, CSSLayerStatementRule, CSSMediaRule, CSSNamespaceRule, CSSNestedDeclarations, CSSPageRule, CSSPropertyRule, CSSRule, CSSRuleList, CSSScopeRule, CSSStyleDeclaration, CSSStyleRule, CSSStyleSheet, CSSTransition, CSSViewTransitionRule, CharacterData, Comment, DOMImplementation, DOMMatrix, DOMMatrixReadOnly, DOMPoint, DOMPointReadOnly, DOMQuad, DOMRect, DOMRectList, DOMRectReadOnly, DOMStringMap, DOMTokenList, Document, DocumentFragment, DocumentTimeline, DocumentType, Element, Event, EventTarget, FormData, FormDataEvent, HTMLAnchorElement, HTMLAreaElement, HTMLBRElement, HTMLBaseElement, HTMLBodyElement, HTMLButtonElement, HTMLCollection, HTMLDListElement, HTMLDataElement, HTMLDataListElement, HTMLDetailsElement, HTMLDirectoryElement, HTMLDivElement, HTMLElement, HTMLFieldSetElement, HTMLFontElement, HTMLFormControlsCollection, HTMLFormElement, HTMLHRElement, HTMLHeadingElement, HTMLHtmlElement, HTMLImageElement, HTMLInputElement, HTMLLIElement, HTMLLabelElement, HTMLLegendElement, HTMLLinkElement, HTMLMapElement, HTMLMenuElement, HTMLMetaElement, HTMLMeterElement, HTMLModElement, HTMLOListElement, HTMLOptGroupElement, HTMLOptionElement, HTMLOptionsCollection, HTMLOutputElement, HTMLParagraphElement, HTMLPreElement, HTMLProgressElement, HTMLQuoteElement, HTMLScriptElement, HTMLSelectElement, HTMLSlotElement, HTMLSourceElement, HTMLStyleElement, HTMLTableCaptionElement, HTMLTableCellElement, HTMLTableColElement, HTMLTableElement, HTMLTableRowElement, HTMLTableSectionElement, HTMLTemplateElement, HTMLTextAreaElement, HTMLTimeElement, HTMLTitleElement, HTMLUListElement, KeyframeEffect, MediaList, MutationObserver, MutationRecord, NamedNodeMap, Node, NodeIterator, NodeList, ProcessingInstruction, RadioNodeList, Range, ScrollTimeline, ShadowRoot, StaticRange, StyleSheet, StyleSheetList, SubmitEvent, Text, ToggleEvent, TransitionEvent, TreeWalker, ValidityState, ViewTimeline, Window } from "margen";
+import { AbortController, AbortSignal, AbstractRange, Animation, AnimationEffect, AnimationEvent, AnimationPlaybackEvent, AnimationTimeline, Attr, CSS, CSSAnimation, CSSConditionRule, CSSContainerRule, CSSCounterStyleRule, CSSFontFaceRule, CSSFontFeatureValuesRule, CSSFontPaletteValuesRule, CSSGroupingRule, CSSImportRule, CSSKeyframeRule, CSSKeyframesRule, CSSLayerBlockRule, CSSLayerStatementRule, CSSMediaRule, CSSNamespaceRule, CSSNestedDeclarations, CSSPageRule, CSSPropertyRule, CSSRule, CSSRuleList, CSSScopeRule, CSSStyleDeclaration, CSSStyleRule, CSSStyleSheet, CSSTransition, CSSViewTransitionRule, CharacterData, CommandEvent, Comment, CompositionEvent, DOMImplementation, DOMMatrix, DOMMatrixReadOnly, DOMPoint, DOMPointReadOnly, DOMQuad, DOMRect, DOMRectList, DOMRectReadOnly, DOMStringMap, DOMTokenList, Document, DocumentFragment, DocumentTimeline, DocumentType, Element, Event, EventTarget, FocusEvent, FormData, FormDataEvent, HTMLAnchorElement, HTMLAreaElement, HTMLBRElement, HTMLBaseElement, HTMLBodyElement, HTMLButtonElement, HTMLCollection, HTMLDListElement, HTMLDataElement, HTMLDataListElement, HTMLDetailsElement, HTMLDirectoryElement, HTMLDivElement, HTMLDocument, HTMLElement, HTMLFieldSetElement, HTMLFontElement, HTMLFormControlsCollection, HTMLFormElement, HTMLHRElement, HTMLHeadingElement, HTMLHtmlElement, HTMLImageElement, HTMLInputElement, HTMLLIElement, HTMLLabelElement, HTMLLegendElement, HTMLLinkElement, HTMLMapElement, HTMLMenuElement, HTMLMetaElement, HTMLMeterElement, HTMLModElement, HTMLOListElement, HTMLOptGroupElement, HTMLOptionElement, HTMLOptionsCollection, HTMLOutputElement, HTMLParagraphElement, HTMLPreElement, HTMLProgressElement, HTMLQuoteElement, HTMLScriptElement, HTMLSelectElement, HTMLSlotElement, HTMLSourceElement, HTMLStyleElement, HTMLTableCaptionElement, HTMLTableCellElement, HTMLTableColElement, HTMLTableElement, HTMLTableRowElement, HTMLTableSectionElement, HTMLTemplateElement, HTMLTextAreaElement, HTMLTimeElement, HTMLTitleElement, HTMLUListElement, KeyboardEvent, KeyframeEffect, MediaList, MediaQueryList, MediaQueryListEvent, MouseEvent, MutationObserver, MutationRecord, NamedNodeMap, Node, NodeIterator, NodeList, ProcessingInstruction, RadioNodeList, Range, ScrollTimeline, ShadowRoot, StaticRange, StyleSheet, StyleSheetList, SubmitEvent, Text, TextEvent, ToggleEvent, TransitionEvent, TreeWalker, UIEvent, ValidityState, ViewTimeline, WheelEvent, Window } from "margen";
 import { Animations } from "margen/animtimeline";
 import { Layout } from "margen/boxlayout";
 import { Style } from "margen/cssstyle";
@@ -41,7 +41,7 @@ const show_nothing = () => {};
 const show_finished = () => console.log("done");
 const [show_flag, show_whole, show_number] = [show, show, show];
 const [show_maybe_flag, show_maybe_whole, show_maybe_number] = [show, show, show];
-const [show_maybe_text, show_maybe_texts, show_maybe_node] = [show_text, show_texts, show_node].map(maybe);
+const [show_maybe_text, show_maybe_texts, show_maybe_count, show_maybe_node] = [show_text, show_texts, show_count, show_node].map(maybe);
 
 function makeShadowRoot(window) {
   const root = window.document.querySelector("#host").attachShadow({ mode: "open" });
@@ -292,6 +292,16 @@ function makeText(window) {
   return made;
 }
 
+function makeCommandEvent(window) {
+  const made = new CommandEvent("command");
+  return made;
+}
+
+function makeCompositionEvent(window) {
+  const made = new CompositionEvent("compositionupdate");
+  return made;
+}
+
 function makeDomImplementation(window) {
   const document = window.document;
   const made = document.implementation;
@@ -406,6 +416,11 @@ function makeNodeNamedItem(window) {
 
 function makeEvent(window) {
   const made = new Event("click");
+  return made;
+}
+
+function makeFocusEvent(window) {
+  const made = new FocusEvent("focus");
   return made;
 }
 
@@ -740,6 +755,11 @@ function makeHtmluListElement(window) {
   return made;
 }
 
+function makeKeyboardEvent(window) {
+  const made = new KeyboardEvent("keydown");
+  return made;
+}
+
 function makeKeyframeEffect(window) {
   const animation = makeAnimation(window);
   const made = animation.effect;
@@ -749,6 +769,21 @@ function makeKeyframeEffect(window) {
 function makeMediaList(window) {
   const rule = makeCssMediaRule(window);
   const made = rule.media;
+  return made;
+}
+
+function makeMediaQueryList(window) {
+  const made = window.matchMedia("(min-width: 600px)");
+  return made;
+}
+
+function makeMediaQueryListEvent(window) {
+  const made = new MediaQueryListEvent("change");
+  return made;
+}
+
+function makeMouseEvent(window) {
+  const made = new MouseEvent("click");
   return made;
 }
 
@@ -829,6 +864,12 @@ function makeSubmitEvent(window) {
   return made;
 }
 
+function makeTextEvent(window) {
+  const document = window.document;
+  const made = document.createEvent("TextEvent");
+  return made;
+}
+
 function makeToggleEvent(window) {
   const made = new ToggleEvent("toggle");
   return made;
@@ -846,6 +887,11 @@ function makeTreeWalker(window) {
   return made;
 }
 
+function makeUiEvent(window) {
+  const made = new UIEvent("scroll");
+  return made;
+}
+
 function makeValidityState(window) {
   const input = makeHtmlInputElement(window);
   const made = input.validity;
@@ -855,6 +901,11 @@ function makeValidityState(window) {
 function makeViewTimeline(window) {
   const document = window.document;
   const made = new ViewTimeline(document);
+  return made;
+}
+
+function makeWheelEvent(window) {
+  const made = new WheelEvent("wheel");
   return made;
 }
 
@@ -1051,6 +1102,71 @@ function mutationObserverObserve(window) {
   list.appendChild(document.createElement("li"));
   const changes = observer.takeRecords();
   show_count("changes", changes);
+  // [example end]
+  show_finished();
+}
+
+function mouseEventConstructor() {
+  // [example MouseEvent.constructor]
+  const event = new MouseEvent("click", { bubbles: true, detail: 2, ctrlKey: true, clientX: 40, clientY: 12 });
+  const held = event.ctrlKey;
+  show_flag("held", held);
+  // [example end]
+  show_finished();
+}
+
+function wheelEventConstructor() {
+  // [example WheelEvent.constructor]
+  const event = new WheelEvent("wheel", { bubbles: true, deltaY: 120 });
+  const down = event.deltaY;
+  show_number("down", down);
+  // [example end]
+  show_finished();
+}
+
+function keyboardEventConstructor() {
+  // [example KeyboardEvent.constructor]
+  const event = new KeyboardEvent("keydown", { bubbles: true, shiftKey: true, key: "A", code: "KeyA" });
+  const key = event.key;
+  show_text("key", key);
+  // [example end]
+  show_finished();
+}
+
+function commandEventConstructor() {
+  // [example CommandEvent.constructor]
+  const event = new CommandEvent("command", { command: "--sort" });
+  const command = event.command;
+  show_text("command", command);
+  // [example end]
+  show_finished();
+}
+
+function htmlDocumentNamedItem(window) {
+  const document = window.document;
+  // [example HTMLDocument.namedItem]
+  const action = document.namedItem("order").action;
+  show_text("action", action);
+  // [example end]
+  show_finished();
+}
+
+function mediaQueryListAddListener(window) {
+  // [example MediaQueryList.addListener]
+  const narrow = window.matchMedia("(max-width: 600px)");
+  narrow.addListener((event) => console.log(event.media, event.matches));
+  window.resizeTo(400, 700);
+  // [example end]
+  show_finished();
+}
+
+function mediaQueryListRemoveListener(window) {
+  // [example MediaQueryList.removeListener]
+  const onChange = () => console.log("never printed");
+  const narrow = window.matchMedia("(max-width: 600px)");
+  narrow.addListener(onChange);
+  narrow.removeListener(onChange);
+  window.resizeTo(400, 700);
   // [example end]
   show_finished();
 }
@@ -2788,11 +2904,46 @@ function characterDataSubstringData(window) {
   // [example end]
 }
 
+function commandEventCommand(window) {
+  const commandEvent = makeCommandEvent(window);
+  // [example CommandEvent.command]
+  const command = commandEvent.command;
+  show_text("command", command);
+  show_finished();
+  // [example end]
+}
+
+function commandEventSource(window) {
+  const commandEvent = makeCommandEvent(window);
+  // [example CommandEvent.source]
+  const source = commandEvent.source;
+  show_maybe_node("source", source);
+  show_finished();
+  // [example end]
+}
+
 function commentConstructor(window) {
   const document = window.document;
   // [example Comment.constructor]
   const comment = new Comment(document, "Closed today");
   const data = comment.data;
+  show_text("data", data);
+  show_finished();
+  // [example end]
+}
+
+function compositionEventConstructor(window) {
+  // [example CompositionEvent.constructor]
+  const event = new CompositionEvent("compositionupdate");
+  show_object("event", "CompositionEvent", event !== null);
+  show_finished();
+  // [example end]
+}
+
+function compositionEventData(window) {
+  const compositionEvent = makeCompositionEvent(window);
+  // [example CompositionEvent.data]
+  const data = compositionEvent.data;
   show_text("data", data);
   show_finished();
   // [example end]
@@ -4853,6 +5004,16 @@ function elementAppend(window) {
   // [example end]
 }
 
+function elementAriaActionsElements(window) {
+  const element = makeElement(window);
+  // [example Element.ariaActionsElements]
+  element.setAttribute("aria-actions", "send");
+  const elements = element.ariaActionsElements;
+  show_maybe_count("elements", elements);
+  show_finished();
+  // [example end]
+}
+
 function elementAriaActiveDescendantElement(window) {
   const element = makeElement(window);
   // [example Element.ariaActiveDescendantElement]
@@ -4942,10 +5103,30 @@ function elementAriaColSpan(window) {
   // [example end]
 }
 
+function elementAriaControlsElements(window) {
+  const element = makeElement(window);
+  // [example Element.ariaControlsElements]
+  element.setAttribute("aria-controls", "list");
+  const elements = element.ariaControlsElements;
+  show_maybe_count("elements", elements);
+  show_finished();
+  // [example end]
+}
+
 function elementAriaCurrent(window) {
   const element = makeElement(window);
   // [example Element.ariaCurrent]
   element.ariaCurrent = "true";
+  show_finished();
+  // [example end]
+}
+
+function elementAriaDescribedByElements(window) {
+  const element = makeElement(window);
+  // [example Element.ariaDescribedByElements]
+  element.setAttribute("aria-describedby", "more");
+  const elements = element.ariaDescribedByElements;
+  show_maybe_count("elements", elements);
   show_finished();
   // [example end]
 }
@@ -4958,6 +5139,16 @@ function elementAriaDescription(window) {
   // [example end]
 }
 
+function elementAriaDetailsElements(window) {
+  const element = makeElement(window);
+  // [example Element.ariaDetailsElements]
+  element.setAttribute("aria-details", "more");
+  const elements = element.ariaDetailsElements;
+  show_maybe_count("elements", elements);
+  show_finished();
+  // [example end]
+}
+
 function elementAriaDisabled(window) {
   const element = makeElement(window);
   // [example Element.ariaDisabled]
@@ -4966,10 +5157,30 @@ function elementAriaDisabled(window) {
   // [example end]
 }
 
+function elementAriaErrorMessageElements(window) {
+  const element = makeElement(window);
+  // [example Element.ariaErrorMessageElements]
+  element.setAttribute("aria-errormessage", "count");
+  const elements = element.ariaErrorMessageElements;
+  show_maybe_count("elements", elements);
+  show_finished();
+  // [example end]
+}
+
 function elementAriaExpanded(window) {
   const element = makeElement(window);
   // [example Element.ariaExpanded]
   element.ariaExpanded = "true";
+  show_finished();
+  // [example end]
+}
+
+function elementAriaFlowToElements(window) {
+  const element = makeElement(window);
+  // [example Element.ariaFlowToElements]
+  element.setAttribute("aria-flowto", "order");
+  const elements = element.ariaFlowToElements;
+  show_maybe_count("elements", elements);
   show_finished();
   // [example end]
 }
@@ -5010,6 +5221,16 @@ function elementAriaLabel(window) {
   const element = makeElement(window);
   // [example Element.ariaLabel]
   element.ariaLabel = "Close";
+  show_finished();
+  // [example end]
+}
+
+function elementAriaLabelledByElements(window) {
+  const element = makeElement(window);
+  // [example Element.ariaLabelledByElements]
+  element.setAttribute("aria-labelledby", "title");
+  const elements = element.ariaLabelledByElements;
+  show_maybe_count("elements", elements);
   show_finished();
   // [example end]
 }
@@ -5066,6 +5287,16 @@ function elementAriaOrientation(window) {
   const element = makeElement(window);
   // [example Element.ariaOrientation]
   element.ariaOrientation = "true";
+  show_finished();
+  // [example end]
+}
+
+function elementAriaOwnsElements(window) {
+  const element = makeElement(window);
+  // [example Element.ariaOwnsElements]
+  element.setAttribute("aria-owns", "list");
+  const elements = element.ariaOwnsElements;
+  show_maybe_count("elements", elements);
   show_finished();
   // [example end]
 }
@@ -5921,6 +6152,15 @@ function eventComposed(window) {
   // [example end]
 }
 
+function eventComposedPath(window) {
+  const event = makeEvent(window);
+  // [example Event.composedPath]
+  const result = event.composedPath();
+  show_count("result", result);
+  show_finished();
+  // [example end]
+}
+
 function eventConstructor(window) {
   // [example Event.constructor]
   const event = new Event("refresh");
@@ -6061,6 +6301,23 @@ function eventTargetDispatchEvent(window) {
   // [example end]
 }
 
+function focusEventConstructor(window) {
+  // [example FocusEvent.constructor]
+  const event = new FocusEvent("focus");
+  show_object("event", "FocusEvent", event !== null);
+  show_finished();
+  // [example end]
+}
+
+function focusEventRelatedTarget(window) {
+  const focusEvent = makeFocusEvent(window);
+  // [example FocusEvent.relatedTarget]
+  const relatedTarget = focusEvent.relatedTarget;
+  show_object("relatedTarget", "EventTarget", relatedTarget !== null);
+  show_finished();
+  // [example end]
+}
+
 function formDataAppend(window) {
   const data = makeFormData(window);
   // [example FormData.append]
@@ -6090,6 +6347,24 @@ function formDataDelete(window) {
   // [example end]
 }
 
+function formDataGet(window) {
+  const data = makeFormData(window);
+  // [example FormData.get]
+  const email = data.get("email");
+  show_maybe_text("email", email);
+  show_finished();
+  // [example end]
+}
+
+function formDataGetAll(window) {
+  const data = makeFormData(window);
+  // [example FormData.getAll]
+  const sizes = data.getAll("size");
+  show_texts("sizes", sizes);
+  show_finished();
+  // [example end]
+}
+
 function formDataHas(window) {
   const data = makeFormData(window);
   // [example FormData.has]
@@ -6099,10 +6374,28 @@ function formDataHas(window) {
   // [example end]
 }
 
+function formDataKeys(window) {
+  const data = makeFormData(window);
+  // [example FormData.keys]
+  const result = data.keys();
+  show_texts("result", result);
+  show_finished();
+  // [example end]
+}
+
 function formDataSet(window) {
   const data = makeFormData(window);
   // [example FormData.set]
   data.set("email", "bea@fruit.example");
+  show_finished();
+  // [example end]
+}
+
+function formDataValues(window) {
+  const data = makeFormData(window);
+  // [example FormData.values]
+  const result = data.values();
+  show_texts("result", result);
   show_finished();
   // [example end]
 }
@@ -8571,6 +8864,15 @@ function htmlInputElementValue(window) {
   // [example end]
 }
 
+function htmlInputElementValueAsDate(window) {
+  const input = makeHtmlInputElement(window);
+  // [example HTMLInputElement.valueAsDate]
+  const valueAsDate = input.valueAsDate;
+  show_maybe_number("valueAsDate", valueAsDate);
+  show_finished();
+  // [example end]
+}
+
 function htmlInputElementValueAsNumber(window) {
   const input = makeHtmlInputElement(window);
   // [example HTMLInputElement.valueAsNumber]
@@ -10893,6 +11195,123 @@ function htmluListElementType(window) {
   // [example end]
 }
 
+function keyboardEventAltKey(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.altKey]
+  const altKey = keyboardEvent.altKey;
+  show_flag("altKey", altKey);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventCharCode(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.charCode]
+  const charCode = keyboardEvent.charCode;
+  show_whole("charCode", charCode);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventCode(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.code]
+  const code = keyboardEvent.code;
+  show_text("code", code);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventCtrlKey(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.ctrlKey]
+  const ctrlKey = keyboardEvent.ctrlKey;
+  show_flag("ctrlKey", ctrlKey);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventGetModifierState(window) {
+  const event = makeKeyboardEvent(window);
+  // [example KeyboardEvent.getModifierState]
+  const held = event.getModifierState("Shift");
+  show_flag("held", held);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventIsComposing(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.isComposing]
+  const isComposing = keyboardEvent.isComposing;
+  show_flag("isComposing", isComposing);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventKey(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.key]
+  const key = keyboardEvent.key;
+  show_text("key", key);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventKeyCode(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.keyCode]
+  const keyCode = keyboardEvent.keyCode;
+  show_whole("keyCode", keyCode);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventKeyIdentifier(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.keyIdentifier]
+  const keyIdentifier = keyboardEvent.keyIdentifier;
+  show_text("keyIdentifier", keyIdentifier);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventLocation(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.location]
+  const location = keyboardEvent.location;
+  show_whole("location", location);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventMetaKey(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.metaKey]
+  const metaKey = keyboardEvent.metaKey;
+  show_flag("metaKey", metaKey);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventRepeat(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.repeat]
+  const repeat = keyboardEvent.repeat;
+  show_flag("repeat", repeat);
+  show_finished();
+  // [example end]
+}
+
+function keyboardEventShiftKey(window) {
+  const keyboardEvent = makeKeyboardEvent(window);
+  // [example KeyboardEvent.shiftKey]
+  const shiftKey = keyboardEvent.shiftKey;
+  show_flag("shiftKey", shiftKey);
+  show_finished();
+  // [example end]
+}
+
 function keyframeEffectComposite(window) {
   const keyframeEffect = makeKeyframeEffect(window);
   // [example KeyframeEffect.composite]
@@ -10982,6 +11401,239 @@ function mediaListMediaText(window) {
   media.mediaText = "print";
   const mediaText = media.mediaText;
   show_text("mediaText", mediaText);
+  show_finished();
+  // [example end]
+}
+
+function mediaQueryListMatches(window) {
+  const mediaQueryList = makeMediaQueryList(window);
+  // [example MediaQueryList.matches]
+  const matches = mediaQueryList.matches;
+  show_flag("matches", matches);
+  show_finished();
+  // [example end]
+}
+
+function mediaQueryListMedia(window) {
+  const mediaQueryList = makeMediaQueryList(window);
+  // [example MediaQueryList.media]
+  const media = mediaQueryList.media;
+  show_text("media", media);
+  show_finished();
+  // [example end]
+}
+
+function mediaQueryListEventConstructor(window) {
+  // [example MediaQueryListEvent.constructor]
+  const event = new MediaQueryListEvent("change");
+  show_object("event", "MediaQueryListEvent", event !== null);
+  show_finished();
+  // [example end]
+}
+
+function mediaQueryListEventMatches(window) {
+  const mediaQueryListEvent = makeMediaQueryListEvent(window);
+  // [example MediaQueryListEvent.matches]
+  const matches = mediaQueryListEvent.matches;
+  show_flag("matches", matches);
+  show_finished();
+  // [example end]
+}
+
+function mediaQueryListEventMedia(window) {
+  const mediaQueryListEvent = makeMediaQueryListEvent(window);
+  // [example MediaQueryListEvent.media]
+  const media = mediaQueryListEvent.media;
+  show_text("media", media);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventAltKey(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.altKey]
+  const altKey = mouseEvent.altKey;
+  show_flag("altKey", altKey);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventButton(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.button]
+  const button = mouseEvent.button;
+  show_whole("button", button);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventButtons(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.buttons]
+  const buttons = mouseEvent.buttons;
+  show_whole("buttons", buttons);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventClientX(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.clientX]
+  const clientX = mouseEvent.clientX;
+  show_number("clientX", clientX);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventClientY(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.clientY]
+  const clientY = mouseEvent.clientY;
+  show_number("clientY", clientY);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventCtrlKey(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.ctrlKey]
+  const ctrlKey = mouseEvent.ctrlKey;
+  show_flag("ctrlKey", ctrlKey);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventFromElement(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.fromElement]
+  const fromElement = mouseEvent.fromElement;
+  show_maybe_node("fromElement", fromElement);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventGetModifierState(window) {
+  const event = makeMouseEvent(window);
+  // [example MouseEvent.getModifierState]
+  const held = event.getModifierState("Shift");
+  show_flag("held", held);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventMetaKey(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.metaKey]
+  const metaKey = mouseEvent.metaKey;
+  show_flag("metaKey", metaKey);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventMovementX(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.movementX]
+  const movementX = mouseEvent.movementX;
+  show_number("movementX", movementX);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventMovementY(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.movementY]
+  const movementY = mouseEvent.movementY;
+  show_number("movementY", movementY);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventOffsetX(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.offsetX]
+  const offsetX = mouseEvent.offsetX;
+  show_number("offsetX", offsetX);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventOffsetY(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.offsetY]
+  const offsetY = mouseEvent.offsetY;
+  show_number("offsetY", offsetY);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventRelatedTarget(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.relatedTarget]
+  const relatedTarget = mouseEvent.relatedTarget;
+  show_object("relatedTarget", "EventTarget", relatedTarget !== null);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventScreenX(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.screenX]
+  const screenX = mouseEvent.screenX;
+  show_number("screenX", screenX);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventScreenY(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.screenY]
+  const screenY = mouseEvent.screenY;
+  show_number("screenY", screenY);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventShiftKey(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.shiftKey]
+  const shiftKey = mouseEvent.shiftKey;
+  show_flag("shiftKey", shiftKey);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventToElement(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.toElement]
+  const toElement = mouseEvent.toElement;
+  show_maybe_node("toElement", toElement);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventWebkitForce(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.webkitForce]
+  const webkitForce = mouseEvent.webkitForce;
+  show_number("webkitForce", webkitForce);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventX(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.x]
+  const x = mouseEvent.x;
+  show_number("x", x);
+  show_finished();
+  // [example end]
+}
+
+function mouseEventY(window) {
+  const mouseEvent = makeMouseEvent(window);
+  // [example MouseEvent.y]
+  const y = mouseEvent.y;
+  show_number("y", y);
   show_finished();
   // [example end]
 }
@@ -12147,6 +12799,15 @@ function textWholeText(window) {
   // [example end]
 }
 
+function textEventData(window) {
+  const textEvent = makeTextEvent(window);
+  // [example TextEvent.data]
+  const data = textEvent.data;
+  show_text("data", data);
+  show_finished();
+  // [example end]
+}
+
 function toggleEventConstructor(window) {
   // [example ToggleEvent.constructor]
   const toggle = new ToggleEvent("toggle");
@@ -12321,6 +12982,68 @@ function treeWalkerWhatToShow(window) {
   // [example end]
 }
 
+function uiEventConstructor(window) {
+  // [example UIEvent.constructor]
+  const event = new UIEvent("scroll");
+  show_object("event", "UIEvent", event !== null);
+  show_finished();
+  // [example end]
+}
+
+function uiEventDetail(window) {
+  const uiEvent = makeUiEvent(window);
+  // [example UIEvent.detail]
+  const detail = uiEvent.detail;
+  show_whole("detail", detail);
+  show_finished();
+  // [example end]
+}
+
+function uiEventLayerX(window) {
+  const uiEvent = makeUiEvent(window);
+  // [example UIEvent.layerX]
+  const layerX = uiEvent.layerX;
+  show_whole("layerX", layerX);
+  show_finished();
+  // [example end]
+}
+
+function uiEventLayerY(window) {
+  const uiEvent = makeUiEvent(window);
+  // [example UIEvent.layerY]
+  const layerY = uiEvent.layerY;
+  show_whole("layerY", layerY);
+  show_finished();
+  // [example end]
+}
+
+function uiEventPageX(window) {
+  const uiEvent = makeUiEvent(window);
+  // [example UIEvent.pageX]
+  const pageX = uiEvent.pageX;
+  show_number("pageX", pageX);
+  show_finished();
+  // [example end]
+}
+
+function uiEventPageY(window) {
+  const uiEvent = makeUiEvent(window);
+  // [example UIEvent.pageY]
+  const pageY = uiEvent.pageY;
+  show_number("pageY", pageY);
+  show_finished();
+  // [example end]
+}
+
+function uiEventWhich(window) {
+  const uiEvent = makeUiEvent(window);
+  // [example UIEvent.which]
+  const which = uiEvent.which;
+  show_whole("which", which);
+  show_finished();
+  // [example end]
+}
+
 function validityStateBadInput(window) {
   const validity = makeValidityState(window);
   // [example ValidityState.badInput]
@@ -12438,6 +13161,78 @@ function viewTimelineSubject(window) {
   // [example end]
 }
 
+function wheelEventDeltaMode(window) {
+  const wheelEvent = makeWheelEvent(window);
+  // [example WheelEvent.deltaMode]
+  const deltaMode = wheelEvent.deltaMode;
+  show_whole("deltaMode", deltaMode);
+  show_finished();
+  // [example end]
+}
+
+function wheelEventDeltaX(window) {
+  const wheelEvent = makeWheelEvent(window);
+  // [example WheelEvent.deltaX]
+  const deltaX = wheelEvent.deltaX;
+  show_number("deltaX", deltaX);
+  show_finished();
+  // [example end]
+}
+
+function wheelEventDeltaY(window) {
+  const wheelEvent = makeWheelEvent(window);
+  // [example WheelEvent.deltaY]
+  const deltaY = wheelEvent.deltaY;
+  show_number("deltaY", deltaY);
+  show_finished();
+  // [example end]
+}
+
+function wheelEventDeltaZ(window) {
+  const wheelEvent = makeWheelEvent(window);
+  // [example WheelEvent.deltaZ]
+  const deltaZ = wheelEvent.deltaZ;
+  show_number("deltaZ", deltaZ);
+  show_finished();
+  // [example end]
+}
+
+function wheelEventWebkitDirectionInvertedFromDevice(window) {
+  const wheelEvent = makeWheelEvent(window);
+  // [example WheelEvent.webkitDirectionInvertedFromDevice]
+  const webkitDirectionInvertedFromDevice = wheelEvent.webkitDirectionInvertedFromDevice;
+  show_flag("webkitDirectionInvertedFromDevice", webkitDirectionInvertedFromDevice);
+  show_finished();
+  // [example end]
+}
+
+function wheelEventWheelDelta(window) {
+  const wheelEvent = makeWheelEvent(window);
+  // [example WheelEvent.wheelDelta]
+  const wheelDelta = wheelEvent.wheelDelta;
+  show_whole("wheelDelta", wheelDelta);
+  show_finished();
+  // [example end]
+}
+
+function wheelEventWheelDeltaX(window) {
+  const wheelEvent = makeWheelEvent(window);
+  // [example WheelEvent.wheelDeltaX]
+  const wheelDeltaX = wheelEvent.wheelDeltaX;
+  show_whole("wheelDeltaX", wheelDeltaX);
+  show_finished();
+  // [example end]
+}
+
+function wheelEventWheelDeltaY(window) {
+  const wheelEvent = makeWheelEvent(window);
+  // [example WheelEvent.wheelDeltaY]
+  const wheelDeltaY = wheelEvent.wheelDeltaY;
+  show_whole("wheelDeltaY", wheelDeltaY);
+  show_finished();
+  // [example end]
+}
+
 function windowAdvance(window) {
   const document = window.document;
   // [example Window.advance]
@@ -12490,6 +13285,40 @@ function windowInnerWidth(window) {
   // [example Window.innerWidth]
   const width = window.innerWidth;
   show_whole("width", width);
+  show_finished();
+  // [example end]
+}
+
+function windowMatchMedia(window) {
+  // [example Window.matchMedia]
+  const narrow = window.matchMedia("(max-width: 600px)");
+  const before = narrow.matches;
+  show_flag("before", before);
+  window.resizeTo(400, 700);
+  const after = narrow.matches;
+  show_flag("after", after);
+  show_finished();
+  // [example end]
+}
+
+function windowResizeTo(window) {
+  // [example Window.resizeTo]
+  window.resizeTo(400, 700);
+  const width = window.innerWidth;
+  show_whole("width", width);
+  show_finished();
+  // [example end]
+}
+
+function windowRunTasks(window) {
+  const document = window.document;
+  // [example Window.runTasks]
+  const details = document.querySelector("details");
+  details.setAttribute("open", "");
+  const ran = window.runTasks();
+  show_flag("ran", ran);
+  const more = window.runTasks();
+  show_flag("more", more);
   show_finished();
   // [example end]
 }
@@ -12636,7 +13465,11 @@ run("CharacterData.remove", characterDataRemove);
 run("CharacterData.replaceData", characterDataReplaceData);
 run("CharacterData.replaceWith", characterDataReplaceWith);
 run("CharacterData.substringData", characterDataSubstringData);
+run("CommandEvent.command", commandEventCommand);
+run("CommandEvent.source", commandEventSource);
 run("Comment.constructor", commentConstructor);
+run("CompositionEvent.constructor", compositionEventConstructor);
+run("CompositionEvent.data", compositionEventData);
 run("DOMImplementation.createDocument", domImplementationCreateDocument);
 run("DOMImplementation.createDocumentType", domImplementationCreateDocumentType);
 run("DOMImplementation.createHTMLDocument", domImplementationCreateHtmlDocument);
@@ -12856,6 +13689,7 @@ run("DocumentType.replaceWith", documentTypeReplaceWith);
 run("DocumentType.systemId", documentTypeSystemId);
 run("Element.after", elementAfter);
 run("Element.append", elementAppend);
+run("Element.ariaActionsElements", elementAriaActionsElements);
 run("Element.ariaActiveDescendantElement", elementAriaActiveDescendantElement);
 run("Element.ariaAtomic", elementAriaAtomic);
 run("Element.ariaAutoComplete", elementAriaAutoComplete);
@@ -12867,15 +13701,21 @@ run("Element.ariaColCount", elementAriaColCount);
 run("Element.ariaColIndex", elementAriaColIndex);
 run("Element.ariaColIndexText", elementAriaColIndexText);
 run("Element.ariaColSpan", elementAriaColSpan);
+run("Element.ariaControlsElements", elementAriaControlsElements);
 run("Element.ariaCurrent", elementAriaCurrent);
+run("Element.ariaDescribedByElements", elementAriaDescribedByElements);
 run("Element.ariaDescription", elementAriaDescription);
+run("Element.ariaDetailsElements", elementAriaDetailsElements);
 run("Element.ariaDisabled", elementAriaDisabled);
+run("Element.ariaErrorMessageElements", elementAriaErrorMessageElements);
 run("Element.ariaExpanded", elementAriaExpanded);
+run("Element.ariaFlowToElements", elementAriaFlowToElements);
 run("Element.ariaHasPopup", elementAriaHasPopup);
 run("Element.ariaHidden", elementAriaHidden);
 run("Element.ariaInvalid", elementAriaInvalid);
 run("Element.ariaKeyShortcuts", elementAriaKeyShortcuts);
 run("Element.ariaLabel", elementAriaLabel);
+run("Element.ariaLabelledByElements", elementAriaLabelledByElements);
 run("Element.ariaLevel", elementAriaLevel);
 run("Element.ariaLive", elementAriaLive);
 run("Element.ariaModal", elementAriaModal);
@@ -12883,6 +13723,7 @@ run("Element.ariaMultiLine", elementAriaMultiLine);
 run("Element.ariaMultiSelectable", elementAriaMultiSelectable);
 run("Element.ariaNotify", elementAriaNotify);
 run("Element.ariaOrientation", elementAriaOrientation);
+run("Element.ariaOwnsElements", elementAriaOwnsElements);
 run("Element.ariaPlaceholder", elementAriaPlaceholder);
 run("Element.ariaPosInSet", elementAriaPosInSet);
 run("Element.ariaPressed", elementAriaPressed);
@@ -12980,6 +13821,7 @@ run("Event.bubbles", eventBubbles);
 run("Event.cancelBubble", eventCancelBubble);
 run("Event.cancelable", eventCancelable);
 run("Event.composed", eventComposed);
+run("Event.composedPath", eventComposedPath);
 run("Event.constructor", eventConstructor);
 run("Event.currentTarget", eventCurrentTarget);
 run("Event.defaultPrevented", eventDefaultPrevented);
@@ -12996,11 +13838,17 @@ run("Event.timeStamp", eventTimeStamp);
 run("Event.type", eventType);
 run("EventTarget.constructor", eventTargetConstructor);
 run("EventTarget.dispatchEvent", eventTargetDispatchEvent);
+run("FocusEvent.constructor", focusEventConstructor);
+run("FocusEvent.relatedTarget", focusEventRelatedTarget);
 run("FormData.append", formDataAppend);
 run("FormData.constructor", formDataConstructor);
 run("FormData.delete", formDataDelete);
+run("FormData.get", formDataGet);
+run("FormData.getAll", formDataGetAll);
 run("FormData.has", formDataHas);
+run("FormData.keys", formDataKeys);
 run("FormData.set", formDataSet);
+run("FormData.values", formDataValues);
 run("FormDataEvent.formData", formDataEventFormData);
 run("HTMLAnchorElement.attributionDestination", htmlAnchorElementAttributionDestination);
 run("HTMLAnchorElement.attributionSourceId", htmlAnchorElementAttributionSourceId);
@@ -13258,6 +14106,7 @@ run("HTMLInputElement.useMap", htmlInputElementUseMap);
 run("HTMLInputElement.validationMessage", htmlInputElementValidationMessage);
 run("HTMLInputElement.validity", htmlInputElementValidity);
 run("HTMLInputElement.value", htmlInputElementValue);
+run("HTMLInputElement.valueAsDate", htmlInputElementValueAsDate);
 run("HTMLInputElement.valueAsNumber", htmlInputElementValueAsNumber);
 run("HTMLInputElement.width", htmlInputElementWidth);
 run("HTMLInputElement.willValidate", htmlInputElementWillValidate);
@@ -13501,6 +14350,19 @@ run("HTMLTimeElement.dateTime", htmlTimeElementDateTime);
 run("HTMLTitleElement.text", htmlTitleElementText);
 run("HTMLUListElement.compact", htmluListElementCompact);
 run("HTMLUListElement.type", htmluListElementType);
+run("KeyboardEvent.altKey", keyboardEventAltKey);
+run("KeyboardEvent.charCode", keyboardEventCharCode);
+run("KeyboardEvent.code", keyboardEventCode);
+run("KeyboardEvent.ctrlKey", keyboardEventCtrlKey);
+run("KeyboardEvent.getModifierState", keyboardEventGetModifierState);
+run("KeyboardEvent.isComposing", keyboardEventIsComposing);
+run("KeyboardEvent.key", keyboardEventKey);
+run("KeyboardEvent.keyCode", keyboardEventKeyCode);
+run("KeyboardEvent.keyIdentifier", keyboardEventKeyIdentifier);
+run("KeyboardEvent.location", keyboardEventLocation);
+run("KeyboardEvent.metaKey", keyboardEventMetaKey);
+run("KeyboardEvent.repeat", keyboardEventRepeat);
+run("KeyboardEvent.shiftKey", keyboardEventShiftKey);
 runAnimated("KeyframeEffect.composite", keyframeEffectComposite);
 runAnimated("KeyframeEffect.getKeyframes", keyframeEffectGetKeyframes);
 runAnimated("KeyframeEffect.iterationComposite", keyframeEffectIterationComposite);
@@ -13511,6 +14373,32 @@ run("MediaList.deleteMedium", mediaListDeleteMedium);
 run("MediaList.item", mediaListItem);
 run("MediaList.length", mediaListLength);
 run("MediaList.mediaText", mediaListMediaText);
+run("MediaQueryList.matches", mediaQueryListMatches);
+run("MediaQueryList.media", mediaQueryListMedia);
+run("MediaQueryListEvent.constructor", mediaQueryListEventConstructor);
+run("MediaQueryListEvent.matches", mediaQueryListEventMatches);
+run("MediaQueryListEvent.media", mediaQueryListEventMedia);
+run("MouseEvent.altKey", mouseEventAltKey);
+run("MouseEvent.button", mouseEventButton);
+run("MouseEvent.buttons", mouseEventButtons);
+run("MouseEvent.clientX", mouseEventClientX);
+run("MouseEvent.clientY", mouseEventClientY);
+run("MouseEvent.ctrlKey", mouseEventCtrlKey);
+run("MouseEvent.fromElement", mouseEventFromElement);
+run("MouseEvent.getModifierState", mouseEventGetModifierState);
+run("MouseEvent.metaKey", mouseEventMetaKey);
+run("MouseEvent.movementX", mouseEventMovementX);
+run("MouseEvent.movementY", mouseEventMovementY);
+run("MouseEvent.offsetX", mouseEventOffsetX);
+run("MouseEvent.offsetY", mouseEventOffsetY);
+run("MouseEvent.relatedTarget", mouseEventRelatedTarget);
+run("MouseEvent.screenX", mouseEventScreenX);
+run("MouseEvent.screenY", mouseEventScreenY);
+run("MouseEvent.shiftKey", mouseEventShiftKey);
+run("MouseEvent.toElement", mouseEventToElement);
+run("MouseEvent.webkitForce", mouseEventWebkitForce);
+run("MouseEvent.x", mouseEventX);
+run("MouseEvent.y", mouseEventY);
 run("MutationObserver.disconnect", mutationObserverDisconnect);
 run("MutationObserver.takeRecords", mutationObserverTakeRecords);
 run("MutationRecord.addedNodes", mutationRecordAddedNodes);
@@ -13633,6 +14521,7 @@ run("Text.assignedSlot", textAssignedSlot);
 run("Text.constructor", textConstructor);
 run("Text.splitText", textSplitText);
 run("Text.wholeText", textWholeText);
+run("TextEvent.data", textEventData);
 run("ToggleEvent.constructor", toggleEventConstructor);
 run("ToggleEvent.newState", toggleEventNewState);
 run("ToggleEvent.oldState", toggleEventOldState);
@@ -13652,6 +14541,13 @@ run("TreeWalker.previousNode", treeWalkerPreviousNode);
 run("TreeWalker.previousSibling", treeWalkerPreviousSibling);
 run("TreeWalker.root", treeWalkerRoot);
 run("TreeWalker.whatToShow", treeWalkerWhatToShow);
+run("UIEvent.constructor", uiEventConstructor);
+run("UIEvent.detail", uiEventDetail);
+run("UIEvent.layerX", uiEventLayerX);
+run("UIEvent.layerY", uiEventLayerY);
+run("UIEvent.pageX", uiEventPageX);
+run("UIEvent.pageY", uiEventPageY);
+run("UIEvent.which", uiEventWhich);
 run("ValidityState.badInput", validityStateBadInput);
 run("ValidityState.customError", validityStateCustomError);
 run("ValidityState.patternMismatch", validityStatePatternMismatch);
@@ -13665,12 +14561,23 @@ run("ValidityState.valid", validityStateValid);
 run("ValidityState.valueMissing", validityStateValueMissing);
 runAnimated("ViewTimeline.constructor", viewTimelineConstructor);
 runAnimated("ViewTimeline.subject", viewTimelineSubject);
+run("WheelEvent.deltaMode", wheelEventDeltaMode);
+run("WheelEvent.deltaX", wheelEventDeltaX);
+run("WheelEvent.deltaY", wheelEventDeltaY);
+run("WheelEvent.deltaZ", wheelEventDeltaZ);
+run("WheelEvent.webkitDirectionInvertedFromDevice", wheelEventWebkitDirectionInvertedFromDevice);
+run("WheelEvent.wheelDelta", wheelEventWheelDelta);
+run("WheelEvent.wheelDeltaX", wheelEventWheelDeltaX);
+run("WheelEvent.wheelDeltaY", wheelEventWheelDeltaY);
 runAnimated("Window.advance", windowAdvance);
 run("Window.devicePixelRatio", windowDevicePixelRatio);
 run("Window.document", windowDocument);
 run("Window.getComputedStyle", windowGetComputedStyle);
 run("Window.innerHeight", windowInnerHeight);
 run("Window.innerWidth", windowInnerWidth);
+run("Window.matchMedia", windowMatchMedia);
+run("Window.resizeTo", windowResizeTo);
+run("Window.runTasks", windowRunTasks);
 await run("AbortSignal.any", abortSignalAny);
 await run("AbortController.constructor", abortControllerConstructor);
 await run("CSS.escape", cssEscape);
@@ -13687,6 +14594,13 @@ await run("HTMLOptionsCollection.add", htmlOptionsCollectionAdd);
 await run("HTMLSelectElement.add", htmlSelectElementAdd);
 await run("MutationObserver.constructor", mutationObserverConstructor);
 await run("MutationObserver.observe", mutationObserverObserve);
+await run("MouseEvent.constructor", mouseEventConstructor);
+await run("WheelEvent.constructor", wheelEventConstructor);
+await run("KeyboardEvent.constructor", keyboardEventConstructor);
+await run("CommandEvent.constructor", commandEventConstructor);
+await run("HTMLDocument.namedItem", htmlDocumentNamedItem);
+await run("MediaQueryList.addListener", mediaQueryListAddListener);
+await run("MediaQueryList.removeListener", mediaQueryListRemoveListener);
 await run("StaticRange.constructor", staticRangeConstructor);
 await run("Window.constructor", windowConstructor);
 await run("Window.hasEngine", windowHasEngine);

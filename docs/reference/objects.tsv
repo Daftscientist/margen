@@ -22,6 +22,17 @@ AbortController		new AbortController()
 AbortSignal	AbortController	controller = new AbortController(); controller.signal
 SubmitEvent		new SubmitEvent("submit")
 ToggleEvent		new ToggleEvent("toggle")
+CommandEvent		new CommandEvent("command")
+MouseEvent		new MouseEvent("click")
+WheelEvent		new WheelEvent("wheel")
+KeyboardEvent		new KeyboardEvent("keydown")
+FocusEvent		new FocusEvent("focus")
+CompositionEvent		new CompositionEvent("compositionupdate")
+TextEvent		document.createEvent("TextEvent")
+UIEvent		new UIEvent("scroll")
+MediaQueryList	Window	window.matchMedia("(min-width: 600px)")
+MediaQueryListEvent		new MediaQueryListEvent("change")
+HTMLDocument	Element	card = document.querySelector(".card"); card.ownerDocument
 DocumentFragment	HTMLTemplateElement	row.content
 ShadowRoot		by hand
 Text	Node	word = document.querySelector("b"); word.firstChild
