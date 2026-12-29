@@ -10,32 +10,36 @@ The [script tests](../../TESTING.md#running-a-page-under-bun) of the directories
 <!-- script-style-groups:begin -->
 | Group | What | Whose | Tests failing |
 |---|---|---|---|
-| [430](#430) | Calls that the C interface does not have: `matchMedia()`, `computedStyleMap()`, `pseudo()`, `@property` rules | C interface | 980 |
-| [431](#431) | Container size queries and container units | layout | 514 |
+| [430](#430) | Calls that the C interface does not have: `matchMedia()`, `computedStyleMap()`, `pseudo()`, `@property` rules | `margen-bindgen` | 1,013 |
+| [431](#431) | Container size queries and container units | layout | 519 |
 | [432](#432) | `calc-size()` and `interpolate-size` | layout ([group](css-calc-size.md)) | 3,090 |
-| [433](#433) | Values and sizes that come from the layout | layout | 334 |
-| [434](#434) | Files that a page loads: `<link>`, `@import`, fonts, frames | `loader-2` | 374 |
-| [435](#435) | The pointer, the keyboard, focus, dialogs, canvas and other parts of a page | `pagerun` | 327 |
-| [436](#436) | Properties, values and selectors that the parser does not have | `cssparse` | 225 |
+| [433](#433) | Values and sizes that come from the layout | layout | 354 |
+| [434](#434) | Files that a page loads: `<link>`, `@import`, fonts, frames | `loader-2` | 393 |
+| [435](#435) | The pointer, the keyboard, focus, dialogs, canvas and other parts of a page | `pagerun` | 330 |
+| [436](#436) | Properties, values and selectors that the parser does not have | `cssparse` | 279 |
 | [437](#437) | Features that are off by default | `crate-settings` | 193 |
-| [438](#438) | Animations: interpolation and keyframes | `animtimeline` | 55 |
-| [439](#439) | How a value is written | `cssparse` | 56 |
-| [440](#440) | Properties that apply to `::first-line` and `::first-letter` | `cssstyle` | 91 |
-| [441](#441) | Highlight pseudo-elements inherit from the parent's highlight | `cssstyle` | 29 |
-| [442](#442) | `@scope`: implicit, nested and visited scoping roots | `cssstyle` | 19 |
-| [443](#443) | `var()`, `env()` and `attr()`: a name from a substitution, a fallback in braces | `cssstyle` and `cssparse` | 83 |
-| [444](#444) | `inherit()` and `ident()` | `cssstyle` and `cssparse` | 74 |
-| [445](#445) | Custom functions: units, typed parameters | `cssstyle` | 66 |
-| [446](#446) | `AccentColor` follows `accent-color`; system colours | `cssstyle` | 43 |
-| [447](#447) | An empty custom property is written as a space | `cssstyle` and `cssparse` | 20 |
-| [448](#448) | Font-relative units in font properties and style queries | `cssstyle` | 75 |
-| [449](#449) | `random()` and `random-item()` | `cssstyle` and `cssparse` | 239 |
-| [450](#450) | Registered custom properties | `cssstyle` | 23 |
-| [451](#451) | Layers in adopted sheets | `cssstyle` | 2 |
-| [452](#452) | `:has-slotted()`, `:host` and shadow trees | `cssstyle` | 29 |
-| [453](#453) | Single differences in computed values | `cssstyle` | 57 |
-| | **All** | | **6,998** |
+| [438](#438) | Animations: interpolation and keyframes | `animtimeline` | 66 |
+| [439](#439) | How a value is written | `cssparse` | 63 |
+| [440](#440) | Properties that apply to `::first-line` and `::first-letter` | `cssstyle` | 0 |
+| [441](#441) | Highlight pseudo-elements inherit from the parent's highlight | `cssstyle` | 0 |
+| [442](#442) | `@scope`: implicit, nested and visited scoping roots | `cssstyle` | 0 |
+| [443](#443) | `var()`, `env()` and `attr()`: a name from a substitution, a fallback in braces | `cssparse` | 65 |
+| [444](#444) | `inherit()` and `ident()` | `cssparse` | 71 |
+| [445](#445) | Custom functions: units, typed parameters | `cssstyle` | 0 |
+| [446](#446) | System colours that the form controls do not have | `domtree` (`html.css`) | 12 |
+| [447](#447) | An empty custom property is written as a space | `cssparse` | 11 |
+| [448](#448) | Font-relative units in font properties and style queries | `cssstyle` | 0 |
+| [449](#449) | `random()` in custom properties, its keys, and `random-item()` | `cssparse` and `crate-settings` | 237 |
+| [450](#450) | Registered custom properties | `cssstyle` | 0 |
+| [452](#452) | `:has-slotted` looks at the nodes of a slot, not at the flattened ones | `domtree` | 3 |
+| [453](#453) | Single differences in computed values | `cssstyle` | 0 |
+| [454](#454) | Tests that expect something else than the specification or Margen's decisions | left out | 43 |
+| | **All** | | **6,742** |
 <!-- script-style-groups:end -->
+
+6,998 tests failed at the start, on main at c5fb2eeaa, and 6,742 now. The groups that were `cssstyle`'s are at 0.
+
+The package that finishes `cssparse` and `domtree` is `document-crates`, and the one for layout comes after `window-treelayout`. `margen-bindgen` makes the C interface and the calls of the five languages from it.
 
 The table is made by [script-style-groups.py](script-style-groups.py) from the results of the engine workflow (artifact `script-test-results`). Run it again with a newer result and `--write`; it fails when a failure is in no group. `--list 443` prints the tests of a group. The groups were sorted by page and message; where a cause below was not found by reading the code, it says so.
 
@@ -105,7 +109,7 @@ The table is made by [script-style-groups.py](script-style-groups.py) from the r
 
 ### 446
 
-**System colours of form controls.** `AccentColor` is fixed: it is the element's `accent-color`. What is left compares `Field` and `ButtonFace` with the colours that a text field and a colour picker have. Those come from the user agent's style sheet, `html.css`, which `domtree` holds: it gives a text field `Canvas`, and the picker no colours of its own.
+**System colours of form controls.** `AccentColor` is fixed: it is the element's `accent-color`. What is left compares `Field` and `ButtonFace` with the colours that a text field and a colour picker have. Those come from the user agent's style sheet, `html.css`, which `domtree` holds: it gives a text field `Canvas`, and the picker no colours of its own. The last test wants `Highlight` to be another colour on a dark page. A check of the whole engine (`webkit/Source/Margen/g4_p7_theme.cpp`) holds that it is the same one, so the two have to change together.
 
 ### 447
 

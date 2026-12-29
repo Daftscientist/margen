@@ -41,13 +41,20 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 ## The script tests
 
-[gaps/script-style.md](gaps/script-style.md) sorts the 6,998 script tests of the style directories that failed at the start into groups 430 to 453, each with its owner. The groups that `cssstyle` can change, alone or with the parser, are 440 to 453: 850 tests.
+[gaps/script-style.md](gaps/script-style.md) sorts the script tests of the style directories that fail into groups 430 to 454, each with its owner.
+
+| | At the start | Now |
+|---|---|---|
+| Failing tests of the style directories | 6,998 | 6,742 |
+| Passing tests of the whole suite, of 331,271 | 259,474 | 259,731 |
+
+257 tests were gained and none was lost. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface or files that a page loads; 43 tests are left out by decision (group 454).
 
 Of the groups of `gaps/script-css-parsing.md`, which package `document-crates` adds, 421 is `cssstyle`'s, and 418 to 420 need the parser first.
 
 ## The engine tests
 
-The reference tests compare two pictures. 48 fail in "CSS cascade, values and syntax" and 48 in "CSS selectors".
+The reference tests compare two pictures. In "CSS cascade, values and syntax" 627 of 675 passed at the start, and 628 pass now; in "CSS selectors" 501 of 549, before and after. This is why each of the others fails. Except for those left out, the code that has to change is not `cssstyle`'s.
 
 | Tests | Cause | Result |
 |---|---|---|
@@ -58,7 +65,7 @@ The reference tests compare two pictures. 48 fail in "CSS cascade, values and sy
 | `css-shadow/has-slotted-*` (4), `part/exportparts-layered` | `:has-slotted` and `:host::part()` look at the wrong nodes | Other owner: `domtree` (`SelectorChecker.cpp`), package `document-crates` |
 | `css-shadow/host-has-002` | `:host(:has(a b))` is dropped as invalid | Other owner: `cssparse` (`document-crates`) |
 | `css-variables/` (3) | The name in `var()` can be any value | Other owner: `cssparse` (`document-crates`) |
-| `container-queries/query-style-color` | A style query compared how colours are written | **Fixed**: it compares the colours. Tests: `tests/conditional.rs` |
+| `container-queries/query-style-color` | A style query compared how colours are written, and a query for `::before` did not see the new style of its element | **Fixed**. Tests: `tests/conditional.rs`, `tests/pseudo_elements.rs` |
 | `container-queries/inline-size-bfc-floats`, `multiple-conditions-001` | Container sizes | Other owner: layout |
 | 12 of `css-pseudo/` about `::first-line`, `::first-letter` and the order of boxes | The boxes of these pseudo-elements | Other owner: `rendertree` and `boxlayout` |
 | `spelling-error-001`, `grammar-error-001` | They need a spelling checker | **Left out**: Margen has none |
