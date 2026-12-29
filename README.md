@@ -199,8 +199,8 @@ Replayed on 2026-12-29 at commit [`66e98e0a`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,353 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C353-536F0A?labelColor=181B17">
-  <img alt="1,316,606 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C316%2C606-536F0A?labelColor=181B17">
+  <img alt="1,354 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C354-536F0A?labelColor=181B17">
+  <img alt="1,316,626 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C316%2C626-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
