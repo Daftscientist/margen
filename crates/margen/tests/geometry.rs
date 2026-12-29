@@ -258,7 +258,7 @@ fn nothing_is_at_a_point_outside_the_viewport() {
             assert!(root.element_from_point(x, y).unwrap().is_none(), "{x}, {y}");
         }
         for (x, y) in [(0.0, 0.0), (799.0, 599.0)] {
-            if engines == LAYOUT {
+            if engines.iter().any(|engine| matches!(engine, Engine::Layout)) {
                 assert_eq!(at(&document, x, y).as_deref(), Some("html"), "{x}, {y}");
                 continue;
             }
