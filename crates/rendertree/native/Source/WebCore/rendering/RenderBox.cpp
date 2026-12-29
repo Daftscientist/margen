@@ -29,6 +29,7 @@
 #include "AnchorPositionEvaluator.h"
 #include "BorderShape.h"
 #include "ContainerNodeInlines.h"
+#include "ContentWidthMeasurement.h"
 #include "Document.h"
 #include "DocumentInteraction.h"
 #include "FloatQuad.h"
@@ -1304,8 +1305,10 @@ bool RenderBox::applyCachedClipAndScrollPosition(RepaintRects& rects, const Rend
 
 LayoutUnit RenderBox::minContentLogicalWidthContribution() const
 {
+    ContentWidthMeasurement::prepareToAnswer(*this);
     if (hasInvalidContentLogicalWidths()) {
         SetLayoutNeededForbiddenScope layoutForbiddenScope(*this);
+        ContentWidthMeasurement::Answer answer { *this };
         const_cast<RenderBox&>(*this).computeIntrinsicLogicalWidthContributions();
     }
     return m_minContentLogicalWidthContribution;
@@ -1313,8 +1316,10 @@ LayoutUnit RenderBox::minContentLogicalWidthContribution() const
 
 LayoutUnit RenderBox::maxContentLogicalWidthContribution() const
 {
+    ContentWidthMeasurement::prepareToAnswer(*this);
     if (hasInvalidContentLogicalWidths()) {
         SetLayoutNeededForbiddenScope layoutForbiddenScope(*this);
+        ContentWidthMeasurement::Answer answer { *this };
         const_cast<RenderBox&>(*this).computeIntrinsicLogicalWidthContributions();
     }
     return m_maxContentLogicalWidthContribution;
@@ -1764,6 +1769,9 @@ LayoutUnit RenderBox::containingBlockLogicalWidthForContent() const
         ASSERT_NOT_REACHED();
         return { };
     }
+
+    if (ContentWidthMeasurement::isAnswering(*this))
+        return { };
 
     if (isOutOfFlowPositioned())
         return boxLayoutClient().outOfFlowContainingInlineSize(*this);

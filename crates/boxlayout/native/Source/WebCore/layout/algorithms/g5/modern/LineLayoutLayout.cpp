@@ -51,6 +51,7 @@
 #include "InlineFormattingContext.h"
 #include "InlineInvalidation.h"
 #include "InlineItemsBuilder.h"
+#include "InlineWalker.h"
 #include "LayoutBoxGeometry.h"
 #include "LayoutIntegrationCoverage.h"
 #include "LayoutIntegrationInlineContentBuilder.h"
@@ -363,10 +364,21 @@ std::pair<LayoutUnit, LayoutUnit> LineLayout::computeIntrinsicWidthConstraints()
     auto inlineFormattingContext = Layout::InlineFormattingContext { rootLayoutBox(), layoutState(), parentBlockLayoutState };
     if (state().lineDamage)
         state().inlineContentCache.resetMinimumMaximumContentSizes();
+    // The measurement gives the boxes in the lines a geometry in which a percentage is zero. A block that is only measured, and not laid
+    // out again after it (ContentWidthMeasurement), still needs the geometry that its lines were laid out with.
+    Vector<std::pair<CheckedRef<const Layout::ElementBox>, Layout::BoxGeometry>> geometriesOfLines;
+    if (m_inlineContent && !flow().needsLayout()) {
+        for (auto walker = InlineWalker(flow()); !walker.atEnd(); walker.advance()) {
+            if (auto* box = dynamicDowncast<Layout::ElementBox>(walker.current()->layoutBox()); box && layoutState().hasBoxGeometry(*box))
+                geometriesOfLines.append({ *box, layoutState().geometryForBox(*box) });
+        }
+    }
     // FIXME: This is where we need to switch between minimum and maximum box geometries.
     // Currently we only support content where min == max.
     state().boxGeometryUpdater.setFormattingContextContentGeometry({ }, Layout::IntrinsicWidthMode::Minimum);
     auto [minimumContentSize, maximumContentSize] = inlineFormattingContext.minimumMaximumContentSize(state().lineDamage.get());
+    for (auto& [box, geometry] : geometriesOfLines)
+        layoutState().ensureGeometryForBox(box) = geometry;
     return { minimumContentSize, maximumContentSize };
 }
 

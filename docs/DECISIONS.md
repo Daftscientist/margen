@@ -2629,3 +2629,17 @@ Considered for Bun:
 
 - Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
 - Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
+
+## 2026-12-29: a padding in percent counts as zero while the width of its container is being found (window-treelayout)
+
+**Decided.** A container that is as wide as its content asks each box in it for a size, and that size includes the padding of the box. A padding in percent of the container's width counts as zero in the answer, as CSS Sizing says. After that, when the width is known, the percentage is resolved as usual. `ContentWidthMeasurement` in `rendertree` does this for every kind of container.
+
+**Why.** WebKit resolves the percentage against the width that the container had after its last layout. That is zero in the first layout only, so a page that changed was laid out wider than the same page opened anew. A `Window` with `Layout` promises that both are the same.
+
+**Consequences.**
+
+- A box with such padding is asked twice: while its container is measured, and when the container is laid out. Boxes with other padding are asked as often as before.
+- A box can now be measured without being laid out after it. The lines of a block therefore keep the geometry that they were laid out with (`LineLayout::computeIntrinsicWidthConstraints()`).
+- A child with another writing mode is laid out to be measured. It still goes by the sizes of the last layout, as in WebKit.
+
+**Alternative.** Counting the percentage as zero always. Rejected: a box in a container of known width would then be too small.
