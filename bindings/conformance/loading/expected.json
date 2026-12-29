@@ -1,0 +1,18 @@
+{
+  "about": "What a window with the Style, Layout and Load engines makes of this directory's index.html at base_url, when the hook answers each request with the file of that name and 404 for one that does not exist. Every language's tests load the page and compare; bindings/conformance/README.md says more.",
+  "base_url": "https://example.com/",
+  "width": 800,
+  "types": { "css": "text/css", "png": "image/png", "jpg": "image/jpeg", "svg": "image/svg+xml", "ttf": "font/ttf" },
+  "requests": ["banner.svg", "base.css", "drawing.svg", "missing.png", "page-font.ttf", "square.png", "style.css", "turned.jpg"],
+  "events": { "load": ["LINK", "IMG", "IMG", "IMG", "IMG"], "error": ["IMG"] },
+  "boundingClientRect": {
+    "#text": [0, 0, 80, 20],
+    "#square": [0, 20, 8, 8],
+    "#turned": [0, 28, 8, 16],
+    "#drawing": [0, 44, 60, 30],
+    "#wide": [0, 74, 40, 40],
+    "#missing": [0, 114, 0, 0],
+    "#banner": [0, 114, 800, 30]
+  },
+  "natural": { "#square": [8, 8], "#turned": [8, 16], "#drawing": [60, 30], "#missing": [0, 0] }
+}

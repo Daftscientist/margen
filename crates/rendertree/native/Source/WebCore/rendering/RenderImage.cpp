@@ -219,7 +219,7 @@ static const int maxAltTextHeight = 256;
 IntSize RenderImage::imageSizeForError(CachedImage* newImage) const
 {
     ASSERT_ARG(newImage, newImage);
-    ASSERT_ARG(newImage, newImage->imageForRenderer(this));
+    ASSERT_ARG(newImage, newImage->willPaintBrokenImage() || newImage->imageForRenderer(this));
 
     // For an image that is not the broken-image icon, the size it is drawn at, with the orientation the image data gives.
     FloatSize imageSize = newImage->willPaintBrokenImage()
@@ -236,7 +236,8 @@ IntSize RenderImage::imageSizeForError(CachedImage* newImage) const
 ImageSizeChangeType RenderImage::setImageSizeForAltText(CachedImage* newImage /* = 0 */)
 {
     IntSize imageSize;
-    if (newImage && newImage->imageForRenderer(this))
+    // Margen: the size of the broken-image icon is known in a program that cannot draw it.
+    if (newImage && (newImage->willPaintBrokenImage() || newImage->imageForRenderer(this)))
         imageSize = imageSizeForError(newImage);
     else if (!m_altText.isEmpty() || newImage) {
         // If we'll be displaying either text or an image, add a little padding.
@@ -421,8 +422,11 @@ void RenderImage::notifyFinished(CachedResource& newImage, const NetworkLoadMetr
         contentChanged(ContentChangeType::Image);
     }
 
-    if (RefPtr image = dynamicDowncast<HTMLImageElement>(element()))
-        protect(document().host())->didFinishLoadingImageForElement(*image);
+    if (RefPtr image = dynamicDowncast<HTMLImageElement>(element())) {
+        // Margen: a document that is laid out without a page has no host to tell.
+        if (RefPtr host = document().host())
+            host->didFinishLoadingImageForElement(*image);
+    }
 
     RenderReplaced::notifyFinished(newImage, metrics, loadWillContinueInAnotherProcess);
 }

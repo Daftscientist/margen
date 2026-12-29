@@ -9,6 +9,7 @@ import { AbortController, AbortSignal, AbstractRange, Animation, AnimationEffect
 import { Animations } from "margen/animtimeline";
 import { Layout } from "margen/boxlayout";
 import { Style } from "margen/cssstyle";
+import { Cache, Controls, Load, Recording } from "margen/loader";
 
 const reference = await Bun.file("reference.html").text();
 const boxes = await Bun.file("boxes.html").text();
@@ -17,11 +18,11 @@ const animated = await Bun.file("animated.html").text();
 const runBoxes = (name, example) => run(name, example, boxes, [new Style(), new Layout()]);
 const runAnimated = (name, example) => run(name, example, animated, [new Style(), new Animations()]);
 
-function run(name, example, html = reference, engines = [new Style()]) {
+async function run(name, example, html = reference, engines = [new Style()]) {
   console.log("==", name);
   const window = new Window({ html, engines });
   try {
-    example(window);
+    await example(window);
   } catch (error) {
     console.log("!", error.message);
   }
@@ -1330,6 +1331,151 @@ function animationEffectUpdateTiming(window) {
   effect.updateTiming({ duration: 500 });
   const progress = effect.getComputedTiming().progress;
   show_number("progress", progress);
+  // [example end]
+  show_finished();
+}
+
+const html = '<link rel=stylesheet href="https://example.com/a.css"><h1>Hello</h1>';
+const answer = () => new Response("h1 { color: green }", { headers: { "content-type": "text/css" } });
+const openPage = (hook) => new Window({ html, engines: [new Style(), new Load(hook)] });
+
+async function windowLoaded() {
+  const window = openPage(answer);
+  // [example Window.loaded]
+  await window.loaded();
+  const state = window.document.readyState;
+  show_text("state", state);
+  // [example end]
+  show_finished();
+}
+
+async function windowAddEventListener() {
+  const window = openPage(answer);
+  const seen = [];
+  // [example Window.addEventListener]
+  window.addEventListener("load", (event) => seen.push(event.type));
+  await window.loaded();
+  // [example end]
+  show_texts("seen", seen);
+  show_finished();
+}
+
+function windowRemoveEventListener(window) {
+  const seen = [];
+  // [example Window.removeEventListener]
+  const listener = (event) => seen.push(event.type);
+  window.addEventListener("load", listener);
+  window.removeEventListener("load", listener);
+  window.dispatchEvent(new Event("load"));
+  show_count("seen", seen);
+  // [example end]
+  show_finished();
+}
+
+function windowDispatchEvent(window) {
+  // [example Window.dispatchEvent]
+  window.addEventListener("save", (event) => event.preventDefault());
+  const allowed = window.dispatchEvent(new Event("save", { cancelable: true }));
+  show_flag("allowed", allowed);
+  // [example end]
+  show_finished();
+}
+
+async function loadConstructor() {
+  // [example Load.constructor]
+  function answer(request) {
+    if (!request.url.endsWith("/a.css")) return new Response(null, { status: 404 });
+    return new Response("h1 { color: green }", { headers: { "content-type": "text/css" } });
+  }
+
+  const html = '<link rel=stylesheet href="https://example.com/a.css"><h1>Hello</h1>';
+  const window = new Window({ html, engines: [new Style(), new Load(answer)] });
+  await window.loaded();
+  const color = window.getComputedStyle(window.document.querySelector("h1")).color;
+  show_text("color", color);
+  // [example end]
+  show_finished();
+}
+
+async function controlsConstructor() {
+  // [example Controls.constructor]
+  const controls = new Controls(answer, { allow: [{ host: "*.my-site.example" }], limits: { requests: 100 } });
+  const window = new Window({ html, engines: [new Style(), new Load(controls)] });
+  await window.loaded();
+  const reason = controls.log[0].errorKind;
+  show_text("reason", reason);
+  // [example end]
+  show_finished();
+}
+
+async function controlsLog() {
+  const controls = new Controls(answer);
+  const window = openPage(controls);
+  // [example Controls.log]
+  await window.loaded();
+  const entry = controls.log[0];
+  const url = entry.url;
+  const status = entry.status;
+  show_text("url", url);
+  show_whole("status", status);
+  // [example end]
+  show_finished();
+}
+
+async function recordingConstructor() {
+  // [example Recording.constructor]
+  const recording = new Recording();
+  const window = new Window({ html, engines: [new Style(), new Load(new Controls(answer, { record: recording }))] });
+  await window.loaded();
+  const answers = recording.size;
+  show_whole("answers", answers);
+  // [example end]
+  show_finished();
+}
+
+async function makeRecording() {
+  const recording = new Recording();
+  await openPage(new Controls(answer, { record: recording })).loaded();
+  return recording;
+}
+
+async function recordingSave() {
+  const recording = await makeRecording();
+  // [example Recording.save]
+  await Bun.write("page.recording", recording.save());
+  // [example end]
+  show_finished();
+}
+
+async function recordingLoad() {
+  const bytes = (await makeRecording()).save();
+  // [example Recording.load]
+  const recording = Recording.load(bytes);
+  const answers = recording.size;
+  show_whole("answers", answers);
+  // [example end]
+  show_finished();
+}
+
+async function recordingReplay() {
+  const recording = await makeRecording();
+  // [example Recording.replay]
+  const window = new Window({ html, engines: [new Style(), new Load(recording.replay())] });
+  await window.loaded();
+  const color = window.getComputedStyle(window.document.querySelector("h1")).color;
+  show_text("color", color);
+  // [example end]
+  show_finished();
+}
+
+async function cacheConstructor() {
+  // [example Cache.constructor]
+  const cache = new Cache(10_000_000);
+  await new Window({ html, engines: [new Load(new Controls(answer, { cache }))] }).loaded();
+  const controls = new Controls(answer, { cache });
+  await new Window({ html, engines: [new Load(controls)] }).loaded();
+  const fromCache = controls.log[0].fromCache;
+  show_flag("fromCache", fromCache);
   // [example end]
   show_finished();
 }
@@ -13525,46 +13671,58 @@ run("Window.document", windowDocument);
 run("Window.getComputedStyle", windowGetComputedStyle);
 run("Window.innerHeight", windowInnerHeight);
 run("Window.innerWidth", windowInnerWidth);
-run("AbortSignal.any", abortSignalAny);
-run("AbortController.constructor", abortControllerConstructor);
-run("CSS.escape", cssEscape);
-run("CSS.supports", cssSupports);
-run("CSS.registerProperty", cssRegisterProperty);
-run("Element.attachShadow", elementAttachShadow);
-run("EventTarget.addEventListener", eventTargetAddEventListener);
-run("EventTarget.removeEventListener", eventTargetRemoveEventListener);
-run("FormDataEvent.constructor", formDataEventConstructor);
-run("HTMLElement.hidden", htmlElementHidden);
-run("HTMLFormControlsCollection.namedItem", htmlFormControlsCollectionNamedItem);
-run("HTMLFormElement.namedItem", htmlFormElementNamedItem);
-run("HTMLOptionsCollection.add", htmlOptionsCollectionAdd);
-run("HTMLSelectElement.add", htmlSelectElementAdd);
-run("MutationObserver.constructor", mutationObserverConstructor);
-run("MutationObserver.observe", mutationObserverObserve);
-run("StaticRange.constructor", staticRangeConstructor);
-run("Window.constructor", windowConstructor);
-run("Window.hasEngine", windowHasEngine);
-run("Window.close", windowClose);
-run("Window.closed", windowClosed);
-run("DOMMatrix.constructor", domMatrixConstructor);
-run("DOMMatrix.fromMatrix", domMatrixFromMatrix);
-run("DOMMatrixReadOnly.constructor", domMatrixReadOnlyConstructor);
-run("DOMMatrixReadOnly.fromMatrix", domMatrixReadOnlyFromMatrix);
-run("DOMMatrix.multiplySelf", domMatrixMultiplySelf);
-run("DOMMatrix.preMultiplySelf", domMatrixPreMultiplySelf);
-run("DOMMatrixReadOnly.multiply", domMatrixReadOnlyMultiply);
-run("DOMMatrixReadOnly.transformPoint", domMatrixReadOnlyTransformPoint);
-run("DOMPoint.fromPoint", domPointFromPoint);
-run("DOMPointReadOnly.fromPoint", domPointReadOnlyFromPoint);
-run("DOMPointReadOnly.matrixTransform", domPointReadOnlyMatrixTransform);
-run("DOMQuad.constructor", domQuadConstructor);
-run("DOMQuad.fromRect", domQuadFromRect);
-run("DOMQuad.fromQuad", domQuadFromQuad);
-run("DOMRect.fromRect", domRectFromRect);
-run("DOMRectReadOnly.fromRect", domRectReadOnlyFromRect);
-runAnimated("Element.animate", elementAnimate);
-runAnimated("KeyframeEffect.constructor", keyframeEffectConstructor);
-runAnimated("KeyframeEffect.setKeyframes", keyframeEffectSetKeyframes);
-runAnimated("AnimationEffect.getTiming", animationEffectGetTiming);
-runAnimated("AnimationEffect.getComputedTiming", animationEffectGetComputedTiming);
-runAnimated("AnimationEffect.updateTiming", animationEffectUpdateTiming);
+await run("AbortSignal.any", abortSignalAny);
+await run("AbortController.constructor", abortControllerConstructor);
+await run("CSS.escape", cssEscape);
+await run("CSS.supports", cssSupports);
+await run("CSS.registerProperty", cssRegisterProperty);
+await run("Element.attachShadow", elementAttachShadow);
+await run("EventTarget.addEventListener", eventTargetAddEventListener);
+await run("EventTarget.removeEventListener", eventTargetRemoveEventListener);
+await run("FormDataEvent.constructor", formDataEventConstructor);
+await run("HTMLElement.hidden", htmlElementHidden);
+await run("HTMLFormControlsCollection.namedItem", htmlFormControlsCollectionNamedItem);
+await run("HTMLFormElement.namedItem", htmlFormElementNamedItem);
+await run("HTMLOptionsCollection.add", htmlOptionsCollectionAdd);
+await run("HTMLSelectElement.add", htmlSelectElementAdd);
+await run("MutationObserver.constructor", mutationObserverConstructor);
+await run("MutationObserver.observe", mutationObserverObserve);
+await run("StaticRange.constructor", staticRangeConstructor);
+await run("Window.constructor", windowConstructor);
+await run("Window.hasEngine", windowHasEngine);
+await run("Window.close", windowClose);
+await run("Window.closed", windowClosed);
+await run("DOMMatrix.constructor", domMatrixConstructor);
+await run("DOMMatrix.fromMatrix", domMatrixFromMatrix);
+await run("DOMMatrixReadOnly.constructor", domMatrixReadOnlyConstructor);
+await run("DOMMatrixReadOnly.fromMatrix", domMatrixReadOnlyFromMatrix);
+await run("DOMMatrix.multiplySelf", domMatrixMultiplySelf);
+await run("DOMMatrix.preMultiplySelf", domMatrixPreMultiplySelf);
+await run("DOMMatrixReadOnly.multiply", domMatrixReadOnlyMultiply);
+await run("DOMMatrixReadOnly.transformPoint", domMatrixReadOnlyTransformPoint);
+await run("DOMPoint.fromPoint", domPointFromPoint);
+await run("DOMPointReadOnly.fromPoint", domPointReadOnlyFromPoint);
+await run("DOMPointReadOnly.matrixTransform", domPointReadOnlyMatrixTransform);
+await run("DOMQuad.constructor", domQuadConstructor);
+await run("DOMQuad.fromRect", domQuadFromRect);
+await run("DOMQuad.fromQuad", domQuadFromQuad);
+await run("DOMRect.fromRect", domRectFromRect);
+await run("DOMRectReadOnly.fromRect", domRectReadOnlyFromRect);
+await runAnimated("Element.animate", elementAnimate);
+await runAnimated("KeyframeEffect.constructor", keyframeEffectConstructor);
+await runAnimated("KeyframeEffect.setKeyframes", keyframeEffectSetKeyframes);
+await runAnimated("AnimationEffect.getTiming", animationEffectGetTiming);
+await runAnimated("AnimationEffect.getComputedTiming", animationEffectGetComputedTiming);
+await runAnimated("AnimationEffect.updateTiming", animationEffectUpdateTiming);
+await run("Window.loaded", windowLoaded);
+await run("Window.addEventListener", windowAddEventListener);
+await run("Window.removeEventListener", windowRemoveEventListener);
+await run("Window.dispatchEvent", windowDispatchEvent);
+await run("Load.constructor", loadConstructor);
+await run("Controls.constructor", controlsConstructor);
+await run("Controls.log", controlsLog);
+await run("Recording.constructor", recordingConstructor);
+await run("Recording.save", recordingSave);
+await run("Recording.load", recordingLoad);
+await run("Recording.replay", recordingReplay);
+await run("Cache.constructor", cacheConstructor);

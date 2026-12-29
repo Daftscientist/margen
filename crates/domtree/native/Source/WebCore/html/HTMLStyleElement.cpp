@@ -159,6 +159,11 @@ void HTMLStyleElement::dispatchPendingLoadEvents(Page* page)
     styleLoadEventSenderSingleton().dispatchPendingEvents(page);
 }
 
+bool HTMLStyleElement::dispatchPendingLoadEvents(Document& document)
+{
+    return styleLoadEventSenderSingleton().dispatchPendingEvents(document);
+}
+
 void HTMLStyleElement::dispatchPendingEvent(StyleEventSender* eventSender, const AtomString& eventType)
 {
     ASSERT_UNUSED(eventSender, eventSender == &styleLoadEventSenderSingleton());

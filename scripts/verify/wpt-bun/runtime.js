@@ -71,6 +71,8 @@ function load(thunksPath, apiPath) {
     mwt_last_error: { args: ['ptr'], returns: 'void' },
     mwt_window_new: { args: ['ptr', 'ptr'], returns: 'i32' },
     mwt_window_release: { args: ['u64'], returns: 'void' },
+    mwt_window_poll_loaded: { args: ['u64', 'ptr'], returns: 'i32' },
+    mwt_load_answer: { args: ['ptr'], returns: 'void' },
     mwt_window_get_computed_style: { args: ['ptr', 'ptr'], returns: 'i32' },
     mwt_window_advance: { args: ['ptr', 'ptr'], returns: 'i32' },
     mwt_window_inner_width: { args: ['u64'], returns: 'u64_fast' },
@@ -1251,15 +1253,50 @@ function load(thunksPath, apiPath) {
     }, configurable: true });
   }
 
-  /** Makes a window from a page's text: `{ window pointer, document wrapper }`. */
+  /**
+   * Answers the files a page asks for: `loadFile(url, mode)` returns `{ status, headers: [[name, value]], body: Uint8Array }`, or
+   * null for a file that cannot be had. For createWindow.
+   */
+  function loadHook(loadFile) {
+    const trampoline = new ffi.JSCallback((url, length, mode, reply) => {
+      let answer = null;
+      try { answer = loadFile(Buffer.from(ffi.toArrayBuffer(url, 0, Number(length))).toString('utf8'), mode); } catch (e) { reportException(e); }
+      const words = new Words(6);
+      const keep = [];
+      words.setInt(0, Number(reply));
+      if (answer) {
+        words.setInt(1, answer.status);
+        const body = answer.body.length ? answer.body : new Uint8Array(1);
+        words.setInt(2, ffi.ptr(body));
+        words.setInt(3, answer.body.length);
+        const headers = new Words(Math.max(1, answer.headers.length * 4));
+        answer.headers.forEach(([name, value], i) => { put(headers, i * 4, 'str', name, null, keep); put(headers, i * 4 + 2, 'str', value, null, keep); });
+        words.setInt(4, ffi.ptr(headers.bytes));
+        words.setInt(5, answer.headers.length);
+        keep.push(body, headers.bytes);
+      }
+      S.mwt_load_answer(words.bytes);
+    }, { args: ['ptr', 'u64', 'u32', 'u64'], returns: 'void' });
+    return trampoline;
+  }
+
+  /** Lets the page have the files it asks for. Returns whether it has everything. */
+  function pollLoaded(windowPointer) {
+    const out = new Words(16);   // the listeners of the events that loading fires call the engine, which uses OUT
+    if (S.mwt_window_poll_loaded(windowPointer, out.bytes) !== 0) throw exceptionFor(lastError());
+    return out.getU(0) !== 0;
+  }
+
+  /** Makes a window from a page's text: `{ window pointer, document wrapper }`. `load` is a loadHook, for a window that loads. */
   function createWindow(...args) { return withArgumentWords((IN) => createWindowWith(IN, ...args)); }
 
-  function createWindowWith(IN, html, url, contentType, { width = 800, height = 600, style = true, layout = style, animations = style } = {}) {
+  function createWindowWith(IN, html, url, contentType, { width = 800, height = 600, style = true, layout = style, animations = style, load = null } = {}) {
     const keep = [];
     put(IN, 0, 'str', html, null, keep);
     put(IN, 2, 'str', url, null, keep);
     IN.setInt(4, width); IN.setInt(5, height); IN.setInt(6, style ? 1 : 0); IN.setInt(9, animations ? 1 : 0); IN.setInt(10, layout ? 1 : 0);
     if (contentType) put(IN, 7, 'str', contentType, null, keep); else { IN.setInt(7, 0); IN.setInt(8, 0); }
+    IN.setInt(11, load ? Number(load.ptr) : 0);
     const stepId = tracer ? ++seq : null;
     const status = S.mwt_window_new(IN.bytes, OUT.bytes);
     if (status !== 0) throw exceptionFor(lastError());
@@ -1316,6 +1353,8 @@ function load(thunksPath, apiPath) {
     classes,
     staticHolders,
     createWindow,
+    loadHook,
+    pollLoaded,
     getComputedStyle,
     advance,
     windowNumber(name, windowPointer) { return S['mwt_window_' + name](windowPointer); },

@@ -222,7 +222,7 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 
 ### Running a page under Bun
 
-[`run.py`](../scripts/verify/wpt-bun/run.py) takes every testharness.js page of the directories that [`scope.tsv`](../tests/wpt/scope.tsv) marks `in`, except those the subset already reads without running them, and those WPT's own server must fill in (`.sub.` files). Each page runs in its own Bun process:
+[`run.py`](../scripts/verify/wpt-bun/run.py) takes every testharness.js page of the directories that [`scope.tsv`](../tests/wpt/scope.tsv) marks `in`, except those the subset already reads without running them, and those WPT's own server must fill in (`.sub.` files). The pages about loading style sheets, fonts and images get their files from the checkout and are filled in by the runner ([how](../tests/wpt/README.md#pages-that-load-files)). Each page runs in its own Bun process:
 
 - [`gen.py`](../scripts/verify/wpt-bun/gen.py) reads libmargen's C headers and writes a table of the whole C interface, and small C functions that Bun can call. [`runtime.js`](../scripts/verify/wpt-bun/runtime.js) builds the web API's classes from that table: `Element`, `Range`, `CSSStyleSheet` and the others, with the prototypes, conversions and exceptions WebIDL gives them. This layer exists for the tests. It is not the `margen` package for Bun.
 - [`page.js`](../scripts/verify/wpt-bun/page.js) parses the page in a Margen `Window`, makes that window and its document the globals of the page's scripts, and runs `testharness.js` and the page's own scripts in document order. Timers, `requestAnimationFrame` and the harness's timeout use a virtual clock, so a page that waits a second does not take one.
@@ -231,7 +231,7 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 **Which pages are enrolled.** A page is enrolled when it tested Margen. Two kinds of page did not:
 
 - **No test came to a result**, `PASS` or `FAIL`. The page needs something the window does not have before its first test (`customElements`, for example), or waits for a mouse.
-- **The engine was not under test.** The page's scripts never called it, so JavaScript alone gave the answers: whether a name exists, or what a class of Bun's does. Or the page is about something that Bun or the test layer supplies in place of the engine: `AbortController` and `AbortSignal` (`dom/abort/`), which `testharness.js` needs and which the C interface has only in part, and `document.fonts` (`css/css-font-loading/`), a stand-in with nothing to load.
+- **The engine was not under test.** The page's scripts never called it (nor, on a page about loading, did the engine ask for a file), so JavaScript alone gave the answers: whether a name exists, or what a class of Bun's does. Or the page is about something that Bun or the test layer supplies in place of the engine: `AbortController` and `AbortSignal` (`dom/abort/`), which `testharness.js` needs and which the C interface has only in part, and `document.fonts` (`css/css-font-loading/`), a stand-in with nothing to load.
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 

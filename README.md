@@ -125,7 +125,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Style | Works: selectors, the cascade, computed styles, and animations on a clock your program holds |
 | Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid, columns and form controls. After a change, only what changed is laid out again |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
-| Languages | The same API in Rust, C, C++, Python and Bun, from any thread. A `Window` gives the DOM, computed styles, positions and sizes, and animations. Focus, popovers and form validation work as in a browser. Drawing from a `Window` is next |
+| Languages | The same API in Rust, C, C++, Python and Bun, from any thread. A `Window` gives the DOM, computed styles, positions and sizes, and animations, and loads the style sheets, fonts and images your program supplies. Focus, popovers and form validation work as in a browser. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed for Linux on x86-64, not published |
 | Extras | The tree a screen reader reads, and restyling only what changed, both on their own from Rust. Fonts come bundled, so text measures the same on every machine |
 
@@ -164,7 +164,7 @@ Two results, which test different things and are not added together:
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
 | **All** | **33,034 of 35,268** | **93.7%** | **285,357 of 333,697** | **85.5%** | **32,733 of 41,488** | **78.9%** |
 
-Measured on 2026-12-28 at commit [`de274cf8`](https://github.com/Daftscientist/margen/commit/de274cf8055f668b067071df84e1098b3ed886c3), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-29 at commit [`6a339582`](https://github.com/Daftscientist/margen/commit/6a3395822dcc9ff0063f5e86df47c72e3e6b5240), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -198,9 +198,9 @@ Replayed on 2026-12-29 at commit [`f019ae87`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,175 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C175-536F0A?labelColor=181B17">
-  <img alt="1,305,581 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C305%2C581-536F0A?labelColor=181B17">
-  <img alt="counted on 2026-12-25" src="https://img.shields.io/badge/counted-2026--12--25-353C2D?labelColor=181B17">
+  <img alt="1,226 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C226-536F0A?labelColor=181B17">
+  <img alt="1,309,566 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C309%2C566-536F0A?labelColor=181B17">
+  <img alt="counted on 2026-12-28" src="https://img.shields.io/badge/counted-2026--12--28-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
 
@@ -223,7 +223,7 @@ Replayed on 2026-12-29 at commit [`f019ae87`](https://github.com/Daftscientist/m
 Your program is in charge, so Margen leaves these to you:
 
 - **Scripts.** There is no JavaScript engine. Your code does that job, through the same API.
-- **The network.** Margen never fetches anything. It asks your code for the bytes.
+- **The network.** Margen never fetches anything. With the `Load` engine it asks your code for the style sheets, fonts and images a page names ([how](docs/LOADING.md)).
 - **The window.** You own the window, the event loop and the clipboard. [How hosts fit in](docs/ARCHITECTURE.md#hosts-windows-and-platforms-stay-outside).
 
 Video, audio, WebGL, WebRTC, service workers and storage are not part of it.

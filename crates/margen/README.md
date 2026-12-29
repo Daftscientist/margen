@@ -90,13 +90,13 @@ C: `margen_window_new` with a `margen_window_init`, then the web API as `margen_
 |---|---|
 | The content: `html` (parsed as a browser parses a page; leave it out for an empty document to build with the DOM), `content_type` (`text/html`, `application/xhtml+xml` or `application/xml`) and `base_url` | `window.document`, a document made from it; relative URLs resolve against the base URL |
 | The settings of a browser window: `width` and `height` (the viewport in CSS pixels), `device_pixel_ratio`, `media_type` (`screen` or `print`), `color_scheme` (`light` or `dark`) | `inner_width`, `inner_height`, `device_pixel_ratio`; media queries, viewport units and `light-dark()` follow them |
-| The engines to run: `Style`, `Layout` and `Animations` (which both need `Style`) | `Style`: `get_computed_style(element)`, live: it follows changes to the document and its style sheets. `Layout`: where elements are (`get_bounding_client_rect`, `offset_top`), also live. `Animations`: CSS animations, transitions and `animate`, at the time of the window |
+| The engines to run: `Style`, `Layout` and `Animations` (which both need `Style`), and `Load` with your hook | `Style`: `get_computed_style(element)`, live: it follows changes to the document and its style sheets. `Layout`: where elements are (`get_bounding_client_rect`, `offset_top`), also live. `Animations`: CSS animations, transitions and `animate`, at the time of the window. `Load`: the page's style sheets, `@import`, fonts and images, each from your hook; `loaded()` waits for them |
 | Time, when you call `advance(ms)` | The animated values at that time, and the events of animations and transitions |
 | Calls of the web API | The DOM, the HTML elements, the CSS object model, the geometry of elements and the Web Animations API, as generated from WebIDL (some 1,700 functions); the [coverage report](../internal/margen-bindgen/COVERAGE.md) lists what each group has and what it leaves out |
 
 A setting the window refuses fails with the web's error for it: `TypeError` for an unknown colour scheme, `NotSupportedError` for `Layout` without `Style`. A member whose engine is not in the list fails with `NotSupportedError`, naming the engine to add.
 
-**Nothing is fetched and no script runs** ([DECISIONS.md](../../docs/DECISIONS.md), "fonts, style sheets and other resources, and scripts"). Style sheets, fonts and images named by URL are not loaded; inline `<style>`, `style` attributes and `data:` URLs apply. `<script>` elements stay in the document as inert elements, with their text, and `onclick` and the other handler attributes stay attributes. The window's own test checks all of this ([tests/window.rs](tests/window.rs)).
+**Nothing is fetched on its own and no script runs** ([DECISIONS.md](../../docs/DECISIONS.md), "fonts, style sheets and other resources, and scripts"). Without the `Load` engine, style sheets, fonts and images named by URL are not loaded; inline `<style>`, `style` attributes and `data:` URLs apply. With it, a function of yours answers each request ([docs/LOADING.md](../../docs/LOADING.md), tested in [tests/loading.rs](tests/loading.rs)). `<script>` elements stay in the document as inert elements, with their text, and `onclick` and the other handler attributes stay attributes. The window's own test checks all of this ([tests/window.rs](tests/window.rs)).
 
 ## The languages
 
@@ -132,7 +132,7 @@ The engine is WebKit's C++, so building this crate from the repository takes a l
 **Planned** (each listed with its owner in [docs/STUBS.md](../../docs/STUBS.md), "Bindings on the real engine"):
 
 - The output functions `boxes`, `record` and `rasterize`, when the painting crates join the window.
-- The `Load` engine, through which the host loads a page's style sheets, fonts and images (today nothing is loaded, the decided default), and a choice of `fonts` (today the bundled ones).
+- A choice of `fonts` (today the bundled ones, and those a page loads with `@font-face` through the `Load` engine).
 - One package per crate, as the design asks; today `margen` holds everything.
 - Windows and macOS packages of the library. The crate builds it there and its tests pass ([docs/PLATFORMS.md](../../docs/PLATFORMS.md)), on Windows only with [a linker option](../../docs/PLATFORMS.md#the-linker-option-on-windows) that you set; no package or other language uses those builds yet.
 
