@@ -602,9 +602,7 @@ types/SameObject-identity.html	81/81
 	+	wmvo
 	+	y9rKcIW
 types/elements/SVGGeometryElement-rect.svg	3/3	1jVRKRvUjwmn
-types/scripted/SVGAngle-valueAsString.html	2/4	R6BOuU7R
-	F	Reflected marker orient … round-trips~T3-b
-	F	SVGAngle clamps overflow…alueAsString~y1lw
+types/scripted/SVGAngle-valueAsString.html	4/4	R6BOT3-buU7Ry1lw
 types/scripted/SVGAnimatedAngle-initial-values.html	2/2	5AZYir58
 types/scripted/SVGAnimatedAngle.html	1/1	Jhod
 types/scripted/SVGAnimatedBoolean.html	1/1	JJXo
