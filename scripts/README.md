@@ -95,6 +95,8 @@ These write committed files. Run them only when the input changes.
 
 These all need the reference build. The normal checks before asking for review are the short list in [CONTRIBUTING.md](../CONTRIBUTING.md#changing-engine-code); the scripts here are for changes to `webkit/` that affect rendering.
 
+`check-quick.sh`, `check-full.sh` and [`check-phase1.sh`](check-phase1.sh) configure CMake on `webkit/` alone, which no longer holds the whole engine. So they build only the tree as it was before the crates ([CONTRIBUTING.md](../CONTRIBUTING.md#checks)); on today's tree the engine job runs the tests.
+
 | Script | What it checks | When to run it |
 |---|---|---|
 | [check-quick.sh](check-quick.sh) | The reference-build check: conflict markers, the reference build itself, the G1 to G3 gates, the one-owner check, the quick reftest sample and the feature tests, all against the golden lists. | For changes to `webkit/` that affect rendering. |
