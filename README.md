@@ -122,7 +122,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Part | Today |
 |---|---|
 | Document | Done: parse, search, change and write HTML, on its own |
-| Style | Works: selectors, the cascade, computed styles, and animations on a clock your program holds |
+| Style | Done, except what needs a laid-out page: selectors, the cascade and computed styles. Animations run on a clock your program holds |
 | Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet, and [some pages stop the program](docs/KNOWN-ISSUES.md) (KI-72) |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
 | Languages | The same API in Rust, C, C++, Python and Bun, from any thread. A `Window` gives the DOM, computed styles, positions and sizes, and animations, and loads the style sheets, fonts and images your program supplies. Focus, popovers and form validation work as in a browser. Drawing from a `Window` is next |
@@ -200,7 +200,7 @@ Replayed on 2026-12-29 at commit [`7e914dd7`](https://github.com/Daftscientist/m
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
   <img alt="1,353 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C353-536F0A?labelColor=181B17">
-  <img alt="1,317,081 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C317%2C081-536F0A?labelColor=181B17">
+  <img alt="1,317,084 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C317%2C084-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
