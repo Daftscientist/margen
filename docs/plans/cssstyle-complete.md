@@ -37,7 +37,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | `.foo-*` rules are checked for every element | STUBS "Selectors" | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): it is only about speed, and the bucket would cost every other page |
 | `:has-slotted()` does not restyle | STUBS "Selectors" | **Fixed**: it does; there was no test. Tests: `tests/shadow.rs`. That a slot with only an empty slot matches is `domtree`'s (`SelectorChecker.cpp`), package `document-crates` |
 | `:visited` inside `:is()` in the prelude of `@scope` never matches | STUBS "Selectors" | **Fixed.** Tests: `tests/style.rs` |
-| A script test about `2ch`, one about invalid registered values, and the font unit cycles | KNOWN-ISSUES KI-19, KI-22, KI-24 | Open for KI-22 and KI-24. KI-19 is left out: the page expects a font that is not in the test fonts |
+| A script test about `2ch`, one about invalid registered values, and the font unit cycles | KNOWN-ISSUES KI-19, KI-22, KI-24 | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): KI-19 wants a font that is not among the test fonts, KI-22 an older specification, and KI-24 fractions that a font does not keep |
 
 ## The script tests
 

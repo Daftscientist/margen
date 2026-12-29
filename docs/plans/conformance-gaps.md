@@ -340,7 +340,7 @@ Groups 380 to 395 do the same for the script tests of animations, transitions an
 
 ## Script tests of style
 
-Groups 430 to 453 do the same for the script tests of style (custom properties, the cascade, values, selectors, media queries). [gaps/script-style.md](gaps/script-style.md) has the counts, the causes and the owners.
+Groups 430 to 454 do the same for the script tests of style (custom properties, the cascade, values, selectors, media queries). [gaps/script-style.md](gaps/script-style.md) has the counts, the causes and the owners.
 
 ## By stage
 

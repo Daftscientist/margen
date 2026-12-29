@@ -75,7 +75,7 @@ There is no box tree here. Style is resolved on demand, element by element, as `
 - The properties of animations and transitions. [`animtimeline`](../animtimeline/README.md) runs them.
 - The environment itself, set by the host and changeable at any time: a dark colour scheme (`color-scheme: light dark`, `light-dark()` and the system colours follow it), the print media type, page zoom, the device pixel ratio, contrast, reduced motion, forced colours, and one or two pointing devices.
 - Shadow roots: their `<style>` elements and adopted sheets, `:host`, `::slotted()`, `::part()` and exported parts, and inheritance through slots.
-- `@scope`, custom functions (`@function`), and the functions that are replaced before a value is parsed: `var()`, `env()`, `attr()`, `if()` and `inherit()`.
+- `@scope`, custom functions (`@function`), and the functions that are replaced before a value is parsed: `var()`, `env()`, `attr()` and `if()`.
 - Edits made only through the CSSOM (`insertRule`, `deleteRule`, a rule's `style` setters, an element's `style`, disabling a sheet): styles already computed are resolved again on their next read.
 - Changes to the tree and to `<style>` text: styles already computed are resolved again on their next read.
 - The CSS object model, on WebKit's own objects:
@@ -96,7 +96,7 @@ There is no box tree here. Style is resolved on demand, element by element, as `
 | Container size queries, anchor positioning and `position-try` | The same package: they need a laid-out box, so today a size query does not match. Style queries work |
 | `CSSStyleSheet.replace()`, and the files that style asks for: `<link>` and `@import` sheets, web fonts, background images | The package `loader-2`. Until then nothing is fetched: a `<link rel=stylesheet>` has no sheet, a web font never arrives and the family list falls back. A constructed sheet drops `@import`, as on the web |
 | `:hover`, `:active` and the other states that follow the events of a pointer | The planned `pagerun` |
-| `random()` in custom properties, `random-item()` and `ident()` | The parser, [`cssparse`](../cssparse/README.md), and the list of features that are on (package `crate-settings`) |
+| `inherit()`, `ident()`, `random-item()`, `random()` in custom properties, and a name in `var()` that comes from another function | The parser, [`cssparse`](../cssparse/README.md), and the list of features that are on (package `crate-settings`) |
 | Methods on a `Window` and a `Document` | [`margen`](../margen/README.md). Here they are functions of `cssstyle::cssom` that take the element or document, with the web's names |
 
 The precise limits, and why each exists, are in [docs/STUBS.md](../../docs/STUBS.md) ("cssstyle"); the plan for the rest is in [docs/plans/cssstyle.md](../../docs/plans/cssstyle.md).

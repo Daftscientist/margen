@@ -81,56 +81,56 @@ The table is made by [script-style-groups.py](script-style-groups.py) from the r
 
 ### 440
 
-**Properties of `::first-line` and `::first-letter`.** `getComputedStyle()` gives every property that the page set, and only some apply to these pseudo-elements.
+**Properties of `::first-line` and `::first-letter`.** Fixed: only the properties that the specification lists for them apply.
 
 ### 441
 
-**Highlights.** `::selection`, `::highlight()` and the others inherit from the same highlight of the parent element.
+**Highlights.** Fixed: `::selection`, `::highlight()` and the others inherit from the same highlight of the parent element, and `currentcolor` in one is the colour of the element.
 
 ### 442
 
-**`@scope`.** An implicit `@scope` in a constructed sheet has no owner element, so its rules never match.
+**`@scope`.** Fixed: an implicit `@scope`, nested scopes, and visited links as roots and limits. The tests with a constructed sheet are in [430](#430).
 
 ### 443
 
-**Substitution functions.** The name in `var()` can come from another function, and a fallback in `{}` stands for what is inside the braces.
+**Substitution functions.** The name in `var()` can come from another function, and a fallback in `{}` stands for what is inside the braces. `cssstyle` replaces both; the parser rejects them first.
 
 ### 444
 
-**`inherit()` and `ident()`.** Two functions of CSS Values 5.
+**`inherit()` and `ident()`.** Two functions of CSS Values 5. The parser does not have them. `cssstyle` can replace `inherit()` when it does.
 
 ### 445
 
-**Custom functions.** A font-relative unit in a typed parameter of `@function` computes to 0, and a parameter's type does not reach the nested calls.
+**Custom functions.** Fixed: units, typed parameters, and the types of the functions that call each other.
 
 ### 446
 
-**`AccentColor`.** The keyword gives the platform's colour, and the tests want the element's `accent-color`. The other system colours of the group come from the Adwaita theme.
+**System colours of form controls.** `AccentColor` is fixed: it is the element's `accent-color`. What is left compares `Field` and `ButtonFace` with the colours that a text field and a colour picker have. Those come from the user agent's style sheet, `html.css`, which `domtree` holds: it gives a text field `Canvas`, and the picker no colours of its own.
 
 ### 447
 
-**An empty custom property.** `--x:;` is written as one space, so that it differs from a property that is not there.
+**An empty custom property.** `--x:;` is written as one space, so that it differs from a property that is not there. `getComputedStyle()` does so; a declaration block is the parser's.
 
 ### 448
 
-**Font-relative units** in the properties of the font itself and in style queries.
+**Font-relative units** in the properties of the font itself, on the root element and in style queries. Fixed. Three pages also need a font file, and are in [434](#434).
 
 ### 449
 
-**`random()` and `random-item()`.**
+**`random()` and `random-item()`.** `random()` works in the properties of CSS. In a custom property the parser refuses it, because it does not keep the name that a random number is shared by. The keywords that say who shares a number (`property-scoped`, `property-index-scoped`) are of a newer draft than the parser's. `random-item()` is off by default, and the list of features is one for all crates.
 
 ### 450
 
-**Registered custom properties.**
-
-### 451
-
-**Layers in adopted sheets.**
+**Registered custom properties.** Fixed: units, cycles, and values that depend on the element.
 
 ### 452
 
-**Shadow trees and selectors.** Matching and restyling of `:has-slotted()` and `:host`, and the edges of `.foo-*` and `:lang()`.
+**`:has-slotted`.** It looks at the nodes assigned to a slot. The specification means the flattened ones, so a slot that holds only an empty slot does not match. The matching is in `domtree` (`SelectorChecker.cpp`).
 
 ### 453
 
-**Single tests**, each with a cause of its own.
+**Single tests**, each with a cause of its own. Fixed.
+
+### 454
+
+**Left out.** The tests expect something else than the current specification, or than a decision of Margen: default values of SVG 1.1, `@property` in a shadow tree, `sibling-index()` in a rule from outside, `:has-slotted()` with a selector, exact fractions in the properties of a font, and `currentcolor` in an inherited `color-mix()`. The reasons are in [DECISIONS.md](../../DECISIONS.md) (2026-12-28, "cssstyle is complete").
