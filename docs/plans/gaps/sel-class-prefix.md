@@ -47,6 +47,7 @@ Done. 24 of 24 tests pass, no regression. The cause was as the brief says: `.foo
 - Parser (`CSSSelectorParser.cpp`, `consumeClass`): a class name that ends with `-` followed directly by the delimiter `*` makes a prefix selector; `.foo*`, `.foo-**` and `.foo- *` (a class, a descendant combinator and `*`) are not one.
 - Selector data and serialization (`CSSSelector.h`, `CSSSelector.cpp`): the value is the prefix, the text is `.foo-*`, the specificity is that of a class.
 - Matching (`SelectorChecker.cpp`): an element matches when one of its class names starts with the prefix. It works inside `:is()`, `:not()` and `:has()` like any other simple selector.
+  **Changed by `document-crates` (2026-12-25):** something has to follow the prefix, so `.foo-*` matches `foo-bar`, and neither `foo-` nor `foo--bar` ([DECISIONS.md](../../DECISIONS.md)).
 - Tests: `class_prefix_selectors_are_parsed_and_serialized` in `crates/cssparse/tests/parse.rs` and `class_prefix_selector_matches_the_start_of_a_class_name` in `crates/domtree/tests/tree.rs`.
 
 Step 2 of the brief (invalidation) was not done by this package: `RuleFeature.cpp` and `RuleSet.cpp` are in `cssstyle`, outside its paths.

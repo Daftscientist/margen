@@ -165,7 +165,11 @@ class Engine(Common):
 
     def test_overloads_and_optional_arguments(self):
         field = self.document.query_selector("input")
-        field.value = "one"   # set, not only written in the page: see docs/STUBS.md, "setRangeText"
+        written = self.document.create_element("input")   # a control whose text is only in the markup, and that was never shown
+        written.set_attribute("value", "one")
+        written.set_range_text("X", 0, 1)
+        self.assertEqual(written.value, "Xne")
+        field.value = "one"
         field.set_selection_range(0, 0)
         field.set_range_text("two")
         self.assertEqual(field.value, "twoone")
