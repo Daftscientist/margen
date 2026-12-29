@@ -283,6 +283,27 @@ static void test_record_and_replay(void)
     margen_load_hook_release(inner);
 }
 
+/* A hook that answers every request three times, each time in another way. */
+static void eager(void* user_data, const margen_load_request* request, margen_load_reply* reply)
+{
+    (void)user_data;
+    (void)request;
+    margen_load_reply_send(reply, margen_load_response_new(204));
+    margen_load_reply_send(reply, margen_load_response_new(500));
+    margen_load_reply_fail(reply, MARGEN_LOAD_ERROR_NETWORK, s("again"));
+    margen_load_reply_drop(reply);
+}
+
+static void test_only_the_first_answer_counts(void)
+{
+    margen_load_hook* hook = margen_load_hook_new(eager, NULL, NULL);
+    margen_load_outcome* outcome = fetch(hook, "https://example.com/style.css", MARGEN_LOAD_KIND_STYLE);
+    CHECK(margen_load_outcome_ok(outcome));
+    CHECK(margen_load_response_status(margen_load_outcome_response(outcome)) == 204);
+    margen_load_outcome_free(outcome);
+    margen_load_hook_release(hook);
+}
+
 int margen_loader_c_tests(void)
 {
     failures = 0;
@@ -292,5 +313,6 @@ int margen_loader_c_tests(void)
     test_loader_without_a_hook_refuses();
     test_controls();
     test_record_and_replay();
+    test_only_the_first_answer_counts();
     return failures;
 }

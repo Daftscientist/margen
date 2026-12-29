@@ -3,9 +3,10 @@
 //! A response cache that windows can share.
 
 use alloc::collections::BTreeMap;
-use alloc::rc::Rc;
 use alloc::string::String;
-use core::cell::RefCell;
+use alloc::sync::Arc;
+
+use margen_platform::Mutex;
 
 use crate::request::{Request, Response};
 
@@ -15,9 +16,15 @@ use crate::request::{Request, Response};
 /// It keeps `GET` responses with a 2xx status, except those marked `Cache-Control: no-store`, for as long as the
 /// cache lives: it is meant for one batch of pages, not as a browser's HTTP cache (no expiry, no revalidation). A
 /// size limit drops the oldest responses first.
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct Cache {
-    inner: Rc<RefCell<Store>>,
+    inner: Arc<Mutex<Store>>,
+}
+
+impl Default for Cache {
+    fn default() -> Cache {
+        Cache { inner: Arc::new(Mutex::new(Store::default())) }
+    }
 }
 
 #[derive(Default)]
@@ -37,13 +44,13 @@ impl Cache {
     /// An empty cache holding at most `max_bytes` of response bodies.
     pub fn with_limit(max_bytes: u64) -> Cache {
         let cache = Cache::default();
-        cache.inner.borrow_mut().max_bytes = Some(max_bytes);
+        cache.inner.lock().max_bytes = Some(max_bytes);
         cache
     }
 
     /// The response kept for `request`, if any.
     pub fn get(&self, request: &Request) -> Option<Response> {
-        self.inner.borrow().entries.get(&request.key()).map(|(_, response)| response.clone())
+        self.inner.lock().entries.get(&request.key()).map(|(_, response)| response.clone())
     }
 
     /// Keeps `response` for `request` if it may be kept (see [`Cache`]). Returns whether it was kept.
@@ -52,7 +59,7 @@ impl Cache {
             return false;
         }
         let size = response.body.len() as u64;
-        let mut store = self.inner.borrow_mut();
+        let mut store = self.inner.lock();
         if store.max_bytes.is_some_and(|max| size > max) {
             return false;
         }
@@ -77,7 +84,7 @@ impl Cache {
 
     /// How many responses are kept.
     pub fn len(&self) -> usize {
-        self.inner.borrow().entries.len()
+        self.inner.lock().entries.len()
     }
 
     pub fn is_empty(&self) -> bool {
@@ -86,12 +93,12 @@ impl Cache {
 
     /// The bytes of the kept bodies.
     pub fn bytes(&self) -> u64 {
-        self.inner.borrow().bytes
+        self.inner.lock().bytes
     }
 
     /// Forgets every response.
     pub fn clear(&self) {
-        let mut store = self.inner.borrow_mut();
+        let mut store = self.inner.lock();
         store.entries.clear();
         store.bytes = 0;
     }

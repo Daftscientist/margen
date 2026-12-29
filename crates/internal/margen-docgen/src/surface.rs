@@ -73,6 +73,9 @@ impl Surface {
         if read("crates/internal/margen-abi/include/margen/abi.h")?.contains(&signature) {
             s.add(Lang::C, "Window", "batch", Declaration { name: run.into(), signature, home: String::new(), setter: false });
         }
+        for (lang, interface, member, declaration) in crate::loading::declarations(root)? {
+            s.add(lang, interface, member, declaration);
+        }
         s.type_declarations(Lang::Rust, &read("crates/domtree/webapi/rust/dom.rs")?);
         s.type_declarations(Lang::Rust, &read("crates/boxlayout/webapi/rust/cssom_view.rs")?);
         s.type_declarations(Lang::Rust, &read("crates/animtimeline/webapi/rust/web_animations.rs")?);
@@ -370,6 +373,12 @@ impl Surface {
             ("batch", "batch"),
             ("advance", "advance"),
             ("pointer", "pointer"),
+            ("loaded", "loaded"),
+            ("pollLoaded", "poll_loaded"),
+            ("eventTarget", "event_target"),
+            ("addEventListener", "add_event_listener"),
+            ("removeEventListener", "remove_event_listener"),
+            ("dispatchEvent", "dispatch_event"),
         ];
         let constructor = match lang {
             Lang::Rust => text.contains("pub fn new(init: WindowInit)").then_some(("Window::new", "fn new(init: WindowInit) -> Result<Window, DomException>")),
@@ -401,6 +410,7 @@ impl Surface {
                         (snake.to_string(), if whole { line.replace(") const", ")") } else { head.to_string() })
                     }
                     Lang::Python => match line.strip_prefix(&format!("def {snake}(self"))?.split_once(") -> ")? {
+                        ("", "None:") => (snake.to_string(), format!("{snake}() -> None")),
                         ("", ty) => (snake.to_string(), format!("{snake}: {}", ty.trim_end_matches(':'))),
                         (arguments, ty) => (snake.to_string(), format!("{snake}({}) -> {}", arguments.trim_start_matches(", "), ty.trim_end_matches(':'))),
                     },
@@ -415,8 +425,10 @@ impl Surface {
                 self.add(lang, "Window", web, Declaration { name, signature, home: String::new(), setter: false });
             }
         }
-        if lang == Lang::Python && text.contains("async def batch_async(") {
-            self.awaitable_form(lang, "Window", "batch_async", "_async");
+        for name in ["batch_async", "loaded_async"] {
+            if lang == Lang::Python && text.contains(&format!("async def {name}(")) {
+                self.awaitable_form(lang, "Window", name, "_async");
+            }
         }
     }
 }

@@ -468,3 +468,148 @@ function animationEffectUpdateTiming(window) {
   // [example end]
   show_finished();
 }
+
+const html = '<link rel=stylesheet href="https://example.com/a.css"><h1>Hello</h1>';
+const answer = () => new Response("h1 { color: green }", { headers: { "content-type": "text/css" } });
+const openPage = (hook) => new Window({ html, engines: [new Style(), new Load(hook)] });
+
+async function windowLoaded() {
+  const window = openPage(answer);
+  // [example Window.loaded]
+  await window.loaded();
+  const state = window.document.readyState;
+  show_text("state", state);
+  // [example end]
+  show_finished();
+}
+
+async function windowAddEventListener() {
+  const window = openPage(answer);
+  const seen = [];
+  // [example Window.addEventListener]
+  window.addEventListener("load", (event) => seen.push(event.type));
+  await window.loaded();
+  // [example end]
+  show_texts("seen", seen);
+  show_finished();
+}
+
+function windowRemoveEventListener(window) {
+  const seen = [];
+  // [example Window.removeEventListener]
+  const listener = (event) => seen.push(event.type);
+  window.addEventListener("load", listener);
+  window.removeEventListener("load", listener);
+  window.dispatchEvent(new Event("load"));
+  show_count("seen", seen);
+  // [example end]
+  show_finished();
+}
+
+function windowDispatchEvent(window) {
+  // [example Window.dispatchEvent]
+  window.addEventListener("save", (event) => event.preventDefault());
+  const allowed = window.dispatchEvent(new Event("save", { cancelable: true }));
+  show_flag("allowed", allowed);
+  // [example end]
+  show_finished();
+}
+
+async function loadConstructor() {
+  // [example Load.constructor]
+  function answer(request) {
+    if (!request.url.endsWith("/a.css")) return new Response(null, { status: 404 });
+    return new Response("h1 { color: green }", { headers: { "content-type": "text/css" } });
+  }
+
+  const html = '<link rel=stylesheet href="https://example.com/a.css"><h1>Hello</h1>';
+  const window = new Window({ html, engines: [new Style(), new Load(answer)] });
+  await window.loaded();
+  const color = window.getComputedStyle(window.document.querySelector("h1")).color;
+  show_text("color", color);
+  // [example end]
+  show_finished();
+}
+
+async function controlsConstructor() {
+  // [example Controls.constructor]
+  const controls = new Controls(answer, { allow: [{ host: "*.my-site.example" }], limits: { requests: 100 } });
+  const window = new Window({ html, engines: [new Style(), new Load(controls)] });
+  await window.loaded();
+  const reason = controls.log[0].errorKind;
+  show_text("reason", reason);
+  // [example end]
+  show_finished();
+}
+
+async function controlsLog() {
+  const controls = new Controls(answer);
+  const window = openPage(controls);
+  // [example Controls.log]
+  await window.loaded();
+  const entry = controls.log[0];
+  const url = entry.url;
+  const status = entry.status;
+  show_text("url", url);
+  show_whole("status", status);
+  // [example end]
+  show_finished();
+}
+
+async function recordingConstructor() {
+  // [example Recording.constructor]
+  const recording = new Recording();
+  const window = new Window({ html, engines: [new Style(), new Load(new Controls(answer, { record: recording }))] });
+  await window.loaded();
+  const answers = recording.size;
+  show_whole("answers", answers);
+  // [example end]
+  show_finished();
+}
+
+async function makeRecording() {
+  const recording = new Recording();
+  await openPage(new Controls(answer, { record: recording })).loaded();
+  return recording;
+}
+
+async function recordingSave() {
+  const recording = await makeRecording();
+  // [example Recording.save]
+  await Bun.write("page.recording", recording.save());
+  // [example end]
+  show_finished();
+}
+
+async function recordingLoad() {
+  const bytes = (await makeRecording()).save();
+  // [example Recording.load]
+  const recording = Recording.load(bytes);
+  const answers = recording.size;
+  show_whole("answers", answers);
+  // [example end]
+  show_finished();
+}
+
+async function recordingReplay() {
+  const recording = await makeRecording();
+  // [example Recording.replay]
+  const window = new Window({ html, engines: [new Style(), new Load(recording.replay())] });
+  await window.loaded();
+  const color = window.getComputedStyle(window.document.querySelector("h1")).color;
+  show_text("color", color);
+  // [example end]
+  show_finished();
+}
+
+async function cacheConstructor() {
+  // [example Cache.constructor]
+  const cache = new Cache(10_000_000);
+  await new Window({ html, engines: [new Load(new Controls(answer, { cache }))] }).loaded();
+  const controls = new Controls(answer, { cache });
+  await new Window({ html, engines: [new Load(controls)] }).loaded();
+  const fromCache = controls.log[0].fromCache;
+  show_flag("fromCache", fromCache);
+  // [example end]
+  show_finished();
+}

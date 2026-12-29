@@ -2,19 +2,33 @@
 title: Load files
 group: Tasks
 order: 8
-summary: Bring your own HTML from a file or the web.
-short: Margen never opens files or the network. Python does, and hands over the text.
-search: open, read, download, image, css, stylesheet
+summary: Answer what a page asks for, and bring your own HTML.
+short: Margen never opens files or the network. It asks a function of yours for each file a page needs.
+search: open, read, download, image, css, stylesheet, font, fetch, hook, Load, Response, Request, Controls, Limits, Rule
 ---
 
+{{program load-page}}
+
+The file `theme.css` holds `h1 { color: seagreen }`. [Loading](../loading.md) explains the idea.
+
+## Your function
+
+It gets a request with `url`, `kind` (`"style"`, `"font"` or `"image"`) and `headers`. It returns a `Response` with status, headers and body, from any HTTP client you like.
+
+If it raises an error, that file fails and the page goes on. The error goes to `sys.unraisablehook`.
+
+## With asyncio
+
+{{program load-async}}
+
+Many requests then run at once. A coroutine function also works with plain {{Window.loaded}} when no event loop is running.
+
+## Rules and limits
+
+{{program load-rules}}
+
+`Controls` also takes a `Cache` that windows share, and a `Recording` to play back later. Private and local addresses are refused unless you allow them.
+
+## Open a page from a file
+
 {{program read-file}}
-
-## From the web
-
-Use any HTTP library. Pass the text as `html`, and the address as `base_url`. Short links in the page then have something to start from.
-
-## Styles
-
-{{program load-styles}}
-
-Margen does not fetch the files a `<link>` names, so put each in a `<style>`. [Loading files](../loading.md) tells you why.

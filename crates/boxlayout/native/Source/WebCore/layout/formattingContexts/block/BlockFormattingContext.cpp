@@ -216,13 +216,15 @@ void BlockFormattingContext::computeOutOfFlowHorizontalGeometry(const Box& layou
 
     auto containingBlockWidth = constraints.horizontal.logicalWidth;
     auto horizontalGeometry = compute({ });
-    if (auto maxWidth = formattingGeometry().computedMaxWidth(layoutBox, containingBlockWidth)) {
+    // The size of a replaced box has its minimum and maximum applied already (FormattingGeometry::usedReplacedContentSize), here
+    // and in the functions below.
+    if (auto maxWidth = layoutBox.isReplacedBox() ? std::nullopt : formattingGeometry().computedMaxWidth(layoutBox, containingBlockWidth)) {
         auto maxHorizontalGeometry = compute(maxWidth);
         if (horizontalGeometry.contentWidthAndMargin.contentWidth > maxHorizontalGeometry.contentWidthAndMargin.contentWidth)
             horizontalGeometry = maxHorizontalGeometry;
     }
 
-    if (auto minWidth = formattingGeometry().computedMinWidth(layoutBox, containingBlockWidth)) {
+    if (auto minWidth = layoutBox.isReplacedBox() ? std::nullopt : formattingGeometry().computedMinWidth(layoutBox, containingBlockWidth)) {
         auto minHorizontalGeometry = compute(minWidth);
         if (horizontalGeometry.contentWidthAndMargin.contentWidth < minHorizontalGeometry.contentWidthAndMargin.contentWidth)
             horizontalGeometry = minHorizontalGeometry;
@@ -244,13 +246,13 @@ void BlockFormattingContext::computeOutOfFlowVerticalGeometry(const Box& layoutB
 
     auto containingBlockHeight = constraints.vertical.logicalHeight;
     auto verticalGeometry = compute({ });
-    if (auto maxHeight = formattingGeometry().computedMaxHeight(layoutBox, containingBlockHeight)) {
+    if (auto maxHeight = layoutBox.isReplacedBox() ? std::nullopt : formattingGeometry().computedMaxHeight(layoutBox, containingBlockHeight)) {
         auto maxVerticalGeometry = compute(maxHeight);
         if (verticalGeometry.contentHeightAndMargin.contentHeight > maxVerticalGeometry.contentHeightAndMargin.contentHeight)
             verticalGeometry = maxVerticalGeometry;
     }
 
-    if (auto minHeight = formattingGeometry().computedMinHeight(layoutBox, containingBlockHeight)) {
+    if (auto minHeight = layoutBox.isReplacedBox() ? std::nullopt : formattingGeometry().computedMinHeight(layoutBox, containingBlockHeight)) {
         auto minVerticalGeometry = compute(minHeight);
         if (verticalGeometry.contentHeightAndMargin.contentHeight < minVerticalGeometry.contentHeightAndMargin.contentHeight)
             verticalGeometry = minVerticalGeometry;
@@ -499,7 +501,7 @@ void BlockFormattingContext::computeHeightAndMargin(const ElementBox& layoutBox,
     };
 
     auto contentHeightAndMargin = compute({ });
-    if (auto maxHeight = formattingGeometry().computedMaxHeight(layoutBox)) {
+    if (auto maxHeight = layoutBox.isReplacedBox() ? std::nullopt : formattingGeometry().computedMaxHeight(layoutBox)) {
         if (contentHeightAndMargin.contentHeight > *maxHeight) {
             auto maxHeightAndMargin = compute(maxHeight);
             // Used height should remain the same.
@@ -508,7 +510,7 @@ void BlockFormattingContext::computeHeightAndMargin(const ElementBox& layoutBox,
         }
     }
 
-    if (auto minHeight = formattingGeometry().computedMinHeight(layoutBox)) {
+    if (auto minHeight = layoutBox.isReplacedBox() ? std::nullopt : formattingGeometry().computedMinHeight(layoutBox)) {
         if (contentHeightAndMargin.contentHeight < *minHeight) {
             auto minHeightAndMargin = compute(minHeight);
             // Used height should remain the same.
