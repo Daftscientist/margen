@@ -76,7 +76,7 @@ fn measure(kind: &str) {
         let style = window.get_computed_style(&window.document().query_selector("#r1000 p").unwrap().unwrap(), None).unwrap();
         style.get_property_value("color").unwrap()
     };
-    if engines.contains(&Engine::Style) {
+    if !engines.is_empty() {
         println!("{kind}: make a window and read one color {:.2}", time(7, |_| drop(first_color(&window(engines)))));
         println!(
             "{kind}: make a window and read the color of every paragraph {:.2}",
@@ -100,7 +100,7 @@ fn measure(kind: &str) {
     let kept = window(engines);
     let rows = all(&kept, ".row");
     let last = HtmlElement::downcast(rows.last().unwrap()).unwrap();
-    if engines.contains(&Engine::Layout) {
+    if engines.iter().any(|engine| matches!(engine, Engine::Layout)) {
         println!("{kind}: make a window and read one position {:.2}", time(7, |_| {
             let window = window(engines);
             let row = HtmlElement::downcast(&window.document().query_selector("#r1000").unwrap().unwrap()).unwrap();
