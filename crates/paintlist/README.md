@@ -56,7 +56,7 @@ cargo test -p paintlist
 
 **Planned:**
 
-- Recording a page in a program built from the crates. It waits for [`paintcompose`](../paintcompose/README.md) to build on its own, and for the `Window` of the [`margen`](../margen/README.md) crate to get its `Layout` engine, which is where `record` becomes a call in Rust, C, C++, Python and Bun. Simple pages (blocks, text, floats, borders, positioned boxes) go through [`boxpaint`](../boxpaint/README.md) today: [`examples/html-to-png`](../../examples/html-to-png/README.md) records its drawing commands into a display list.
+- Recording a page in a program built from the crates. It waits for [`paintcompose`](../paintcompose/README.md) to build on its own. Then `record` can be added to the `Window` of the [`margen`](../margen/README.md) crate, as a call in Rust, C, C++, Python and Bun. Simple pages (blocks, text, floats, borders, positioned boxes) go through [`boxpaint`](../boxpaint/README.md) today: [`examples/html-to-png`](../../examples/html-to-png/README.md) records its drawing commands into a display list.
 - The Rust API for form controls, filters and image buffers. The models and the filter graph are here and image buffers record lists, but the Rust API does not offer them yet. Their painting is `pixpaint`'s.
 - Drawable images straight from decoded frames, and colour spaces read from image profiles, which need a backend.
 - Paths made of rectangles, rounded rectangles, ellipses and arcs, which need a backend to be walked, transformed or hit-tested.

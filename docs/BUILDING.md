@@ -69,7 +69,7 @@ To use it from a fork, enable Actions on the fork and keep its `main` up to date
 MARGEN_BUILD_SYSTEM=windows scripts/margen-build cssparse htmlparse
 ```
 
-macOS and Windows have no container image to build in, so [`scripts/gha-build/system.sh`](../scripts/gha-build/system.sh) installs the compiler and the libraries on the runner first, and the same [`crates.sh`](../scripts/gha-build/crates.sh) runs after it. What works on each system is in [PLATFORMS.md](PLATFORMS.md). With [Depot](#depot-optional) only `linux` works.
+macOS and Windows have no container image to build in, so [`scripts/gha-build/system.sh`](../scripts/gha-build/system.sh) installs the compiler and the libraries on the runner first, and the same [`crates.sh`](../scripts/gha-build/crates.sh) runs after it. What works on each system is in [PLATFORMS.md](PLATFORMS.md).
 
 ### What becomes public
 
@@ -142,6 +142,7 @@ Both build through the same remote build workflow, on GitHub-hosted runners with
 
 Margen's builds used [Depot](https://depot.dev) until its trial ended on 2026-12-22. The scripts still support it for anyone with their own Depot account: install the Depot CLI, run `depot login` and `depot init`, and set `MARGEN_BUILDER=depot`.
 
+- On Depot, `margen-build` builds for `linux` only.
 - `margen-build` and `margen-engine` pick Depot when `MARGEN_BUILDER` is not set and a Depot login is set up, and run again on GitHub Actions if Depot gives no result.
 - These run on Depot only: `margen-bindings`, `margen-vendor`, `margen-sanitize`, `margen-fuzz`, `verify/wpt-bun/margen-wpt-bun` and `distribution/dry-run`. Without Depot, open a pull request or start the matching workflow on GitHub. `margen-vendor`'s syntax check has no workflow: build the crate or the engine instead.
 - The [engine workflow](../.github/workflows/engine.yml) still uses Depot first when the repository has its secret (`DEPOT_TOKEN`) and variable (`DEPOT_PROJECT`). This repository has none.

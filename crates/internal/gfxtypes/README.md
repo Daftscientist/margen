@@ -17,7 +17,7 @@ Before anything is laid out or drawn, WebKit describes it in a handful of small 
 | An easing curve or spring and a time | The progress value |
 | A `preserveAspectRatio`, a view box and a viewport | The view box transform |
 
-Colour space objects for image buffers and CSS colour parsing are not here: they stay in [`cssparse`](../../cssparse/README.md) and `webkit/` for now ([docs/DECISIONS.md](../../../docs/DECISIONS.md), "gfxtypes, the graphics value types crate").
+It also holds the colour space objects that image buffers use (`DestinationColorSpace`). Reading colours from CSS text is not here: that is [`cssparse`](../../cssparse/README.md).
 
 ## Rust API
 
