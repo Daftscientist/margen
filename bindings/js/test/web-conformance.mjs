@@ -28,8 +28,9 @@ let logged = [];
 
 /**
  * A callback of the suite writes its name and what it was called with. One that runs tasks asks the window to, which must
- * fail, and writes the error's name; one with `path` writes the names of the event's path. One that fails throws its name, and what is reported is written too. It finds the window in `variables`, which the case empties: a callback that held the
- * window would keep it, because the window's document holds the callback.
+ * fail, and writes the error's name; one with `path` writes the names of the event's path. One that fails throws its name, and
+ * what is reported is written too. It finds the window in `variables`, which the case empties: a callback that held the window
+ * would keep it, because the window's document holds the callback.
  */
 const makeCallback = ({ callback, runsTasks, fails, path: writesPath }, variables) => (what) => {
   const line = Array.isArray(what) ? [callback, ...what.map((record) => record.type)] : [callback, what.type];
@@ -92,8 +93,10 @@ function runStep(step, variables) {
     try {
       carryOut(step, variables);
     } catch (error) {
-      if (!(error instanceof margen.DOMException)) throw error;
-      for (const [key, wanted] of Object.entries(step.throws)) {
+      // A RangeError or TypeError is JavaScript's own, as on the web, and has no code.
+      const own = error.constructor === RangeError || error.constructor === TypeError;
+      if (!own && !(error instanceof margen.DOMException)) throw error;
+      for (const [key, wanted] of Object.entries(own ? { name: step.throws.name } : step.throws)) {
         if (error[key] !== wanted) throw new Error(`the error's ${key} is ${error[key]}, expected ${wanted}`);
       }
       return;

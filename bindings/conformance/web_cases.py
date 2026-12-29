@@ -257,7 +257,7 @@ void margen_testing_enable(void);
 #define TEXT(bytes, length) ((margen_str) { bytes, length })
 #define NO_TEXT ((margen_str) { NULL, 0 })
 
-static char message[512];
+static char message[8192];
 
 /* What the callbacks wrote since the last "log" step: a line each. */
 static char logged[4096];

@@ -545,9 +545,9 @@
       "area": "tasks",
       "summary": "A slot whose nodes changed gets one slotchange event, after the mutation records.",
       "steps": [
-        {"op": "Document.querySelector", "on": "$document", "args": ["ul"], "as": "$list"},
-        {"op": "Document.createElement", "on": "$document", "args": ["div"], "as": "$host"},
-        {"op": "Element.setHTMLUnsafe", "on": "$host", "args": ["<template shadowrootmode=open><slot></slot></template>"]},
+        {"op": "Document.createElement", "on": "$document", "args": ["div"], "as": "$place"},
+        {"op": "Element.setHTMLUnsafe", "on": "$place", "args": ["<div><template shadowrootmode=open><slot></slot></template></div>"]},
+        {"op": "Element.querySelector", "on": "$place", "args": ["div"], "as": "$host"},
         {"op": "Element.shadowRoot", "on": "$host", "as": "$root"},
         {"op": "DocumentFragment.querySelector", "on": "$root", "args": ["slot"], "as": "$slot"},
         {"op": "EventTarget.addEventListener", "on": "$slot", "args": ["slotchange", {"callback": "slot"}]},

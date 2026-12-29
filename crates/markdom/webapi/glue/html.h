@@ -961,7 +961,12 @@ inline std::optional<double> inputValueAsDate(WebCore::HTMLInputElement& input)
 }
 inline WebCore::ExceptionOr<void> inputValueAsDate(WebCore::HTMLInputElement& input, std::optional<double> milliseconds)
 {
-    return input.setValueAsDate(milliseconds ? WTF::WallTime::fromRawSeconds(*milliseconds / 1000) : WTF::WallTime::nan());
+    if (milliseconds)
+        return input.setValueAsDate(WTF::WallTime::fromRawSeconds(*milliseconds / 1000));
+    // Null empties the field. WebCore only forgets its value, and the one in the markup shows again. It is asked all the same,
+    // because it refuses a field that has no date.
+    auto result = input.setValueAsDate(WTF::WallTime::nan());
+    return result.hasException() ? WTF::move(result) : input.setValue(WTF::emptyString());
 }
 
 } // namespace margen::glue

@@ -328,9 +328,11 @@ fn fill(window: &Window, log: &Log) -> Weak<Mutex<Vec<String>>> {
     let made = Document::clone(&document.implementation().create_html_document(None).unwrap());
     for document in [&document, &made] {
         let body = element(document, "body");
-        body.set_inner_html("<details></details><textarea>text</textarea><div id=host></div>").unwrap();
+        body.set_inner_html("<details></details><textarea>text</textarea><div id=place></div>").unwrap();
+        let host = "<div id=host><template shadowrootmode=open><slot></slot></template></div>";
+        element(document, "#place").set_html_unsafe(host).unwrap();
         let host = element(document, "#host");
-        host.set_html_unsafe("<template shadowrootmode=open><slot></slot></template>").unwrap();
+        assert!(host.shadow_root().is_some());
         observe(&window.document(), &body, "body", log);
         listen(&body, &["toggle", "select"], log);
         element(document, "details").set_attribute("open", "").unwrap();
