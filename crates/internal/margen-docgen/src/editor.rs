@@ -6,21 +6,26 @@
 //! ```text
 //! docs.json                      every description keyed by C function and by interface, with ready-made rustdoc text
 //! c/margen/<group>.doxygen.h     every generated C prototype again, with a Doxygen comment (include after the header)
-//! c/margen/window.h, ...         the designed Margen-only C API (Window, engines, output), declared with Doxygen
+//! c/margen/window.doxygen.h      the same for the hand-written margen/window.h (the Window and its engines)
 //! cpp/margen/margen.hpp          the C++ layer's declarations with Doxygen, one header for all packages
 //! cpp/margen/<x>.hpp             the per-group and per-package headers the documentation names; each includes margen.hpp
 //! python/margen/*.pyi            stubs with docstrings, one per package
 //! typescript/margen.d.ts         declarations with JSDoc, one `declare module` per package
 //! ```
 //!
-//! The C files compile against the generated headers, and the C++ header compiles on its own; the docs workflow checks
-//! both, and parses the stubs and declarations, so the files stay valid as the API changes.
+//! The C files compile against the real headers, and the C++ header compiles on its own; the docs workflow checks both,
+//! and parses the stubs and declarations, so the files stay valid as the API changes.
+//!
+//! The C files hold only what a C program can link. The others also hold what is planned (`docs/reference/margen.idl`), and
+//! say so at each planned member, setting and type. Whether a member is planned or built is not written down anywhere: it
+//! is read from the language's own binding ([`crate::surface::Surface::built`]).
 
 use crate::api::{Api, Availability, IfaceKind, Interface, Member, MemberKind};
 use crate::example::Example;
 use crate::lang::{self, Lang};
 use crate::pages;
 use crate::reference::{Description, Engine};
+use crate::surface;
 use crate::site::json_string;
 use crate::Docs;
 use margen_bindgen::abi;
@@ -57,8 +62,10 @@ pub struct Doc {
     pub mdn: Option<String>,
     /// The reference page of the member in the language.
     pub page: String,
-    /// "Designed, not implemented yet", for the Margen-only API.
+    /// What the language does not have yet; nothing for what works.
     pub status: Option<String>,
+    /// How the binding declares it, where that differs from the rules this file is written by.
+    pub written: Option<String>,
 }
 
 /// The page of the site about an interface or a member in a language. These files also describe what a language does not
@@ -102,6 +109,86 @@ fn engine_line(e: Engine) -> Option<String> {
     }
 }
 
+/// The words for what no language has yet.
+pub const NOT_YET: &str = "Not implemented yet.";
+/// How a page of `docs/reference` begins a note that says the same; [`crate::check`] compares it with the bindings.
+pub const NOT_YET_NOTE: &str = "not implemented yet.";
+
+/// The words for a type that only such members name.
+const ONLY_PLANNED: &str = "Only for calls that are not implemented yet.";
+
+/// What to say of a part of the Margen-only API that `lang` does not have, given which languages have it.
+fn status(margen_only: bool, built: impl Fn(Lang) -> bool, lang: Lang) -> Option<String> {
+    if !margen_only || built(lang) {
+        None
+    } else if Lang::ALL.into_iter().any(built) {
+        Some(format!("Not available in {}.", lang.title()))
+    } else {
+        Some(NOT_YET.to_string())
+    }
+}
+
+/// What `lang` lacks of a member: the member itself, or settings of a constructor.
+fn member_status(docs: &Docs, lang: Lang, iface: &Interface, m: &Member) -> Option<String> {
+    status(iface.margen_only, |l| docs.surface.built(l, &iface.name, &m.name).is_some(), lang).or_else(|| {
+        let dictionaries = m.functions.iter().filter(|_| iface.margen_only).flat_map(|f| &f.params).filter_map(|p| if let Ty::Dictionary(d) = p.ty.inner() { Some(d) } else { None });
+        let missing: Vec<String> = dictionaries.flat_map(|d| docs.surface.missing_settings(lang, d)).map(|s| format!("`{}`", surface::setting_name(lang, s))).collect();
+        (!missing.is_empty()).then(|| format!("Settings not implemented yet: {}.", missing.join(", ")))
+    })
+}
+
+/// The same for one setting of a dictionary.
+fn setting_status(docs: &Docs, lang: Lang, dictionary: &str, setting: &str) -> Option<String> {
+    let known = docs.surface.takes_setting(lang, dictionary, setting).is_some();
+    status(known, |l| docs.surface.takes_setting(l, dictionary, setting) == Some(true), lang)
+}
+
+/// The declaration in the binding of a member that is written by hand, if it is not the one that these files give it: an
+/// engine that is a value and not a class, a call that gives a promise.
+fn written(docs: &Docs, lang: Lang, iface: &Interface, m: &Member) -> Option<String> {
+    let real = &docs.surface.built(lang, &iface.name, &m.name).filter(|_| iface.margen_only)?.signature;
+    let here = lang::signatures(&docs.api, lang, iface, m).into_iter().next()?;
+    (plain(lang, &here, &iface.name) != plain(lang, real, &iface.name)).then(|| format!("In {}: `{real}`.", lang.title()))
+}
+
+/// A declaration without the words that change nothing for a caller, to compare two of them.
+fn plain(lang: Lang, signature: &str, interface: &str) -> String {
+    let mut s = signature.split_whitespace().collect::<Vec<_>>().join(" ").replace("std::uint", "uint").replace("std::int", "int");
+    if lang == Lang::Python {
+        s = s.replace("@property ", "").trim_end_matches(": ...").replace("def __init__(self, *, ", &format!("{interface}(")).replace("def __init__(self", &format!("{interface}(")).replace("(self, ", "(").replace("(self)", "()");
+        s = s.trim_end_matches(" -> None").replacen("def ", "", 1);
+        // A property: `name() -> type` here, `name: type` in the reference.
+        if signature.contains("@property") {
+            s = s.replace("() -> ", ": ");
+        }
+    }
+    if lang == Lang::Bun {
+        s = s.replacen("constructor(", &format!("new {interface}("), 1);
+    }
+    if lang == Lang::Rust {
+        s = s.replace("&dom::", "&").replace(" dom::", " ").replace("<cssom::", "<");
+    }
+    for start in ["pub ", "explicit ", "readonly "] {
+        s = s.trim_start_matches(start).to_string();
+    }
+    s.trim_end_matches(';').trim_end_matches(" const").to_string()
+}
+
+/// The types of `margen.idl` that only what is not built names: no program can use them yet.
+fn planned_types(docs: &Docs, lang: Lang) -> BTreeSet<String> {
+    let api = &docs.api;
+    let mut used = BTreeSet::new();
+    for i in api.interfaces.values() {
+        for f in listed(i).filter(|m| !i.margen_only || docs.surface.built(lang, &i.name, &m.name).is_some()).flat_map(|m| &m.functions) {
+            named_types(&f.ret, &mut used);
+            f.params.iter().for_each(|p| named_types(&p.ty, &mut used));
+        }
+    }
+    let used = closure(api, used, |dictionary, setting| setting_status(docs, lang, dictionary, setting).is_none());
+    let ours = api.margen_defs.iter().filter(|d| matches!(d.kind, DefKind::Dictionary { .. } | DefKind::Enum { .. } | DefKind::Callback { .. }));
+    ours.map(|d| d.name.clone()).filter(|name| !used.iter().any(|(_, n)| n == name)).collect()
+}
+
 /// The doc comment of a member in a language.
 pub fn member_doc(docs: &Docs, lang: Lang, iface: &Interface, m: &Member) -> Doc {
     let page = docs.reference.pages.get(&iface.name);
@@ -111,7 +198,8 @@ pub fn member_doc(docs: &Docs, lang: Lang, iface: &Interface, m: &Member) -> Doc
         mdn: pages::member_mdn(iface, m, d),
         page: page_of(docs, lang, &iface.name, Some(&m.name)),
         engine: engine_line(pages::member_engine(iface, m, page, d)),
-        status: matches!(m.availability, Availability::Designed).then(|| "Designed, not implemented yet.".to_string()),
+        status: member_status(docs, lang, iface, m),
+        written: written(docs, lang, iface, m),
         ..Doc::default()
     };
     if let Some(d) = d {
@@ -137,7 +225,8 @@ fn fill(doc: &mut Doc, docs: &Docs, lang: Lang, iface: &str, d: &Description) {
     doc.text = absolute_links(docs, &d.text, lang);
     doc.returns = d.returns.as_ref().map(|r| absolute_links(docs, r, lang));
     doc.errors = d.errors.as_ref().map(|e| absolute_links(docs, &pages::errors_text(lang, e), lang));
-    doc.notes = d.notes.iter().map(|n| absolute_links(docs, n, lang)).collect();
+    // `doc.status` says it already, from the bindings.
+    doc.notes = d.notes.iter().map(|n| n.strip_prefix(NOT_YET_NOTE).unwrap_or(n).trim()).filter(|n| !n.is_empty()).map(|n| absolute_links(docs, n, lang)).collect();
     doc.example = pages::example_in(&docs.api, lang, iface, d).map(|(e, _)| e);
 }
 
@@ -149,7 +238,7 @@ pub fn interface_doc(docs: &Docs, lang: Lang, iface: &Interface) -> Doc {
         mdn: pages::interface_mdn(iface, page),
         page: page_of(docs, lang, &iface.name, None),
         engine: page.and_then(|p| engine_line(p.engine)),
-        status: iface.margen_only.then(|| "Designed, not implemented yet.".to_string()),
+        status: status(iface.margen_only, |l| docs.surface.built_interface(l, &iface.name), lang),
         ..Doc::default()
     };
     match page {
@@ -171,6 +260,10 @@ fn doc_lines(doc: &Doc, tags: &Tags) -> Vec<String> {
     if let Some(s) = &doc.status {
         out.push(String::new());
         out.push(s.clone());
+    }
+    if let Some(w) = &doc.written {
+        out.push(String::new());
+        out.push(w.clone());
     }
     if let Some(e) = &doc.engine {
         out.push(String::new());
@@ -287,7 +380,7 @@ fn named_types(t: &Ty, out: &mut BTreeSet<(&'static str, String)>) {
     }
 }
 
-/// The members a declaration file lists: generated and designed ones.
+/// The members a declaration file lists: the generated ones, and those of `margen.idl`.
 fn listed(i: &Interface) -> impl Iterator<Item = &Member> {
     i.members.iter().filter(|m| !matches!(m.availability, Availability::Skipped { .. }))
 }
@@ -303,6 +396,11 @@ fn used_types(api: &Api) -> BTreeSet<(&'static str, String)> {
             }
         }
     }
+    closure(api, set, |_, _| true)
+}
+
+/// `set` with the types that its dictionaries and callbacks name, to any depth. `has` leaves settings out.
+fn closure(api: &Api, mut set: BTreeSet<(&'static str, String)>, has: impl Fn(&str, &str) -> bool) -> BTreeSet<(&'static str, String)> {
     loop {
         let mut more = BTreeSet::new();
         for (k, n) in &set {
@@ -311,7 +409,7 @@ fn used_types(api: &Api) -> BTreeSet<(&'static str, String)> {
                     if let Some(p) = dict_parent(api, n) {
                         more.insert(("dictionary", p));
                     }
-                    api.dictionary_fields(n).iter().for_each(|(_, t, _, _)| named_types(t, &mut more));
+                    api.dictionary_fields(n).iter().filter(|(field, ..)| has(n, field)).for_each(|(_, t, _, _)| named_types(t, &mut more));
                 }
                 "callback" => {
                     if let Some((args, ret)) = api.callback_signature(n) {
@@ -424,7 +522,7 @@ fn json_doc(doc: &Doc, extra: &[(&str, String)]) -> String {
     if doc.text != doc.summary {
         fields.push(format!("\"text\": {}", json_string(&doc.text)));
     }
-    for (k, v) in [("returns", &doc.returns), ("errors", &doc.errors), ("engine", &doc.engine), ("status", &doc.status)] {
+    for (k, v) in [("returns", &doc.returns), ("errors", &doc.errors), ("engine", &doc.engine), ("status", &doc.status), ("written", &doc.written)] {
         if let Some(v) = v {
             fields.push(format!("{}: {}", json_string(k), json_string(v)));
         }
@@ -440,8 +538,14 @@ fn json_doc(doc: &Doc, extra: &[(&str, String)]) -> String {
     format!("{{{}}}", fields.join(", "))
 }
 
-/// `docs.json`: every interface and every function (generated or designed), with its description in the C wording and
-/// a rustdoc text in the Rust wording, keyed by web name and C name.
+/// Where a part of the API comes from, in `docs.json`: `generated` by margen-bindgen, `handwritten` in the bindings, or only
+/// `planned` there.
+fn availability(margen_only: bool, built: impl Fn(Lang) -> bool) -> String {
+    json_string(if !margen_only { "generated" } else if Lang::ALL.into_iter().any(built) { "handwritten" } else { "planned" })
+}
+
+/// `docs.json`: every interface and every function, with its description in the C wording and a rustdoc text in the Rust
+/// wording, keyed by web name and C name. A planned function has the name that the rules of the C interface give it.
 pub fn docs_json(docs: &Docs) -> String {
     let api = &docs.api;
     let mut o = String::from("{\n\"about\": \"Margen API descriptions for editors. Generated by margen-docgen from docs/reference; do not edit.\",\n");
@@ -455,7 +559,7 @@ pub fn docs_json(docs: &Docs) -> String {
             format!(
                 "{}: {}",
                 json_string(&i.name),
-                json_doc(&doc, &[("package", json_string(&i.package)), ("available", json_string(if i.margen_only { "designed" } else { "generated" })), ("rustdoc", json_string(&rustdoc(&rdoc)))])
+                json_doc(&doc, &[("package", json_string(&i.package)), ("available", availability(i.margen_only, |l| docs.surface.built_interface(l, &i.name))), ("rustdoc", json_string(&rustdoc(&rdoc)))])
             )
         })
         .collect();
@@ -466,9 +570,10 @@ pub fn docs_json(docs: &Docs) -> String {
             let doc = member_doc(docs, Lang::C, i, m);
             let rdoc = member_doc(docs, Lang::Rust, i, m);
             for f in &m.functions {
+                let name = docs.surface.built(Lang::C, &i.name, &m.name).filter(|_| i.margen_only).map_or(&f.c_name, |d| &d.name);
                 fns.push(format!(
                     "{}: {}",
-                    json_string(&f.c_name),
+                    json_string(name),
                     json_doc(
                         &doc,
                         &[
@@ -480,7 +585,7 @@ pub fn docs_json(docs: &Docs) -> String {
                                 FnKind::Setter => "setter",
                                 FnKind::Operation => "operation",
                             })),
-                            ("available", json_string(if i.margen_only { "designed" } else { "generated" })),
+                            ("available", availability(i.margen_only, |l| docs.surface.built(l, &i.name, &m.name).is_some())),
                             ("rustdoc", json_string(&rustdoc(&rdoc))),
                         ]
                     )
@@ -493,7 +598,7 @@ pub fn docs_json(docs: &Docs) -> String {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// C: Doxygen redeclarations of the generated headers, and the designed Margen-only headers
+// C: Doxygen redeclarations of the real headers
 
 const C_LICENSE: &str = " * Generated by margen-docgen from docs/reference and the WebIDL. Do not edit; regenerate instead.\n * SPDX-License-Identifier: LGPL-2.1-or-later";
 
@@ -531,267 +636,67 @@ pub fn c_doxygen(docs: &Docs, g: groups::Group) -> String {
     o
 }
 
-fn c_field_type(t: &Ty, required: bool, has_default: bool) -> Vec<(String, String)> {
-    // (type, name prefix) pairs: a plain member with no default gets a has_ flag first, as margen-bindgen does.
-    let mut out = Vec::new();
-    if !required && !has_default && t.is_plain() {
-        out.push(("bool".to_string(), "has_".to_string()));
-    }
-    let ty = match t {
-        Ty::Dictionary(d) => format!("const {}*", abi::dict(d)),
-        x => abi::c_in(x, false),
-    };
-    out.push((ty, String::new()));
-    out
-}
-
-fn c_value(t: &Ty, v: &Value) -> String {
-    match (t.inner(), v) {
-        (Ty::Enum(e), Value::Str(s)) => format!("MARGEN_{}_{}", naming::upper_snake(e), naming::enum_value_c(s)),
-        (_, v) => v.to_string(),
-    }
-}
-
-/// The designed C header of a package (`margen/window.h` for `margen`, `margen/boxlayout.h`, ...).
-pub fn c_designed(docs: &Docs, owners: &Owners, package: &str) -> Option<String> {
-    let api = &docs.api;
-    let ifaces: Vec<&Interface> = package_interfaces(api, package).into_iter().filter(|i| i.margen_only).collect();
-    if ifaces.is_empty() {
-        return None;
-    }
-    let name = if short(package).is_empty() { "window" } else { short(package) };
-    let guard = format!("MARGEN_{}_H", name.to_uppercase());
+/// `c/margen/window.doxygen.h`: the functions of the real `margen/window.h` again, as that header declares them, after
+/// what `docs/reference` says about each. What is only planned is named in the opening comment and not declared: a C
+/// program could not link it.
+pub fn c_window(docs: &Docs) -> String {
+    let margen: Vec<&Interface> = docs.api.interfaces.values().filter(|i| i.margen_only).collect();
+    let planned: Vec<String> = margen.iter().flat_map(|i| listed(i).filter(|m| docs.surface.built(Lang::C, &i.name, &m.name).is_none()).map(|m| format!("{}.{}", i.name, m.name))).collect();
     let mut o = format!(
-        "/*\n * The designed C API of the `{package}` package: {}.\n *\n * DESIGNED, NOT IMPLEMENTED YET. These declarations follow the public API decided in docs/BINDINGS.md and the\n * ABI rules every generated header follows (docs/BINDINGS.md, sections 2 to 16), so examples can be checked against\n * them today. No library exports these functions yet.\n *\n{C_LICENSE}\n */\n\n#ifndef {guard}\n#define {guard}\n\n",
-        ifaces.iter().map(|i| i.name.as_str()).collect::<Vec<_>>().join(", ")
+        "/*\n * Documentation of margen/window.h (the Window and its engines) for Doxygen and editors: the functions of the header\n * declared again, after their descriptions. Include it after margen/window.h, or point Doxygen at it.\n *\n * Planned, not implemented yet, and so not declared here:\n{}\n *\n{C_LICENSE}\n */\n\n#ifndef MARGEN_WINDOW_DOXYGEN_H\n#define MARGEN_WINDOW_DOXYGEN_H\n\n#include <margen/window.h>\n#include <margen/cssom.h>\n#include <margen/dom.h>\n\n#ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n",
+        wrap(&planned.join(", "), 112).iter().map(|l| format!(" *   {l}")).collect::<Vec<_>>().join("\n")
     );
-    // The web headers the declarations use, and the designed headers of the packages they build on.
-    let mut used = BTreeSet::new();
-    for i in &ifaces {
-        if let Some(p) = &i.parent {
-            used.insert(("interface", p.clone()));
-        }
-        for m in listed(i) {
-            for f in &m.functions {
-                named_types(&f.ret, &mut used);
-                f.params.iter().for_each(|p| named_types(&p.ty, &mut used));
-            }
+    // The engines are numbers in C.
+    for i in &margen {
+        if let Some(engine) = docs.surface.built(Lang::C, &i.name, "constructor").filter(|d| d.signature.starts_with("MARGEN_ENGINE_")) {
+            let mut doc = interface_doc(docs, Lang::C, i);
+            doc.text = format!("@def {}\n{}", engine.name, doc.text);
+            o.push_str(&block_comment(&doc, &DOXYGEN_C, ""));
+            o.push('\n');
         }
     }
-    // Everything reachable through dictionary fields and callback signatures, to any depth (a callback's request
-    // dictionary has an enumeration and a sequence of header dictionaries).
-    let mut closure = used.clone();
-    loop {
-        let mut next = closure.clone();
-        for (k, n) in &closure {
-            if *k == "dictionary" {
-                api.dictionary_fields(n).iter().for_each(|(_, t, _, _)| named_types(t, &mut next));
-            }
-            if *k == "callback" {
-                if let Some((args, ret)) = api.callback_signature(n) {
-                    args.iter().for_each(|(_, t)| named_types(t, &mut next));
-                    named_types(&ret, &mut next);
+    let Some(window) = docs.api.interfaces.get("Window") else { return o };
+    let mut doc = interface_doc(docs, Lang::C, window);
+    doc.text = format!("@struct {}\n{}", abi::handle(&window.name), doc.text);
+    o.push_str(&block_comment(&doc, &DOXYGEN_C, ""));
+    o.push('\n');
+    for (name, declarations) in docs.surface.members(Lang::C, &window.name).into_iter().flatten() {
+        let member = window.members.iter().find(|m| m.name == *name);
+        for d in declarations {
+            let mut doc = match member {
+                Some(m) => member_doc(docs, Lang::C, window, m),
+                // The header has a few functions of its own, which a browser's window has not.
+                None => {
+                    let text = docs.words.member(&window.name, name).unwrap_or_default().to_string();
+                    Doc { summary: text.clone(), text, page: page_of(docs, Lang::C, &window.name, Some(name)), spec: pages::interface_spec(window, None).0, ..Doc::default() }
                 }
-            }
-        }
-        if next.len() == closure.len() {
-            break;
-        }
-        closure = next;
-    }
-    let mut includes = BTreeSet::new();
-    for (k, n) in &closure {
-        let margen_def = api.margen_defs.iter().any(|d| &d.name == n) || api.interfaces.get(n).is_some_and(|i| i.margen_only);
-        if margen_def {
-            let p = owners.of(api, k, n);
-            if p != package {
-                includes.insert(format!("margen/{}.h", if short(&p).is_empty() { "window" } else { short(&p) }));
-            }
-        } else {
-            let ty = match *k {
-                "dictionary" => Ty::Dictionary(n.clone()),
-                "enum" => Ty::Enum(n.clone()),
-                "callback" => Ty::Callback(n.clone()),
-                _ => Ty::Interface(n.clone()),
             };
-            includes.insert(format!("margen/{}.h", groups::info(types::group_of(api.model(), &ty)).name));
+            // The declaration stands below.
+            doc.written = None;
+            // Who owns what, where the function is the one that the rules of the C interface give.
+            let f = member.into_iter().flat_map(|m| &m.functions).find(|f| f.c_name == d.name);
+            doc.notes.extend(f.into_iter().flat_map(pages::c_ownership).map(|l| l.replace('`', "")));
+            o.push_str(&block_comment(&doc, &DOXYGEN_C, ""));
+            let _ = writeln!(o, "MARGEN_API {};\n", d.signature);
         }
     }
-    includes.insert("margen/common.h".into());
-    for inc in &includes {
-        let _ = writeln!(o, "#include <{inc}>");
-    }
-    let _ = writeln!(o, "\n#ifdef __cplusplus\nextern \"C\" {{\n#endif\n");
-    // Handles.
-    let _ = writeln!(o, "/* Handle types. Each handle owns one reference; release it with margen_<interface>_release. */");
-    for i in ifaces.iter().filter(|i| i.kind == IfaceKind::Interface) {
-        let _ = writeln!(o, "typedef struct {0} {0};", abi::handle(&i.name));
-    }
-    let _ = writeln!(o);
-    // Types this package defines: enumerations, then callbacks, unions, slices, dictionaries.
-    let own = |n: &str| api.margen_defs.iter().any(|d| d.name == n) && owners.of(api, "", n) == package;
-    for (k, n) in closure.iter().filter(|(k, n)| *k == "enum" && own(n)) {
-        let _ = k;
-        let c = abi::enum_c(n);
-        let _ = writeln!(o, "typedef enum {c} {{");
-        for (idx, v) in api.enum_values(n).iter().enumerate() {
-            let _ = writeln!(o, "    MARGEN_{}_{} = {idx}, /* \"{v}\" */", naming::upper_snake(n), naming::enum_value_c(v));
-        }
-        let _ = writeln!(o, "}} {c};\ntypedef struct {0} {{ bool has_value; {c} value; }} {0};\n", abi::optional(&Ty::Enum(n.clone())));
-    }
-    // Slices and arrays of this package's handles, used by its own signatures.
-    let mut seqs = BTreeSet::new();
-    let mut dict_seqs = BTreeSet::new();
-    let mut unions: BTreeMap<String, types::Union> = BTreeMap::new();
-    let mut collect = |t: &Ty| {
-        fn walk(t: &Ty, seqs: &mut BTreeSet<String>, dict_seqs: &mut BTreeSet<String>, unions: &mut BTreeMap<String, types::Union>) {
-            match t {
-                Ty::Sequence(e) => {
-                    match e.inner() {
-                        Ty::Interface(n) => {
-                            seqs.insert(n.clone());
-                        }
-                        Ty::Dictionary(n) => {
-                            dict_seqs.insert(n.clone());
-                        }
-                        _ => {}
-                    }
-                    walk(e, seqs, dict_seqs, unions);
-                }
-                Ty::Nullable(x) => walk(x, seqs, dict_seqs, unions),
-                Ty::Union(u) => {
-                    unions.insert(u.name.clone(), u.clone());
-                    u.members.iter().for_each(|m| walk(m, seqs, dict_seqs, unions));
-                }
-                _ => {}
+    let _ = writeln!(o, "#ifdef __cplusplus\n}} /* extern \"C\" */\n#endif\n\n#endif /* MARGEN_WINDOW_DOXYGEN_H */");
+    o
+}
+
+/// Text in lines of at most `width` characters.
+fn wrap(text: &str, width: usize) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    for word in text.split_whitespace() {
+        match lines.last_mut().filter(|l| l.len() + 1 + word.len() <= width) {
+            Some(line) => {
+                line.push(' ');
+                line.push_str(word);
             }
-        }
-        walk(t, &mut seqs, &mut dict_seqs, &mut unions);
-    };
-    for i in &ifaces {
-        for m in listed(i) {
-            for f in &m.functions {
-                collect(&f.ret);
-                f.params.iter().for_each(|p| collect(&p.ty));
-            }
+            None => lines.push(word.to_string()),
         }
     }
-    for (k, n) in closure.iter().filter(|(k, n)| *k == "dictionary" && own(n)) {
-        let _ = k;
-        for (_, t, _, _) in api.dictionary_fields(n) {
-            collect(&t);
-        }
-    }
-    // This package's dictionaries are declared ahead, so callbacks and slices can point to them.
-    for (k, n) in closure.iter().filter(|(k, n)| *k == "dictionary" && own(n)) {
-        let _ = k;
-        let _ = writeln!(o, "typedef struct {0} {0};", abi::dict(n));
-    }
-    for n in dict_seqs.iter().filter(|n| own(n)) {
-        let e = Ty::Dictionary(n.clone());
-        let _ = writeln!(o, "typedef struct {0} {{ const {1}* items; size_t len; }} {0};", abi::slice(&e), abi::dict(n));
-    }
-    let _ = writeln!(o);
-    for n in seqs.iter().filter(|n| api.interfaces.get(*n).is_some_and(|i| i.margen_only && i.package == package)) {
-        let e = Ty::Interface(n.clone());
-        let h = abi::handle(n);
-        let _ = writeln!(o, "typedef struct {0} {{ {h}* const* items; size_t len; }} {0};", abi::slice(&e));
-        let _ = writeln!(o, "typedef struct {0} {{ {h}** items; size_t len; }} {0};", abi::array(&e));
-        let _ = writeln!(o, "/* Releases every handle in the array, then the array. */\nMARGEN_API void {}_free({} array);\n", abi::array(&e), abi::array(&e));
-    }
-    for u in unions.values() {
-        let tag = abi::union_tag(u);
-        // Several designed headers use the same union; whichever comes first defines it.
-        let guard = format!("MARGEN_UNION_{}_DEFINED", u.name.to_uppercase());
-        let _ = writeln!(o, "#ifndef {guard}\n#define {guard}");
-        let _ = writeln!(o, "typedef enum {tag} {{");
-        for (idx, mbr) in u.members.iter().enumerate() {
-            let _ = writeln!(o, "    {} = {idx},", abi::union_tag_value(u, mbr));
-        }
-        let _ = writeln!(o, "    MARGEN_{}_NONE = -1 /* null; only in results */\n}} {tag};", u.name.to_uppercase());
-        let _ = writeln!(o, "/* One of the union's types: set tag and the matching member of value. */\ntypedef struct {0} {{\n    {tag} tag;\n    union {{", abi::union_c(u));
-        for mbr in &u.members {
-            let _ = writeln!(o, "        {} {};", abi::c_in(mbr, false), abi::union_field(mbr));
-        }
-        let _ = writeln!(o, "    }} value;\n}} {};\n#endif\n", abi::union_c(u));
-    }
-    for (k, n) in closure.iter().filter(|(k, n)| *k == "callback" && own(n)) {
-        let _ = k;
-        let c = abi::callback(n);
-        let (args, ret) = api.callback_signature(n).unwrap_or((Vec::new(), Ty::Undefined));
-        let mut params = vec!["void* user_data".to_string()];
-        // A dictionary is lent to the callback by pointer; a dictionary result is written through `out`, which the
-        // engine has initialised with the defaults. Strings and slices the callback puts in `out` need only stay
-        // valid until the callback returns: the engine copies them.
-        params.extend(args.iter().map(|(an, t)| {
-            let ty = match t.inner() {
-                Ty::Dictionary(d) => format!("const {}*", abi::dict(d)),
-                t => abi::c_borrowed(t),
-            };
-            format!("{ty} {}", naming::c_ident(&naming::snake(an)))
-        }));
-        let r = match &ret {
-            Ty::Undefined => "void".to_string(),
-            Ty::Dictionary(d) => {
-                params.push(format!("{}* out", abi::dict(d)));
-                "void".to_string()
-            }
-            t => abi::scalar(t),
-        };
-        let _ = writeln!(
-            o,
-            "/* callback {n}. Called on the document thread; arguments are borrowed for the duration of the call. */\ntypedef {r} (*{c}_fn)({});\ntypedef struct {c} {{\n    {c}_fn invoke;\n    void* user_data;\n    margen_free_fn free_user_data; /* called once when the engine drops the callback; may be NULL */\n}} {c};\n",
-            params.join(", ")
-        );
-    }
-    for (k, n) in closure.iter().filter(|(k, n)| *k == "dictionary" && own(n)) {
-        let _ = k;
-        let c = abi::dict(n);
-        let idl = api.margen_defs.iter().find(|d| &d.name == n).and_then(crate::api::margen_type_decl).unwrap_or_default();
-        let _ = writeln!(o, "/*\n * {}\n *\n * Initialise with {c}_default, then set the members you need.\n */\ntypedef struct {c} {{\n    size_t struct_size; /* sizeof({c}) */", idl.replace('\n', "\n * "));
-        for (fname, t, def, required) in api.dictionary_fields(n) {
-            let cname = naming::c_ident(&naming::snake(&fname));
-            let note = if required {
-                " /* required */".to_string()
-            } else if let Some(v) = &def {
-                format!(" /* default: {} */", c_value(&t, v).replace("*/", ""))
-            } else {
-                " /* absent unless set */".to_string()
-            };
-            for (ty, prefix) in c_field_type(&t, required, def.is_some()) {
-                if prefix.is_empty() {
-                    let _ = writeln!(o, "    {ty} {cname};{note}");
-                } else {
-                    let _ = writeln!(o, "    {ty} {prefix}{cname};");
-                }
-            }
-        }
-        let _ = writeln!(o, "}} {c};\n/* Sets struct_size and every member to its default. */\nMARGEN_API void {c}_default({c}* out);\n");
-    }
-    // Functions.
-    for i in &ifaces {
-        let idoc = interface_doc(docs, Lang::C, i);
-        o.push_str(&block_comment(&idoc, &DOXYGEN_C, ""));
-        if i.kind == IfaceKind::Interface {
-            let h = abi::handle(&i.name);
-            let _ = writeln!(o, "MARGEN_API {h}* {h}_retain({h}* self);\nMARGEN_API void {h}_release({h}* self);");
-            for a in api.ancestors(&i.name) {
-                let _ = writeln!(o, "MARGEN_INLINE {}* {h}_as_{}({h}* self) {{ return ({}*)self; }}", abi::handle(&a), naming::snake(&a), abi::handle(&a));
-            }
-            let _ = writeln!(o);
-        }
-        for m in listed(i) {
-            let doc = member_doc(docs, Lang::C, i, m);
-            for f in &m.functions {
-                let mut d = doc.clone();
-                d.notes.extend(pages::c_ownership(f).into_iter().map(|l| l.replace("`", "")));
-                o.push_str(&block_comment(&d, &DOXYGEN_C, ""));
-                let _ = writeln!(o, "MARGEN_API {};\n", emit_c::prototype_with(f, false));
-            }
-        }
-    }
-    let _ = writeln!(o, "#ifdef __cplusplus\n}} /* extern \"C\" */\n#endif\n\n#endif /* {guard} */");
-    Some(o)
+    lines
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -859,7 +764,7 @@ pub fn cpp_header(docs: &Docs) -> String {
     let api = &docs.api;
     let rty = |n: &str| lang::type_name(Lang::Cpp, n);
     let mut o = String::from(
-        "/*\n * Margen's C++ API: the declarations of the header-only C++20 layer over the C ABI (docs/BINDINGS.md), for Doxygen,\n * editors and checking examples. The C++ layer implements exactly these declarations.\n *\n * Handles release themselves (RAII), failing calls throw margen::DomException, strings go in as std::string_view and\n * come out as std::string, and null is std::optional or a null pointer.\n *\n",
+        "/*\n * Margen's C++ API: the declarations of the header-only C++20 layer over the C ABI (docs/BINDINGS.md), for Doxygen,\n * editors and checking examples. A part that is marked as not implemented yet is in no release, and where the library\n * writes a declaration in another way, the comment shows how.\n *\n * Handles release themselves (RAII), failing calls throw margen::DomException, strings go in as std::string_view and\n * come out as std::string, and null is std::optional or a null pointer.\n *\n",
     );
     let _ = writeln!(o, "{C_LICENSE}\n */\n\n#pragma once\n");
     for h in ["cstdint", "functional", "initializer_list", "optional", "span", "stdexcept", "string", "string_view", "variant", "vector"] {
@@ -883,10 +788,12 @@ pub fn cpp_header(docs: &Docs) -> String {
     for (_, n) in used.iter().filter(|(k, _)| *k == "dictionary") {
         let _ = writeln!(o, "struct {};", rty(n));
     }
+    let planned = planned_types(docs, Lang::Cpp);
+    let later = |name: &str| if planned.contains(name) { format!(" {ONLY_PLANNED}") } else { String::new() };
     let _ = writeln!(o, "\n// Enumerations: one enumerator per WebIDL string value.");
     for (_, n) in used.iter().filter(|(k, _)| *k == "enum") {
         let vals: Vec<String> = api.enum_values(n).iter().map(|v| naming::enum_value_rust(v)).collect();
-        let _ = writeln!(o, "/** `enum {n}`: {}. */\nenum class {} {{ {} }};", api.enum_values(n).iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(", "), rty(n), vals.join(", "));
+        let _ = writeln!(o, "/** `enum {n}`: {}.{} */\nenum class {} {{ {} }};", api.enum_values(n).iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(", "), later(n), rty(n), vals.join(", "));
     }
     let _ = writeln!(o, "\n// Callback interfaces: objects made from a function, compared by identity as on the web.");
     for i in api.interfaces.values().filter(|i| i.kind == IfaceKind::CallbackInterface) {
@@ -926,8 +833,11 @@ pub fn cpp_header(docs: &Docs) -> String {
     });
     for n in dicts {
         let parent = dict_parent(api, n).map(|p| format!(" : {}", rty(&p))).unwrap_or_default();
-        let _ = writeln!(o, "/** `dictionary {n}`. */\nstruct {}{parent} {{", rty(n));
+        let _ = writeln!(o, "/** `dictionary {n}`.{} */\nstruct {}{parent} {{", later(n), rty(n));
         for (fname, t, def, required) in own_fields(api, n) {
+            if let Some(status) = setting_status(docs, Lang::Cpp, n, &fname) {
+                let _ = writeln!(o, "    /** {status} */");
+            }
             let (ty, init) = cpp_field(api, &t, required, def.as_ref());
             let _ = writeln!(o, "    {ty} {}{};", lang::cpp_ident(&fname), if init == "{}" { "{}".to_string() } else { format!(" = {init}") });
         }
@@ -1011,19 +921,23 @@ pub fn python_stub(docs: &Docs, owners: &Owners, package: &str) -> String {
     let api = &docs.api;
     let ifaces = package_interfaces(api, package);
     let used = used_types(api);
+    let planned = planned_types(docs, Lang::Python);
     let module = py_module(package);
     let mut body = String::new();
     let mut referenced: BTreeSet<(&'static str, String)> = BTreeSet::new();
     // Enumerations and dictionaries this package defines.
     for (k, n) in used.iter().filter(|(k, n)| (*k == "enum" || *k == "dictionary") && owners.of(api, k, n) == package) {
         if *k == "enum" {
+            if planned.contains(n) {
+                let _ = writeln!(body, "# {ONLY_PLANNED}");
+            }
             let _ = writeln!(body, "{n} = Literal[{}]\n", api.enum_values(n).iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(", "));
         } else {
             let parent = dict_parent(api, n);
             if let Some(p) = &parent {
                 referenced.insert(("dictionary", p.clone()));
             }
-            let _ = writeln!(body, "class {n}({}total=False):\n    \"\"\"The `{n}` dictionary: a dict with these keys; keys left out take their defaults.\"\"\"", parent.map(|p| format!("{p}, ")).unwrap_or_else(|| "TypedDict, ".into()));
+            let _ = writeln!(body, "class {n}({}total=False):\n    \"\"\"The `{n}` dictionary: a dict with these keys; keys left out take their defaults.{}\"\"\"", parent.map(|p| format!("{p}, ")).unwrap_or_else(|| "TypedDict, ".into()), if planned.contains(n) { format!(" {ONLY_PLANNED}") } else { String::new() });
             let fields = own_fields(api, n);
             if fields.is_empty() {
                 let _ = writeln!(body, "    pass");
@@ -1031,6 +945,9 @@ pub fn python_stub(docs: &Docs, owners: &Owners, package: &str) -> String {
             for (fname, t, _, required) in fields {
                 named_types(&t, &mut referenced);
                 let ty = lang::py_in_type(api, &t);
+                if let Some(status) = setting_status(docs, Lang::Python, n, &fname) {
+                    let _ = writeln!(body, "    # {status}");
+                }
                 let _ = writeln!(body, "    {}: {}", lang::py_ident(&fname), if required { format!("Required[{ty}]") } else { ty });
             }
             let _ = writeln!(body);
@@ -1119,7 +1036,7 @@ fn ts_module(package: &str) -> String {
     if short(package).is_empty() {
         "margen".into()
     } else {
-        format!("@margen/{}", short(package))
+        format!("margen/{}", short(package))
     }
 }
 
@@ -1135,8 +1052,10 @@ fn ts_callback_type(api: &Api, args: &[(String, Ty)], ret: &Ty) -> String {
 pub fn typescript(docs: &Docs, owners: &Owners) -> String {
     let api = &docs.api;
     let used = used_types(api);
+    let planned = planned_types(docs, Lang::Bun);
+    let later = |name: &str| if planned.contains(name) { format!(" {ONLY_PLANNED}") } else { String::new() };
     let mut o = format!(
-        "// TypeScript declarations of Margen's packages for Bun, with the descriptions from docs/reference as JSDoc.\n// Generated by margen-docgen; do not edit. The full reference: {SITE}/bun/reference/index.html\n//\n// Names and shapes are the web's, as in lib.dom.d.ts. Members that are not available are left out.\n"
+        "// TypeScript declarations of Margen's packages for Bun, with the descriptions from docs/reference as JSDoc.\n// Generated by margen-docgen; do not edit. The full reference: {SITE}/bun/reference/index.html\n//\n// Names and shapes are the web's, as in lib.dom.d.ts. Web members that Margen does not have are left out, and\n// what is only planned says so.\n"
     );
     for package in packages(api) {
         let module = ts_module(&package);
@@ -1145,12 +1064,12 @@ pub fn typescript(docs: &Docs, owners: &Owners) -> String {
         for (k, n) in used.iter().filter(|(k, n)| owners.of(api, k, n) == package && *k != "interface") {
             match *k {
                 "enum" => {
-                    let _ = writeln!(body, "    /** The `{n}` enumeration. */\n    export type {n} = {};\n", api.enum_values(n).iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(" | "));
+                    let _ = writeln!(body, "    /** The `{n}` enumeration.{} */\n    export type {n} = {};\n", later(n), api.enum_values(n).iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(" | "));
                 }
                 "callback" => {
                     if let Some((args, ret)) = api.callback_signature(n) {
                         args.iter().for_each(|(_, t)| named_types(t, &mut referenced));
-                        let _ = writeln!(body, "    /** The `{n}` callback. */\n    export type {n} = {};\n", ts_callback_type(api, &args, &ret));
+                        let _ = writeln!(body, "    /** The `{n}` callback.{} */\n    export type {n} = {};\n", later(n), ts_callback_type(api, &args, &ret));
                     }
                 }
                 _ => {
@@ -1158,10 +1077,11 @@ pub fn typescript(docs: &Docs, owners: &Owners) -> String {
                     if let Some(p) = &parent {
                         referenced.insert(("dictionary", p.clone()));
                     }
-                    let _ = writeln!(body, "    /** The `{n}` dictionary: members left out take their defaults. */\n    export interface {n}{} {{", parent.map(|p| format!(" extends {p}")).unwrap_or_default());
+                    let _ = writeln!(body, "    /** The `{n}` dictionary: members left out take their defaults.{} */\n    export interface {n}{} {{", later(n), parent.map(|p| format!(" extends {p}")).unwrap_or_default());
                     for (fname, t, def, required) in own_fields(api, n) {
                         named_types(&t, &mut referenced);
-                        let d = def.map(|v| format!(" /** Default: {v}. */")).unwrap_or_default();
+                        let notes: Vec<String> = def.map(|v| format!("Default: {v}.")).into_iter().chain(setting_status(docs, Lang::Bun, n, &fname)).collect();
+                        let d = if notes.is_empty() { String::new() } else { format!(" /** {} */", notes.join(" ")) };
                         let _ = writeln!(body, "       {d} {fname}{}: {};", if required { "" } else { "?" }, lang::ts_type(api, &t));
                     }
                     let _ = writeln!(body, "    }}\n");
@@ -1251,11 +1171,9 @@ pub fn files(docs: &Docs) -> Vec<File> {
         }
     }
     for p in packages(api) {
-        if let Some(h) = c_designed(docs, &owners, &p) {
-            out.push((format!("c/margen/{}.h", if short(&p).is_empty() { "window" } else { short(&p) }), h));
-        }
         out.push((py_file(&p), python_stub(docs, &owners, &p)));
     }
+    out.push(("c/margen/window.doxygen.h".into(), c_window(docs)));
     out.push(("cpp/margen/margen.hpp".into(), cpp_header(docs)));
     out.extend(cpp_forwarders(api));
     out.push(("typescript/margen.d.ts".into(), typescript(docs, &owners)));
@@ -1266,8 +1184,10 @@ pub fn files(docs: &Docs) -> Vec<File> {
 // ---------------------------------------------------------------------------------------------------------------------
 // Examples, for checking
 
-/// Every example of the reference as a file that can be checked on its own: C and C++ compile against
-/// the generated headers and the declarations above, Rust, Python and TypeScript parse. Returned as (path, text).
+/// Every example of the reference as a file that can be checked on its own: C compiles against the real headers and C++
+/// against the binding's or the one above, Rust, Python and TypeScript parse. Returned as (path, text).
+///
+/// An example in C of something that is only planned is left out, because no header declares it.
 pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
     let api = &docs.api;
     let mut out: Vec<File> = Vec::new();
@@ -1276,11 +1196,7 @@ pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
         for g in groups::all().skip(1) {
             let _ = writeln!(s, "#include <margen/{}.h>", groups::info(g).name);
         }
-        for p in packages(api) {
-            if api.interfaces.values().any(|i| i.margen_only && i.package == p) {
-                let _ = writeln!(s, "#include <margen/{}.h>", if short(&p).is_empty() { "window" } else { short(&p) });
-            }
-        }
+        s.push_str("#include <margen/window.h>\n");
         s
     };
     for page in docs.reference.pages.values() {
@@ -1289,6 +1205,11 @@ pub fn extract_examples(docs: &Docs) -> Result<Vec<File>, String> {
         for (name, d) in items {
             let base = format!("{}-{}", page.interface, name);
             for lang in Lang::ALL {
+                let built = |i: &str, m: &str| !api.interfaces.get(i).is_some_and(|i| i.margen_only) || docs.surface.built(lang, i, m).is_some();
+                let exists = if name == "interface" { !api.interfaces.get(&page.interface).is_some_and(|i| i.margen_only) || docs.surface.built_interface(lang, &page.interface) } else { built(&page.interface, &name) };
+                if lang == Lang::C && !exists {
+                    continue;
+                }
                 let Some(code) = pages::example_in(api, lang, &page.interface, d).map(|(c, _)| c) else { continue };
                 let free: Vec<(String, Ty)> = d
                     .example

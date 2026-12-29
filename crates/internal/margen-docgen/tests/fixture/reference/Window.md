@@ -24,6 +24,8 @@ Spec: https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-document-
 
 Moves the clock.
 
+Note: not implemented yet.
+
 Spec: https://example.org/margen/advance
 
 ## batch

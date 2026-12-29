@@ -238,5 +238,18 @@ fn editor_files_for_every_language() {
     assert!(c.contains("@brief") || c.contains("Adds one or more tokens"), "Doxygen comments in the C declarations");
     let cpp = get("cpp/margen/margen.hpp");
     assert!(cpp.contains("void add(std::initializer_list<std::string_view> tokens = {});"));
+    // What works says nothing of the kind; what is planned does, and a C header has no place for it.
+    let comment = |text: &str, declaration: &str| {
+        let at = text.find(declaration).unwrap_or_else(|| panic!("{declaration} is declared"));
+        text[..at].rsplit("/**").next().unwrap().to_string()
+    };
+    assert!(!comment(&cpp, "Document document() const;").contains("implemented"));
+    assert!(comment(&cpp, "void advance(double milliseconds)").contains("Not implemented yet."));
+    assert!(comment(&ts, "advance(milliseconds: number): void;").contains("Not implemented yet."));
+    assert!(comment(&ts, "batch(callback: BatchCallback): void;").contains("Not available in Bun."));
+    let window = get("c/margen/window.doxygen.h");
+    assert!(window.contains("margen_window_document(") && !window.contains("margen_window_advance("), "{window}");
+    assert!(window.contains("Window.advance"), "the opening comment names what is planned");
+    assert!(!files.iter().any(|(path, _)| path.ends_with("c/margen/window.h")), "that name is the real header's");
 }
 

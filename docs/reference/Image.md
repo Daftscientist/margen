@@ -8,7 +8,7 @@ engine: Layout
 Pixels, as `rasterize` returns them: 8-bit RGBA, not premultiplied, in rows from the top left. Its size is the
 recorded area in CSS pixels times the scale you rasterized at.
 
-Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet.
+Note: not implemented yet.
 
 ```example
 image = pixpaint.rasterize(list)
