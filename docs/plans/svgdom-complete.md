@@ -4,7 +4,7 @@ What was open about SVG when this package started (2026-12-28), why, and what be
 
 ## Numbers
 
-Before: the engine workflow of `main` at `e7ecfbeb` (2026-12-25). After: run [52437503858](https://github.com/Daftscientist/margen/actions/runs/52437503858) (2026-12-29), on this branch with its edits in other crates.
+Before: the engine workflow of `main` at `e7ecfbeb` (2026-12-25). After: run [52447796633](https://github.com/Daftscientist/margen/actions/runs/52447796633) (2026-12-29), on this branch merged with `main` at `355b0d3b`, with its edits in other crates.
 
 | Suite | Before | After |
 |---|---:|---:|
