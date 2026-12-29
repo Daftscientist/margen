@@ -14,10 +14,7 @@ has-slotted-functional-changing-001.tentative.html	0/1	ZQxY
 has-slotted-functional-changing-002.tentative.html	0/1	K94E
 has-slotted-functional-changing-003.tentative.html	0/1	3udG
 has-slotted-functional-changing-004.tentative.html	0/1	K94E
-has-slotted-query-selector.html	5/8	1aiY1bn-XrXSk0-mq9Mg
-	F	:has-slotted does not ma… (flattened)~kkxc
-	F	:has-slotted does not ma…signed nodes~3KNH
-	F	:has-slotted does not wh… (flattened)~OWEL
+has-slotted-query-selector.html	8/8	1aiY1bn-3KNHOWELXrXSk0-mkkxcq9Mg
 host-context-parsing.html	5/7	9wORGkuqU9zCs_F5xWjW
 	F	":host-context(.a)" shou…lid selector~u9mD
 	F	":host-context(div.a)" s…lid selector~1Tm_

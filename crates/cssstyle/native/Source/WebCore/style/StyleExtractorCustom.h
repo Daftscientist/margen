@@ -1736,6 +1736,14 @@ inline Ref<CSSValue> extractMaskLayers(ExtractorState& state)
     if (!style)
         return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
 
+    // The layers can be asked of another style than the values, such as that of a ::before that does not exist. When that
+    // style has no mask, neither has the answer.
+    auto hasOnlyAnEmptyLayer = [](const ComputedStyle& layerStyle) {
+        return layerStyle.maskLayers().usedLength() == 1 && !layerStyle.maskLayers().usedFirst().hasImage();
+    };
+    if (style != &state.style && hasOnlyAnEmptyLayer(*style) && !hasOnlyAnEmptyLayer(state.style))
+        return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
+
     // Each longhand is a list with one value for each layer. A shorter list starts again from its first value.
     auto longhand = [&](CSSPropertyID property) {
         return ComputedStyleSerializer::propertyValue(state, property);

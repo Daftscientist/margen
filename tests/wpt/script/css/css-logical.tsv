@@ -16,7 +16,7 @@ animations/margin-inline-interpolation.html	24/24	-mPb0X8H1-UA1kex6eW98KMz8Vsu8y
 animations/padding-block-interpolation.html	24/24	-Sin1EMO5mQr9ZA1F5--H0V8ItjpKZxeLshKQOllV0D2Vx0rXPwtYOy2aZ0Rb-cdcq9ue105pyEQtuzMuvZTwhcQzan1zeLB
 animations/padding-inline-interpolation.html	24/24	0Obs2KLI2VkT3PxK4aSL5qio9Gq1BmVuD8wmH1zmJdIcTr9Ab_zJdLY4hH9Al-xIlacEpkz_qEu0rk-ftZuyuvp8yw_2z0ZQ
 getComputedStyle-listing.html	0/30	1aL12SC73IdC3TN45Pvk67QCAurFC-GsCHPKCz33Df57E8YlExptHYHmIZQXK1utKbBaLYsZM-uKOx7lQ68NTO2yaTa-e8LDgo4ShO5tk3OgrhBCwzt5xMfq
-inheritance.html	65/68	
+inheritance.html	67/68	
 	+	-gvL
 	+	3YwFaGtofM
 	+	47Y6MmpgCIkVopojt1Y
@@ -33,6 +33,7 @@ inheritance.html	65/68
 	+	NcGO
 	+	VU8x
 	+	WDnL
+	+	YUkr
 	+	_hN1
 	+	a0Jc
 	+	b3eo
@@ -51,13 +52,11 @@ inheritance.html	65/68
 	+	s2tG
 	+	u7bE
 	+	vqMH
-	+	wNk9hWW
+	+	w8YINk9hWW
 	+	x9aXQUxkdCldn
 	+	y-XVHaIfRC
 	+	z8fNQTt
 	F	Property block-size has initial value 0px
-	F	Property min-block-size …al value 0px~YUkr
-	F	Property min-inline-size…al value 0px~w8YI
 logicalprops-block-size-vlr.html	1/8	9QQj
 	F	.block 1
 	F	.block 2

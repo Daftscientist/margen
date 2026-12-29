@@ -21164,7 +21164,7 @@ css/css-shadow/has-slotted-003.html	PASS
 css/css-shadow/has-slotted-flattened-001.html	PASS
 css/css-shadow/has-slotted-flattened-002.html	PASS
 css/css-shadow/has-slotted-flattened-003.html	PASS
-css/css-shadow/has-slotted-flattened-004.html	FAIL
+css/css-shadow/has-slotted-flattened-004.html	PASS
 css/css-shadow/has-slotted-functional-001.tentative.html	PASS
 css/css-shadow/has-slotted-functional-002.tentative.html	PASS
 css/css-shadow/has-slotted-functional-003.tentative.html	PASS
@@ -21173,13 +21173,13 @@ css/css-shadow/has-slotted-functional-005.tentative.html	PASS
 css/css-shadow/has-slotted-functional-006.tentative.html	PASS
 css/css-shadow/has-slotted-functional-007.tentative.html	PASS
 css/css-shadow/has-slotted-functional-flattened-001.tentative.html	PASS
-css/css-shadow/has-slotted-functional-flattened-002.tentative.html	FAIL
+css/css-shadow/has-slotted-functional-flattened-002.tentative.html	PASS
 css/css-shadow/has-slotted-functional-flattened-003.tentative.html	PASS
-css/css-shadow/has-slotted-functional-flattened-004.tentative.html	FAIL
+css/css-shadow/has-slotted-functional-flattened-004.tentative.html	PASS
 css/css-shadow/has-slotted-functional-flattened-005.tentative.html	PASS
-css/css-shadow/has-slotted-functional-flattened-006.tentative.html	FAIL
+css/css-shadow/has-slotted-functional-flattened-006.tentative.html	PASS
 css/css-shadow/host-has-001.tentative.html	PASS
-css/css-shadow/host-has-002.tentative.html	FAIL
+css/css-shadow/host-has-002.tentative.html	PASS
 css/css-shadow/host-has-003.tentative.html	PASS
 css/css-shadow/host-has-internal-001.html	PASS
 css/css-shadow/host-has-internal-002.html	PASS
@@ -21187,7 +21187,7 @@ css/css-shadow/host-has-internal-003.html	PASS
 css/css-shadow/host-has-internal-004.html	PASS
 css/css-shadow/host-in-document-descendant.html	PASS
 css/css-shadow/host-is-006.html	PASS
-css/css-shadow/part/exportparts-layered.html	FAIL
+css/css-shadow/part/exportparts-layered.html	PASS
 css/css-shadow/same-rules-bug-2044746-crash.html	PASS
 css/css-shadow/same-rules-bug-2044746.html	PASS
 css/css-shadow/scoped-reference-animation-001.html	PASS
@@ -26367,7 +26367,7 @@ css/css-variables/variable-declaration-23.html	PASS
 css/css-variables/variable-declaration-24.html	PASS
 css/css-variables/variable-declaration-25.html	PASS
 css/css-variables/variable-declaration-26.html	PASS
-css/css-variables/variable-declaration-29.html	FAIL
+css/css-variables/variable-declaration-29.html	PASS
 css/css-variables/variable-declaration-30.html	PASS
 css/css-variables/variable-declaration-31.html	PASS
 css/css-variables/variable-declaration-32.html	PASS
@@ -26477,7 +26477,7 @@ css/css-variables/variable-supports-26.html	PASS
 css/css-variables/variable-supports-27.html	PASS
 css/css-variables/variable-supports-28.html	PASS
 css/css-variables/variable-supports-29.html	PASS
-css/css-variables/variable-supports-30.html	FAIL
+css/css-variables/variable-supports-30.html	PASS
 css/css-variables/variable-supports-31.html	PASS
 css/css-variables/variable-supports-32.html	PASS
 css/css-variables/variable-supports-33.html	PASS
@@ -26511,7 +26511,7 @@ css/css-variables/variable-supports-60.html	PASS
 css/css-variables/variable-supports-61.html	PASS
 css/css-variables/variable-supports-62.html	PASS
 css/css-variables/variable-supports-63.html	PASS
-css/css-variables/variable-supports-64.html	FAIL
+css/css-variables/variable-supports-64.html	PASS
 css/css-variables/variable-supports-65.html	PASS
 css/css-variables/variable-supports-66.html	PASS
 css/css-variables/variable-supports-67.html	PASS
@@ -33499,8 +33499,8 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask-repeat: "space" onto "round"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask-type: "alpha" onto "luminance"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask-type: "luminance" onto "alpha"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask: "url("http://localhost/test-1")" onto "url("http://localhost/test-2")"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask: "url("http://localhost/test-2")" onto "url("http://localhost/test-1")"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask: "url("http://localhost/test-1")" onto "url("http://localhost/test-2")"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | mask: "url("http://localhost/test-2")" onto "url("http://localhost/test-1")"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | math-depth: integer	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | math-shift: "compact" onto "normal"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | math-shift: "normal" onto "compact"	PASS
@@ -34073,8 +34073,8 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | mask-repeat: "space" onto "round"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | mask-type: "alpha" onto "luminance"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | mask-type: "luminance" onto "alpha"	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | mask: "url("http://localhost/test-1")" onto "url("http://localhost/test-2")"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | mask: "url("http://localhost/test-2")" onto "url("http://localhost/test-1")"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | mask: "url("http://localhost/test-1")" onto "url("http://localhost/test-2")"	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | mask: "url("http://localhost/test-2")" onto "url("http://localhost/test-1")"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | math-depth: integer	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | math-shift: "compact" onto "normal"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | math-shift: "normal" onto "compact"	PASS
@@ -34749,9 +34749,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | marker-start uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | marker-start uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | marker-start uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask uses discrete animation when animating between "url("http://localhost/test-1")" and "url("http://localhost/test-2")" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask-clip uses discrete animation when animating between "content-box" and "border-box" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask-clip uses discrete animation when animating between "content-box" and "border-box" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | mask-clip uses discrete animation when animating between "content-box" and "border-box" with linear easing	PASS

@@ -49,10 +49,10 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | | Before | Now |
 |---|---|---|
 | Failing tests of the style directories | 6,998 | 6,740 |
-| Passing script tests, of 324,048 (Engine run) | 260,955 | 261,270 |
-| Passing engine tests, of 35,268 | 33,033 | 33,045 |
+| Passing script tests, of 324,048 (Engine run) | 262,041 | 262,454 |
+| Passing engine tests, of 35,268 | 33,032 | 33,061 |
 
-"Before" is main without this package: c5fb2eeaa for the first row and 355b0d3bb for the others. 315 script tests and 13 engine tests were gained, and none was lost (Engine run 52468804862). `tests/wpt/baseline.tsv` has the 13. The expected results in `tests/wpt/script/` and the badge in the README still say 260,955: they are taken over from the run together with `tests/wpt/script-causes.tsv` when this is merged. The other checks of the run passed too: 18 plumbing programs, 29 feature tests, and the LayoutTests without a regression. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface, frames, or a test runner that loads the files of these pages; 43 tests are left out by decision (group 454).
+"Before" is main without this package: c5fb2eeaa for the first row and 403ed6944, with the document crates, for the others. 413 script tests and 29 engine tests were gained, and none was lost. The expected results in `tests/wpt/baseline.tsv` and `tests/wpt/script/` have them. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface, frames, or a test runner that loads the files of these pages; 43 tests are left out by decision (group 454).
 
 The tests in the `parsing/` directories and in `cssom` are sorted by package `document-crates`, in `gaps/script-css-parsing.md`. Its group 421 is about computed values:
 
