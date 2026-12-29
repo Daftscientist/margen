@@ -18,7 +18,7 @@ everywhere. Installed fonts differ from machine to machine, so they are used onl
 Fonts a page asks for with `@font-face` are loaded through the `Load` engine, like other resources. Font matching,
 fallback and shaping are WebKit's; the list of sources is the only input.
 
-Note: designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+Note: not implemented yet. A window lays out text with the fonts that Margen brings.
 
 ```python
 from margen import Window, fonts

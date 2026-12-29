@@ -1,9 +1,9 @@
 #!/bin/sh
 # Checks every documentation example and every editor file against the generated declarations:
 #
-#   C        compiled with cc -std=c11 -fsyntax-only against margen-bindgen's headers and the designed headers
+#   C        compiled with cc -std=c11 -fsyntax-only against the headers of the library
 #   C++      compiled with c++ -std=c++20 -fsyntax-only against the binding's own headers, or against the editor header for
-#            the part of the API that is designed and not built
+#            the part of the API that is only planned
 #   Rust     parsed with rustfmt (formatting is not checked)
 #   Python   parsed with Python's own parser (the .pyi stubs too)
 #   Bun      parsed with the TypeScript compiler's parser (the .d.ts too), if TYPESCRIPT names its module
@@ -21,7 +21,7 @@ here=$(dirname "$0")
 jobs=${JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}
 # margen-bindgen's headers: in the webapi/ directory of the crate that compiles each group, or in its generated/.
 include="-I crates/loader/include -I crates/internal/margen-abi/include -I crates/domtree/webapi -I crates/markdom/webapi -I crates/svgdom/webapi -I crates/cssstyle/webapi -I crates/boxlayout/webapi -I crates/animtimeline/webapi"
-include="$include -I crates/internal/margen-bindgen/generated -I $editor/c"
+include="$include -I crates/margen/include -I crates/internal/margen-bindgen/generated -I $editor/c"
 # Reading a value into a variable and not using it is what most examples show, so unused variables are not errors.
 quiet="-Wno-unused-variable -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-function"
 cc_cmd="${CC:-cc} -std=c11 -Wall -Wextra -Werror $quiet -fsyntax-only $include"

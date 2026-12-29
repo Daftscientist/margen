@@ -19,6 +19,9 @@ signatures and which language has a call come from the bindings; only the words 
 
 A page of the reference shows only what its language has. The parts of `margen.idl` that are not built yet are in no
 page of the site; [the status page](https://daftscientist.github.io/margen/status.html) lists them.
+A member of `margen.idl` that no language has says `Note: not implemented yet.` on its page here, or the page says it once
+at the top when nothing on it is built. `margen-docgen check` compares these notes with the bindings, and stops when one is
+missing or no longer true.
 
 ## The format
 

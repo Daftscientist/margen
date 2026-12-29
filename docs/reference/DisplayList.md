@@ -10,8 +10,7 @@ transforms, in painting order, as `record` returns it. It is a snapshot held as 
 `rasterize` for pixels, or read it to draw with your own renderer (a GPU, a PDF writer, a test that checks what would
 be painted).
 
-Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet. Reading the items one by one is not
-designed in detail yet; `length` is the part that is.
+Note: not implemented yet. How a program will read each item is not decided.
 
 ```example
 list = paintlist.record(window)

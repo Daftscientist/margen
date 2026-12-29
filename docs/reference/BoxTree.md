@@ -12,8 +12,8 @@ as one block of native data, so passing it around costs nothing and reading it d
 Use it to draw the page with your own renderer, to test layout, or to measure many elements at once instead of
 calling `getBoundingClientRect` on each.
 
-Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet. Reading individual boxes is not designed
-in detail yet; `length` is the part that is.
+Note: not implemented yet. How a program will read each box is not decided. To measure an element today, use
+`getBoundingClientRect` in a window with the `Layout` engine.
 
 ```example
 tree = boxlayout.boxes(window)

@@ -818,7 +818,7 @@ pub fn import_hint(lang: Lang, iface: &Interface, f: Option<&Function>, api: &Ap
             format!("from {module} import {name}")
         }
         Lang::Bun => {
-            let module = if short.is_empty() { "margen".to_string() } else { format!("@margen/{short}") };
+            let module = if short.is_empty() { "margen".to_string() } else { format!("margen/{short}") };
             let name = if iface.kind == IfaceKind::Namespace && iface.margen_only { f.map(|f| f.idl_name.clone()).unwrap_or_default() } else { iface.name.clone() };
             format!("import {{ {name} }} from \"{module}\";")
         }
