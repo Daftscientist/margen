@@ -68,6 +68,22 @@ fn a_highlight_without_a_color_has_the_color_of_its_element() {
 }
 
 #[test]
+fn currentcolor_in_a_highlight_is_the_color_of_the_element() {
+    let doc = document(
+        "<!DOCTYPE html><style>
+           div { color: lime } b { color: teal }
+           div::selection { color: cyan; background-color: blue }
+           span::selection { color: currentcolor; background-color: currentcolor }
+         </style><div><span>text<b>bold</b></span></div>",
+    );
+    for property in ["color", "background-color"] {
+        assert_eq!(computed(&doc, "span", "::selection", property), "rgb(0, 255, 0)", "{property}");
+        // The keyword is what the highlights below inherit.
+        assert_eq!(computed(&doc, "b", "::selection", property), "rgb(0, 128, 128)", "{property}");
+    }
+}
+
+#[test]
 fn a_scope_rule_without_a_start_follows_its_sheet() {
     let doc = document(
         "<!DOCTYPE html><div id=box><style id=sheet>i { width: 1px }</style><i>in</i></div><i id=out>out</i>",
@@ -99,4 +115,46 @@ fn accent_color_keywords_follow_the_element() {
     style.set_property("accent-color", "rgb(250, 240, 230)").unwrap();
     assert_eq!(computed(&doc, "p", "", "background-color"), "rgb(250, 240, 230)");
     assert_eq!(computed(&doc, "p", "", "color"), "rgb(0, 0, 0)");
+}
+
+#[test]
+fn accent_color_can_be_the_color_of_the_element() {
+    let doc = document(
+        "<!DOCTYPE html><style>div { color: rgb(1, 2, 3) }
+           b { color: rgb(9, 8, 7); accent-color: currentcolor; background-color: AccentColor }
+           i { color: color-mix(in srgb, AccentColor 50%, rgb(101, 102, 103)); accent-color: currentcolor }
+         </style><div><b>own</b><i>parent</i></div>",
+    );
+    assert_eq!(computed(&doc, "b", "", "background-color"), "rgb(9, 8, 7)");
+    // `color` cannot refer to itself, so there it is the color of the parent.
+    assert_eq!(computed(&doc, "i", "", "color"), "color(srgb 0.2 0.203922 0.207843)");
+}
+
+#[test]
+fn a_visited_link_as_a_scoping_limit_does_not_show() {
+    // Script reads the style that the link has while it is not visited, and then :visited is no limit.
+    let doc = document(
+        "<!DOCTYPE html><style>@scope (main) to (:visited) { a { color: green } b { color: green } }
+           @scope (main) to (:link) { a { margin-left: 1px } }
+         </style><main><b>text</b><a href=''>link</a></main>",
+    );
+    assert_eq!(computed(&doc, "a", "", "color"), "rgb(0, 128, 0)");
+    assert_eq!(computed(&doc, "b", "", "color"), "rgb(0, 128, 0)");
+    assert_eq!(computed(&doc, "a", "", "margin-left"), "0px");
+}
+
+#[test]
+fn the_element_is_the_container_of_style_queries_for_its_pseudo_elements() {
+    let doc = document(
+        "<!DOCTYPE html><style>
+           @property --c { syntax: '<color>'; inherits: true; initial-value: transparent }
+           div::before { content: 'x'; color: red }
+           @container style(--c: black) { div::before { color: green } p::after { content: 'y' } }
+         </style><div id=a style='--c: #000'></div><div id=b style='--c: white'></div>
+         <p id=c style='--c: black'></p><p id=d></p>",
+    );
+    assert_eq!(computed(&doc, "#a", "::before", "color"), "rgb(0, 128, 0)");
+    assert_eq!(computed(&doc, "#b", "::before", "color"), "rgb(255, 0, 0)");
+    assert_eq!(computed(&doc, "#c", "::after", "content"), "\"y\"");
+    assert_eq!(computed(&doc, "#d", "::after", "content"), "none");
 }

@@ -38,6 +38,7 @@
 #include "StylePrimitiveNumericTypes+CSSValueCreation.h"
 #include "StylePrimitiveNumericTypes+DeprecatedCSSOMValueCreation.h"
 #include "StylePrimitiveNumericTypes+Serialization.h"
+#include "StyleSubstitutionResolver.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/NeverDestroyed.h>
 
@@ -165,8 +166,9 @@ void CustomProperty::propertyValueSerialization(StringBuilder& builder, const CS
         },
         [&](const Ref<CSSVariableData>& value) {
             // A property that has a value, but an empty one, is written as a space: the empty string means that it has none.
+            // An if() without a value is no such declaration, and gives the empty string.
             // https://drafts.csswg.org/css-variables-2/#serializing-custom-props
-            if (value->tokens().isEmpty())
+            if (value->tokens().isEmpty() && value.ptr() != &SubstitutionResolver::emptyIfResult())
                 builder.append(' ');
             else
                 builder.append(value->serialize());

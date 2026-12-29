@@ -144,10 +144,6 @@ void Builder::applyHighPriorityProperties()
     if (m_cascade.applyLowPriorityOnly())
         return;
 
-    // `color: AccentColor` is the accent-color of the element.
-    if (m_cascade.hasNormalProperty(CSSPropertyColor) && m_cascade.hasNormalProperty(CSSPropertyAccentColor))
-        applyProperty(CSSPropertyAccentColor);
-
     applyProperties(firstHighPriorityProperty, lastHighPriorityProperty);
     m_state->updateFont();
     // This needs to apply before other properties for the `lh` unit, but after updating the font.
@@ -158,8 +154,11 @@ void Builder::applyNonHighPriorityProperties()
 {
     ASSERT(!m_state->fontDirty());
 
-    // The system colors AccentColor and AccentColorText in the other properties read it.
+    // The system colors AccentColor and AccentColorText in the other properties read it, and an accent-color that names
+    // currentcolor reads color.
     applyProperty(CSSPropertyAccentColor);
+    if (!m_state->style().accentColor().isAuto())
+        applyProperty(CSSPropertyColor);
 
     applyProperties(firstLowPriorityProperty, lastLowPriorityProperty);
     applyLogicalGroupProperties();
@@ -418,6 +417,12 @@ void Builder::applyProperty(CSSPropertyID id, CSSValue& value, SelectorChecker::
     // `accent-color: AccentColor` is the accent-color of the parent, also when this is not the first time that it applies.
     if (id == CSSPropertyAccentColor)
         style.setAccentColor(AccentColor { m_state->parentStyle().accentColor() });
+
+    // The same for `color: AccentColor` with an accent-color that names currentcolor: it is the color of the parent.
+    if (id == CSSPropertyColor && !style.accentColor().isAuto()) {
+        style.setColor(WebCore::Color { m_state->parentStyle().color() });
+        style.setVisitedLinkColor(WebCore::Color { m_state->parentStyle().visitedLinkColor() });
+    }
 
     if (m_state->positionTryFallback())
         id = AnchorPositionEvaluator::resolvePositionTryFallbackProperty(id, style.writingMode(), *m_state->positionTryFallback());
@@ -828,8 +833,10 @@ std::optional<Builder::CustomPropertyOrKeyword> Builder::resolveCustomPropertyVa
     if (m_state->element() == m_state->document().documentElement())
         checkDependencies(dependencies.rootProperties);
 
-    if (hasCycles)
+    if (hasCycles) {
+        m_state->markSubstitutionContextsAsCyclic();
         return { };
+    }
 
     // In a font property the units mean the font of the parent, which is done.
     if (isFontDependent && !m_state->isResolvingFontProperty())

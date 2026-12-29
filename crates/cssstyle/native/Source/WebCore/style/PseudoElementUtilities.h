@@ -60,7 +60,7 @@ bool propertyAppliesToPseudoElement(PseudoElementType, CSSPropertyID);
 
 // The style that the highlight pseudo-element of an element inherits from. The parent's highlight style is null for the
 // root. The result has the identifier of the pseudo-element, which is how the resolver tells it from an element's style.
-// Not covered: fill and stroke, and a parent's `color` that names currentcolor, which is inherited as resolved there.
+// Not covered: fill and stroke.
 std::unique_ptr<ComputedStyle> parentStyleForHighlight(const ComputedStyle& elementStyle, const ComputedStyle* parentHighlightStyle, const PseudoElementIdentifier&);
 // Copies the highlight properties that inheritFrom() leaves out because elements do not inherit them.
 void inheritNonInheritedHighlightProperties(ComputedStyle&, const ComputedStyle& parentStyle);

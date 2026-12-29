@@ -103,6 +103,11 @@ const CSSRegisteredCustomProperty* BuilderState::registeredProperty(const AtomSt
     return document().customPropertyRegistry().get(name);
 }
 
+bool BuilderState::isDeclaredByFunction(const AtomString& name) const
+{
+    return m_context.localPropertyRegistry && m_context.localPropertyRegistry->declares(name);
+}
+
 const CSSRegisteredCustomProperty* BuilderState::registeredPropertyForStyleQuery(const AtomString& name) const
 {
     auto* callingContextBuilder = m_context.callingContextBuilder;

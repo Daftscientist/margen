@@ -37,6 +37,23 @@ fn a_custom_function_keeps_the_types_of_its_parameters() {
 }
 
 #[test]
+fn an_argument_without_a_value_leaves_the_fallback() {
+    // The fallback stands in for the argument, so it need not have the type of the parameter.
+    let sheet = "@function --f(--x <length>) { result: var(--x, fallback) }
+                 @function --local(--x <length>) { --x: initial; result: var(--x, fallback) }";
+    assert_eq!(value_of(sheet, "--r: --f(var(--missing))", "--r"), "fallback");
+    assert_eq!(value_of(sheet, "--r: --f(red)", "--r"), "fallback");
+    // Nor does the property of that name on the element show through.
+    assert_eq!(value_of(sheet, "--x: outer; --r: --f(red)", "--r"), "fallback");
+    // `initial` in the body means the argument, and here there is none.
+    assert_eq!(value_of(sheet, "--r: --local(1px)", "--r"), "1px");
+    assert_eq!(value_of(sheet, "--r: --local(red)", "--r"), "fallback");
+    // For a property registered in the document it must match.
+    let registered = "@property --w { syntax: \"<length>\"; inherits: false; initial-value: 0px }";
+    assert_eq!(value_of(registered, "--w: initial; --r: var(--w, fallback)", "--r"), "0px");
+}
+
+#[test]
 fn a_default_can_use_the_parameters_before_it() {
     let sheet = "@function --pair(--a, --b: var(--a)) { result: var(--a) var(--b) }";
     assert_eq!(value_of(sheet, "margin: --pair(3px)", "margin-top"), "3px");
@@ -79,6 +96,14 @@ fn an_empty_custom_property_is_told_from_one_without_a_value() {
 }
 
 #[test]
+fn an_if_that_gives_nothing_is_the_empty_string() {
+    assert_eq!(value_of("", "--x: 1; --r: if(style(--x: 2): yes)", "--r"), "");
+    assert_eq!(value_of("", "--x: 1; --r: if(style(--x: 1): ; else: no)", "--r"), "");
+    // It has a value all the same, so a fallback is not used.
+    assert_eq!(value_of("", "--x: 1; --e: if(style(--x: 2): yes); --r: a var(--e, no)b", "--r"), "a b");
+}
+
+#[test]
 fn a_reference_without_a_value_makes_its_test_in_if_false() {
     assert_eq!(value_of("", "--r: if(style(--x: var(--missing)): yes; else: no)", "--r"), "no");
     assert_eq!(value_of("", "--x: 1; --r: if(style(not (--x: var(--missing))): yes; else: no)", "--r"), "yes");
@@ -114,4 +139,17 @@ fn a_cycle_of_revert_rule_and_revert_layer_is_unset() {
     let sheet = "@layer base { p { color: green } }
                  @layer a { p { color: revert-layer } body p { color: revert-rule } }";
     assert_eq!(value_of(sheet, "", "color"), "rgb(0, 128, 0)");
+}
+
+#[test]
+fn a_cycle_makes_everything_in_it_invalid_and_nothing_else() {
+    // font-size -> --y -> --x -> font-size, through the unit.
+    let sheet = "@property --x { syntax: \"<length>\"; inherits: false; initial-value: 3px }";
+    let css = "--x: 3em; --y: var(--x); font-size: var(--y); --zx: var(--x, 5px); --zy: var(--y, 5px)";
+    assert_eq!(value_of(sheet, css, "--zx"), "3px");
+    assert_eq!(value_of(sheet, css, "--zy"), "5px");
+    // --a and --b are a cycle. --c is only in a fallback of it that is not looked at.
+    let css = "--a: var(--b); --b: var(--a) var(--missing, var(--c)); --c: var(--b, 13px)";
+    assert_eq!(value_of("", css, "--b"), "");
+    assert_eq!(value_of("", css, "--c"), "13px");
 }

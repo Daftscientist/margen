@@ -69,6 +69,7 @@
 #include "StyleResolver.h"
 #include "StyleScope.h"
 #include <wtf/IndexedRange.h>
+#include <wtf/NeverDestroyed.h>
 #include <wtf/SetForScope.h>
 #include <wtf/text/MakeString.h>
 
@@ -267,6 +268,10 @@ bool SubstitutionResolver::substituteVariableFunction(CSSParserTokenRange range,
     }
 
     if (fallbackRange) {
+        // In a cycle the value is invalid already. A custom property that only the fallback refers to is not part of it.
+        if (m_styleBuilder.state().isResolvingCyclicSubstitutionContext())
+            return false;
+
         auto fallbackTokens = substituteTokenRange(unwrapArgumentBraces(*fallbackRange), context);
         if (!fallbackTokens || fallbackTokens->size() > maxSubstitutionTokens)
             return false;
@@ -276,8 +281,9 @@ bool SubstitutionResolver::substituteVariableFunction(CSSParserTokenRange range,
         if (functionId == CSSValueVar && !variableName.isNull()) {
             auto* registered = m_styleBuilder.state().registeredProperty(variableName);
             // https://drafts.css-houdini.org/css-properties-values-api/#fallbacks-in-var-references
-            // A used fallback must match the referenced registered property's syntax.
-            if (registered && !registered->syntax.isUniversal()
+            // A used fallback must match the referenced registered property's syntax. That is about @property: the type of a
+            // function parameter is for its argument, and the fallback stands in for an argument that did not match it.
+            if (registered && !m_styleBuilder.state().isDeclaredByFunction(variableName) && !registered->syntax.isUniversal()
                 && !CSSPropertyParser::isValidCustomPropertyValueForSyntax(registered->syntax, *fallbackTokens, context))
                 return false;
         }
@@ -1095,6 +1101,8 @@ bool SubstitutionResolver::substituteIfFunction(CSSParserTokenRange argumentsRan
         if (!substitutedValue)
             return false;
 
+        if (substitutedValue->isEmpty())
+            m_hasEmptyIf = true;
         tokens.appendVector(*substitutedValue);
 
         // A condition that read an attr()-tainted property taints the whole substitution value.
@@ -1105,6 +1113,7 @@ bool SubstitutionResolver::substituteIfFunction(CSSParserTokenRange argumentsRan
     }
 
     // No condition matched. Empty token stream.
+    m_hasEmptyIf = true;
     return true;
 }
 
@@ -1215,10 +1224,17 @@ bool SubstitutionResolver::isBaseAppearance()
     return false;
 }
 
+CSSVariableData& SubstitutionResolver::emptyIfResult()
+{
+    static NeverDestroyed<Ref<CSSVariableData>> result = CSSVariableData::create(CSSParserTokenRange { });
+    return result.get();
+}
+
 RefPtr<CSSVariableData> SubstitutionResolver::substitute(const CSSSubstitutionValue& value)
 {
     m_isAttrTainted = false;
     m_hasTaintedURL = false;
+    m_hasEmptyIf = false;
     m_randomItemAutoIndex = 0;
     m_substitutionValue = &value;
 
@@ -1235,7 +1251,9 @@ RefPtr<CSSVariableData> SubstitutionResolver::substitute(const CSSSubstitutionVa
         return nullptr;
     }
 
-    auto data = CSSVariableData::create(*substitutedTokens, m_isAttrTainted ? IsAttrTainted::Yes : IsAttrTainted::No, context);
+    Ref data = substitutedTokens->isEmpty() && m_hasEmptyIf && !m_isAttrTainted
+        ? Ref { emptyIfResult() }
+        : CSSVariableData::create(*substitutedTokens, m_isAttrTainted ? IsAttrTainted::Yes : IsAttrTainted::No, context);
     m_intermediateTokenStrings.clear();
     m_intermediateCustomProperties.clear();
     return data;

@@ -61,6 +61,10 @@ public:
     RefPtr<CSSValue> substituteAndParseShorthand(const CSSShorthandSubstitutionValue&, CSSPropertyID);
     RefPtr<CSSVariableData> substitute(const CSSSubstitutionValue&);
 
+    // What a value becomes when the if() in it gives nothing. It is always this one object, because it is written as the
+    // empty string, and a custom property that is declared empty is written as a space.
+    static CSSVariableData& emptyIfResult();
+
 private:
     std::optional<Vector<CSSParserToken>> substituteTokenRange(CSSParserTokenRange, const CSSParserContext&);
 
@@ -113,6 +117,7 @@ private:
     unsigned m_randomItemAutoIndex { 0 };
     bool m_isAttrTainted { false };
     bool m_hasTaintedURL { false };
+    bool m_hasEmptyIf { false };
 };
 
 } // namespace Style
