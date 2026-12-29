@@ -294,6 +294,7 @@ Not yet:
 
 - **SVG documents by URL** (`<use href="icons.svg#star">`), and `<object>`, `<embed>` and `<iframe>`: nothing is loaded for
   them.
+- **Lazy images.** An image with `loading="lazy"` is asked for at once, like any other.
 - **Cookies and credentials.** Requests carry no cookies; a hook that needs them adds its own headers.
 - **Node.** `Load` is for Bun; under Node it throws a `NotSupportedError`.
 

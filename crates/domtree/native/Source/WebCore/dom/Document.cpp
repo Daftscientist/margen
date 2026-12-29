@@ -655,6 +655,8 @@ void Document::removedLastRef()
         m_documentElement = nullptr;
         m_focusNavigationStartingNode = nullptr;
         m_userActionElements.clear();
+        // The cached result lists of querySelectorAll() hold their elements, and those keep the document's memory alive.
+        clearQuerySelectorAllResults();
         m_asyncNodeDeletionQueue.deleteNodesNow();
 #if ENABLE(FULLSCREEN_API)
         fullscreen().clear();
@@ -1926,12 +1928,16 @@ void Document::updateTitle(const StringWithDirection& title)
     m_title.string = canonicalizedTitle(*this, title.string);
     m_title.direction = title.direction;
 
-    // The task holds the document until it runs. A document without a host has nobody to tell, and no loop may ever run it.
+    // A document without a host has nobody to tell.
     if (!m_updateTitleTaskScheduled && boundHost()) {
-        eventLoop().queueTask(TaskSource::DOMManipulation, [protectedThis = Ref { *this }, this]() mutable {
-            m_updateTitleTaskScheduled = false;
-            if (RefPtr host = boundHostIfCurrentDocument())
-                host->setTitle(m_title);
+        // The task must not keep the document alive: no loop may ever run it, and a document that is gone has no title to report.
+        eventLoop().queueTask(TaskSource::DOMManipulation, [weakThis = WeakPtr { *this }] {
+            RefPtr protectedThis = weakThis.get();
+            if (!protectedThis)
+                return;
+            protectedThis->m_updateTitleTaskScheduled = false;
+            if (RefPtr host = protectedThis->boundHostIfCurrentDocument())
+                host->setTitle(protectedThis->m_title);
         });
         m_updateTitleTaskScheduled = true;
     }

@@ -754,7 +754,9 @@ void HTMLSelectElement::selectDefaultOptionIfNeeded(HTMLOptionElement& candidate
         if (it->selectedWithoutUpdate())
             return;
         if (&*it == &candidate) {
-            candidate.setSelectedState(true);
+            // Its group can be disabled when the option itself is not.
+            if (!candidate.isDisabledFormControl())
+                candidate.setSelectedState(true);
             return;
         }
         // A non-disabled option before the candidate exists — the candidate

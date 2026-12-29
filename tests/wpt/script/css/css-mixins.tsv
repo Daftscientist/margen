@@ -33,9 +33,9 @@ functions/at-function-cssom.html	19/37	1y1N6djwCWW5EjSnFAFJKUrJKnapLsVuOu1Qa4QHc
 	F	Unknown descriptors
 	F	Unknown descriptors (mutation)
 	F	item()
-functions/at-function-parsing.html	87/93	
+functions/at-function-parsing.html	93/93	
 	+	-y73
-	+	1PON
+	+	1PONRC5
 	+	2O8V_J1
 	+	31YR
 	+	4V5qWeCkPm
@@ -45,7 +45,7 @@ functions/at-function-parsing.html	87/93
 	+	9_HB
 	+	ArIerJf
 	+	B0je
-	+	C59nCFsUpJ
+	+	C59nCFsMFYUpJ
 	+	DR5j
 	+	E1KEZE0uea
 	+	Fe4F
@@ -60,9 +60,9 @@ functions/at-function-parsing.html	87/93
 	+	PBWc
 	+	QLMd
 	+	R13_eUenIg
-	+	T9MrJKJ
+	+	T9MrJKJprf
 	+	UhOb
-	+	V4_ONsM
+	+	V4_ONsMhs1
 	+	WgVn
 	+	XB6KrWy
 	+	Yn9a
@@ -78,19 +78,13 @@ functions/at-function-parsing.html	87/93
 	+	jxHA
 	+	lCGqFMbmdgqVL
 	+	meZn
-	+	oJSa
+	+	oJSaKUK
 	+	qjVwpJm
 	+	rVNpdFQueh
-	+	s0i_
+	+	s0i_L4I
 	+	tono
 	+	uK1dOMf
 	+	zyXv
-	F	@function --foo(--x <col…3)) is valid~1RC5
-	F	@function --foo(--x <len…x)) is valid~Vhs1
-	F	@function --foo(--x: --b…x)) is valid~sL4I
-	F	@function --foo(--x: var…px) is valid~oKUK
-	F	@function --foo(--x: var…x)) is valid~Tprf
-	F	@function --foo(--x: {1px, 2px}) is valid
 functions/dashed-function-cycles.html	29/30	19MR1_N_28hR7E6o8Wqb9aDODDdIEnnPI2eoInDcMRjuMToUPsQ6Q9b5UX8PdudcelfifY-wh7T3iWGBkBSOkXp2m2jinbV7srdvtKegtjqkxYSEyrwN
 	F	Argument calling the sam…eclared last~inIz
 functions/dashed-function-eval.html	94/94	

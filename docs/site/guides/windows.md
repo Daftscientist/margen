@@ -21,6 +21,7 @@ An engine is a switch you turn on when you open the window.
 - **Style.** Adds computed styles.
 - **Layout.** Adds the place and size of every box. It needs the style engine too.
 - **Animations.** Runs CSS animations and transitions on a clock that only you move. It needs the style engine too.
+- **Load.** Asks your code for the style sheets, fonts and pictures the page names. See [Loading](loading.md).
 
 Layout takes what a browser does, flexbox and grid too. The main exception is `content-visibility: auto`: a page with it gives an error that names the element.
 
@@ -33,7 +34,5 @@ Ask for something whose engine is off and you get a clear error, never a wrong a
 Open as many as you like. Each has its own page, and they share nothing.
 
 A window goes away when you let go of it. An element you still hold keeps its page alive.
-
-For now, a page with a `<title>`, or one you searched for a list of elements, stays in memory until your program ends.
 
 {{in-your-language settings}}

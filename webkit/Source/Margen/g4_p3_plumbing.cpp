@@ -260,9 +260,10 @@ int main()
         prefix->setAttribute(HTMLNames::classAttr, AtomString("t x-pfx-a pfx"_s));
         page->layout();
         CHECK(width(*prefix) == 10);
+        // Nothing is left after the prefix, so it does not match: https://drafts.csswg.org/selectors-5/#class-prefix
         prefix->setAttribute(HTMLNames::classAttr, AtomString("t pfx-"_s));
         page->layout();
-        CHECK(width(*prefix) == 33);
+        CHECK(width(*prefix) == 10);
         prefix->setAttribute(HTMLNames::classAttr, AtomString("t"_s));
         page->layout();
         CHECK(width(*prefix) == 10);

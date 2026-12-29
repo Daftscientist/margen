@@ -30,6 +30,7 @@ Crates that exist without a plan here: `margen-build`, `margen-wtf`, `webnames` 
 
 Also here:
 
+- [document-crates.md](document-crates.md): every limit that `htmlparse`, `markdom`, `domtree` and `cssparse` had, and what became of it.
 - [stage1-link.md](stage1-link.md): how the DOM crates (`domtree`, `markdom`, `svgdom`) were made to link and pass their tests (Stage 1, done 2026-12-17).
 - [host-strings-locale.md](host-strings-locale.md): how user-visible strings, numbers, dates and locales reach the crates through host providers.
 - [wave1-packages.md](wave1-packages.md): the first batch of work items, with acceptance criteria. (The plans call a work item a "package"; it is not a Cargo package.)

@@ -29,6 +29,8 @@
 #include "CSSKeyframeRule.h"
 #include "CSSMarkup.h"
 #include "CSSParser.h"
+#include "CSSParserIdioms.h"
+#include "CSSPropertyParser.h"
 #include "CSSPropertyParserConsumer+Animations.h"
 #include "CSSRuleList.h"
 #include "CSSStyleSheet.h"
@@ -114,7 +116,11 @@ String CSSKeyframesRule::cssText() const
     StringBuilder result;
 
     result.append("@keyframes "_s);
-    serializeIdentifier(result, name());
+    // A name that would not parse as an identifier was written as a string: https://drafts.csswg.org/css-animations/#interface-csskeyframesrule
+    if (auto keyword = cssValueKeywordID(name()); !isValidCustomIdentifier(keyword) || keyword == CSSValueNone)
+        serializeString(result, name());
+    else
+        serializeIdentifier(result, name());
     result.append(" { \n"_s);
 
     for (unsigned i = 0, size = length(); i < size; ++i)

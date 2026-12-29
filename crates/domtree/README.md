@@ -46,13 +46,15 @@ cargo test -p domtree
 **Works today:**
 
 - Building and changing trees: elements, text, attributes, `cloneNode`, and the errors the DOM specifies (`HierarchyRequestError` and so on).
-- Selectors: `querySelector`, `querySelectorAll` (as a count) and `matches`.
+- Selectors: `querySelector`, `querySelectorAll` and `matches`.
+- Shadow trees: attach a shadow root to an element, fill it, and select inside it.
+- A document is freed when the last handle to it or to one of its nodes goes, whatever was done with it before.
 - Serializing back to markup (`outerHTML`, `innerHTML`), and the value of a text control such as `<textarea>`.
 - Your program's own words and number formats for the text the engine shows (see below).
 - The geometry of elements (`offsetTop`, `getBoundingClientRect()` and the like) from a layout engine that a crate above registers with `domtree::geometry`; without one every size is 0.
 - It works alone, with no style, layout or painting code linked.
 
-**Planned:** nothing further for this crate's own Rust API. It is a thin, hand-written test surface over a small C bridge. The full DOM API, generated from WebIDL, is in [`margen`](../margen/README.md), in every supported language.
+**Planned:** nothing further. The Rust API is small on purpose: what you need to build, change, search and write a tree. The full DOM API, generated from WebIDL, is in [`margen`](../margen/README.md), in every supported language.
 
 ## Rust API
 
@@ -71,7 +73,9 @@ Everything is in [src/lib.rs](src/lib.rs), over a small C bridge ([shim/domtree_
 | `Node::clone_node(deep)` | `cloneNode`. |
 | `Node::parent`, `first_child`, `next_sibling` | Walking the tree. |
 | `Node::kind() -> NodeKind`, `node_name()` | `nodeType` (`Element`, `Text`, `Comment`, `Document`, `Other(n)`) and `nodeName`. |
-| `Node::query_selector`, `query_selector_all_count`, `matches` | Selector matching. `query_selector_all_count` returns only the number of matches. |
+| `Node::query_selector`, `query_selector_all`, `matches` | Selector matching. `query_selector_all_count` returns the number of matches without making a handle for each. |
+| `Node::attach_shadow(mode)`, `shadow_root()` | `attachShadow` and the shadow root of an element, open or closed (`ShadowRootMode`). |
+| `Document::downgrade() -> WeakDocument` | A handle that does not keep the document alive; `is_alive()` says whether it still exists. |
 | `Node::serialize_node`, `serialize_children` | `outerHTML` and `innerHTML`. |
 | `Node::set_control_value`, `set_inner_text_value`, `control_value` | Value of a text control such as `<textarea>`. |
 | `Node::as_ptr`, `unsafe Node::from_raw` | The underlying `WebCore::Node*`, for the crates built on this one (`markdom`, `svgdom`). |
@@ -134,7 +138,7 @@ A translated message that is a `printf` format (`"Value must be less than or equ
 
 ## Inside: the C++ it compiles
 
-531 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
+532 `.cpp` files, listed in [native/sources.txt](native/sources.txt):
 
 | Directory (under `Source/WebCore/`) | Files | What |
 |---|---|---|
@@ -146,13 +150,13 @@ A translated message that is a `printf` format (`"Value must be less than or equ
 | `fileapi/` | 4 | `Blob`, `BlobBuilder`, `File` and `FileList` |
 | generated | 3 | `HTMLElementFactory.cpp`, `Settings.cpp` (the page-less settings the DOM reads), `UserAgentStyleSheetsData.cpp` (the built-in style sheets, from `css/make-css-file-arrays.pl`) |
 
-Plus [shim/domtree_ffi.cpp](shim/domtree_ffi.cpp), the bridge between Rust and C++, and [shim/localization.cpp](shim/localization.cpp), the C functions of `include/margen/localization.h`.
+Plus `Source/Margen/DocumentGeometry.cpp` (the geometry questions a layout crate answers), [shim/domtree_ffi.cpp](shim/domtree_ffi.cpp), the bridge between Rust and C++, and [shim/localization.cpp](shim/localization.cpp), the C functions of `include/margen/localization.h`.
 
 The URL, origin and security-policy files that used to be here are now in [`webdata`](../internal/webdata/README.md), and the name tables (including `EventNames`) in [`webnames`](../internal/webnames/README.md); `domtree` uses them through those crates.
 
 The code under `native/` is this crate's own source: edit it here. Each file lives in exactly one crate (the lowest one that needs it); headers that belong to a lower crate are reached through that crate's include roots. [native/PROVENANCE.tsv](native/PROVENANCE.tsv) records where each file came from in WebKitGTK 2.54.3.
 
-To check that a few files compile without building all 531, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
+To check that a few files compile without building all 532, set `MARGEN_NATIVE_ONLY` to a substring of their path, for example `MARGEN_NATIVE_ONLY=dom/Range cargo build -p domtree`. The result cannot be linked; it is only a compile check.
 
 The C functions that Rust calls in the C++ are declared once, in [include/margen/domtree.h](include/margen/domtree.h). The C++ shim includes that header, so the compiler rejects a definition that does not match, and the Rust declarations in the `sys` module are generated from it when the crate builds ([architecture](../../docs/ARCHITECTURE.md#the-c-header)).
 

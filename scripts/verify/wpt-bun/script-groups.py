@@ -48,7 +48,7 @@ GROUPS = {
     301: ("The window's document has WebCore's bare settings: no date, time, colour, month and week inputs", ENGINE, 0.5),
     302: ('`popover="hint"` is switched off', ENGINE, 0.2),
     303: ("`<template shadowrootmode>` in a window's HTML makes no shadow tree", ENGINE, 0.2),
-    304: ("Tasks and microtasks of the engine do not run: `toggle`, `slotchange`, transient observers", API, 2),
+    304: ("Tasks and rendering updates of the engine do not run: `toggle`, `slotchange`, transient observers, focus on what is hidden", API, 2),
     305: ("Single defects", ENGINE, 2),
     306: ("A click activated more than one element of its path", ENGINE, 1),
     310: ("Event handlers, the window as an event target, `window.event`", LAYER, 0.5),
@@ -57,12 +57,12 @@ GROUPS = {
     321: ("`event.composedPath()`", API, 0.5),
     322: ("`document.someName`", API, 0.5),
     323: ("Event classes and `createEvent()` for them", API, 1),
-    324: ("`FormData` to read, element reflection of ARIA and other members", API, 2),
+    324: ("`FormData` to read, element reflection of ARIA, `valueAsDate` and other members", API, 2),
     330: ("Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts", PURPOSE, None),
     331: ("Loading and running: images, style sheets, scripts, cookies, navigation", PURPOSE, None),
     332: ("Needs layout or rendering", LAYOUT, None),
     333: ("Needs simulated keys and mouse, or WPT's server", LAYER, None),
-    334: ("Decoding bytes, and parsing with scripts switched on", PURPOSE, None),
+    334: ("Decoding bytes, HTTP headers, and parsing with scripts switched on", PURPOSE, None),
     335: ("Events of devices, messages, storage and touch", PURPOSE, None),
     336: ("`<dialog>` and the Fullscreen API", PURPOSE, None),
     340: ("ARIA attributes reflected as enumerations", WEBKIT, None),
@@ -80,6 +80,15 @@ ABSENT = r"(iframe|object|video|audio|frame|track|embed|marquee|param|frameset|c
 # (group, pattern in the page, pattern in "<test name> => <message>"); the first rule that fits decides.
 RULES = [
     (333, r"", r"testdriver|\{\{(host|ports|domains)|action_sequence\(\)|get_computed_(role|label)|bad config: file=null|idl_test setup|getEvent is not"),
+    (333, r"radio-focus-navigation", r""),   # fails after a test of the same page that presses keys
+    (304, r"popover-shadowhost-focus|the-fieldset-element/disabled-003|toggleevent-source", r""),
+    (312, r"form-named-items-non-descendant", r"after a lookup => .*property 0"),   # a script that runs while the page is parsed
+    (312, r"selection-not-application", r"input\[type=\]"),   # the page with the types in its address
+    (324, r"valueasdate|button-type", r""),
+    (330, r"canvas-descendants-focusability", r""),
+    (332, r"col-span-limits", r""),
+    (334, r"the-input-byte-stream|the-lang-attribute-(003|011)", r""),
+    (345, r"SubmitEvent", r"remains set after dispatch"),
     (340, r"aria-attribute-reflection-enumerated", r""),
     (341, r"customizable-|filterable-select|the-select-element/(select-popover|select-option-focusable)|selectedcontent"
           r"|on-scroll-behavior|fullscreen-behavior|details-toggle-source-commandfor", r""),

@@ -1,4 +1,4 @@
-use cssparse::{parse_declarations, parse_selector_list, parse_stylesheet, parse_value};
+use cssparse::{parse_component_values, parse_declarations, parse_selector_list, parse_stylesheet, parse_value, parse_value_components, ComponentValue, TokenKind};
 
 #[test]
 fn value_is_serialized_canonically() {
@@ -670,6 +670,209 @@ fn offset_path_takes_a_box_beside_a_url() {
 }
 
 #[test]
+fn rules_inside_rules() {
+    use cssparse::rule_type::*;
+    let rules = parse_stylesheet(
+        "@media print and (width>100px) { a { color: RED } @supports (display:grid) { b { margin:0 } } c {} } \
+         @layer x.y { d { top: 0 } @layer z; } \
+         e { color: red; &:hover { color: blue } @media screen { left: 0 } right: 0 } f {}",
+    );
+    assert_eq!(rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [MEDIA, LAYER_BLOCK, STYLE_WITH_NESTING, STYLE]);
+    let media = &rules[0];
+    assert_eq!(media.prelude, "print and (width > 100px)");
+    assert_eq!(media.rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [STYLE, SUPPORTS, STYLE]);
+    assert_eq!((media.rules[0].selector.as_str(), media.rules[0].declarations.as_str()), ("a", "color: red;"));
+    assert_eq!(media.rules[1].prelude, "(display:grid)");
+    assert_eq!(media.rules[1].rules[0].declarations, "margin: 0px;");
+    assert_eq!(rules[1].layers, layer(&[&["x", "y"]]));
+    assert_eq!(rules[1].rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [STYLE, LAYER_STATEMENT]);
+    let nested = &rules[2];
+    assert_eq!((nested.selector.as_str(), nested.declarations.as_str()), ("e", "color: red;"));
+    assert_eq!(nested.rules.iter().map(|r| r.rule_type).collect::<Vec<_>>(), [STYLE_WITH_NESTING, MEDIA, NESTED_DECLARATIONS]);
+    assert_eq!(nested.rules[0].selector, "&:hover");
+    assert_eq!(nested.rules[1].rules[0].rule_type, NESTED_DECLARATIONS);
+    assert_eq!(nested.rules[1].rules[0].declarations, "left: 0px;");
+    assert_eq!((nested.rules[2].selector.as_str(), nested.rules[2].declarations.as_str()), ("", "right: 0px;"));
+    assert!(rules[3].rules.is_empty());
+}
+
+#[test]
+fn every_at_rule_has_its_prelude_and_its_declarations() {
+    use cssparse::rule_type::*;
+    let one = |css: &str| {
+        let mut rules = parse_stylesheet(css);
+        assert_eq!(rules.len(), 1, "{css}");
+        let rule = rules.remove(0);
+        (rule.rule_type, rule.prelude, rule.declarations, rule.rules)
+    };
+    let (kind, prelude, _, frames) = one("@keyframes slide { from { left: 0 } 50%, to { left: 10px } }");
+    assert_eq!((kind, prelude.as_str()), (KEYFRAMES, "slide"));
+    assert_eq!(frames.iter().map(|f| (f.rule_type, f.prelude.as_str(), f.declarations.as_str())).collect::<Vec<_>>(), [
+        (KEYFRAME, "0%", "left: 0px;"),
+        (KEYFRAME, "50%, 100%", "left: 10px;"),
+    ]);
+    for (css, kind, prelude, declarations) in [
+        ("@font-face { font-family: X; src: url(x.woff) }", FONT_FACE, "", "font-family: X; src: url(\"x.woff\");"),
+        ("@page :first { margin: 1cm }", PAGE, ":first", "margin: 1cm;"),
+        ("@counter-style box { system: cyclic; symbols: a b; suffix: ' ' }", COUNTER_STYLE, "box", "system: cyclic; symbols: a b; suffix: \" \";"),
+        ("@property --x { syntax: '<length>'; inherits: false; initial-value: 1px }", PROPERTY, "--x", "syntax: \"<length>\"; inherits: false; initial-value: 1px;"),
+        ("@font-palette-values --p { font-family: Y; base-palette: 2; override-colors: 0 red }", FONT_PALETTE_VALUES, "--p", "font-family: Y; base-palette: 2; override-colors: 0 rgb(255, 0, 0);"),
+        ("@font-feature-values Font One { @styleset { nice: 12 } }", FONT_FEATURE_VALUES, "Font One", "@styleset { nice: 12; }"),
+        ("@container box (width > 1px) {}", CONTAINER, "box (width > 1px)", ""),
+        ("@scope (.a) to (.b) {}", SCOPE, "(.a) to (.b)", ""),
+        ("@import 'x.css' supports(display:grid) print;", IMPORT, "supports(display:grid) print", ""),
+    ] {
+        let rule = one(css);
+        assert_eq!((rule.0, rule.1.as_str(), rule.2.as_str()), (kind, prelude, declarations), "{css}");
+    }
+}
+
+#[test]
+fn component_values() {
+    // A short way to write a tree: tokens as their text, functions and blocks with their contents.
+    fn show(values: &[ComponentValue]) -> String {
+        values
+            .iter()
+            .map(|value| match value {
+                ComponentValue::Token(token) if token.kind == TokenKind::Whitespace => "_".to_string(),
+                ComponentValue::Token(token) if token.kind == TokenKind::Comma => ",".to_string(),
+                ComponentValue::Token(token) => match (token.number, &token.unit) {
+                    (Some(number), Some(unit)) => format!("{number}{unit}"),
+                    (Some(number), None) => format!("{number}"),
+                    _ if token.text.is_empty() => format!("{:?}", token.kind),
+                    _ => token.text.clone(),
+                },
+                ComponentValue::Function { name, arguments } => format!("{name}<{}>", show(arguments)),
+                ComponentValue::Block { open, contents } => format!("{open}<{}>", show(contents)),
+            })
+            .collect()
+    }
+    assert_eq!(show(&parse_component_values("a f(1px, g(2)) [b {c}] (d)")), "a_f<1px,_g<2>>_[<b_{<c>>_(<d>");
+    // What is not closed ends with the text; what closes nothing is a token.
+    assert_eq!(show(&parse_component_values("f(a [b")), "f<a_[<b>>");
+    assert_eq!(show(&parse_component_values("a) f(b])")), "aRightParenthesis_f<bRightBracket>");
+    assert_eq!(parse_component_values(""), []);
+    // The tree has a greatest depth; what is deeper stays a list of tokens, and what follows it is right again.
+    let deep = parse_component_values(&format!("{}x{} y", "(".repeat(100_000), ")".repeat(100_000)));
+    assert_eq!(deep.len(), 3);
+    let (mut level, mut inside) = (1, &deep[0]);
+    while let ComponentValue::Block { contents, .. } = inside {
+        if contents.len() > 1 {
+            assert_eq!(contents.len(), 2 * (100_000 - level) + 1);
+        }
+        (level, inside) = (level + 1, &contents[0]);
+    }
+    assert_eq!(level - 1, cssparse::MAX_DEPTH);
+    let colour = parse_value_components("color", "RGB(1 2 3 / 50%)").unwrap();
+    assert_eq!(show(&colour), "rgba<1,_2,_3,_0.5>");
+    assert_eq!(parse_value_components("color", "12px"), None);
+}
+
+#[test]
+fn a_view_transition_name_can_be_an_escaped_star() {
+    assert_eq!(parse_selector_list("::view-transition-group(*)").as_deref(), Some("::view-transition-group(*)"));
+    assert_eq!(parse_selector_list(r"::view-transition-group(\*)").as_deref(), Some(r"::view-transition-group(\*)"));
+    assert_eq!(parse_selector_list(r"::view-transition-group(*.\*)").as_deref(), Some(r"::view-transition-group(*.\*)"));
+}
+
+/// What a forgiving list does not know is kept up to the next comma of the list, not up to a comma inside a function.
+#[test]
+fn forgiving_selector_lists_keep_unknown_functions_whole() {
+    assert_eq!(parse_selector_list(":is(:unknown(a, b), .c)").as_deref(), Some(":is(:unknown(a, b), .c)"));
+}
+
+#[test]
+fn background_leaves_out_initial_components() {
+    assert_serializes(
+        "background",
+        &[
+            ("none", "none"),
+            ("0% 0% / auto repeat scroll", "none"),
+            ("repeat red", "red"),
+            ("linear-gradient(red, blue), none", "linear-gradient(red, blue), none"),
+            ("0% 0% / contain", "0% 0% / contain"),
+            // An offset from an edge on one axis only: the other one is written with its edge too.
+            ("right 10px top 0%", "right 10px top 0%"),
+            ("left 0% bottom 20px", "left 0% bottom 20px"),
+            ("left 10px center", "left 10px center"),
+        ],
+    );
+}
+
+#[test]
+fn rotate_around_a_negative_axis_is_the_opposite_turn() {
+    assert_serializes(
+        "rotate",
+        &[
+            ("1 0 0 400grad", "x 400grad"),
+            ("-1 0 0 400grad", "x -400grad"),
+            ("0 -0.5 0 400grad", "y -400grad"),
+            ("0 0 -1 400grad", "-400grad"),
+            ("-1 0 1 45deg", "-1 0 1 45deg"),
+        ],
+    );
+}
+
+/// `clip-path-valid.html` of web-platform-tests wants `ellipse(closest-side)`, and `ellipse-function-invalid.html` forbids it.
+/// WebKit takes the side of the second.
+#[test]
+fn ellipse_takes_two_radii_or_none() {
+    assert_serializes("clip-path", &[("ellipse(10px 20px)", "ellipse(10px 20px)"), ("ellipse()", "ellipse()")]);
+    assert_rejects("clip-path", &["ellipse(closest-side)", "ellipse(10px)", "ellipse(1px 2px 3px)"]);
+}
+
+#[test]
+fn color_mix_percentages_above_100_leave_nothing_for_the_other_color() {
+    assert_serializes("color", &[("color-mix(in srgb, red 100%, blue)", "color-mix(in srgb, red 100%, blue 0%)")]);
+}
+
+/// A shorthand is not used in a declaration list where a logical property stands between its longhands: which one wins
+/// depends on their order.
+#[test]
+fn a_shorthand_does_not_move_a_longhand_over_a_logical_property() {
+    let kept = "margin-left: 1px; margin-inline-start: 5px; margin-top: 1px; margin-right: 1px; margin-bottom: 1px;";
+    assert_eq!(parse_declarations(kept).as_deref(), Some(kept));
+    assert_eq!(
+        parse_declarations("margin-left: 1px; margin-top: 1px; margin-right: 1px; margin-bottom: 1px; margin-inline-start: 5px")
+            .as_deref(),
+        Some("margin: 1px; margin-inline-start: 5px;"),
+    );
+}
+
+/// Both axes of a position are written when one of them is not the initial value: `background: 10px` would be the horizontal one.
+#[test]
+fn a_background_position_is_written_with_both_axes() {
+    let background = |position: &str| parse_declarations(&format!("background: none; {position}"));
+    assert_eq!(background("background-position-y: 10px").as_deref(), Some("background: 0% 10px;"));
+    assert_eq!(background("background-position-y: bottom 20px").as_deref(), Some("background: left 0% bottom 20px;"));
+    assert_eq!(background("background-position-x: right 10px").as_deref(), Some("background: right 10px top 0%;"));
+}
+
+#[test]
+fn the_font_shorthand_is_used_in_a_declaration_list() {
+    assert_eq!(parse_declarations("font: 16px serif").as_deref(), Some("font: 16px serif;"));
+}
+
+#[test]
+fn what_can_follow_a_pseudo_element() {
+    for valid in ["::details-content:lang(en)", "::details-content::before", "::slotted(*)::details-content"] {
+        assert_eq!(parse_selector_list(valid).as_deref(), Some(valid), "{valid}");
+    }
+    assert_eq!(parse_selector_list("::details-content::part(a)"), None);
+}
+
+/// `grid-template` gives every row of areas a size, so a value with fewer sizes than rows has no shorthand.
+#[test]
+fn grid_template_needs_a_size_for_every_row_of_areas() {
+    let longhands = "grid-template-rows: auto; grid-template-columns: auto; grid-template-areas: \"a a\" \"b b\";";
+    assert_eq!(parse_declarations(longhands).as_deref(), Some(longhands));
+    assert_eq!(
+        parse_declarations("grid-template-rows: auto 1fr; grid-template-columns: auto; grid-template-areas: \"a\" \"b\"").as_deref(),
+        Some("grid-template: \"a\" \"b\" 1fr / auto;"),
+    );
+}
+
+#[test]
 fn gap_rule_longhands_take_lists_with_repeat() {
     for axis in ["column", "row"] {
         let width = format!("{axis}-rule-width");
@@ -771,4 +974,21 @@ fn gap_rule_insets() {
             assert_round_trips(&format!("{axis}-rule-inset-{corner}"), &["0px", "-5px", "50%", "overlap-join"]);
         }
     }
+}
+
+#[test]
+fn alphabetic_alone_is_a_text_edge() {
+    assert_round_trips("text-box-edge", &["alphabetic", "cap alphabetic", "ideographic alphabetic", "text"]);
+    assert_serializes("text-box-edge", &[("text alphabetic", "alphabetic")]);
+    assert_rejects("text-box-edge", &["alphabetic text", "alphabetic alphabetic", "alphabetic cap"]);
+    assert_serializes("text-box", &[("trim-both alphabetic", "alphabetic"), ("text alphabetic trim-end", "trim-end alphabetic")]);
+    assert_rejects("text-box", &["cap trim-both alphabetic", "alphabetic text"]);
+}
+
+#[test]
+fn a_number_in_webkit_perspective_is_in_pixels() {
+    assert_serializes("-webkit-perspective", &[("1000", "1000px"), ("0", "0px"), ("25px", "25px"), ("none", "none")]);
+    assert_rejects("-webkit-perspective", &["-10", "calc(1000)", "10 10", "10%"]);
+    // the standard property takes lengths only
+    assert_rejects("perspective", &["1000", "calc(1000)"]);
 }

@@ -262,7 +262,7 @@ done
 value = CSSStyleProperties
 done
 == CSSPageRule.selectorText
-selector_text = ":first"
+selector_text = ":left"
 done
 == CSSPageRule.style
 value = CSSPageDescriptors
@@ -1984,7 +1984,8 @@ done
 align = "center"
 done
 == HTMLInputElement.alpha
-! NotSupportedError: HTMLInputElement.alpha is disabled by a runtime setting
+alpha = False
+done
 == HTMLInputElement.alt
 alt = "A plum"
 done
@@ -2017,7 +2018,8 @@ done
 checked = True
 done
 == HTMLInputElement.colorSpace
-! NotSupportedError: HTMLInputElement.colorSpace is disabled by a runtime setting
+color_space = "limited-srgb"
+done
 == HTMLInputElement.defaultChecked
 default_checked = True
 done
