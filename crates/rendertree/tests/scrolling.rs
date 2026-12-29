@@ -74,38 +74,42 @@ fn a_box_scrolls_as_far_as_its_content_goes() {
     assert_eq!((page.scroll_top("#box"), page.top("#end")), (20, 0.0));
 }
 
-/// Unlike a box with `overflow: hidden`, these have scrollbars, which move along and take their space from the content.
+/// Unlike a box with `overflow: hidden`, these have scrollbars, which move along. No platform theme gives them a thickness here, so they
+/// take space from the content only where the page styles them.
 #[test]
 fn boxes_with_scrollbars_scroll() {
-    for overflow in ["auto", "scroll"] {
+    for (overflow, thickness) in [("auto", 0), ("scroll", 0), ("auto", 15), ("scroll", 15)] {
+        let case = format!("overflow: {overflow} with scrollbars of {thickness}px");
+        let style = if thickness > 0 { format!("::-webkit-scrollbar {{ width: {thickness}px; height: {thickness}px }}") } else { String::new() };
         let mut page = Page::new(&format!(
-            "<div id=box style='overflow: {overflow}; width: 100px; height: 100px'>
+            "<style>{style}</style>
+             <div id=box style='overflow: {overflow}; width: 100px; height: 100px'>
                <div id=content style='width: 250px; height: 300px'></div>
              </div>"
         ));
         let scroller = page.element("#box");
         let position = || (scroller.scroll_top().unwrap(), scroller.scroll_left().unwrap());
-        let (width, height) = (scroller.client_width().unwrap(), scroller.client_height().unwrap());
-        assert!(width < 100 && height < 100, "overflow: {overflow} has no scrollbars: {width} by {height}");
+        let client_size = || (scroller.client_width().unwrap(), scroller.client_height().unwrap());
+        assert_eq!(client_size(), (100 - thickness, 100 - thickness), "{case}");
 
         scroller.set_scroll_top(120).unwrap();
         scroller.set_scroll_left(30).unwrap();
-        assert_eq!(position(), (120, 30), "overflow: {overflow}");
+        assert_eq!(position(), (120, 30), "{case}");
         let content = page.element("#content").get_bounding_client_rect().unwrap();
-        assert_eq!((content.top(), content.left()), (-120.0, -30.0), "overflow: {overflow}");
+        assert_eq!((content.top(), content.left()), (-120.0, -30.0), "{case}");
 
         // The end is where the last of the content shows beside the scrollbars.
         scroller.set_scroll_top(5000).unwrap();
         scroller.set_scroll_left(5000).unwrap();
-        assert_eq!(position(), (300 - height, 250 - width), "overflow: {overflow}");
+        assert_eq!(position(), (200 + thickness, 150 + thickness), "{case}");
 
         // Content that fits leaves nothing to scroll. Only `scroll` keeps its scrollbars then.
         let content = page.doc.node().query_selector("#content").unwrap().unwrap();
         content.set_attribute("style", "width: 20px; height: 20px").unwrap();
         page.layout.update().unwrap();
-        assert_eq!(position(), (0, 0), "overflow: {overflow}");
-        let expected = if overflow == "auto" { (100, 100) } else { (width, height) };
-        assert_eq!((scroller.client_width().unwrap(), scroller.client_height().unwrap()), expected, "overflow: {overflow}");
+        assert_eq!(position(), (0, 0), "{case}");
+        let left = if overflow == "auto" { 100 } else { 100 - thickness };
+        assert_eq!(client_size(), (left, left), "{case}");
     }
 }
 
