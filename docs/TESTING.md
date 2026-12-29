@@ -47,7 +47,7 @@ The figures of `main` on 2026-12-25, measured by the engine job, except the scri
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 33,034 of 35,268 pass (93.7%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
 | Web-platform-tests, script tests under Bun | 285,948 of 334,195 pass (85.6%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
-| Web-platform-tests, coverage | 32,733 of 41,488 applicable test files are enrolled (78.9%): 22,934 by the engine tests, and 9,799 more by the script tests |
+| Web-platform-tests, coverage | 32,856 of 41,578 applicable test files are enrolled (79.0%): 22,934 by the engine tests, and 9,922 more by the script tests |
 | LayoutTests reftests | 1,911 of 2,133 tests pass (89.6%) |
 | LayoutTests render tree dumps | 1,981 of 2,070 tests are exact (95.7%). 73 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
