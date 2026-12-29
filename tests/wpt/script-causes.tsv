@@ -1,10 +1,10 @@
 # Why script tests do not pass, by their messages (scripts/verify/wpt-bun/run.py): cause, tests, pages
-An interface or member is not in the C interface yet	18540	1640
-The engine gave another answer than the test expects	12481	1419
-The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points	7007	863
+An interface or member is not in the C interface yet	18547	1641
+The engine gave another answer than the test expects	12410	1463
+The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points	7004	860
 An animation or a transition gives another answer than the test expects	5912	278
-Timed out, or never started because an earlier test did not end	2020	179
-Switched off by a setting of the engine	1069	80
-Needs simulated keys and mouse, or WPT's own server	974	382
-The page itself ended with an error or ran out of time	266	266
+Timed out, or never started because an earlier test did not end	2002	196
+Switched off by a setting of the engine	1077	85
+Needs simulated keys and mouse, or WPT's own server	936	378
+The page itself ended with an error or ran out of time	288	288
 Needs a document in a frame or another window	71	46

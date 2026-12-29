@@ -224,18 +224,7 @@ embedded-content/the-img-element/already-loaded-image-sync-width.html	1/1	jzfE
 embedded-content/the-img-element/attr-img-fetchpriority.html	2/2	QVj3aIjl
 embedded-content/the-img-element/available-images-onload.html	0/1	ufUg
 embedded-content/the-img-element/below-viewport-image-loading-lazy-load-event.html	0/1	C46h
-embedded-content/the-img-element/current-pixel-density/basic.html	3/14	PkCtpAjJv10O
-	F	<img src="/images/green-…xpect="256">~xbnl
-	F	<img srcset="/images/gre…-expect="1">~s7m2
-	F	<img srcset="/images/gre…xpect="128">~kLMt
-	F	<img srcset="/images/gre…xpect="128">~xWZC
-	F	<img srcset="/images/gre…xpect="160">~5GfY
-	F	<img srcset="/images/gre…xpect="256">~2pHT
-	F	<img srcset="/images/gre…xpect="256">~wKa3
-	F	<img srcset="/images/gre…xpect="512">~keum
-	F	<img srcset="data:image/…expect="10">~3qOo
-	F	<img srcset="data:image/…expect="10">~3qsd
-	F	<img srcset="data:image/…expect="10">~8KvH
+embedded-content/the-img-element/current-pixel-density/basic.html	14/14	2pHT3qOo3qsd5GfY8KvHPkCtkLMtkeumpAjJs7m2v10OwKa3xWZCxbnl
 embedded-content/the-img-element/current-pixel-density/error.html	7/7	0s3K49uNKNY3Pk0zXXHKb6vkuvvH
 embedded-content/the-img-element/currentSrc-blob-cache.html	0/1	IRtU
 embedded-content/the-img-element/data-url.html	0/1	SvOz
@@ -301,244 +290,137 @@ embedded-content/the-img-element/invisible-image.html	1/1	p3TU
 embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	0/1	-OfI
 embedded-content/the-img-element/move-element-and-scroll.html	1/1	RJ2f
 embedded-content/the-img-element/natural-size-orientation.html	3/3	6vxFKojRh5qf
-embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	21/258	0DrU6OyuBL5LBgNYDz9NGProGbQPJ2pwJnvCLN7qNHKRQjXTZiKRaWPzcA-sfzx2njj4oBiiumbjvY1fvqFc
-	F	SVG image with height at…h srcset/1x)~jAic
+embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	189/258	
+	+	-UaiwPM
+	+	0CHtDrULoO
+	+	19K3T8w_gDiIl
+	+	2YimbXzgkhu9X
+	+	36If
+	+	5WUp
+	+	6OyuS81
+	+	7QPgwEA
+	+	8j3fjk7
+	+	9_vjqCi
+	+	A3FR
+	+	BL5LM8ggNYlDy
+	+	C1WnXRtqRQ
+	+	D5T1dstz9N
+	+	E-Ht0mY1xHOLE
+	+	FUNz
+	+	G5dS7yd8OpP8oProbQPbrPo-Zria
+	+	H62nautbCnwIB
+	+	IARdeEyz5r
+	+	J2pwdDWlmSnvCpH7
+	+	K2QSUXMX4do73qDP
+	+	LN7qa_8
+	+	M50MuUE
+	+	NHKRJ7Tk_x
+	+	ORNUxB5
+	+	PLx2oi5uce
+	+	QGIdc0wcIgjXTuaF
+	+	RSz2bruybc
+	+	SJe8
+	+	T9G7Ac5TlY_s7
+	+	U0R8CFTbrZczwhFisJax-x
+	+	V8Mf
+	+	XQ_p
+	+	Yp-CxSR
+	+	Z0cLiKR
+	+	_LgIczUyQ7
+	+	aBMgWPzdBtyyC
+	+	be9poSQs8T
+	+	c7OIA-sdqwkFQ
+	+	dmnN
+	+	e1rnkVK
+	+	f8sCQuivgNzx2
+	+	g5AiNLxm88
+	+	hYDaf_L
+	+	icpZmLXp3Q
+	+	j67AAicRS3kNa
+	+	kK6irms
+	+	lqcJ
+	+	mLNNWqdo4n
+	+	nPvjf1Ejj4uaa
+	+	o1WcBiiYqjdkYjell8DnCI
+	+	pQHZ_Iw
+	+	q2hNGo-nJkws5
+	+	sG3zak8
+	+	t-BZG2gSugfgM
+	+	ujwzmbj
+	+	v1w9FmGGoSY1fqFcqdC
+	+	wBFNChYb_pkNS
+	+	xAPNVROfKsndI
+	+	y9MGAhKc3r
+	+	z7O57VCRJgeQNrY-
 	F	SVG image with height at…h srcset/2x)~JPrf
-	F	SVG image with height at…l dimensions~zeQN
-	F	SVG image with height at…ot rendered)~Ux-x
-	F	SVG image with height at…ot rendered)~gNLx
 	F	SVG image with height at…ot rendered)~xUFJ
-	F	SVG image with width att…h srcset/1x)~NJ7T
 	F	SVG image with width att…h srcset/2x)~I6rq
-	F	SVG image with width att…l dimensions~2Yim
-	F	SVG image with width att…ot rendered)~QuaF
-	F	SVG image with width att…ot rendered)~boSQ
 	F	SVG image with width att…ot rendered)~jPxP
-	F	SVG image with width/hei…h srcset/1x)~TTlY
 	F	SVG image with width/hei…h srcset/2x)~0ju3
-	F	SVG image with width/hei…l dimensions~1T8w
-	F	SVG image with width/hei…ot rendered)~T_s7
-	F	SVG image with width/hei…ot rendered)~kK6i
 	F	SVG image with width/hei…ot rendered)~ns7Y
-	F	SVG image, negative perc…from viewBox~G8Op
-	F	SVG image, negative perc…h srcset/1x)~QcIg
-	F	SVG image, negative perc…h srcset/1x)~cdqw
 	F	SVG image, negative perc…h srcset/2x)~Aq9H
 	F	SVG image, negative perc…h srcset/2x)~sNiV
-	F	SVG image, negative perc…l dimensions~UhFi
-	F	SVG image, negative perc…ot rendered)~5WUp
-	F	SVG image, negative perc…ot rendered)~FUNz
 	F	SVG image, negative perc…ot rendered)~VuJ5
 	F	SVG image, negative perc…ot rendered)~abdy
-	F	SVG image, negative perc…ot rendered)~t-BZ
-	F	SVG image, negative perc…ot rendered)~vGoS
-	F	SVG image, no natural dimensions
-	F	SVG image, no natural di…from viewBox~-Uai
-	F	SVG image, no natural di…h srcset/1x)~E1xH
-	F	SVG image, no natural di…h srcset/1x)~OxB5
-	F	SVG image, no natural di…h srcset/1x)~lqcJ
-	F	SVG image, no natural di…h srcset/1x)~nPvj
-	F	SVG image, no natural di…h srcset/1x)~z7VC
 	F	SVG image, no natural di…h srcset/2x)~SLki
 	F	SVG image, no natural di…h srcset/2x)~X--s
 	F	SVG image, no natural di…h srcset/2x)~hRLx
 	F	SVG image, no natural di…h srcset/2x)~j9Vu
 	F	SVG image, no natural di…h srcset/2x)~oUHJ
-	F	SVG image, no natural di…ith 0 height~ckFQ
-	F	SVG image, no natural di…ot rendered)~2bXz
-	F	SVG image, no natural di…ot rendered)~BM8g
-	F	SVG image, no natural di…ot rendered)~H62n
 	F	SVG image, no natural di…ot rendered)~JOtu
-	F	SVG image, no natural di…ot rendered)~JdDW
-	F	SVG image, no natural di…ot rendered)~KqDP
 	F	SVG image, no natural di…ot rendered)~M52h
 	F	SVG image, no natural di…ot rendered)~OlGi
-	F	SVG image, no natural di…ot rendered)~Puce
-	F	SVG image, no natural di…ot rendered)~_yQ7
 	F	SVG image, no natural di…ot rendered)~aP7f
-	F	SVG image, no natural di…ot rendered)~c7OI
-	F	SVG image, no natural di…ot rendered)~e1rn
-	F	SVG image, no natural di…ot rendered)~ekVK
 	F	SVG image, no natural di…ot rendered)~oDGj
-	F	SVG image, no natural di…width/height~EOLE
-	F	SVG image, no natural di…with 0 width~jkNa
-	F	SVG image, percengage natural dimensions
-	F	SVG image, percengage na…from viewBox~wkNS
-	F	SVG image, percengage na…h srcset/1x)~JpH7
-	F	SVG image, percengage na…h srcset/1x)~bs8T
 	F	SVG image, percengage na…h srcset/2x)~I9Xe
 	F	SVG image, percengage na…h srcset/2x)~MUty
 	F	SVG image, percengage na…ot rendered)~0hnT
-	F	SVG image, percengage na…ot rendered)~8jk7
-	F	SVG image, percengage na…ot rendered)~IeEy
-	F	SVG image, percengage na…ot rendered)~PLx2
-	F	SVG image, percengage na…ot rendered)~V8Mf
 	F	SVG image, percengage na…ot rendered)~b8FU
-	F	SVG image, with natural height
-	F	SVG image, with natural height of 0
-	F	SVG image, with natural width
-	F	SVG image, with natural width and height
-	F	SVG image, with natural width of 0
-	F	SVG image, with natural … object size~2gkh
-	F	SVG image, with natural … object size~xAPN
-	F	SVG image, with natural … object size~xfKs
-	F	SVG image, with natural …from viewBox~1iIl
-	F	SVG image, with natural …from viewBox~36If
-	F	SVG image, with natural …from viewBox~7QPg
 	F	SVG image, with natural …from viewBox~BeS8
-	F	SVG image, with natural …from viewBox~C1Wn
-	F	SVG image, with natural …from viewBox~M50M
-	F	SVG image, with natural …from viewBox~TAc5
-	F	SVG image, with natural …from viewBox~_LgI
-	F	SVG image, with natural …from viewBox~v1w9
-	F	SVG image, with natural …from viewBox~vFmG
-	F	SVG image, with natural …from viewBox~zRJg
-	F	SVG image, with natural …h srcset/1x)~-wPM
-	F	SVG image, with natural …h srcset/1x)~19K3
-	F	SVG image, with natural …h srcset/1x)~CqRQ
-	F	SVG image, with natural …h srcset/1x)~Ddst
-	F	SVG image, with natural …h srcset/1x)~G7yd
-	F	SVG image, with natural …h srcset/1x)~Haut
-	F	SVG image, with natural …h srcset/1x)~IARd
-	F	SVG image, with natural …h srcset/1x)~Iz5r
-	F	SVG image, with natural …h srcset/1x)~JlmS
-	F	SVG image, with natural …h srcset/1x)~K2QS
-	F	SVG image, with natural …h srcset/1x)~KUXM
-	F	SVG image, with natural …h srcset/1x)~MuUE
-	F	SVG image, with natural …h srcset/1x)~Poi5
-	F	SVG image, with natural …h srcset/1x)~RSz2
-	F	SVG image, with natural …h srcset/1x)~Uczw
-	F	SVG image, with natural …h srcset/1x)~aBMg
-	F	SVG image, with natural …h srcset/1x)~krms
-	F	SVG image, with natural …h srcset/1x)~p_Iw
-	F	SVG image, with natural …h srcset/1x)~q2hN
-	F	SVG image, with natural …h srcset/1x)~sG3z
-	F	SVG image, with natural …h srcset/1x)~sak8
-	F	SVG image, with natural …h srcset/1x)~tG2g
-	F	SVG image, with natural …h srcset/1x)~vqdC
 	F	SVG image, with natural …h srcset/1x)~w3Rq
-	F	SVG image, with natural …h srcset/1x)~wChY
-	F	SVG image, with natural …h srcset/1x)~xndI
-	F	SVG image, with natural …h srcset/1x)~yAhK
 	F	SVG image, with natural …h srcset/2x)~-ZNV
 	F	SVG image, with natural …h srcset/2x)~0X8u
 	F	SVG image, with natural …h srcset/2x)~46hM
-	F	SVG image, with natural …h srcset/2x)~A3FR
 	F	SVG image, with natural …h srcset/2x)~DNMU
 	F	SVG image, with natural …h srcset/2x)~EC3u
 	F	SVG image, with natural …h srcset/2x)~GScT
 	F	SVG image, with natural …h srcset/2x)~G_sy
 	F	SVG image, with natural …h srcset/2x)~HrMx
-	F	SVG image, with natural …h srcset/2x)~QGId
 	F	SVG image, with natural …h srcset/2x)~SuIQ
 	F	SVG image, with natural …h srcset/2x)~TNNa
-	F	SVG image, with natural …h srcset/2x)~UbrZ
 	F	SVG image, with natural …h srcset/2x)~VDZ1
 	F	SVG image, with natural …h srcset/2x)~Yz28
 	F	SVG image, with natural …h srcset/2x)~ZCbN
 	F	SVG image, with natural …h srcset/2x)~fB_D
-	F	SVG image, with natural …h srcset/2x)~j67A
-	F	SVG image, with natural …h srcset/2x)~jRS3
 	F	SVG image, with natural …h srcset/2x)~mCyN
-	F	SVG image, with natural …h srcset/2x)~mWqd
-	F	SVG image, with natural …h srcset/2x)~pQHZ
 	F	SVG image, with natural …h srcset/2x)~qzOU
 	F	SVG image, with natural …h srcset/2x)~siPm
 	F	SVG image, with natural …h srcset/2x)~tY71
-	F	SVG image, with natural …h srcset/2x)~tfgM
-	F	SVG image, with natural …h srcset/2x)~yc3r
-	F	SVG image, with natural …ing negative~SJe8
-	F	SVG image, with natural …ing negative~qws5
-	F	SVG image, with natural …ith 0 height~8j3f
-	F	SVG image, with natural …ith 0 height~oYqj
-	F	SVG image, with natural …ot rendered)~0CHt
-	F	SVG image, with natural …ot rendered)~2u9X
-	F	SVG image, with natural …ot rendered)~7wEA
 	F	SVG image, with natural …ot rendered)~94Mr
 	F	SVG image, with natural …ot rendered)~9BiN
-	F	SVG image, with natural …ot rendered)~9_vj
 	F	SVG image, with natural …ot rendered)~BN_C
-	F	SVG image, with natural …ot rendered)~BlDy
-	F	SVG image, with natural …ot rendered)~D5T1
-	F	SVG image, with natural …ot rendered)~E-Ht
-	F	SVG image, with natural …ot rendered)~E0mY
-	F	SVG image, with natural …ot rendered)~GP8o
-	F	SVG image, with natural …ot rendered)~GbrP
-	F	SVG image, with natural …ot rendered)~HbCn
-	F	SVG image, with natural …ot rendered)~HwIB
-	F	SVG image, with natural …ot rendered)~KX4d
-	F	SVG image, with natural …ot rendered)~Ko73
 	F	SVG image, with natural …ot rendered)~LYYt
-	F	SVG image, with natural …ot rendered)~La_8
 	F	SVG image, with natural …ot rendered)~NvC5
 	F	SVG image, with natural …ot rendered)~Ox-C
-	F	SVG image, with natural …ot rendered)~Qc0w
-	F	SVG image, with natural …ot rendered)~Rbru
-	F	SVG image, with natural …ot rendered)~T9G7
 	F	SVG image, with natural …ot rendered)~TdSY
-	F	SVG image, with natural …ot rendered)~UCFT
 	F	SVG image, with natural …ot rendered)~ULcS
-	F	SVG image, with natural …ot rendered)~UsJa
 	F	SVG image, with natural …ot rendered)~XK8W
-	F	SVG image, with natural …ot rendered)~XQ_p
 	F	SVG image, with natural …ot rendered)~Xv_g
-	F	SVG image, with natural …ot rendered)~Yp-C
-	F	SVG image, with natural …ot rendered)~YxSR
-	F	SVG image, with natural …ot rendered)~Z0cL
 	F	SVG image, with natural …ot rendered)~ZX7J
-	F	SVG image, with natural …ot rendered)~_czU
 	F	SVG image, with natural …ot rendered)~_xxv
 	F	SVG image, with natural …ot rendered)~aAk3
-	F	SVG image, with natural …ot rendered)~adBt
-	F	SVG image, with natural …ot rendered)~ayyC
-	F	SVG image, with natural …ot rendered)~be9p
 	F	SVG image, with natural …ot rendered)~cyae
-	F	SVG image, with natural …ot rendered)~dmnN
 	F	SVG image, with natural …ot rendered)~eHi6
-	F	SVG image, with natural …ot rendered)~f8sC
-	F	SVG image, with natural …ot rendered)~g5Ai
-	F	SVG image, with natural …ot rendered)~gm88
 	F	SVG image, with natural …ot rendered)~hQTk
-	F	SVG image, with natural …ot rendered)~hf_L
 	F	SVG image, with natural …ot rendered)~iDuN
-	F	SVG image, with natural …ot rendered)~icpZ
-	F	SVG image, with natural …ot rendered)~imLX
 	F	SVG image, with natural …ot rendered)~kFXC
 	F	SVG image, with natural …ot rendered)~l-3e
 	F	SVG image, with natural …ot rendered)~m4xz
 	F	SVG image, with natural …ot rendered)~muiZ
-	F	SVG image, with natural …ot rendered)~nf1E
-	F	SVG image, with natural …ot rendered)~nuaa
-	F	SVG image, with natural …ot rendered)~o1Wc
-	F	SVG image, with natural …ot rendered)~ojel
-	F	SVG image, with natural …ot rendered)~ol8D
-	F	SVG image, with natural …ot rendered)~qGo-
-	F	SVG image, with natural …ot rendered)~qnJk
 	F	SVG image, with natural …ot rendered)~rM32
 	F	SVG image, with natural …ot rendered)~sVvU
-	F	SVG image, with natural …ot rendered)~tSug
-	F	SVG image, with natural …ot rendered)~ujwz
-	F	SVG image, with natural …ot rendered)~wBFN
-	F	SVG image, with natural …ot rendered)~wb_p
 	F	SVG image, with natural …ot rendered)~wja2
-	F	SVG image, with natural …ot rendered)~xVRO
-	F	SVG image, with natural …ot rendered)~z7O5
-	F	SVG image, with natural …width/height~Go-Z
-	F	SVG image, with natural …width/height~mo4n
-	F	SVG image, with natural …with 0 width~6S81
-	F	SVG image, with natural …with 0 width~Rybc
-	F	raster image
-	F	raster image (when not rendered)
-	F	raster image (with srcset/1x)
-	F	raster image (with srcset/2x)
 	F	raster image (with srcse…ot rendered)~24nY
-	F	raster image (with srcse…ot rendered)~CXRt
-	F	raster image with width/height attributes
-	F	raster image with width/…h srcset/1x)~zrY-
-	F	raster image with width/…h srcset/2x)~ip3Q
-	F	raster image with width/…ot rendered)~fvgN
-	F	raster image with width/…ot rendered)~mLNN
-	F	raster image with width/…ot rendered)~onCI
 embedded-content/the-img-element/non-active-document.html	2/3	Kq1EdcLL
 	F	DOMParser
 embedded-content/the-img-element/nonexistent-image.html	1/1	FJSH
@@ -606,7 +488,7 @@ embedded-content/the-img-element/relevant-mutations.html	113/113
 	+	zkIM
 embedded-content/the-img-element/remove-attribute-src.html	1/1	qNTU
 embedded-content/the-img-element/reuse-img.html	1/1	9_6W
-embedded-content/the-img-element/sizes/implicit-sizes-ignores-width.html	0/2	47DEm0QE
+embedded-content/the-img-element/sizes/implicit-sizes-ignores-width.html	1/1	m0QE
 embedded-content/the-img-element/sizes/sizes-2d.tentative.html	37/109	-KUD0xTp5moY6L0SBFGKBPACG2DqH5ilHKuVLNEeN_1FOvUIQF3GQYXxVTD1XCFqYDcZYInT_YW7cFeaci5GdL8QdZ9Tfw1QgeR2h7JHiz2bjBUojuEdjvlQl9XWmocboQyDo_btuiP9v9yivRAK
 	T	
 	F	<img sizes="(max-width: …10 51w 51h">~Glgo
@@ -805,7 +687,8 @@ embedded-content/the-img-element/svg-image-subpixel-size-loads.html	2/2	12eiSbH9
 embedded-content/the-img-element/svg-img-density-vs-zoom.html	7/9	BmgqDGfNSV5DeqaIohvKs2htxikp
 	F	SVG, intrinsic width onl…t height not~UtDL
 	F	SVG, no intrinsic dims +…s not scaled~IqYn
-embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	0/2	QI4drk8H
+embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	1/2	QI4d
+	F	<svg height='0' viewBox='0 0 600 200'>
 embedded-content/the-img-element/update-media.html	1/1	UJuE
 embedded-content/the-img-element/update-src-complete.html	1/1	4p03
 embedded-content/the-img-element/update-the-image-data/current-request-microtask-002.html	0/1	oCgU

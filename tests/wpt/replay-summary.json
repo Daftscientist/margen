@@ -1,62 +1,62 @@
 {
- "commit": "f019ae87b8",
+ "commit": "b53e2d9d1",
  "date": "2026-12-29",
  "languages": {
   "c": {
-   "callbacks": 6707,
+   "callbacks": 6712,
    "delivered": 150,
-   "engine_steps": 10563126,
-   "js_only": 811238,
-   "known": 1730,
+   "engine_steps": 10621646,
+   "js_only": 813323,
+   "known": 1457,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9799,
-   "traces_complete": 9799,
+   "traces": 9922,
+   "traces_complete": 9922,
    "traces_with_mismatches": 0,
-   "translated": 10563126
+   "translated": 10621646
   },
   "cpp": {
-   "callbacks": 6707,
+   "callbacks": 6712,
    "delivered": 150,
-   "engine_steps": 10563126,
-   "js_only": 811238,
-   "known": 1705,
+   "engine_steps": 10621646,
+   "js_only": 813323,
+   "known": 1540,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9799,
-   "traces_complete": 9799,
+   "traces": 9922,
+   "traces_complete": 9922,
    "traces_with_mismatches": 0,
-   "translated": 10563126
+   "translated": 10621646
   },
   "python": {
-   "callbacks": 6707,
+   "callbacks": 6712,
    "delivered": 150,
-   "engine_steps": 10563126,
-   "js_only": 811238,
-   "known": 1625,
+   "engine_steps": 10621646,
+   "js_only": 813323,
+   "known": 1670,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9799,
-   "traces_complete": 9799,
+   "traces": 9922,
+   "traces_complete": 9922,
    "traces_with_mismatches": 0,
-   "translated": 10563126
+   "translated": 10621646
   },
   "rust": {
-   "callbacks": 6707,
+   "callbacks": 6712,
    "delivered": 150,
-   "engine_steps": 10563126,
-   "js_only": 811238,
-   "known": 1650,
+   "engine_steps": 10621646,
+   "js_only": 813323,
+   "known": 1331,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9799,
-   "traces_complete": 9799,
+   "traces": 9922,
+   "traces_complete": 9922,
    "traces_with_mismatches": 0,
-   "translated": 10563126
+   "translated": 10621646
   }
  }
 }
