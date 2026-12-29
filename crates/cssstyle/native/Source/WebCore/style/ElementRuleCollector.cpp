@@ -665,6 +665,27 @@ inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned
     return selectorMatches;
 }
 
+// Whether one of the limits of an @scope rule is the element or an ancestor of it, up to the scoping root. Asked once per link
+// state: a limit that only a visited link is cuts off the visited style and no other, or script could tell from the unvisited
+// one that the link was visited.
+static bool isBeyondScopingLimit(const Element& element, const ContainerNode* scopingRoot, const CSSSelectorList& limits, const SelectorChecker::CheckingContext& context, SelectorChecker::LinkMatchPass linkMatchPass)
+{
+    SelectorChecker checker(element.document());
+    for (const auto& selector : limits) {
+        auto subContext = context;
+        subContext.scope = scopingRoot;
+        subContext.linkMatchPass = linkMatchPass;
+        for (const auto* ancestor = &element; ancestor; ancestor = ancestor->parentOrShadowHostElement()) {
+            if (checker.match(selector, *ancestor, subContext))
+                return true;
+            // The end of the scope can't be an ancestor of the start of the scope.
+            if (ancestor == scopingRoot)
+                break;
+        }
+    }
+    return false;
+}
+
 void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDataVector& rules, const MatchRequest& matchRequest)
 {
     for (auto& ruleData : rules) {
@@ -703,6 +724,15 @@ void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDa
             // What a visited link brings about must not reach the unvisited style, which is the one script reads.
             if (scopingRootWithDistance && scopingRootWithDistance->matchesVisited)
                 linkMatchType &= SelectorChecker::MatchVisited;
+            if (scopingRootWithDistance && (linkMatchType & SelectorChecker::MatchVisited)) {
+                // scopeRulesMatch() keeps an element that is beyond a limit in the visited style only.
+                auto scopeRules = matchRequest.ruleSet.scopeRulesFor(ruleData);
+                auto& limits = scopeRules.last()->scopeEnd();
+                SelectorChecker::CheckingContext context(m_mode);
+                context.styleScopeOrdinal = matchRequest.styleScopeOrdinal;
+                if (!limits.isEmpty() && isBeyondScopingLimit(element(), scopingRootWithDistance->scopingRoot.get(), limits, context, SelectorChecker::LinkMatchPass::Visited))
+                    linkMatchType &= ~static_cast<unsigned>(SelectorChecker::MatchVisited);
+            }
             if (linkMatchType)
                 addMatchedRule(ruleData, specificity, distance, linkMatchType, matchRequest);
         };
@@ -743,6 +773,11 @@ bool ElementRuleCollector::containerQueriesMatch(const RuleData& ruleData, const
     // "Style rules defined on an element inside multiple nested container queries apply when all of the wrapping container queries are true for that element."
     ContainerQueryEvaluator evaluator(element(), selectionMode, matchRequest.styleScopeOrdinal, containerQueryEvaluationState);
     for (auto& containerRule : queries) {
+        // While the element's own style is computed, a rule for its pseudo-element only says that there may be one. Its queries are
+        // evaluated when the style of the pseudo-element is computed.
+        bool isMatchingElementItself = !m_pseudoElementRequest && m_mode == SelectorChecker::Mode::ResolvingStyle;
+        if (isMatchingElementItself && ContainerQueryEvaluator::dependsOnStyleOfOriginatingElement(containerRule->containerQuery(), selectionMode))
+            continue;
         if (!evaluator.evaluate(containerRule->containerQuery()))
             return false;
     }
@@ -806,7 +841,7 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
                             subContext.linkStateUsedInFunctionalPseudoClass = false;
                         }
                         if (match)
-                            scopingRoots.append({ ancestor, distance, matchesVisited });
+                            scopingRoots.append({ ancestor, distance, matchesVisited || (previousScopingRoot && previousScopingRoot->matchesVisited) });
                     };
                     if (previousScopingRoots.isEmpty())
                         appendIfMatch();
@@ -830,34 +865,18 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
             It is not an inclusive descendant of a scoping limit.
         */
         auto isWithinScopingRootsAndScopeEnd = [&](const CSSSelectorList& scopeEnd) {
-            auto match = [&] (const auto* scopingRoot, const auto& selector) {
-                auto subContext = context;
-                subContext.scope = scopingRoot;
-                const auto* ancestor = &element();
-                while (ancestor) {
-                    auto match = checker.match(selector, *ancestor, subContext);
-                    if (match)
-                        return true;
-                    if (ancestor == scopingRoot) {
-                        // The end of the scope can't be an ancestor of the start of the scope.
-                        return false;
-                    }
-                    ancestor = ancestor->parentOrShadowHostElement();
-                }
-                return false;
-            };
-
             Vector<ScopingRootWithDistance> scopingRootsWithinScope;
             for (auto& scopingRootWithDistance : scopingRoots) {
-                bool anyScopingLimitMatch = false;
-                for (const auto& selector : scopeEnd) {
-                    if (match(scopingRootWithDistance.scopingRoot.get(), selector)) {
-                        anyScopingLimitMatch = true;
-                        break;
-                    }
+                auto isBeyondLimit = [&](SelectorChecker::LinkMatchPass linkMatchPass) {
+                    return isBeyondScopingLimit(element(), scopingRootWithDistance.scopingRoot.get(), scopeEnd, context, linkMatchPass);
+                };
+                auto withinScope = scopingRootWithDistance;
+                if (isBeyondLimit(SelectorChecker::LinkMatchPass::Unvisited)) {
+                    if (isBeyondLimit(SelectorChecker::LinkMatchPass::Visited))
+                        continue;
+                    withinScope.matchesVisited = true;
                 }
-                if (!anyScopingLimitMatch)
-                    scopingRootsWithinScope.append(scopingRootWithDistance);
+                scopingRootsWithinScope.append(WTF::move(withinScope));
             }
             return scopingRootsWithinScope;
         };

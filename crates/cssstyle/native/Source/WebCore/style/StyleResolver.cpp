@@ -95,11 +95,13 @@
 #include <wtf/HashTraits.h>
 #include <wtf/MainThread.h>
 #include <wtf/Seconds.h>
+#include <wtf/SetForScope.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/Vector.h>
 #include <wtf/text/AtomStringHash.h>
 
+#include "SelectorMatchingState.h"
 #include "StyleEnvironment.h"
 
 namespace WebCore {
@@ -562,6 +564,14 @@ std::optional<ResolvedStyle> Resolver::styleForPseudoElement(Element& element, c
         state.setStyle(defaultStyleForElement(&element));
         state.setParentStyle(Style::ComputedStyle::clonePtr(*state.style()));
     }
+
+    // The element is the container of the style queries for its pseudo-elements. The style that a pseudo-element inherits is the
+    // element's, unless it belongs to another pseudo-element.
+    ContainerQueryEvaluationState noEvaluationState;
+    auto& evaluationState = context.selectorMatchingState ? context.selectorMatchingState->containerQueryEvaluationState : noEvaluationState;
+    bool inheritsFromElement = context.parentStyle && !context.parentStyle->pseudoElementIdentifier();
+    SetForScope originatingElement { evaluationState.originatingElement, inheritsFromElement ? &element : nullptr };
+    SetForScope originatingElementStyle { evaluationState.originatingElementStyle, inheritsFromElement ? context.parentStyle : nullptr };
 
     ElementRuleCollector collector(element, m_ruleSets, context.selectorMatchingState);
     collector.setPseudoElementRequest(pseudoElementRequest);

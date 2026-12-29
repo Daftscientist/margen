@@ -172,8 +172,13 @@ void RuleSet::addRule(RuleData&& ruleData, CascadeLayerIdentifier cascadeLayerId
         if (scopeRules.isEmpty() || !selector.hasScope())
             return SelectorChecker::determineLinkMatchType(selector);
         // When current rule is :scope, we need to take into account the @scope selectors to determine the link match type.
+        // Only those of the scoping root: `to (:visited)` keeps a visited link out of the scope, so it must not make its rules
+        // the ones of a visited link. ElementRuleCollector asks the limits, once per link state.
         Ref scopeRule = scopeRules.last();
-        return SelectorChecker::determineLinkMatchType(selector, scopeRule.ptr());
+        auto linkMatchType = SelectorChecker::determineLinkMatchType(selector);
+        if (SelectorChecker::determineLinkMatchType(selector, scopeRule.ptr()) == linkMatchType)
+            return linkMatchType;
+        return linkMatchType & SelectorChecker::determineLinkMatchType(scopeRule->scopeStart().first());
     };
     ruleData.setLinkMatchType(computeLinkMatchType());
 
