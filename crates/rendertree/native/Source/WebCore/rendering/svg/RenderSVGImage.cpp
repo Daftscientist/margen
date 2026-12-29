@@ -85,18 +85,22 @@ FloatRect RenderSVGImage::calculateObjectBoundingBox() const
     auto& height = style->height();
     auto usedZoom = style->usedZoomForLength();
 
+    // 'min-content' and the other sizing keywords are the size of the picture, as 'auto' is: there is no box to fit it into.
+    bool isWidthOfPicture = width.isSizingKeywordOrAuto();
+    bool isHeightOfPicture = height.isSizingKeywordOrAuto();
+
     float concreteWidth;
-    if (!width.isAuto())
+    if (!isWidthOfPicture)
         concreteWidth = lengthContext.valueForLength(width, usedZoom, SVGLengthMode::Width);
-    else if (!height.isAuto() && !intrinsicSize.isEmpty())
+    else if (!isHeightOfPicture && !intrinsicSize.isEmpty())
         concreteWidth = lengthContext.valueForLength(height, usedZoom, SVGLengthMode::Height) * intrinsicSize.width() / intrinsicSize.height();
     else
         concreteWidth = intrinsicSize.width();
 
     float concreteHeight;
-    if (!height.isAuto())
+    if (!isHeightOfPicture)
         concreteHeight = lengthContext.valueForLength(height, usedZoom, SVGLengthMode::Height);
-    else if (!width.isAuto() && !intrinsicSize.isEmpty())
+    else if (!isWidthOfPicture && !intrinsicSize.isEmpty())
         concreteHeight = lengthContext.valueForLength(width, usedZoom, SVGLengthMode::Width) * intrinsicSize.height() / intrinsicSize.width();
     else
         concreteHeight = intrinsicSize.height();

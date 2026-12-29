@@ -48,7 +48,7 @@ impl Surface {
     pub fn read(root: &Path) -> Result<Surface, String> {
         let read = |path: &str| std::fs::read_to_string(root.join(path)).map_err(|e| format!("cannot read {path}: {e}"));
         let mut s = Surface::default();
-        for (crate_name, module) in [("domtree", "dom"), ("markdom", "html"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view"), ("animtimeline", "web_animations")] {
+        for (crate_name, module) in [("domtree", "dom"), ("markdom", "html"), ("svgdom", "svg"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view"), ("animtimeline", "web_animations")] {
             s.rust(&read(&format!("crates/{crate_name}/webapi/rust/{module}.rs"))?, module);
             s.c(&read(&format!("crates/{crate_name}/webapi/margen/{module}.h"))?);
         }

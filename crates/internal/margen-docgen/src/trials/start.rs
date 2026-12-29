@@ -11,6 +11,7 @@ use margen::cssom_view::*;
 use margen::dom::*;
 use margen::html::*;
 use margen::loader::{hook, Cache, Controls, Hook, Limits, LoadResult, Recording, Request, Response, Rule};
+use margen::svg::*;
 use margen::web_animations::*;
 use margen::{DomException, Engine, Load, Window, WindowInit};
 use std::fmt::Display;

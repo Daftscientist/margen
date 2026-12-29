@@ -23,6 +23,7 @@
 #include "SVGFECompositeElement.h"
 
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -58,9 +59,7 @@ void SVGFECompositeElement::attributeChanged(const QualifiedName& name, const At
 {
     switch (name.nodeName()) {
     case AttributeNames::operatorAttr: {
-        CompositeOperationType propertyValue = SVGPropertyTraits<CompositeOperationType>::fromString(*this, newValue);
-        if (std::to_underlying(propertyValue))
-            Ref { m_svgOperator }->setBaseValInternal<CompositeOperationType>(propertyValue);
+        Ref { m_svgOperator }->setBaseValInternal(keywordOrInitialValue(*this, newValue, CompositeOperationType::FECOMPOSITE_OPERATOR_OVER));
         break;
     }
     case AttributeNames::inAttr:
@@ -70,16 +69,16 @@ void SVGFECompositeElement::attributeChanged(const QualifiedName& name, const At
         Ref { m_in2 }->setBaseValInternal(newValue);
         break;
     case AttributeNames::k1Attr:
-        m_k1->setBaseValInternal(newValue.toFloat());
+        m_k1->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::k2Attr:
-        m_k2->setBaseValInternal(newValue.toFloat());
+        m_k2->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::k3Attr:
-        m_k3->setBaseValInternal(newValue.toFloat());
+        m_k3->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     case AttributeNames::k4Attr:
-        m_k4->setBaseValInternal(newValue.toFloat());
+        m_k4->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     default:
         break;

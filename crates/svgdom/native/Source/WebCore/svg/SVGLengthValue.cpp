@@ -81,7 +81,7 @@ static inline CSS::LengthPercentageUnit NODELETE svgLengthTypeToCSSLengthUnit(SV
     }
 }
 
-static Variant<CSS::Number<>, CSS::LengthPercentage<CSS::AllUnzoomed>> createVariantForLengthType(float value, SVGLengthType lengthType)
+static SVGLengthValue::Value createVariantForLengthType(float value, SVGLengthType lengthType)
 {
     if (lengthType == SVGLengthType::Number)
         return CSS::Number<>(value);
@@ -131,12 +131,20 @@ SVGLengthValue SVGLengthValue::construct(SVGLengthMode lengthMode, StringView va
 
     if (length.setValueAsString(valueAsString).hasException())
         parseError = SVGParsingError::ParsingFailed;
-    else if (negativeValuesMode == SVGLengthNegativeValuesMode::Forbid && length.valueInSpecifiedUnits() < 0)
+    else if (length.lengthType() == SVGLengthType::Unknown && !fallbackValue.isNull()) {
+        // A value with var() has no number here. The attribute's own default keeps the element drawable.
+        return SVGLengthValue(lengthMode, fallbackValue);
+    } else if (negativeValuesMode == SVGLengthNegativeValuesMode::Forbid && length.valueInSpecifiedUnits() < 0)
         parseError = SVGParsingError::ForbiddenNegativeValue;
 
     // If parsing failed and we have a fallback, use it.
     if (!fallbackValue.isNull() && parseError != SVGParsingError::None)
         return SVGLengthValue(lengthMode, fallbackValue);
+
+    // SVG 2, "Real number and length attributes": a negative number where none is allowed is an error, so the value is the
+    // initial one.
+    if (parseError == SVGParsingError::ForbiddenNegativeValue)
+        return SVGLengthValue(lengthMode);
 
     return length;
 }
@@ -158,6 +166,9 @@ SVGLengthType SVGLengthValue::lengthType() const
                 return cssLengthUnitToSVGLengthType(raw->unit);
 
             return SVGLengthType::Unknown;
+        },
+        [](const UnresolvedText&) -> SVGLengthType {
+            return SVGLengthType::Unknown;
         }
     );
 }
@@ -165,6 +176,9 @@ SVGLengthType SVGLengthValue::lengthType() const
 bool SVGLengthValue::isZero() const
 {
     return WTF::switchOn(m_value,
+        [](const UnresolvedText&) {
+            return true;
+        },
         [](const auto& value) {
             return value.isKnownZero();
         }
@@ -196,6 +210,9 @@ bool SVGLengthValue::isRelative() const
                 }
             }
 
+            return false;
+        },
+        [](const UnresolvedText&) {
             return false;
         }
     );
@@ -252,6 +269,9 @@ float SVGLengthValue::valueAsPercentage() const
             }
 
             return 0.0f;
+        },
+        [](const UnresolvedText&) -> float {
+            return 0.0f;
         }
     );
 }
@@ -262,6 +282,9 @@ float SVGLengthValue::valueInSpecifiedUnits() const
     // https://svgwg.org/svg2-draft/types.html#__svg__SVGLength__valueInSpecifiedUnits
 
     return WTF::switchOn(m_value,
+        [](const UnresolvedText&) {
+            return 0.f;
+        },
         [](const auto& value) {
             if (auto raw = value.raw())
                 return clampTo<float>(raw->value);
@@ -274,6 +297,9 @@ float SVGLengthValue::valueInSpecifiedUnits() const
 String SVGLengthValue::valueAsString() const
 {
     return WTF::switchOn(m_value,
+        [](const UnresolvedText& unresolved) {
+            return unresolved.text;
+        },
         [](const auto& value) {
             if (auto raw = value.raw()) {
                 // FIXME: Handle calc() expressions and consider exponential notation for very large/small values
@@ -305,6 +331,9 @@ ExceptionOr<float> SVGLengthValue::valueForBindings(const SVGLengthContext& cont
                 return context.resolveValueToUserUnits(raw->value, raw->unit, m_lengthMode);
 
             return Exception { ExceptionCode::NotFoundError };
+        },
+        [&](const UnresolvedText&) -> ExceptionOr<float> {
+            return 0.f;
         }
     );
 }
@@ -319,6 +348,9 @@ void SVGLengthValue::setValueInSpecifiedUnits(float value)
             if (auto raw = current.raw())
                 return CSS::LengthPercentage<CSS::AllUnzoomed>(raw->unit, value);
 
+            return CSS::Number<>(value);
+        },
+        [&](const UnresolvedText&) -> decltype(m_value) {
             return CSS::Number<>(value);
         }
     );
@@ -343,6 +375,10 @@ ExceptionOr<void> SVGLengthValue::setValue(const SVGLengthContext& context, floa
 
             m_value = CSS::Number<>(value);
             return { };
+        },
+        [&](const UnresolvedText&) -> ExceptionOr<void> {
+            m_value = CSS::Number<>(value);
+            return { };
         }
     );
 }
@@ -354,6 +390,17 @@ ExceptionOr<void> SVGLengthValue::setValue(const SVGLengthContext& context, floa
     m_value = createVariantForLengthType(value, lengthType);
 
     return setValue(context, value);
+}
+
+// Whether the value has a var() or an env(), which the cascade replaces and an attribute value alone cannot.
+static bool hasSubstitutionFunction(CSSParserTokenRange range)
+{
+    while (!range.atEnd()) {
+        auto& token = range.consume();
+        if (token.type() == FunctionToken && (equalLettersIgnoringASCIICase(token.value(), "var"_s) || equalLettersIgnoringASCIICase(token.value(), "env"_s)))
+            return true;
+    }
+    return false;
 }
 
 ExceptionOr<void> SVGLengthValue::setValueAsString(StringView string)
@@ -382,8 +429,12 @@ ExceptionOr<void> SVGLengthValue::setValueAsString(StringView string)
     auto tokenRange = tokenizer.tokenRange();
 
     auto parsedValue = CSSPropertyParserHelpers::MetaConsumer<CSS::Number<>, CSS::LengthPercentage<CSS::AllUnzoomed>>::consume(tokenRange, parserState, { });
-    if (!parsedValue || !tokenRange.atEnd())
-        return Exception { ExceptionCode::SyntaxError };
+    if (!parsedValue || !tokenRange.atEnd()) {
+        if (!hasSubstitutionFunction(tokenizer.tokenRange()))
+            return Exception { ExceptionCode::SyntaxError };
+        m_value = UnresolvedText { trimmedString.toString() };
+        return { };
+    }
 
     return WTF::switchOn(WTF::move(*parsedValue),
         [&](CSS::Number<>&& number) -> ExceptionOr<void> {
@@ -406,6 +457,9 @@ ExceptionOr<void> SVGLengthValue::setValueAsString(StringView string)
 
 ExceptionOr<void> SVGLengthValue::convertToSpecifiedUnits(const SVGLengthContext& context, SVGLengthType targetType)
 {
+    if (WTF::holdsAlternative<UnresolvedText>(m_value))
+        return Exception { ExceptionCode::NotSupportedError };
+
     auto valueInUserUnits = valueForBindings(context);
     if (valueInUserUnits.hasException())
         return valueInUserUnits.releaseException();

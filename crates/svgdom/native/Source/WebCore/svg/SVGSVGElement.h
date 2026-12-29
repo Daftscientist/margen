@@ -49,8 +49,12 @@ public: // DOM
     float currentScale() const;
     void setCurrentScale(float);
 
-    SVGPoint& currentTranslate() { return m_currentTranslate; }
+    SVGPoint& currentTranslate();
     FloatPoint currentTranslateValue() const { return m_currentTranslate->value(); }
+
+    // The part of currentScale() that the element's renderer applies. In a standalone SVG document the scale is the zoom of
+    // the page instead, which the style has already.
+    float currentScaleForRenderer() const { return m_currentScale; }
 
     bool useCurrentView() const { return m_useCurrentView; }
     SVGViewSpec& currentView();
@@ -173,6 +177,8 @@ private:
     String m_currentViewFragmentIdentifier;
 
     Ref<SVGPoint> m_currentTranslate { SVGPoint::create() };
+    RefPtr<SVGPoint> m_translateOfNestedElement;
+    float m_currentScale { 1 };
 
     mutable std::optional<FloatSize> m_cachedViewportSizeExcludingZoom;
 

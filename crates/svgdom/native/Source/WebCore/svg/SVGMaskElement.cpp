@@ -26,6 +26,7 @@
 #include "config.h"
 #include "SVGMaskElement.h"
 
+#include "SVGAttributeValues.h"
 #include "Settings.h"
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
@@ -77,15 +78,11 @@ void SVGMaskElement::attributeChanged(const QualifiedName& name, const AtomStrin
     auto parseError = SVGParsingError::None;
     switch (name.nodeName()) {
     case AttributeNames::maskUnitsAttr: {
-        auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            Ref { m_maskUnits }->setBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
+        Ref { m_maskUnits }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX));
         break;
     }
     case AttributeNames::maskContentUnitsAttr: {
-        auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            Ref { m_maskContentUnits }->setBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
+        Ref { m_maskContentUnits }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE));
         break;
     }
     case AttributeNames::xAttr:

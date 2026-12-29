@@ -149,7 +149,8 @@ pub fn member_engine(iface: &Interface, m: &Member, page: Option<&Page>, d: Opti
     }
     // Rectangles, points and matrices are in this group too, but you make those yourself: they are only numbers.
     let geometry = |m: &Member| m.functions.first().is_some_and(|f| groups::info(f.group).name == "cssom_view");
-    if !iface.margen_only && geometry(m) && !iface.members.iter().any(|m| m.name == "constructor" && geometry(m)) {
+    // So are those of SVG, whose members that need layout say so in their descriptions.
+    if !iface.margen_only && geometry(m) && !iface.name.starts_with("SVG") && !iface.members.iter().any(|m| m.name == "constructor" && geometry(m)) {
         return Engine::Layout;
     }
     // An event about an animation can be made and read in any window.

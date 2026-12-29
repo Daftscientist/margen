@@ -52,6 +52,15 @@ public:
     // Used by SVGElement::parseAttribute().
     Ref<ListType>& baseVal() { return m_baseVal; }
 
+    // Takes the value of the attribute. A list that a program got from `animVal` before shows it too.
+    bool parseBaseVal(StringView value)
+    {
+        bool succeeded = Ref { m_baseVal }->parse(value);
+        if (m_animVal && !this->isAnimating())
+            *m_animVal = m_baseVal;
+        return succeeded;
+    }
+
     // Used by the DOM.
     const ListType& animVal() const { return const_cast<SVGAnimatedPropertyList*>(this)->ensureAnimVal(); }
 

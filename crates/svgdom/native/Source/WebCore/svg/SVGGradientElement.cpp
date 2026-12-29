@@ -28,6 +28,7 @@
 #include "ElementChildIteratorInlines.h"
 #include "NodeName.h"
 #include "RenderSVGResourceGradient.h"
+#include "SVGAttributeValues.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGStopElement.h"
 #include "Settings.h"
@@ -56,18 +57,14 @@ void SVGGradientElement::attributeChanged(const QualifiedName& name, const AtomS
 {
     switch (name.nodeName()) {
     case AttributeNames::gradientUnitsAttr: {
-        auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            protect(m_gradientUnits)->setBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
+        protect(m_gradientUnits)->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX));
         break;
     }
     case AttributeNames::gradientTransformAttr:
-        protect(m_gradientTransform)->baseVal()->parse(newValue);
+        protect(m_gradientTransform)->parseBaseVal(newValue);
         break;
     case AttributeNames::spreadMethodAttr: {
-        auto propertyValue = SVGPropertyTraits<SVGSpreadMethodType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            protect(m_spreadMethod)->setBaseValInternal<SVGSpreadMethodType>(propertyValue);
+        protect(m_spreadMethod)->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGSpreadMethodPad));
         break;
     }
     default:

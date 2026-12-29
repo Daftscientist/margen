@@ -1,0 +1,142 @@
+==== SVGPathElement: coverage ====
+
+- **`SVGPathElement`** (`svg/SVGPathElement.idl`): 3 generated; 22 skipped:
+  - `getPathSegAtLength(distance)`: declared in the IDL but not implemented by Margen's engine (SVG 2 removed it, and browsers do not have it)
+  - `createSVGPathSegClosePath()`: uses a type outside the bound API set (SVGPathSegClosePath (svg/SVGPathSegClosePath.idl))
+  - `createSVGPathSegMovetoAbs(x, y)`: uses a type outside the bound API set (SVGPathSegMovetoAbs (svg/SVGPathSegMovetoAbs.idl))
+  - `createSVGPathSegMovetoRel(x, y)`: uses a type outside the bound API set (SVGPathSegMovetoRel (svg/SVGPathSegMovetoRel.idl))
+  - `createSVGPathSegLinetoAbs(x, y)`: uses a type outside the bound API set (SVGPathSegLinetoAbs (svg/SVGPathSegLinetoAbs.idl))
+  - `createSVGPathSegLinetoRel(x, y)`: uses a type outside the bound API set (SVGPathSegLinetoRel (svg/SVGPathSegLinetoRel.idl))
+  - `createSVGPathSegCurvetoCubicAbs(x, y, x1, y1, x2, y2)`: uses a type outside the bound API set (SVGPathSegCurvetoCubicAbs (svg/SVGPathSegCurvetoCubicAbs.idl))
+  - `createSVGPathSegCurvetoCubicRel(x, y, x1, y1, x2, y2)`: uses a type outside the bound API set (SVGPathSegCurvetoCubicRel (svg/SVGPathSegCurvetoCubicRel.idl))
+  - `createSVGPathSegCurvetoQuadraticAbs(x, y, x1, y1)`: uses a type outside the bound API set (SVGPathSegCurvetoQuadraticAbs (svg/SVGPathSegCurvetoQuadraticAbs.idl))
+  - `createSVGPathSegCurvetoQuadraticRel(x, y, x1, y1)`: uses a type outside the bound API set (SVGPathSegCurvetoQuadraticRel (svg/SVGPathSegCurvetoQuadraticRel.idl))
+  - `createSVGPathSegArcAbs(x, y, r1, r2, angle, largeArcFlag, sweepFlag)`: uses a type outside the bound API set (SVGPathSegArcAbs (svg/SVGPathSegArcAbs.idl))
+  - `createSVGPathSegArcRel(x, y, r1, r2, angle, largeArcFlag, sweepFlag)`: uses a type outside the bound API set (SVGPathSegArcRel (svg/SVGPathSegArcRel.idl))
+  - `createSVGPathSegLinetoHorizontalAbs(x)`: uses a type outside the bound API set (SVGPathSegLinetoHorizontalAbs (svg/SVGPathSegLinetoHorizontalAbs.idl))
+  - `createSVGPathSegLinetoHorizontalRel(x)`: uses a type outside the bound API set (SVGPathSegLinetoHorizontalRel (svg/SVGPathSegLinetoHorizontalRel.idl))
+  - `createSVGPathSegLinetoVerticalAbs(y)`: uses a type outside the bound API set (SVGPathSegLinetoVerticalAbs (svg/SVGPathSegLinetoVerticalAbs.idl))
+  - `createSVGPathSegLinetoVerticalRel(y)`: uses a type outside the bound API set (SVGPathSegLinetoVerticalRel (svg/SVGPathSegLinetoVerticalRel.idl))
+  - `createSVGPathSegCurvetoCubicSmoothAbs(x, y, x2, y2)`: uses a type outside the bound API set (SVGPathSegCurvetoCubicSmoothAbs (svg/SVGPathSegCurvetoCubicSmoothAbs.idl))
+  - `createSVGPathSegCurvetoCubicSmoothRel(x, y, x2, y2)`: uses a type outside the bound API set (SVGPathSegCurvetoCubicSmoothRel (svg/SVGPathSegCurvetoCubicSmoothRel.idl))
+  - `createSVGPathSegCurvetoQuadraticSmoothAbs(x, y)`: uses a type outside the bound API set (SVGPathSegCurvetoQuadraticSmoothAbs (svg/SVGPathSegCurvetoQuadraticSmoothAbs.idl))
+  - `createSVGPathSegCurvetoQuadraticSmoothRel(x, y)`: uses a type outside the bound API set (SVGPathSegCurvetoQuadraticSmoothRel (svg/SVGPathSegCurvetoQuadraticSmoothRel.idl))
+  - `readonly attribute pathSegList`: uses a type outside the bound API set (SVGPathSegList (svg/SVGPathSegList.idl))
+  - `readonly attribute animatedPathSegList`: uses a type outside the bound API set (SVGPathSegList (svg/SVGPathSegList.idl))
+
+==== SVGPathElement: C ====
+
+/* SVGPathElement: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_svg_path_element_release(margen_svg_path_element* self);
+MARGEN_API margen_svg_path_element* margen_svg_path_element_retain(margen_svg_path_element* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_svg_path_element_release_later(margen_svg_path_element* self);
+/* Returns object as a SVGPathElement, or NULL if it is not one. Does not change the reference count. */
+MARGEN_API margen_svg_path_element* margen_svg_path_element_downcast(margen_event_target* object);
+MARGEN_INLINE margen_svg_geometry_element* margen_svg_path_element_as_svg_geometry_element(margen_svg_path_element* self) { return (margen_svg_geometry_element*)self; }
+MARGEN_INLINE margen_svg_graphics_element* margen_svg_path_element_as_svg_graphics_element(margen_svg_path_element* self) { return (margen_svg_graphics_element*)self; }
+MARGEN_INLINE margen_svg_element* margen_svg_path_element_as_svg_element(margen_svg_path_element* self) { return (margen_svg_element*)self; }
+MARGEN_INLINE margen_element* margen_svg_path_element_as_element(margen_svg_path_element* self) { return (margen_element*)self; }
+MARGEN_INLINE margen_node* margen_svg_path_element_as_node(margen_svg_path_element* self) { return (margen_node*)self; }
+MARGEN_INLINE margen_event_target* margen_svg_path_element_as_event_target(margen_svg_path_element* self) { return (margen_event_target*)self; }
+
+/* in margen/svg.h */
+/* SVGPathElement.sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {});
+ */
+MARGEN_API margen_status margen_svg_path_element_get_path_data(margen_svg_path_element* self, const margen_svg_path_data_settings* settings /* optional */, margen_svg_path_segment_array* result);
+
+/* in margen/svg.h */
+/* SVGPathElement.undefined setPathData(sequence<SVGPathSegment> pathData);
+ */
+MARGEN_API margen_status margen_svg_path_element_set_path_data(margen_svg_path_element* self, margen_svg_path_segment_slice path_data);
+
+/* in margen/svg.h */
+/* SVGPathElement.SVGPathSegment? getPathSegmentAtLength(float distance);
+ */
+MARGEN_API margen_status margen_svg_path_element_get_path_segment_at_length(margen_svg_path_element* self, float distance, margen_svg_path_segment_result* result);
+
+==== SVGPathElement: C++ glue ====
+
+MARGEN_API margen_status margen_svg_path_element_get_path_data(margen_svg_path_element* self, const margen_svg_path_data_settings* settings, margen_svg_path_segment_array* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_path_element_get_path_data, self, settings, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_path_element>(self);
+    WebCore::SVGPathDataSettings v_1;
+    if (auto s = dictFromC(settings, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_path_segment_array>([&]() -> decltype(auto) { return impl.getPathData(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_svg_path_element_set_path_data(margen_svg_path_element* self, margen_svg_path_segment_slice path_data)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_path_element_set_path_data, self, path_data);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_path_element>(self);
+    WTF::Vector<WebCore::SVGPathSegment> v_1;
+    if (!path_data.items && path_data.len) return nullArgument("pathData");
+    v_1.reserveInitialCapacity(path_data.len);
+    for (size_t i = 0; i < path_data.len; ++i) {
+        WebCore::SVGPathSegment v_2;
+        if (auto s = dictFromC(&path_data.items[i], v_2)) return s;
+        v_1.append(WTF::move(v_2));
+    }
+    return call([&]() -> decltype(auto) { return impl.setPathData(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_svg_path_element_get_path_segment_at_length(margen_svg_path_element* self, float distance, margen_svg_path_segment_result* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_path_element_get_path_segment_at_length, self, distance, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_path_element>(self);
+    auto v_1 = distance;
+    if (!std::isfinite(v_1)) return typeError("distance is not a finite number");
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_path_segment_result>([&]() -> decltype(auto) { return impl.getPathSegmentAtLength(v_1); }, result);
+}
+
+==== SVGPathElement: Rust ====
+
+impl SvgPathElement {
+    /// `SVGPathElement.sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {})`
+    pub fn get_path_data(&self, settings: Option<&SvgPathDataSettings>) -> Result<Vec<SvgPathSegment>, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = settings.map(|d| d.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<ffi::margen_svg_path_segment_array>::uninit();
+            check(ffi::margen_svg_path_element_get_path_data(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok({ let v: Vec<_> = (0..result.len).map(|i| SvgPathSegment::copy_result(&*result.items.add(i))).collect(); ffi::margen_svg_path_segment_array_free(result); v })
+        }
+    }
+
+}
+
+impl SvgPathElement {
+    /// `SVGPathElement.undefined setPathData(sequence<SVGPathSegment> pathData)`
+    pub fn set_path_data(&self, path_data: &[SvgPathSegment]) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let s1: Vec<_> = path_data.iter().map(|x| x.to_c(&mut arena)).collect();
+            check(ffi::margen_svg_path_element_set_path_data(self.as_raw(), ffi::margen_svg_path_segment_slice { items: s1.as_ptr(), len: s1.len() }))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl SvgPathElement {
+    /// `SVGPathElement.SVGPathSegment? getPathSegmentAtLength(float distance)`
+    pub fn get_path_segment_at_length(&self, distance: f32) -> Result<Option<SvgPathSegment>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_svg_path_segment_result>::uninit();
+            check(ffi::margen_svg_path_element_get_path_segment_at_length(self.as_raw(), distance, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(if result.r#type.data.is_null() { None } else { Some(SvgPathSegment::take_result(result)) })
+        }
+    }
+
+}
+

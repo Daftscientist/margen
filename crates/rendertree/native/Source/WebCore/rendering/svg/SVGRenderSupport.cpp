@@ -272,7 +272,13 @@ bool SVGRenderSupport::isOverflowHidden(const RenderElement& renderer)
     // LegacyRenderSVGRoot should never query for overflow state - it should always clip itself to the initial viewport size.
     ASSERT(!renderer.isDocumentElementRenderer());
 
-    return isNonVisibleOverflow(renderer.style().overflowX());
+    auto overflow = renderer.style().overflowX();
+    if (isNonVisibleOverflow(overflow))
+        return true;
+
+    // 'auto' is 'visible' for markers, patterns and <foreignObject>. An <svg> clips with it, inside a drawing as in a page
+    // (https://github.com/w3c/svgwg/issues/1072).
+    return overflow == Overflow::Auto && (renderer.isLegacyRenderSVGViewportContainer() || renderer.isRenderSVGViewportContainer());
 }
 
 void SVGRenderSupport::applyResourceEffectsToRect(const RenderElement& renderer, FloatRect& rect)

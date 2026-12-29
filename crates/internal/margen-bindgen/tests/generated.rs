@@ -83,7 +83,7 @@ fn interface_snapshots() {
     let b = Bindings::build(sources(), features());
     let bless = std::env::var_os("MARGEN_BINDGEN_BLESS").is_some();
     let mut failed = Vec::new();
-    for name in ["Node", "Element", "CSSStyleDeclaration", "MutationObserver", "HTMLInputElement", "Event", "KeyframeEffect"] {
+    for name in ["Node", "Element", "CSSStyleDeclaration", "MutationObserver", "HTMLInputElement", "Event", "KeyframeEffect", "SVGPathElement", "SVGTransformList"] {
         let got = b.interface_snapshot(name);
         let path = crate_dir().join(format!("tests/snapshots/{name}.txt"));
         if bless {
@@ -149,6 +149,7 @@ fn each_group_is_written_to_the_crate_that_compiles_it() {
     assert_eq!(output_path("margen/dom.h"), "crates/domtree/webapi/margen/dom.h");
     assert_eq!(output_path("glue/dom.cpp"), "crates/domtree/webapi/glue/dom.cpp");
     assert_eq!(output_path("glue/glue/html.h"), "crates/markdom/webapi/glue/html.h");
+    assert_eq!(output_path("glue/svg.cpp"), "crates/svgdom/webapi/glue/svg.cpp");
     assert_eq!(output_path("rust/cssom.rs"), "crates/cssstyle/webapi/rust/cssom.rs");
     assert_eq!(output_path("rust/cssom_view.rs"), "crates/boxlayout/webapi/rust/cssom_view.rs");
     assert_eq!(output_path("glue/web_animations.cpp"), "crates/animtimeline/webapi/glue/web_animations.cpp");

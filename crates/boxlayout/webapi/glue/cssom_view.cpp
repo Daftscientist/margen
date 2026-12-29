@@ -186,6 +186,14 @@ MARGEN_API void margen_check_visibility_options_default(margen_check_visibility_
     out->check_visibility_css = false;
 }
 
+MARGEN_API void margen_dom_matrix_2d_init_default(margen_dom_matrix_2d_init* out)
+{
+    if (!out)
+        return;
+    std::memset(out, 0, sizeof(*out));
+    out->struct_size = sizeof(*out);
+}
+
 MARGEN_API void margen_dom_matrix_init_default(margen_dom_matrix_init* out)
 {
     if (!out)
@@ -1971,6 +1979,95 @@ MARGEN_API margen_status margen_range_get_bounding_client_rect(margen_range* sel
     if (!result)
         return nullArgument("result");
     return callResult<margen_dom_rect*>([&]() -> decltype(auto) { return impl.getBoundingClientRect(); }, result);
+}
+
+MARGEN_API margen_status margen_svg_geometry_element_is_point_in_fill(margen_svg_geometry_element* self, const margen_dom_point_init* point, bool* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_geometry_element_is_point_in_fill, self, point, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_geometry_element>(self);
+    WebCore::DOMPointInit v_1;
+    if (auto s = dictFromC(point, v_1)) return s;
+    if (auto s = needsRenderTree(impl.document(), "SVGGeometryElement.isPointInFill"_s, "what is inside a shape is known to the painting code only"_s))
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.isPointInFill(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_svg_geometry_element_is_point_in_stroke(margen_svg_geometry_element* self, const margen_dom_point_init* point, bool* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_geometry_element_is_point_in_stroke, self, point, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_geometry_element>(self);
+    WebCore::DOMPointInit v_1;
+    if (auto s = dictFromC(point, v_1)) return s;
+    if (auto s = needsRenderTree(impl.document(), "SVGGeometryElement.isPointInStroke"_s, "what is inside a shape is known to the painting code only"_s))
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<bool>([&]() -> decltype(auto) { return impl.isPointInStroke(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_svg_matrix_multiply_other(margen_svg_matrix* self, const margen_dom_matrix_2d_init* other, margen_svg_matrix** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_matrix_multiply_other, self, other, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_matrix>(self);
+    WebCore::DOMMatrix2DInit v_1;
+    if (auto s = dictFromC(other, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_matrix*>([&]() -> decltype(auto) { return impl.multiply(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_svg_svg_element_create_svg_transform_from_matrix(margen_svg_svg_element* self, const margen_dom_matrix_2d_init* matrix, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_svg_element_create_svg_transform_from_matrix, self, matrix, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_svg_element>(self);
+    WebCore::DOMMatrix2DInit v_1;
+    if (auto s = dictFromC(matrix, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.createSVGTransformFromMatrix(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_svg_text_content_element_get_char_num_at_position(margen_svg_text_content_element* self, const margen_dom_point_init* point, int32_t* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_text_content_element_get_char_num_at_position, self, point, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_text_content_element>(self);
+    WebCore::DOMPointInit v_1;
+    if (auto s = dictFromC(point, v_1)) return s;
+    LayoutForCall layout { impl.document(), "SVGTextContentElement.getCharNumAtPosition"_s };
+    if (auto s = layout.status())
+        return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<int32_t>([&]() -> decltype(auto) { return impl.getCharNumAtPosition(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_svg_transform_set_matrix(margen_svg_transform* self, const margen_dom_matrix_2d_init* matrix)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_set_matrix, self, matrix);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform>(self);
+    WebCore::DOMMatrix2DInit v_1;
+    if (auto s = dictFromC(matrix, v_1)) return s;
+    return call([&]() -> decltype(auto) { return impl.setMatrix(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_svg_transform_list_create_svg_transform_from_matrix(margen_svg_transform_list* self, const margen_dom_matrix_2d_init* matrix, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_create_svg_transform_from_matrix, self, matrix, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    WebCore::DOMMatrix2DInit v_1;
+    if (auto s = dictFromC(matrix, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.createSVGTransformFromMatrix(WTF::move(v_1)); }, result);
 }
 
 } // extern "C"

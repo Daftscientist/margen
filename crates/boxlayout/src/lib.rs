@@ -86,7 +86,7 @@ use sys::*;
 /// it with [`domtree::geometry`], as `margen::Window` does. For a layout of your own, use [`TreeLayout`].
 #[path = "../webapi/rust"]
 pub mod web {
-    pub use markdom::web::{dom, html, runtime};
+    pub use svgdom::web::{dom, html, runtime, svg};
     pub mod cssom_view;
 }
 

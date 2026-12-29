@@ -32,6 +32,8 @@
 #include "ElementRendererKind.h"
 #include "HTMLParserIdioms.h"
 #include "NodeName.h"
+#include "ReferrerPolicy.h"
+#include "RequestPriority.h"
 #include "SVGElementInlines.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"
@@ -200,6 +202,16 @@ void SVGImageElement::setCrossOrigin(const AtomString& value)
 String SVGImageElement::crossOrigin() const
 {
     return parseCORSSettingsAttribute(attributeWithoutSynchronization(HTMLNames::crossoriginAttr));
+}
+
+String SVGImageElement::referrerPolicyForBindings() const
+{
+    return referrerPolicyToString(parseReferrerPolicy(attributeWithoutSynchronization(HTMLNames::referrerpolicyAttr), ReferrerPolicySource::ReferrerPolicyAttribute).value_or(ReferrerPolicy::EmptyString));
+}
+
+String SVGImageElement::fetchPriorityForBindings() const
+{
+    return requestPriorityName(parseRequestPriority(attributeWithoutSynchronization(HTMLNames::fetchpriorityAttr)));
 }
 
 void SVGImageElement::addSubresourceAttributeURLs(OrderedHashSet<URL>& urls) const
