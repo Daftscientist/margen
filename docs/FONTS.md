@@ -67,7 +67,7 @@ void with_fonts(const uint8_t* data, size_t length, void (*layout)(void))
 }
 ```
 
-Keep a set across jobs by retaining its handle. Restore the previous set on every exit. The list supplies no network access. The Window binding, `fonts=` and fetching web fonts belong to the [resource design](DECISIONS.md). Scripts remain inert.
+Keep a set across jobs by retaining its handle. Restore the previous set on every exit. The list supplies no network access. A `Window` uses the bundled fonts, and loads a page's `@font-face` fonts through its [`Load`](LOADING.md) engine. Choosing other fonts on a `Window` is [not built yet](STUBS.md#bindings-on-the-real-engine-2026-12-22). Scripts remain inert.
 
 ## Reference tests
 
