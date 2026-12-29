@@ -23,6 +23,28 @@ AtomString StandaloneStyleEnvironment::mediaType() const
     return m_viewport.mediaType == StandaloneMediaType::Print ? printAtom() : screenAtom();
 }
 
+std::optional<PointerCharacteristics> StandaloneStyleEnvironment::primaryPointingDevice() const
+{
+    if (!m_viewport.primaryPointer)
+        return std::nullopt;
+    return m_viewport.primaryPointer->accuracy;
+}
+
+OptionSet<PointerCharacteristics> StandaloneStyleEnvironment::allPointingDevices() const
+{
+    OptionSet<PointerCharacteristics> accuracies;
+    for (auto& pointer : { m_viewport.primaryPointer, m_viewport.secondPointer }) {
+        if (pointer)
+            accuracies.add(pointer->accuracy);
+    }
+    return accuracies;
+}
+
+bool StandaloneStyleEnvironment::hoverSupportedByAnyAvailablePointingDevice() const
+{
+    return hoverSupportedByPrimaryPointingDevice() || (m_viewport.secondPointer && m_viewport.secondPointer->canHover);
+}
+
 const Pagination& StandaloneStyleEnvironment::viewPagination() const
 {
     static NeverDestroyed<Pagination> unpaginated;
@@ -62,6 +84,12 @@ const StyleEnvironment* styleEnvironmentFor(const Document& document)
 bool hasViewport(const Document& document)
 {
     return document.frameView() || documentScope(document).standaloneEnvironment();
+}
+
+const StandaloneViewport* standaloneViewportOf(const Document& document)
+{
+    auto* environment = documentScope(document).standaloneEnvironment();
+    return environment ? &environment->viewport() : nullptr;
 }
 
 float standaloneMediaQueryZoom(const Document& document)

@@ -149,9 +149,10 @@ Color StyleThemeAdwaita::systemColor(CSSValueID cssValueID, OptionSet<StyleColor
         return { buttonTextColorLight, Color::Flags::Semantic };
 
     case CSSValueGraytext:
+        // The colors of disabled button text on Canvas. System colors are opaque: they serialize as rgb().
         if (useDarkAppearance)
-            return { buttonTextDisabledColorDark, Color::Flags::Semantic };
-        return { buttonTextDisabledColorLight, Color::Flags::Semantic };
+            return { SRGBA<uint8_t> { 142, 142, 142 }, Color::Flags::Semantic };
+        return { SRGBA<uint8_t> { 153, 153, 153 }, Color::Flags::Semantic };
 
     case CSSValueCanvas:
         if (useDarkAppearance)
@@ -169,8 +170,23 @@ Color StyleThemeAdwaita::systemColor(CSSValueID cssValueID, OptionSet<StyleColor
             return { Color::white, Color::Flags::Semantic };
         return { Color::black, Color::Flags::Semantic };
 
+    case CSSValueButtonface:
+    // The user agent's style sheet draws the border of buttons with ButtonFace.
+    case CSSValueButtonborder:
+    case CSSValueSelecteditem:
+        if (useDarkAppearance)
+            return { SRGBA<uint8_t> { 77, 77, 77 }, Color::Flags::Semantic };
+        return { Color::lightGray, Color::Flags::Semantic };
+
+    case CSSValueSelecteditemtext:
+        if (useDarkAppearance)
+            return { Color::white, Color::Flags::Semantic };
+        return { Color::black, Color::Flags::Semantic };
+
     case CSSValueHighlight:
         // Hardcoded to avoid exposing a user appearance preference to the web for fingerprinting.
+        if (useDarkAppearance)
+            return { SRGBA<uint8_t> { 26, 95, 180 }, Color::Flags::Semantic };
         return { SRGBA<uint8_t> { 52, 132, 228 }, Color::Flags::Semantic };
 
     case CSSValueHighlighttext:

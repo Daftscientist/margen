@@ -355,6 +355,25 @@ double computeNonCalcLengthDouble(double value, CSS::LengthUnit lengthUnit, cons
     return conversionData.computingFontSize() ? value : value * conversionData.zoom();
 }
 
+// The style that the units of the root element (rem, rlh and the others) read. The root element itself and its
+// pseudo-elements get a stand-in with the initial values for it, because the style of the root is not done while its fonts
+// and its line height resolve. For every other property it is, and the units mean the root element's own values.
+// https://drafts.csswg.org/css-values-4/#font-relative-lengths
+static const ComputedStyle* styleForRootUnits(const LengthResolutionContext& context, const CSSToLengthConversionData& conversionData)
+{
+    CheckedPtr builderState = context.styleBuilderState();
+    if (!builderState || !builderState->element() || builderState->element() != builderState->document().documentElement())
+        return context.rootStyle();
+
+    if (builderState->style().pseudoElementType()) {
+        auto* parentStyle = context.parentStyle();
+        return parentStyle && !parentStyle->pseudoElementType() ? parentStyle : context.rootStyle();
+    }
+    if (conversionData.computingFontSize() || conversionData.computingLineHeight() || builderState->isResolvingFontProperty())
+        return context.rootStyle();
+    return context.style();
+}
+
 double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUnit lengthUnit, const CSSToLengthConversionData& conversionData) const
 {
     using enum CSS::LengthUnit;
@@ -445,13 +464,15 @@ double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUn
     case Rch:
     case Rem:
     case Rex:
-    case Ric:
-        value = computeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.propertyToCompute(), rootStyle() ? &rootStyle()->fontCascade() : &fontCascadeForFontUnits(conversionData), conversionData.rangeZoomOption());
+    case Ric: {
+        auto* rootUnitStyle = styleForRootUnits(*this, conversionData);
+        value = computeUnzoomedNonCalcLengthDouble(value, lengthUnit, conversionData.propertyToCompute(), rootUnitStyle ? &rootUnitStyle->fontCascade() : &fontCascadeForFontUnits(conversionData), conversionData.rangeZoomOption());
         value = adjustZoomStateForFontRelativeUnitsIfNeeded(value, conversionData);
         break;
+    }
 
     case Rlh:
-        if (auto* documentRootStyle = rootStyle()) {
+        if (auto* documentRootStyle = styleForRootUnits(*this, conversionData)) {
             if (conversionData.computingLineHeight() || conversionData.computingFontSize())
                 value *= Style::evaluate<float>(documentRootStyle->specifiedLineHeight(), Style::LineHeightEvaluationContext { documentRootStyle->computedFontSize(), documentRootStyle->metricsOfPrimaryFont().lineSpacing() }, documentRootStyle->usedZoomForLength());
             else {
@@ -459,6 +480,9 @@ double LengthResolutionContext::resolveNonCalcLength(double value, CSS::LengthUn
                 Style::LineHeightEvaluationContext context { computedFontSize, documentRootStyle->metricsOfPrimaryFont().lineSpacing() };
                 value *= Style::evaluate<float>(documentRootStyle->lineHeight(), context, Style::ZoomFactor { conversionData.zoom() });
             }
+        } else if (conversionData.computingLineHeight() || conversionData.computingFontSize()) {
+            // The root element itself, in a document without a renderer: the initial line height, as for lh.
+            value *= parentStyle() ? parentStyle()->computedLineHeight() : fontCascadeForFontUnits(conversionData).metricsOfPrimaryFont().intLineSpacing();
         }
         break;
 

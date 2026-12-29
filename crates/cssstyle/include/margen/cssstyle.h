@@ -5,7 +5,7 @@
  * margen/cssstyle.h: the C functions of the cssstyle crate.
  *
  * WebKit's style system over the DOM tree (shim/cssstyle_ffi.cpp): the style layer, the environment (viewport, page
- * zoom, device pixel ratio, colour scheme, media type), computed values as getComputedStyle() serializes them, and the
+ * zoom, device pixel ratio, colour scheme, media type, contrast, motion, pointers), computed values as getComputedStyle() serializes them, and the
  * CSS object model (style sheets, rules, declarations, getComputedStyle(), matchMedia(), the CSS namespace). Nodes are
  * domtree's handles (margen/domtree.h).
  *
@@ -37,7 +37,18 @@ extern "C" {
 void margen_cssstyle_register_layer(void);
 
 /* The environment a document without a host is styled for. The fields are plain numbers so that every language can fill
- * them in (color_scheme: 0 light, 1 dark; media_type: 0 screen, 1 print). */
+ * them in (color_scheme: 0 light, 1 dark; media_type: 0 screen, 1 print). From `contrast` on, 0 is what an ordinary
+ * screen with no pointer answers, so a program that sets only the fields before it gets that.
+ *
+ * contrast: 0 no preference, 1 more, 2 less (`prefers-contrast`)
+ * reduced_motion, forced_colors: 0 no, 1 yes (`prefers-reduced-motion`, `forced-colors`)
+ * primary_pointer, second_pointer: 0 none, 1 coarse (a finger), 2 fine (a mouse), plus MARGEN_CSSSTYLE_POINTER_HOVERS
+ *   when the device can rest over an element without pressing it. `pointer` and `hover` ask the primary one, `any-pointer`
+ *   and `any-hover` both. */
+#define MARGEN_CSSSTYLE_POINTER_NONE 0
+#define MARGEN_CSSSTYLE_POINTER_COARSE 1
+#define MARGEN_CSSSTYLE_POINTER_FINE 2
+#define MARGEN_CSSSTYLE_POINTER_HOVERS 4
 typedef struct margen_cssstyle_environment_values {
     unsigned width;
     unsigned height;
@@ -45,11 +56,16 @@ typedef struct margen_cssstyle_environment_values {
     float device_scale_factor;
     int color_scheme;
     int media_type;
+    int contrast;
+    int reduced_motion;
+    int forced_colors;
+    int primary_pointer;
+    int second_pointer;
 } margen_cssstyle_environment_values;
 
 /*
  * Gives a document without a host (every document the domtree crate creates) the viewport size, page zoom, device scale
- * factor, colour scheme and media type in `environment`, replacing an earlier one: viewport-percentage units, the viewport
+ * factor, colour scheme, media type and user preferences in `environment`, replacing an earlier one: viewport-percentage units, the viewport
  * and display media features, `color-scheme` and `light-dark()`, border snapping and `@media print` measure it, and styles
  * computed so far are resolved again on their next read. Returns 1, or 0 when `document_node` is not a document, the
  * document has a host, or the environment is not valid (a zoom or scale factor that is not above zero).
@@ -262,26 +278,50 @@ int margen_cssstyle_declaration_remove_property(margen_cssstyle_declaration* dec
 /* ---- Typed computed values ---- */
 
 /* What a typed computed value is (`computedStyleMap().get(name)`). */
-#define MARGEN_CSSSTYLE_TYPED_NONE 0    /* The property has no value (`undefined`). */
-#define MARGEN_CSSSTYLE_TYPED_KEYWORD 1 /* CSSKeywordValue: `text` is the keyword. */
-#define MARGEN_CSSSTYLE_TYPED_UNIT 2    /* CSSUnitValue: `number` in `unit` ("px", "number", "percent", "deg"...). */
-#define MARGEN_CSSSTYLE_TYPED_OTHER 3   /* Another CSSStyleValue (a colour, a transform, a math sum, a list...): `text` is its serialization. */
+#define MARGEN_CSSSTYLE_TYPED_KEYWORD 1     /* CSSKeywordValue: `text` is the keyword. */
+#define MARGEN_CSSSTYLE_TYPED_UNIT 2        /* CSSUnitValue: `number` in `unit` ("px", "number", "percent", "deg"...). */
+#define MARGEN_CSSSTYLE_TYPED_OTHER 3       /* A CSSStyleValue with no type of its own (a colour, a list...). */
+#define MARGEN_CSSSTYLE_TYPED_UNPARSED 4    /* CSSUnparsedValue: the tokens of a custom property without a syntax. */
+#define MARGEN_CSSSTYLE_TYPED_IMAGE 5       /* CSSImageValue. */
+/* The CSSMathValues. Their parts are UNIT or math values. */
+#define MARGEN_CSSSTYLE_TYPED_SUM 10
+#define MARGEN_CSSSTYLE_TYPED_PRODUCT 11
+#define MARGEN_CSSSTYLE_TYPED_NEGATE 12     /* One part. */
+#define MARGEN_CSSSTYLE_TYPED_INVERT 13     /* One part. */
+#define MARGEN_CSSSTYLE_TYPED_MIN 14
+#define MARGEN_CSSSTYLE_TYPED_MAX 15
+#define MARGEN_CSSSTYLE_TYPED_CLAMP 16      /* Three parts: lower, value, upper. */
+/* CSSTransformValue: its parts are the components below, whose parts are UNIT or math values. */
+#define MARGEN_CSSSTYLE_TYPED_TRANSFORM 20
+#define MARGEN_CSSSTYLE_TYPED_TRANSLATE 21  /* x, y, z */
+#define MARGEN_CSSSTYLE_TYPED_ROTATE 22     /* x, y, z, angle */
+#define MARGEN_CSSSTYLE_TYPED_SCALE 23      /* x, y, z */
+#define MARGEN_CSSSTYLE_TYPED_SKEW 24       /* ax, ay */
+#define MARGEN_CSSSTYLE_TYPED_SKEW_X 25     /* ax */
+#define MARGEN_CSSSTYLE_TYPED_SKEW_Y 26     /* ay */
+#define MARGEN_CSSSTYLE_TYPED_PERSPECTIVE 27 /* The length, or the keyword `none`. */
+#define MARGEN_CSSSTYLE_TYPED_MATRIX 28     /* The sixteen numbers m11, m12... m44. */
 
+/* One value of a tree of them. `text` is the serialization (the keyword of a KEYWORD). */
 typedef struct margen_cssstyle_typed_value {
     int kind;
-    double number;
+    int is_2d;           /* Of a transform component: whether it stays in the plane (`is2D`). */
+    size_t part_count;   /* How many parts it has. */
+    double number;       /* Of a UNIT. */
     char* text;
     size_t text_length;
-    char* unit;
+    char* unit;          /* Of a UNIT, else null. */
     size_t unit_length;
 } margen_cssstyle_typed_value;
 
 /*
- * `element.computedStyleMap().get(name)` into `*value`; its strings (null when unused) are freed with
- * margen_cssstyle_string_free(). Returns 0, MARGEN_CSSSTYLE_NOT_APPLICABLE for a node that is not an element, or the error
- * (TypeError, as 1000 plus WebKit's number, for an unknown property).
+ * `element.computedStyleMap().get(name)`: the value and all its parts in one array, each value followed by its parts.
+ * `*values` and `*count` receive it (null and 0 when the property has no value); free it with
+ * margen_cssstyle_typed_values_free(). Returns 0, MARGEN_CSSSTYLE_NOT_APPLICABLE for a node that is not an element, or the
+ * error (TypeError, as 1000 plus WebKit's number, for an unknown property).
  */
-int margen_cssstyle_computed_typed_value(margen_dom_node* element, const char* name, size_t name_length, margen_cssstyle_typed_value* value);
+int margen_cssstyle_computed_typed_value(margen_dom_node* element, const char* name, size_t name_length, margen_cssstyle_typed_value** values, size_t* count);
+void margen_cssstyle_typed_values_free(margen_cssstyle_typed_value* values, size_t count);
 
 /* ---- matchMedia ---- */
 
@@ -303,7 +343,8 @@ typedef void (*margen_cssstyle_context_free)(void* context);
 /*
  * `addEventListener("change", ...)`: `callback` runs with `context` each time the list's answer changes, which happens when
  * the environment changes (margen_cssstyle_set_environment()). Returns the listener (an owning handle), whose release does not
- * remove it; `free_context` runs once the listener is removed and released, or when the list is destroyed.
+ * remove it. A list with a listener lives as long as its document, also when its handles are released. `free_context` runs
+ * once the listener is removed and released, or when the document is destroyed.
  */
 margen_cssstyle_listener* margen_cssstyle_media_query_list_add_change_listener(margen_cssstyle_media_query_list* list, margen_cssstyle_media_change_callback callback, margen_cssstyle_context_free free_context, void* context);
 

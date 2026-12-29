@@ -58,6 +58,8 @@ public:
 
     RefPtr<const CustomProperty> resolveCustomPropertyForContainerQueries(const CSSCustomPropertyValue&);
     std::optional<CustomPropertyOrKeyword> resolveFunctionResult();
+    // Applies the parameters of a custom function in order. The default of one can use those before it.
+    void applyFunctionParameters(const Vector<AtomString>& names);
 
     BuilderState& state() { return m_state; }
     const MatchResult& matchResult() const { return m_cascade.matchResult(); }
@@ -90,6 +92,14 @@ private:
     const PropertyCascade* ensureRollbackCascadeForRevertRule() LIFETIME_BOUND;
     const PropertyCascade& parentCascadeForRollback() LIFETIME_BOUND;
 
+    // A declaration with `revert-rule` whose rollback is being applied. The names are for custom properties.
+    struct RevertRuleInProgress {
+        CSSPropertyID id;
+        AtomString customPropertyName;
+        const PropertyCascade::Property* property;
+    };
+    bool isRevertRuleCycle(CSSPropertyID, const AtomString& customPropertyName, const PropertyCascade::Property&) const;
+
     using RollbackCascadeKey = std::tuple<const PropertyCascade*, unsigned, unsigned, unsigned, bool>;
     RollbackCascadeKey makeRollbackCascadeKey(const PropertyCascade& parentCascade, PropertyCascade::Origin, ScopeOrdinal = ScopeOrdinal::Element, CascadeLayerPriority = 0);
     RollbackCascadeKey makeRollbackCascadeKeyForRevertRule(const PropertyCascade& parentCascade);
@@ -97,6 +107,8 @@ private:
     const PropertyCascade m_cascade;
     // Rollback cascades are build on demand to resolve 'revert' and 'revert-layer' keywords.
     HashMap<RollbackCascadeKey, std::unique_ptr<const PropertyCascade>> m_rollbackCascades;
+
+    Vector<RevertRuleInProgress, 1> m_revertRulesInProgress;
 
     const UniqueRef<BuilderState> m_state;
 };

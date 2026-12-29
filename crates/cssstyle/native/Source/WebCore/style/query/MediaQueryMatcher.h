@@ -49,6 +49,11 @@ public:
     void addMediaQueryList(MediaQueryList&);
     void removeMediaQueryList(MediaQueryList&);
 
+    // Keeps a list for as long as it has a `change` listener and the document exists, also when nobody else holds it: a
+    // page may write `matchMedia(query).addEventListener("change", ...)` and keep nothing. In a browser the script
+    // engine does this (MediaQueryList::virtualHasPendingActivity()).
+    void setListHasListeners(MediaQueryList&, bool);
+
     RefPtr<MediaQueryList> matchMedia(const String&);
 
     unsigned evaluationRound() const { return m_evaluationRound; }
@@ -65,6 +70,7 @@ private:
 
     WeakPtr<Document, WeakPtrImplWithEventTargetData> m_document;
     Vector<WeakPtr<MediaQueryList, WeakPtrImplWithEventTargetData>> m_mediaQueryLists;
+    Vector<Ref<MediaQueryList>> m_listsWithListeners;
 
     // This value is incremented at style selector changes.
     // It is used to avoid evaluating queries more then once and to make sure

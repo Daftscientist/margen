@@ -167,13 +167,54 @@ at-property.html	58/107	-RQ_115T1S6B1g092fj142dh43g37mqZ8I9G8XuJB3GeB4j5BKetBcou
 	F	Rule applied [<gandalf>, grey, false]
 	F	Rule applied [undefined, green, false]
 conditional-rules.html	3/3	9v1JodB7qPb1
-custom-property-explicit-inherit-invalidation.html	1/2	L0RI
-	F	inherit() on a non-inher…s the parent~QsOt
+custom-property-explicit-inherit-invalidation.html	2/2	L0RIQsOt
 determine-registration.html	12/15	0aPT9PP3Gn-2HpG4NpnVQj1HSAFF_MXY_xFlgGSWgd1Sxetj
 	F	Later @property rule app…s is omitted~MIYx
 	F	Later @property rule use…e is omitted~LQR4
 	F	Later @property rule use…x is omitted~YA5R
-font-property-unit-cycles.tentative.html	49/95	-bGQ2CCM2m7V3pNE4R7l5NRn6PJt7aFD7hDm8-p-8Um28trO9Vep9ZUGA4CNBDhRC6EnEO6qEaudIcszJISkJQeOK6aYM7v8RaBPU7cVYl41ZH-b_1Fk_Oh4_P1_bCYyebDpfDxnhVWBi39Ii8GdiMlijVNpm1C9mAiJqSX7uy8kvnoWw23hwrxGwyoRzMS2zQr6
+font-property-unit-cycles.tentative.html	73/95	
+	+	-bGQ
+	+	2CCMm7Vo9f
+	+	3hkLpNE
+	+	4R7l
+	+	5NRn
+	+	6PJt
+	+	7MAraFDhDm
+	+	8-p-Um2trO
+	+	9NCdVepZUG
+	+	A4CN
+	+	BDhR
+	+	C6EnJrl
+	+	D1NS
+	+	EO6qWZ5audtOn
+	+	ILeAcsz
+	+	JISkQeO
+	+	K6aY
+	+	M7v8D3qvK4
+	+	RaBP
+	+	U7cV
+	+	VxXW
+	+	WNJ-
+	+	YIE-l41
+	+	ZH-b
+	+	_1FkOh4P1_
+	+	bCYy
+	+	dYGf
+	+	ebDpszk
+	+	fDxn
+	+	hVWB
+	+	i39I8GdMlipgo
+	+	jTcFVNp
+	+	kxzl
+	+	l0m2
+	+	m1C9AiJ
+	+	oA1w
+	+	qSX7
+	+	uIBEy8k
+	+	vnoW
+	+	w23hrxGyoR
+	+	y3tR
+	+	zMS2Qr6_c5
 	F	<integer> registered cus… element cap~5HxU
 	F	<integer> registered cus…s element ch~MArg
 	F	<integer> registered cus…s element ex~LAs7
@@ -184,40 +225,16 @@ font-property-unit-cycles.tentative.html	49/95	-bGQ2CCM2m7V3pNE4R7l5NRn6PJt7aFD7
 	F	font-size calc() with re…es parent ex~v9FS
 	F	font-size calc() with re…es parent ic~gPe3
 	F	font-size calc() with re…s parent cap~nfh4
-	F	font-size-adjust calc() …es parent ch~YIE-
-	F	font-size-adjust calc() …es parent em~EtOn
-	F	font-size-adjust calc() …es parent em~ipgo
-	F	font-size-adjust calc() …es parent ex~2o9f
-	F	font-size-adjust calc() …es parent ic~CJrl
-	F	font-size-adjust calc() …s parent cap~EWZ5
 	F	font-stretch calc() with ch uses parent ch
-	F	font-stretch calc() with em uses parent em
 	F	font-stretch calc() with…es parent ch~TxIa
-	F	font-stretch calc() with…es parent em~WNJ-
-	F	font-stretch calc() with…es parent ex~7MAr
-	F	font-stretch calc() with…es parent ic~VxXW
 	F	font-stretch calc() with…s parent cap~Pfej
 	F	font-stretch calc() with…s parent cap~p89P
 	F	font-style calc() with cap uses parent cap
 	F	font-style calc() with ch uses parent ch
-	F	font-style calc() with em uses parent em
 	F	font-style calc() with r…es parent ch~rwsN
-	F	font-style calc() with r…es parent em~9NCd
-	F	font-style calc() with r…es parent ex~MD3q
-	F	font-style calc() with r…es parent ic~MvK4
 	F	font-style calc() with r…s parent cap~7Crm
-	F	font-variation-settings …es parent ch~l0m2
-	F	font-variation-settings …es parent em~ILeA
-	F	font-variation-settings …es parent em~eszk
-	F	font-variation-settings …es parent ex~dYGf
-	F	font-variation-settings …es parent ic~jTcF
-	F	font-variation-settings …s parent cap~kxzl
 	F	font-weight calc() with ch uses parent ch
-	F	font-weight calc() with em uses parent em
 	F	font-weight calc() with …es parent ch~2H90
-	F	font-weight calc() with …es parent em~y3tR
-	F	font-weight calc() with …es parent ex~z_c5
-	F	font-weight calc() with …es parent ic~uIBE
 	F	font-weight calc() with …s parent cap~8NkE
 	F	font-weight calc() with …s parent cap~TnwL
 font-size-animation.html	1/1	kJoM
@@ -359,5 +376,4 @@ var-reference-registered-properties-002.html	1/1	U_Ma
 var-reference-registered-properties-cycles.html	5/5	3ScnC3frDBxBSA0AcKXD
 var-reference-registered-properties.html	15/16	0t_g4VfLBIDdDDi8GVolKVdrL83dLCdxOAaxgj26oySspvktqke_vTD8wW5h
 	F	Invalid values for regis…empty string~ovFU
-var-reference-unit-cycles.html	1/2	8CFK
-	F	Unregistered property in…its fallback~g-l-
+var-reference-unit-cycles.html	2/2	8CFKg-l-
