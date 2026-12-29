@@ -572,7 +572,7 @@ aspect-ratio/quirks-mode-002.html	1/1	vUxv
 aspect-ratio/quirks-mode-003.html	1/1	DAAa
 aspect-ratio/replaced-element-028.html	0/1	HklT
 aspect-ratio/replaced-element-036.html	2/2	hVm7j-I2
-aspect-ratio/replaced-element-042.html	0/4	-uHkNKIX_NyHf2np
+aspect-ratio/replaced-element-042.html	4/4	-uHkNKIX_NyHf2np
 aspect-ratio/replaced-element-043.html	0/180	
 	+	-liyuHk
 	+	0GbcyZv
@@ -636,8 +636,8 @@ aspect-ratio/replaced-element-043.html	0/180
 	+	xGQINOmdNsoBd
 	+	y1dCB26mKDob1
 	+	zVS9
-aspect-ratio/replaced-element-044.html	0/4	-uHkNKIX_NyHf2np
-aspect-ratio/replaced-element-intrinsic-contribution-transferred-min-width-001.html	0/3	LNprYpZFvc1c
+aspect-ratio/replaced-element-044.html	4/4	-uHkNKIX_NyHf2np
+aspect-ratio/replaced-element-intrinsic-contribution-transferred-min-width-001.html	3/3	LNprYpZFvc1c
 aspect-ratio/sign-function-aspect-ratio.html	1/1	xyzW
 aspect-ratio/table-element-002.html	0/5	5PRgAhclBx2GCAEtjJfE
 aspect-ratio/table-element-intrinsic-contribution-001.html	0/1	YpZF
@@ -757,7 +757,7 @@ inheritance-001.html	10/10	-0a7CBYsD7DwKVEMZ22wao-Gdzt0gnuFksZhl-Tg
 inheritance-002.html	4/4	HurEK6JNYqUWd-0W
 intrinsic-percent-non-replaced-006.html	5/5	Fh0QQkO4X6s3av2ckvGt
 intrinsic-percent-replaced-028.html	8/8	1bt68B6G9kF1PR17SdmxaIEVg8NgnttX
-intrinsic-percent-replaced-033.html	0/9	6XYSHnH9LKxILUweVfKnhCV5hnROpkbZxn_M
+intrinsic-percent-replaced-033.html	9/9	6XYSHnH9LKxILUweVfKnhCV5hnROpkbZxn_M
 intrinsic-size-fallback-replaced.html	2/8	7OU0XNlo
 	F	.test 1
 	F	.test 2
@@ -1139,7 +1139,9 @@ replaced-element-max-content-contribution-transferred-size.html	0/5	2ygRCNEFKZqE
 replaced-element-transferred-size-flex.html	0/3	XVX2_FILqZqR
 replaced-fractional-height-from-aspect-ratio-2.html	1/1	-uHk
 replaced-fractional-height-from-aspect-ratio.html	1/1	hmlg
-replaced-keyword-max-width-contribution.html	0/3	LNprYpZFvc1c
+replaced-keyword-max-width-contribution.html	1/3	vc1c
+	F	.container 1
+	F	.container 2
 replaced-min-width-greater-than-max-width.html	1/1	0ENC
 responsive-iframe/parsing/frame-sizing-computed.html	0/5	-jNA9f-LG3lOPuACckQ1
 responsive-iframe/parsing/frame-sizing-valid.html	0/5	-7Iu5JHSGzJFQTfnogyC
@@ -1247,7 +1249,7 @@ stretch/indefinite-4.html	1/1	HuQl
 stretch/indefinite-5.html	2/2	HuQlPwp_
 stretch/indefinite-6.html	2/2	HuQlPwp_
 stretch/parsing.html	17/17	ATPCApkJDfmAI9emK5PTQJd8ShB6XRjc_aJc_uicb6ldi6aHjJm8n6gcpFP1s7gNxpVD
-stretch/replaced-stretch-height-001.html	0/1	GWFV
+stretch/replaced-stretch-height-001.html	1/1	GWFV
 stretch/stretch-alias-block-size-001.tentative.html	9/46	-b46FaIxJMU6W_dPeFDdf-wKl4KAlknqofmx
 	F	[data-expected-height] 1
 	F	[data-expected-height] 10

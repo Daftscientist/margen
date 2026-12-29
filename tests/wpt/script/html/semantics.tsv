@@ -216,8 +216,14 @@ embedded-content/the-canvas-element/canvas-descendants-focusability-004.tentativ
 embedded-content/the-canvas-element/toBlob.jpeg.html	0/1	xBr1
 embedded-content/the-canvas-element/toBlob.null.html	0/1	1d6Y
 embedded-content/the-canvas-element/toBlob.png.html	0/1	vMrg
-embedded-content/the-img-element/attr-img-fetchpriority.html	1/2	aIjl
-	F	fetchPriority of new Image() is 'auto'
+embedded-content/the-img-element/404-response-with-actual-image-data.html	0/1	y0PN
+embedded-content/the-img-element/Image-constructor.html	4/5	15c8G3oTJMm1S-7q
+	F	NamedConstructor creates…t structure.~4pKi
+embedded-content/the-img-element/adoption.html	0/8	0axI1xZ76gWdQ0DxU6Sj_oqhpMTcqi2W
+embedded-content/the-img-element/already-loaded-image-sync-width.html	1/1	jzfE
+embedded-content/the-img-element/attr-img-fetchpriority.html	2/2	QVj3aIjl
+embedded-content/the-img-element/available-images-onload.html	0/1	ufUg
+embedded-content/the-img-element/below-viewport-image-loading-lazy-load-event.html	0/1	C46h
 embedded-content/the-img-element/current-pixel-density/basic.html	3/14	PkCtpAjJv10O
 	F	<img src="/images/green-…xpect="256">~xbnl
 	F	<img srcset="/images/gre…-expect="1">~s7m2
@@ -247,6 +253,8 @@ embedded-content/the-img-element/delay-load-event-until-move-to-empty-source.htm
 embedded-content/the-img-element/delay-load-event.html	2/3	1REth4mm
 	F	Image element delays window's load event
 embedded-content/the-img-element/dimension-getter-transform.html	2/2	SPQpsm3q
+embedded-content/the-img-element/disconnected-image-loading-lazy.html	0/3	b1GSce8QyTW8
+embedded-content/the-img-element/empty-src-no-current-request.html	0/2	AY_RqXAR
 embedded-content/the-img-element/historical-progress-event.window.js	1/2	xV_0
 	F	<img> does not support P…ress/loadend~O6M0
 embedded-content/the-img-element/image-alternate-no-store.window.js	0/1	1kUb
@@ -292,37 +300,51 @@ embedded-content/the-img-element/invalid-src.html	2/2	QfryZZ3I
 embedded-content/the-img-element/invisible-image.html	1/1	p3TU
 embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	0/1	-OfI
 embedded-content/the-img-element/move-element-and-scroll.html	1/1	RJ2f
+embedded-content/the-img-element/natural-size-orientation.html	3/3	6vxFKojRh5qf
 embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	21/258	0DrU6OyuBL5LBgNYDz9NGProGbQPJ2pwJnvCLN7qNHKRQjXTZiKRaWPzcA-sfzx2njj4oBiiumbjvY1fvqFc
 	F	SVG image with height at…h srcset/1x)~jAic
 	F	SVG image with height at…h srcset/2x)~JPrf
+	F	SVG image with height at…l dimensions~zeQN
 	F	SVG image with height at…ot rendered)~Ux-x
 	F	SVG image with height at…ot rendered)~gNLx
 	F	SVG image with height at…ot rendered)~xUFJ
+	F	SVG image with width att…h srcset/1x)~NJ7T
 	F	SVG image with width att…h srcset/2x)~I6rq
+	F	SVG image with width att…l dimensions~2Yim
 	F	SVG image with width att…ot rendered)~QuaF
 	F	SVG image with width att…ot rendered)~boSQ
 	F	SVG image with width att…ot rendered)~jPxP
+	F	SVG image with width/hei…h srcset/1x)~TTlY
 	F	SVG image with width/hei…h srcset/2x)~0ju3
+	F	SVG image with width/hei…l dimensions~1T8w
 	F	SVG image with width/hei…ot rendered)~T_s7
 	F	SVG image with width/hei…ot rendered)~kK6i
 	F	SVG image with width/hei…ot rendered)~ns7Y
 	F	SVG image, negative perc…from viewBox~G8Op
+	F	SVG image, negative perc…h srcset/1x)~QcIg
 	F	SVG image, negative perc…h srcset/1x)~cdqw
 	F	SVG image, negative perc…h srcset/2x)~Aq9H
 	F	SVG image, negative perc…h srcset/2x)~sNiV
+	F	SVG image, negative perc…l dimensions~UhFi
 	F	SVG image, negative perc…ot rendered)~5WUp
 	F	SVG image, negative perc…ot rendered)~FUNz
 	F	SVG image, negative perc…ot rendered)~VuJ5
 	F	SVG image, negative perc…ot rendered)~abdy
 	F	SVG image, negative perc…ot rendered)~t-BZ
 	F	SVG image, negative perc…ot rendered)~vGoS
+	F	SVG image, no natural dimensions
 	F	SVG image, no natural di…from viewBox~-Uai
 	F	SVG image, no natural di…h srcset/1x)~E1xH
+	F	SVG image, no natural di…h srcset/1x)~OxB5
+	F	SVG image, no natural di…h srcset/1x)~lqcJ
+	F	SVG image, no natural di…h srcset/1x)~nPvj
+	F	SVG image, no natural di…h srcset/1x)~z7VC
 	F	SVG image, no natural di…h srcset/2x)~SLki
 	F	SVG image, no natural di…h srcset/2x)~X--s
 	F	SVG image, no natural di…h srcset/2x)~hRLx
 	F	SVG image, no natural di…h srcset/2x)~j9Vu
 	F	SVG image, no natural di…h srcset/2x)~oUHJ
+	F	SVG image, no natural di…ith 0 height~ckFQ
 	F	SVG image, no natural di…ot rendered)~2bXz
 	F	SVG image, no natural di…ot rendered)~BM8g
 	F	SVG image, no natural di…ot rendered)~H62n
@@ -338,7 +360,11 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	21
 	F	SVG image, no natural di…ot rendered)~e1rn
 	F	SVG image, no natural di…ot rendered)~ekVK
 	F	SVG image, no natural di…ot rendered)~oDGj
+	F	SVG image, no natural di…width/height~EOLE
+	F	SVG image, no natural di…with 0 width~jkNa
+	F	SVG image, percengage natural dimensions
 	F	SVG image, percengage na…from viewBox~wkNS
+	F	SVG image, percengage na…h srcset/1x)~JpH7
 	F	SVG image, percengage na…h srcset/1x)~bs8T
 	F	SVG image, percengage na…h srcset/2x)~I9Xe
 	F	SVG image, percengage na…h srcset/2x)~MUty
@@ -366,6 +392,12 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	21
 	F	SVG image, with natural …from viewBox~_LgI
 	F	SVG image, with natural …from viewBox~v1w9
 	F	SVG image, with natural …from viewBox~vFmG
+	F	SVG image, with natural …from viewBox~zRJg
+	F	SVG image, with natural …h srcset/1x)~-wPM
+	F	SVG image, with natural …h srcset/1x)~19K3
+	F	SVG image, with natural …h srcset/1x)~CqRQ
+	F	SVG image, with natural …h srcset/1x)~Ddst
+	F	SVG image, with natural …h srcset/1x)~G7yd
 	F	SVG image, with natural …h srcset/1x)~Haut
 	F	SVG image, with natural …h srcset/1x)~IARd
 	F	SVG image, with natural …h srcset/1x)~Iz5r
@@ -415,6 +447,10 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	21
 	F	SVG image, with natural …h srcset/2x)~tY71
 	F	SVG image, with natural …h srcset/2x)~tfgM
 	F	SVG image, with natural …h srcset/2x)~yc3r
+	F	SVG image, with natural …ing negative~SJe8
+	F	SVG image, with natural …ing negative~qws5
+	F	SVG image, with natural …ith 0 height~8j3f
+	F	SVG image, with natural …ith 0 height~oYqj
 	F	SVG image, with natural …ot rendered)~0CHt
 	F	SVG image, with natural …ot rendered)~2u9X
 	F	SVG image, with natural …ot rendered)~7wEA
@@ -493,9 +529,13 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	21
 	F	SVG image, with natural …with 0 width~Rybc
 	F	raster image
 	F	raster image (when not rendered)
+	F	raster image (with srcset/1x)
 	F	raster image (with srcset/2x)
 	F	raster image (with srcse…ot rendered)~24nY
 	F	raster image (with srcse…ot rendered)~CXRt
+	F	raster image with width/height attributes
+	F	raster image with width/…h srcset/1x)~zrY-
+	F	raster image with width/…h srcset/2x)~ip3Q
 	F	raster image with width/…ot rendered)~fvgN
 	F	raster image with width/…ot rendered)~mLNN
 	F	raster image with width/…ot rendered)~onCI
@@ -824,6 +864,8 @@ embedded-content/the-img-element/update-the-source-set.html	89/89
 	+	zXUI
 embedded-content/the-img-element/usemap-casing.html	7/8	7l9qA9fyEsKpTLBbUTCyh84nxmnz
 	F	Image with usemap of #sa… sanityCheck~z7Zd
+embedded-content/the-img-element/width-height-attribute-parsing.html	16/17	3aMv5_gK7dGV7ksx8gpm9U_bBxHCI-jLNhNmPB92RntOY6lKiUGKnYTfs3HEvL2K
+	F	unparseable width attrib…atural width~xjGg
 forms/attributes-common-to-form-controls/disabled-elements-01.html	16/16	8guXCVbAFQqXIJ2RJE3XJq0XQZZDQjl0SE51Ve1jaJUNm2OIoy5Rs5G4vqbEwpm5
 forms/attributes-common-to-form-controls/formAction_document_address.html	6/7	5kqY6kOQNEDDNFUvPYkuS-6I
 	E	
