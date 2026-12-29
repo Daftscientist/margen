@@ -32,7 +32,7 @@ BINDINGS = HERE.parent
 ROOT = BINDINGS.parent
 
 REAL_INCLUDES = [ROOT / "crates" / part for part in (
-    "margen/include", "domtree/webapi", "markdom/webapi", "cssstyle/webapi", "boxlayout/webapi", "animtimeline/webapi",
+    "margen/include", "domtree/webapi", "markdom/webapi", "svgdom/webapi", "cssstyle/webapi", "boxlayout/webapi", "animtimeline/webapi",
     "internal/margen-abi/include")]
 DOUBLE_INCLUDES = [BINDINGS / "testdouble" / "include"]
 
