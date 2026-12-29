@@ -15,7 +15,7 @@
 //! assigned is an object the reader already has: as a receiver it is the interface it is named after (`document`,
 //! `element`, `event`, in any case) or else the interface the page documents, and as an argument it has the parameter's
 //! type. Every call is checked against the API: the member must exist
-//! and be generated (or designed, for the Margen-only API), and the number of arguments must fit one of its overloads.
+//! and be generated (or in `margen.idl`, for the Margen-only API), and the number of arguments must fit one of its overloads.
 //!
 //! Dictionaries, callbacks and unions are too different from language to language to write once; a member that needs
 //! them gets its examples written per language in the reference file instead.
@@ -289,7 +289,7 @@ pub struct Resolved {
 
 fn usable(m: &Member, iface: &str) -> Result<(), String> {
     match &m.availability {
-        Availability::Generated | Availability::Designed => Ok(()),
+        Availability::Generated | Availability::MargenOnly => Ok(()),
         Availability::Skipped { reason, .. } => Err(format!("{iface}.{} is not available ({reason})", m.name)),
     }
 }

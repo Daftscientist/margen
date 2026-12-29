@@ -50,7 +50,7 @@ fn attributes_have_a_getter_and_a_setter() {
 }
 
 #[test]
-fn the_designed_window() {
+fn the_window_by_the_rules() {
     assert_eq!(sigs("Window", "constructor", Lang::Rust), ["pub fn new(init: &WindowInit) -> Result<Window, DomException>"]);
     assert_eq!(sigs("Window", "constructor", Lang::C), ["margen_status margen_window_new(const margen_window_init* init, margen_window** result);"]);
     assert_eq!(sigs("Window", "constructor", Lang::Cpp), ["explicit Window(const WindowInit& init);"]);
@@ -66,14 +66,14 @@ fn the_designed_window() {
 }
 
 #[test]
-fn the_designed_output_functions() {
+fn the_output_functions_by_the_rules() {
     // A namespace function takes a union: a window or one element.
     assert_eq!(sigs("paintlist", "record", Lang::Rust), ["pub fn record(target: &WindowOrElement) -> Result<DisplayList, DomException>"]);
     assert_eq!(sigs("paintlist", "record", Lang::C), ["margen_status margen_paintlist_record(margen_window_or_element target, margen_display_list** result);"]);
     assert_eq!(sigs("paintlist", "record", Lang::Cpp), ["DisplayList record(const std::variant<const Window*, const Element*>& target);"]);
     assert_eq!(sigs("paintlist", "record", Lang::Python), ["def record(target: Window | Element) -> DisplayList: ..."]);
     assert_eq!(sigs("paintlist", "record", Lang::Bun), ["function record(target: Window | Element): DisplayList;"]);
-    assert_eq!(sigs("Window", "advance", Lang::C), ["margen_status margen_window_advance(margen_window* self, double ms);"]);
+    assert_eq!(sigs("Window", "advance", Lang::C), ["margen_status margen_window_advance(margen_window* self, double milliseconds);"]);
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn rust_signatures_are_the_generated_wrappers() {
 }
 
 #[test]
-fn designed_signatures_match_the_editor_files() {
+fn signatures_match_the_editor_files() {
     let docs = common::fixture();
     let files = margen_docgen::editor::files(docs);
     let text = |suffix: &str| squash(&files.iter().filter(|(p, _)| p.ends_with(suffix)).map(|(_, t)| t.as_str()).collect::<Vec<_>>().join("\n"));

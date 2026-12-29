@@ -59,7 +59,7 @@ fn every_member_links_its_specification() {
 }
 
 #[test]
-fn the_designed_window() {
+fn the_window_by_the_rules() {
     let sigs = |iface: &str, member: &str, lang: Lang| {
         let docs = common::checkout();
         let (owner, m) = docs.api.find_member(iface, member).unwrap_or_else(|| panic!("{iface}.{member} exists"));
@@ -73,6 +73,65 @@ fn the_designed_window() {
     assert!(py.contains("fonts: Sequence[FontSource] | None = None"), "{py}");
     assert!(py.contains("engines: Sequence[Engine] = ()"), "{py}");
     assert_eq!(sigs("pixpaint", "rasterize", Lang::Bun).len(), 1);
+}
+
+#[test]
+fn what_works_and_what_is_planned() {
+    let docs = common::checkout();
+    let built = |lang: Lang, interface: &str, member: &str| docs.surface.built(lang, interface, member).is_some();
+    for lang in Lang::ALL {
+        for member in ["constructor", "document", "innerWidth", "innerHeight", "devicePixelRatio", "getComputedStyle", "advance", "loaded"] {
+            assert!(built(lang, "Window", member), "{} has Window.{member}", lang.title());
+        }
+        for engine in ["Style", "Layout", "Animations", "Load"] {
+            assert!(built(lang, engine, "constructor"), "{} has {engine}", lang.title());
+        }
+    }
+    assert!(!built(Lang::Bun, "Window", "batch") && built(Lang::Python, "Window", "batch"));
+}
+
+/// `margen.hpp`, the stubs and the declarations name every member, and the comment of each says whether a program can use it.
+#[test]
+fn the_editor_files_say_what_is_not_built() {
+    use margen_docgen::editor::{member_doc, NOT_YET};
+    let docs = common::checkout();
+    let mut planned = 0;
+    for interface in docs.api.interfaces.values() {
+        for member in interface.members.iter().filter(|m| !matches!(m.availability, Availability::Skipped { .. })) {
+            let have = |lang: Lang| !interface.margen_only || docs.surface.built(lang, &interface.name, &member.name).is_some();
+            for lang in Lang::ALL {
+                let doc = member_doc(docs, lang, interface, member);
+                let status = doc.status.unwrap_or_default();
+                let what = format!("{}.{} in {}: {status:?}", interface.name, member.name, lang.title());
+                assert!(!doc.notes.iter().any(|n| n.to_lowercase().contains("not implemented")), "{what} says it a second time");
+                if have(lang) {
+                    // A constructor that works may name settings that do not.
+                    assert!(status.is_empty() || (member.name == "constructor" && status.starts_with("Settings not implemented yet: ")), "{what}");
+                } else if Lang::ALL.into_iter().any(have) {
+                    assert_eq!(status, format!("Not available in {}.", lang.title()), "{what}");
+                } else {
+                    planned += 1;
+                    assert_eq!(status, NOT_YET, "{what}");
+                }
+            }
+        }
+    }
+    assert!(planned > 0, "when nothing is planned any more, this test and the words for it can go");
+}
+
+/// The C file declares only what the real headers declare, in the same words.
+#[test]
+fn the_c_window_is_the_real_one() {
+    let squash = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ").replace("struct ", "");
+    let headers: Vec<String> = ["crates/margen/include/margen", "crates/internal/margen-abi/include/margen"].iter().map(|dir| squash(&common::read_dir_text(dir, "h"))).collect();
+    let ours = margen_docgen::editor::c_window(common::checkout());
+    let declared: Vec<String> = ours.split("\nMARGEN_API ").skip(1).map(|rest| format!("MARGEN_API {};", squash(rest.split(';').next().unwrap()))).collect();
+    assert!(declared.len() > 10, "{declared:?}");
+    for declaration in &declared {
+        assert!(headers.iter().any(|text| text.contains(declaration)), "no header has {declaration}");
+    }
+    let planned = ours.split("*/").next().unwrap();
+    assert!(planned.contains("Window.pointer") && !planned.contains("Window.advance"), "{planned}");
 }
 
 #[test]

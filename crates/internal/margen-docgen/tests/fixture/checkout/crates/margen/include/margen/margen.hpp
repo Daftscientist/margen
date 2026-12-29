@@ -2,6 +2,13 @@
 // Copyright (c) 2026 Margen contributors
 // Test input: a few declarations as the real binding writes them.
 
+class Engine {
+public:
+    static const Engine Style;
+    static const Engine Layout;
+    static const Engine Animations;
+};
+
 class Window {
 public:
     explicit Window(const WindowInit& init = {});

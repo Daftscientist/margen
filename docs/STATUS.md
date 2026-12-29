@@ -47,6 +47,6 @@ Two results, measured on 2026-12-29. They test different things on different bui
 
 Together they enroll 32,742 of 41,578 applicable test files (78.7% coverage).
 
-**One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Python, Rust, C and C++ each make all 10,419,486 calls of the 9,893 enrolled pages and get what Bun got, but for differences that are listed with their reasons. The `margen` package for Bun is not what runs the pages, so they do not test it.
+**One test suite, five languages.** The calls those script tests make under Bun are replayed through the other languages' APIs ([how](TESTING.md#one-test-suite-five-languages)). Python, Rust, C and C++ each make all 10,442,231 calls of the 9,899 enrolled pages and get what Bun got, but for differences that are listed with their reasons. The `margen` package for Bun is not what runs the pages, so they do not test it.
 
 The results per area are in the [README](../README.md#web-platform-tests-results), and [TESTING.md](TESTING.md#web-platform-tests-conformance-and-coverage) says how they are measured.

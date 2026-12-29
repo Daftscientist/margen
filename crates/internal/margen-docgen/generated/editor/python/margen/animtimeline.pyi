@@ -526,17 +526,11 @@ class Animations(Engine):
     In Python and Bun an `Animation` also has `ready` and `finished`, as in a browser. In Bun they are promises, in Python
     they can be awaited or asked with `done()`. They are settled by `advance` and by the calls that end an animation.
 
-    Designed, not implemented yet.
-
-    Note: "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun.
-
     See: https://daftscientist.github.io/margen/status.html
     See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
     """
     def __init__(self) -> None:
         """Makes the animation engine, to put in a window's `engines` together with `Style`. It takes no settings.
-
-        Designed, not implemented yet.
 
         Returns: an `Animations` engine.
 
@@ -544,7 +538,11 @@ class Animations(Engine):
 
         Example:
         ```python
-        animations = Animations()
+        from margen import Window
+        from margen.animtimeline import Animations
+        from margen.cssstyle import Style
+
+        window = Window(html="<h1>Hello</h1>", engines=[Style(), Animations()])
         ```
 
         See: https://daftscientist.github.io/margen/status.html

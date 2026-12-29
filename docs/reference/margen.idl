@@ -1,6 +1,7 @@
 // The Margen-only parts of the public API, written as WebIDL so that margen-docgen documents them with the same rules
-// and in the same five languages as the web APIs. The design is docs/BINDINGS.md, "The public API". Nothing here is
-// generated yet: margen-bindgen does not read this file, and every member is shown as designed, not available.
+// and in the same five languages as the web APIs. The design is docs/BINDINGS.md, "The public API". margen-bindgen does not
+// read this file: the bindings write these parts by hand, and some are only planned. Which ones is not written here,
+// because margen-docgen looks for each member in the bindings and marks what it does not find as not implemented yet.
 //
 // [Package=...] names the package that provides an interface in every language (docs/BINDINGS.md: packages mirror the
 // crates; `margen` holds Window and the DOM).
@@ -78,13 +79,13 @@ dictionary KeyInput {
     constructor(WindowInit init);
     readonly attribute Document document;
     readonly attribute FrozenArray<Engine> engines;
-    readonly attribute long innerWidth;
-    readonly attribute long innerHeight;
+    readonly attribute unsigned long innerWidth;
+    readonly attribute unsigned long innerHeight;
     readonly attribute double devicePixelRatio;
     CSSStyleDeclaration getComputedStyle(Element element, optional DOMString? pseudoElement = null);
     unsigned long requestAnimationFrame(FrameRequestCallback callback);
     undefined cancelAnimationFrame(unsigned long handle);
-    undefined advance(double ms);
+    undefined advance(double milliseconds);
     boolean runTasks();
     MediaQueryList matchMedia(DOMString query);
     undefined resizeTo(unsigned long width, unsigned long height);
@@ -115,7 +116,7 @@ dictionary KeyInput {
 // request, applies CORS and the page's Content-Security-Policy, and applies each response. Getting the bytes is the
 // host's job, through the hook (docs/DECISIONS.md, "no browser layer; the engine's loader asks the host"). Without a
 // Load engine nothing is loaded but data: URLs and inline style.
-enum LoadKind { "document", "style", "font", "image", "object", "svg" };
+enum LoadKind { "style", "font", "image", "object", "svg", "other" };
 
 dictionary LoadHeader {
     required ByteString name;

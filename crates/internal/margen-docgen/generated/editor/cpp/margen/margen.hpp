@@ -1,6 +1,7 @@
 /*
  * Margen's C++ API: the declarations of the header-only C++20 layer over the C ABI (docs/BINDINGS.md), for Doxygen,
- * editors and checking examples. The C++ layer implements exactly these declarations.
+ * editors and checking examples. A part that is marked as not implemented yet is in no release, and where the library
+ * writes a declaration in another way, the comment shows how.
  *
  * Handles release themselves (RAII), failing calls throw margen::DomException, strings go in as std::string_view and
  * come out as std::string, and null is std::optional or a null pointer.
@@ -431,15 +432,15 @@ enum class DocumentReadyState { Loading, Interactive, Complete };
 enum class FillMode { None, Forwards, Backwards, Both, Auto };
 /** `enum IterationCompositeOperation`: "replace", "accumulate". */
 enum class IterationCompositeOperation { Replace, Accumulate };
-/** `enum KeyInputType`: "down", "up". */
+/** `enum KeyInputType`: "down", "up". Only for calls that are not implemented yet. */
 enum class KeyInputType { Down, Up };
-/** `enum LoadKind`: "document", "style", "font", "image", "object", "svg". */
-enum class LoadKind { Document, Style, Font, Image, Object, Svg };
+/** `enum LoadKind`: "style", "font", "image", "object", "svg", "other". */
+enum class LoadKind { Style, Font, Image, Object, Svg, Other };
 /** `enum MediaType`: "screen", "print". */
 enum class MediaType { Screen, Print };
 /** `enum PlaybackDirection`: "normal", "reverse", "alternate", "alternate-reverse". */
 enum class PlaybackDirection { Normal, Reverse, Alternate, AlternateReverse };
-/** `enum PointerInputType`: "move", "down", "up", "wheel". */
+/** `enum PointerInputType`: "move", "down", "up", "wheel". Only for calls that are not implemented yet. */
 enum class PointerInputType { Move, Down, Up, Wheel };
 /** `enum ResizeObserverBoxOptions`: "border-box", "content-box". */
 enum class ResizeObserverBoxOptions { BorderBox, ContentBox };
@@ -639,7 +640,7 @@ struct IntersectionObserverInit {
     std::string scroll_margin = "0px";
     std::variant<double, std::vector<double>> threshold = double(0);
 };
-/** `dictionary KeyInput`. */
+/** `dictionary KeyInput`. Only for calls that are not implemented yet. */
 struct KeyInput {
     KeyInputType type{};
     std::string key{};
@@ -707,7 +708,7 @@ struct OptionalEffectTiming {
     std::optional<PlaybackDirection> direction{};
     std::optional<std::string> easing{};
 };
-/** `dictionary PointerInput`. */
+/** `dictionary PointerInput`. Only for calls that are not implemented yet. */
 struct PointerInput {
     PointerInputType type{};
     double x{};
@@ -720,7 +721,7 @@ struct PointerInput {
     bool alt_key = false;
     bool meta_key = false;
 };
-/** `dictionary RasterizeOptions`. */
+/** `dictionary RasterizeOptions`. Only for calls that are not implemented yet. */
 struct RasterizeOptions {
     double scale = 1.0;
 };
@@ -779,6 +780,7 @@ struct ViewTimelineOptions {
 /** `dictionary WindowInit`. */
 struct WindowInit {
     std::optional<std::string> html{};
+    /** Not implemented yet. */
     std::optional<std::string> url{};
     std::string content_type = "text/html";
     std::optional<std::string> base_url{};
@@ -787,7 +789,9 @@ struct WindowInit {
     double device_pixel_ratio = 1.0;
     MediaType media_type = MediaType::Screen;
     ColorScheme color_scheme = ColorScheme::Light;
+    /** Not implemented yet. */
     std::optional<std::vector<const FontSource*>> fonts{};
+    /** Not implemented yet. */
     std::vector<std::string> user_style_sheets{};
     std::vector<const Engine*> engines{};
 };
@@ -1126,11 +1130,11 @@ public:
  * Use it to draw the page with your own renderer, to test layout, or to measure many elements at once instead of
  * calling `getBoundingClientRect` on each.
  *
- * Designed, not implemented yet.
+ * Not implemented yet.
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet. Reading individual boxes is not designed in detail yet; `length` is the part that is.
+ * @note How a program will read each box is not decided. To measure an element today, use `getBoundingClientRect` in a window with the `Layout` engine.
  *
  * @par Example
  * ```cpp
@@ -1146,7 +1150,7 @@ public:
     /**
      * The number of boxes in the tree.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
@@ -2534,11 +2538,11 @@ public:
  * `rasterize` for pixels, or read it to draw with your own renderer (a GPU, a PDF writer, a test that checks what would
  * be painted).
  *
- * Designed, not implemented yet.
+ * Not implemented yet.
  *
  * Needs the Layout engine (and Style) in the window.
  *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet. Reading the items one by one is not designed in detail yet; `length` is the part that is.
+ * @note How a program will read each item is not decided.
  *
  * @par Example
  * ```cpp
@@ -2554,7 +2558,7 @@ public:
     /**
      * The number of drawing commands in the list.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
@@ -2572,20 +2576,11 @@ public:
 };
 
 /**
- * One of the engines a `Window` can run: `Style` (computed styles, from the `margen-cssstyle` package), `Layout`
- * (geometry, from `margen-boxlayout`) or `Animations` (time, from `margen-animtimeline`). More arrive as their crates do. You make each engine on its own and list them in
- * the window's `engines`; the window checks the list and reports any engine that is missing one it builds on.
+ * One of the engines a `Window` can run: `Style` (computed styles), `Layout` (the place and size of boxes), `Animations`
+ * (what moves) or `Load` (the files a page names). You list them in the window's `engines`; the window checks the list and
+ * reports any engine that is missing one it builds on.
  *
  * An engine object is only a choice: it holds no state of its own, and the same object can be listed in many windows.
- *
- * Designed, not implemented yet.
- *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
- *
- * @par Example
- * ```cpp
- * auto engines = window.engines();
- * ```
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -2595,7 +2590,7 @@ public:
     /**
      * The engine's name, as error messages and `engines` report it: `"Style"`, `"Layout"` or `"Animations"`.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * @return the name.
      *
@@ -3097,9 +3092,9 @@ public:
  * Fonts a page asks for with `@font-face` are loaded through the `Load` engine, like other resources. Font matching,
  * fallback and shaping are WebKit's; the list of sources is the only input.
  *
- * Designed, not implemented yet.
+ * Not implemented yet.
  *
- * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+ * @note A window lays out text with the fonts that Margen brings.
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
@@ -3252,11 +3247,9 @@ public:
  * Pixels, as `rasterize` returns them: 8-bit RGBA, not premultiplied, in rows from the top left. Its size is the
  * recorded area in CSS pixels times the scale you rasterized at.
  *
- * Designed, not implemented yet.
+ * Not implemented yet.
  *
  * Needs the Layout engine (and Style) in the window.
- *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
  * @par Example
  * ```cpp
@@ -3272,7 +3265,7 @@ public:
     /**
      * The image's width in pixels.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
@@ -3290,7 +3283,7 @@ public:
     /**
      * The image's height in pixels.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
@@ -3308,7 +3301,7 @@ public:
     /**
      * Encodes the image as a PNG file.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
@@ -6427,10 +6420,6 @@ public:
  * In Python and Bun an `Animation` also has `ready` and `finished`, as in a browser. In Bun they are promises, in Python
  * they can be awaited or asked with `done()`. They are settled by `advance` and by the calls that end an animation.
  *
- * Designed, not implemented yet.
- *
- * @note "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun.
- *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
@@ -6439,7 +6428,7 @@ public:
     /**
      * Makes the animation engine, to put in a window's `engines` together with `Style`. It takes no settings.
      *
-     * Designed, not implemented yet.
+     * In C++: `Engine::Animations`.
      *
      * @return an `Animations` engine.
      *
@@ -6447,7 +6436,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto animations = margen::Animations();
+     * margen::Window window({ .html = "<h1>Hello</h1>", .engines = { margen::Engine::Style, margen::Engine::Animations } });
      * ```
      *
      * @see https://daftscientist.github.io/margen/status.html
@@ -8256,11 +8245,7 @@ public:
  * `client` and `scroll` sizes and positions, such as `offsetWidth`. The output functions `boxes`, `record` and
  * `rasterize` will need it too.
  *
- * Designed, not implemented yet.
- *
- * @note "designed" on this page is the mark of the whole Margen-only API. The engine itself already works in a `Window` in Rust, C, C++, Python and Bun, for the geometry members above. In a document with content the engine cannot lay out yet (a flex or grid container, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling and `elementFromPoint` for a point in the viewport fail the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
- *
- * @note the output functions are designed in docs/BINDINGS.md ("The public API"), not implemented yet.
+ * @note in a document with content that a window cannot lay out yet (a flex or grid container, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling and `elementFromPoint` for a point in the viewport fail the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -8270,7 +8255,7 @@ public:
     /**
      * Makes the layout engine, to put in a window's `engines` together with `Style`. It takes no settings.
      *
-     * Designed, not implemented yet.
+     * In C++: `Engine::Layout`.
      *
      * @return a `Layout` engine.
      *
@@ -8278,7 +8263,7 @@ public:
      *
      * @par Example
      * ```cpp
-     * auto layout = margen::Layout();
+     * margen::Window window({ .html = "<h1>Hello</h1>", .engines = { margen::Engine::Style, margen::Engine::Layout } });
      * ```
      *
      * @see https://daftscientist.github.io/margen/status.html
@@ -8301,8 +8286,6 @@ public:
  * That keeps you in control of what a page can reach. A hook can read files from one directory, call an HTTP client,
  * answer from a recording, or refuse. docs/LOADING.md describes requests, answers, limits and recordings in full.
  *
- * Designed, not implemented yet.
- *
  * @see https://daftscientist.github.io/margen/cpp/reference/Load.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/LOADING.md
  */
@@ -8319,7 +8302,7 @@ public:
      * The checks of a browser are on, for fonts and pictures of other sites (CORS) and for the page's own
      * Content-Security-Policy. You can turn each off.
      *
-     * Designed, not implemented yet.
+     * In C++: `Load(std::function<load::Response(const load::Request&)> function)`.
      *
      * @return the engine, for the window's `engines`.
      *
@@ -9447,10 +9430,6 @@ public:
  * values works. Without it the document is a plain tree: inline `style` attributes can still be read and written
  * through `element.style`, because that needs no cascade.
  *
- * Designed, not implemented yet.
- *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
- *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
  */
@@ -9459,13 +9438,13 @@ public:
     /**
      * Makes the style engine, to put in a window's `engines`. It takes no settings.
      *
-     * Designed, not implemented yet.
+     * In C++: `Engine::Style`.
      *
      * @return a `Style` engine.
      *
      * @par Example
      * ```cpp
-     * auto style = margen::Style();
+     * margen::Window window({ .html = "<h1>Hello</h1>", .engines = { margen::Engine::Style } });
      * ```
      *
      * @see https://daftscientist.github.io/margen/status.html
@@ -9653,27 +9632,19 @@ public:
  * or laid out. Add `Style` for computed styles, `Layout` with it for the place and size of boxes, and `Animations` with it
  * for what moves.
  *
- * Designed, not implemented yet.
- *
- * @note this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer` and `key`. The site leaves them out, because it lists only what the bindings declare.
- *
  * @par Example
  * ```cpp
- * #include <margen/window.hpp>
- * #include <margen/cssstyle.hpp>
- * #include <margen/boxlayout.hpp>
+ * #include <margen/margen.hpp>
  * #include <iostream>
  *
  * int main()
  * {
- *     margen::Style style;
- *     margen::Layout layout;
- *     margen::WindowInit init;
- *     init.html = "<!doctype html><h1 class=title>Hello</h1>";
- *     init.width = 800;
- *     init.height = 600;
- *     init.engines = { &style, &layout };
- *     margen::Window window(init);
+ *     margen::Window window({
+ *         .html = "<!doctype html><h1 class=title>Hello</h1>",
+ *         .width = 800,
+ *         .height = 600,
+ *         .engines = { margen::Engine::Style, margen::Engine::Layout },
+ *     });
  *     if (auto title = window.document().query_selector(".title"))
  *         std::cout << window.get_computed_style(*title).get_property_value("font-size") << "\n";
  * }
@@ -9690,7 +9661,9 @@ public:
      * Every setting has a value when you leave it out, so some HTML is enough. Style sheets, fonts and pictures named by an
      * address are left out unless `engines` has a `Load`, which asks your code for them. Scripts never run.
      *
-     * Designed, not implemented yet.
+     * Settings not implemented yet: `url`, `fonts`, `user_style_sheets`.
+     *
+     * In C++: `Window(const WindowInit& init = {})`.
      *
      * @note `engines` is the only way to choose what runs. Listing an engine twice is allowed and has no extra effect.
      *
@@ -9713,8 +9686,6 @@ public:
     /**
      * The window's document: the tree parsed from your content. It is always the same document for the life of the window.
      *
-     * Designed, not implemented yet.
-     *
      * @return the document.
      *
      * @par Example
@@ -9730,7 +9701,9 @@ public:
     /**
      * The engines the window runs, in the order you listed them.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
+     *
+     * @note `hasEngine` says whether the window runs one engine.
      *
      * @return a list of `Engine` objects; empty for a DOM-only window.
      *
@@ -9747,8 +9720,6 @@ public:
      * The width of the viewport in CSS pixels: the `width` the window was made with, or the last one of `resizeTo`. Media queries such as
      * `(min-width: 600px)` and the `vw` unit measure against it.
      *
-     * Designed, not implemented yet.
-     *
      * @return a whole number of CSS pixels.
      *
      * @par Example
@@ -9759,12 +9730,10 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#innerWidth
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
-    std::int32_t inner_width() const;
+    std::uint32_t inner_width() const;
     /**
      * The height of the viewport in CSS pixels: the `height` the window was made with, or the last one of `resizeTo`. The `vh` unit and height media
      * queries measure against it.
-     *
-     * Designed, not implemented yet.
      *
      * @return a whole number of CSS pixels.
      *
@@ -9776,12 +9745,10 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#innerHeight
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
-    std::int32_t inner_height() const;
+    std::uint32_t inner_height() const;
     /**
      * How many device pixels make one CSS pixel. It decides which images `srcset` picks, what the `resolution` media
      * feature matches.
-     *
-     * Designed, not implemented yet.
      *
      * @return the ratio, 1 by default.
      *
@@ -9800,8 +9767,6 @@ public:
      * to the document.
      *
      * `pseudoElement` asks for the style of a pseudo-element of the element instead, such as `"::before"`.
-     *
-     * Designed, not implemented yet.
      *
      * Needs the Style engine in the window.
      *
@@ -9824,7 +9789,7 @@ public:
      * Asks for a function to be called before the next frame. Frames happen when you move time forward with `advance`: the
      * callback runs once, receiving the window's time in milliseconds, and must request again to run on the next frame.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * @return a handle (a whole number greater than 0) to pass to `cancelAnimationFrame`.
      *
@@ -9844,7 +9809,7 @@ public:
      * Cancels a callback requested with `requestAnimationFrame` before it runs. Cancelling a handle that has already run, or
      * was never given out, does nothing.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * @par Example
      * ```cpp
@@ -9856,18 +9821,16 @@ public:
      */
     void cancel_animation_frame(std::uint32_t handle);
     /**
-     * Moves the window's clock forward by `ms` milliseconds. CSS animations, transitions and those of `animate` then show what
+     * Moves the window's clock forward by `milliseconds`. CSS animations, transitions and those of `animate` then show what
      * they show at that time, and their events are sent. Time in a window only moves when you call this, so the same steps
      * always give the same result.
      *
      * A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
      * time.
      *
-     * Designed, not implemented yet.
-     *
      * Needs the Animations engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `RangeError` if `ms` is negative or not a finite number. `margen::DomException` named `InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
+     * @throws margen::DomException `margen::DomException` named `RangeError` if `milliseconds` is negative or not a finite number. `margen::DomException` named `InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
      *
      * @par Example
      * ```cpp
@@ -9880,7 +9843,7 @@ public:
      * @see https://daftscientist.github.io/margen/cpp/reference/Window.html#advance
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
      */
-    void advance(double ms);
+    void advance(double milliseconds);
     /**
      * Runs what waits in the window. Some events and callbacks do not come during the call that causes them: a mutation
      * observer is told after the changes, and `slotchange` and `toggle` are sent later. A browser runs them when your script
@@ -9888,8 +9851,6 @@ public:
      *
      * What the callbacks and listeners queue meanwhile waits for the next call. `advance` and the loading calls run what waits
      * too.
-     *
-     * Designed, not implemented yet.
      *
      * @note a callback that fails is reported, and the rest run all the same.
      *
@@ -9912,8 +9873,6 @@ public:
     /**
      * Asks a media query, such as `"(max-width: 600px)"`, of the window. The answer is an object that stays up to date: its
      * `matches` changes when `resizeTo` changes the size, and its `change` event tells you.
-     *
-     * Designed, not implemented yet.
      *
      * Needs the Style engine in the window.
      *
@@ -9939,8 +9898,6 @@ public:
      * Gives the window another size, in CSS pixels, as if its user had dragged its corner. Media queries and lengths such as
      * `50vw` follow at once, and the `change` events of `matchMedia` are sent before the call returns.
      *
-     * Designed, not implemented yet.
-     *
      * @note no `resize` event is sent.
      *
      * @throws margen::DomException `margen::DomException` named `RangeError` if the width or the height is 0.
@@ -9960,7 +9917,7 @@ public:
      * `x`, `y` (CSS pixels from the top left of the viewport). The window runs hit testing and dispatches the same events a
      * browser would (`pointermove`, `pointerdown`, `click`, `wheel` and so on) to the element under the point.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
@@ -9981,7 +9938,7 @@ public:
      * and `code` you give, as a browser does for a real keyboard. Typing into an editable element through `key` changes its
      * value.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * @par Example
      * ```cpp
@@ -9997,7 +9954,7 @@ public:
      * your thread is handed over to it, which takes a few microseconds. `batch` hands over the whole function once, so use it
      * for hundreds of calls in a row. It returns when the function has finished.
      *
-     * Designed, not implemented yet.
+     * In C++: `template<typename F> auto batch(F&& f) -> std::invoke_result_t<F&>`.
      *
      * @note do not wait inside the function for another thread that is calling Margen. The two would wait for each other.
      *
@@ -10018,8 +9975,6 @@ public:
      * Loads the page: waits until every style sheet, font and picture it asked for has arrived or failed. Your hook is called
      * meanwhile, on the thread that waits. The page's `load` event has then fired. A file that fails does not stop the others.
      * Call it again after a change that needs another file, such as a picture you added.
-     *
-     * Designed, not implemented yet.
      *
      * @note without a `Load` engine there is nothing to wait for.
      *
@@ -27915,11 +27870,9 @@ namespace CSS {
  * The layout package's output function. `boxes` lays out the window (if anything changed since the last layout) and
  * returns its box tree, or the boxes of one element and its descendants.
  *
- * Designed, not implemented yet.
+ * Not implemented yet.
  *
  * Needs the Layout engine (and Style) in the window.
- *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -27928,7 +27881,7 @@ namespace boxlayout {
     /**
      * The box tree of a whole window or of one element, in CSS pixels relative to the viewport.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
@@ -27955,9 +27908,9 @@ namespace boxlayout {
  * Paths are read through the host's file access when the window is made, not by the engine later, and only the files
  * you name are read.
  *
- * Designed, not implemented yet.
+ * Not implemented yet.
  *
- * @note designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+ * @note A window lays out text with the fonts that Margen brings.
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-fonts-style-sheets-and-other-resources-and-scripts
@@ -27966,7 +27919,7 @@ namespace fonts {
     /**
      * One font file: TrueType (`.ttf`), OpenType (`.otf`), a collection (`.ttc`) or WOFF and WOFF2.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * @return a `FontSource` for the file.
      *
@@ -27984,7 +27937,7 @@ namespace fonts {
     /**
      * Every font file in a directory and its subdirectories. Files that are not fonts are skipped.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * @return a `FontSource` for the directory.
      *
@@ -28002,7 +27955,7 @@ namespace fonts {
     /**
      * Font data you already have in memory, in any of the formats `file` reads. The data is copied.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * @return a `FontSource` for the data.
      *
@@ -28016,7 +27969,7 @@ namespace fonts {
      * The fonts installed on the machine, found the way the operating system finds them. Use it when matching the machine's
      * look matters more than getting the same result everywhere.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * @note with `system()` the same page can lay out differently on two computers, because they have different fonts.
      *
@@ -28037,11 +27990,9 @@ namespace fonts {
  * The paint package's output function. `record` paints the window, or one element and its descendants, into a
  * `DisplayList` instead of pixels.
  *
- * Designed, not implemented yet.
+ * Not implemented yet.
  *
  * Needs the Layout engine (and Style) in the window.
- *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -28052,7 +28003,7 @@ namespace paintlist {
      * covers its border box and everything that overflows it, with the element's own position kept, so the same coordinates
      * work for the whole page and for one card.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
@@ -28075,11 +28026,9 @@ namespace paintlist {
  * The rasterizer's output function. `rasterize` turns a display list into pixels on the CPU, with the same results on
  * every machine.
  *
- * Designed, not implemented yet.
+ * Not implemented yet.
  *
  * Needs the Layout engine (and Style) in the window.
- *
- * @note designed in docs/BINDINGS.md ("The public API"), not implemented yet.
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -28089,7 +28038,7 @@ namespace pixpaint {
      * Draws a display list into an image. `scale` multiplies every coordinate: 2 gives an image twice as wide and twice as
      * tall, for high-density screens. The default is 1.
      *
-     * Designed, not implemented yet.
+     * Not implemented yet.
      *
      * Needs the Layout engine (and Style) in the window.
      *
