@@ -290,8 +290,8 @@ embedded-content/the-img-element/invisible-image.html	1/1	p3TU
 embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	0/1	-OfI
 embedded-content/the-img-element/move-element-and-scroll.html	1/1	RJ2f
 embedded-content/the-img-element/natural-size-orientation.html	3/3	6vxFKojRh5qf
-embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	189/258	
-	+	-UaiwPM
+embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	192/258	
+	+	-UaiZNVwPM
 	+	0CHtDrULoO
 	+	19K3T8w_gDiIl
 	+	2YimbXzgkhu9X
@@ -302,7 +302,7 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	18
 	+	8j3fjk7
 	+	9_vjqCi
 	+	A3FR
-	+	BL5LM8ggNYlDy
+	+	BL5LM8geS8gNYlDy
 	+	C1WnXRtqRQ
 	+	D5T1dstz9N
 	+	E-Ht0mY1xHOLE
@@ -348,7 +348,7 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	18
 	+	t-BZG2gSugfgM
 	+	ujwzmbj
 	+	v1w9FmGGoSY1fqFcqdC
-	+	wBFNChYb_pkNS
+	+	w3RqBFNChYb_pkNS
 	+	xAPNVROfKsndI
 	+	y9MGAhKc3r
 	+	z7O57VCRJgeQNrY-
@@ -376,9 +376,6 @@ embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	18
 	F	SVG image, percengage na…h srcset/2x)~MUty
 	F	SVG image, percengage na…ot rendered)~0hnT
 	F	SVG image, percengage na…ot rendered)~b8FU
-	F	SVG image, with natural …from viewBox~BeS8
-	F	SVG image, with natural …h srcset/1x)~w3Rq
-	F	SVG image, with natural …h srcset/2x)~-ZNV
 	F	SVG image, with natural …h srcset/2x)~0X8u
 	F	SVG image, with natural …h srcset/2x)~46hM
 	F	SVG image, with natural …h srcset/2x)~DNMU
@@ -687,8 +684,7 @@ embedded-content/the-img-element/svg-image-subpixel-size-loads.html	2/2	12eiSbH9
 embedded-content/the-img-element/svg-img-density-vs-zoom.html	7/9	BmgqDGfNSV5DeqaIohvKs2htxikp
 	F	SVG, intrinsic width onl…t height not~UtDL
 	F	SVG, no intrinsic dims +…s not scaled~IqYn
-embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	1/2	QI4d
-	F	<svg height='0' viewBox='0 0 600 200'>
+embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	2/2	QI4drk8H
 embedded-content/the-img-element/update-media.html	1/1	UJuE
 embedded-content/the-img-element/update-src-complete.html	1/1	4p03
 embedded-content/the-img-element/update-the-image-data/current-request-microtask-002.html	0/1	oCgU
