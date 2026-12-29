@@ -2616,6 +2616,8 @@ Considered for Bun:
   - The placeholder of a required `<select>` is not looked at again when text changes that is deeper inside an option. An option hears of its own children only, and to look for an option above every text that changes would cost every page.
   - A `popover=hint` does not close with the `auto` popover it was opened over. That part of the standard is newer than WebKit 2.54.3.
   - A script cannot see a declarative shadow tree half read, because a `Window` parses its HTML at once.
+- **The Tab key does not move the focus.** A `Window` has no keyboard. `focus()`, `blur()` and `document.activeElement` work, and Tab waits for the functions that give a `Window` its input.
+- **Processing instructions have no attributes.** That part of the DOM standard is newer than WebKit 2.54.3.
 - **`DOMParser`, `XMLSerializer` and XPath stay out.** They went with the script engine in November 2026, and no document said so. A program parses HTML, XHTML and XML with a `Window`, or in Rust with `markdom`, writes a tree with `outerHTML`, and searches it with selectors, so the first two would be second names for what is there. XPath would be a language of its own to keep, for 19 tests.
 - **`symbols()` takes strings and no images.** The marker of a list draws text, so an image would be read and then not shown.
 

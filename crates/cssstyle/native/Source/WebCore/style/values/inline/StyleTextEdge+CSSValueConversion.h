@@ -51,6 +51,8 @@ template<TextEdgeDerived T> struct CSSValueConversion<T> {
                 return { TextEdgeOver::Cap, TextEdgeUnder::Text };
             case CSSValueEx:
                 return { TextEdgeOver::Ex, TextEdgeUnder::Text };
+            case CSSValueAlphabetic:
+                return { TextEdgeOver::Text, TextEdgeUnder::Alphabetic };
             default:
                 state.setCurrentPropertyInvalidAtComputedValueTime();
                 return Keyword { };

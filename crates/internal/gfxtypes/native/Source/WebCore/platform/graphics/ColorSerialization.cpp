@@ -240,6 +240,22 @@ static String serializationUsingNamedFunction(IsColorTypeWithComponentType<float
     return makeString(serialization(colorSpaceFor(color)), '(', normalizedNumericComponent<0>(color), ' ', normalizedNumericComponent<1>(color), ' ', normalizedNumericComponent<2>(color), " / "_s, normalizedAlphaNumericComponent(color), ')');
 }
 
+// hsl() and hwb() with a missing component. Their saturation, lightness, whiteness and blackness are serialized as percentages:
+// https://drafts.csswg.org/css-color-4/#serializing-sRGB-values
+template<size_t I> static String percentageComponent(IsColorTypeWithComponentType<float> auto const& color)
+{
+    if (std::isnan(asColorComponents(color.unresolved())[I]))
+        return "none"_s;
+    return makeString(normalizedNumericComponent<I>(color), '%');
+}
+
+static String serializationUsingNamedFunctionWithPercentages(IsColorTypeWithComponentType<float> auto const& color)
+{
+    if (WTF::areEssentiallyEqual(color.unresolved().alpha, 1.0f))
+        return makeString(serialization(colorSpaceFor(color)), '(', normalizedNumericComponent<0>(color), ' ', percentageComponent<1>(color), ' ', percentageComponent<2>(color), ')');
+    return makeString(serialization(colorSpaceFor(color)), '(', normalizedNumericComponent<0>(color), ' ', percentageComponent<1>(color), ' ', percentageComponent<2>(color), " / "_s, normalizedAlphaNumericComponent(color), ')');
+}
+
 // MARK: A98RGB<float> overloads
 
 String serializationForCSS(const A98RGB<float>& color, bool)
@@ -398,7 +414,7 @@ String serializationForRenderTreeAsText(const ExtendedSRGBA<float>& color, bool)
 String serializationForCSS(const HSLA<float>& color, bool useColorFunctionSerialization)
 {
     if (color.unresolved().anyComponentIsNone())
-        return serializationUsingNamedFunction(color);
+        return serializationUsingNamedFunctionWithPercentages(color);
 
     if (useColorFunctionSerialization)
         return serializationForCSS(convertColorCarryingForwardMissing<ExtendedSRGBA<float>>(color), true);
@@ -421,7 +437,7 @@ String serializationForRenderTreeAsText(const HSLA<float>& color, bool useColorF
 String serializationForCSS(const HWBA<float>& color, bool useColorFunctionSerialization)
 {
     if (color.unresolved().anyComponentIsNone())
-        return serializationUsingNamedFunction(color);
+        return serializationUsingNamedFunctionWithPercentages(color);
 
     if (useColorFunctionSerialization)
         return serializationForCSS(convertColorCarryingForwardMissing<ExtendedSRGBA<float>>(color), true);

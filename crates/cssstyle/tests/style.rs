@@ -39,6 +39,19 @@ fn text_autospace_and_its_size_are_inherited() {
 }
 
 #[test]
+fn text_box_edge_takes_alphabetic_alone() {
+    let doc = document(
+        "<!DOCTYPE html><p id=alone style='text-box-edge: alphabetic'></p><p id=both style='text-box-edge: text alphabetic'></p>\
+        <p id=cap style='text-box-edge: cap alphabetic'></p>",
+        800,
+        600,
+    );
+    for (selector, expected) in [("#alone", "alphabetic"), ("#both", "alphabetic"), ("#cap", "cap alphabetic")] {
+        assert_eq!(value(&doc, selector, "text-box-edge"), expected, "{selector}");
+    }
+}
+
+#[test]
 fn display_of_elements_comes_from_the_user_agent_style_sheet() {
     let doc = document(
         "<!DOCTYPE html><title>t</title><div id=d></div><span id=s></span><ul><li id=l></li></ul>\
@@ -325,11 +338,12 @@ fn a_class_prefix_rule_follows_changes_to_the_class_attribute() {
     assert_eq!(value(&doc, "#a", "color"), "rgb(0, 128, 0)");
     element(&doc, "#a").set_attribute("class", "other").unwrap();
     assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
-    // The prefix as the whole class name does not match: `foo-` is the prefix, `foo` and `afoo-x` do not start with it.
+    // `foo` and `afoo-x` do not start with the prefix `foo-`, and in `foo-` nothing is left after it
+    // (https://drafts.csswg.org/selectors-5/#class-prefix).
     element(&doc, "#a").set_attribute("class", "foo afoo-x").unwrap();
     assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
     element(&doc, "#a").set_attribute("class", "foo-").unwrap();
-    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 128, 0)");
+    assert_eq!(value(&doc, "#a", "color"), "rgb(0, 0, 0)");
     // The prefix rule is an ancestor of the subject: the child's style follows the parent's class.
     assert_eq!(value(&doc, "#s", "margin-left"), "0px");
     element(&doc, "#a").set_attribute("class", "bar-1").unwrap();
