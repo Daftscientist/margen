@@ -1,6 +1,6 @@
 # Why script tests do not pass, by their messages (scripts/verify/wpt-bun/run.py): cause, tests, pages
 An interface or member is not in the C interface yet	18547	1641
-The engine gave another answer than the test expects	11176	1360
+The engine gave another answer than the test expects	11102	1359
 The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points	7004	860
 An animation or a transition gives another answer than the test expects	5904	278
 Timed out, or never started because an earlier test did not end	2002	196

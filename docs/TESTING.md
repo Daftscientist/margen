@@ -283,12 +283,12 @@ A step the language's API does not have cannot be made. If it might have changed
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,922 | 9,922 | 10,609,545 | 6,712 | 802,570 | 0 | 1,334 | 0 |
-| Rust | 9,922 | 9,922 | 10,609,545 | 6,712 | 802,570 | 0 | 1,477 | 0 |
-| C | 9,922 | 9,922 | 10,609,545 | 6,712 | 802,570 | 0 | 1,558 | 0 |
-| C++ | 9,922 | 9,922 | 10,609,545 | 6,712 | 802,570 | 0 | 1,472 | 0 |
+| Python | 9,922 | 9,922 | 10,608,805 | 6,712 | 802,126 | 0 | 1,692 | 0 |
+| Rust | 9,922 | 9,922 | 10,608,805 | 6,712 | 802,126 | 0 | 1,677 | 0 |
+| C | 9,922 | 9,922 | 10,608,805 | 6,712 | 802,126 | 0 | 1,490 | 0 |
+| C++ | 9,922 | 9,922 | 10,608,805 | 6,712 | 802,126 | 0 | 1,802 | 0 |
 
-Replayed on 2026-12-29 at commit [`66e98e0a`](https://github.com/Daftscientist/margen/commit/66e98e0a8) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,558 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`04dc4aaf`](https://github.com/Daftscientist/margen/commit/04dc4aaf3) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,802 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 Not in the callbacks column: up to 150 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 <!-- replay-results:end -->
 

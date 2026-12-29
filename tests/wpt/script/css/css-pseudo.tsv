@@ -15,120 +15,65 @@ file-selector-button-inherit.html	1/1	SIYW
 first-letter-allowed-properties.html	45/45	-Pyi1Bx_1YbU2RGx2z3B32X44ne-5U1b9vBIAqrdC--tCJoRGT01Gh0GH81vHycRLbfOM40aMIesMOurNpGkP2coQ_aYRjebUDbmWm9FXDe2XiEWaiTUdykEhdWvjMmijphcmd1wnpXOnpwkovRupb7ypdMqqZvcuuIIxa82xo6Iz73Kze7r
 first-letter-animate.html	3/3	2IL-enECjs3s
 first-letter-punctuation-and-space.html	43/43	-mMW-qtp0CAT1MM85SEH6MV88R758gQ68sLH9GrmAxmYBSj_DKCaDd7BEMpwFkMkHWxdMKxCRKI_SS8MVXhvVr0saO90alv7bZytc-mCdJVAgcCKhAMphU3ikedpkgdmlfNHltRMmIAYnZpiovxHsLTytaO7w4THxfoRzGhdzrt0
-first-line-allowed-properties.html	65/139	
-	+	1GYe
-	+	2elo
-	+	6ZRf
+first-line-allowed-properties.html	139/139	
+	+	-BMf
+	+	0Sv3xl3
+	+	1GYeLWeVJx
+	+	2ZqDcTnelo
+	+	4gXonPk
+	+	5-MG9rAIMY
+	+	6ZRfrYJ
 	+	70WR
-	+	8p6b
+	+	832NeXpp6b
 	+	9-h30k3
-	+	BBjt
+	+	AC1X
+	+	BBjtcaB
 	+	CRqX
-	+	DBLZdbm
-	+	HfTX
+	+	D-SDBLZdbm
+	+	F17ystu
+	+	H9V2fTXvtL
+	+	Ixn2yPW
 	+	JIa5r9ItmLubd
-	+	KPfhTJR
+	+	K-uPDnGPfhTJRuLbuZR
+	+	LMGL
+	+	MroS
+	+	NK-h
 	+	O-adehmnPj
-	+	P47l
+	+	P0Ch47lY68
+	+	R197
 	+	SX1Kyw6
+	+	U98eVo2
 	+	VCoA
+	+	WmZ_z0Z
 	+	X7TKavSh16mwH
-	+	Yb_o
-	+	Z2tp
-	+	_grN
+	+	Y1WZ98db_o
+	+	Z2tpNz3yQ5
+	+	_5a6grN
 	+	aS8jnwl
-	+	bKHf
-	+	c0kIiDx
-	+	dxXy
-	+	e8cF
-	+	jJx7
-	+	lgK4j-0m1Y
+	+	bKHfQec
+	+	c0kIbUmiDx
+	+	d16muABxXy
+	+	e8cFLGVrci
+	+	f3evA9yIAU
+	+	gZZ9
+	+	hEJT
+	+	iJ1x
+	+	jHerJx7xYl
+	+	krwp
+	+	lgK4j-0m1YpyuvpTxDq
 	+	m4bR5mwXthaKB
-	+	nHTvcRTo7A
+	+	n5H2HTvcRTo7A
 	+	oiDW
-	+	pavZ
-	+	qOCug56nBr
-	+	tew5g7S
-	+	uVKV
-	+	vzW3
-	+	wrZk
-	+	xl3S
+	+	p9zmHcxavZ
+	+	qOCuOGGg56nBr
+	+	rfju
+	+	tew5g7Siys
+	+	uAE6BHFFoLVKV
+	+	v0pezW3
+	+	w1w156urZk
+	+	xl3SuDk
 	+	yIxLTIqo4H
 	+	zOc-
-	F	animationComposition sho…isplay:flex)~v0pe
-	F	animationComposition sho…play:inline)~2ZqD
-	F	animationDelay should be…isplay:flex)~f3ev
-	F	animationDelay should be…play:inline)~MroS
-	F	animationDirection shoul…isplay:flex)~U98e
-	F	animationDirection shoul…play:inline)~832N
-	F	animationDuration should…isplay:flex)~jxYl
-	F	animationDuration should…play:inline)~UVo2
-	F	animationFillMode should…isplay:flex)~uAE6
-	F	animationFillMode should…play:inline)~w56u
-	F	animationIterationCount …isplay:flex)~P0Ch
-	F	animationIterationCount …play:inline)~lxDq
-	F	animationName should be …isplay:flex)~D-SD
-	F	animationName should be …play:inline)~PY68
-	F	animationPlayState shoul…isplay:flex)~rfju
-	F	animationPlayState shoul…play:inline)~F17y
-	F	animationTimingFunction …isplay:flex)~4gXo
-	F	animationTimingFunction …play:inline)~59rA
-	F	backgroundAttachment sho…isplay:flex)~tiys
-	F	backgroundAttachment sho…play:inline)~5IMY
-	F	backgroundBlendMode shou…isplay:flex)~0xl3
-	F	backgroundBlendMode shou…play:inline)~NK-h
-	F	backgroundClip should be…isplay:flex)~lpyu
-	F	backgroundClip should be…play:inline)~duAB
-	F	backgroundColor should b…isplay:flex)~cbUm
-	F	backgroundColor should b…play:inline)~5-MG
-	F	backgroundImage should b…isplay:flex)~Y1WZ
-	F	backgroundImage should b…play:inline)~8eXp
-	F	backgroundOrigin should …isplay:flex)~erci
-	F	backgroundOrigin should …play:inline)~2cTn
-	F	backgroundPosition shoul…isplay:flex)~ZNz3
-	F	backgroundPosition shoul…play:inline)~Ixn2
-	F	backgroundRepeat should …isplay:flex)~uFoL
-	F	backgroundRepeat should …play:inline)~n5H2
-	F	backgroundSize should be…isplay:flex)~qOGG
-	F	backgroundSize should be…play:inline)~d16m
-	F	color should be applied …isplay:flex)~fA9y
-	F	color should be applied …play:inline)~Y98d
-	F	fontFamily should be app…isplay:flex)~_5a6
-	F	fontFamily should be app…play:inline)~w1w1
-	F	fontFeatureSettings shou…isplay:flex)~lvpT
-	F	fontFeatureSettings shou…play:inline)~fIAU
-	F	fontKerning should be ap…isplay:flex)~xuDk
-	F	fontKerning should be ap…play:inline)~gZZ9
-	F	fontSize should be appli…isplay:flex)~R197
-	F	fontSize should be appli…play:inline)~1LWe
-	F	fontSizeAdjust should be…isplay:flex)~K-uP
-	F	fontSizeAdjust should be…play:inline)~IyPW
-	F	fontStyle should be appl…isplay:flex)~BcaB
-	F	fontStyle should be appl…play:inline)~1VJx
-	F	fontVariant should be ap…isplay:flex)~iJ1x
-	F	fontVariant should be ap…play:inline)~jHer
-	F	fontVariationSettings sh…isplay:flex)~pHcx
-	F	fontVariationSettings sh…play:inline)~KuLb
-	F	fontWeight should be app…isplay:flex)~uBHF
-	F	fontWeight should be app…play:inline)~AC1X
-	F	letterSpacing should be …isplay:flex)~bQec
-	F	letterSpacing should be …play:inline)~LMGL
-	F	opacity should be applie…isplay:flex)~ZyQ5
-	F	opacity should be applie…play:inline)~hEJT
-	F	textDecoration should be…isplay:flex)~krwp
-	F	textDecoration should be…play:inline)~KuZR
-	F	textJustify should be ap…isplay:flex)~4nPk
-	F	textJustify should be ap…play:inline)~Wz0Z
-	F	textShadow should be app…isplay:flex)~-BMf
-	F	textShadow should be app…play:inline)~eLGV
-	F	textTransform should be …isplay:flex)~KDnG
-	F	textTransform should be …play:inline)~HvtL
-	F	textUnderlinePosition sh…isplay:flex)~Fstu
-	F	textUnderlinePosition sh…play:inline)~0Sv3
-	F	verticalAlign should be …isplay:flex)~p9zm
-	F	verticalAlign should be …play:inline)~WmZ_
-	F	wordSpacing should be ap…isplay:flex)~6rYJ
-	F	wordSpacing should be ap…play:inline)~H9V2
 first-line-animate.html	3/3	2IL-enECjs3s
 first-line-first-letter-insert-crash.html	1/1	aRcR
 highlight-cascade/highlight-cascade-010.html	1/1	DRjK
