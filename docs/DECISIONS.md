@@ -2666,6 +2666,8 @@ Considered for Bun:
 - **An image tells its box, as in a browser.** The box takes the new size and only what depends on it is laid out again. A document without a page has no host to tell that an image is there, and the boxes of `<img>` and of SVG's `<image>` now do without one (`RenderImage.cpp`, `LegacyRenderSVGImage.cpp`).
 - **What the layout without a render tree could not size is sized now:** an SVG image with only a ratio, size containment, vertical text, keywords, and percentages of any height. The tests that expected a `NotSupportedError` there expect the size.
 - **An image that did not load is as large as in WebKit,** with room for its icon and its `alt` text. It was 0 by 0. The window cannot draw the icon but knows its size, so geometry equals that of the whole engine.
+- **An SVG image is measured without its document.** The whole engine asks the SVG root in the image's own document for its sizes. A window does not lay such a document out, and keeps the image's width, height and `viewBox` instead. The render tree reads those when there is no SVG root to ask, and follows the same rules.
+- **`aspect-ratio` on an image with no size of its own in the style keeps the image's width,** and the height follows from it: an image of 1600 by 900 with `aspect-ratio: 4` is 1600 by 400. WebKit 2.54.3 kept 900, although it applied the ratio as soon as there was a `max-width`. CSS Sizing 4 and the test `replaced-element-044.html` ask for the first, and the layout without a render tree did it already. The whole engine gets the change too.
 
 ## 2026-12-29: a padding in percent counts as zero while the width of its container is being found (window-treelayout)
 

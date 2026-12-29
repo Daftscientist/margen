@@ -466,7 +466,22 @@ bool RenderImage::shouldDisplayBrokenImageIcon() const
 bool RenderImage::shouldRespectZeroIntrinsicWidth() const
 {
     RefPtr cachedImage = this->cachedImage();
-    return cachedImage && cachedImage->imageIsSVG() && cachedImage->imageHasIntrinsicWidth();
+    return cachedImage && (cachedImage->imageIsSVG() || dimensionsOfUndrawnSVG()) && cachedImage->imageHasIntrinsicWidth();
+}
+
+std::optional<RenderImage::SVGDimensions> RenderImage::dimensionsOfUndrawnSVG() const
+{
+    RefPtr cachedImage = this->cachedImage();
+    if (!cachedImage || !cachedImage->hasImage() || cachedImage->isLoading() || cachedImage->errorOccurred() || cachedImage->imageIsSVG())
+        return std::nullopt;
+    float width = 0;
+    float height = 0;
+    FloatSize ratio;
+    cachedImage->computeIntrinsicDimensions(width, height, ratio);
+    // Every bitmap has both.
+    if (width > 0 && height > 0)
+        return std::nullopt;
+    return SVGDimensions { { width, height }, ratio };
 }
 
 #if ENABLE(MULTI_REPRESENTATION_HEIC)

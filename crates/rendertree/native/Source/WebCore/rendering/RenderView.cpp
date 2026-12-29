@@ -327,6 +327,11 @@ void RenderView::repaintRootContents()
         }
     }
 
+    // Margen: a window asks for its boxes only when something needs them. Until then the view has no style and no layer, and nothing
+    // was shown that would have to be painted again.
+    if (!layer())
+        return;
+
     if (layer()->isComposited()) {
         layer()->setBackingNeedsRepaint(GraphicsLayerShouldClipToLayer::DoNotClip);
         return;

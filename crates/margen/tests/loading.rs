@@ -698,6 +698,7 @@ fn an_image_takes_the_aspect_ratio_of_its_style() {
         ("<img id=i src=16x9.png style='height: 100px; aspect-ratio: 2'>", [200.0, 100.0]),
         // The natural width stays, and the height follows from it.
         ("<img id=i src=1600x900.png style='aspect-ratio: 4'>", [1600.0, 400.0]),
+        ("<div style='display: flex; align-items: start'><img id=i src=160x90.png style='aspect-ratio: 4'></div>", [160.0, 40.0]),
         ("<img id=i src=1600x900.png style='aspect-ratio: 4; max-width: 100%'>", [800.0, 200.0]),
         ("<img id=i src=1600x900.png style='aspect-ratio: 4; max-height: 100px'>", [400.0, 100.0]),
         // With auto, the image's own ratio wins once it has one.
@@ -729,7 +730,8 @@ fn an_image_is_sized_the_same_wherever_it_stands() {
         ("<div id=d style='float: left'><img src=16x9.png style='max-width: 100%; display: block'></div>", [16.0, 9.0]),
         // An image that did not load has the ratio of its attributes.
         ("<img id=i src=missing width=1600 height=900 style='max-width: 100%; height: auto'>", [800.0, 450.0]),
-        ("<img id=i src=missing style='width: 100px'>", [100.0, 0.0]),
+        // The icon of an image that did not load is a square.
+        ("<img id=i src=missing style='width: 100px'>", [100.0, 100.0]),
     ]);
 }
 
@@ -754,6 +756,27 @@ fn an_svg_image_with_only_a_ratio_is_as_wide_as_its_container() {
     );
     window.loaded().unwrap();
     assert_eq!(rect(&window, "img")[2..], [320.0, 180.0]);
+}
+
+/// An SVG image may have a width and no height: the other size comes from the viewBox, or else is a browser's default.
+#[test]
+fn an_svg_image_with_one_size_of_its_own() {
+    for (svg, style, size) in [
+        ("width='100'", "", [100.0, 150.0]),
+        ("height='50'", "", [300.0, 50.0]),
+        ("width='160' viewBox='0 0 16 9'", "", [160.0, 90.0]),
+        ("height='90' viewBox='0 0 16 9'", "", [160.0, 90.0]),
+        ("width='160' viewBox='0 0 16 9'", "height: 45px", [80.0, 45.0]),
+        ("", "", [300.0, 150.0]),
+        ("viewBox='0 0 16 9'", "aspect-ratio: 2", [320.0, 160.0]),
+    ] {
+        let window = window(
+            &format!("<!doctype html><body style='margin: 0'><div style='width: 320px'><img src=a.svg style='{style}'></div>"),
+            from_fn(move |_| Ok(Response::ok("image/svg+xml", format!("<svg xmlns='http://www.w3.org/2000/svg' {svg}/>")))),
+        );
+        window.loaded().unwrap();
+        assert_eq!(rect(&window, "img")[2..], size, "{svg} with {style}");
+    }
 }
 
 #[test]
