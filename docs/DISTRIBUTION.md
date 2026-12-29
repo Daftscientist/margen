@@ -75,7 +75,7 @@ Linux on x86-64 with glibc 2.38 or newer (the wheel is tagged `manylinux_2_38_x8
 The release workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) runs on a pushed version tag.
 
 1. **Tag.** `vX.Y.Z`, where `X.Y.Z` is the version in the workspace's `Cargo.toml`. The planner refuses a tag that disagrees, so the crates, the wheel and the npm packages can never carry different numbers.
-2. **Build and try.** One job on a GitHub-hosted runner ([`scripts/gha-build/release.sh`](../scripts/gha-build/release.sh)) builds `libmargen`, packs everything, then installs each package in a fresh image ([`.depot/release.Dockerfile`](../.depot/release.Dockerfile)) that has none of Margen's tools and none of the libraries the engine needs, and runs the conformance suite through it: `pip install` of the wheel and the Python suite, `bun install` of the npm packages and the Bun suite, the SDK with pkg-config and CMake for C and C++, and the crates against a local copy of the release page (a download, a tampered download that must be refused, and a build from source with nothing to download). The job ends by checking that every file a release publishes is there and matches `SHA256SUMS`.
+2. **Build and try.** One job on a GitHub-hosted runner ([`scripts/gha-build/release.sh`](../scripts/gha-build/release.sh)) builds `libmargen`, packs everything, then installs each package in a fresh image ([`docker/release.Dockerfile`](../docker/release.Dockerfile)) that has none of Margen's tools and none of the libraries the engine needs, and runs the conformance suite through it: `pip install` of the wheel and the Python suite, `bun install` of the npm packages and the Bun suite, the SDK with pkg-config and CMake for C and C++, and the crates against a local copy of the release page (a download, a tampered download that must be refused, and a build from source with nothing to download). The job ends by checking that every file a release publishes is there and matches `SHA256SUMS`.
 3. **Publish**, only if a release tag was pushed and the build passed, in an environment named `release` that can require a person's approval: the GitHub release (the archives and `SHA256SUMS`), then PyPI, npm and crates.io.
 
 A tag of the form `test-vX.Y.Z` is a **rehearsal**: steps 1 and 2 and nothing else. So is a manual run of the workflow, which creates no tag, and does not publish even when it is started on a release tag.
@@ -90,13 +90,7 @@ gh workflow run release.yml --ref <branch>
 
 The run's summary has one line per step, and its `release` artifact holds the files a release would publish. The job may read the repository but not write to it, and it logs in to no registry that packages are published to.
 
-With the [optional remote builder](BUILDING.md#depot-optional), the same steps run from a checkout:
-
-```bash
-distribution/dry-run            # builds, packs and tries everything; publishes nothing
-```
-
-One line per step is printed, and the files a release would publish are left in `build/.release/release/`. The command exits 0 only if every step passed. The checks that need no build run in the [Distribution workflow](../.github/workflows/distribution.yml) on every push: the packaging tool's tests, and the notices file.
+The run passes only if every step passed. The checks that need no build run in the [Distribution workflow](../.github/workflows/distribution.yml) on every push: the packaging tool's tests, and the notices file.
 
 ## What a release needs
 

@@ -30,8 +30,9 @@
 //!
 //! [`TreeLayout`] lays out everything the render tree has. Four things need another part of the engine while layout runs, and are
 //! reported as [`LayoutError::Unsupported`] with the element: anchor positioning, `container-type: size` and `inline-size`,
-//! `content-visibility: auto`, and a floating box whose `shape-outside` is an image. No images are loaded, and the viewport has
-//! no scrollbars.
+//! `content-visibility: auto`, and a floating box whose `shape-outside` is an image. The crate loads no images itself:
+//! an image has a size of its own only when the program that owns the document loads it, as a `Window` with the `Load` engine
+//! does. The viewport has no scrollbars.
 //!
 //! [`layout`] builds the layout boxes straight from the DOM and the computed style of its elements, following the
 //! render tree's rules for the boxes it supports, and runs the layout formatting contexts on them from the initial

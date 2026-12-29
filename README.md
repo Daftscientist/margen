@@ -191,7 +191,7 @@ Measured on 2026-12-29 at commit [`63e4c6f1`](https://github.com/Daftscientist/m
 | C | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
 | C++ | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
 
-Replayed on 2026-12-29 at commit [`87349270`](https://github.com/Daftscientist/margen/commit/87349270e4f4820a17d74aefb64bee3b3e30fca3) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,804 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`87349270`](https://github.com/Daftscientist/margen/commit/87349270e4f4820a17d74aefb64bee3b3e30fca3) by the [engine workflow](.github/workflows/engine.yml). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,804 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).
@@ -200,7 +200,7 @@ Replayed on 2026-12-29 at commit [`87349270`](https://github.com/Daftscientist/m
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
   <img alt="1,383 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C383-536F0A?labelColor=181B17">
-  <img alt="1,332,809 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C332%2C809-536F0A?labelColor=181B17">
+  <img alt="1,332,792 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C332%2C792-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

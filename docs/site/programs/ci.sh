@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Margen contributors
 #
 # Every program of the documentation site against the real engine, on a GitHub-hosted runner: the "programs" job of
-# .github/workflows/docs.yml. remote.sh does the same on Depot.
+# .github/workflows/docs.yml.
 #
 #   ci.sh          runs the steps below in a container of the bindings' toolchain image, prints the results and exits with 1
 #                  unless every step passed. Needs WORK and IMAGE, which scripts/gha-build/runner.sh prepare and
@@ -40,7 +40,7 @@ on_runner() {
   mkdir -p "$WORK/out" "$WORK/cargo-registry" "$WORK/target"
   # The bindings workflow compiles the same library in the same image. This is the name runner.sh gives its compiler
   # cache, so what one of the two has compiled, the other fetches.
-  toolchain=$(sha256sum .depot/bindings.Dockerfile | cut -c1-16)
+  toolchain=$(sha256sum docker/bindings.Dockerfile | cut -c1-16)
   docker run --rm -v "$PWD:/src" -w /src -v "$WORK/target:/src/target" -v "$WORK/cargo-registry:/root/.cargo/registry" \
     -v "$WORK/out:/out" \
     -e SCCACHE_GHA_ENABLED=true -e SCCACHE_GHA_VERSION="margen-bindings-$toolchain-${CACHE_NAME:-shared}" \

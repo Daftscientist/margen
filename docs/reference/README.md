@@ -92,7 +92,11 @@ language only.
 cargo run -p margen-docgen -- check       # names, words and examples match the API
 cargo run -p margen-docgen -- editor      # the comments for editors; commit them
 cargo run -p margen-docgen -- programs    # the examples as programs; commit them
-docs/site/programs/remote.sh --record     # run them on the engine and keep what they print
+
+# Run them on the engine, on a branch you pushed, and keep what they print; look at the changes, and commit them:
+gh workflow run docs.yml --ref <branch>
+gh run download <run> -n program-results -D build/programs
+docs/site/programs/check.py --record build/programs/recorded
 ```
 
 The [docs workflow](../../.github/workflows/docs.yml) checks on every push that all of this was done. An example that did

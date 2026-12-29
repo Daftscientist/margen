@@ -6,30 +6,12 @@
 use gfxtypes::Point;
 use paintlist::{GraphicsContext, Recorder, TextPainting};
 use pixpaint::Surface;
-use std::path::PathBuf;
-use std::sync::OnceLock;
 use textshape::{Family, FontCascade, FontDescription};
 
-/// A cascade in Ahem, which is one of the bundled fonts. The fontconfig configuration written here is from the time when
-/// textshape asked fontconfig for fonts; nothing reads it any more.
+/// A cascade in Ahem, which is one of the bundled fonts.
 fn ahem(size: f32) -> FontCascade {
     // The Skia font backend, on the bundled fonts.
     textshape::install();
-    static CONFIG: OnceLock<PathBuf> = OnceLock::new();
-    CONFIG.get_or_init(|| {
-        let fonts = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/data");
-        let dir = std::env::temp_dir().join(format!("pixpaint-fonts-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).expect("create the fontconfig directory");
-        let config = dir.join("fonts.conf");
-        let text = format!(
-            "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n  <dir>{}</dir>\n  <cachedir>{}</cachedir>\n</fontconfig>\n",
-            fonts.display(),
-            dir.join("cache").display()
-        );
-        std::fs::write(&config, text).expect("write fonts.conf");
-        std::env::set_var("FONTCONFIG_FILE", &config);
-        config
-    });
     let mut description = FontDescription::new();
     description.set_families(&[Family::Named("Ahem".into())]);
     description.set_size(size, size);
