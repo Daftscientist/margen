@@ -2506,25 +2506,26 @@ Considered for Bun:
 - **What a kept tree got wrong is fixed where it is wrong.** The script tests of the web-platform-tests change their pages all the time, and found places where a window answered with what was true before a change. Most of the causes are WebKit's own, but hardly show in a browser, which styles a page in many passes and repaints it all the time. A program often styles the whole page in its first question. `stylecompose` now keeps what it learned about `:has()` when it styles the whole document, and drops a computed style that something asked for in the middle of a style pass. `boxlayout` finds the new containing block of a fixed box when a `transform` goes. `rendertree` does not lay a clipped box out alone when something inside belongs to a containing block around it. `boxlayout` lays the margins around text and the lines before and after a `line-clamp` out again when a box between them changes, and says a page can be laid out as soon as the element it could not lay out is gone. `rendertree` joins the text on both sides of a block that floats or becomes positioned. `stylecompose` remembers the writing mode the rules give `<html>`, which the one of `<body>` replaces for as long as the body has it, and ends the animation of a `::before` that a rule hides. Two more ended the program and no longer do: a form control with `display: ruby`, and a container that has to rest on a scroll snap position in a document without a mouse.
 - **The tests compare with a new document and with a browser.** Updates are compared with a new window of the changed page, element by element. The conformance cases for flexbox, grid, columns, controls and updates hold the values Chrome gives for the same pages, with sizes set where browsers' own defaults differ.
 
-**What it costs.** Measured on GitHub's runners with [window_cost](../crates/margen/examples/window_cost.rs)'s page, main before this change and the branch, calls made inside `Window::batch`, medians of three runs. The branch ran on two machines, one slower than the one main ran on (opening a window takes 5.7 to 6.2 ms on main's), so the first number is the one to compare.
+**What it costs.** Measured on 2026-12-29 with [window_cost](../crates/margen/examples/window_cost.rs), main (81c2834bc, whose windows can load files) and the branch by turns on one of GitHub's runners (Intel Xeon 6975P-C), calls made inside `Window::batch`, medians of five runs. On a slower runner (AMD EPYC 7763) the branch takes about one and a half times as long.
 
 | | main | the branch |
 | --- | --- | --- |
-| `Style` and `Layout`: change a class, read a position | 39 ms | 2.0 to 2.5 ms |
-| `Style` and `Layout`: change a class, read a color | 0.50 ms | 0.002 ms |
-| `Style` and `Layout`: every row's rectangle, nothing changed | 2.0 ms | 1.2 to 1.8 ms |
-| `Style` and `Layout`: open a window, read one position | 43 ms | 111 to 148 ms |
-| `Style` and `Layout`: open a window, read one color | 6 ms | 48 to 62 ms |
-| `Style` and `Layout`: memory | 63 MiB | 66 MiB |
-| `Style` only: open a window, read one color | 6.0 ms | 6.6 to 8.9 ms |
-| `Style` only: open a window, read every paragraph's color | 16 ms | 19 to 23 ms |
-| `Style` only: change a class, read a color | 0.50 ms | 0.23 to 0.27 ms |
-| `Style` only: memory | 36 MiB | 38 MiB |
-| `libmargen.so` | 31.5 MB | 38.8 MB |
+| `Style` and `Layout`: change a class, read a position | 37.6 ms | 2.1 ms |
+| `Style` and `Layout`: change a class, read a color | 0.27 ms | 0.001 ms |
+| `Style` and `Layout`: every row's rectangle, nothing changed | 1.7 ms | 1.0 ms |
+| `Style` and `Layout`: open a window, read one position | 41.9 ms | 80.7 ms |
+| `Style` and `Layout`: open a window, read one color | 6.2 ms | 41.7 ms |
+| `Style` and `Layout`: open a window, read every paragraph's color | 14.5 ms | 42.3 ms |
+| `Style` and `Layout`: memory | 53 MiB | 58 MiB |
+| `Style` only: open a window, read one color | 6.3 ms | 6.2 ms |
+| `Style` only: open a window, read every paragraph's color | 14.5 ms | 14.7 ms |
+| `Style` only: change a class, read a color | 0.27 ms | 0.27 ms |
+| `Style` only: memory | 25 MiB | 28 MiB |
+| `libmargen.so`, not stripped | 34.2 MB | 40.2 MB |
 
-- The first answer of a window with `Layout` is slower, because it styles every element, makes a renderer for each and then lays them out; the old layout made only layout boxes. Every answer after it is cheaper, by about twenty times after a change.
-- A window with `Style` runs the code it ran before. Reading every color takes 2.7 to 3.1 times what opening the window takes, as on main (2.8), so the higher times come from the machines.
-- All windows use about 2 MiB more, and the library is 7.4 MB larger, because the renderers and the composer are now in it. A program that never asks for `Layout` carries them too: every language loads one library.
+- The first answer of a window with `Layout` is slower, because it styles every element, makes a renderer for each and then lays them out; the old layout made only layout boxes, and a color needed the style of one element. Every answer after it is cheaper, by about eighteen times for a position after a change.
+- A window with `Style` runs the code it ran before, and takes the same time.
+- A window with `Style` uses 3 MiB more, one with `Layout` 5 MiB, and the library is 6 MB larger, because the renderers and the composer are now in it. A program that never asks for `Layout` carries them too: every language loads one library.
 - `boxlayout` and `rendertree` stay within the limits that [SIZE.md](SIZE.md) gives them: 8,098,268 and 16,007,308 bytes on the branch.
 
 **Alternatives.**
