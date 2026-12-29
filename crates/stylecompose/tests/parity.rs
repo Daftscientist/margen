@@ -217,17 +217,18 @@ fn text_in_a_grid_stays_on_its_side_of_a_box_out_of_the_flow() {
     }
 }
 
-/// A ruby box that is a block has its content in anonymous ruby boxes, with the ruby elements inside it between them.
+/// A ruby box that is a block (here because it is positioned) has its content in anonymous ruby boxes, with the ruby elements
+/// inside it between them.
 #[test]
 fn a_ruby_block_keeps_the_order_of_its_content() {
-    let ruby = |content: &str| format!("<ruby id=p style='display:block ruby'>{content}</ruby>");
+    let ruby = |content: &str| format!("<ruby id=p style='position:absolute'>{content}</ruby>");
     assert_eq!(
         shown_body(&ruby("a<ruby>b</ruby>c")),
         ["BlockFlow ruby", "  Inline (anonymous)", "    Inline (anonymous)", "      Text \"a\"", "  Inline ruby", "    Inline (anonymous)", "      Text \"b\"", "  Inline (anonymous)", "    Inline (anonymous)", "      Text \"c\""]
     );
     let new = |doc: &Document, tag: &str| doc.create_element(tag).unwrap();
     for style in ["", ";columns:2"] {
-        let ruby = |content: &str| ruby(content).replace("ruby'", &format!("ruby{style}'"));
+        let ruby = |content: &str| ruby(content).replace("absolute'", &format!("absolute{style}'"));
         for tag in ["ruby", "rt", "b", "div"] {
             for before in [None, Some("#d"), Some("#e")] {
                 assert_follows(&ruby("<i id=e>a</i><ruby id=d>b</ruby>c"), |doc| insert(doc, "#p", before, &new(doc, tag)));
