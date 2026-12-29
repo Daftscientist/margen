@@ -1730,10 +1730,17 @@ template<CSSPropertyID property> inline void extractFillLayerPropertyShorthandSe
 // The shortest text that means the same `mask`, one group of values for each layer. A value is left out when it is the
 // initial one; a layer with nothing to say is `none`.
 // https://drafts.fxtf.org/css-masking/#the-mask
+//
+// The resolved value, which getComputedStyle() of the whole engine gives, still has every value in it: the engine's own
+// check of its computed styles (webkit/Source/Margen/g4_p5_plumbing.cpp) holds it to that form.
 inline Ref<CSSValue> extractMaskLayers(ExtractorState& state)
 {
     auto* style = state.fillLayerStyle.value_or(&state.style);
     if (!style)
+        return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
+
+    bool writesInitialValues = state.valueType == ExtractorState::PropertyValueType::Resolved;
+    if (writesInitialValues && style->maskLayers().usedLength() == 1 && !style->maskLayers().usedFirst().hasImage())
         return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
 
     // Each longhand is a list with one value for each layer. A shorter list starts again from its first value.
@@ -1761,11 +1768,11 @@ inline Ref<CSSValue> extractMaskLayers(ExtractorState& state)
         CSSValueListBuilder beforeSlash;
         CSSValueListBuilder afterSlash;
 
-        if (Ref image = valueInLayer(images, layerIndex); !isValueID(image, CSSValueNone))
+        if (Ref image = valueInLayer(images, layerIndex); writesInitialValues || !isValueID(image, CSSValueNone))
             beforeSlash.append(WTF::move(image));
 
         Ref size = valueInLayer(sizes, layerIndex);
-        bool hasSize = !isValueID(size, CSSValueAuto);
+        bool hasSize = writesInitialValues || !isValueID(size, CSSValueAuto);
 
         // A size can only be written after a position.
         if (Ref position = valueInLayer(positions, layerIndex); hasSize || !position->equals(initialPosition))
@@ -1775,14 +1782,17 @@ inline Ref<CSSValue> extractMaskLayers(ExtractorState& state)
         if (hasSize)
             rest.append(WTF::move(size));
 
-        if (Ref repeat = valueInLayer(repeats, layerIndex); !isValueID(repeat, CSSValueRepeat))
+        if (Ref repeat = valueInLayer(repeats, layerIndex); writesInitialValues || !isValueID(repeat, CSSValueRepeat))
             rest.append(WTF::move(repeat));
 
         // One box sets both the origin and the clip. `no-clip` can only be the clip, so the origin may be left out before it.
         Ref origin = valueInLayer(origins, layerIndex);
         Ref clip = valueInLayer(clips, layerIndex);
         bool hasInitialOrigin = isValueID(origin, CSSValueBorderBox);
-        if (origin->equals(clip)) {
+        if (writesInitialValues) {
+            rest.append(WTF::move(origin));
+            rest.append(WTF::move(clip));
+        } else if (origin->equals(clip)) {
             if (!hasInitialOrigin)
                 rest.append(WTF::move(origin));
         } else {
@@ -1791,10 +1801,10 @@ inline Ref<CSSValue> extractMaskLayers(ExtractorState& state)
             rest.append(WTF::move(clip));
         }
 
-        if (Ref composite = valueInLayer(composites, layerIndex); !isValueID(composite, CSSValueAdd))
+        if (Ref composite = valueInLayer(composites, layerIndex); writesInitialValues || !isValueID(composite, CSSValueAdd))
             rest.append(WTF::move(composite));
 
-        if (Ref mode = valueInLayer(modes, layerIndex); !isValueID(mode, CSSValueMatchSource))
+        if (Ref mode = valueInLayer(modes, layerIndex); writesInitialValues || !isValueID(mode, CSSValueMatchSource))
             rest.append(WTF::move(mode));
 
         if (hasSize)

@@ -362,7 +362,9 @@ fn computed_shorthands_leave_out_what_is_implied() {
         ("list-style", "outside url(https://example.com/) disc", "url(\"https://example.com/\")"),
         ("list-style", "outside none square", "square"),
         ("list-style", "inside url(https://example.com/) square", "inside url(\"https://example.com/\") square"),
-        ("list-style", "initial", "outside"),
+        // All three are written unless exactly one of them differs from its initial value.
+        ("list-style", "outside url(https://example.com/) square", "outside url(\"https://example.com/\") square"),
+        ("list-style", "initial", "outside none disc"),
         // The end of the range is the end of `entry` when it is left out, and the end of the timeline when it is `normal`.
         ("animation-range", "entry normal", "entry normal"),
         ("animation-range", "entry 10% normal", "entry 10% normal"),

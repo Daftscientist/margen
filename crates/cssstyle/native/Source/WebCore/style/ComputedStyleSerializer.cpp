@@ -45,7 +45,8 @@ static std::optional<CSSValueID> resolvedValueKeyword(const ExtractorState& stat
         return std::nullopt;
     }
 }
-// The shortest list-style that means the same: its initial values are left out.
+// One longhand that differs from its initial value is written alone, as in `list-style: square`. Otherwise all three are
+// written. Both forms mean the same, and the web platform tests ask for exactly this mix of them (docs/DECISIONS.md).
 static Ref<CSSValue> listStyleValue(ExtractorState& state)
 {
     auto& style = state.style;
@@ -60,14 +61,15 @@ static Ref<CSSValue> listStyleValue(ExtractorState& state)
         }
     };
 
-    CSSValueListBuilder values;
+    CSSValueListBuilder all;
+    CSSValueListBuilder changed;
     for (auto longhand : listStyleShorthand()) {
+        Ref value = ComputedStyleSerializer::propertyValue(state, longhand).releaseNonNull();
         if (!isInitial(longhand))
-            values.append(ComputedStyleSerializer::propertyValue(state, longhand).releaseNonNull());
+            changed.append(value);
+        all.append(WTF::move(value));
     }
-    if (values.isEmpty())
-        values.append(ComputedStyleSerializer::propertyValue(state, CSSPropertyListStylePosition).releaseNonNull());
-    return CSSValueList::createSpaceSeparated(WTF::move(values));
+    return CSSValueList::createSpaceSeparated(changed.size() == 1 ? WTF::move(changed) : WTF::move(all));
 }
 
 RefPtr<CSSValue> ExtractorState::usedValue(CSSPropertyID id) const
