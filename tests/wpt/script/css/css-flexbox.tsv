@@ -1028,9 +1028,7 @@ getcomputedstyle/flexbox_computedstyle_justify-content-flex-end.html	1/1	WR1V
 getcomputedstyle/flexbox_computedstyle_justify-content-flex-start.html	1/1	j-81
 getcomputedstyle/flexbox_computedstyle_justify-content-space-around.html	1/1	lKZ-
 getcomputedstyle/flexbox_computedstyle_justify-content-space-between.html	1/1	FX8c
-getcomputedstyle/flexbox_computedstyle_min-auto-size.html	2/4	Cvf6zAYU
-	F	Computed min-width/min-h…a flex item.~-prk
-	F	Computed min-width/min-h…a flex item.~EHwm
+getcomputedstyle/flexbox_computedstyle_min-auto-size.html	4/4	-prkCvf6EHwmzAYU
 getcomputedstyle/flexbox_computedstyle_min-height-auto.html	1/1	Alee
 getcomputedstyle/flexbox_computedstyle_min-width-auto.html	1/1	ICjG
 getcomputedstyle/flexbox_computedstyle_order-inherit.html	1/1	b8BS

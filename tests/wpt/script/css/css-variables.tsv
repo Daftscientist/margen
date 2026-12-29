@@ -2,7 +2,7 @@
 css-variable-change-style-001.html	9/9	1OlNC6rfHYW_ISeKbH_-g3nChYYFiA7gsG6E
 css-variable-change-style-002.html	3/3	668EHKXvNiHI
 custom-properties-inherit.html	1/1	W0Rf
-empty-custom-property-serialization.html	0/4	7OgRB3J8NYmSRBGo
+empty-custom-property-serialization.html	4/4	7OgRB3J8NYmSRBGo
 missing-closing-nested-fallback.html	1/1	SZra
 revert-in-fallback.html	4/4	YHAqYiXvkKZJlLPx
 revert-layer-in-fallback.html	4/4	2XpvHiTGPr3_fn22
@@ -11,21 +11,13 @@ revert-rule-to-var.html	1/1	uCuY
 test_variable_legal_values.html	23/23	94zwCcpwD4KsEohvHHdYIgCgKf40M2B0MIv6MaGCUZhzZKs1bUV7blPXdBGBePmsecONiXXJjUGDoHF6pmWcucN2z2fk
 transition-with-attribute-taint.html	1/1	3Mm_
 url-token-serialization.html	6/6	0FveP9MqmOK0r6bXs84-teP8
-var-fallback-braces.html	0/6	ICczLphFe9kSkj0lqR-Ty4Ey
-var-ident-function.html	1/5	GWBF
+var-fallback-braces.html	4/6	ICczLphFe9kSkj0l
+	F	e.style['color'] = "var(…operty value~qR-T
+	F	e.style['font-family'] =…operty value~y4Ey
+var-ident-function.html	3/5	0GcoGWBFSwLp
 	F	Referencing a custom property with ident()
-	F	ident() causing lookup o…ty, fallback~0Gco
-	F	ident() causing lookup o…wide keyword~SwLp
 	F	ident() is substituted o…m properties~KX-S
-var-parsing.html	10/18	0unJ1PjfJlgkV3_CWa2PjIF5pGWPvrm1wIDCzM03
-	F	e.style['width'] = "var(…operty value~CKhO
-	F	e.style['width'] = "var(…operty value~XREX
-	F	e.style['width'] = "var(…operty value~ZSoV
-	F	e.style['width'] = "var(…operty value~Zd_5
-	F	e.style['width'] = "var(…operty value~_Qmu
-	F	e.style['width'] = "var(…operty value~rnMI
-	F	e.style['width'] = "var(…operty value~v-_5
-	F	e.style['width'] = "var(…operty value~xjcX
+var-parsing.html	18/18	0unJ1PjfCKhOJlgkV3_CWa2PXREXZSoVZd_5_QmujIF5pGWPrnMIv-_5vrm1wIDCxjcXzM03
 variable-animation-from-to.html	4/4	5b2PNF_MQzc7_PCe
 variable-animation-guaranteed-invalid.html	6/6	2__M7OU0LcLN_V9whrcEw8MQ
 variable-animation-over-transition.html	4/4	5b2PNF_MQzc7_PCe
@@ -46,21 +38,52 @@ variable-cycles.html	11/11	4RoV7NmFATX4UDHQVTXBVdrScpNpfQe9scvUxbgVxgfr
 variable-definition-border-shorthand-serialize.html	1/1	tpz_
 variable-definition-cascading.html	9/9	E98tGIPOI1AvWgxPe6SqimNrqV8isLZbutWW
 variable-definition-keywords.html	8/8	D7PfRBWwYJA_l8S7mBoOmhGroj-ax9ur
-variable-definition.html	59/73	-wlW0JOw1qY0548F5ANx7C9IA5lTAKasB5feF9jlFsPPFwYXI0lsImfrJ56fKIKnKnYELMiLMQzVOoDFOyAOOzJRPSGxQBoUSnNsTWnAUdDJVrEHVsc9XA9jXSBbXd97Y4XSYHkzYS-dZ4_c_8HWadoSaoURbRcObXCyc3M9c8-_cG08gx-fheubj5p_jFwulbU1mVtpmnXzrZkFrf2Su2d_uAaSuj-0ujMGypLuzAFL
+variable-definition.html	71/73	
+	+	-wlW
+	+	0JOw
+	+	1-UaqY0
+	+	3gP-
+	+	548FANx
+	+	7C9IJNw
+	+	95_x
+	+	A5lTKas
+	+	B5fe7SS
+	+	CbDP
+	+	DSB5
+	+	F9jlsPPwYX
+	+	Gl4n
+	+	I0lsmfr
+	+	J56fuIN
+	+	KIKnnYE
+	+	LMiL
+	+	MQzV
+	+	OoDFyAOzJR
+	+	PSGx
+	+	QBoU
+	+	SnNs
+	+	TWnA
+	+	UdDJ
+	+	VrEHsc9
+	+	XA9jSBbd97
+	+	Y4XSHkzS-d
+	+	Z4_c
+	+	_8HW
+	+	adoSoUR
+	+	bRcOXCy
+	+	c3M98-_G08
+	+	dQDb
+	+	gx-f
+	+	heub
+	+	j5p_Fwu
+	+	lbU1zcI
+	+	mVtpnXz
+	+	oDiu
+	+	rZkFf2S
+	+	u2d_AaSj-0jMG
+	+	ypLu
+	+	zAFL
 	F	CSSOM.setProperty with space 1
 	F	CSSOM.setProperty with space 2
-	F	can overwrite with no value
-	F	can overwrite with no value (Cascading)
-	F	can overwrite with no va…puted Style)~JuIN
-	F	can overwrite with space value
-	F	can overwrite with space value (Cascading)
-	F	can overwrite with space…puted Style)~3gP-
-	F	white space value (double space)
-	F	white space value (doubl… (Cascading)~Gl4n
-	F	white space value (doubl…puted Style)~DSB5
-	F	white space value (single space)
-	F	white space value (singl… (Cascading)~oDiu
-	F	white space value (singl…puted Style)~1-Ua
 variable-empty-name-reserved.html	1/1	2N2F
 variable-exponential-blowup.html	1/1	pSVJ
 variable-first-letter.html	4/4	7UkrdChNkZpvot5P
@@ -83,44 +106,13 @@ variable-presentation-attribute.html	35/48	-Ofp-yvz0Tw24YUS5UcYCkJSD7BIEV21FTGDK
 variable-pseudo-element.html	3/3	4k-NDl8eGK2s
 variable-recalc-with-initial.html	1/1	Wpbx
 variable-reference-cssom.html	2/2	JQ2Ys-Ex
-variable-reference-name-substitution-attr-taint.html	6/9	3wsTLC4vQn-iaoHgyUfRyatb
-	F	attr()-tainted name argu…are not URLs~UzI4
-	F	attr()-tainted name argu…tom property~OhLO
-	F	untainted substituted na…nt the value~H1G2
-variable-reference-name-substitution.html	3/24	0dUKF3XGLQN3
-	F	-- as substituted name falls back
-	F	dimension-token substitu…e falls back~FbYW
-	F	fallback of an unparsed …ntax checked~5ZgR
-	F	invalid substituted name falls back
-	F	multi-token substituted name falls back
-	F	name argument substituti…g falls back~ulra
-	F	string substituted name falls back
-	F	substituted name of a gu…the fallback~SXlm
-	F	substituted name resolve…red property~43L5
-	F	unset name-providing var() falls back
-	F	var() name comes from a chain of var()s
-	F	var() name comes from another var()
-	F	var() name comes from attr()
-	F	var() name comes from if()
-	F	var() name comes from random-item()
-	F	var() name from attr() t…e falls back~1bpf
-	F	whitespace around substituted name
-	F	{}-wrapped literal name argument
-	F	{}-wrapped name argument with fallback
-	F	{}-wrapped name argument with whitespace
-	F	{}-wrapped substituted name argument
+variable-reference-name-substitution-attr-taint.html	9/9	3wsTH1G2LC4vOhLOQn-iUzI4aoHgyUfRyatb
+variable-reference-name-substitution.html	24/24	0dUK1bpf43L55ZgR96i_CBRfCfZPE0uZF3XGFbYWIDocJqV1KkPqLQN3Lbe5SXlmXBgthwysi1zKmPbsulravIFSxa9dyXs4
 variable-reference-perspective-origin.html	0/6	0W1yRUZq_Am3ai9wpuX3zKC0
 variable-reference-shorthands-cssom.html	1/1	teHY
 variable-reference-shorthands.html	16/16	0TdQ1syR5cdK78i1DDH5PTPVY5Q-a2jWfD1pi5dkjy2-koBFmpINqxvwssgVx42T
 variable-reference-variable.html	2/2	aE8yeAYN
-variable-reference.html	11/18	24ds8iu49y5BBUjhI02QRdafUiapiPWHsHxDstU8xAta
-	F	width: var(--prop 20px);
-	F	width: var(--prop, var(-prop));
-	F	width: var(--prop, var(prop));
-	F	width: var(-prop);
-	F	width: var(20px);
-	F	width: var(prop);
-	F	width: var(var(--prop));
+variable-reference.html	18/18	24ds8iu49y5BAwTBBUjhI02QJFtdJmmRRdafUf_oUiapXJyIhMQ9iPWHsHxDstU8wuwpxAta
 variable-resolution-during-prioritary-properties.html	5/5	-b0wNHl4SYuLo4S7wAaZ
 variable-substitution-background-properties.html	10/10	2yYEFkaiHSXKLgwuONLYRoF3UuKPWJ8TY4M3eZuW
 variable-substitution-basic.html	13/13	BkoECqjoGQyKSApgUidpb_V4dBZkfGwcflfVhvF_ins7p3vpwlQH
@@ -128,8 +120,7 @@ variable-substitution-filters.html	7/7	-Rij5CkyNCYSP72xb39pbnfhqm7W
 variable-substitution-replaced-size.html	6/6	1EU_IcitNbSeciv9hmTEpqoz
 variable-substitution-shadow-properties.html	3/3	KdlfPE61y0ZK
 variable-substitution-shorthands.html	51/51	0TdQ1syR3HfA3K8C3Q1b5cdK78i17dyyA9WvA9reDDH5G3S0HG5WIoLoJQYUKoamMbNQNXbFPXFRPZRXSsvST3hdU9zNUCYjXT3TY5Q-YqYi_pPXa2jWa6s4aeutbhKXdOqji5dkjy2-koBFlNCmmGsVmlGfpFCepcEyq2BHq_mHssgVsyIoww7Px42TxGfMxZM-xbv2yylz
-variable-substitution-variable-declaration.html	30/31	0TdQ0zD62-wV3XCE48KvAuJ7BfD4DODsFireMI_jNVFXON0qOQ7rQzYQUZMlYd1-a2jWe1zgfKpzi5dkii4-jy2-ncUZnsWBpSGWpZDWuAafw3Z0xqhry9a3
-	F	target6 --varC
+variable-substitution-variable-declaration.html	31/31	0TdQ0zD62-wV3XCE48KvAuJ7BfD4DODsFireMI_jNVFXON0qOQ7rQzYQUZMlYd1-ZeYea2jWe1zgfKpzi5dkii4-jy2-ncUZnsWBpSGWpZDWuAafw3Z0xqhry9a3
 variable-transitions-transition-property-all-before-value.html	4/4	3okfLFNoLX4p_jOj
 variable-transitions-value-before-transition-property-all.html	4/4	3okfLFNoLX4p_jOj
 variables-animation-math-functions.html	36/36	-EvT15IN1hdq3t1e4Ze_4nyk5QTNBiinDDNADvbLGY4HHPDTJe-0KRV4LDJvNq-oOwZ-RyxEU1lRXDz_XJK7Yj2HYnQ7YzUjZJgRcwtShyjMi4abi8PCiG3fkLh8kYR9nbrds8yttSK6zOnd

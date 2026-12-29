@@ -41,8 +41,14 @@ public:
 
     void add(CSSRegisteredCustomProperty&&);
 
+    // A custom property that the function declares without a type. It has no registration, not even one the document
+    // has for the name.
+    void addUntypedLocal(const AtomString&);
+    bool declares(const AtomString&) const;
+
 private:
     UncheckedKeyHashMap<AtomString, UniqueRef<CSSRegisteredCustomProperty>> m_properties;
+    UncheckedKeyHashSet<AtomString> m_untypedLocals;
 };
 
 } // namespace Style

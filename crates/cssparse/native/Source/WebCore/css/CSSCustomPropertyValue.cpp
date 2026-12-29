@@ -101,7 +101,9 @@ String CSSCustomPropertyValue::customCSSText(const CSS::SerializationContext& co
                 return value->cssText(context);
             },
             [&](const Ref<CSSVariableData>& value) {
-                return value->serialize();
+                // An empty value is written as a space: the empty string means that there is no value.
+                // https://drafts.csswg.org/css-variables-2/#serializing-custom-props
+                return value->tokens().isEmpty() ? String { " "_s } : value->serialize();
             },
             [&](const CSSWideKeyword& value) {
                 return nameStringForSerialization(toValueID(value)).string();

@@ -187,7 +187,7 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 7. CSS Text 4: text-autospace values, text-spacing and text-autospace-size | `gap-text-spacing` (2026-12-22) | Done. 77 of 79 pass; the 2 of the initial value `normal` moved to group 102 ([brief](gaps/css-text-autospace-spacing.md)). |
 | 92. text-spacing-trim: normal, space-first, trim-start and trim-both | `gap-text-spacing` (2026-12-22) | Done. 13 of 13 pass (parsing, computed values and animation; shaping treats the four values as `space-all`). |
 | 9. Align: overflow-position keywords before normal | `gap-css-a` (2026-12-22) | Done. 34 of 34 pass. |
-| 20. Serialization details of five properties | `gap-selectors` (2026-12-22) | Partly done. 9 of 29 pass with the package's patch to files outside its paths (`gap-selectors.needs-outside.patch`); without it none changes. The 20 that remain have causes in the computed-value path and the interpolation code ([brief](gaps/css-serialization-details.md)). |
+| 20. Serialization details of five properties | `gap-selectors` (2026-12-22), `cssstyle-complete` (2026-12-29) | Partly done: 21 of 29 pass. Left are `mask` in the whole engine (7) and the digits of `hue-rotate` (1) ([brief](gaps/css-serialization-details.md)). |
 | 31. Selectors: class-name prefix selectors | `gap-selectors` (2026-12-22) | Done. 24 of 24 pass. |
 | 37. Selectors: :has-slotted | `gap-selectors` (2026-12-22) | Done. 19 of 19 pass. The pseudo-class entry is in `webkit/Source/WebCore/css/CSSPseudoSelectors.json`, outside the package's paths, so the package's patch has to be applied with it. |
 | 45. Selectors: forgiving lists, :is()/:where() edge cases and ::part() | `gap-selectors` (2026-12-22) | Done. 8 of 8 pass. |
@@ -337,6 +337,10 @@ Groups 380 to 395 do the same for the script tests of animations, transitions an
 ## Script tests of CSS syntax, the CSSOM and CSS parsing
 
 Groups 410 to 424 are the failing script tests of `css/css-syntax/`, `css/cssom/` and of every `parsing/` directory under `css/`: pages that ask the engine to read a value, a selector or a rule and to write it again. [gaps/script-css-parsing.md](gaps/script-css-parsing.md) has the counts, the cause of each group, whose it is, and how to count again. About two in five of these tests are for properties and values that WebKit 2.54.3 does not have.
+
+## Script tests of style
+
+Groups 432 to 456 do the same for the script tests of style (custom properties, the cascade, values, selectors, media queries). [gaps/script-style.md](gaps/script-style.md) has the counts, the causes and the owners.
 
 ## By stage
 
@@ -679,7 +683,7 @@ Keep the lists true: `docs/plans/gaps/check-totals.py` checks that the lists in 
 - **Stage:** style. **Effort:** 2 days; 14.5 tests per day. **Cause is:** checked.
 - **Also fails in WebKit:** none of its test files are listed (WebKit imports an older copy of WPT).
 - **Brief:** [gaps/css-serialization-details.md](gaps/css-serialization-details.md)
-- **Status:** partly done (`gap-selectors`, 2026-12-22): the causes of nine tests were fixed in files outside the package's paths, which came as a patch; the 20 others have the causes in the brief. The list stays whole until the patch is merged.
+- **Status:** partly done. `gap-selectors` (2026-12-22) fixed nine tests and `cssstyle-complete` (2026-12-29) twelve. Left are `mask` in the whole engine (7), which a check of the engine holds, and the digits of `hue-rotate` (1).
 
 ### 21. CSS Overflow 5: scroll-marker-group, scroll-target-group and scroll-axis-lock
 

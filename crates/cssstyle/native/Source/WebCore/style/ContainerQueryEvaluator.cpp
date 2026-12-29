@@ -66,13 +66,24 @@ bool ContainerQueryEvaluator::evaluate(const CQ::ContainerQuery& containerQuery)
     return evaluateCondition(containerQuery.condition, *context) == MQ::EvaluationResult::True;
 }
 
+bool ContainerQueryEvaluator::dependsOnStyleOfOriginatingElement(const CQ::ContainerQuery& containerQuery, SelectionMode selectionMode)
+{
+    return selectionMode == SelectionMode::PseudoElement
+        && containerQuery.containsUnknownFeature == CQ::ContainsUnknownFeature::No
+        && !containerQuery.requirements.needsSizeContainer();
+}
+
 static const Style::ComputedStyle* styleForContainer(const Element& container, CQ::ContainerRequirements requirements, const ContainerQueryEvaluationState* evaluationState)
 {
     // Queries that don't need a size container (style and scroll-state queries) resolve
     // against the container's style, which may not be committed to the render tree yet.
     // Look it up from the currently computed style update instead.
-    if (!requirements.needsSizeContainer() && evaluationState && evaluationState->pendingStyles)
-        return evaluationState->pendingStyles->pendingElementStyle(container);
+    if (!requirements.needsSizeContainer() && evaluationState) {
+        if (evaluationState->originatingElement == &container && evaluationState->originatingElementStyle)
+            return evaluationState->originatingElementStyle;
+        if (evaluationState->pendingStyles)
+            return evaluationState->pendingStyles->pendingElementStyle(container);
+    }
 
     return container.existingComputedStyle();
 }
@@ -102,7 +113,8 @@ auto ContainerQueryEvaluator::featureEvaluationContextForQuery(const CQ::Contain
     CheckedPtr containerParentStyle = containerParent ? CheckedPtr { styleForContainer(*containerParent, containerQuery.requirements, m_evaluationState) } : containerStyle;
 
     Ref document = element->document();
-    CheckedPtr rootStyle = document->documentElement()->renderStyle();
+    // For rem and the other units of the root element, in a document without a renderer too.
+    CheckedPtr rootStyle = styleForContainer(*protect(document->documentElement()), containerQuery.requirements, m_evaluationState);
     auto* session = m_evaluationState ? m_evaluationState->session : nullptr;
 
     return MQ::FeatureEvaluationContext {

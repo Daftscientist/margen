@@ -94,10 +94,10 @@ animations/calc-interpolation.html	104/140
 	F	Web Animations: property…uld be [0px]~ByYm
 animations/line-height-lh-transition.html	1/1	d752
 attr-IACVT.html	1/1	X5Om
-attr-all-types.html	173/175	
+attr-all-types.html	175/175	
 	+	--CxjLBjgk
 	+	1Y8dk66qUS
-	+	23w38nYE0Kfjgudy
+	+	23w38nYE0KSOmfjgudy
 	+	3ViUZjtiO7
 	+	4AE4ApfSFXY7xnkUr9UxQR
 	+	5dslmH_
@@ -149,22 +149,18 @@ attr-all-types.html	173/175
 	+	r6OzLHnganz-t
 	+	tBRgIgXfzG
 	+	uCkYuS1
-	+	v1vlGd1bwdryy
+	+	v1vlGd1TZ3bwdryy
 	+	w1il4Iu7hzAc4KyARDWT5B
 	+	xAySNcjk_2xAC
 	+	y8J_LBG
 	+	zAltDoeE-AWFGWUFxyV
-	F	CSS Values and Units Test: attr 172
-	F	CSS Values and Units Test: attr 173
-attr-argument-grammar.html	15/18	229X9O22DaSaEhayL7UMNnl-QLmuTZjXVQyWbNgqc4u5dnarfBTomhjDs3Vw
-	F	CSS Values and Units Tes…nt grammar 8~C_-O
-	F	CSS Values and Units Tes…nt grammar 9~jWZA
-	F	CSS Values and Units Tes…t grammar 10~zhyo
+attr-argument-grammar.html	18/18	229X9O22C_-ODaSaEhayL7UMNnl-QLmuTZjXVQyWbNgqc4u5dnarfBTojWZAmhjDs3Vwzhyo
 attr-container-style-query.html	1/1	CO6g
 attr-css-wide-keywords.html	21/21	4NNo7RQu7neH99aTB57uE8ztFs4bK52JVtAUWj5KWwq4ZFjFgAzPlgwlm8vInrw-o3ORq7NXwxMxyFzTyUCo
-attr-cycle.html	36/37	4Apf7be28z8BBLknEHqcEew5GEK8GLoNKajRM0xjMB_gNG9OPvZYR5xVRHeATLD6VovZ_lOB_nztckJ7cu00f5iofVtIi5MDj3FMl6A4mjZ1nzwnrLHntBRguCkYwAc4wKyAxAySxxACy8J_
-	F	CSS Values and Units Test: attr 31
-attr-fallback-braces.html	0/6	H_NDL_QVQwsiRfMlWE8xWitA
+attr-cycle.html	37/37	4Apf7be28z8BBLknEHqcEew5GEK8GLoNKajRM0xjMB_gNG9OPvZYR5xVRHeATLD6VovZ_lOB_nztckJ7cu00d2rRf5iofVtIi5MDj3FMl6A4mjZ1nzwnrLHntBRguCkYwAc4wKyAxAySxxACy8J_
+attr-fallback-braces.html	4/6	H_NDL_QVRfMlWitA
+	F	e.style['color'] = "attr…operty value~WE8x
+	F	e.style['font-family'] =…operty value~Qwsi
 attr-invalidation-after-stylesheet-change.html	1/1	rNfl
 attr-invalidation-after-view-transition.html	0/1	Sjvw
 attr-invalidation.html	1/1	0Idr
@@ -176,16 +172,8 @@ attr-pseudo-elem-invalidation-2.html	8/9	55m7E1Q3MHmfOqENP_2_pvjZuybhztne
 attr-pseudo-elem-invalidation.html	6/6	55m7E1Q3OqENP_2_pvjZztne
 attr-revert-rule.html	1/1	iB9D
 attr-security-animation.html	9/9	-puy4RR3Ji24P_UUPcM0U32bYKzlbI_bqG-x
-attr-security-if.html	18/20	-0TD3TRSDXmKH9ggIjQJKr4WRjqMUOU3cxdBfDyGfvJJfyNEjyw9m_Yqn6-8pjZbsHDXumZQ
-	F	'background-image: -webk…data-foo="1"~Ckfr
-	F	'background-image: -webk…data-foo="3"~9vxf
-attr-security-image-set.html	10/16	48J67rsABE9LGtBvH3LfK5TMLNNUSCqhotefw9zK
-	F	'background-image: -webk…"text/plain"~fqyu
-	F	'background-image: -webk…-foo="1dppx"~n4iq
-	F	'background-image: -webk…="image/png"~IvyN
-	F	'background-image: -webk…="image/png"~PpVL
-	F	'background-image: -webk…data-foo="7"~kCt4
-	F	'background-image: image…ta-foo="red"~fcib
+attr-security-if.html	20/20	-0TD3TRS9vxfCkfrDXmKH9ggIjQJKr4WRjqMUOU3cxdBfDyGfvJJfyNEjyw9m_Yqn6-8pjZbsHDXumZQ
+attr-security-image-set.html	16/16	48J67rsABE9LGtBvH3LfIvyNK5TMLNNUPpVLSCqhfcibfqyukCt4n4iqotefw9zK
 attr-security-transition-2.html	1/1	zFOy
 attr-security-transition-interpolated.html	3/3	G3qfdhA4umd7
 attr-security-transition-retarget-taint.html	1/1	7bi3
@@ -2081,7 +2069,7 @@ ident-function-substitution.html	4/14	DCfaHRHpk5pXsZnE
 	F	var() in the ident() argument
 ident-function-taint-animation.html	2/3	jFe6uU9s
 	F	ident() constructs an id…tom property~yDe8
-if-conditionals.html	201/203	
+if-conditionals.html	203/203	
 	+	-18iEQtLFcVMes-qzZQ
 	+	0H0kQfnSpoj7xm_2
 	+	1KdKOqi
@@ -2105,7 +2093,7 @@ if-conditionals.html	201/203
 	+	JA__XTdtf7
 	+	K1Y_91gVZ5nr4
 	+	L2Cd8nRFVjSvz
-	+	MgLK
+	+	MgLKy0k
 	+	NIhGK3wX5sz9s
 	+	OHZ5UB7VcptCl
 	+	P1SWdBK
@@ -2127,6 +2115,7 @@ if-conditionals.html	201/203
 	+	fGugKw-LwcSW6sIYudE
 	+	gQ-WtDn
 	+	h-BMN5qwrLy8e
+	+	iKoT
 	+	j3EOolZ
 	+	k2aNPaUeCif1ap8K
 	+	l2UDHGS
@@ -2144,26 +2133,16 @@ if-conditionals.html	201/203
 	+	x6AfmcOwde
 	+	yGK_obq
 	+	z4-1
-	F	CSS Values and Units Tes…function 191~iKoT
-	F	CSS Values and Units Tes…function 192~My0k
-if-cycle.html	44/46	-51M-ws_01Xs0MHF36la51hf778i90InBXtJCgDGE1FyEfMUF6bWFZZzIde9KxuXLshMM5e0PMv-QEDeRQ4CRk87TUmQVm3Yfly7imoZkgq5lJTCmHSAmk4EoDeGoTH3ovaipR45puD3r9qhsRZttPiuv7wGwLHPxlPjy1JAyX4OzVG0
-	F	CSS Values and Units Tes…on cycles 18~T2BM
-	F	CSS Values and Units Tes…on cycles 19~P3-X
+if-cycle.html	46/46	-51M-ws_01Xs0MHF36la51hf778i90InBXtJCgDGE1FyEfMUF6bWFZZzIde9KxuXLshMM5e0P3-XPMv-QEDeRQ4CRk87T2BMTUmQVm3Yfly7imoZkgq5lJTCmHSAmk4EoDeGoTH3ovaipR45puD3r9qhsRZttPiuv7wGwLHPxlPjy1JAyX4OzVG0
 if-function-revert-rule.html	2/2	BdL4hgdG
 if-initial-unregistered.html	1/1	-pw4
 if-invalidation.html	1/1	GSOZ
 if-media-invalidation.html	0/1	RsF5
 if-style-invalidation.html	1/1	yRwC
 if-supports-quirks.html	1/1	1bCY
-inherit-function-basic.html	0/7	-u8B2_Of5wXaHrRQJUKaOzQjrwXU
-inherit-function-invalidation.html	0/4	Ojh8TgvqUhf5kdRy
-inherit-function-parsing.html	2/8	03pSyhE1
-	F	e.style['left'] = "calc(…operty value~WUtW
-	F	e.style['left'] = "inher…operty value~SF5x
-	F	e.style['left'] = "inher…operty value~XrHT
-	F	e.style['left'] = "inher…operty value~XvTk
-	F	e.style['left'] = "inher…operty value~grD7
-	F	e.style['left'] = "inher…operty value~oyNt
+inherit-function-basic.html	7/7	-u8B2_Of5wXaHrRQJUKaOzQjrwXU
+inherit-function-invalidation.html	4/4	Ojh8TgvqUhf5kdRy
+inherit-function-parsing.html	8/8	03pSSF5xWUtWXrHTXvTkgrD7oyNtyhE1
 inherit-function-rule-recovery.html	6/6	5KekXTUa_IzoanfmqWRZuAKJ
 integer_interpolation_round_half_001.html	1/1	DbzQ
 integer_interpolation_round_half_002.html	1/1	DbzQ
@@ -2694,14 +2673,14 @@ random-serialize.tentative.html	22/71	-_aF0O1l1xnV62Gu8EH28PzVEqzCFb6JH-yUHZssKd
 random-unresolvable-argument.tentative.html	1/3	-2tX
 	F	random() whose 'max' arg…tial 'auto')~JPzO
 	F	random() whose 'min' arg…tial 'auto')~THtK
-rcap-invalidation.html	0/1	hIeq
-rch-invalidation.html	0/1	NhLZ
+rcap-invalidation.html	1/1	hIeq
+rch-invalidation.html	1/1	NhLZ
 rem-unit-root-element.html	4/4	AXsQe7V4ejPfoMdO
-rex-invalidation.html	0/1	WhTH
+rex-invalidation.html	1/1	WhTH
 rgba-011.html	1/1	n07q
-ric-invalidation.html	0/1	EdlW
-rlh-invalidation.html	0/1	qlHt
-rlh-on-root-lengths.html	0/1	4wHe
+ric-invalidation.html	1/1	EdlW
+rlh-invalidation.html	1/1	qlHt
+rlh-on-root-lengths.html	1/1	4wHe
 round-function.html	219/219	
 	+	-3gCHcwiGW
 	+	08t6HZ_yMG
@@ -3114,8 +3093,7 @@ sin-cos-tan-serialize.html	270/270
 	+	x5N4HmyP0jij2
 	+	yAykJCjgUinTm
 	+	z1JM3XUADVFYXN2_QhhTeBne3
-tree-counting/calc-sibling-function-in-shadow-dom.html	2/3	DapOyuKY
-	F	Direct shadow root child…ling-count()~B5rq
+tree-counting/calc-sibling-function-in-shadow-dom.html	3/3	B5rqDapOyuKY
 tree-counting/calc-sibling-function-parsing.html	45/47	0jC81qTP1wZz3V5r3jGo5WAa5krO6tEIEO-kEUT_EptjJZCRLNqzMkIkNNSlNpvIQyfRRXnTS07JS6mcS840TfQUU5hWUduZWU5IZ6e2Zmd1a6f5aP44axd9b4hHcCHuefhymURlpfEUqAZuqcDLrQhRtYCrv-9NvqVSw4jIwmgExegiy5az
 	F	e.style['rotate'] = "cal…operty value~BtwS
 	F	e.style['rotate'] = "cal…operty value~qXj7
@@ -3136,7 +3114,7 @@ tree-counting/sibling-function-descriptors.tentative.html	4/10	3_Ep9KtKNa7TTF0v
 	F	sibling-index() should n… descriptors~GF60
 	F	sibling-index() should n… descriptors~iROK
 	F	sibling-index() should n… descriptors~iVN3
-tree-counting/sibling-function-if-style-query.html	0/4	6gDOPfdESSqCX5bF
+tree-counting/sibling-function-if-style-query.html	4/4	6gDOPfdESSqCX5bF
 tree-counting/sibling-function-invalidation.html	12/12	25tq4d-4G5c2HKpIQkTrSbdEUGCWbQCYfCi3sr7BugB_wrAg
 tree-counting/sibling-index-keyframe-font-style-dynamic.html	2/2	2-lci0zE
 tree-counting/sibling-index-keyframe-font-variation-settings-dynamic.html	2/2	2-lci0zE
@@ -3151,8 +3129,7 @@ tree-counting/sibling-index-keyframe-rotate-dynamic.html	2/2	2-lci0zE
 tree-counting/sibling-index-keyframe-scale-dynamic.html	2/2	2-lci0zE
 tree-counting/sibling-index-keyframe-transform-dynamic.html	0/2	2-lci0zE
 tree-counting/sibling-index-keyframe-value-dynamic.html	2/2	2-lci0zE
-tree-counting/sibling-index-linear-gradient-gcs.html	2/3	V3Ejf4TZ
-	F	Check that sibling-index…cross-fade()~L7JW
+tree-counting/sibling-index-linear-gradient-gcs.html	3/3	L7JWV3Ejf4TZ
 tree-counting/tree-scoped-sibling-function.html	1/2	AyW0
 	F	sibling-index() and sibl… with ::part~k6Fn
 tree-counting/trig-functions-in-gradient-position.html	1/1	81QW
@@ -3174,7 +3151,7 @@ typed_arithmetic.html	32/41	0FMc2GBl41RsAfsWCKULIWpmImVwJboqKSaYM8qjNBf-P1XpPFij
 	F	max(1em + 2%, 110px / 10…lent to 12px~SlP9
 	F	subtraction of angle unit: deg minus turn
 typed_arithmetic_cycle.html	1/1	jpT0
-update-subpixel-rem-unit.html	0/1	-BmB
+update-subpixel-rem-unit.html	1/1	-BmB
 urls/empty.html	2/4	2ggIecxQ
 	F	empty URL: external-quoted
 	F	empty URL: external-unquoted
@@ -3189,14 +3166,9 @@ urls/url-request-modifiers-font-face-parsing.html	2/7	eNJRvAUV
 	F	modifiers with format() in @font-face src
 	F	multiple modifiers in @font-face src
 	F	referrer-policy(no-refer…ont-face src~1d3Q
-using-font-relative-units-in-font-properties.html	2/9	Xkt6bzDf
+using-font-relative-units-in-font-properties.html	7/9	8HoY9_ykHInvJWCJXkt6bzDfc27n
 	F	Property font-palette va…1em / 1px))'~ywah
-	F	Property font-size-adjus…(1em / 1px)'~8HoY
-	F	Property font-style valu…1px * 1deg)'~HInv
 	F	Property font-variant-al…em / 1px)))'~QUiX
-	F	Property font-variation-…(1em / 1px)'~c27n
-	F	Property font-weight val…(1em / 1px)'~9_yk
-	F	Property font-width valu…/ 1px * 1%)'~JWCJ
 various-values-important.html	4/4	JYxhMtvJQhLYnjx1
 viewport-relative-lengths-scaled-viewport.html	0/1	QCTB
 viewport-units-after-font-load.html	0/1	5zn9

@@ -353,6 +353,9 @@ StringBuilder StyleProperties::asTextInternal(const CSS::SerializationContext& c
         else
             result.append(nameLiteral(propertyID));
 
+        // An empty custom property is a space of its own, and the space after the colon is written already: `--x: ;`.
+        if (value == " "_s)
+            value = emptyString();
         result.append(": "_s, value, property.isImportant() ? " !important"_s : ""_s, ';');
     }
 
@@ -446,7 +449,10 @@ const AtomString& StyleProperties::PropertyReference::cssName() const
 
 String StyleProperties::PropertyReference::cssText(const CSS::SerializationContext& context) const
 {
-    return makeString(cssName(), ": "_s, WebCore::serializeLonghandValue(context, id(), protect(*m_value)), isImportant() ? " !important;"_s : ";"_s);
+    auto value = WebCore::serializeLonghandValue(context, id(), protect(*m_value));
+    if (value == " "_s) // An empty custom property, as in asTextInternal().
+        value = emptyString();
+    return makeString(cssName(), ": "_s, value, isImportant() ? " !important;"_s : ";"_s);
 }
 
 } // namespace WebCore

@@ -56,13 +56,8 @@ bool CSSSubstitutionParser::isValidCustomPropertyName(const CSSParserToken& toke
     return isCustomPropertyName(token.value());
 }
 
-static bool NODELETE isValidConstantName(const CSSParserToken& token)
-{
-    return token.type() == IdentToken;
-}
-
-static bool isValidVariableReference(CSSParserTokenRange, const CSSParserContext&);
-static bool isValidConstantReference(CSSParserTokenRange, const CSSParserContext&);
+static bool isValidNamedReference(CSSParserTokenRange, const CSSParserContext&);
+static bool isValidDeclarationValueArgument(CSSParserTokenRange, const CSSParserContext&, bool allowEmpty);
 static bool isValidDashedFunction(CSSParserTokenRange, const CSSParserContext&);
 static bool isValidAttrReference(CSSParserTokenRange, const CSSParserContext&);
 static bool isValidRandomItemReference(CSSParserTokenRange, const CSSParserContext&);
@@ -124,13 +119,20 @@ static std::optional<ClassifyBlockResult> classifyBlock(CSSParserTokenRange rang
                 result.hasEmptyTopLevelBraceBlock = true;
 
             if (token.functionId() == CSSValueVar) {
-                if (!isValidVariableReference(block, parserContext))
+                if (!isValidNamedReference(block, parserContext))
                     return { };
                 result.hasSubstitutionFunctions = true;
                 continue;
             }
             if (token.functionId() == CSSValueEnv) {
-                if (!isValidConstantReference(block, parserContext))
+                if (!isValidNamedReference(block, parserContext))
+                    return { };
+                result.hasSubstitutionFunctions = true;
+                continue;
+            }
+            // https://drafts.csswg.org/css-values-5/#inherit-notation
+            if (token.functionId() == CSSValueInherit) {
+                if (!isValidNamedReference(block, parserContext))
                     return { };
                 result.hasSubstitutionFunctions = true;
                 continue;
@@ -201,36 +203,23 @@ static std::optional<ClassifyBlockResult> classifyBlock(CSSParserTokenRange rang
     return result;
 }
 
-bool isValidVariableReference(CSSParserTokenRange range, const CSSParserContext& parserContext)
+// var( <declaration-value>, <declaration-value>? ), and env() and inherit() with the same arguments. The name can come from another
+// substitution function, so whether it is one is known when the style is built (Style::SubstitutionResolver).
+// https://drafts.csswg.org/css-variables-2/#funcdef-var
+bool isValidNamedReference(CSSParserTokenRange range, const CSSParserContext& parserContext)
 {
     range.consumeWhitespace();
-    if (!CSSSubstitutionParser::isValidCustomPropertyName(range.consumeIncludingWhitespace()))
+
+    auto nameStart = range;
+    while (!range.atEnd() && range.peek().type() != CommaToken)
+        range.consumeComponentValue();
+    if (!isValidDeclarationValueArgument(nameStart.rangeUntil(range), parserContext, /* allowEmpty */ false))
         return false;
     if (range.atEnd())
         return true;
 
-    if (!CSSPropertyParserHelpers::consumeCommaIncludingWhitespace(range))
-        return false;
-    if (range.atEnd())
-        return true;
-
-    return !!classifyBlock(range, parserContext);
-}
-
-bool isValidConstantReference(CSSParserTokenRange range, const CSSParserContext& parserContext)
-{
-    range.consumeWhitespace();
-    if (!isValidConstantName(range.consumeIncludingWhitespace()))
-        return false;
-    if (range.atEnd())
-        return true;
-
-    if (!CSSPropertyParserHelpers::consumeCommaIncludingWhitespace(range))
-        return false;
-    if (range.atEnd())
-        return true;
-
-    return !!classifyBlock(range, parserContext);
+    CSSPropertyParserHelpers::consumeCommaIncludingWhitespace(range);
+    return range.atEnd() || classifyBlock(range, parserContext);
 }
 
 // Validates a single comma-separated argument that is a <declaration-value> subject to the

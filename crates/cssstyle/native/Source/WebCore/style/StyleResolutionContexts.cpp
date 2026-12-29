@@ -99,6 +99,8 @@ const FontCascade& LengthResolutionContext::fontCascadeForFontUnits(const CSSToL
         return parentStyle()->fontCascade();
     }
     ASSERT(style());
+    if (auto* builderState = styleBuilderState())
+        return builderState->styleForFontUnits().fontCascade();
     return style()->fontCascade();
 }
 

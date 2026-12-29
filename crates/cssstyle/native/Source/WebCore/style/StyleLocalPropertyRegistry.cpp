@@ -51,5 +51,16 @@ void LocalPropertyRegistry::add(CSSRegisteredCustomProperty&& property)
     m_properties.set(property.name, makeUniqueRef<CSSRegisteredCustomProperty>(WTF::move(property)));
 }
 
+void LocalPropertyRegistry::addUntypedLocal(const AtomString& name)
+{
+    if (!m_properties.contains(name))
+        m_untypedLocals.add(name);
+}
+
+bool LocalPropertyRegistry::declares(const AtomString& name) const
+{
+    return m_properties.contains(name) || m_untypedLocals.contains(name);
+}
+
 } // namespace Style
 } // namespace WebCore

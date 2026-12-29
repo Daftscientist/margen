@@ -76,6 +76,13 @@ bool MatchedDeclarationsCache::isCacheable(const Element& element, const Style::
     // PseudoElementIdentifier-aware might be a possible solution.
     if (!style.pseudoElementNameArgument().isNull())
         return false;
+    // ::first-line and ::first-letter take only a part of the declarations. Another pseudo-element that the same rule
+    // matches takes all of them.
+    if (style.pseudoElementType() == PseudoElementType::FirstLine || style.pseudoElementType() == PseudoElementType::FirstLetter)
+        return false;
+    // Highlight pseudo-elements inherit properties that the cache takes to be the same for every parent.
+    if (style.pseudoElementType() && isHighlightPseudoElement(*style.pseudoElementType()))
+        return false;
     // content:attr() value depends on the element it is being applied to.
     if (style.hasAttrContent() || (style.pseudoElementType() && parentStyle.hasAttrContent()))
         return false;
@@ -116,6 +123,12 @@ bool MatchedDeclarationsCache::Entry::isUsableAfterHighPriorityProperties(const 
     if (style.colorScheme() != renderStyle->colorScheme())
         return false;
 #endif
+
+    // AccentColor and AccentColorText.
+    if (style.accentColor() != renderStyle->accentColor())
+        return false;
+    if (!style.accentColor().isAuto() && style.color() != renderStyle->color())
+        return false;
 
     return Style::equalForLengthResolution(style, *renderStyle);
 }

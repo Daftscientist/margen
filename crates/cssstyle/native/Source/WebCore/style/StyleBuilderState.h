@@ -139,6 +139,17 @@ public:
     const Element* element() const { return m_context.element.get(); }
 
     const CSSRegisteredCustomProperty* registeredProperty(const AtomString&) const;
+    // Whether the name is a parameter or a local variable of the custom function whose body is being evaluated.
+    bool isDeclaredByFunction(const AtomString&) const;
+    // The registration behind the value that a style query sees for the name: that of the function which declares it, or
+    // of a function that called this one, or the document's.
+    const CSSRegisteredCustomProperty* registeredPropertyForStyleQuery(const AtomString&) const;
+
+    // Whether the value of a font-* property is being resolved, directly or through custom properties.
+    bool isResolvingFontProperty() const;
+    // The style whose font `em`, `ex` and the like mean here: in a font-* property that of the parent.
+    // https://drafts.csswg.org/css-values-4/#font-relative-lengths
+    const ComputedStyle& styleForFontUnits() const;
 
     inline void setZoom(Zoom);
     inline void setUsedZoom(float);
@@ -173,6 +184,8 @@ public:
     const CSSToLengthConversionData& cssToLengthConversionData() const LIFETIME_BOUND { return m_cssToLengthConversionData; }
 
     GuardedSubstitutionContexts::Guard guardSubstitutionContext(SubstitutionContext&& context) { return m_guardedSubstitutionContexts.guard(WTF::move(context)); }
+    void markSubstitutionContextsAsCyclic() { m_guardedSubstitutionContexts.markAllAsCyclic(); }
+    bool isResolvingCyclicSubstitutionContext() const { return m_guardedSubstitutionContexts.isResolvingCyclicContext(); }
     void addGuardedFunctionContexts(const BuilderState& other) { m_guardedSubstitutionContexts.addFunctionContextsFrom(other.m_guardedSubstitutionContexts); }
 
     void setIsBuildingKeyframeStyle() { m_isBuildingKeyframeStyle = true; }

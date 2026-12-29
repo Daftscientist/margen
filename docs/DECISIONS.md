@@ -2672,3 +2672,32 @@ Considered for Bun:
 - Claiming `HTMLMetaCharsetParser` for `markdom` and registering it with the decoder. Rejected: the crate would need the text decoder of the loader, for an answer that 300 lines of tested Rust give without it.
 - Returning the engine's rule objects to Rust. Rejected: they belong to the engine thread, and every field would need a call.
 - Adding properties of newer drafts to the parser alone, so that their parsing tests pass. Rejected: a property that parses and does nothing makes `@supports` lie to the page. Each needs its place in the style and a use; [the groups of CSS parsing](plans/gaps/script-css-parsing.md) say which.
+
+## 2026-12-28: cssstyle is complete: what it does, and what it leaves out (cssstyle-complete)
+
+**Decided.** Every limit of `cssstyle` was read again; [plans/cssstyle-complete.md](plans/cssstyle-complete.md) has the list. These are the choices behind it.
+
+- **The user's preferences and pointers are fields of `Environment`.** Contrast, reduced motion, forced colours and one or two pointing devices, next to the colour scheme that was there. A new document has no preference and no pointer, as before. This is the Rust API of the crate; the `Window` did not change.
+- **Forced colours change what media queries answer, and nothing else.** Replacing the page's colours with the system's belongs to the program that paints, which knows the system.
+- **A listener of `matchMedia()` stays until it is removed, or the document is gone.** That is what the web does. It used to go with the last handle to its list, which no page expects.
+- **A typed value follows CSS Typed OM level 1.** A value that the specification gives no type is `TypedValue::Other` with its text. A type of our own for colours or lists was rejected: it would be a second value model beside the web's.
+- **Shadow roots are attached with the calls of `domtree`.** `cssstyle` takes a shadow root wherever it takes a document's tree, and has no call of its own to make one.
+
+**Left out.**
+
+- **No bucket for `.foo-*` rules.** The matching is right and a class change restyles; only pages with very many such rules would be faster. The buckets are looked up by one name, so a bucket by prefix means a second lookup for every prefix of every class name of every element, which slows down the pages that do not use the selector.
+- **`sibling-index()` and `sibling-count()` in a rule from an outer tree give 0**, for example in a `::part()` rule. CSS Values 5 says so, because the number would tell the outer page about the inside of the component. One web-platform-test expects the number.
+- **`@property` in the style sheet of a shadow tree is ignored,** as WebKit does and the first text of the specification said. Today's text registers it for the whole document. The registry is built from the document's sheets and cleared when they change, so rules from shadow trees would need an order over all trees and a rebuild whenever a component comes or goes. One web-platform-test covers it (`at-property-shadow.html`); a page can put the rule in the document or call `CSS.registerProperty()`.
+- **Default values that the web-platform-tests take from older specifications** (`variable-presentation-attribute.html`, and one test of `var-reference-registered-properties.html`): Margen follows the current ones.
+- **The exact fraction of a unit in the properties of the font** (20 tests of `font-property-unit-cycles.tentative.html`). The page wants 21.42 where WebKit's fonts keep a weight, a width and a slant in quarters (21.25), and where an `<integer>` and a number in `font-feature-settings` are whole numbers. It also wants a registered length of `1em`, used in `font-size`, to be the parent's font size, while `var-reference-unit-cycles.html` wants the same pair to be invalid because it is a cycle. The specification says that it is a cycle, and so does Margen.
+- **`currentcolor` inside a `color-mix()` that a highlight inherits** (`highlight-cascade-currentcolor-color-mix.html`). A computed style holds its `color` as a finished colour, as every painter expects, so the highlight of a child inherits the mixed colour of its parent. `currentcolor` alone does follow the element.
+- **The test that wants `2ch` to be 16px** (KI-19). It assumes a font whose `0` is half an em wide, as in Times. Margen's default font is Noto Serif, whose `0` is 0.559em wide, and the test names no font.
+- **`:has-slotted()` with a selector in its brackets.** The specification has only `:has-slotted`; four tentative tests use the other form.
+
+**`getComputedStyle()` without a render tree gives the resolved value where styles are enough for it.** CSSOM calls what a script reads the resolved value. For most properties it is the computed value or comes from the layout. For `line-height` (a length), an automatic `min-width` or `min-height` (`0px`, except for a flex or grid item and a box with a ratio), a `-webkit-box` with a limited number of lines (`flow-root`) and `vertical-align: 0` (`baseline`), the styles are enough. The computed value stays as it was for `computed_value`, typed values, inheritance and layout. `transform` keeps its computed form: its matrix needs the size of the box.
+
+**A computed `list-style` leaves out initial values only when one value is left.** CSSOM asks for the shortest text. The web platform tests do not agree with each other: `list-style-computed` wants `square` and `none`, while the tests of `::marker` and of animations want `outside none disc` and `outside url(…) square` in full. One rule passes them all: when exactly one of the three differs from its initial value it is written alone, and otherwise all three are written. Every form means the same when it is read back.
+
+**A computed `mask` is written as its shortest text**, in the crate, the web API and the whole engine alike. The engine's own check (`g4_p5_plumbing.cpp`) asked for every value and follows now.
+
+**A cycle of `revert-rule` and `revert-layer` is `unset`.** With `!important` the two can point at each other: the important declaration of an earlier layer reverts to a normal one of a later layer, which reverts to the earlier layer. The specification does not say what that means. `unset` is what it says for a cycle of custom properties without a value.

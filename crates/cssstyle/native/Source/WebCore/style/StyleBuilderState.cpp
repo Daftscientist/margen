@@ -103,6 +103,56 @@ const CSSRegisteredCustomProperty* BuilderState::registeredProperty(const AtomSt
     return document().customPropertyRegistry().get(name);
 }
 
+bool BuilderState::isDeclaredByFunction(const AtomString& name) const
+{
+    return m_context.localPropertyRegistry && m_context.localPropertyRegistry->declares(name);
+}
+
+const CSSRegisteredCustomProperty* BuilderState::registeredPropertyForStyleQuery(const AtomString& name) const
+{
+    auto* callingContextBuilder = m_context.callingContextBuilder;
+    if (!callingContextBuilder || !m_context.localPropertyRegistry || m_context.localPropertyRegistry->declares(name))
+        return registeredProperty(name);
+    return callingContextBuilder->state().registeredPropertyForStyleQuery(name);
+}
+
+static bool isFontProperty(CSSPropertyID property)
+{
+    switch (property) {
+    case CSSPropertyFontFamily:
+    case CSSPropertyFontFeatureSettings:
+    case CSSPropertyFontPalette:
+    case CSSPropertyFontSize:
+    case CSSPropertyFontSizeAdjust:
+    case CSSPropertyFontStyle:
+    case CSSPropertyFontVariantAlternates:
+    case CSSPropertyFontVariationSettings:
+    case CSSPropertyFontWeight:
+    case CSSPropertyFontWidth:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool BuilderState::isResolvingFontProperty() const
+{
+    // The property is current while its own value is resolved. Below it, while a custom property that the value refers to
+    // is, only the set of properties in progress has it.
+    if (m_currentProperty && isFontProperty(m_currentProperty->id))
+        return true;
+    for (auto property : { CSSPropertyFontFamily, CSSPropertyFontFeatureSettings, CSSPropertyFontPalette, CSSPropertyFontSize, CSSPropertyFontSizeAdjust, CSSPropertyFontStyle, CSSPropertyFontVariantAlternates, CSSPropertyFontVariationSettings, CSSPropertyFontWeight, CSSPropertyFontWidth }) {
+        if (m_inProgressProperties.get(property))
+            return true;
+    }
+    return false;
+}
+
+const ComputedStyle& BuilderState::styleForFontUnits() const
+{
+    return isResolvingFontProperty() && m_context.parentStyle ? *m_context.parentStyle : m_style;
+}
+
 float BuilderState::zoomWithTextZoomFactor()
 {
     if (auto* environment = document().styleEnvironment()) {
@@ -343,13 +393,15 @@ unsigned BuilderState::siblingCount()
     if (m_currentProperty && m_currentProperty->styleScopeOrdinal <= ScopeOrdinal::ContainingHost)
         return 0;
 
-    auto* parent = element()->parentElement();
-    if (!parent)
+    // The children of a shadow root are siblings too, but only an element can record that its children count each other.
+    if (!element()->parentNode())
         return 1;
 
     m_style.setUsesTreeCountingFunctions();
-    parent->setChildrenAffectedByBackwardPositionalRules();
-    parent->setChildrenAffectedByForwardPositionalRules();
+    if (auto* parent = element()->parentElement()) {
+        parent->setChildrenAffectedByBackwardPositionalRules();
+        parent->setChildrenAffectedByForwardPositionalRules();
+    }
 
     unsigned count = 1;
     for (const auto* sibling = ElementTraversal::previousSibling(*element()); sibling; sibling = ElementTraversal::previousSibling(*sibling))
@@ -370,13 +422,15 @@ unsigned BuilderState::siblingIndex()
     if (m_currentProperty && m_currentProperty->styleScopeOrdinal <= ScopeOrdinal::ContainingHost)
         return 0;
 
-    auto* parent = element()->parentElement();
-    if (!parent)
+    // The children of a shadow root are siblings too, but only an element can record that its children count each other.
+    if (!element()->parentNode())
         return 1;
 
     m_style.setUsesTreeCountingFunctions();
-    parent->setChildrenAffectedByBackwardPositionalRules();
-    parent->setChildrenAffectedByForwardPositionalRules();
+    if (auto* parent = element()->parentElement()) {
+        parent->setChildrenAffectedByBackwardPositionalRules();
+        parent->setChildrenAffectedByForwardPositionalRules();
+    }
 
     unsigned count = 1;
     for (const auto* sibling = ElementTraversal::previousSibling(*element()); sibling; sibling = ElementTraversal::previousSibling(*sibling))

@@ -149,6 +149,10 @@ ScriptExecutionContext* MediaQueryList::scriptExecutionContext() const
 void MediaQueryList::eventListenersDidChange()
 {
     m_hasChangeEventListener = hasEventListeners(eventNames().changeEvent);
+    // The matcher may hold the last reference to this list.
+    Ref protectedThis { *this };
+    if (RefPtr matcher = m_matcher)
+        matcher->setListHasListeners(*this, m_hasChangeEventListener);
 }
 
 bool MediaQueryList::virtualHasPendingActivity() const

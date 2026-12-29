@@ -91,23 +91,23 @@ animations/text-shadow-interpolation.html	168/168
 animations/transition-end-event-shorthands.html	1/1	Foi2
 animations/transition-timing-function.html	1/1	9Eu0
 animations/vertical-align-composition.html	40/40	-9ba22TG2VNk4tGA66q3B7TNBGmdDeCyFIwmH1iQKejZLceLOCdhOPKXRFcoTMIzWUbbXQpRYcS5_4K4_nl9a5ctb-C2ba4xgjXCiGc8kEXikNGUobaOqHUMqJCPqbejrXFCs3GEtlIPuJ8UuVkswDIsyEkEz1na
-animations/vertical-align-interpolation.html	142/182	
-	+	-4dP8sfPxITA4uhe
+animations/vertical-align-interpolation.html	146/182	
+	+	-4dP8sfPxITA4ud7uhe
 	+	0789iuRsKl
 	+	23CyEC1
 	+	4RwE
 	+	5Tq4jhj
 	+	6-CwGxkLSF
-	+	77BQK5BLC7gpvl3rxDPzRC
+	+	77BQK5BLC7gpvl3rmRSxDPzRC
 	+	8YzAnz2
 	+	9x6Y
 	+	ASqt
 	+	B5oXgGT
-	+	CJdjofT
+	+	C-f_JdjofT
 	+	DTHMdOjeZL
 	+	E9aVeYNzGz
 	+	FDouXHi
-	+	G8zsjd0
+	+	G8zsjd0oPX
 	+	HqhT
 	+	IX4pqj1
 	+	Jkmq
@@ -159,8 +159,6 @@ animations/vertical-align-interpolation.html	142/182
 	F	CSS Animations: property…ld be [30px]~sUor
 	F	CSS Animations: property…ld be [60px]~jSNB
 	F	CSS Animations: property…ld be [60px]~qsi0
-	F	CSS Animations: property…uld be [0px]~C-f_
-	F	CSS Animations: property…uld be [0px]~GoPX
 	F	CSS Transitions with tra…d be [-50px]~GTTc
 	F	CSS Transitions with tra…d be [-50px]~wsod
 	F	CSS Transitions with tra…d be [150px]~0_oD
@@ -189,8 +187,6 @@ animations/vertical-align-interpolation.html	142/182
 	F	Web Animations: property…ld be [30px]~eLaC
 	F	Web Animations: property…ld be [60px]~H6c2
 	F	Web Animations: property…ld be [60px]~PH6f
-	F	Web Animations: property…uld be [0px]~-ud7
-	F	Web Animations: property…uld be [0px]~7mRS
 animations/z-index-interpolation.html	250/250	
 	+	-1Hk3UjFLLqM_toi
 	+	0EmaH33kNF
