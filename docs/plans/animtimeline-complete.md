@@ -47,6 +47,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | **Fixed** in the crate: they follow the offsets given with `set_scroll_container` and `set_box` (tested in `tests/timelines.rs`), or else the boxes and sizes of the layout of a `TreeLayout`, in which nothing scrolls until the program says so (tested in `tests/laid_out.rs`). Open for the `Window`: it has no scroll positions until `window-treelayout` (geometry) and `pagerun` (scrolling) give them |
 | Animations on a compositing layer, and threaded animations | README, STUBS "animtimeline (2026-12-18)" | Nothing composites yet | **Left out** until a crate composites. No computed value depends on it |
 | A view timeline whose subject is a `position: sticky` box that a layout placed | Found while testing with a layout | No layout query leaves the sticky offset out | Other owner: `rendertree` and `domtree`, which need such a query. A box given with `set_box` is right |
+| The computed style of a `::before` or `::after` with a box is that of the last layout | Found while testing with a layout | `Element::computedStyle` reads the style of its box | Other owner: `domtree` |
 
 One thing is still open here: a `Window` whose layout gives these figures. `window-treelayout` brings that layout and is not merged. Until a `Window` has a test for transforms in percent and for scroll and view timelines, this crate is not called complete.
 
