@@ -22,15 +22,21 @@ RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq 
       libfontconfig-dev libfreetype-dev libexpat1-dev zlib1g-dev python3 python3-dev python3-venv python3-pip unzip \
       patchelf cmake \
  && rm -rf /var/lib/apt/lists/*
-# The licence files that ICU and FreeType give out with their sources and Ubuntu leaves out of the packages: ICU's covers its
-# dictionaries, and FreeType's says between which two licences one can choose. distribution/libraries.py reads them from here.
-RUN sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/ubuntu.sources && apt-get update -qq \
- && mkdir -p /opt/notices/libicu74 /opt/notices/libfreetype6 /tmp/sources && cd /tmp/sources \
- && apt-get source -qq "icu=$(dpkg-query -W -f='${source:Version}' libicu74)" "freetype=$(dpkg-query -W -f='${source:Version}' libfreetype6)" \
- && notice() { cp "$(find "$2" -name "$3" -printf '%d %p\n' | sort -n | head -1 | cut -d' ' -f2-)" "/opt/notices/$1/$3"; } \
- && notice libicu74 icu-*/ LICENSE && notice libfreetype6 freetype-*/ LICENSE.TXT \
- && notice libfreetype6 freetype-*/ FTL.TXT && notice libfreetype6 freetype-*/ GPLv2.TXT \
- && cd / && rm -rf /tmp/sources /var/lib/apt/lists/*
+# The licence files of ICU and FreeType themselves, which distribution/libraries.py puts into the packages beside Ubuntu's copyright
+# files. Those leave out the licences of ICU's dictionaries, and the choice between two licences that FreeType gives. Ubuntu's
+# package of ICU's source has no licence file either. The files are of the versions Ubuntu ships; another version stops here.
+RUN case "$(dpkg-query -W -f='${Version} ' libicu74 libfreetype6)" in \
+      '2.13.2+'*' 74.2-'*) ;; \
+      *) echo "ICU or FreeType has a new version: update the addresses below" >&2; exit 1 ;; \
+    esac
+ADD --checksum=sha256:17510cf7a58b4879b887ec05a45d72cf1b73544dd9ec7e72f20110ed104229ee \
+    https://raw.githubusercontent.com/unicode-org/icu/release-74-2/LICENSE /opt/notices/libicu74/LICENSE
+ADD --checksum=sha256:2e3bbb7d7c5c396368dd0853a790ec29ce5b8647163dde42a0493fb0d6556b2b \
+    https://raw.githubusercontent.com/freetype/freetype/VER-2-13-2/LICENSE.TXT /opt/notices/libfreetype6/LICENSE.TXT
+ADD --checksum=sha256:08c135755dd589039470f1fdbb400daaabaaa50d0b366d19cebff4d22986baa1 \
+    https://raw.githubusercontent.com/freetype/freetype/VER-2-13-2/docs/FTL.TXT /opt/notices/libfreetype6/FTL.TXT
+ADD --checksum=sha256:c4120c6752c910c299e3bd9cb3a46ff262c268303ca2069b61f92f10a5656c18 \
+    https://raw.githubusercontent.com/freetype/freetype/VER-2-13-2/docs/GPLv2.TXT /opt/notices/libfreetype6/GPLv2.TXT
 RUN python3 -m venv /opt/tools && /opt/tools/bin/pip install --no-cache-dir auditwheel==6.8.2
 RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
 ENV PATH=/opt/tools/bin:/root/.cargo/bin:/root/.bun/bin:$PATH
