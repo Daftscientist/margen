@@ -349,12 +349,13 @@ double SVGLengthContext::convertValueFromPercentageToUserUnits(double value, SVG
 }
 
 // The style of an element that has no renderer: it is not displayed, or the program has no render layer. Null while styles are
-// being resolved, which must not start again from here, and where there is no style.
+// being resolved, which must not start again from here, and where there is no style. It asks the style layer and not
+// Element::computedStyle(), which returns the style it has without checking it: the document may have changed since.
 static const Style::ComputedStyle* computedStyleWithoutRenderer(const Element& element)
 {
-    if (element.document().inStyleRecalc())
+    if (!element.isConnected() || element.document().inStyleRecalc())
         return nullptr;
-    return const_cast<Element&>(element).computedStyle();
+    return DOMLayerRegistry::style().resolveComputedStyle(const_cast<Element&>(element), ResolveComputedStyleMode::Normal);
 }
 
 static const Style::ComputedStyle* styleForLengthResolving(const SVGElement* context)
