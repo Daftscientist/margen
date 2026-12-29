@@ -18958,8 +18958,8 @@ css/css-masking/clip-path-svg-content/clip-path-recursion-001.svg	PASS
 css/css-masking/clip-path-svg-content/clip-path-recursion-002.svg	PASS
 css/css-masking/clip-path-svg-content/clip-path-shape-circle-001.svg	PASS
 css/css-masking/clip-path-svg-content/clip-path-shape-circle-002.svg	PASS
-css/css-masking/clip-path-svg-content/clip-path-shape-circle-003.svg	FAIL
-css/css-masking/clip-path-svg-content/clip-path-shape-circle-004.svg	FAIL
+css/css-masking/clip-path-svg-content/clip-path-shape-circle-003.svg	PASS
+css/css-masking/clip-path-svg-content/clip-path-shape-circle-004.svg	PASS
 css/css-masking/clip-path-svg-content/clip-path-shape-circle-005.svg	PASS
 css/css-masking/clip-path-svg-content/clip-path-shape-ellipse-001.svg	PASS
 css/css-masking/clip-path-svg-content/clip-path-shape-ellipse-002.svg	PASS
@@ -18987,10 +18987,10 @@ css/css-masking/clip-path-svg-content/mask-nested-clip-path-007.svg	PASS
 css/css-masking/clip-path-svg-content/mask-nested-clip-path-008.svg	PASS
 css/css-masking/clip-path-svg-content/mask-nested-clip-path-009.svg	PASS
 css/css-masking/clip-path-svg-content/mask-nested-clip-path-010.svg	PASS
-css/css-masking/clip-path-svg-content/mask-objectboundingbox-content-clip-transform.svg	FAIL
-css/css-masking/clip-path-svg-content/mask-objectboundingbox-content-clip.svg	FAIL
-css/css-masking/clip-path-svg-content/mask-userspaceonuse-content-clip-transform.svg	FAIL
-css/css-masking/clip-path-svg-content/mask-userspaceonuse-content-clip.svg	FAIL
+css/css-masking/clip-path-svg-content/mask-objectboundingbox-content-clip-transform.svg	PASS
+css/css-masking/clip-path-svg-content/mask-objectboundingbox-content-clip.svg	PASS
+css/css-masking/clip-path-svg-content/mask-userspaceonuse-content-clip-transform.svg	PASS
+css/css-masking/clip-path-svg-content/mask-userspaceonuse-content-clip.svg	PASS
 css/css-masking/clip-path/animations/clip-path-path-interpolation-with-zoom.html	PASS
 css/css-masking/clip-path/animations/clip-path-shape-interpolation-with-zoom.html	PASS
 css/css-masking/clip-path/clip-path-blending-offset.html	PASS
@@ -28154,7 +28154,7 @@ css/motion/offset-path-string-003.html	PASS
 css/motion/offset-path-url-001.html	PASS
 css/motion/offset-path-url-002.html	PASS
 css/motion/offset-path-url-003.html	FAIL
-css/motion/offset-path-url-004.html	FAIL
+css/motion/offset-path-url-004.html	PASS
 css/motion/offset-path-url-005.html	PASS
 css/motion/offset-path-url-006.html	PASS
 css/motion/offset-path-url-007.html	PASS
@@ -32370,7 +32370,7 @@ svg/painting/currentColor-override-pserver-fallback.svg	PASS
 svg/painting/currentColor-override-pserver-fill.svg	PASS
 svg/painting/currentColor-override-pserver-stroke.svg	PASS
 svg/painting/foreignObject-overflow.html	PASS
-svg/painting/inner-outer-svg-overflow-auto.html	FAIL
+svg/painting/inner-outer-svg-overflow-auto.html	PASS
 svg/painting/marker-001.svg	PASS
 svg/painting/marker-002.svg	PASS
 svg/painting/marker-003.svg	PASS
@@ -32683,7 +32683,7 @@ svg/painting/reftests/non-scaling-stroke-009.html	PASS
 svg/painting/reftests/non-scaling-stroke-010.html	PASS
 svg/painting/reftests/non-scaling-stroke-non-uniform-scale.html	FAIL
 svg/painting/reftests/non-scaling-stroke-outer-svg-transform.html	PASS
-svg/painting/reftests/non-scaling-stroke-paint-server-transform.html	FAIL
+svg/painting/reftests/non-scaling-stroke-paint-server-transform.html	PASS
 svg/painting/reftests/non-scaling-stroke-text-css-transform.html	PASS
 svg/painting/reftests/non-scaling-stroke-with-none-preserve-aspect-ratio.html	FAIL
 svg/painting/reftests/paint-context-001.svg	FAIL
@@ -32851,8 +32851,8 @@ svg/pservers/reftests/fill-fallback-none-1.svg	PASS
 svg/pservers/reftests/fill-fallback-none-2.svg	PASS
 svg/pservers/reftests/fill-fallback-none-3.svg	PASS
 svg/pservers/reftests/gradient-color-interpolation.svg	PASS
-svg/pservers/reftests/gradient-inheritance-not-in-rendertree-01.tentative.svg	FAIL
-svg/pservers/reftests/gradient-inheritance-not-in-rendertree-02.tentative.svg	FAIL
+svg/pservers/reftests/gradient-inheritance-not-in-rendertree-01.tentative.svg	PASS
+svg/pservers/reftests/gradient-inheritance-not-in-rendertree-02.tentative.svg	PASS
 svg/pservers/reftests/gradient-objectBoundingBox-absolute-units.svg	PASS
 svg/pservers/reftests/gradient-transform-01.svg	PASS
 svg/pservers/reftests/gradient-transform-02.svg	PASS
@@ -32906,7 +32906,7 @@ svg/shapes/ellipse-09.svg	PASS
 svg/shapes/line-dasharray.svg	PASS
 svg/shapes/rect-01.svg	PASS
 svg/shapes/rect-02.svg	PASS
-svg/shapes/rect-03.svg	FAIL
+svg/shapes/rect-03.svg	PASS
 svg/shapes/rect-04.svg	PASS
 svg/shapes/rect-05.svg	PASS
 svg/shapes/rect-rx-set-by-css.svg	PASS
@@ -32916,8 +32916,8 @@ svg/shapes/reftests/ellipse-auto-rx-css-clip-path.html	PASS
 svg/shapes/reftests/ellipse-auto-rx-percent-clip-path.html	PASS
 svg/shapes/reftests/ellipse-auto-rx-textpath.html	PASS
 svg/shapes/reftests/pathlength-001.svg	PASS
-svg/shapes/reftests/pathlength-002.svg	FAIL
-svg/shapes/reftests/pathlength-003.svg	FAIL
+svg/shapes/reftests/pathlength-002.svg	PASS
+svg/shapes/reftests/pathlength-003.svg	PASS
 svg/shapes/reftests/pathlength-004a.svg	PASS
 svg/shapes/reftests/pathlength-005.html	PASS
 svg/shapes/reftests/polygon-with-filtered-marker.html	PASS
@@ -32998,7 +32998,7 @@ svg/styling/css-var-on-length-attributes-06.html	PASS
 svg/styling/css-var-on-length-attributes-quirk.html	PASS
 svg/styling/cx-sibling-index-crash.html	PASS
 svg/styling/font-size-number-calc-crash.svg	PASS
-svg/styling/image-sizing-min-content.tentative.svg	FAIL
+svg/styling/image-sizing-min-content.tentative.svg	PASS
 svg/styling/nested-svg-sizing-auto.tentative.svg	PASS
 svg/styling/nested-svg-sizing-calc-size.tentative.svg	PASS
 svg/styling/nested-svg-sizing-calc.tentative.svg	PASS

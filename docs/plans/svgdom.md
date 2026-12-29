@@ -41,22 +41,7 @@ Fixed in this package:
 
 **`<tref>` to a text further down.** WebKit's `<tref>` hears of changes to the text it repeats through DOM mutation events, and those are off by default, in WebKitGTK as in Margen. So a `<tref>` that stands before its text stays empty, and one after it works. SVG 2 has dropped the element.
 
-**Failing tests of the SVG area**, 153 in all. The larger groups:
-
-| Tests | What is missing |
-|---:|---|
-| 23 | `link-parameters` and `param()`: CSS values passed into an SVG image |
-| 18 | The CSS property `d`. WebKit has it switched off by default, and Margen keeps WebKit's defaults |
-| 10 | SVG 2 text in lines: `inline-size`, `shape-inside`, and white space that depends on it |
-| 8 | A `<foreignObject>` is not a stacking context |
-| about 8 | `context-fill` and `context-stroke`: a marker or a `use` that takes the colour of what refers to it |
-| 7 | Gradients, patterns, markers and nested `use` in another file or in a `data:` URL |
-| 5 | Blending that should stop at the outermost `<svg>` |
-| 5 | An SVG image with a size of its own inside `<image>` with `preserveAspectRatio` |
-| 3 | The path command `B` (bearing), which no browser has. Left out by decision ([DECISIONS.md](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete)) |
-| 3 | `text-shadow` on SVG text |
-
-The rest are one or two tests each: `z-index` on SVG elements, `stroke-linejoin: arcs` and `miter-clip`, `::first-letter`, `overflow: auto` on `<svg>`, `#t=`. A few differ from their reference by the smoothing of an edge only.
+**Failing tests.** 120 web-platform-tests and 41 of WebKit's LayoutTests in `svg/`, each with its cause and owner in [svgdom-complete.md](svgdom-complete.md#every-failing-drawing-test). The largest groups are `link-parameters` (23), SVG 2 text in lines (11), `context-fill` and `context-stroke` (10), SVG files as images (10) and `<foreignObject>` (8).
 
 ### In the engine job
 
