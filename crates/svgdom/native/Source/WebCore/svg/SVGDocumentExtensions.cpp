@@ -65,7 +65,7 @@ std::optional<Path> SVGDocumentExtensions::resolveReferencePath(const String& ir
 {
     auto target = SVGURIReference::targetElementFromIRIString(iri, scope);
     if (RefPtr element = dynamicDowncast<SVGElement>(target.element); isAnyOf<SVGPathElement, SVGGeometryElement>(element))
-        return shapeElementPath(*element);
+        return outlineOfShapeElement(*element);
     return std::nullopt;
 }
 

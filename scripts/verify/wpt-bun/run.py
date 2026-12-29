@@ -51,7 +51,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts", "verify"))
 sys.path.insert(0, HERE)
 
 PAGE_TIMEOUT = 90.0   # seconds of real time for one page, the Bun process included
-INCLUDES = ["crates/loader/include", "crates/internal/margen-abi/include", "crates/domtree/webapi", "crates/markdom/webapi",
+INCLUDES = ["crates/loader/include", "crates/internal/margen-abi/include", "crates/domtree/webapi", "crates/markdom/webapi", "crates/svgdom/webapi",
             "crates/cssstyle/webapi", "crates/boxlayout/webapi", "crates/animtimeline/webapi", "crates/margen/include"]
 
 

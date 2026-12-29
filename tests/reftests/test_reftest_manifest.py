@@ -32,6 +32,14 @@ class ScanDirectoriesTest(unittest.TestCase):
         self.assertEqual([t for t in tests if not t.startswith(prefixes)], [])
 
 
+class ToleranceTest(unittest.TestCase):
+    def test_the_meta_element_may_have_a_prefix(self):
+        # As in svg/shapes/rect-03.svg.
+        for text in ('<meta name="fuzzy" content="0-54;0-100"/>', '<html:meta name="fuzzy" content="0-54;0-100"/>', '<h:meta content="0-54;0-100" name="fuzzy"/>'):
+            match = manifest.META_FUZZY.search(text) or manifest.META_FUZZY_REV.search(text)
+            self.assertEqual(match and match.group(1), "0-54;0-100", text)
+
+
 class NeedsScriptListTest(unittest.TestCase):
     def test_the_two_tests_of_the_gap_are_listed(self):
         listed = manifest.load_needs_script()

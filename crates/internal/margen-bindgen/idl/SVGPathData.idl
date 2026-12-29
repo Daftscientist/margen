@@ -1,0 +1,18 @@
+// The path data API of SVG 2 (https://svgwg.org/specs/paths/#InterfaceSVGPathData), which WebKit does not have. svgdom
+// implements it.
+
+// One command of path data: its letter and its numbers, `{ type: "L", values: [10, 20] }`.
+dictionary SVGPathSegment {
+    required DOMString type;
+    required sequence<unrestricted double> values;
+};
+
+dictionary SVGPathDataSettings {
+    boolean normalize = false;
+};
+
+partial interface SVGPathElement {
+    sequence<SVGPathSegment> getPathData(optional SVGPathDataSettings settings = {});
+    undefined setPathData(sequence<SVGPathSegment> pathData);
+    SVGPathSegment? getPathSegmentAtLength(float distance);
+};

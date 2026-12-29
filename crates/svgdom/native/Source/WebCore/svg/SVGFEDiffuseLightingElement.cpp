@@ -27,6 +27,7 @@
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGFELightElement.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
@@ -64,17 +65,17 @@ void SVGFEDiffuseLightingElement::attributeChanged(const QualifiedName& name, co
         Ref { m_in1 }->setBaseValInternal(newValue);
         break;
     case AttributeNames::surfaceScaleAttr:
-        m_surfaceScale->setBaseValInternal(newValue.toFloat());
+        m_surfaceScale->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
     case AttributeNames::diffuseConstantAttr:
-        m_diffuseConstant->setBaseValInternal(newValue.toFloat());
+        m_diffuseConstant->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
-    case AttributeNames::kernelUnitLengthAttr:
-        if (auto result = parseNumberOptionalNumber(newValue)) {
-            m_kernelUnitLengthX->setBaseValInternal(result->first);
-            m_kernelUnitLengthY->setBaseValInternal(result->second);
-        }
+    case AttributeNames::kernelUnitLengthAttr: {
+        auto [x, y] = numberPairOrInitialValue(newValue, 0);
+        m_kernelUnitLengthX->setBaseValInternal(x);
+        m_kernelUnitLengthY->setBaseValInternal(y);
         break;
+    }
     default:
         break;
     }

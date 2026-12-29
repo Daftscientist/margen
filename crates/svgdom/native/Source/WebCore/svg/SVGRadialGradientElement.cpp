@@ -171,8 +171,9 @@ bool SVGRadialGradientElement::collectGradientAttributes(RadialGradientAttribute
             if (processedGradients.contains(current))
                 break;
 
+            // As for a linear gradient: nothing to inherit from a gradient that cannot be painted with.
             if (!current->renderer())
-                return false;
+                break;
 
             setGradientAttributes(current, attributes, current->hasTagName(SVGNames::radialGradientTag));
             processedGradients.add(current);

@@ -32,6 +32,8 @@ namespace WebCore {
 
 class SVGPathSegList;
 class SVGPoint;
+struct SVGPathDataSettings;
+struct SVGPathSegment;
 
 class SVGPathElement final : public SVGGeometryElement {
     WTF_MAKE_TZONE_ALLOCATED(SVGPathElement);
@@ -92,6 +94,11 @@ public:
     float getTotalLength() const final;
     ExceptionOr<Ref<SVGPoint>> getPointAtLength(float distance) const final;
     unsigned getPathSegAtLength(float distance) const;
+
+    // The path data API of SVG 2. It reads and writes the `d` attribute, whatever an animation or the CSS property `d` say.
+    Vector<SVGPathSegment> getPathData(const SVGPathDataSettings&) const;
+    void setPathData(const Vector<SVGPathSegment>&);
+    std::optional<SVGPathSegment> getPathSegmentAtLength(float distance) const;
 
     FloatRect getBBox(StyleUpdateStrategy = StyleUpdateStrategy::Allow) final;
 

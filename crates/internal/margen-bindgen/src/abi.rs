@@ -108,6 +108,15 @@ pub fn c_in(t: &Ty, omittable: bool) -> String {
     }
 }
 
+/// The dictionaries that a function may return as null (`SVGPathSegment?`), with the C name of a string that every one of them
+/// has. The result struct of a null dictionary is all zeros, so this string is null there and nowhere else.
+pub const NULLABLE_RESULTS: &[(&str, &str)] = &[("SVGPathSegment", "type")];
+
+/// The string that says whether the returned dictionary `d` is null.
+pub fn null_mark(d: &str) -> &'static str {
+    NULLABLE_RESULTS.iter().find(|(name, _)| *name == d).map(|(_, member)| *member).expect("checked by `plan::make_function`")
+}
+
 /// The C type of a value returned to the caller (owned).
 pub fn c_out(t: &Ty) -> String {
     match t {

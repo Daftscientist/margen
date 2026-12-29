@@ -13,6 +13,7 @@ use alloc::vec::Vec;
 use alloc::{format, vec};
 use super::dom::*;
 use super::html::*;
+use super::svg::*;
 
 /// The C declarations of `margen/cssom.h`.
 #[allow(non_camel_case_types, non_snake_case, dead_code, clippy::all)]
@@ -20,6 +21,7 @@ pub mod ffi {
     pub use super::super::runtime::ffi::*;
     pub use super::super::dom::ffi::*;
     pub use super::super::html::ffi::*;
+    pub use super::super::svg::ffi::*;
     use core::ffi::c_void;
 
     #[repr(C)]
@@ -467,6 +469,8 @@ pub mod ffi {
         pub fn margen_media_list_delete_medium(self_: *mut margen_media_list, old_medium: margen_str) -> margen_status;
         pub fn margen_media_list_append_medium(self_: *mut margen_media_list, new_medium: margen_str) -> margen_status;
         pub fn margen_processing_instruction_sheet(self_: *mut margen_processing_instruction) -> *mut margen_style_sheet;
+        pub fn margen_svg_element_style(self_: *mut margen_svg_element) -> *mut margen_css_style_properties;
+        pub fn margen_svg_style_element_sheet(self_: *mut margen_svg_style_element) -> *mut margen_css_style_sheet;
         pub fn margen_shadow_root_style_sheets(self_: *mut margen_shadow_root) -> *mut margen_style_sheet_list;
         pub fn margen_style_sheet_type(self_: *mut margen_style_sheet) -> margen_string;
         pub fn margen_style_sheet_href(self_: *mut margen_style_sheet) -> margen_string;
@@ -4204,6 +4208,42 @@ impl ProcessingInstructionCssom for ProcessingInstruction {
         unsafe {
             let result = ffi::margen_processing_instruction_sheet(self.as_raw());
             StyleSheet::from_owned(result)
+        }
+    }
+
+}
+
+/// Members of `SVGElement` exported by the `cssom` group (crate `cssstyle`); the type itself is in the `svg` group.
+/// Bring this trait into scope (`use ...::cssom::*`) to call them.
+pub trait SvgElementCssom {
+    /// `SVGElement.attribute CSSStyleProperties style; (getter)`
+    fn style(&self) -> CssStyleProperties;
+
+}
+
+impl SvgElementCssom for SvgElement {
+    fn style(&self) -> CssStyleProperties {
+        unsafe {
+            let result = ffi::margen_svg_element_style(self.as_raw());
+            CssStyleProperties::from_owned(result).expect("the engine returned null for a non-nullable object")
+        }
+    }
+
+}
+
+/// Members of `SVGStyleElement` exported by the `cssom` group (crate `cssstyle`); the type itself is in the `svg` group.
+/// Bring this trait into scope (`use ...::cssom::*`) to call them.
+pub trait SvgStyleElementCssom {
+    /// `SVGStyleElement.attribute CSSStyleSheet? sheet; (getter)`
+    fn sheet(&self) -> Option<CssStyleSheet>;
+
+}
+
+impl SvgStyleElementCssom for SvgStyleElement {
+    fn sheet(&self) -> Option<CssStyleSheet> {
+        unsafe {
+            let result = ffi::margen_svg_style_element_sheet(self.as_raw());
+            CssStyleSheet::from_owned(result)
         }
     }
 

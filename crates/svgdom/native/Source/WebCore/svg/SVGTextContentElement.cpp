@@ -31,6 +31,7 @@
 #include "LegacyRenderSVGResource.h"
 #include "RenderObjectInlines.h"
 #include "RenderSVGText.h"
+#include "SVGAttributeValues.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
 #include "SVGParsingError.h"
@@ -163,9 +164,7 @@ void SVGTextContentElement::attributeChanged(const QualifiedName& name, const At
     auto parseError = SVGParsingError::None;
 
     if (name == SVGNames::lengthAdjustAttr) {
-        auto propertyValue = SVGPropertyTraits<SVGLengthAdjustType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            m_lengthAdjust->setBaseValInternal<SVGLengthAdjustType>(propertyValue);
+        m_lengthAdjust->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGLengthAdjustSpacing));
     } else if (name == SVGNames::textLengthAttr)
         m_textLength->setBaseValInternal(SVGLengthValue::construct(SVGLengthMode::Other, newValue, parseError, SVGLengthNegativeValuesMode::Forbid));
 

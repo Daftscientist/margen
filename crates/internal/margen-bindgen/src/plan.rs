@@ -219,6 +219,25 @@ const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
     ("Range", &["getClientRects", "getBoundingClientRect"], Geometry::RenderTree("the Layout engine does not answer the rectangles of a range")),
     ("Document", &["elementFromPoint", "elementsFromPoint", "caretPositionFromPoint"], Geometry::HitTest),
     ("ShadowRoot", &["elementFromPoint", "elementsFromPoint"], Geometry::HitTest),
+    // SVG. The length of a shape and a point on it come from its attributes and its style (SVGGeometryElement), without
+    // layout.
+    ("SVGGraphicsElement", &["getBBox", "getCTM", "getScreenCTM"], Geometry::Layout),
+    (
+        "SVGTextContentElement",
+        &[
+            "getNumberOfChars",
+            "getComputedTextLength",
+            "getSubStringLength",
+            "getStartPositionOfChar",
+            "getEndPositionOfChar",
+            "getExtentOfChar",
+            "getRotationOfChar",
+            "getCharNumAtPosition",
+        ],
+        Geometry::Layout,
+    ),
+    ("SVGSVGElement", &["getIntersectionList", "getEnclosureList", "checkIntersection", "checkEnclosure"], Geometry::Layout),
+    ("SVGGeometryElement", &["isPointInFill", "isPointInStroke"], Geometry::RenderTree("what is inside a shape is known to the painting code only")),
 ];
 
 /// `scrollTop` and `scrollLeft` can be read (0: nothing is scrolled) but not set.
@@ -257,7 +276,30 @@ const NOT_IN_ENGINE: &[(&str, &str, &str)] = &[
     ("Document", "queryCommandState", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
     ("Document", "queryCommandSupported", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
     ("Document", "queryCommandValue", "editing commands need a page's editor (DocumentPageRuntime.cpp, not in the engine)"),
+    // The clock of SVG's own animations (SMIL), which do not run (docs/STUBS.md, "SVG drawing").
+    ("SVGSVGElement", "pauseAnimations", NO_SMIL),
+    ("SVGSVGElement", "unpauseAnimations", NO_SMIL),
+    ("SVGSVGElement", "animationsPaused", NO_SMIL),
+    ("SVGSVGElement", "getCurrentTime", NO_SMIL),
+    ("SVGSVGElement", "setCurrentTime", NO_SMIL),
+    ("SVGAnimationElement", "getStartTime", NO_SMIL),
+    ("SVGAnimationElement", "getCurrentTime", NO_SMIL),
+    ("SVGAnimationElement", "getSimpleDuration", NO_SMIL),
+    ("SVGScriptElement", "async", "scripts do not run, so nothing says when one would; the content attribute can be read"),
+    ("SVGAnimationElement", "beginElement", NO_SMIL),
+    ("SVGAnimationElement", "beginElementAt", NO_SMIL),
+    ("SVGAnimationElement", "endElement", NO_SMIL),
+    ("SVGAnimationElement", "endElementAt", NO_SMIL),
+    // Members of SVG 1.1 that SVG 2 took out. They go with interfaces that this API does not have either: SVGPathSeg,
+    // SVGViewSpec, SVGFontElement and SVGTRefElement (docs/DECISIONS.md, "The SVG DOM is complete").
+    ("SVGPathElement", "getPathSegAtLength", GONE_IN_SVG_2),
+    ("SVGSVGElement", "currentView", GONE_IN_SVG_2),
+    ("SVGSVGElement", "useCurrentView", GONE_IN_SVG_2),
 ];
+
+const GONE_IN_SVG_2: &str = "SVG 2 removed it, and browsers do not have it";
+
+const NO_SMIL: &str = "SVG's own animations (SMIL) do not run in Margen, so they have no clock";
 
 /// Attributes whose getter the engine implements but whose setter it does not, for the same reason as NOT_IN_ENGINE:
 /// only the getter is generated.
@@ -622,7 +664,9 @@ fn content_attribute(iface: &str, ext: &ExtAttrs, attr: &str, setter: bool) -> O
         name = attr.to_lowercase();
     }
     let name = name.replace('-', "_");
-    let ns = if iface.starts_with("SVG") { "SVGNames" } else { "HTMLNames" };
+    // The attributes of links and of fetching are HTML's, in the elements of SVG too.
+    const NAMES_OF_HTML: &[&str] = &["crossorigin", "download", "fetchpriority", "ping", "referrerpolicy"];
+    let ns = if iface.starts_with("SVG") && !NAMES_OF_HTML.contains(&name.as_str()) { "SVGNames" } else { "HTMLNames" };
     Some(format!("WebCore::{ns}::{name}Attr"))
 }
 
@@ -659,6 +703,9 @@ fn make_function(
     crate::abi::supported(&ret_ty, true)?;
     group = group.max(types::group_of(m, &ret_ty));
     if let Ty::Dictionary(d) = ret_ty.inner() {
+        if ret_ty.is_nullable() && !crate::abi::NULLABLE_RESULTS.iter().any(|(name, _)| name == d) {
+            return Err(Skip::new(SkipKind::NotExposed, format!("returns {d} or null, and nothing in the struct says which")));
+        }
         if let Some(s) = types::dictionary_unbindable(m, d) {
             return Err(s);
         }
@@ -800,7 +847,12 @@ fn make_function(
                         Call::Method { name: func, implemented_by: None, leading }
                     }
                     None => {
-                        let name = if setter { format!("set{}", naming::wk_ucfirst(&base_name)) } else { naming::wk_lcfirst(&base_name) };
+                        let name = match ty.inner() {
+                            _ if setter => format!("set{}", naming::wk_ucfirst(&base_name)),
+                            // `x()` of an SVG element is the value of the attribute, `xAnimated()` the object that holds it.
+                            Ty::Interface(n) if n.starts_with("SVGAnimated") => format!("{}Animated", naming::wk_lcfirst(&base_name)),
+                            _ => naming::wk_lcfirst(&base_name),
+                        };
                         if is_static {
                             Call::Static { class: m.cpp_class(iface), name }
                         } else {
@@ -892,15 +944,25 @@ pub fn check_callback(m: &Model, name: &str) -> Result<(), Skip> {
 /// C names the ABI uses for types and per-type helper functions; no member function may take one of them.
 fn reserved_names(m: &Model) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
-    let names = m.interfaces.keys().chain(m.dictionaries.keys()).chain(m.enums.keys()).chain(m.callbacks.keys()).chain(m.typedefs.keys());
-    for n in names {
-        let base = format!("margen_{}", naming::snake(n));
-        for suffix in
-            ["", "_slice", "_array", "_array_free", "_result", "_result_clear", "_tag", "_fn", "_release", "_retain", "_downcast", "_default", "_clear"]
-        {
-            out.insert(format!("{base}{suffix}"));
+    let mut reserve = |name: &str, suffixes: &[&str]| {
+        let base = format!("margen_{}", naming::snake(name));
+        out.extend(suffixes.iter().map(|suffix| format!("{base}{suffix}")));
+        out.insert(format!("margen_optional_{}", naming::snake(name)));
+    };
+    // What the headers define for an interface. SVG has members called `result` and `clear` (`SVGFEBlendElement.result`,
+    // `SVGLengthList.clear()`), which are free: only dictionaries, unions and the like have functions of those names. The other
+    // interfaces were published with them reserved (`margen_document_clear_member`), and a published name stays.
+    for name in m.interfaces.keys() {
+        reserve(name, &["", "_slice", "_array", "_array_free", "_release", "_retain", "_downcast"]);
+        if !name.starts_with("SVG") {
+            reserve(name, &["_result", "_result_clear", "_tag", "_fn", "_default", "_clear"]);
         }
-        out.insert(format!("margen_optional_{}", naming::snake(n)));
+    }
+    for name in m.dictionaries.keys().chain(m.enums.keys()).chain(m.callbacks.keys()).chain(m.typedefs.keys()) {
+        reserve(
+            name,
+            &["", "_slice", "_array", "_array_free", "_result", "_result_clear", "_tag", "_fn", "_release", "_retain", "_downcast", "_default", "_clear"],
+        );
     }
     out
 }

@@ -44,6 +44,7 @@
 #include "SVGPathFromElement.h"
 #include "SVGResources.h"
 #include "SVGSVGElement.h"
+#include "SVGShapePath.h"
 #include "SVGURIReference.h"
 #include "SVGVisitedRendererTracking.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -229,12 +230,12 @@ bool LegacyRenderSVGShape::isPointInStroke(const FloatPoint& point)
 
 float LegacyRenderSVGShape::getTotalLength() const
 {
-    return hasPath() ? path().length() : createPath()->length();
+    return hasPath() ? path().length() : outlineOfShapeElement(protect(graphicsElement())).length();
 }
 
 FloatPoint LegacyRenderSVGShape::getPointAtLength(float distance) const
 {
-    return hasPath() ? path().pointAtLength(distance) : createPath()->pointAtLength(distance);
+    return hasPath() ? path().pointAtLength(distance) : outlineOfShapeElement(protect(graphicsElement())).pointAtLength(distance);
 }
 
 bool LegacyRenderSVGShape::nodeAtFloatPoint(const HitTestRequest& request, HitTestResult& result, const FloatPoint& pointInParent, HitTestAction hitTestAction)

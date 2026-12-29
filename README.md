@@ -22,9 +22,9 @@
   <a href="LICENSE.md"><img alt="Licence: per file, MIT OR Apache-2.0 for Margen's own code" src="https://img.shields.io/badge/license-per_file%3B_MIT_OR_Apache--2.0_for_our_own_code-536F0A?labelColor=181B17"></a>
   <br>
   <!-- wpt-badge:begin -->
-  <a href="#web-platform-tests-results"><img alt="WPT conformance 93.7%: 33,061 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-93.7%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT script tests 81.0%: 262,491 of 324,050 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-81.0%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 78.7%: 32,737 of 41,578 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.7%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT conformance 93.8%: 33,077 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-93.8%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT script tests 81.6%: 264,500 of 324,289 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-81.6%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 78.7%: 32,742 of 41,578 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-78.7%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -141,29 +141,29 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 <!-- wpt-results:begin -->
 Two results, which test different things and are not added together:
 
-- **Engine tests: 33,061 of 35,268 pass (93.7%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
-- **Script tests: 262,491 of 324,050 pass (81.0%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 61,559 that do not pass, grouped by their messages: the Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points (30%); an interface or member is not in the C interface yet (29%); the engine gave another answer than the test expects (24%); an animation or a transition gives another answer than the test expects (11%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
+- **Engine tests: 33,077 of 35,268 pass (93.8%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
+- **Script tests: 264,500 of 324,289 pass (81.6%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 59,789 that do not pass, grouped by their messages: the Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points (31%); an interface or member is not in the C interface yet (27%); the engine gave another answer than the test expects (24%); an animation or a transition gives another answer than the test expects (11%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
 
 **Coverage** is one figure for both: the share of the applicable test files that are enrolled in either. The applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)). All three are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
 
 | Area | Engine tests passing | Conformance | Script tests passing | Share | Test files enrolled | Coverage |
 |---|---:|---:|---:|---:|---:|---:|
 | HTML parsing and serialization | 1,960 of 1,960 | 100.0% | 3,274 of 5,673 | 57.7% | 321 of 554 | 57.9% |
-| DOM | 967 of 967 | 100.0% | 57,222 of 66,840 | 85.6% | 828 of 1,257 | 65.9% |
-| HTML elements and rendering | 387 of 463 | 83.6% | 74,848 of 85,527 | 87.5% | 1,848 of 2,666 | 69.3% |
+| DOM | 967 of 967 | 100.0% | 57,227 of 66,840 | 85.6% | 828 of 1,257 | 65.9% |
+| HTML elements and rendering | 387 of 463 | 83.6% | 74,850 of 85,527 | 87.5% | 1,848 of 2,666 | 69.3% |
 | CSS selectors | 507 of 549 | 92.3% | 5,470 of 5,929 | 92.3% | 682 of 1,127 | 60.5% |
 | CSS cascade, values and syntax | 631 of 675 | 93.5% | 12,358 of 17,629 | 70.1% | 1,537 of 1,860 | 82.6% |
-| CSS block and inline layout | 10,287 of 10,914 | 94.3% | 25,161 of 33,662 | 74.7% | 9,822 of 11,569 | 84.9% |
+| CSS block and inline layout | 10,287 of 10,914 | 94.3% | 25,165 of 33,662 | 74.8% | 9,822 of 11,569 | 84.9% |
 | CSS flexbox, grid, tables and columns | 5,605 of 6,198 | 90.4% | 12,537 of 23,334 | 53.7% | 6,422 of 7,149 | 89.8% |
 | CSS text and fonts | 4,611 of 5,044 | 91.4% | 11,897 of 13,653 | 87.1% | 4,153 of 4,526 | 91.8% |
-| CSS painting and effects | 4,393 of 4,650 | 94.5% | 48,667 of 52,828 | 92.1% | 4,186 of 5,934 | 70.5% |
-| Animations and transitions | 2,732 of 2,741 | 99.7% | 6,769 of 8,684 | 77.9% | 940 of 1,754 | 53.6% |
+| CSS painting and effects | 4,400 of 4,650 | 94.6% | 48,729 of 52,828 | 92.2% | 4,186 of 5,934 | 70.5% |
+| Animations and transitions | 2,732 of 2,741 | 99.7% | 6,776 of 8,684 | 78.0% | 940 of 1,754 | 53.6% |
 | CSSOM and CSSOM View | none | n/a | 2,820 of 5,022 | 56.2% | 514 of 968 | 53.1% |
-| SVG | 949 of 1,075 | 88.3% | 829 of 3,470 | 23.9% | 986 of 1,221 | 80.8% |
+| SVG | 958 of 1,075 | 89.1% | 2,758 of 3,709 | 74.4% | 991 of 1,221 | 81.2% |
 | Events, selection and observers | none | n/a | 566 of 1,664 | 34.0% | 411 of 835 | 49.2% |
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
 | Loading of style sheets, fonts and images | none | n/a | 72 of 134 | 53.7% | 54 of 90 | 60.0% |
-| **All** | **33,061 of 35,268** | **93.7%** | **262,491 of 324,050** | **81.0%** | **32,737 of 41,578** | **78.7%** |
+| **All** | **33,077 of 35,268** | **93.8%** | **264,500 of 324,289** | **81.6%** | **32,742 of 41,578** | **78.7%** |
 
 Measured on 2026-12-29 at commit [`d18fb32e`](https://github.com/Daftscientist/margen/commit/d18fb32ebddc5bad12101311bd4585b24d9c9089), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -186,12 +186,12 @@ Measured on 2026-12-29 at commit [`d18fb32e`](https://github.com/Daftscientist/m
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|
-| Python | 9,802 | 9,882,537 | 6,588 | 798,437 | 0 | 0 |
-| Rust | 9,802 | 9,882,537 | 6,588 | 798,437 | 0 | 0 |
-| C | 9,802 | 9,882,537 | 6,588 | 798,437 | 0 | 0 |
-| C++ | 9,802 | 9,882,537 | 6,588 | 798,437 | 0 | 0 |
+| Python | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
+| Rust | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
+| C | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
+| C++ | 9,808 | 9,906,388 | 6,609 | 797,834 | 0 | 0 |
 
-Replayed on 2026-12-29 at commit [`7e914dd7`](https://github.com/Daftscientist/margen/commit/7e914dd78dc546779fdd0109931cf51036c9c65e) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,650 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`87349270`](https://github.com/Daftscientist/margen/commit/87349270e4f4820a17d74aefb64bee3b3e30fca3) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,804 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).
@@ -199,8 +199,8 @@ Replayed on 2026-12-29 at commit [`7e914dd7`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,353 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C353-536F0A?labelColor=181B17">
-  <img alt="1,317,084 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C317%2C084-536F0A?labelColor=181B17">
+  <img alt="1,375 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C375-536F0A?labelColor=181B17">
+  <img alt="1,333,922 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C333%2C922-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
