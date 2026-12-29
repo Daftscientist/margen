@@ -154,18 +154,50 @@ constexpr void tryToCarryForwardMissingForAnalogousSetComponent(ColorComponents<
         output[IndexInOutput] = std::numeric_limits<float>::quiet_NaN();
 }
 
-// Performs color space conversion followed by carrying forward missing components
+template<typename ColorType> concept HasPowerlessHue = requires(ColorComponents<float, 4> components) {
+    { ColorType::Model::isAchromatic(components) } -> std::same_as<bool>;
+};
+
+// Utility to make the hue of `output` missing when it is powerless there, or was in `input`. The saturation or chroma is
+// set to 0 with it: what a conversion of a gray leaves there is a rounding error.
+// https://drafts.csswg.org/css-color-4/#powerless
+template<typename Output, typename Input>
+constexpr void makePowerlessHueMissing(const ColorComponents<float, 4>& resolvedInput, ColorComponents<float, 4>& output)
+{
+    if constexpr (HasPowerlessHue<Output>) {
+        bool isAchromatic = Output::Model::isAchromatic(output);
+        if constexpr (HasPowerlessHue<Input>)
+            isAchromatic |= Input::Model::isAchromatic(resolvedInput);
+        if (!isAchromatic)
+            return;
+        for (unsigned i = 0; i < 3; ++i) {
+            if (Output::Model::componentInfo[i].category == ColorComponentCategory::Hue)
+                output[i] = std::numeric_limits<float>::quiet_NaN();
+            else if (Output::Model::componentInfo[i].category == ColorComponentCategory::Colorfulness)
+                output[i] = 0;
+        }
+    }
+}
+
+// Performs color space conversion, makes a powerless hue missing, and carries forward missing components
 // from `Input` for analogous components in `Output` as described by CSS Color 4
 // § 12. Color Interpolation, https://drafts.csswg.org/css-color-4/#interpolation.
 template<typename Output, typename Input> Output convertColorCarryingForwardMissing(const Input& color)
 {
     if constexpr (std::is_same_v<Input, Output>)
         return convertColor<Output>(color);
-    else if constexpr (std::is_same_v<typename Input::ComponentType, uint8_t> || std::is_same_v<typename Output::ComponentType, uint8_t>)
+    else if constexpr (std::is_same_v<typename Output::ComponentType, uint8_t>)
         return convertColor<Output>(color);
-    else {
+    else if constexpr (std::is_same_v<typename Input::ComponentType, uint8_t>) {
+        // The components of an 8-bit color are never missing.
+        auto output = asColorComponents(convertColor<Output>(color).unresolved());
+        makePowerlessHueMissing<Output, ExtendedSRGBA<float>>({ }, output);
+        return makeFromComponents<Output>(output);
+    } else {
         auto input = asColorComponents(color.unresolved());
         auto output = asColorComponents(convertColor<Output>(color).unresolved());
+
+        makePowerlessHueMissing<Output, Input>(asColorComponents(color.resolved()), output);
 
         if constexpr (hasAnalogousSet<Output, Input>()) {
             if (areAllAnalogousSetComponentsMissing<Output, Input>(input)) {

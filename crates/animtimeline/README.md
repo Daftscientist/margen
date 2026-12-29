@@ -61,7 +61,7 @@ cargo test -p animtimeline
 
 **Planned:**
 
-- Animations that need boxes: transforms with percentages (they resolve against a zero-sized box today), scroll and view timelines (inactive today because nothing is a scroll container), and animations on a compositing layer. These come with `rendertree` and a crate that composites.
+- Animations that need boxes: transforms with percentages (they resolve against a zero-sized box today), scroll and view timelines (inactive today because nothing is a scroll container), and animations on a compositing layer. These need boxes from layout, which this crate does not read, and a crate that composites.
 - Animations of pseudo-elements without a box of their own, such as `::selection`: their style is worked out only when it is read. Those of `::before`, `::after` and `::marker` move with their element.
 - Telling your program when to call `update` beyond `needs_update`: the frame rate of animations is not exposed yet.
 

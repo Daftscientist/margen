@@ -90,7 +90,7 @@ gh workflow run release.yml --ref <branch>
 
 The run's summary has one line per step, and its `release` artifact holds the files a release would publish. The job may read the repository but not write to it, and it logs in to no registry that packages are published to.
 
-With a [Depot](BUILDING.md#depot-optional) account, the same steps run from a checkout:
+With the [optional remote builder](BUILDING.md#depot-optional), the same steps run from a checkout:
 
 ```bash
 distribution/dry-run            # builds, packs and tries everything; publishes nothing

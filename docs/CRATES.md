@@ -52,7 +52,7 @@ Margen is a pipeline. Pick the step you want to stop at; the crates before it co
 
 | Crate | Takes | Gives |
 |---|---|---|
-| [`margen`](../crates/margen/README.md) | HTML, a base URL, the settings of a browser window and the engines you list | A `Window` with the web's own API (the DOM, the HTML elements, computed styles, the geometry of elements, animations) in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. The `Style`, `Layout` and `Animations` engines work; the output functions are planned |
+| [`margen`](../crates/margen/README.md) | HTML, a base URL, the settings of a browser window and the engines you list | A `Window` with the web's own API (the DOM, the HTML elements, computed styles, the geometry of elements, animations) in Rust, and `libmargen`, the one C library that C, C++, Python and Bun load. The `Style`, `Layout`, `Animations` and `Load` engines work; the output functions are planned |
 
 Several of these do only the first part of their job so far; the [Status](STATUS.md) table says which.
 

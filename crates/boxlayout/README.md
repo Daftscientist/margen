@@ -93,7 +93,7 @@ It reports `LayoutError::Unsupported`, naming the element, for what needs anothe
 - A floating box whose `shape-outside` is an image: the shape comes from the painter. Other shapes work.
 - `content-visibility: auto`: only a page knows what is on the screen, and so whose content is left out. (`content-visibility: hidden` works: the element is laid out as if it were empty, and its content has no geometry.)
 
-It loads no images, so an `<img>` has the size its style and attributes give it. The viewport has no scrollbars and nothing is scrolled. Margen has no `<canvas>`, `<iframe>`, `<video>` or plugins; they show their fallback content.
+The crate loads no images itself, so an `<img>` has the size its style and attributes give it, unless the program that owns the document loads images, as a `Window` with the `Load` engine does. The viewport has no scrollbars and nothing is scrolled. Margen has no `<canvas>`, `<iframe>`, `<video>` or plugins; they show their fallback content.
 
 **`layout()` works today** for block containers with margin collapsing, inline content, floats, relative, absolute and fixed positioning, tables without captions, `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`. Anything else (flex, grid, columns, captions, inline tables, form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an inline box) is reported as `LayoutError::Unsupported`. Every call lays out the whole document.
 

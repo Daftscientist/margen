@@ -1954,12 +1954,14 @@ inline bool PropertyParserCustom::consumeWebkitPerspectiveShorthand(CSSParserTok
         return range.atEnd();
     }
 
-    if (auto perspective = CSSPrimitiveValueResolver<Number<Nonnegative>>::consumeAndResolve(range, state)) {
-        result.addPropertyForCurrentShorthand(state, CSSPropertyPerspective, WTF::move(perspective));
-        return range.atEnd();
-    }
+    // A number without a unit is in pixels, and is kept as pixels: `perspective` itself takes no number. calc() needs a unit.
+    auto& token = range.peek();
+    if (token.type() != NumberToken || token.numericValue() < 0)
+        return false;
 
-    return false;
+    auto pixels = range.consumeIncludingWhitespace().numericValue();
+    result.addPropertyForCurrentShorthand(state, CSSPropertyPerspective, CSSPrimitiveValue::create(pixels, CSSUnitType::CSS_PX));
+    return range.atEnd();
 }
 
 inline bool PropertyParserCustom::consumeOffsetShorthand(CSSParserTokenRange& range, PropertyParserState& state, const StylePropertyShorthand&, PropertyParserResult& result)

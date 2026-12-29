@@ -83,7 +83,7 @@ char* margen_css_parse_declarations(const char* css, size_t len, size_t* out_len
 char* margen_css_parse_selector_list(const char* css, size_t len, size_t* out_len);
 
 /*
- * Parse a style sheet and describe its top-level rules.
+ * Parse a style sheet and describe its rules, as one list: a rule, then the rules inside it (margen_css_rules_depth()), then the next.
  *
  * WebKit's StyleSheetContents keeps four groups: leading @layer statements, @import rules, @namespace rules, then every other rule. Their
  * concatenation (ruleCount()/ruleAt()) is the sheet's rule list in source order, which the parser's placement rules guarantee: a valid @import comes only
@@ -97,10 +97,14 @@ size_t margen_css_rules_len(const margen_css_rules* rules);
 
 uint32_t margen_css_rules_type(const margen_css_rules* rules, size_t index);
 
+/* How many rules rule `index` is inside of: 0 for a rule of the sheet itself. */
+uint32_t margen_css_rules_depth(const margen_css_rules* rules, size_t index);
+
 const char* margen_css_rules_selector(const margen_css_rules* rules, size_t index, size_t* len);
 
 const char* margen_css_rules_declarations(const margen_css_rules* rules, size_t index, size_t* len);
 
+/* `field`: 0 the URL of an @import, 1 the prefix and 2 the URI of an @namespace, 3 the prelude of an at-rule. */
 const char* margen_css_rules_field(const margen_css_rules* rules, size_t index, uint32_t field, size_t* len);
 
 /*

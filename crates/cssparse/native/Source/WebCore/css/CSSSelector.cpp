@@ -223,7 +223,7 @@ SelectorSpecificity simpleSelectorSpecificity(const CSSSelector& simpleSelector,
         case CSSSelector::PseudoElement::ViewTransitionOld:
             ASSERT(simpleSelector.stringList() && simpleSelector.stringList()->size());
             // Standalone universal selector gets 0 specificity.
-            if (simpleSelector.stringList()->first() == starAtom() && simpleSelector.stringList()->size() == 1)
+            if (simpleSelector.stringList()->first() == starAtom() && !simpleSelector.nameIsEscapedStar() && simpleSelector.stringList()->size() == 1)
                 return 0;
             break;
         default:
@@ -606,7 +606,12 @@ String CSSSelector::selectorText(StringView separator, StringView rightSide) con
 
                 builder.append("::"_s, selector->serializingValue(), '(',
                     interleave(*selector->stringList(), [&](auto& builder, auto& nameOrClass) {
-                        serializeIdentifierOrStar(nameOrClass, builder);
+                        // Only the name of a view transition can be the universal selector: any other star was escaped.
+                        bool canBeUniversal = selector->pseudoElement() != PseudoElement::Highlight && &nameOrClass == &selector->stringList()->first();
+                        if (canBeUniversal && !selector->nameIsEscapedStar())
+                            serializeIdentifierOrStar(nameOrClass, builder);
+                        else
+                            serializeIdentifier(builder, nameOrClass);
                     }, '.'),
                 ')');
                 break;

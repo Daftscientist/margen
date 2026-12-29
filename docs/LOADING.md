@@ -300,6 +300,7 @@ Not yet:
   containment, vertical text, a keyword such as `stretch`, or a percentage height in a block whose own height is neither
   `auto` nor a plain length, and when the image is an SVG file with a `viewBox` but no `width` or `height`. Give the image
   both sizes to lay such a page out.
+- **Lazy images.** An image with `loading="lazy"` is asked for at once, like any other.
 - **Cookies and credentials.** Requests carry no cookies; a hook that needs them adds its own headers.
 - **Node.** `Load` is for Bun; under Node it throws a `NotSupportedError`.
 
