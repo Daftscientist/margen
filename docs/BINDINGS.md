@@ -175,7 +175,7 @@ void margen_mutation_observer_init_default(margen_mutation_observer_init* out);
 - **Members without a default** (and not `required`) can be absent. Handles, strings and sequences use their null form; numbers, booleans and enumerations get a `has_<member>` flag in front of the value.
 - **`required` members** are plain fields that must be filled.
 - **Dictionaries passed in** are borrowed: the strings, handles and slices inside point to caller memory for the duration of the call.
-- **Dictionaries returned** (rare: Web Animations' `getTiming()` and `getComputedTiming()`) use a second struct, `margen_<dict>_result`, whose strings and handles are owned; `margen_<dict>_result_clear` releases them.
+- **Dictionaries returned** (rare: Web Animations' `getTiming()` and `getComputedTiming()`) use a second struct, `margen_<dict>_result`, whose strings and handles are owned; `margen_<dict>_result_clear` releases them. Where the IDL says that the result can be null (`getPathSegmentAtLength()`), a null dictionary is a struct of zeros: a string that every one of these dictionaries has, such as `type`, has a null `data` there. The other languages return their own null.
 
 ## 6. Sequences and frozen arrays
 
@@ -388,7 +388,7 @@ WebKit's IDL carries about 130 extended attributes. Most exist for the JavaScrip
 
 **C.** Everything starts with `margen_` (types and functions) or `MARGEN_` (macros and enumeration values).
 
-- Interface `HTMLInputElement` becomes `margen_html_input_element`. Names are split into words at case changes, keeping acronyms together (`HTMLInputElement` is `html` `input` `element`, `getBoundingClientRect` is `get` `bounding` `client` `rect`, `innerHTML` is `inner` `html`, `baseURI` is `base` `uri`), then joined with `_` in lower case.
+- Interface `HTMLInputElement` becomes `margen_html_input_element`. Names are split into words at case changes, keeping acronyms together (`HTMLInputElement` is `html` `input` `element`, `getBoundingClientRect` is `get` `bounding` `client` `rect`, `innerHTML` is `inner` `html`, `baseURI` is `base` `uri`). `SVG` at the start is always a word of its own (`SVGFEBlendElement` is `svg` `fe` `blend` `element`). The words are then joined with `_` in lower case.
 - Members: `margen_<interface>_<member>`: `margen_element_get_bounding_client_rect`, `margen_dom_token_list_add`, `margen_node_first_child`.
 - Constants: `MARGEN_<INTERFACE>_<CONSTANT>`: `MARGEN_NODE_ELEMENT_NODE`, including the constants of callback interfaces (`MARGEN_NODE_FILTER_SHOW_ELEMENT`).
 - The name is the one the web sees: WebKit's `[InterfaceName=...]` wins over the IDL name, so WebKit's `WebAnimation` is `margen_animation` (`Animation` in Rust), `DOMSelection` is `margen_selection` and the `DOMCSSNamespace` namespace is `margen_css`.
@@ -406,6 +406,7 @@ WebKit's IDL carries about 130 extended attributes. Most exist for the JavaScrip
 | (shared) | `margen/common.h` | `domtree` | Number and boolean lists, with `glue/runtime.cpp` (exceptions to status codes) |
 | `dom` | `margen/dom.h` | `domtree` | DOM core: `EventTarget`, `Event`, `CustomEvent`, `Node`, `Document`, `DocumentFragment`, `ShadowRoot`, `Element`, `Attr`, `CharacterData`, `Text`, `Comment`, `CDATASection`, `ProcessingInstruction`, `DocumentType`, `NodeList`, `HTMLCollection`, `NamedNodeMap`, `DOMTokenList`, `DOMImplementation`, `NodeIterator`, `TreeWalker`, `NodeFilter`, `AbortController`, `AbortSignal`, `MutationObserver`, `MutationRecord`, `AbstractRange`, `Range`, `StaticRange`, `UIEvent`, `MouseEvent`, `WheelEvent`, `KeyboardEvent`, `FocusEvent`, `CompositionEvent`, `CommandEvent`, ARIA reflection, and the mixins they include |
 | `html` | `margen/html.h` | `markdom` | HTML element interfaces including forms and inputs, `ValidityState`, `HTMLFormControlsCollection`, `HTMLOptionsCollection`, `RadioNodeList`, `DOMStringMap`, the HTML parts of `Document` |
+| `svg` | `margen/svg.h` | `svgdom` | The SVG DOM: `SVGElement` and the interface of every SVG element, the animated attributes (`SVGAnimatedLength`, `SVGAnimatedTransformList` and the others) and their values, `SVGMatrix`, `SVGPoint`, `SVGPathSegment`, `document.rootElement` |
 | `cssom` | `margen/cssom.h` | `cssstyle` | `CSSStyleDeclaration`, `CSSStyleProperties`, `CSSStyleSheet`, `StyleSheet`, `StyleSheetList`, `MediaList`, `CSSRuleList` and the `CSSRule` family, `CSS` namespace, `element.style`, `document.styleSheets`, `getComputedStyle`-style members on nodes |
 | `web_animations` | `margen/web_animations.h` | `animtimeline` | `Animation`, `KeyframeEffect`, `AnimationEffect`, timelines, `CSSAnimation`, `CSSTransition`, animation events, `element.animate`, `getAnimations` |
 | `cssom_view` | `margen/cssom_view.h` | `boxlayout` | `DOMRect`, `DOMRectReadOnly`, `DOMRectList`, `DOMPoint`, `DOMQuad`, `DOMMatrix`, element geometry (`getBoundingClientRect`, `getClientRects`, `offset*`, `client*`, `scroll*`), scrolling operations, `elementFromPoint` |
@@ -420,7 +421,7 @@ WebKit's IDL carries about 130 extended attributes. Most exist for the JavaScrip
 
 **Handle types are declared where they are first needed.** An opaque handle type and its release function belong to the group of its interface. A lower group that only passes a higher group's handle through never needs to, because of the move-up rule.
 
-**Types outside the bound set.** WebKit's IDL also describes `Window`, `Navigator`, SVG, `FontFaceSet` and other APIs that are not in the bound set. Members that mention them are skipped and listed in COVERAGE.md with the type that caused it.
+**Types outside the bound set.** WebKit's IDL also describes `Window`, `Navigator`, `FontFaceSet` and other APIs that are not in the bound set. Members that mention them are skipped and listed in COVERAGE.md with the type that caused it.
 
 ## 18. Threading
 

@@ -91,7 +91,7 @@ animateMotion-spline-invalid-keyTimes.html	0/1	o0bv
 animateMotion-still.html	0/1	NB_b
 animateTransform-pattern-transform.html	0/1	_njR
 attribute-value-unaffected-by-animation-001.html	0/1	hQ0u
-attribute-value-unaffected-by-animation-002.html	0/1	VVqE
+attribute-value-unaffected-by-animation-002.html	1/1	VVqE
 attributeTypes.html	0/1	EQ6k
 change-css-property-while-animating-fill-freeze.html	0/1	Qclv
 change-css-property-while-animating-fill-remove.html	0/1	Qclv
@@ -104,7 +104,7 @@ custom-events.html	3/6	TuxT_KQEwh-X
 cyclic-syncbase.html	0/1	eTas
 dependent-begin-on-syncbase.html	0/1	hZeq
 dependent-end-on-syncbase.html	0/1	eP_o
-end-attribute-change-end-time.html	0/1	hWW7
+end-attribute-change-end-time.html	1/1	hWW7
 end-event.svg	0/1	0z0k
 force-use-shadow-tree-recreation-while-animating.html	0/1	MHSM
 historical.html	2/2	GdVxMDMS
@@ -117,7 +117,7 @@ non-additive-type-by-animation.html	0/1	b4yi
 non-additive-type-from-by-animation.html	0/1	zNsX
 onend.svg	0/1	2FZm
 onrepeat.svg	0/1	pilh
-pruning-first-interval.html	0/1	EuYc
+pruning-first-interval.html	1/1	EuYc
 reinserting-svg-into-document.html	0/1	ePme
 remove-animation-element-while-animation-is-running.html	0/1	AnU7
 repeat-event.svg	0/1	fKNo

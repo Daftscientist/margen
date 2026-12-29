@@ -150,7 +150,7 @@ mod loading;
 
 pub use animtimeline::web::web_animations;
 pub use boxlayout::web::cssom_view;
-pub use cssstyle::web::{cssom, dom, html, runtime};
+pub use cssstyle::web::{cssom, dom, html, runtime, svg};
 /// Hooks, requests and responses, limits, caches and recordings, for [`Engine::Load`].
 pub use loader;
 pub use loader::Load;

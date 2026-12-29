@@ -536,6 +536,7 @@ function load(thunksPath, apiPath) {
       case 'record': {
         const value = {}, traced = {};
         for (const f of api.records[arg]) [value[f.js], traced[f.js]] = takeAux(f.kind, pools);
+        if (arg in api.null_marks && value[api.null_marks[arg]] === null) return [null, null];
         return [arg === 'margen_computed_keyframe_result' ? keyframeOf(value) : value, traced];
       }
       case 'union-result': {
@@ -937,9 +938,11 @@ function load(thunksPath, apiPath) {
   // What JavaScript has and C does not: indexed and named properties, iteration, CSS properties by name
   // -------------------------------------------------------------------------------------------------------------------
 
+  // These have `getItem` where the others have `item`.
+  const SVG_LISTS = ['SVGLengthList', 'SVGNumberList', 'SVGPointList', 'SVGStringList', 'SVGTransformList'];
   const INDEXED = ['NodeList', 'HTMLCollection', 'DOMTokenList', 'NamedNodeMap', 'CSSRuleList', 'StyleSheetList',
     'MediaList', 'CSSStyleDeclaration', 'HTMLOptionsCollection', 'HTMLFormControlsCollection', 'RadioNodeList',
-    'HTMLSelectElement', 'HTMLFormElement'];
+    'HTMLSelectElement', 'HTMLFormElement', ...SVG_LISTS];
 
   function idlChain(c) {
     const out = [];
@@ -1151,8 +1154,9 @@ function load(thunksPath, apiPath) {
     if (!hasIndexed(c) && !isStyle) return object;
     const named = NAMED[chain.find((idl) => NAMED[idl])];
     const isForm = chain.includes('HTMLFormElement');
-    const itemOf = isForm ? formMembers.item : object.item;
-    const canSetItems = chain.includes('HTMLOptionsCollection') || chain.includes('HTMLSelectElement');
+    const itemOf = isForm ? formMembers.item : object.item ?? object.getItem;
+    const isSvgList = chain.some((idl) => SVG_LISTS.includes(idl));
+    const canSetItems = isSvgList || chain.includes('HTMLOptionsCollection') || chain.includes('HTMLSelectElement');
     /** The named property `key`, or null. What a script set on the object wins over it, and most often any member does. */
     const namedValue = (target, key) => named && typeof key === 'string' && !(named.overrides ? Object.hasOwn(target, key) : key in target)
       ? named.item(target, key) : null;
@@ -1161,6 +1165,7 @@ function load(thunksPath, apiPath) {
       get(target, key, receiver) {
         if (isIndex(key)) {
           jsStep('indexed-get');
+          if (isSvgList && Number(key) >= target.length) return undefined;   // `getItem` throws there
           const v = itemAt(target, key);
           return v === null ? undefined : v;
         }
@@ -1221,7 +1226,8 @@ function load(thunksPath, apiPath) {
 
   /** `select[i] = option` and `select.options[i] = option`; the methods that do it are not JavaScript's either. */
   const setItemOf = new Map();
-  for (const c of ['margen_html_options_collection', 'margen_html_select_element']) {
+  const svgLists = SVG_LISTS.map((idl) => idlToC.get(idl));
+  for (const c of ['margen_html_options_collection', 'margen_html_select_element', ...svgLists]) {
     const { prototype } = classes.get(c);
     const names = Object.keys(api.functions).filter((name) => name === `${c}_set_item`);
     if (names.length) setItemOf.set(prototype, names[0]);

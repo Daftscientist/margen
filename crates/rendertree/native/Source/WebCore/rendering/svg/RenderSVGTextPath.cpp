@@ -35,9 +35,9 @@
 #include "SVGInlineTextBox.h"
 #include "SVGNames.h"
 #include "SVGPathElement.h"
-#include "SVGPathFromElement.h"
 #include "SVGPathUtilities.h"
 #include "SVGRootInlineBox.h"
+#include "SVGShapePath.h"
 #include "SVGTextPathElement.h"
 #include "Settings.h"
 #include "StyleTransformResolver.h"
@@ -158,7 +158,7 @@ Path RenderSVGTextPath::pathOnLeftSide() const
     if (!is<SVGGeometryElement>(element))
         return { };
 
-    auto path = pathFromGraphicsElement(*element);
+    auto path = outlineOfShapeElement(*element);
 
     // Spec:  The transform attribute on the referenced 'path' element represents a
     // supplemental transformation relative to the current user coordinate system for

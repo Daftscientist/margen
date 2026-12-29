@@ -815,3 +815,26 @@ static void cache_constructor(margen::Window&)
     // [example end]
     show_finished();
 }
+
+static void svg_path_element_set_path_data(margen::Window& window)
+{
+    auto path = make_svg_path_element(window);
+    // [example SVGPathElement.setPathData]
+    std::vector<margen::SVGPathSegment> line = { { "M", { { 0, 0 } } }, { "L", { { 10, 5 } } } };
+    path.set_path_data(line);
+    auto commands = path.get_path_data();
+    show_count("commands", commands.size());
+    // [example end]
+    show_finished();
+}
+
+static void svg_path_element_get_path_segment_at_length(margen::Window& window)
+{
+    auto path = make_svg_path_element(window);
+    // [example SVGPathElement.getPathSegmentAtLength]
+    auto command = path.get_path_segment_at_length(25);
+    auto letter = command.value().type;
+    show_text("letter", letter);
+    // [example end]
+    show_finished();
+}

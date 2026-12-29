@@ -29,15 +29,21 @@
 #include "Document.h"
 #include "DocumentHost.h"
 #include "DocumentInteraction.h"
+#include "DocumentSecurityOrigin.h"
 #include "ElementRendererKind.h"
 #include "HTMLAnchorElement.h"
+#include "HTMLNames.h"
 #include "KeyboardEvent.h"
 #include "MouseEvent.h"
+#include "OriginAccessPatterns.h"
+#include "ReferrerPolicy.h"
 #include "ResourceRequest.h"
+#include "ResourceResponse.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGNames.h"
 #include "SVGSMILElement.h"
+#include "SecurityOrigin.h"
 #include "Settings.h"
 #include "XLinkNames.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -147,13 +153,15 @@ void SVGAElement::defaultEventHandler(Event& event)
                 target = blankTargetFrameName();
             event.setDefaultHandled();
 
-            auto referrerPolicy = hasRel(Relation::NoReferrer) ? ReferrerPolicy::NoReferrer : ReferrerPolicy::EmptyString;
+            auto referrerPolicy = hasRel(Relation::NoReferrer) ? ReferrerPolicy::NoReferrer : this->referrerPolicy();
             NewFrameOpenerPolicy newFrameOpenerPolicy = NewFrameOpenerPolicy::Allow;
             if (hasRel(Relation::NoOpener) || hasRel(Relation::NoReferrer) || (!hasRel(Relation::Opener) && isBlankTargetFrameName(target) && !completedURL.protocolIsJavaScript()))
                 newFrameOpenerPolicy = NewFrameOpenerPolicy::Suppress;
 
-            if (RefPtr host = document->boundHost())
-                host->changeLocation(completedURL, target, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy, { });
+            if (RefPtr host = document->boundHost()) {
+                host->changeLocation(completedURL, target, &event, referrerPolicy, document->shouldOpenExternalURLsPolicyToPropagate(), newFrameOpenerPolicy, downloadAttributeForNavigation(completedURL));
+                sendPings(completedURL);
+            }
             return;
         }
     }
@@ -241,6 +249,64 @@ SharedStringHash SVGAElement::visitedLinkHash() const
 URL SVGAElement::hrefURL() const
 {
     return protect(document())->encodingParseURL(href());
+}
+
+void SVGAElement::setFullURL(const URL& fullURL)
+{
+    // Through the animated property, which knows which of 'href' and 'xlink:href' holds the address.
+    protect(hrefAnimated())->setBaseVal(fullURL.string());
+}
+
+String SVGAElement::origin() const
+{
+    auto url = hrefURL();
+    if (!url.isValid())
+        return emptyString();
+    return SecurityOrigin::create(url)->toString();
+}
+
+void SVGAElement::setProtocol(StringView value)
+{
+    if (!hrefURL().isValid())
+        return;
+    URLDecomposition::setProtocol(value);
+}
+
+String SVGAElement::referrerPolicyForBindings() const
+{
+    return referrerPolicyToString(referrerPolicy());
+}
+
+ReferrerPolicy SVGAElement::referrerPolicy() const
+{
+    return parseReferrerPolicy(attributeWithoutSynchronization(HTMLNames::referrerpolicyAttr), ReferrerPolicySource::ReferrerPolicyAttribute).value_or(ReferrerPolicy::EmptyString);
+}
+
+// As for the <a> of HTML: the attribute counts only when the address has the origin of the document.
+AtomString SVGAElement::downloadAttributeForNavigation(const URL& destinationURL) const
+{
+    Ref document = this->document();
+    if (!document->settings().downloadAttributeEnabled() || !hasAttributeWithoutSynchronization(HTMLNames::downloadAttr))
+        return nullAtom();
+    if (!destinationURL.protocolIsData() && !protect(document->securityOrigin())->canRequest(destinationURL, OriginAccessPatternsForWebProcess::singleton())) {
+        document->addConsoleMessage(MessageSource::Security, MessageLevel::Warning, "The download attribute on anchor was ignored because its href URL has a different security origin."_s);
+        return nullAtom();
+    }
+    return AtomString { ResourceResponse::sanitizeSuggestedFilename(attributeWithoutSynchronization(HTMLNames::downloadAttr)) };
+}
+
+void SVGAElement::sendPings(const URL& destinationURL)
+{
+    const auto& pingValue = attributeWithoutSynchronization(HTMLNames::pingAttr);
+    if (pingValue.isNull())
+        return;
+
+    Ref document = this->document();
+    SpaceSplitString pingURLs(pingValue, SpaceSplitString::ShouldFoldCase::No);
+    for (auto& pingURL : pingURLs) {
+        if (RefPtr host = document->boundHost())
+            host->sendPing(document->encodingParseURL(pingURL), destinationURL);
+    }
 }
 
 DOMTokenList& SVGAElement::relList()

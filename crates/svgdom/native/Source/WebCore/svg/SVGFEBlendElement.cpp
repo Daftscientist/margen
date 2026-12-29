@@ -56,7 +56,9 @@ void SVGFEBlendElement::attributeChanged(const QualifiedName& name, const AtomSt
     switch (name.nodeName()) {
     case AttributeNames::modeAttr: {
         BlendMode mode = BlendMode::Normal;
-        if (parseBlendMode(newValue, mode))
+        // `mode` has no keyword for the two modes that only CSS has. Every wrong value means the initial one.
+        if (!parseBlendMode(newValue, mode) || mode == BlendMode::PlusDarker || mode == BlendMode::PlusLighter)
+            mode = BlendMode::Normal;
         Ref { m_mode }->setBaseValInternal<BlendMode>(mode);
         break;
     }

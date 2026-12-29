@@ -57,19 +57,19 @@ void SVGTextPositioningElement::attributeChanged(const QualifiedName& name, cons
 {
     switch (name.nodeName()) {
     case AttributeNames::xAttr:
-        protect(m_x)->baseVal()->parse(newValue);
+        protect(m_x)->parseBaseVal(newValue);
         break;
     case AttributeNames::yAttr:
-        protect(m_y)->baseVal()->parse(newValue);
+        protect(m_y)->parseBaseVal(newValue);
         break;
     case AttributeNames::dxAttr:
-        protect(m_dx)->baseVal()->parse(newValue);
+        protect(m_dx)->parseBaseVal(newValue);
         break;
     case AttributeNames::dyAttr:
-        protect(m_dy)->baseVal()->parse(newValue);
+        protect(m_dy)->parseBaseVal(newValue);
         break;
     case AttributeNames::rotateAttr:
-        protect(m_rotate)->baseVal()->parse(newValue);
+        protect(m_rotate)->parseBaseVal(newValue);
         break;
     default:
         break;

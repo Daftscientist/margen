@@ -1113,6 +1113,7 @@ dependencies = [
  "cc",
  "cssparse",
  "domtree",
+ "margen-abi",
  "margen-build",
  "margen-wtf",
  "markdom",

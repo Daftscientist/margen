@@ -312,8 +312,8 @@ function install({ window, document, prototypeOf, reportError, isWrapper }) {
       });
     }
   }
-  // An SVG or MathML element has the interface Element in Margen's C interface, so the handlers are there and not on
-  // HTMLElement.
+  // On the web HTMLElement, SVGElement and MathMLElement each have these. A MathML element has only the interface Element in
+  // Margen's C interface, so they are there.
   defineHandlers(prototypeOf('Element'), GLOBAL_HANDLERS, handlerTarget);
   defineHandlers(prototypeOf('Animation'), ['cancel', 'finish', 'remove'], (owner) => owner);
   defineHandlers(prototypeOf('MediaQueryList'), ['change'], (owner) => owner);

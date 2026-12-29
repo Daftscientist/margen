@@ -1,6 +1,6 @@
 # Release products on Linux x86-64. See docs/SIZE.md before raising a limit.
 # product	max_bytes
-animtimeline	3890387
+animtimeline	4430211
 axtree	5441019
 boxlayout	8506256
 boxpaint	389504
@@ -20,9 +20,9 @@ load-files	73742
 loader	1279064
 margen	490819
 margen-abi	460047
-margen-bindgen	6810494
+margen-bindgen	7189208
 margen-build	588584
-margen-docgen	6314001
+margen-docgen	6823593
 margen-fonts	7096188
 margen-host-std	417522
 margen-host-test	63646
@@ -37,7 +37,7 @@ pixpaint	1866987
 rendertree	16719890
 resload	4288585
 stylecompose	1312696
-svgdom	15630160
+svgdom	20260662
 textshape	3061341
 webdata	1961224
 webleaf	512991

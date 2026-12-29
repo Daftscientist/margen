@@ -33,6 +33,7 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 HEADERS = [
     ("dom", "crates/domtree/webapi/margen/dom.h"),
     ("html", "crates/markdom/webapi/margen/html.h"),
+    ("svg", "crates/svgdom/webapi/margen/svg.h"),
     ("cssom", "crates/cssstyle/webapi/margen/cssom.h"),
     ("cssom_view", "crates/boxlayout/webapi/margen/cssom_view.h"),
     ("web_animations", "crates/animtimeline/webapi/margen/web_animations.h"),
@@ -41,6 +42,11 @@ COMMON = "crates/domtree/webapi/margen/common.h"
 
 NUMBERS = {"bool": "bool", "int8_t": "i8", "uint8_t": "u8", "int16_t": "i16", "uint16_t": "u16", "int32_t": "i32",
            "uint32_t": "u32", "int64_t": "i64", "uint64_t": "u64", "float": "f32", "double": "f64", "size_t": "u64"}
+
+
+# The returned dictionaries that can be null: the struct is all zeros then, and so is this string in it, which no other has
+# (docs/BINDINGS.md, section 5).
+NULL_MARKS = {"margen_svg_path_segment_result": "type"}
 
 
 class Model:

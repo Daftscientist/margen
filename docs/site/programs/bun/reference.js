@@ -5,7 +5,7 @@
 // Each example runs on a fresh copy of pages/reference.html, of pages/boxes.html if it needs layout or of
 // pages/animated.html if it needs animations, and prints its results.
 
-import { AbortController, AbortSignal, AbstractRange, Animation, AnimationEffect, AnimationEvent, AnimationPlaybackEvent, AnimationTimeline, Attr, CSS, CSSAnimation, CSSConditionRule, CSSContainerRule, CSSCounterStyleRule, CSSFontFaceRule, CSSFontFeatureValuesRule, CSSFontPaletteValuesRule, CSSGroupingRule, CSSImportRule, CSSKeyframeRule, CSSKeyframesRule, CSSLayerBlockRule, CSSLayerStatementRule, CSSMediaRule, CSSNamespaceRule, CSSNestedDeclarations, CSSPageRule, CSSPropertyRule, CSSRule, CSSRuleList, CSSScopeRule, CSSStyleDeclaration, CSSStyleRule, CSSStyleSheet, CSSTransition, CSSViewTransitionRule, CharacterData, CommandEvent, Comment, CompositionEvent, DOMImplementation, DOMMatrix, DOMMatrixReadOnly, DOMPoint, DOMPointReadOnly, DOMQuad, DOMRect, DOMRectList, DOMRectReadOnly, DOMStringMap, DOMTokenList, Document, DocumentFragment, DocumentTimeline, DocumentType, Element, Event, EventTarget, FocusEvent, FormData, FormDataEvent, HTMLAnchorElement, HTMLAreaElement, HTMLBRElement, HTMLBaseElement, HTMLBodyElement, HTMLButtonElement, HTMLCollection, HTMLDListElement, HTMLDataElement, HTMLDataListElement, HTMLDetailsElement, HTMLDirectoryElement, HTMLDivElement, HTMLDocument, HTMLElement, HTMLFieldSetElement, HTMLFontElement, HTMLFormControlsCollection, HTMLFormElement, HTMLHRElement, HTMLHeadingElement, HTMLHtmlElement, HTMLImageElement, HTMLInputElement, HTMLLIElement, HTMLLabelElement, HTMLLegendElement, HTMLLinkElement, HTMLMapElement, HTMLMenuElement, HTMLMetaElement, HTMLMeterElement, HTMLModElement, HTMLOListElement, HTMLOptGroupElement, HTMLOptionElement, HTMLOptionsCollection, HTMLOutputElement, HTMLParagraphElement, HTMLPreElement, HTMLProgressElement, HTMLQuoteElement, HTMLScriptElement, HTMLSelectElement, HTMLSlotElement, HTMLSourceElement, HTMLStyleElement, HTMLTableCaptionElement, HTMLTableCellElement, HTMLTableColElement, HTMLTableElement, HTMLTableRowElement, HTMLTableSectionElement, HTMLTemplateElement, HTMLTextAreaElement, HTMLTimeElement, HTMLTitleElement, HTMLUListElement, KeyboardEvent, KeyframeEffect, MediaList, MediaQueryList, MediaQueryListEvent, MouseEvent, MutationObserver, MutationRecord, NamedNodeMap, Node, NodeIterator, NodeList, ProcessingInstruction, RadioNodeList, Range, ScrollTimeline, ShadowRoot, StaticRange, StyleSheet, StyleSheetList, SubmitEvent, Text, TextEvent, ToggleEvent, TransitionEvent, TreeWalker, UIEvent, ValidityState, ViewTimeline, WheelEvent, Window } from "margen";
+import { AbortController, AbortSignal, AbstractRange, Animation, AnimationEffect, AnimationEvent, AnimationPlaybackEvent, AnimationTimeline, Attr, CSS, CSSAnimation, CSSConditionRule, CSSContainerRule, CSSCounterStyleRule, CSSFontFaceRule, CSSFontFeatureValuesRule, CSSFontPaletteValuesRule, CSSGroupingRule, CSSImportRule, CSSKeyframeRule, CSSKeyframesRule, CSSLayerBlockRule, CSSLayerStatementRule, CSSMediaRule, CSSNamespaceRule, CSSNestedDeclarations, CSSPageRule, CSSPropertyRule, CSSRule, CSSRuleList, CSSScopeRule, CSSStyleDeclaration, CSSStyleRule, CSSStyleSheet, CSSTransition, CSSViewTransitionRule, CharacterData, CommandEvent, Comment, CompositionEvent, DOMImplementation, DOMMatrix, DOMMatrixReadOnly, DOMPoint, DOMPointReadOnly, DOMQuad, DOMRect, DOMRectList, DOMRectReadOnly, DOMStringMap, DOMTokenList, Document, DocumentFragment, DocumentTimeline, DocumentType, Element, Event, EventTarget, FocusEvent, FormData, FormDataEvent, HTMLAnchorElement, HTMLAreaElement, HTMLBRElement, HTMLBaseElement, HTMLBodyElement, HTMLButtonElement, HTMLCollection, HTMLDListElement, HTMLDataElement, HTMLDataListElement, HTMLDetailsElement, HTMLDirectoryElement, HTMLDivElement, HTMLDocument, HTMLElement, HTMLFieldSetElement, HTMLFontElement, HTMLFormControlsCollection, HTMLFormElement, HTMLHRElement, HTMLHeadingElement, HTMLHtmlElement, HTMLImageElement, HTMLInputElement, HTMLLIElement, HTMLLabelElement, HTMLLegendElement, HTMLLinkElement, HTMLMapElement, HTMLMenuElement, HTMLMetaElement, HTMLMeterElement, HTMLModElement, HTMLOListElement, HTMLOptGroupElement, HTMLOptionElement, HTMLOptionsCollection, HTMLOutputElement, HTMLParagraphElement, HTMLPreElement, HTMLProgressElement, HTMLQuoteElement, HTMLScriptElement, HTMLSelectElement, HTMLSlotElement, HTMLSourceElement, HTMLStyleElement, HTMLTableCaptionElement, HTMLTableCellElement, HTMLTableColElement, HTMLTableElement, HTMLTableRowElement, HTMLTableSectionElement, HTMLTemplateElement, HTMLTextAreaElement, HTMLTimeElement, HTMLTitleElement, HTMLUListElement, KeyboardEvent, KeyframeEffect, MediaList, MediaQueryList, MediaQueryListEvent, MouseEvent, MutationObserver, MutationRecord, NamedNodeMap, Node, NodeIterator, NodeList, ProcessingInstruction, RadioNodeList, Range, SVGAElement, SVGAngle, SVGAnimatedAngle, SVGAnimatedBoolean, SVGAnimatedEnumeration, SVGAnimatedInteger, SVGAnimatedLength, SVGAnimatedLengthList, SVGAnimatedNumber, SVGAnimatedNumberList, SVGAnimatedPreserveAspectRatio, SVGAnimatedRect, SVGAnimatedString, SVGAnimatedTransformList, SVGAnimationElement, SVGCircleElement, SVGClipPathElement, SVGComponentTransferFunctionElement, SVGElement, SVGEllipseElement, SVGFEBlendElement, SVGFEColorMatrixElement, SVGFEComponentTransferElement, SVGFECompositeElement, SVGFEConvolveMatrixElement, SVGFEDiffuseLightingElement, SVGFEDisplacementMapElement, SVGFEDistantLightElement, SVGFEDropShadowElement, SVGFEFloodElement, SVGFEGaussianBlurElement, SVGFEImageElement, SVGFEMergeElement, SVGFEMergeNodeElement, SVGFEMorphologyElement, SVGFEOffsetElement, SVGFEPointLightElement, SVGFESpecularLightingElement, SVGFESpotLightElement, SVGFETileElement, SVGFETurbulenceElement, SVGFilterElement, SVGForeignObjectElement, SVGGeometryElement, SVGGradientElement, SVGGraphicsElement, SVGImageElement, SVGLength, SVGLengthList, SVGLineElement, SVGLinearGradientElement, SVGMPathElement, SVGMarkerElement, SVGMaskElement, SVGMatrix, SVGNumber, SVGNumberList, SVGPathElement, SVGPatternElement, SVGPoint, SVGPointList, SVGPolygonElement, SVGPolylineElement, SVGPreserveAspectRatio, SVGRadialGradientElement, SVGRect, SVGRectElement, SVGSVGElement, SVGScriptElement, SVGStopElement, SVGStringList, SVGStyleElement, SVGSymbolElement, SVGTextContentElement, SVGTextPathElement, SVGTextPositioningElement, SVGTransform, SVGTransformList, SVGUseElement, SVGViewElement, ScrollTimeline, ShadowRoot, StaticRange, StyleSheet, StyleSheetList, SubmitEvent, Text, TextEvent, ToggleEvent, TransitionEvent, TreeWalker, UIEvent, ValidityState, ViewTimeline, WheelEvent, Window } from "margen";
 import { Animations } from "margen/animtimeline";
 import { Layout } from "margen/boxlayout";
 import { Style } from "margen/cssstyle";
@@ -840,6 +840,491 @@ function makeRange(window) {
   return made;
 }
 
+function makeSvgAElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg a");
+  return made;
+}
+
+function makeSvgSvgElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg");
+  return made;
+}
+
+function makeSvgAngle(window) {
+  const drawing = makeSvgSvgElement(window);
+  const made = drawing.createSVGAngle();
+  return made;
+}
+
+function makeSvgMarkerElement(window) {
+  const document = window.document;
+  const made = document.querySelector("marker");
+  return made;
+}
+
+function makeSvgAnimatedAngle(window) {
+  const marker = makeSvgMarkerElement(window);
+  const made = marker.orientAngle;
+  return made;
+}
+
+function makeSvgFeConvolveMatrixElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feConvolveMatrix");
+  return made;
+}
+
+function makeSvgAnimatedBoolean(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  const made = effect.preserveAlpha;
+  return made;
+}
+
+function makeSvgAnimatedEnumeration(window) {
+  const marker = makeSvgMarkerElement(window);
+  const made = marker.markerUnits;
+  return made;
+}
+
+function makeSvgFeTurbulenceElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feTurbulence");
+  return made;
+}
+
+function makeSvgAnimatedInteger(window) {
+  const turbulence = makeSvgFeTurbulenceElement(window);
+  const made = turbulence.numOctaves;
+  return made;
+}
+
+function makeSvgRectElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg rect");
+  return made;
+}
+
+function makeSvgAnimatedLength(window) {
+  const rect = makeSvgRectElement(window);
+  const made = rect.width;
+  return made;
+}
+
+function makeSvgTextPositioningElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg text");
+  return made;
+}
+
+function makeSvgAnimatedLengthList(window) {
+  const text = makeSvgTextPositioningElement(window);
+  const made = text.x;
+  return made;
+}
+
+function makeSvgStopElement(window) {
+  const document = window.document;
+  const made = document.querySelector("stop");
+  return made;
+}
+
+function makeSvgAnimatedNumber(window) {
+  const stop = makeSvgStopElement(window);
+  const made = stop.offset;
+  return made;
+}
+
+function makeSvgAnimatedNumberList(window) {
+  const text = makeSvgTextPositioningElement(window);
+  const made = text.rotate;
+  return made;
+}
+
+function makeSvgAnimatedPreserveAspectRatio(window) {
+  const drawing = makeSvgSvgElement(window);
+  const made = drawing.preserveAspectRatio;
+  return made;
+}
+
+function makeSvgAnimatedRect(window) {
+  const drawing = makeSvgSvgElement(window);
+  const made = drawing.viewBox;
+  return made;
+}
+
+function makeSvgElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg rect");
+  return made;
+}
+
+function makeSvgAnimatedString(window) {
+  const shape = makeSvgElement(window);
+  const made = shape.className;
+  return made;
+}
+
+function makeSvgGraphicsElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg g");
+  return made;
+}
+
+function makeSvgAnimatedTransformList(window) {
+  const shape = makeSvgGraphicsElement(window);
+  const made = shape.transform;
+  return made;
+}
+
+function makeSvgAnimationElement(window) {
+  const document = window.document;
+  const made = document.createElementNS("http://www.w3.org/2000/svg", "set");
+  return made;
+}
+
+function makeSvgCircleElement(window) {
+  const document = window.document;
+  const made = document.querySelector("circle");
+  return made;
+}
+
+function makeSvgClipPathElement(window) {
+  const document = window.document;
+  const made = document.querySelector("clipPath");
+  return made;
+}
+
+function makeSvgComponentTransferFunctionElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feFuncR");
+  return made;
+}
+
+function makeSvgEllipseElement(window) {
+  const document = window.document;
+  const made = document.querySelector("ellipse");
+  return made;
+}
+
+function makeSvgFeBlendElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feBlend");
+  return made;
+}
+
+function makeSvgFeColorMatrixElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feColorMatrix");
+  return made;
+}
+
+function makeSvgFeComponentTransferElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feComponentTransfer");
+  return made;
+}
+
+function makeSvgFeCompositeElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feComposite");
+  return made;
+}
+
+function makeSvgFeDiffuseLightingElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feDiffuseLighting");
+  return made;
+}
+
+function makeSvgFeDisplacementMapElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feDisplacementMap");
+  return made;
+}
+
+function makeSvgFeDistantLightElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feDistantLight");
+  return made;
+}
+
+function makeSvgFeDropShadowElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feDropShadow");
+  return made;
+}
+
+function makeSvgFeFloodElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feFlood");
+  return made;
+}
+
+function makeSvgFeGaussianBlurElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feGaussianBlur");
+  return made;
+}
+
+function makeSvgFeImageElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feImage");
+  return made;
+}
+
+function makeSvgFeMergeElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feMerge");
+  return made;
+}
+
+function makeSvgFeMergeNodeElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feMergeNode");
+  return made;
+}
+
+function makeSvgFeMorphologyElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feMorphology");
+  return made;
+}
+
+function makeSvgFeOffsetElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feOffset");
+  return made;
+}
+
+function makeSvgFePointLightElement(window) {
+  const document = window.document;
+  const made = document.querySelector("fePointLight");
+  return made;
+}
+
+function makeSvgFeSpecularLightingElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feSpecularLighting");
+  return made;
+}
+
+function makeSvgFeSpotLightElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feSpotLight");
+  return made;
+}
+
+function makeSvgFeTileElement(window) {
+  const document = window.document;
+  const made = document.querySelector("feTile");
+  return made;
+}
+
+function makeSvgFilterElement(window) {
+  const document = window.document;
+  const made = document.querySelector("filter");
+  return made;
+}
+
+function makeSvgForeignObjectElement(window) {
+  const document = window.document;
+  const made = document.querySelector("foreignObject");
+  return made;
+}
+
+function makeSvgGeometryElement(window) {
+  const document = window.document;
+  const made = document.querySelector("#wave");
+  return made;
+}
+
+function makeSvgGradientElement(window) {
+  const document = window.document;
+  const made = document.querySelector("linearGradient");
+  return made;
+}
+
+function makeSvgImageElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg image");
+  return made;
+}
+
+function makeSvgLength(window) {
+  const drawing = makeSvgSvgElement(window);
+  const made = drawing.createSVGLength();
+  return made;
+}
+
+function makeSvgLengthList(window) {
+  const text = makeSvgTextPositioningElement(window);
+  const places = text.x;
+  const made = places.baseVal;
+  return made;
+}
+
+function makeSvgLineElement(window) {
+  const document = window.document;
+  const made = document.querySelector("line");
+  return made;
+}
+
+function makeSvgLinearGradientElement(window) {
+  const document = window.document;
+  const made = document.querySelector("linearGradient");
+  return made;
+}
+
+function makeSvgMpathElement(window) {
+  const document = window.document;
+  const made = document.createElementNS("http://www.w3.org/2000/svg", "mpath");
+  return made;
+}
+
+function makeSvgMaskElement(window) {
+  const document = window.document;
+  const made = document.querySelector("mask");
+  return made;
+}
+
+function makeSvgMatrix(window) {
+  const drawing = makeSvgSvgElement(window);
+  const made = drawing.createSVGMatrix();
+  return made;
+}
+
+function makeSvgNumber(window) {
+  const drawing = makeSvgSvgElement(window);
+  const made = drawing.createSVGNumber();
+  return made;
+}
+
+function makeSvgNumberList(window) {
+  const text = makeSvgTextPositioningElement(window);
+  const turns = text.rotate;
+  const made = turns.baseVal;
+  return made;
+}
+
+function makeSvgPathElement(window) {
+  const document = window.document;
+  const made = document.querySelector("#wave");
+  return made;
+}
+
+function makeSvgPatternElement(window) {
+  const document = window.document;
+  const made = document.querySelector("pattern");
+  return made;
+}
+
+function makeSvgPoint(window) {
+  const drawing = makeSvgSvgElement(window);
+  const made = drawing.createSVGPoint();
+  return made;
+}
+
+function makeSvgPolygonElement(window) {
+  const document = window.document;
+  const made = document.querySelector("polygon");
+  return made;
+}
+
+function makeSvgPointList(window) {
+  const polygon = makeSvgPolygonElement(window);
+  const made = polygon.points;
+  return made;
+}
+
+function makeSvgPolylineElement(window) {
+  const document = window.document;
+  const made = document.querySelector("polyline");
+  return made;
+}
+
+function makeSvgPreserveAspectRatio(window) {
+  const drawing = makeSvgSvgElement(window);
+  const fit = drawing.preserveAspectRatio;
+  const made = fit.baseVal;
+  return made;
+}
+
+function makeSvgRadialGradientElement(window) {
+  const document = window.document;
+  const made = document.querySelector("radialGradient");
+  return made;
+}
+
+function makeSvgRect(window) {
+  const drawing = makeSvgSvgElement(window);
+  const viewBox = drawing.viewBox;
+  const made = viewBox.baseVal;
+  return made;
+}
+
+function makeSvgScriptElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg script");
+  return made;
+}
+
+function makeSvgStringList(window) {
+  const shape = makeSvgGraphicsElement(window);
+  const made = shape.systemLanguage;
+  return made;
+}
+
+function makeSvgStyleElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg style");
+  return made;
+}
+
+function makeSvgSymbolElement(window) {
+  const document = window.document;
+  const made = document.querySelector("symbol");
+  return made;
+}
+
+function makeSvgTextContentElement(window) {
+  const document = window.document;
+  const made = document.querySelector("svg text");
+  return made;
+}
+
+function makeSvgTextPathElement(window) {
+  const document = window.document;
+  const made = document.querySelector("textPath");
+  return made;
+}
+
+function makeSvgTransform(window) {
+  const drawing = makeSvgSvgElement(window);
+  const made = drawing.createSVGTransform();
+  return made;
+}
+
+function makeSvgTransformList(window) {
+  const shape = makeSvgGraphicsElement(window);
+  const transform = shape.transform;
+  const made = transform.baseVal;
+  return made;
+}
+
+function makeSvgUseElement(window) {
+  const document = window.document;
+  const made = document.querySelector("use");
+  return made;
+}
+
+function makeSvgViewElement(window) {
+  const document = window.document;
+  const made = document.querySelector("view");
+  return made;
+}
+
 function makeScrollTimeline(window) {
   const document = window.document;
   const made = new ScrollTimeline(document);
@@ -1592,6 +2077,26 @@ async function cacheConstructor() {
   await new Window({ html, engines: [new Load(controls)] }).loaded();
   const fromCache = controls.log[0].fromCache;
   show_flag("fromCache", fromCache);
+  // [example end]
+  show_finished();
+}
+
+function svgPathElementSetPathData(window) {
+  const path = makeSvgPathElement(window);
+  // [example SVGPathElement.setPathData]
+  path.setPathData([{ type: "M", values: [0, 0] }, { type: "L", values: [10, 5] }]);
+  const commands = path.getPathData();
+  show_count("commands", commands);
+  // [example end]
+  show_finished();
+}
+
+function svgPathElementGetPathSegmentAtLength(window) {
+  const path = makeSvgPathElement(window);
+  // [example SVGPathElement.getPathSegmentAtLength]
+  const command = path.getPathSegmentAtLength(25);
+  const letter = command.type;
+  show_text("letter", letter);
   // [example end]
   show_finished();
 }
@@ -4689,6 +5194,15 @@ function documentReplaceChildren(window) {
   // [example Document.replaceChildren]
   const root = document.createElement("html");
   document.replaceChildren(root);
+  show_finished();
+  // [example end]
+}
+
+function documentRootElement(window) {
+  const document = window.document;
+  // [example Document.rootElement]
+  const rootElement = document.rootElement;
+  show_maybe_node("rootElement", rootElement);
   show_finished();
   // [example end]
 }
@@ -12487,6 +13001,4666 @@ function rangeToString(window) {
   // [example end]
 }
 
+function svgAElementDownload(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.download]
+  link.download = "list.txt";
+  const download = link.download;
+  show_text("download", download);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementHash(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.hash]
+  link.hash = "#end";
+  const hash = link.hash;
+  show_text("hash", hash);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementHost(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.host]
+  link.host = "shop.example:8080";
+  const host = link.host;
+  show_text("host", host);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementHostname(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.hostname]
+  link.hostname = "shop.example";
+  const hostname = link.hostname;
+  show_text("hostname", hostname);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementHref(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.href]
+  const href = link.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementHreflang(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.hreflang]
+  link.hreflang = "en";
+  const hreflang = link.hreflang;
+  show_text("hreflang", hreflang);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementOrigin(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.origin]
+  const origin = link.origin;
+  show_text("origin", origin);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementPassword(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.password]
+  link.password = "secret";
+  const password = link.password;
+  show_text("password", password);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementPathname(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.pathname]
+  link.pathname = "/plums";
+  const pathname = link.pathname;
+  show_text("pathname", pathname);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementPing(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.ping]
+  link.ping = "/ping";
+  const ping = link.ping;
+  show_text("ping", ping);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementPort(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.port]
+  link.port = "8080";
+  const port = link.port;
+  show_text("port", port);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementProtocol(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.protocol]
+  link.protocol = "https:";
+  const protocol = link.protocol;
+  show_text("protocol", protocol);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementReferrerPolicy(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.referrerPolicy]
+  link.referrerPolicy = "no-referrer";
+  const referrerPolicy = link.referrerPolicy;
+  show_text("referrerPolicy", referrerPolicy);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementRel(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.rel]
+  link.rel = "noopener";
+  const rel = link.rel;
+  show_text("rel", rel);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementRelList(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.relList]
+  const relList = link.relList;
+  show_object("relList", "DOMTokenList", relList !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementSearch(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.search]
+  link.search = "?ripe=no";
+  const search = link.search;
+  show_text("search", search);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementTarget(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.target]
+  const target = link.target;
+  show_object("target", "SVGAnimatedString", target !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementType(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.type]
+  const type = link.type;
+  show_text("type", type);
+  show_finished();
+  // [example end]
+}
+
+function svgAElementUsername(window) {
+  const link = makeSvgAElement(window);
+  // [example SVGAElement.username]
+  link.username = "ada";
+  const username = link.username;
+  show_text("username", username);
+  show_finished();
+  // [example end]
+}
+
+function svgAngleConvertToSpecifiedUnits(window) {
+  const angle = makeSvgAngle(window);
+  // [example SVGAngle.convertToSpecifiedUnits]
+  angle.valueAsString = "180deg";
+  angle.convertToSpecifiedUnits(3);
+  const text = angle.valueAsString;
+  show_text("text", text);
+  show_finished();
+  // [example end]
+}
+
+function svgAngleNewValueSpecifiedUnits(window) {
+  const angle = makeSvgAngle(window);
+  // [example SVGAngle.newValueSpecifiedUnits]
+  angle.newValueSpecifiedUnits(2, 45);
+  const text = angle.valueAsString;
+  show_text("text", text);
+  show_finished();
+  // [example end]
+}
+
+function svgAngleUnitType(window) {
+  const angle = makeSvgAngle(window);
+  // [example SVGAngle.unitType]
+  const unitType = angle.unitType;
+  show_whole("unitType", unitType);
+  show_finished();
+  // [example end]
+}
+
+function svgAngleValue(window) {
+  const angle = makeSvgAngle(window);
+  // [example SVGAngle.value]
+  angle.value = 45;
+  const value = angle.value;
+  show_number("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgAngleValueAsString(window) {
+  const angle = makeSvgAngle(window);
+  // [example SVGAngle.valueAsString]
+  angle.valueAsString = "45deg";
+  const valueAsString = angle.valueAsString;
+  show_text("valueAsString", valueAsString);
+  show_finished();
+  // [example end]
+}
+
+function svgAngleValueInSpecifiedUnits(window) {
+  const angle = makeSvgAngle(window);
+  // [example SVGAngle.valueInSpecifiedUnits]
+  angle.valueInSpecifiedUnits = 45;
+  const valueInSpecifiedUnits = angle.valueInSpecifiedUnits;
+  show_number("valueInSpecifiedUnits", valueInSpecifiedUnits);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedAngleAnimVal(window) {
+  const attribute = makeSvgAnimatedAngle(window);
+  // [example SVGAnimatedAngle.animVal]
+  const animVal = attribute.animVal;
+  show_object("animVal", "SVGAngle", animVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedAngleBaseVal(window) {
+  const attribute = makeSvgAnimatedAngle(window);
+  // [example SVGAnimatedAngle.baseVal]
+  const baseVal = attribute.baseVal;
+  show_object("baseVal", "SVGAngle", baseVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedBooleanAnimVal(window) {
+  const attribute = makeSvgAnimatedBoolean(window);
+  // [example SVGAnimatedBoolean.animVal]
+  const animVal = attribute.animVal;
+  show_flag("animVal", animVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedBooleanBaseVal(window) {
+  const attribute = makeSvgAnimatedBoolean(window);
+  // [example SVGAnimatedBoolean.baseVal]
+  attribute.baseVal = true;
+  const baseVal = attribute.baseVal;
+  show_flag("baseVal", baseVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedEnumerationAnimVal(window) {
+  const attribute = makeSvgAnimatedEnumeration(window);
+  // [example SVGAnimatedEnumeration.animVal]
+  const animVal = attribute.animVal;
+  show_whole("animVal", animVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedEnumerationBaseVal(window) {
+  const attribute = makeSvgAnimatedEnumeration(window);
+  // [example SVGAnimatedEnumeration.baseVal]
+  attribute.baseVal = 1;
+  const baseVal = attribute.baseVal;
+  show_whole("baseVal", baseVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedIntegerAnimVal(window) {
+  const attribute = makeSvgAnimatedInteger(window);
+  // [example SVGAnimatedInteger.animVal]
+  const animVal = attribute.animVal;
+  show_whole("animVal", animVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedIntegerBaseVal(window) {
+  const attribute = makeSvgAnimatedInteger(window);
+  // [example SVGAnimatedInteger.baseVal]
+  attribute.baseVal = 3;
+  const baseVal = attribute.baseVal;
+  show_whole("baseVal", baseVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedLengthAnimVal(window) {
+  const attribute = makeSvgAnimatedLength(window);
+  // [example SVGAnimatedLength.animVal]
+  const animVal = attribute.animVal;
+  show_object("animVal", "SVGLength", animVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedLengthBaseVal(window) {
+  const attribute = makeSvgAnimatedLength(window);
+  // [example SVGAnimatedLength.baseVal]
+  const baseVal = attribute.baseVal;
+  show_object("baseVal", "SVGLength", baseVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedLengthListAnimVal(window) {
+  const attribute = makeSvgAnimatedLengthList(window);
+  // [example SVGAnimatedLengthList.animVal]
+  const animVal = attribute.animVal;
+  show_object("animVal", "SVGLengthList", animVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedLengthListBaseVal(window) {
+  const attribute = makeSvgAnimatedLengthList(window);
+  // [example SVGAnimatedLengthList.baseVal]
+  const baseVal = attribute.baseVal;
+  show_object("baseVal", "SVGLengthList", baseVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedNumberAnimVal(window) {
+  const attribute = makeSvgAnimatedNumber(window);
+  // [example SVGAnimatedNumber.animVal]
+  const animVal = attribute.animVal;
+  show_number("animVal", animVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedNumberBaseVal(window) {
+  const attribute = makeSvgAnimatedNumber(window);
+  // [example SVGAnimatedNumber.baseVal]
+  attribute.baseVal = 0.5;
+  const baseVal = attribute.baseVal;
+  show_number("baseVal", baseVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedNumberListAnimVal(window) {
+  const attribute = makeSvgAnimatedNumberList(window);
+  // [example SVGAnimatedNumberList.animVal]
+  const animVal = attribute.animVal;
+  show_object("animVal", "SVGNumberList", animVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedNumberListBaseVal(window) {
+  const attribute = makeSvgAnimatedNumberList(window);
+  // [example SVGAnimatedNumberList.baseVal]
+  const baseVal = attribute.baseVal;
+  show_object("baseVal", "SVGNumberList", baseVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedPreserveAspectRatioAnimVal(window) {
+  const attribute = makeSvgAnimatedPreserveAspectRatio(window);
+  // [example SVGAnimatedPreserveAspectRatio.animVal]
+  const animVal = attribute.animVal;
+  show_object("animVal", "SVGPreserveAspectRatio", animVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedPreserveAspectRatioBaseVal(window) {
+  const attribute = makeSvgAnimatedPreserveAspectRatio(window);
+  // [example SVGAnimatedPreserveAspectRatio.baseVal]
+  const baseVal = attribute.baseVal;
+  show_object("baseVal", "SVGPreserveAspectRatio", baseVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedRectAnimVal(window) {
+  const attribute = makeSvgAnimatedRect(window);
+  // [example SVGAnimatedRect.animVal]
+  const animVal = attribute.animVal;
+  show_object("animVal", "SVGRect", animVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedRectBaseVal(window) {
+  const attribute = makeSvgAnimatedRect(window);
+  // [example SVGAnimatedRect.baseVal]
+  const baseVal = attribute.baseVal;
+  show_object("baseVal", "SVGRect", baseVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedStringAnimVal(window) {
+  const attribute = makeSvgAnimatedString(window);
+  // [example SVGAnimatedString.animVal]
+  const animVal = attribute.animVal;
+  show_text("animVal", animVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedStringBaseVal(window) {
+  const attribute = makeSvgAnimatedString(window);
+  // [example SVGAnimatedString.baseVal]
+  attribute.baseVal = "ripe";
+  const baseVal = attribute.baseVal;
+  show_text("baseVal", baseVal);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedTransformListAnimVal(window) {
+  const attribute = makeSvgAnimatedTransformList(window);
+  // [example SVGAnimatedTransformList.animVal]
+  const animVal = attribute.animVal;
+  show_object("animVal", "SVGTransformList", animVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimatedTransformListBaseVal(window) {
+  const attribute = makeSvgAnimatedTransformList(window);
+  // [example SVGAnimatedTransformList.baseVal]
+  const baseVal = attribute.baseVal;
+  show_object("baseVal", "SVGTransformList", baseVal !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimationElementRequiredExtensions(window) {
+  const animation = makeSvgAnimationElement(window);
+  // [example SVGAnimationElement.requiredExtensions]
+  const requiredExtensions = animation.requiredExtensions;
+  show_object("requiredExtensions", "SVGStringList", requiredExtensions !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimationElementSystemLanguage(window) {
+  const animation = makeSvgAnimationElement(window);
+  // [example SVGAnimationElement.systemLanguage]
+  const systemLanguage = animation.systemLanguage;
+  show_object("systemLanguage", "SVGStringList", systemLanguage !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgAnimationElementTargetElement(window) {
+  const animation = makeSvgAnimationElement(window);
+  // [example SVGAnimationElement.targetElement]
+  const targetElement = animation.targetElement;
+  show_maybe_node("targetElement", targetElement);
+  show_finished();
+  // [example end]
+}
+
+function svgCircleElementCx(window) {
+  const circle = makeSvgCircleElement(window);
+  // [example SVGCircleElement.cx]
+  const cx = circle.cx;
+  show_object("cx", "SVGAnimatedLength", cx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgCircleElementCy(window) {
+  const circle = makeSvgCircleElement(window);
+  // [example SVGCircleElement.cy]
+  const cy = circle.cy;
+  show_object("cy", "SVGAnimatedLength", cy !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgCircleElementR(window) {
+  const circle = makeSvgCircleElement(window);
+  // [example SVGCircleElement.r]
+  const r = circle.r;
+  show_object("r", "SVGAnimatedLength", r !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgClipPathElementClipPathUnits(window) {
+  const clipPath = makeSvgClipPathElement(window);
+  // [example SVGClipPathElement.clipPathUnits]
+  const clipPathUnits = clipPath.clipPathUnits;
+  show_object("clipPathUnits", "SVGAnimatedEnumeration", clipPathUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgClipPathElementTransform(window) {
+  const clipPath = makeSvgClipPathElement(window);
+  // [example SVGClipPathElement.transform]
+  const transform = clipPath.transform;
+  show_object("transform", "SVGAnimatedTransformList", transform !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgComponentTransferFunctionElementAmplitude(window) {
+  const componentTransferFunction = makeSvgComponentTransferFunctionElement(window);
+  // [example SVGComponentTransferFunctionElement.amplitude]
+  const amplitude = componentTransferFunction.amplitude;
+  show_object("amplitude", "SVGAnimatedNumber", amplitude !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgComponentTransferFunctionElementExponent(window) {
+  const componentTransferFunction = makeSvgComponentTransferFunctionElement(window);
+  // [example SVGComponentTransferFunctionElement.exponent]
+  const exponent = componentTransferFunction.exponent;
+  show_object("exponent", "SVGAnimatedNumber", exponent !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgComponentTransferFunctionElementIntercept(window) {
+  const componentTransferFunction = makeSvgComponentTransferFunctionElement(window);
+  // [example SVGComponentTransferFunctionElement.intercept]
+  const intercept = componentTransferFunction.intercept;
+  show_object("intercept", "SVGAnimatedNumber", intercept !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgComponentTransferFunctionElementOffset(window) {
+  const componentTransferFunction = makeSvgComponentTransferFunctionElement(window);
+  // [example SVGComponentTransferFunctionElement.offset]
+  const offset = componentTransferFunction.offset;
+  show_object("offset", "SVGAnimatedNumber", offset !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgComponentTransferFunctionElementSlope(window) {
+  const componentTransferFunction = makeSvgComponentTransferFunctionElement(window);
+  // [example SVGComponentTransferFunctionElement.slope]
+  const slope = componentTransferFunction.slope;
+  show_object("slope", "SVGAnimatedNumber", slope !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgComponentTransferFunctionElementTableValues(window) {
+  const componentTransferFunction = makeSvgComponentTransferFunctionElement(window);
+  // [example SVGComponentTransferFunctionElement.tableValues]
+  const tableValues = componentTransferFunction.tableValues;
+  show_object("tableValues", "SVGAnimatedNumberList", tableValues !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgComponentTransferFunctionElementType(window) {
+  const componentTransferFunction = makeSvgComponentTransferFunctionElement(window);
+  // [example SVGComponentTransferFunctionElement.type]
+  const type = componentTransferFunction.type;
+  show_object("type", "SVGAnimatedEnumeration", type !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgElementAutofocus(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.autofocus]
+  const autofocus = shape.autofocus;
+  show_flag("autofocus", autofocus);
+  show_finished();
+  // [example end]
+}
+
+function svgElementBlur(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.blur]
+  shape.blur();
+  show_finished();
+  // [example end]
+}
+
+function svgElementClassName(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.className]
+  const className = shape.className;
+  show_object("className", "SVGAnimatedString", className !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgElementDataset(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.dataset]
+  const dataset = shape.dataset;
+  show_object("dataset", "DOMStringMap", dataset !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgElementFocus(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.focus]
+  shape.focus();
+  show_finished();
+  // [example end]
+}
+
+function svgElementNonce(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.nonce]
+  shape.nonce = "abc";
+  const nonce = shape.nonce;
+  show_text("nonce", nonce);
+  show_finished();
+  // [example end]
+}
+
+function svgElementOwnerSvgElement(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.ownerSVGElement]
+  const ownerSVGElement = shape.ownerSVGElement;
+  show_maybe_node("ownerSVGElement", ownerSVGElement);
+  show_finished();
+  // [example end]
+}
+
+function svgElementStyle(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.style]
+  const value = shape.style;
+  show_object("value", "CSSStyleProperties", value !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgElementTabIndex(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.tabIndex]
+  const tabIndex = shape.tabIndex;
+  show_whole("tabIndex", tabIndex);
+  show_finished();
+  // [example end]
+}
+
+function svgElementViewportElement(window) {
+  const shape = makeSvgElement(window);
+  // [example SVGElement.viewportElement]
+  const viewportElement = shape.viewportElement;
+  show_maybe_node("viewportElement", viewportElement);
+  show_finished();
+  // [example end]
+}
+
+function svgEllipseElementCx(window) {
+  const ellipse = makeSvgEllipseElement(window);
+  // [example SVGEllipseElement.cx]
+  const cx = ellipse.cx;
+  show_object("cx", "SVGAnimatedLength", cx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgEllipseElementCy(window) {
+  const ellipse = makeSvgEllipseElement(window);
+  // [example SVGEllipseElement.cy]
+  const cy = ellipse.cy;
+  show_object("cy", "SVGAnimatedLength", cy !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgEllipseElementRx(window) {
+  const ellipse = makeSvgEllipseElement(window);
+  // [example SVGEllipseElement.rx]
+  const rx = ellipse.rx;
+  show_object("rx", "SVGAnimatedLength", rx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgEllipseElementRy(window) {
+  const ellipse = makeSvgEllipseElement(window);
+  // [example SVGEllipseElement.ry]
+  const ry = ellipse.ry;
+  show_object("ry", "SVGAnimatedLength", ry !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeBlendElementHeight(window) {
+  const effect = makeSvgFeBlendElement(window);
+  // [example SVGFEBlendElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeBlendElementIn1(window) {
+  const effect = makeSvgFeBlendElement(window);
+  // [example SVGFEBlendElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeBlendElementIn2(window) {
+  const effect = makeSvgFeBlendElement(window);
+  // [example SVGFEBlendElement.in2]
+  const in2 = effect.in2;
+  show_object("in2", "SVGAnimatedString", in2 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeBlendElementMode(window) {
+  const effect = makeSvgFeBlendElement(window);
+  // [example SVGFEBlendElement.mode]
+  const mode = effect.mode;
+  show_object("mode", "SVGAnimatedEnumeration", mode !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeBlendElementResult(window) {
+  const effect = makeSvgFeBlendElement(window);
+  // [example SVGFEBlendElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeBlendElementWidth(window) {
+  const effect = makeSvgFeBlendElement(window);
+  // [example SVGFEBlendElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeBlendElementX(window) {
+  const effect = makeSvgFeBlendElement(window);
+  // [example SVGFEBlendElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeBlendElementY(window) {
+  const effect = makeSvgFeBlendElement(window);
+  // [example SVGFEBlendElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeColorMatrixElementHeight(window) {
+  const effect = makeSvgFeColorMatrixElement(window);
+  // [example SVGFEColorMatrixElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeColorMatrixElementIn1(window) {
+  const effect = makeSvgFeColorMatrixElement(window);
+  // [example SVGFEColorMatrixElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeColorMatrixElementResult(window) {
+  const effect = makeSvgFeColorMatrixElement(window);
+  // [example SVGFEColorMatrixElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeColorMatrixElementType(window) {
+  const effect = makeSvgFeColorMatrixElement(window);
+  // [example SVGFEColorMatrixElement.type]
+  const type = effect.type;
+  show_object("type", "SVGAnimatedEnumeration", type !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeColorMatrixElementValues(window) {
+  const effect = makeSvgFeColorMatrixElement(window);
+  // [example SVGFEColorMatrixElement.values]
+  const values = effect.values;
+  show_object("values", "SVGAnimatedNumberList", values !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeColorMatrixElementWidth(window) {
+  const effect = makeSvgFeColorMatrixElement(window);
+  // [example SVGFEColorMatrixElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeColorMatrixElementX(window) {
+  const effect = makeSvgFeColorMatrixElement(window);
+  // [example SVGFEColorMatrixElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeColorMatrixElementY(window) {
+  const effect = makeSvgFeColorMatrixElement(window);
+  // [example SVGFEColorMatrixElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeComponentTransferElementHeight(window) {
+  const effect = makeSvgFeComponentTransferElement(window);
+  // [example SVGFEComponentTransferElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeComponentTransferElementIn1(window) {
+  const effect = makeSvgFeComponentTransferElement(window);
+  // [example SVGFEComponentTransferElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeComponentTransferElementResult(window) {
+  const effect = makeSvgFeComponentTransferElement(window);
+  // [example SVGFEComponentTransferElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeComponentTransferElementWidth(window) {
+  const effect = makeSvgFeComponentTransferElement(window);
+  // [example SVGFEComponentTransferElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeComponentTransferElementX(window) {
+  const effect = makeSvgFeComponentTransferElement(window);
+  // [example SVGFEComponentTransferElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeComponentTransferElementY(window) {
+  const effect = makeSvgFeComponentTransferElement(window);
+  // [example SVGFEComponentTransferElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementHeight(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementIn1(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementIn2(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.in2]
+  const in2 = effect.in2;
+  show_object("in2", "SVGAnimatedString", in2 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementK1(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.k1]
+  const k1 = effect.k1;
+  show_object("k1", "SVGAnimatedNumber", k1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementK2(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.k2]
+  const k2 = effect.k2;
+  show_object("k2", "SVGAnimatedNumber", k2 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementK3(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.k3]
+  const k3 = effect.k3;
+  show_object("k3", "SVGAnimatedNumber", k3 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementK4(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.k4]
+  const k4 = effect.k4;
+  show_object("k4", "SVGAnimatedNumber", k4 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementOperator(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.operator]
+  const operator = effect.operator;
+  show_object("operator", "SVGAnimatedEnumeration", operator !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementResult(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementWidth(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementX(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeCompositeElementY(window) {
+  const effect = makeSvgFeCompositeElement(window);
+  // [example SVGFECompositeElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementBias(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.bias]
+  const bias = effect.bias;
+  show_object("bias", "SVGAnimatedNumber", bias !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementDivisor(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.divisor]
+  const divisor = effect.divisor;
+  show_object("divisor", "SVGAnimatedNumber", divisor !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementEdgeMode(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.edgeMode]
+  const edgeMode = effect.edgeMode;
+  show_object("edgeMode", "SVGAnimatedEnumeration", edgeMode !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementHeight(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementIn1(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementKernelMatrix(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.kernelMatrix]
+  const kernelMatrix = effect.kernelMatrix;
+  show_object("kernelMatrix", "SVGAnimatedNumberList", kernelMatrix !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementKernelUnitLengthX(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.kernelUnitLengthX]
+  const kernelUnitLengthX = effect.kernelUnitLengthX;
+  show_object("kernelUnitLengthX", "SVGAnimatedNumber", kernelUnitLengthX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementKernelUnitLengthY(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.kernelUnitLengthY]
+  const kernelUnitLengthY = effect.kernelUnitLengthY;
+  show_object("kernelUnitLengthY", "SVGAnimatedNumber", kernelUnitLengthY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementOrderX(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.orderX]
+  const orderX = effect.orderX;
+  show_object("orderX", "SVGAnimatedInteger", orderX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementOrderY(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.orderY]
+  const orderY = effect.orderY;
+  show_object("orderY", "SVGAnimatedInteger", orderY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementPreserveAlpha(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.preserveAlpha]
+  const preserveAlpha = effect.preserveAlpha;
+  show_object("preserveAlpha", "SVGAnimatedBoolean", preserveAlpha !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementResult(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementTargetX(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.targetX]
+  const targetX = effect.targetX;
+  show_object("targetX", "SVGAnimatedInteger", targetX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementTargetY(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.targetY]
+  const targetY = effect.targetY;
+  show_object("targetY", "SVGAnimatedInteger", targetY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementWidth(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementX(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeConvolveMatrixElementY(window) {
+  const effect = makeSvgFeConvolveMatrixElement(window);
+  // [example SVGFEConvolveMatrixElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementDiffuseConstant(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.diffuseConstant]
+  const diffuseConstant = effect.diffuseConstant;
+  show_object("diffuseConstant", "SVGAnimatedNumber", diffuseConstant !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementHeight(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementIn1(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementKernelUnitLengthX(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.kernelUnitLengthX]
+  const kernelUnitLengthX = effect.kernelUnitLengthX;
+  show_object("kernelUnitLengthX", "SVGAnimatedNumber", kernelUnitLengthX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementKernelUnitLengthY(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.kernelUnitLengthY]
+  const kernelUnitLengthY = effect.kernelUnitLengthY;
+  show_object("kernelUnitLengthY", "SVGAnimatedNumber", kernelUnitLengthY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementResult(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementSurfaceScale(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.surfaceScale]
+  const surfaceScale = effect.surfaceScale;
+  show_object("surfaceScale", "SVGAnimatedNumber", surfaceScale !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementWidth(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementX(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDiffuseLightingElementY(window) {
+  const effect = makeSvgFeDiffuseLightingElement(window);
+  // [example SVGFEDiffuseLightingElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementHeight(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementIn1(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementIn2(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.in2]
+  const in2 = effect.in2;
+  show_object("in2", "SVGAnimatedString", in2 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementResult(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementScale(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.scale]
+  const scale = effect.scale;
+  show_object("scale", "SVGAnimatedNumber", scale !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementWidth(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementX(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementXChannelSelector(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.xChannelSelector]
+  const xChannelSelector = effect.xChannelSelector;
+  show_object("xChannelSelector", "SVGAnimatedEnumeration", xChannelSelector !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementY(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDisplacementMapElementYChannelSelector(window) {
+  const effect = makeSvgFeDisplacementMapElement(window);
+  // [example SVGFEDisplacementMapElement.yChannelSelector]
+  const yChannelSelector = effect.yChannelSelector;
+  show_object("yChannelSelector", "SVGAnimatedEnumeration", yChannelSelector !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDistantLightElementAzimuth(window) {
+  const effect = makeSvgFeDistantLightElement(window);
+  // [example SVGFEDistantLightElement.azimuth]
+  const azimuth = effect.azimuth;
+  show_object("azimuth", "SVGAnimatedNumber", azimuth !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDistantLightElementElevation(window) {
+  const effect = makeSvgFeDistantLightElement(window);
+  // [example SVGFEDistantLightElement.elevation]
+  const elevation = effect.elevation;
+  show_object("elevation", "SVGAnimatedNumber", elevation !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementDx(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.dx]
+  const dx = effect.dx;
+  show_object("dx", "SVGAnimatedNumber", dx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementDy(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.dy]
+  const dy = effect.dy;
+  show_object("dy", "SVGAnimatedNumber", dy !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementHeight(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementIn1(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementResult(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementSetStdDeviation(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.setStdDeviation]
+  effect.setStdDeviation(4, 1);
+  const across = effect.stdDeviationX;
+  const value = across.baseVal;
+  show_number("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementStdDeviationX(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.stdDeviationX]
+  const stdDeviationX = effect.stdDeviationX;
+  show_object("stdDeviationX", "SVGAnimatedNumber", stdDeviationX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementStdDeviationY(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.stdDeviationY]
+  const stdDeviationY = effect.stdDeviationY;
+  show_object("stdDeviationY", "SVGAnimatedNumber", stdDeviationY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementWidth(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementX(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeDropShadowElementY(window) {
+  const effect = makeSvgFeDropShadowElement(window);
+  // [example SVGFEDropShadowElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeFloodElementHeight(window) {
+  const effect = makeSvgFeFloodElement(window);
+  // [example SVGFEFloodElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeFloodElementResult(window) {
+  const effect = makeSvgFeFloodElement(window);
+  // [example SVGFEFloodElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeFloodElementWidth(window) {
+  const effect = makeSvgFeFloodElement(window);
+  // [example SVGFEFloodElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeFloodElementX(window) {
+  const effect = makeSvgFeFloodElement(window);
+  // [example SVGFEFloodElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeFloodElementY(window) {
+  const effect = makeSvgFeFloodElement(window);
+  // [example SVGFEFloodElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementEdgeMode(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.edgeMode]
+  const edgeMode = effect.edgeMode;
+  show_object("edgeMode", "SVGAnimatedEnumeration", edgeMode !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementHeight(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementIn1(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementResult(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementSetStdDeviation(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.setStdDeviation]
+  effect.setStdDeviation(4, 1);
+  const across = effect.stdDeviationX;
+  const value = across.baseVal;
+  show_number("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementStdDeviationX(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.stdDeviationX]
+  const stdDeviationX = effect.stdDeviationX;
+  show_object("stdDeviationX", "SVGAnimatedNumber", stdDeviationX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementStdDeviationY(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.stdDeviationY]
+  const stdDeviationY = effect.stdDeviationY;
+  show_object("stdDeviationY", "SVGAnimatedNumber", stdDeviationY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementWidth(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementX(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeGaussianBlurElementY(window) {
+  const effect = makeSvgFeGaussianBlurElement(window);
+  // [example SVGFEGaussianBlurElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeImageElementHeight(window) {
+  const effect = makeSvgFeImageElement(window);
+  // [example SVGFEImageElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeImageElementHref(window) {
+  const effect = makeSvgFeImageElement(window);
+  // [example SVGFEImageElement.href]
+  const href = effect.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeImageElementPreserveAspectRatio(window) {
+  const effect = makeSvgFeImageElement(window);
+  // [example SVGFEImageElement.preserveAspectRatio]
+  const preserveAspectRatio = effect.preserveAspectRatio;
+  show_object("preserveAspectRatio", "SVGAnimatedPreserveAspectRatio", preserveAspectRatio !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeImageElementResult(window) {
+  const effect = makeSvgFeImageElement(window);
+  // [example SVGFEImageElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeImageElementWidth(window) {
+  const effect = makeSvgFeImageElement(window);
+  // [example SVGFEImageElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeImageElementX(window) {
+  const effect = makeSvgFeImageElement(window);
+  // [example SVGFEImageElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeImageElementY(window) {
+  const effect = makeSvgFeImageElement(window);
+  // [example SVGFEImageElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMergeElementHeight(window) {
+  const effect = makeSvgFeMergeElement(window);
+  // [example SVGFEMergeElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMergeElementResult(window) {
+  const effect = makeSvgFeMergeElement(window);
+  // [example SVGFEMergeElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMergeElementWidth(window) {
+  const effect = makeSvgFeMergeElement(window);
+  // [example SVGFEMergeElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMergeElementX(window) {
+  const effect = makeSvgFeMergeElement(window);
+  // [example SVGFEMergeElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMergeElementY(window) {
+  const effect = makeSvgFeMergeElement(window);
+  // [example SVGFEMergeElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMergeNodeElementIn1(window) {
+  const effect = makeSvgFeMergeNodeElement(window);
+  // [example SVGFEMergeNodeElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementHeight(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementIn1(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementOperator(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.operator]
+  const operator = effect.operator;
+  show_object("operator", "SVGAnimatedEnumeration", operator !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementRadiusX(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.radiusX]
+  const radiusX = effect.radiusX;
+  show_object("radiusX", "SVGAnimatedNumber", radiusX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementRadiusY(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.radiusY]
+  const radiusY = effect.radiusY;
+  show_object("radiusY", "SVGAnimatedNumber", radiusY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementResult(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementWidth(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementX(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeMorphologyElementY(window) {
+  const effect = makeSvgFeMorphologyElement(window);
+  // [example SVGFEMorphologyElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeOffsetElementDx(window) {
+  const effect = makeSvgFeOffsetElement(window);
+  // [example SVGFEOffsetElement.dx]
+  const dx = effect.dx;
+  show_object("dx", "SVGAnimatedNumber", dx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeOffsetElementDy(window) {
+  const effect = makeSvgFeOffsetElement(window);
+  // [example SVGFEOffsetElement.dy]
+  const dy = effect.dy;
+  show_object("dy", "SVGAnimatedNumber", dy !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeOffsetElementHeight(window) {
+  const effect = makeSvgFeOffsetElement(window);
+  // [example SVGFEOffsetElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeOffsetElementIn1(window) {
+  const effect = makeSvgFeOffsetElement(window);
+  // [example SVGFEOffsetElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeOffsetElementResult(window) {
+  const effect = makeSvgFeOffsetElement(window);
+  // [example SVGFEOffsetElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeOffsetElementWidth(window) {
+  const effect = makeSvgFeOffsetElement(window);
+  // [example SVGFEOffsetElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeOffsetElementX(window) {
+  const effect = makeSvgFeOffsetElement(window);
+  // [example SVGFEOffsetElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeOffsetElementY(window) {
+  const effect = makeSvgFeOffsetElement(window);
+  // [example SVGFEOffsetElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFePointLightElementX(window) {
+  const effect = makeSvgFePointLightElement(window);
+  // [example SVGFEPointLightElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedNumber", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFePointLightElementY(window) {
+  const effect = makeSvgFePointLightElement(window);
+  // [example SVGFEPointLightElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedNumber", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFePointLightElementZ(window) {
+  const effect = makeSvgFePointLightElement(window);
+  // [example SVGFEPointLightElement.z]
+  const z = effect.z;
+  show_object("z", "SVGAnimatedNumber", z !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementHeight(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementIn1(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementKernelUnitLengthX(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.kernelUnitLengthX]
+  const kernelUnitLengthX = effect.kernelUnitLengthX;
+  show_object("kernelUnitLengthX", "SVGAnimatedNumber", kernelUnitLengthX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementKernelUnitLengthY(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.kernelUnitLengthY]
+  const kernelUnitLengthY = effect.kernelUnitLengthY;
+  show_object("kernelUnitLengthY", "SVGAnimatedNumber", kernelUnitLengthY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementResult(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementSpecularConstant(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.specularConstant]
+  const specularConstant = effect.specularConstant;
+  show_object("specularConstant", "SVGAnimatedNumber", specularConstant !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementSpecularExponent(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.specularExponent]
+  const specularExponent = effect.specularExponent;
+  show_object("specularExponent", "SVGAnimatedNumber", specularExponent !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementSurfaceScale(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.surfaceScale]
+  const surfaceScale = effect.surfaceScale;
+  show_object("surfaceScale", "SVGAnimatedNumber", surfaceScale !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementWidth(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementX(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpecularLightingElementY(window) {
+  const effect = makeSvgFeSpecularLightingElement(window);
+  // [example SVGFESpecularLightingElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpotLightElementLimitingConeAngle(window) {
+  const effect = makeSvgFeSpotLightElement(window);
+  // [example SVGFESpotLightElement.limitingConeAngle]
+  const limitingConeAngle = effect.limitingConeAngle;
+  show_object("limitingConeAngle", "SVGAnimatedNumber", limitingConeAngle !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpotLightElementPointsAtX(window) {
+  const effect = makeSvgFeSpotLightElement(window);
+  // [example SVGFESpotLightElement.pointsAtX]
+  const pointsAtX = effect.pointsAtX;
+  show_object("pointsAtX", "SVGAnimatedNumber", pointsAtX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpotLightElementPointsAtY(window) {
+  const effect = makeSvgFeSpotLightElement(window);
+  // [example SVGFESpotLightElement.pointsAtY]
+  const pointsAtY = effect.pointsAtY;
+  show_object("pointsAtY", "SVGAnimatedNumber", pointsAtY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpotLightElementPointsAtZ(window) {
+  const effect = makeSvgFeSpotLightElement(window);
+  // [example SVGFESpotLightElement.pointsAtZ]
+  const pointsAtZ = effect.pointsAtZ;
+  show_object("pointsAtZ", "SVGAnimatedNumber", pointsAtZ !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpotLightElementSpecularExponent(window) {
+  const effect = makeSvgFeSpotLightElement(window);
+  // [example SVGFESpotLightElement.specularExponent]
+  const specularExponent = effect.specularExponent;
+  show_object("specularExponent", "SVGAnimatedNumber", specularExponent !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpotLightElementX(window) {
+  const effect = makeSvgFeSpotLightElement(window);
+  // [example SVGFESpotLightElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedNumber", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpotLightElementY(window) {
+  const effect = makeSvgFeSpotLightElement(window);
+  // [example SVGFESpotLightElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedNumber", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeSpotLightElementZ(window) {
+  const effect = makeSvgFeSpotLightElement(window);
+  // [example SVGFESpotLightElement.z]
+  const z = effect.z;
+  show_object("z", "SVGAnimatedNumber", z !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTileElementHeight(window) {
+  const effect = makeSvgFeTileElement(window);
+  // [example SVGFETileElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTileElementIn1(window) {
+  const effect = makeSvgFeTileElement(window);
+  // [example SVGFETileElement.in1]
+  const in1 = effect.in1;
+  show_object("in1", "SVGAnimatedString", in1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTileElementResult(window) {
+  const effect = makeSvgFeTileElement(window);
+  // [example SVGFETileElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTileElementWidth(window) {
+  const effect = makeSvgFeTileElement(window);
+  // [example SVGFETileElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTileElementX(window) {
+  const effect = makeSvgFeTileElement(window);
+  // [example SVGFETileElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTileElementY(window) {
+  const effect = makeSvgFeTileElement(window);
+  // [example SVGFETileElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementBaseFrequencyX(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.baseFrequencyX]
+  const baseFrequencyX = effect.baseFrequencyX;
+  show_object("baseFrequencyX", "SVGAnimatedNumber", baseFrequencyX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementBaseFrequencyY(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.baseFrequencyY]
+  const baseFrequencyY = effect.baseFrequencyY;
+  show_object("baseFrequencyY", "SVGAnimatedNumber", baseFrequencyY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementHeight(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.height]
+  const height = effect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementNumOctaves(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.numOctaves]
+  const numOctaves = effect.numOctaves;
+  show_object("numOctaves", "SVGAnimatedInteger", numOctaves !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementResult(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.result]
+  const result = effect.result;
+  show_object("result", "SVGAnimatedString", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementSeed(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.seed]
+  const seed = effect.seed;
+  show_object("seed", "SVGAnimatedNumber", seed !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementStitchTiles(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.stitchTiles]
+  const stitchTiles = effect.stitchTiles;
+  show_object("stitchTiles", "SVGAnimatedEnumeration", stitchTiles !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementType(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.type]
+  const type = effect.type;
+  show_object("type", "SVGAnimatedEnumeration", type !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementWidth(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.width]
+  const width = effect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementX(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.x]
+  const x = effect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFeTurbulenceElementY(window) {
+  const effect = makeSvgFeTurbulenceElement(window);
+  // [example SVGFETurbulenceElement.y]
+  const y = effect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFilterElementFilterUnits(window) {
+  const filter = makeSvgFilterElement(window);
+  // [example SVGFilterElement.filterUnits]
+  const filterUnits = filter.filterUnits;
+  show_object("filterUnits", "SVGAnimatedEnumeration", filterUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFilterElementHeight(window) {
+  const filter = makeSvgFilterElement(window);
+  // [example SVGFilterElement.height]
+  const height = filter.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFilterElementHref(window) {
+  const filter = makeSvgFilterElement(window);
+  // [example SVGFilterElement.href]
+  const href = filter.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFilterElementPrimitiveUnits(window) {
+  const filter = makeSvgFilterElement(window);
+  // [example SVGFilterElement.primitiveUnits]
+  const primitiveUnits = filter.primitiveUnits;
+  show_object("primitiveUnits", "SVGAnimatedEnumeration", primitiveUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFilterElementWidth(window) {
+  const filter = makeSvgFilterElement(window);
+  // [example SVGFilterElement.width]
+  const width = filter.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFilterElementX(window) {
+  const filter = makeSvgFilterElement(window);
+  // [example SVGFilterElement.x]
+  const x = filter.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgFilterElementY(window) {
+  const filter = makeSvgFilterElement(window);
+  // [example SVGFilterElement.y]
+  const y = filter.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgForeignObjectElementHeight(window) {
+  const foreignObject = makeSvgForeignObjectElement(window);
+  // [example SVGForeignObjectElement.height]
+  const height = foreignObject.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgForeignObjectElementWidth(window) {
+  const foreignObject = makeSvgForeignObjectElement(window);
+  // [example SVGForeignObjectElement.width]
+  const width = foreignObject.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgForeignObjectElementX(window) {
+  const foreignObject = makeSvgForeignObjectElement(window);
+  // [example SVGForeignObjectElement.x]
+  const x = foreignObject.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgForeignObjectElementY(window) {
+  const foreignObject = makeSvgForeignObjectElement(window);
+  // [example SVGForeignObjectElement.y]
+  const y = foreignObject.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGeometryElementGetPointAtLength(window) {
+  const shape = makeSvgGeometryElement(window);
+  // [example SVGGeometryElement.getPointAtLength]
+  const point = shape.getPointAtLength(25);
+  const x = point.x;
+  show_number("x", x);
+  const y = point.y;
+  show_number("y", y);
+  show_finished();
+  // [example end]
+}
+
+function svgGeometryElementGetTotalLength(window) {
+  const shape = makeSvgGeometryElement(window);
+  // [example SVGGeometryElement.getTotalLength]
+  const result = shape.getTotalLength();
+  show_number("result", result);
+  show_finished();
+  // [example end]
+}
+
+function svgGeometryElementIsPointInFill(window) {
+  const shape = makeSvgGeometryElement(window);
+  // [example SVGGeometryElement.isPointInFill]
+  const result = shape.isPointInFill();
+  show_flag("result", result);
+  show_finished();
+  // [example end]
+}
+
+function svgGeometryElementIsPointInStroke(window) {
+  const shape = makeSvgGeometryElement(window);
+  // [example SVGGeometryElement.isPointInStroke]
+  const result = shape.isPointInStroke();
+  show_flag("result", result);
+  show_finished();
+  // [example end]
+}
+
+function svgGeometryElementPathLength(window) {
+  const shape = makeSvgGeometryElement(window);
+  // [example SVGGeometryElement.pathLength]
+  const pathLength = shape.pathLength;
+  show_object("pathLength", "SVGAnimatedNumber", pathLength !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGradientElementGradientTransform(window) {
+  const gradient = makeSvgGradientElement(window);
+  // [example SVGGradientElement.gradientTransform]
+  const gradientTransform = gradient.gradientTransform;
+  show_object("gradientTransform", "SVGAnimatedTransformList", gradientTransform !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGradientElementGradientUnits(window) {
+  const gradient = makeSvgGradientElement(window);
+  // [example SVGGradientElement.gradientUnits]
+  const gradientUnits = gradient.gradientUnits;
+  show_object("gradientUnits", "SVGAnimatedEnumeration", gradientUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGradientElementHref(window) {
+  const gradient = makeSvgGradientElement(window);
+  // [example SVGGradientElement.href]
+  const href = gradient.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGradientElementSpreadMethod(window) {
+  const gradient = makeSvgGradientElement(window);
+  // [example SVGGradientElement.spreadMethod]
+  const spreadMethod = gradient.spreadMethod;
+  show_object("spreadMethod", "SVGAnimatedEnumeration", spreadMethod !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGraphicsElementGetBbox(window) {
+  const shape = makeSvgGraphicsElement(window);
+  // [example SVGGraphicsElement.getBBox]
+  const result = shape.getBBox();
+  show_object("result", "SVGRect", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGraphicsElementGetCtm(window) {
+  const shape = makeSvgGraphicsElement(window);
+  // [example SVGGraphicsElement.getCTM]
+  const result = shape.getCTM();
+  show_object("result", "SVGMatrix", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGraphicsElementGetScreenCtm(window) {
+  const shape = makeSvgGraphicsElement(window);
+  // [example SVGGraphicsElement.getScreenCTM]
+  const result = shape.getScreenCTM();
+  show_object("result", "SVGMatrix", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGraphicsElementRequiredExtensions(window) {
+  const shape = makeSvgGraphicsElement(window);
+  // [example SVGGraphicsElement.requiredExtensions]
+  const requiredExtensions = shape.requiredExtensions;
+  show_object("requiredExtensions", "SVGStringList", requiredExtensions !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGraphicsElementSystemLanguage(window) {
+  const shape = makeSvgGraphicsElement(window);
+  // [example SVGGraphicsElement.systemLanguage]
+  const systemLanguage = shape.systemLanguage;
+  show_object("systemLanguage", "SVGStringList", systemLanguage !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgGraphicsElementTransform(window) {
+  const shape = makeSvgGraphicsElement(window);
+  // [example SVGGraphicsElement.transform]
+  const transform = shape.transform;
+  show_object("transform", "SVGAnimatedTransformList", transform !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementCrossOrigin(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.crossOrigin]
+  picture.crossOrigin = "anonymous";
+  const crossOrigin = picture.crossOrigin;
+  show_maybe_text("crossOrigin", crossOrigin);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementFetchPriority(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.fetchPriority]
+  picture.fetchPriority = "high";
+  const fetchPriority = picture.fetchPriority;
+  show_text("fetchPriority", fetchPriority);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementHeight(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.height]
+  const height = picture.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementHref(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.href]
+  const href = picture.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementPreserveAspectRatio(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.preserveAspectRatio]
+  const preserveAspectRatio = picture.preserveAspectRatio;
+  show_object("preserveAspectRatio", "SVGAnimatedPreserveAspectRatio", preserveAspectRatio !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementReferrerPolicy(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.referrerPolicy]
+  picture.referrerPolicy = "no-referrer";
+  const referrerPolicy = picture.referrerPolicy;
+  show_text("referrerPolicy", referrerPolicy);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementWidth(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.width]
+  const width = picture.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementX(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.x]
+  const x = picture.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgImageElementY(window) {
+  const picture = makeSvgImageElement(window);
+  // [example SVGImageElement.y]
+  const y = picture.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthConvertToSpecifiedUnits(window) {
+  const length = makeSvgLength(window);
+  // [example SVGLength.convertToSpecifiedUnits]
+  length.valueAsString = "2cm";
+  length.convertToSpecifiedUnits(7);
+  const text = length.valueAsString;
+  show_text("text", text);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthNewValueSpecifiedUnits(window) {
+  const length = makeSvgLength(window);
+  // [example SVGLength.newValueSpecifiedUnits]
+  length.newValueSpecifiedUnits(6, 2);
+  const text = length.valueAsString;
+  show_text("text", text);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthUnitType(window) {
+  const length = makeSvgLength(window);
+  // [example SVGLength.unitType]
+  const unitType = length.unitType;
+  show_whole("unitType", unitType);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthValue(window) {
+  const length = makeSvgLength(window);
+  // [example SVGLength.value]
+  length.value = 20;
+  const value = length.value;
+  show_number("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthValueAsString(window) {
+  const length = makeSvgLength(window);
+  // [example SVGLength.valueAsString]
+  length.valueAsString = "2cm";
+  const valueAsString = length.valueAsString;
+  show_text("valueAsString", valueAsString);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthValueInSpecifiedUnits(window) {
+  const length = makeSvgLength(window);
+  // [example SVGLength.valueInSpecifiedUnits]
+  length.valueInSpecifiedUnits = 2;
+  const valueInSpecifiedUnits = length.valueInSpecifiedUnits;
+  show_number("valueInSpecifiedUnits", valueInSpecifiedUnits);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListAppendItem(window) {
+  const lengths = makeSvgLengthList(window);
+  const length = makeSvgLength(window);
+  // [example SVGLengthList.appendItem]
+  lengths.appendItem(length);
+  const count = lengths.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListClear(window) {
+  const lengths = makeSvgLengthList(window);
+  // [example SVGLengthList.clear]
+  lengths.clear();
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListGetItem(window) {
+  const lengths = makeSvgLengthList(window);
+  // [example SVGLengthList.getItem]
+  const first = lengths.getItem(0);
+  const value = first.valueAsString;
+  show_text("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListInitialize(window) {
+  const lengths = makeSvgLengthList(window);
+  const length = makeSvgLength(window);
+  // [example SVGLengthList.initialize]
+  lengths.initialize(length);
+  const count = lengths.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListInsertItemBefore(window) {
+  const lengths = makeSvgLengthList(window);
+  const length = makeSvgLength(window);
+  // [example SVGLengthList.insertItemBefore]
+  lengths.insertItemBefore(length, 0);
+  const count = lengths.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListLength(window) {
+  const lengths = makeSvgLengthList(window);
+  // [example SVGLengthList.length]
+  const length = lengths.length;
+  show_whole("length", length);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListNumberOfItems(window) {
+  const lengths = makeSvgLengthList(window);
+  // [example SVGLengthList.numberOfItems]
+  const numberOfItems = lengths.numberOfItems;
+  show_whole("numberOfItems", numberOfItems);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListRemoveItem(window) {
+  const lengths = makeSvgLengthList(window);
+  // [example SVGLengthList.removeItem]
+  const old = lengths.removeItem(0);
+  show_object("old", "SVGLength", old !== null);
+  const count = lengths.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListReplaceItem(window) {
+  const lengths = makeSvgLengthList(window);
+  const length = makeSvgLength(window);
+  // [example SVGLengthList.replaceItem]
+  lengths.replaceItem(length, 0);
+  const count = lengths.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgLengthListSetItem(window) {
+  const lengths = makeSvgLengthList(window);
+  const length = makeSvgLength(window);
+  // [example SVGLengthList.setItem]
+  lengths.setItem(0, length);
+  const count = lengths.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgLineElementX1(window) {
+  const line = makeSvgLineElement(window);
+  // [example SVGLineElement.x1]
+  const x1 = line.x1;
+  show_object("x1", "SVGAnimatedLength", x1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgLineElementX2(window) {
+  const line = makeSvgLineElement(window);
+  // [example SVGLineElement.x2]
+  const x2 = line.x2;
+  show_object("x2", "SVGAnimatedLength", x2 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgLineElementY1(window) {
+  const line = makeSvgLineElement(window);
+  // [example SVGLineElement.y1]
+  const y1 = line.y1;
+  show_object("y1", "SVGAnimatedLength", y1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgLineElementY2(window) {
+  const line = makeSvgLineElement(window);
+  // [example SVGLineElement.y2]
+  const y2 = line.y2;
+  show_object("y2", "SVGAnimatedLength", y2 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgLinearGradientElementX1(window) {
+  const linearGradient = makeSvgLinearGradientElement(window);
+  // [example SVGLinearGradientElement.x1]
+  const x1 = linearGradient.x1;
+  show_object("x1", "SVGAnimatedLength", x1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgLinearGradientElementX2(window) {
+  const linearGradient = makeSvgLinearGradientElement(window);
+  // [example SVGLinearGradientElement.x2]
+  const x2 = linearGradient.x2;
+  show_object("x2", "SVGAnimatedLength", x2 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgLinearGradientElementY1(window) {
+  const linearGradient = makeSvgLinearGradientElement(window);
+  // [example SVGLinearGradientElement.y1]
+  const y1 = linearGradient.y1;
+  show_object("y1", "SVGAnimatedLength", y1 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgLinearGradientElementY2(window) {
+  const linearGradient = makeSvgLinearGradientElement(window);
+  // [example SVGLinearGradientElement.y2]
+  const y2 = linearGradient.y2;
+  show_object("y2", "SVGAnimatedLength", y2 !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMpathElementHref(window) {
+  const mPath = makeSvgMpathElement(window);
+  // [example SVGMPathElement.href]
+  const href = mPath.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementMarkerHeight(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.markerHeight]
+  const markerHeight = marker.markerHeight;
+  show_object("markerHeight", "SVGAnimatedLength", markerHeight !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementMarkerUnits(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.markerUnits]
+  const markerUnits = marker.markerUnits;
+  show_object("markerUnits", "SVGAnimatedEnumeration", markerUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementMarkerWidth(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.markerWidth]
+  const markerWidth = marker.markerWidth;
+  show_object("markerWidth", "SVGAnimatedLength", markerWidth !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementOrient(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.orient]
+  const orient = marker.orient;
+  show_text("orient", orient);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementOrientAngle(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.orientAngle]
+  const orientAngle = marker.orientAngle;
+  show_object("orientAngle", "SVGAnimatedAngle", orientAngle !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementOrientType(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.orientType]
+  const orientType = marker.orientType;
+  show_object("orientType", "SVGAnimatedEnumeration", orientType !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementPreserveAspectRatio(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.preserveAspectRatio]
+  const preserveAspectRatio = marker.preserveAspectRatio;
+  show_object("preserveAspectRatio", "SVGAnimatedPreserveAspectRatio", preserveAspectRatio !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementRefX(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.refX]
+  const refX = marker.refX;
+  show_object("refX", "SVGAnimatedLength", refX !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementRefY(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.refY]
+  const refY = marker.refY;
+  show_object("refY", "SVGAnimatedLength", refY !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementSetOrientToAngle(window) {
+  const marker = makeSvgMarkerElement(window);
+  const angle = makeSvgAngle(window);
+  // [example SVGMarkerElement.setOrientToAngle]
+  marker.setOrientToAngle(angle);
+  const text = marker.getAttribute("orient");
+  show_maybe_text("text", text);
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementSetOrientToAuto(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.setOrientToAuto]
+  marker.setOrientToAuto();
+  show_finished();
+  // [example end]
+}
+
+function svgMarkerElementViewBox(window) {
+  const marker = makeSvgMarkerElement(window);
+  // [example SVGMarkerElement.viewBox]
+  const viewBox = marker.viewBox;
+  show_object("viewBox", "SVGAnimatedRect", viewBox !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMaskElementHeight(window) {
+  const mask = makeSvgMaskElement(window);
+  // [example SVGMaskElement.height]
+  const height = mask.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMaskElementMaskContentUnits(window) {
+  const mask = makeSvgMaskElement(window);
+  // [example SVGMaskElement.maskContentUnits]
+  const maskContentUnits = mask.maskContentUnits;
+  show_object("maskContentUnits", "SVGAnimatedEnumeration", maskContentUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMaskElementMaskUnits(window) {
+  const mask = makeSvgMaskElement(window);
+  // [example SVGMaskElement.maskUnits]
+  const maskUnits = mask.maskUnits;
+  show_object("maskUnits", "SVGAnimatedEnumeration", maskUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMaskElementRequiredExtensions(window) {
+  const mask = makeSvgMaskElement(window);
+  // [example SVGMaskElement.requiredExtensions]
+  const requiredExtensions = mask.requiredExtensions;
+  show_object("requiredExtensions", "SVGStringList", requiredExtensions !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMaskElementSystemLanguage(window) {
+  const mask = makeSvgMaskElement(window);
+  // [example SVGMaskElement.systemLanguage]
+  const systemLanguage = mask.systemLanguage;
+  show_object("systemLanguage", "SVGStringList", systemLanguage !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMaskElementWidth(window) {
+  const mask = makeSvgMaskElement(window);
+  // [example SVGMaskElement.width]
+  const width = mask.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMaskElementX(window) {
+  const mask = makeSvgMaskElement(window);
+  // [example SVGMaskElement.x]
+  const x = mask.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMaskElementY(window) {
+  const mask = makeSvgMaskElement(window);
+  // [example SVGMaskElement.y]
+  const y = mask.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixA(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.a]
+  matrix.a = 2;
+  const a = matrix.a;
+  show_number("a", a);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixB(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.b]
+  matrix.b = 0.5;
+  const b = matrix.b;
+  show_number("b", b);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixC(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.c]
+  matrix.c = 0.5;
+  const c = matrix.c;
+  show_number("c", c);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixD(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.d]
+  matrix.d = 2;
+  const d = matrix.d;
+  show_number("d", d);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixE(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.e]
+  matrix.e = 10;
+  const e = matrix.e;
+  show_number("e", e);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixF(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.f]
+  matrix.f = 20;
+  const f = matrix.f;
+  show_number("f", f);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixFlipX(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.flipX]
+  const result = matrix.flipX();
+  show_object("result", "SVGMatrix", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixFlipY(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.flipY]
+  const result = matrix.flipY();
+  show_object("result", "SVGMatrix", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixInverse(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.inverse]
+  const result = matrix.inverse();
+  show_object("result", "SVGMatrix", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixMultiply(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.multiply]
+  const moved = matrix.translate(10, 0);
+  const both = matrix.multiply(moved);
+  const e = both.e;
+  show_number("e", e);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixRotate(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.rotate]
+  const result = matrix.rotate(90);
+  const b = result.b;
+  show_number("b", b);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixRotateFromVector(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.rotateFromVector]
+  const result = matrix.rotateFromVector(1, 1);
+  const b = result.b;
+  show_number("b", b);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixScale(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.scale]
+  const result = matrix.scale(2);
+  const a = result.a;
+  show_number("a", a);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixScaleNonUniform(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.scaleNonUniform]
+  const result = matrix.scaleNonUniform(2, 3);
+  const d = result.d;
+  show_number("d", d);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixSkewX(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.skewX]
+  const result = matrix.skewX(45);
+  const c = result.c;
+  show_number("c", c);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixSkewY(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.skewY]
+  const result = matrix.skewY(45);
+  const b = result.b;
+  show_number("b", b);
+  show_finished();
+  // [example end]
+}
+
+function svgMatrixTranslate(window) {
+  const matrix = makeSvgMatrix(window);
+  // [example SVGMatrix.translate]
+  const result = matrix.translate(10, 20);
+  const e = result.e;
+  show_number("e", e);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberValue(window) {
+  const number = makeSvgNumber(window);
+  // [example SVGNumber.value]
+  number.value = 0.5;
+  const value = number.value;
+  show_number("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListAppendItem(window) {
+  const numbers = makeSvgNumberList(window);
+  const number = makeSvgNumber(window);
+  // [example SVGNumberList.appendItem]
+  numbers.appendItem(number);
+  const count = numbers.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListClear(window) {
+  const numbers = makeSvgNumberList(window);
+  // [example SVGNumberList.clear]
+  numbers.clear();
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListGetItem(window) {
+  const numbers = makeSvgNumberList(window);
+  // [example SVGNumberList.getItem]
+  const first = numbers.getItem(0);
+  const value = first.value;
+  show_number("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListInitialize(window) {
+  const numbers = makeSvgNumberList(window);
+  const number = makeSvgNumber(window);
+  // [example SVGNumberList.initialize]
+  numbers.initialize(number);
+  const count = numbers.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListInsertItemBefore(window) {
+  const numbers = makeSvgNumberList(window);
+  const number = makeSvgNumber(window);
+  // [example SVGNumberList.insertItemBefore]
+  numbers.insertItemBefore(number, 0);
+  const count = numbers.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListLength(window) {
+  const numbers = makeSvgNumberList(window);
+  // [example SVGNumberList.length]
+  const length = numbers.length;
+  show_whole("length", length);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListNumberOfItems(window) {
+  const numbers = makeSvgNumberList(window);
+  // [example SVGNumberList.numberOfItems]
+  const numberOfItems = numbers.numberOfItems;
+  show_whole("numberOfItems", numberOfItems);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListRemoveItem(window) {
+  const numbers = makeSvgNumberList(window);
+  // [example SVGNumberList.removeItem]
+  const old = numbers.removeItem(0);
+  show_object("old", "SVGNumber", old !== null);
+  const count = numbers.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListReplaceItem(window) {
+  const numbers = makeSvgNumberList(window);
+  const number = makeSvgNumber(window);
+  // [example SVGNumberList.replaceItem]
+  numbers.replaceItem(number, 0);
+  const count = numbers.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgNumberListSetItem(window) {
+  const numbers = makeSvgNumberList(window);
+  const number = makeSvgNumber(window);
+  // [example SVGNumberList.setItem]
+  numbers.setItem(0, number);
+  const count = numbers.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgPathElementGetPathData(window) {
+  const path = makeSvgPathElement(window);
+  // [example SVGPathElement.getPathData]
+  const result = path.getPathData();
+  show_count("result", result);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementHeight(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.height]
+  const height = pattern.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementHref(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.href]
+  const href = pattern.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementPatternContentUnits(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.patternContentUnits]
+  const patternContentUnits = pattern.patternContentUnits;
+  show_object("patternContentUnits", "SVGAnimatedEnumeration", patternContentUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementPatternTransform(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.patternTransform]
+  const patternTransform = pattern.patternTransform;
+  show_object("patternTransform", "SVGAnimatedTransformList", patternTransform !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementPatternUnits(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.patternUnits]
+  const patternUnits = pattern.patternUnits;
+  show_object("patternUnits", "SVGAnimatedEnumeration", patternUnits !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementPreserveAspectRatio(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.preserveAspectRatio]
+  const preserveAspectRatio = pattern.preserveAspectRatio;
+  show_object("preserveAspectRatio", "SVGAnimatedPreserveAspectRatio", preserveAspectRatio !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementRequiredExtensions(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.requiredExtensions]
+  const requiredExtensions = pattern.requiredExtensions;
+  show_object("requiredExtensions", "SVGStringList", requiredExtensions !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementSystemLanguage(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.systemLanguage]
+  const systemLanguage = pattern.systemLanguage;
+  show_object("systemLanguage", "SVGStringList", systemLanguage !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementViewBox(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.viewBox]
+  const viewBox = pattern.viewBox;
+  show_object("viewBox", "SVGAnimatedRect", viewBox !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementWidth(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.width]
+  const width = pattern.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementX(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.x]
+  const x = pattern.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPatternElementY(window) {
+  const pattern = makeSvgPatternElement(window);
+  // [example SVGPatternElement.y]
+  const y = pattern.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPointMatrixTransform(window) {
+  const point = makeSvgPoint(window);
+  const matrix = makeSvgMatrix(window);
+  // [example SVGPoint.matrixTransform]
+  point.x = 10;
+  const moved = point.matrixTransform(matrix);
+  const x = moved.x;
+  show_number("x", x);
+  show_finished();
+  // [example end]
+}
+
+function svgPointX(window) {
+  const point = makeSvgPoint(window);
+  // [example SVGPoint.x]
+  point.x = 10;
+  const x = point.x;
+  show_number("x", x);
+  show_finished();
+  // [example end]
+}
+
+function svgPointY(window) {
+  const point = makeSvgPoint(window);
+  // [example SVGPoint.y]
+  point.y = 20;
+  const y = point.y;
+  show_number("y", y);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListAppendItem(window) {
+  const points = makeSvgPointList(window);
+  const point = makeSvgPoint(window);
+  // [example SVGPointList.appendItem]
+  points.appendItem(point);
+  const count = points.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListClear(window) {
+  const points = makeSvgPointList(window);
+  // [example SVGPointList.clear]
+  points.clear();
+  show_finished();
+  // [example end]
+}
+
+function svgPointListGetItem(window) {
+  const points = makeSvgPointList(window);
+  // [example SVGPointList.getItem]
+  const first = points.getItem(0);
+  const value = first.x;
+  show_number("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListInitialize(window) {
+  const points = makeSvgPointList(window);
+  const point = makeSvgPoint(window);
+  // [example SVGPointList.initialize]
+  points.initialize(point);
+  const count = points.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListInsertItemBefore(window) {
+  const points = makeSvgPointList(window);
+  const point = makeSvgPoint(window);
+  // [example SVGPointList.insertItemBefore]
+  points.insertItemBefore(point, 0);
+  const count = points.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListLength(window) {
+  const points = makeSvgPointList(window);
+  // [example SVGPointList.length]
+  const length = points.length;
+  show_whole("length", length);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListNumberOfItems(window) {
+  const points = makeSvgPointList(window);
+  // [example SVGPointList.numberOfItems]
+  const numberOfItems = points.numberOfItems;
+  show_whole("numberOfItems", numberOfItems);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListRemoveItem(window) {
+  const points = makeSvgPointList(window);
+  // [example SVGPointList.removeItem]
+  const old = points.removeItem(0);
+  show_object("old", "SVGPoint", old !== null);
+  const count = points.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListReplaceItem(window) {
+  const points = makeSvgPointList(window);
+  const point = makeSvgPoint(window);
+  // [example SVGPointList.replaceItem]
+  points.replaceItem(point, 0);
+  const count = points.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgPointListSetItem(window) {
+  const points = makeSvgPointList(window);
+  const point = makeSvgPoint(window);
+  // [example SVGPointList.setItem]
+  points.setItem(0, point);
+  const count = points.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgPolygonElementAnimatedPoints(window) {
+  const polygon = makeSvgPolygonElement(window);
+  // [example SVGPolygonElement.animatedPoints]
+  const animatedPoints = polygon.animatedPoints;
+  show_object("animatedPoints", "SVGPointList", animatedPoints !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPolygonElementPoints(window) {
+  const polygon = makeSvgPolygonElement(window);
+  // [example SVGPolygonElement.points]
+  const points = polygon.points;
+  show_object("points", "SVGPointList", points !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPolylineElementAnimatedPoints(window) {
+  const polyline = makeSvgPolylineElement(window);
+  // [example SVGPolylineElement.animatedPoints]
+  const animatedPoints = polyline.animatedPoints;
+  show_object("animatedPoints", "SVGPointList", animatedPoints !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPolylineElementPoints(window) {
+  const polyline = makeSvgPolylineElement(window);
+  // [example SVGPolylineElement.points]
+  const points = polyline.points;
+  show_object("points", "SVGPointList", points !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgPreserveAspectRatioAlign(window) {
+  const fit = makeSvgPreserveAspectRatio(window);
+  // [example SVGPreserveAspectRatio.align]
+  fit.align = 2;
+  const align = fit.align;
+  show_whole("align", align);
+  show_finished();
+  // [example end]
+}
+
+function svgPreserveAspectRatioMeetOrSlice(window) {
+  const fit = makeSvgPreserveAspectRatio(window);
+  // [example SVGPreserveAspectRatio.meetOrSlice]
+  fit.meetOrSlice = 2;
+  const meetOrSlice = fit.meetOrSlice;
+  show_whole("meetOrSlice", meetOrSlice);
+  show_finished();
+  // [example end]
+}
+
+function svgRadialGradientElementCx(window) {
+  const radialGradient = makeSvgRadialGradientElement(window);
+  // [example SVGRadialGradientElement.cx]
+  const cx = radialGradient.cx;
+  show_object("cx", "SVGAnimatedLength", cx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRadialGradientElementCy(window) {
+  const radialGradient = makeSvgRadialGradientElement(window);
+  // [example SVGRadialGradientElement.cy]
+  const cy = radialGradient.cy;
+  show_object("cy", "SVGAnimatedLength", cy !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRadialGradientElementFr(window) {
+  const radialGradient = makeSvgRadialGradientElement(window);
+  // [example SVGRadialGradientElement.fr]
+  const fr = radialGradient.fr;
+  show_object("fr", "SVGAnimatedLength", fr !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRadialGradientElementFx(window) {
+  const radialGradient = makeSvgRadialGradientElement(window);
+  // [example SVGRadialGradientElement.fx]
+  const fx = radialGradient.fx;
+  show_object("fx", "SVGAnimatedLength", fx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRadialGradientElementFy(window) {
+  const radialGradient = makeSvgRadialGradientElement(window);
+  // [example SVGRadialGradientElement.fy]
+  const fy = radialGradient.fy;
+  show_object("fy", "SVGAnimatedLength", fy !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRadialGradientElementR(window) {
+  const radialGradient = makeSvgRadialGradientElement(window);
+  // [example SVGRadialGradientElement.r]
+  const r = radialGradient.r;
+  show_object("r", "SVGAnimatedLength", r !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRectHeight(window) {
+  const rect = makeSvgRect(window);
+  // [example SVGRect.height]
+  rect.height = 30;
+  const height = rect.height;
+  show_number("height", height);
+  show_finished();
+  // [example end]
+}
+
+function svgRectWidth(window) {
+  const rect = makeSvgRect(window);
+  // [example SVGRect.width]
+  rect.width = 50;
+  const width = rect.width;
+  show_number("width", width);
+  show_finished();
+  // [example end]
+}
+
+function svgRectX(window) {
+  const rect = makeSvgRect(window);
+  // [example SVGRect.x]
+  const x = rect.x;
+  show_number("x", x);
+  show_finished();
+  // [example end]
+}
+
+function svgRectY(window) {
+  const rect = makeSvgRect(window);
+  // [example SVGRect.y]
+  const y = rect.y;
+  show_number("y", y);
+  show_finished();
+  // [example end]
+}
+
+function svgRectElementHeight(window) {
+  const rect = makeSvgRectElement(window);
+  // [example SVGRectElement.height]
+  const height = rect.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRectElementRx(window) {
+  const rect = makeSvgRectElement(window);
+  // [example SVGRectElement.rx]
+  const rx = rect.rx;
+  show_object("rx", "SVGAnimatedLength", rx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRectElementRy(window) {
+  const rect = makeSvgRectElement(window);
+  // [example SVGRectElement.ry]
+  const ry = rect.ry;
+  show_object("ry", "SVGAnimatedLength", ry !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRectElementWidth(window) {
+  const rect = makeSvgRectElement(window);
+  // [example SVGRectElement.width]
+  const width = rect.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRectElementX(window) {
+  const rect = makeSvgRectElement(window);
+  // [example SVGRectElement.x]
+  const x = rect.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgRectElementY(window) {
+  const rect = makeSvgRectElement(window);
+  // [example SVGRectElement.y]
+  const y = rect.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCheckEnclosure(window) {
+  const drawing = makeSvgSvgElement(window);
+  const element = makeSvgElement(window);
+  const rect = makeSvgRect(window);
+  // [example SVGSVGElement.checkEnclosure]
+  const yes = drawing.checkEnclosure(element, rect);
+  show_flag("yes", yes);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCheckIntersection(window) {
+  const drawing = makeSvgSvgElement(window);
+  const element = makeSvgElement(window);
+  const rect = makeSvgRect(window);
+  // [example SVGSVGElement.checkIntersection]
+  const yes = drawing.checkIntersection(element, rect);
+  show_flag("yes", yes);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCreateSvgAngle(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.createSVGAngle]
+  const result = drawing.createSVGAngle();
+  show_object("result", "SVGAngle", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCreateSvgLength(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.createSVGLength]
+  const result = drawing.createSVGLength();
+  show_object("result", "SVGLength", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCreateSvgMatrix(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.createSVGMatrix]
+  const result = drawing.createSVGMatrix();
+  show_object("result", "SVGMatrix", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCreateSvgNumber(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.createSVGNumber]
+  const result = drawing.createSVGNumber();
+  show_object("result", "SVGNumber", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCreateSvgPoint(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.createSVGPoint]
+  const result = drawing.createSVGPoint();
+  show_object("result", "SVGPoint", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCreateSvgRect(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.createSVGRect]
+  const result = drawing.createSVGRect();
+  show_object("result", "SVGRect", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCreateSvgTransform(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.createSVGTransform]
+  const result = drawing.createSVGTransform();
+  show_object("result", "SVGTransform", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCreateSvgTransformFromMatrix(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.createSVGTransformFromMatrix]
+  const result = drawing.createSVGTransformFromMatrix();
+  show_object("result", "SVGTransform", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCurrentScale(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.currentScale]
+  drawing.currentScale = 2;
+  const currentScale = drawing.currentScale;
+  show_number("currentScale", currentScale);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementCurrentTranslate(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.currentTranslate]
+  const currentTranslate = drawing.currentTranslate;
+  show_object("currentTranslate", "SVGPoint", currentTranslate !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementDeselectAll(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.deselectAll]
+  drawing.deselectAll();
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementForceRedraw(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.forceRedraw]
+  drawing.forceRedraw();
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementGetElementById(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.getElementById]
+  const wave = drawing.getElementById("wave");
+  const name = wave.tagName;
+  show_text("name", name);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementGetEnclosureList(window) {
+  const drawing = makeSvgSvgElement(window);
+  const rect = makeSvgRect(window);
+  // [example SVGSVGElement.getEnclosureList]
+  const found = drawing.getEnclosureList(rect, null);
+  const count = found.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementGetIntersectionList(window) {
+  const drawing = makeSvgSvgElement(window);
+  const rect = makeSvgRect(window);
+  // [example SVGSVGElement.getIntersectionList]
+  const found = drawing.getIntersectionList(rect, null);
+  const count = found.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementHeight(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.height]
+  const height = drawing.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementPreserveAspectRatio(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.preserveAspectRatio]
+  const preserveAspectRatio = drawing.preserveAspectRatio;
+  show_object("preserveAspectRatio", "SVGAnimatedPreserveAspectRatio", preserveAspectRatio !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementSuspendRedraw(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.suspendRedraw]
+  const handle = drawing.suspendRedraw(100);
+  show_whole("handle", handle);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementUnsuspendRedraw(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.unsuspendRedraw]
+  drawing.unsuspendRedraw(1);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementUnsuspendRedrawAll(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.unsuspendRedrawAll]
+  drawing.unsuspendRedrawAll();
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementViewBox(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.viewBox]
+  const viewBox = drawing.viewBox;
+  show_object("viewBox", "SVGAnimatedRect", viewBox !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementWidth(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.width]
+  const width = drawing.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementX(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.x]
+  const x = drawing.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementY(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.y]
+  const y = drawing.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSvgElementZoomAndPan(window) {
+  const drawing = makeSvgSvgElement(window);
+  // [example SVGSVGElement.zoomAndPan]
+  const zoomAndPan = drawing.zoomAndPan;
+  show_whole("zoomAndPan", zoomAndPan);
+  show_finished();
+  // [example end]
+}
+
+function svgScriptElementCrossOrigin(window) {
+  const script = makeSvgScriptElement(window);
+  // [example SVGScriptElement.crossOrigin]
+  script.crossOrigin = "anonymous";
+  const crossOrigin = script.crossOrigin;
+  show_maybe_text("crossOrigin", crossOrigin);
+  show_finished();
+  // [example end]
+}
+
+function svgScriptElementFetchPriority(window) {
+  const script = makeSvgScriptElement(window);
+  // [example SVGScriptElement.fetchPriority]
+  script.fetchPriority = "high";
+  const fetchPriority = script.fetchPriority;
+  show_text("fetchPriority", fetchPriority);
+  show_finished();
+  // [example end]
+}
+
+function svgScriptElementHref(window) {
+  const script = makeSvgScriptElement(window);
+  // [example SVGScriptElement.href]
+  const href = script.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgScriptElementReferrerPolicy(window) {
+  const script = makeSvgScriptElement(window);
+  // [example SVGScriptElement.referrerPolicy]
+  script.referrerPolicy = "no-referrer";
+  const referrerPolicy = script.referrerPolicy;
+  show_text("referrerPolicy", referrerPolicy);
+  show_finished();
+  // [example end]
+}
+
+function svgScriptElementType(window) {
+  const script = makeSvgScriptElement(window);
+  // [example SVGScriptElement.type]
+  const type = script.type;
+  show_text("type", type);
+  show_finished();
+  // [example end]
+}
+
+function svgStopElementOffset(window) {
+  const stop = makeSvgStopElement(window);
+  // [example SVGStopElement.offset]
+  const offset = stop.offset;
+  show_object("offset", "SVGAnimatedNumber", offset !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListAppendItem(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.appendItem]
+  words.appendItem("en");
+  const count = words.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListClear(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.clear]
+  words.clear();
+  show_finished();
+  // [example end]
+}
+
+function svgStringListGetItem(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.getItem]
+  words.initialize("en");
+  const word = words.getItem(0);
+  show_text("word", word);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListInitialize(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.initialize]
+  words.initialize("en");
+  const count = words.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListInsertItemBefore(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.insertItemBefore]
+  words.insertItemBefore("en", 0);
+  const count = words.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListLength(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.length]
+  const length = words.length;
+  show_whole("length", length);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListNumberOfItems(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.numberOfItems]
+  const numberOfItems = words.numberOfItems;
+  show_whole("numberOfItems", numberOfItems);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListRemoveItem(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.removeItem]
+  words.initialize("en");
+  const old = words.removeItem(0);
+  show_text("old", old);
+  const count = words.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListReplaceItem(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.replaceItem]
+  words.initialize("en");
+  words.replaceItem("fr", 0);
+  const word = words.getItem(0);
+  show_text("word", word);
+  show_finished();
+  // [example end]
+}
+
+function svgStringListSetItem(window) {
+  const words = makeSvgStringList(window);
+  // [example SVGStringList.setItem]
+  words.initialize("en");
+  words.setItem(0, "fr");
+  const word = words.getItem(0);
+  show_text("word", word);
+  show_finished();
+  // [example end]
+}
+
+function svgStyleElementDisabled(window) {
+  const style = makeSvgStyleElement(window);
+  // [example SVGStyleElement.disabled]
+  style.disabled = true;
+  const disabled = style.disabled;
+  show_flag("disabled", disabled);
+  show_finished();
+  // [example end]
+}
+
+function svgStyleElementMedia(window) {
+  const style = makeSvgStyleElement(window);
+  // [example SVGStyleElement.media]
+  style.media = "print";
+  const media = style.media;
+  show_text("media", media);
+  show_finished();
+  // [example end]
+}
+
+function svgStyleElementSheet(window) {
+  const style = makeSvgStyleElement(window);
+  // [example SVGStyleElement.sheet]
+  const sheet = style.sheet;
+  show_object("sheet", "CSSStyleSheet", sheet !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgStyleElementTitle(window) {
+  const style = makeSvgStyleElement(window);
+  // [example SVGStyleElement.title]
+  style.title = "Fresh";
+  const title = style.title;
+  show_text("title", title);
+  show_finished();
+  // [example end]
+}
+
+function svgStyleElementType(window) {
+  const style = makeSvgStyleElement(window);
+  // [example SVGStyleElement.type]
+  const type = style.type;
+  show_text("type", type);
+  show_finished();
+  // [example end]
+}
+
+function svgSymbolElementPreserveAspectRatio(window) {
+  const symbol = makeSvgSymbolElement(window);
+  // [example SVGSymbolElement.preserveAspectRatio]
+  const preserveAspectRatio = symbol.preserveAspectRatio;
+  show_object("preserveAspectRatio", "SVGAnimatedPreserveAspectRatio", preserveAspectRatio !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgSymbolElementViewBox(window) {
+  const symbol = makeSvgSymbolElement(window);
+  // [example SVGSymbolElement.viewBox]
+  const viewBox = symbol.viewBox;
+  show_object("viewBox", "SVGAnimatedRect", viewBox !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementGetCharNumAtPosition(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.getCharNumAtPosition]
+  const result = text.getCharNumAtPosition();
+  show_whole("result", result);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementGetComputedTextLength(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.getComputedTextLength]
+  const result = text.getComputedTextLength();
+  show_number("result", result);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementGetEndPositionOfChar(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.getEndPositionOfChar]
+  const point = text.getEndPositionOfChar(0);
+  const x = point.x;
+  show_number("x", x);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementGetExtentOfChar(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.getExtentOfChar]
+  const box = text.getExtentOfChar(0);
+  const width = box.width;
+  show_number("width", width);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementGetNumberOfChars(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.getNumberOfChars]
+  const result = text.getNumberOfChars();
+  show_whole("result", result);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementGetRotationOfChar(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.getRotationOfChar]
+  const angle = text.getRotationOfChar(0);
+  show_number("angle", angle);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementGetStartPositionOfChar(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.getStartPositionOfChar]
+  const point = text.getStartPositionOfChar(0);
+  const x = point.x;
+  show_number("x", x);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementGetSubStringLength(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.getSubStringLength]
+  const length = text.getSubStringLength(0, 2);
+  show_number("length", length);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementLengthAdjust(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.lengthAdjust]
+  const lengthAdjust = text.lengthAdjust;
+  show_object("lengthAdjust", "SVGAnimatedEnumeration", lengthAdjust !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementSelectSubString(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.selectSubString]
+  text.selectSubString(0, 2);
+  show_finished();
+  // [example end]
+}
+
+function svgTextContentElementTextLength(window) {
+  const text = makeSvgTextContentElement(window);
+  // [example SVGTextContentElement.textLength]
+  const textLength = text.textLength;
+  show_object("textLength", "SVGAnimatedLength", textLength !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPathElementHref(window) {
+  const textPath = makeSvgTextPathElement(window);
+  // [example SVGTextPathElement.href]
+  const href = textPath.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPathElementMethod(window) {
+  const textPath = makeSvgTextPathElement(window);
+  // [example SVGTextPathElement.method]
+  const method = textPath.method;
+  show_object("method", "SVGAnimatedEnumeration", method !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPathElementSide(window) {
+  const textPath = makeSvgTextPathElement(window);
+  // [example SVGTextPathElement.side]
+  const side = textPath.side;
+  show_object("side", "SVGAnimatedEnumeration", side !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPathElementSpacing(window) {
+  const textPath = makeSvgTextPathElement(window);
+  // [example SVGTextPathElement.spacing]
+  const spacing = textPath.spacing;
+  show_object("spacing", "SVGAnimatedEnumeration", spacing !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPathElementStartOffset(window) {
+  const textPath = makeSvgTextPathElement(window);
+  // [example SVGTextPathElement.startOffset]
+  const startOffset = textPath.startOffset;
+  show_object("startOffset", "SVGAnimatedLength", startOffset !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPositioningElementDx(window) {
+  const text = makeSvgTextPositioningElement(window);
+  // [example SVGTextPositioningElement.dx]
+  const dx = text.dx;
+  show_object("dx", "SVGAnimatedLengthList", dx !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPositioningElementDy(window) {
+  const text = makeSvgTextPositioningElement(window);
+  // [example SVGTextPositioningElement.dy]
+  const dy = text.dy;
+  show_object("dy", "SVGAnimatedLengthList", dy !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPositioningElementRotate(window) {
+  const text = makeSvgTextPositioningElement(window);
+  // [example SVGTextPositioningElement.rotate]
+  const rotate = text.rotate;
+  show_object("rotate", "SVGAnimatedNumberList", rotate !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPositioningElementX(window) {
+  const text = makeSvgTextPositioningElement(window);
+  // [example SVGTextPositioningElement.x]
+  const x = text.x;
+  show_object("x", "SVGAnimatedLengthList", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTextPositioningElementY(window) {
+  const text = makeSvgTextPositioningElement(window);
+  // [example SVGTextPositioningElement.y]
+  const y = text.y;
+  show_object("y", "SVGAnimatedLengthList", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformAngle(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.angle]
+  const angle = transform.angle;
+  show_number("angle", angle);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformMatrix(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.matrix]
+  const matrix = transform.matrix;
+  show_object("matrix", "SVGMatrix", matrix !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformSetMatrix(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.setMatrix]
+  transform.setMatrix();
+  show_finished();
+  // [example end]
+}
+
+function svgTransformSetRotate(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.setRotate]
+  transform.setRotate(90, 0, 0);
+  const kind = transform.type;
+  show_whole("kind", kind);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformSetScale(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.setScale]
+  transform.setScale(2, 2);
+  const kind = transform.type;
+  show_whole("kind", kind);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformSetSkewX(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.setSkewX]
+  transform.setSkewX(45);
+  const kind = transform.type;
+  show_whole("kind", kind);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformSetSkewY(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.setSkewY]
+  transform.setSkewY(45);
+  const kind = transform.type;
+  show_whole("kind", kind);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformSetTranslate(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.setTranslate]
+  transform.setTranslate(10, 20);
+  const kind = transform.type;
+  show_whole("kind", kind);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformType(window) {
+  const transform = makeSvgTransform(window);
+  // [example SVGTransform.type]
+  const type = transform.type;
+  show_whole("type", type);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListAppendItem(window) {
+  const transforms = makeSvgTransformList(window);
+  const transform = makeSvgTransform(window);
+  // [example SVGTransformList.appendItem]
+  transforms.appendItem(transform);
+  const count = transforms.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListClear(window) {
+  const transforms = makeSvgTransformList(window);
+  // [example SVGTransformList.clear]
+  transforms.clear();
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListConsolidate(window) {
+  const transforms = makeSvgTransformList(window);
+  // [example SVGTransformList.consolidate]
+  const result = transforms.consolidate();
+  show_object("result", "SVGTransform", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListCreateSvgTransformFromMatrix(window) {
+  const transforms = makeSvgTransformList(window);
+  // [example SVGTransformList.createSVGTransformFromMatrix]
+  const result = transforms.createSVGTransformFromMatrix();
+  show_object("result", "SVGTransform", result !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListGetItem(window) {
+  const transforms = makeSvgTransformList(window);
+  // [example SVGTransformList.getItem]
+  const first = transforms.getItem(0);
+  const value = first.type;
+  show_whole("value", value);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListInitialize(window) {
+  const transforms = makeSvgTransformList(window);
+  const transform = makeSvgTransform(window);
+  // [example SVGTransformList.initialize]
+  transforms.initialize(transform);
+  const count = transforms.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListInsertItemBefore(window) {
+  const transforms = makeSvgTransformList(window);
+  const transform = makeSvgTransform(window);
+  // [example SVGTransformList.insertItemBefore]
+  transforms.insertItemBefore(transform, 0);
+  const count = transforms.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListLength(window) {
+  const transforms = makeSvgTransformList(window);
+  // [example SVGTransformList.length]
+  const length = transforms.length;
+  show_whole("length", length);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListNumberOfItems(window) {
+  const transforms = makeSvgTransformList(window);
+  // [example SVGTransformList.numberOfItems]
+  const numberOfItems = transforms.numberOfItems;
+  show_whole("numberOfItems", numberOfItems);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListRemoveItem(window) {
+  const transforms = makeSvgTransformList(window);
+  // [example SVGTransformList.removeItem]
+  const old = transforms.removeItem(0);
+  show_object("old", "SVGTransform", old !== null);
+  const count = transforms.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListReplaceItem(window) {
+  const transforms = makeSvgTransformList(window);
+  const transform = makeSvgTransform(window);
+  // [example SVGTransformList.replaceItem]
+  transforms.replaceItem(transform, 0);
+  const count = transforms.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgTransformListSetItem(window) {
+  const transforms = makeSvgTransformList(window);
+  const transform = makeSvgTransform(window);
+  // [example SVGTransformList.setItem]
+  transforms.setItem(0, transform);
+  const count = transforms.length;
+  show_whole("count", count);
+  show_finished();
+  // [example end]
+}
+
+function svgUseElementHeight(window) {
+  const use = makeSvgUseElement(window);
+  // [example SVGUseElement.height]
+  const height = use.height;
+  show_object("height", "SVGAnimatedLength", height !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgUseElementHref(window) {
+  const use = makeSvgUseElement(window);
+  // [example SVGUseElement.href]
+  const href = use.href;
+  show_object("href", "SVGAnimatedString", href !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgUseElementWidth(window) {
+  const use = makeSvgUseElement(window);
+  // [example SVGUseElement.width]
+  const width = use.width;
+  show_object("width", "SVGAnimatedLength", width !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgUseElementX(window) {
+  const use = makeSvgUseElement(window);
+  // [example SVGUseElement.x]
+  const x = use.x;
+  show_object("x", "SVGAnimatedLength", x !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgUseElementY(window) {
+  const use = makeSvgUseElement(window);
+  // [example SVGUseElement.y]
+  const y = use.y;
+  show_object("y", "SVGAnimatedLength", y !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgViewElementPreserveAspectRatio(window) {
+  const view = makeSvgViewElement(window);
+  // [example SVGViewElement.preserveAspectRatio]
+  const preserveAspectRatio = view.preserveAspectRatio;
+  show_object("preserveAspectRatio", "SVGAnimatedPreserveAspectRatio", preserveAspectRatio !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgViewElementViewBox(window) {
+  const view = makeSvgViewElement(window);
+  // [example SVGViewElement.viewBox]
+  const viewBox = view.viewBox;
+  show_object("viewBox", "SVGAnimatedRect", viewBox !== null);
+  show_finished();
+  // [example end]
+}
+
+function svgViewElementZoomAndPan(window) {
+  const view = makeSvgViewElement(window);
+  // [example SVGViewElement.zoomAndPan]
+  const zoomAndPan = view.zoomAndPan;
+  show_whole("zoomAndPan", zoomAndPan);
+  show_finished();
+  // [example end]
+}
+
 function scrollTimelineAxis(window) {
   const scrollTimeline = makeScrollTimeline(window);
   // [example ScrollTimeline.axis]
@@ -13656,6 +18830,7 @@ run("Document.querySelectorAll", documentQuerySelectorAll);
 run("Document.readyState", documentReadyState);
 run("Document.releaseEvents", documentReleaseEvents);
 run("Document.replaceChildren", documentReplaceChildren);
+run("Document.rootElement", documentRootElement);
 run("Document.scripts", documentScripts);
 run("Document.scrollingElement", documentScrollingElement);
 run("Document.styleSheets", documentStyleSheets);
@@ -14487,6 +19662,508 @@ run("Range.setStartAfter", rangeSetStartAfter);
 run("Range.setStartBefore", rangeSetStartBefore);
 run("Range.surroundContents", rangeSurroundContents);
 run("Range.toString", rangeToString);
+run("SVGAElement.download", svgAElementDownload);
+run("SVGAElement.hash", svgAElementHash);
+run("SVGAElement.host", svgAElementHost);
+run("SVGAElement.hostname", svgAElementHostname);
+run("SVGAElement.href", svgAElementHref);
+run("SVGAElement.hreflang", svgAElementHreflang);
+run("SVGAElement.origin", svgAElementOrigin);
+run("SVGAElement.password", svgAElementPassword);
+run("SVGAElement.pathname", svgAElementPathname);
+run("SVGAElement.ping", svgAElementPing);
+run("SVGAElement.port", svgAElementPort);
+run("SVGAElement.protocol", svgAElementProtocol);
+run("SVGAElement.referrerPolicy", svgAElementReferrerPolicy);
+run("SVGAElement.rel", svgAElementRel);
+run("SVGAElement.relList", svgAElementRelList);
+run("SVGAElement.search", svgAElementSearch);
+run("SVGAElement.target", svgAElementTarget);
+run("SVGAElement.type", svgAElementType);
+run("SVGAElement.username", svgAElementUsername);
+run("SVGAngle.convertToSpecifiedUnits", svgAngleConvertToSpecifiedUnits);
+run("SVGAngle.newValueSpecifiedUnits", svgAngleNewValueSpecifiedUnits);
+run("SVGAngle.unitType", svgAngleUnitType);
+run("SVGAngle.value", svgAngleValue);
+run("SVGAngle.valueAsString", svgAngleValueAsString);
+run("SVGAngle.valueInSpecifiedUnits", svgAngleValueInSpecifiedUnits);
+run("SVGAnimatedAngle.animVal", svgAnimatedAngleAnimVal);
+run("SVGAnimatedAngle.baseVal", svgAnimatedAngleBaseVal);
+run("SVGAnimatedBoolean.animVal", svgAnimatedBooleanAnimVal);
+run("SVGAnimatedBoolean.baseVal", svgAnimatedBooleanBaseVal);
+run("SVGAnimatedEnumeration.animVal", svgAnimatedEnumerationAnimVal);
+run("SVGAnimatedEnumeration.baseVal", svgAnimatedEnumerationBaseVal);
+run("SVGAnimatedInteger.animVal", svgAnimatedIntegerAnimVal);
+run("SVGAnimatedInteger.baseVal", svgAnimatedIntegerBaseVal);
+run("SVGAnimatedLength.animVal", svgAnimatedLengthAnimVal);
+run("SVGAnimatedLength.baseVal", svgAnimatedLengthBaseVal);
+run("SVGAnimatedLengthList.animVal", svgAnimatedLengthListAnimVal);
+run("SVGAnimatedLengthList.baseVal", svgAnimatedLengthListBaseVal);
+run("SVGAnimatedNumber.animVal", svgAnimatedNumberAnimVal);
+run("SVGAnimatedNumber.baseVal", svgAnimatedNumberBaseVal);
+run("SVGAnimatedNumberList.animVal", svgAnimatedNumberListAnimVal);
+run("SVGAnimatedNumberList.baseVal", svgAnimatedNumberListBaseVal);
+run("SVGAnimatedPreserveAspectRatio.animVal", svgAnimatedPreserveAspectRatioAnimVal);
+run("SVGAnimatedPreserveAspectRatio.baseVal", svgAnimatedPreserveAspectRatioBaseVal);
+run("SVGAnimatedRect.animVal", svgAnimatedRectAnimVal);
+run("SVGAnimatedRect.baseVal", svgAnimatedRectBaseVal);
+run("SVGAnimatedString.animVal", svgAnimatedStringAnimVal);
+run("SVGAnimatedString.baseVal", svgAnimatedStringBaseVal);
+run("SVGAnimatedTransformList.animVal", svgAnimatedTransformListAnimVal);
+run("SVGAnimatedTransformList.baseVal", svgAnimatedTransformListBaseVal);
+run("SVGAnimationElement.requiredExtensions", svgAnimationElementRequiredExtensions);
+run("SVGAnimationElement.systemLanguage", svgAnimationElementSystemLanguage);
+run("SVGAnimationElement.targetElement", svgAnimationElementTargetElement);
+run("SVGCircleElement.cx", svgCircleElementCx);
+run("SVGCircleElement.cy", svgCircleElementCy);
+run("SVGCircleElement.r", svgCircleElementR);
+run("SVGClipPathElement.clipPathUnits", svgClipPathElementClipPathUnits);
+run("SVGClipPathElement.transform", svgClipPathElementTransform);
+run("SVGComponentTransferFunctionElement.amplitude", svgComponentTransferFunctionElementAmplitude);
+run("SVGComponentTransferFunctionElement.exponent", svgComponentTransferFunctionElementExponent);
+run("SVGComponentTransferFunctionElement.intercept", svgComponentTransferFunctionElementIntercept);
+run("SVGComponentTransferFunctionElement.offset", svgComponentTransferFunctionElementOffset);
+run("SVGComponentTransferFunctionElement.slope", svgComponentTransferFunctionElementSlope);
+run("SVGComponentTransferFunctionElement.tableValues", svgComponentTransferFunctionElementTableValues);
+run("SVGComponentTransferFunctionElement.type", svgComponentTransferFunctionElementType);
+run("SVGElement.autofocus", svgElementAutofocus);
+run("SVGElement.blur", svgElementBlur);
+run("SVGElement.className", svgElementClassName);
+run("SVGElement.dataset", svgElementDataset);
+run("SVGElement.focus", svgElementFocus);
+run("SVGElement.nonce", svgElementNonce);
+run("SVGElement.ownerSVGElement", svgElementOwnerSvgElement);
+run("SVGElement.style", svgElementStyle);
+run("SVGElement.tabIndex", svgElementTabIndex);
+run("SVGElement.viewportElement", svgElementViewportElement);
+run("SVGEllipseElement.cx", svgEllipseElementCx);
+run("SVGEllipseElement.cy", svgEllipseElementCy);
+run("SVGEllipseElement.rx", svgEllipseElementRx);
+run("SVGEllipseElement.ry", svgEllipseElementRy);
+run("SVGFEBlendElement.height", svgFeBlendElementHeight);
+run("SVGFEBlendElement.in1", svgFeBlendElementIn1);
+run("SVGFEBlendElement.in2", svgFeBlendElementIn2);
+run("SVGFEBlendElement.mode", svgFeBlendElementMode);
+run("SVGFEBlendElement.result", svgFeBlendElementResult);
+run("SVGFEBlendElement.width", svgFeBlendElementWidth);
+run("SVGFEBlendElement.x", svgFeBlendElementX);
+run("SVGFEBlendElement.y", svgFeBlendElementY);
+run("SVGFEColorMatrixElement.height", svgFeColorMatrixElementHeight);
+run("SVGFEColorMatrixElement.in1", svgFeColorMatrixElementIn1);
+run("SVGFEColorMatrixElement.result", svgFeColorMatrixElementResult);
+run("SVGFEColorMatrixElement.type", svgFeColorMatrixElementType);
+run("SVGFEColorMatrixElement.values", svgFeColorMatrixElementValues);
+run("SVGFEColorMatrixElement.width", svgFeColorMatrixElementWidth);
+run("SVGFEColorMatrixElement.x", svgFeColorMatrixElementX);
+run("SVGFEColorMatrixElement.y", svgFeColorMatrixElementY);
+run("SVGFEComponentTransferElement.height", svgFeComponentTransferElementHeight);
+run("SVGFEComponentTransferElement.in1", svgFeComponentTransferElementIn1);
+run("SVGFEComponentTransferElement.result", svgFeComponentTransferElementResult);
+run("SVGFEComponentTransferElement.width", svgFeComponentTransferElementWidth);
+run("SVGFEComponentTransferElement.x", svgFeComponentTransferElementX);
+run("SVGFEComponentTransferElement.y", svgFeComponentTransferElementY);
+run("SVGFECompositeElement.height", svgFeCompositeElementHeight);
+run("SVGFECompositeElement.in1", svgFeCompositeElementIn1);
+run("SVGFECompositeElement.in2", svgFeCompositeElementIn2);
+run("SVGFECompositeElement.k1", svgFeCompositeElementK1);
+run("SVGFECompositeElement.k2", svgFeCompositeElementK2);
+run("SVGFECompositeElement.k3", svgFeCompositeElementK3);
+run("SVGFECompositeElement.k4", svgFeCompositeElementK4);
+run("SVGFECompositeElement.operator", svgFeCompositeElementOperator);
+run("SVGFECompositeElement.result", svgFeCompositeElementResult);
+run("SVGFECompositeElement.width", svgFeCompositeElementWidth);
+run("SVGFECompositeElement.x", svgFeCompositeElementX);
+run("SVGFECompositeElement.y", svgFeCompositeElementY);
+run("SVGFEConvolveMatrixElement.bias", svgFeConvolveMatrixElementBias);
+run("SVGFEConvolveMatrixElement.divisor", svgFeConvolveMatrixElementDivisor);
+run("SVGFEConvolveMatrixElement.edgeMode", svgFeConvolveMatrixElementEdgeMode);
+run("SVGFEConvolveMatrixElement.height", svgFeConvolveMatrixElementHeight);
+run("SVGFEConvolveMatrixElement.in1", svgFeConvolveMatrixElementIn1);
+run("SVGFEConvolveMatrixElement.kernelMatrix", svgFeConvolveMatrixElementKernelMatrix);
+run("SVGFEConvolveMatrixElement.kernelUnitLengthX", svgFeConvolveMatrixElementKernelUnitLengthX);
+run("SVGFEConvolveMatrixElement.kernelUnitLengthY", svgFeConvolveMatrixElementKernelUnitLengthY);
+run("SVGFEConvolveMatrixElement.orderX", svgFeConvolveMatrixElementOrderX);
+run("SVGFEConvolveMatrixElement.orderY", svgFeConvolveMatrixElementOrderY);
+run("SVGFEConvolveMatrixElement.preserveAlpha", svgFeConvolveMatrixElementPreserveAlpha);
+run("SVGFEConvolveMatrixElement.result", svgFeConvolveMatrixElementResult);
+run("SVGFEConvolveMatrixElement.targetX", svgFeConvolveMatrixElementTargetX);
+run("SVGFEConvolveMatrixElement.targetY", svgFeConvolveMatrixElementTargetY);
+run("SVGFEConvolveMatrixElement.width", svgFeConvolveMatrixElementWidth);
+run("SVGFEConvolveMatrixElement.x", svgFeConvolveMatrixElementX);
+run("SVGFEConvolveMatrixElement.y", svgFeConvolveMatrixElementY);
+run("SVGFEDiffuseLightingElement.diffuseConstant", svgFeDiffuseLightingElementDiffuseConstant);
+run("SVGFEDiffuseLightingElement.height", svgFeDiffuseLightingElementHeight);
+run("SVGFEDiffuseLightingElement.in1", svgFeDiffuseLightingElementIn1);
+run("SVGFEDiffuseLightingElement.kernelUnitLengthX", svgFeDiffuseLightingElementKernelUnitLengthX);
+run("SVGFEDiffuseLightingElement.kernelUnitLengthY", svgFeDiffuseLightingElementKernelUnitLengthY);
+run("SVGFEDiffuseLightingElement.result", svgFeDiffuseLightingElementResult);
+run("SVGFEDiffuseLightingElement.surfaceScale", svgFeDiffuseLightingElementSurfaceScale);
+run("SVGFEDiffuseLightingElement.width", svgFeDiffuseLightingElementWidth);
+run("SVGFEDiffuseLightingElement.x", svgFeDiffuseLightingElementX);
+run("SVGFEDiffuseLightingElement.y", svgFeDiffuseLightingElementY);
+run("SVGFEDisplacementMapElement.height", svgFeDisplacementMapElementHeight);
+run("SVGFEDisplacementMapElement.in1", svgFeDisplacementMapElementIn1);
+run("SVGFEDisplacementMapElement.in2", svgFeDisplacementMapElementIn2);
+run("SVGFEDisplacementMapElement.result", svgFeDisplacementMapElementResult);
+run("SVGFEDisplacementMapElement.scale", svgFeDisplacementMapElementScale);
+run("SVGFEDisplacementMapElement.width", svgFeDisplacementMapElementWidth);
+run("SVGFEDisplacementMapElement.x", svgFeDisplacementMapElementX);
+run("SVGFEDisplacementMapElement.xChannelSelector", svgFeDisplacementMapElementXChannelSelector);
+run("SVGFEDisplacementMapElement.y", svgFeDisplacementMapElementY);
+run("SVGFEDisplacementMapElement.yChannelSelector", svgFeDisplacementMapElementYChannelSelector);
+run("SVGFEDistantLightElement.azimuth", svgFeDistantLightElementAzimuth);
+run("SVGFEDistantLightElement.elevation", svgFeDistantLightElementElevation);
+run("SVGFEDropShadowElement.dx", svgFeDropShadowElementDx);
+run("SVGFEDropShadowElement.dy", svgFeDropShadowElementDy);
+run("SVGFEDropShadowElement.height", svgFeDropShadowElementHeight);
+run("SVGFEDropShadowElement.in1", svgFeDropShadowElementIn1);
+run("SVGFEDropShadowElement.result", svgFeDropShadowElementResult);
+run("SVGFEDropShadowElement.setStdDeviation", svgFeDropShadowElementSetStdDeviation);
+run("SVGFEDropShadowElement.stdDeviationX", svgFeDropShadowElementStdDeviationX);
+run("SVGFEDropShadowElement.stdDeviationY", svgFeDropShadowElementStdDeviationY);
+run("SVGFEDropShadowElement.width", svgFeDropShadowElementWidth);
+run("SVGFEDropShadowElement.x", svgFeDropShadowElementX);
+run("SVGFEDropShadowElement.y", svgFeDropShadowElementY);
+run("SVGFEFloodElement.height", svgFeFloodElementHeight);
+run("SVGFEFloodElement.result", svgFeFloodElementResult);
+run("SVGFEFloodElement.width", svgFeFloodElementWidth);
+run("SVGFEFloodElement.x", svgFeFloodElementX);
+run("SVGFEFloodElement.y", svgFeFloodElementY);
+run("SVGFEGaussianBlurElement.edgeMode", svgFeGaussianBlurElementEdgeMode);
+run("SVGFEGaussianBlurElement.height", svgFeGaussianBlurElementHeight);
+run("SVGFEGaussianBlurElement.in1", svgFeGaussianBlurElementIn1);
+run("SVGFEGaussianBlurElement.result", svgFeGaussianBlurElementResult);
+run("SVGFEGaussianBlurElement.setStdDeviation", svgFeGaussianBlurElementSetStdDeviation);
+run("SVGFEGaussianBlurElement.stdDeviationX", svgFeGaussianBlurElementStdDeviationX);
+run("SVGFEGaussianBlurElement.stdDeviationY", svgFeGaussianBlurElementStdDeviationY);
+run("SVGFEGaussianBlurElement.width", svgFeGaussianBlurElementWidth);
+run("SVGFEGaussianBlurElement.x", svgFeGaussianBlurElementX);
+run("SVGFEGaussianBlurElement.y", svgFeGaussianBlurElementY);
+run("SVGFEImageElement.height", svgFeImageElementHeight);
+run("SVGFEImageElement.href", svgFeImageElementHref);
+run("SVGFEImageElement.preserveAspectRatio", svgFeImageElementPreserveAspectRatio);
+run("SVGFEImageElement.result", svgFeImageElementResult);
+run("SVGFEImageElement.width", svgFeImageElementWidth);
+run("SVGFEImageElement.x", svgFeImageElementX);
+run("SVGFEImageElement.y", svgFeImageElementY);
+run("SVGFEMergeElement.height", svgFeMergeElementHeight);
+run("SVGFEMergeElement.result", svgFeMergeElementResult);
+run("SVGFEMergeElement.width", svgFeMergeElementWidth);
+run("SVGFEMergeElement.x", svgFeMergeElementX);
+run("SVGFEMergeElement.y", svgFeMergeElementY);
+run("SVGFEMergeNodeElement.in1", svgFeMergeNodeElementIn1);
+run("SVGFEMorphologyElement.height", svgFeMorphologyElementHeight);
+run("SVGFEMorphologyElement.in1", svgFeMorphologyElementIn1);
+run("SVGFEMorphologyElement.operator", svgFeMorphologyElementOperator);
+run("SVGFEMorphologyElement.radiusX", svgFeMorphologyElementRadiusX);
+run("SVGFEMorphologyElement.radiusY", svgFeMorphologyElementRadiusY);
+run("SVGFEMorphologyElement.result", svgFeMorphologyElementResult);
+run("SVGFEMorphologyElement.width", svgFeMorphologyElementWidth);
+run("SVGFEMorphologyElement.x", svgFeMorphologyElementX);
+run("SVGFEMorphologyElement.y", svgFeMorphologyElementY);
+run("SVGFEOffsetElement.dx", svgFeOffsetElementDx);
+run("SVGFEOffsetElement.dy", svgFeOffsetElementDy);
+run("SVGFEOffsetElement.height", svgFeOffsetElementHeight);
+run("SVGFEOffsetElement.in1", svgFeOffsetElementIn1);
+run("SVGFEOffsetElement.result", svgFeOffsetElementResult);
+run("SVGFEOffsetElement.width", svgFeOffsetElementWidth);
+run("SVGFEOffsetElement.x", svgFeOffsetElementX);
+run("SVGFEOffsetElement.y", svgFeOffsetElementY);
+run("SVGFEPointLightElement.x", svgFePointLightElementX);
+run("SVGFEPointLightElement.y", svgFePointLightElementY);
+run("SVGFEPointLightElement.z", svgFePointLightElementZ);
+run("SVGFESpecularLightingElement.height", svgFeSpecularLightingElementHeight);
+run("SVGFESpecularLightingElement.in1", svgFeSpecularLightingElementIn1);
+run("SVGFESpecularLightingElement.kernelUnitLengthX", svgFeSpecularLightingElementKernelUnitLengthX);
+run("SVGFESpecularLightingElement.kernelUnitLengthY", svgFeSpecularLightingElementKernelUnitLengthY);
+run("SVGFESpecularLightingElement.result", svgFeSpecularLightingElementResult);
+run("SVGFESpecularLightingElement.specularConstant", svgFeSpecularLightingElementSpecularConstant);
+run("SVGFESpecularLightingElement.specularExponent", svgFeSpecularLightingElementSpecularExponent);
+run("SVGFESpecularLightingElement.surfaceScale", svgFeSpecularLightingElementSurfaceScale);
+run("SVGFESpecularLightingElement.width", svgFeSpecularLightingElementWidth);
+run("SVGFESpecularLightingElement.x", svgFeSpecularLightingElementX);
+run("SVGFESpecularLightingElement.y", svgFeSpecularLightingElementY);
+run("SVGFESpotLightElement.limitingConeAngle", svgFeSpotLightElementLimitingConeAngle);
+run("SVGFESpotLightElement.pointsAtX", svgFeSpotLightElementPointsAtX);
+run("SVGFESpotLightElement.pointsAtY", svgFeSpotLightElementPointsAtY);
+run("SVGFESpotLightElement.pointsAtZ", svgFeSpotLightElementPointsAtZ);
+run("SVGFESpotLightElement.specularExponent", svgFeSpotLightElementSpecularExponent);
+run("SVGFESpotLightElement.x", svgFeSpotLightElementX);
+run("SVGFESpotLightElement.y", svgFeSpotLightElementY);
+run("SVGFESpotLightElement.z", svgFeSpotLightElementZ);
+run("SVGFETileElement.height", svgFeTileElementHeight);
+run("SVGFETileElement.in1", svgFeTileElementIn1);
+run("SVGFETileElement.result", svgFeTileElementResult);
+run("SVGFETileElement.width", svgFeTileElementWidth);
+run("SVGFETileElement.x", svgFeTileElementX);
+run("SVGFETileElement.y", svgFeTileElementY);
+run("SVGFETurbulenceElement.baseFrequencyX", svgFeTurbulenceElementBaseFrequencyX);
+run("SVGFETurbulenceElement.baseFrequencyY", svgFeTurbulenceElementBaseFrequencyY);
+run("SVGFETurbulenceElement.height", svgFeTurbulenceElementHeight);
+run("SVGFETurbulenceElement.numOctaves", svgFeTurbulenceElementNumOctaves);
+run("SVGFETurbulenceElement.result", svgFeTurbulenceElementResult);
+run("SVGFETurbulenceElement.seed", svgFeTurbulenceElementSeed);
+run("SVGFETurbulenceElement.stitchTiles", svgFeTurbulenceElementStitchTiles);
+run("SVGFETurbulenceElement.type", svgFeTurbulenceElementType);
+run("SVGFETurbulenceElement.width", svgFeTurbulenceElementWidth);
+run("SVGFETurbulenceElement.x", svgFeTurbulenceElementX);
+run("SVGFETurbulenceElement.y", svgFeTurbulenceElementY);
+run("SVGFilterElement.filterUnits", svgFilterElementFilterUnits);
+run("SVGFilterElement.height", svgFilterElementHeight);
+run("SVGFilterElement.href", svgFilterElementHref);
+run("SVGFilterElement.primitiveUnits", svgFilterElementPrimitiveUnits);
+run("SVGFilterElement.width", svgFilterElementWidth);
+run("SVGFilterElement.x", svgFilterElementX);
+run("SVGFilterElement.y", svgFilterElementY);
+run("SVGForeignObjectElement.height", svgForeignObjectElementHeight);
+run("SVGForeignObjectElement.width", svgForeignObjectElementWidth);
+run("SVGForeignObjectElement.x", svgForeignObjectElementX);
+run("SVGForeignObjectElement.y", svgForeignObjectElementY);
+run("SVGGeometryElement.getPointAtLength", svgGeometryElementGetPointAtLength);
+run("SVGGeometryElement.getTotalLength", svgGeometryElementGetTotalLength);
+run("SVGGeometryElement.isPointInFill", svgGeometryElementIsPointInFill);
+run("SVGGeometryElement.isPointInStroke", svgGeometryElementIsPointInStroke);
+run("SVGGeometryElement.pathLength", svgGeometryElementPathLength);
+run("SVGGradientElement.gradientTransform", svgGradientElementGradientTransform);
+run("SVGGradientElement.gradientUnits", svgGradientElementGradientUnits);
+run("SVGGradientElement.href", svgGradientElementHref);
+run("SVGGradientElement.spreadMethod", svgGradientElementSpreadMethod);
+run("SVGGraphicsElement.getBBox", svgGraphicsElementGetBbox);
+run("SVGGraphicsElement.getCTM", svgGraphicsElementGetCtm);
+run("SVGGraphicsElement.getScreenCTM", svgGraphicsElementGetScreenCtm);
+run("SVGGraphicsElement.requiredExtensions", svgGraphicsElementRequiredExtensions);
+run("SVGGraphicsElement.systemLanguage", svgGraphicsElementSystemLanguage);
+run("SVGGraphicsElement.transform", svgGraphicsElementTransform);
+run("SVGImageElement.crossOrigin", svgImageElementCrossOrigin);
+run("SVGImageElement.fetchPriority", svgImageElementFetchPriority);
+run("SVGImageElement.height", svgImageElementHeight);
+run("SVGImageElement.href", svgImageElementHref);
+run("SVGImageElement.preserveAspectRatio", svgImageElementPreserveAspectRatio);
+run("SVGImageElement.referrerPolicy", svgImageElementReferrerPolicy);
+run("SVGImageElement.width", svgImageElementWidth);
+run("SVGImageElement.x", svgImageElementX);
+run("SVGImageElement.y", svgImageElementY);
+run("SVGLength.convertToSpecifiedUnits", svgLengthConvertToSpecifiedUnits);
+run("SVGLength.newValueSpecifiedUnits", svgLengthNewValueSpecifiedUnits);
+run("SVGLength.unitType", svgLengthUnitType);
+run("SVGLength.value", svgLengthValue);
+run("SVGLength.valueAsString", svgLengthValueAsString);
+run("SVGLength.valueInSpecifiedUnits", svgLengthValueInSpecifiedUnits);
+run("SVGLengthList.appendItem", svgLengthListAppendItem);
+run("SVGLengthList.clear", svgLengthListClear);
+run("SVGLengthList.getItem", svgLengthListGetItem);
+run("SVGLengthList.initialize", svgLengthListInitialize);
+run("SVGLengthList.insertItemBefore", svgLengthListInsertItemBefore);
+run("SVGLengthList.length", svgLengthListLength);
+run("SVGLengthList.numberOfItems", svgLengthListNumberOfItems);
+run("SVGLengthList.removeItem", svgLengthListRemoveItem);
+run("SVGLengthList.replaceItem", svgLengthListReplaceItem);
+run("SVGLengthList.setItem", svgLengthListSetItem);
+run("SVGLineElement.x1", svgLineElementX1);
+run("SVGLineElement.x2", svgLineElementX2);
+run("SVGLineElement.y1", svgLineElementY1);
+run("SVGLineElement.y2", svgLineElementY2);
+run("SVGLinearGradientElement.x1", svgLinearGradientElementX1);
+run("SVGLinearGradientElement.x2", svgLinearGradientElementX2);
+run("SVGLinearGradientElement.y1", svgLinearGradientElementY1);
+run("SVGLinearGradientElement.y2", svgLinearGradientElementY2);
+run("SVGMPathElement.href", svgMpathElementHref);
+run("SVGMarkerElement.markerHeight", svgMarkerElementMarkerHeight);
+run("SVGMarkerElement.markerUnits", svgMarkerElementMarkerUnits);
+run("SVGMarkerElement.markerWidth", svgMarkerElementMarkerWidth);
+run("SVGMarkerElement.orient", svgMarkerElementOrient);
+run("SVGMarkerElement.orientAngle", svgMarkerElementOrientAngle);
+run("SVGMarkerElement.orientType", svgMarkerElementOrientType);
+run("SVGMarkerElement.preserveAspectRatio", svgMarkerElementPreserveAspectRatio);
+run("SVGMarkerElement.refX", svgMarkerElementRefX);
+run("SVGMarkerElement.refY", svgMarkerElementRefY);
+run("SVGMarkerElement.setOrientToAngle", svgMarkerElementSetOrientToAngle);
+run("SVGMarkerElement.setOrientToAuto", svgMarkerElementSetOrientToAuto);
+run("SVGMarkerElement.viewBox", svgMarkerElementViewBox);
+run("SVGMaskElement.height", svgMaskElementHeight);
+run("SVGMaskElement.maskContentUnits", svgMaskElementMaskContentUnits);
+run("SVGMaskElement.maskUnits", svgMaskElementMaskUnits);
+run("SVGMaskElement.requiredExtensions", svgMaskElementRequiredExtensions);
+run("SVGMaskElement.systemLanguage", svgMaskElementSystemLanguage);
+run("SVGMaskElement.width", svgMaskElementWidth);
+run("SVGMaskElement.x", svgMaskElementX);
+run("SVGMaskElement.y", svgMaskElementY);
+run("SVGMatrix.a", svgMatrixA);
+run("SVGMatrix.b", svgMatrixB);
+run("SVGMatrix.c", svgMatrixC);
+run("SVGMatrix.d", svgMatrixD);
+run("SVGMatrix.e", svgMatrixE);
+run("SVGMatrix.f", svgMatrixF);
+run("SVGMatrix.flipX", svgMatrixFlipX);
+run("SVGMatrix.flipY", svgMatrixFlipY);
+run("SVGMatrix.inverse", svgMatrixInverse);
+run("SVGMatrix.multiply", svgMatrixMultiply);
+run("SVGMatrix.rotate", svgMatrixRotate);
+run("SVGMatrix.rotateFromVector", svgMatrixRotateFromVector);
+run("SVGMatrix.scale", svgMatrixScale);
+run("SVGMatrix.scaleNonUniform", svgMatrixScaleNonUniform);
+run("SVGMatrix.skewX", svgMatrixSkewX);
+run("SVGMatrix.skewY", svgMatrixSkewY);
+run("SVGMatrix.translate", svgMatrixTranslate);
+run("SVGNumber.value", svgNumberValue);
+run("SVGNumberList.appendItem", svgNumberListAppendItem);
+run("SVGNumberList.clear", svgNumberListClear);
+run("SVGNumberList.getItem", svgNumberListGetItem);
+run("SVGNumberList.initialize", svgNumberListInitialize);
+run("SVGNumberList.insertItemBefore", svgNumberListInsertItemBefore);
+run("SVGNumberList.length", svgNumberListLength);
+run("SVGNumberList.numberOfItems", svgNumberListNumberOfItems);
+run("SVGNumberList.removeItem", svgNumberListRemoveItem);
+run("SVGNumberList.replaceItem", svgNumberListReplaceItem);
+run("SVGNumberList.setItem", svgNumberListSetItem);
+run("SVGPathElement.getPathData", svgPathElementGetPathData);
+run("SVGPatternElement.height", svgPatternElementHeight);
+run("SVGPatternElement.href", svgPatternElementHref);
+run("SVGPatternElement.patternContentUnits", svgPatternElementPatternContentUnits);
+run("SVGPatternElement.patternTransform", svgPatternElementPatternTransform);
+run("SVGPatternElement.patternUnits", svgPatternElementPatternUnits);
+run("SVGPatternElement.preserveAspectRatio", svgPatternElementPreserveAspectRatio);
+run("SVGPatternElement.requiredExtensions", svgPatternElementRequiredExtensions);
+run("SVGPatternElement.systemLanguage", svgPatternElementSystemLanguage);
+run("SVGPatternElement.viewBox", svgPatternElementViewBox);
+run("SVGPatternElement.width", svgPatternElementWidth);
+run("SVGPatternElement.x", svgPatternElementX);
+run("SVGPatternElement.y", svgPatternElementY);
+run("SVGPoint.matrixTransform", svgPointMatrixTransform);
+run("SVGPoint.x", svgPointX);
+run("SVGPoint.y", svgPointY);
+run("SVGPointList.appendItem", svgPointListAppendItem);
+run("SVGPointList.clear", svgPointListClear);
+run("SVGPointList.getItem", svgPointListGetItem);
+run("SVGPointList.initialize", svgPointListInitialize);
+run("SVGPointList.insertItemBefore", svgPointListInsertItemBefore);
+run("SVGPointList.length", svgPointListLength);
+run("SVGPointList.numberOfItems", svgPointListNumberOfItems);
+run("SVGPointList.removeItem", svgPointListRemoveItem);
+run("SVGPointList.replaceItem", svgPointListReplaceItem);
+run("SVGPointList.setItem", svgPointListSetItem);
+run("SVGPolygonElement.animatedPoints", svgPolygonElementAnimatedPoints);
+run("SVGPolygonElement.points", svgPolygonElementPoints);
+run("SVGPolylineElement.animatedPoints", svgPolylineElementAnimatedPoints);
+run("SVGPolylineElement.points", svgPolylineElementPoints);
+run("SVGPreserveAspectRatio.align", svgPreserveAspectRatioAlign);
+run("SVGPreserveAspectRatio.meetOrSlice", svgPreserveAspectRatioMeetOrSlice);
+run("SVGRadialGradientElement.cx", svgRadialGradientElementCx);
+run("SVGRadialGradientElement.cy", svgRadialGradientElementCy);
+run("SVGRadialGradientElement.fr", svgRadialGradientElementFr);
+run("SVGRadialGradientElement.fx", svgRadialGradientElementFx);
+run("SVGRadialGradientElement.fy", svgRadialGradientElementFy);
+run("SVGRadialGradientElement.r", svgRadialGradientElementR);
+run("SVGRect.height", svgRectHeight);
+run("SVGRect.width", svgRectWidth);
+run("SVGRect.x", svgRectX);
+run("SVGRect.y", svgRectY);
+run("SVGRectElement.height", svgRectElementHeight);
+run("SVGRectElement.rx", svgRectElementRx);
+run("SVGRectElement.ry", svgRectElementRy);
+run("SVGRectElement.width", svgRectElementWidth);
+run("SVGRectElement.x", svgRectElementX);
+run("SVGRectElement.y", svgRectElementY);
+run("SVGSVGElement.checkEnclosure", svgSvgElementCheckEnclosure);
+run("SVGSVGElement.checkIntersection", svgSvgElementCheckIntersection);
+run("SVGSVGElement.createSVGAngle", svgSvgElementCreateSvgAngle);
+run("SVGSVGElement.createSVGLength", svgSvgElementCreateSvgLength);
+run("SVGSVGElement.createSVGMatrix", svgSvgElementCreateSvgMatrix);
+run("SVGSVGElement.createSVGNumber", svgSvgElementCreateSvgNumber);
+run("SVGSVGElement.createSVGPoint", svgSvgElementCreateSvgPoint);
+run("SVGSVGElement.createSVGRect", svgSvgElementCreateSvgRect);
+run("SVGSVGElement.createSVGTransform", svgSvgElementCreateSvgTransform);
+run("SVGSVGElement.createSVGTransformFromMatrix", svgSvgElementCreateSvgTransformFromMatrix);
+run("SVGSVGElement.currentScale", svgSvgElementCurrentScale);
+run("SVGSVGElement.currentTranslate", svgSvgElementCurrentTranslate);
+run("SVGSVGElement.deselectAll", svgSvgElementDeselectAll);
+run("SVGSVGElement.forceRedraw", svgSvgElementForceRedraw);
+run("SVGSVGElement.getElementById", svgSvgElementGetElementById);
+run("SVGSVGElement.getEnclosureList", svgSvgElementGetEnclosureList);
+run("SVGSVGElement.getIntersectionList", svgSvgElementGetIntersectionList);
+run("SVGSVGElement.height", svgSvgElementHeight);
+run("SVGSVGElement.preserveAspectRatio", svgSvgElementPreserveAspectRatio);
+run("SVGSVGElement.suspendRedraw", svgSvgElementSuspendRedraw);
+run("SVGSVGElement.unsuspendRedraw", svgSvgElementUnsuspendRedraw);
+run("SVGSVGElement.unsuspendRedrawAll", svgSvgElementUnsuspendRedrawAll);
+run("SVGSVGElement.viewBox", svgSvgElementViewBox);
+run("SVGSVGElement.width", svgSvgElementWidth);
+run("SVGSVGElement.x", svgSvgElementX);
+run("SVGSVGElement.y", svgSvgElementY);
+run("SVGSVGElement.zoomAndPan", svgSvgElementZoomAndPan);
+run("SVGScriptElement.crossOrigin", svgScriptElementCrossOrigin);
+run("SVGScriptElement.fetchPriority", svgScriptElementFetchPriority);
+run("SVGScriptElement.href", svgScriptElementHref);
+run("SVGScriptElement.referrerPolicy", svgScriptElementReferrerPolicy);
+run("SVGScriptElement.type", svgScriptElementType);
+run("SVGStopElement.offset", svgStopElementOffset);
+run("SVGStringList.appendItem", svgStringListAppendItem);
+run("SVGStringList.clear", svgStringListClear);
+run("SVGStringList.getItem", svgStringListGetItem);
+run("SVGStringList.initialize", svgStringListInitialize);
+run("SVGStringList.insertItemBefore", svgStringListInsertItemBefore);
+run("SVGStringList.length", svgStringListLength);
+run("SVGStringList.numberOfItems", svgStringListNumberOfItems);
+run("SVGStringList.removeItem", svgStringListRemoveItem);
+run("SVGStringList.replaceItem", svgStringListReplaceItem);
+run("SVGStringList.setItem", svgStringListSetItem);
+run("SVGStyleElement.disabled", svgStyleElementDisabled);
+run("SVGStyleElement.media", svgStyleElementMedia);
+run("SVGStyleElement.sheet", svgStyleElementSheet);
+run("SVGStyleElement.title", svgStyleElementTitle);
+run("SVGStyleElement.type", svgStyleElementType);
+run("SVGSymbolElement.preserveAspectRatio", svgSymbolElementPreserveAspectRatio);
+run("SVGSymbolElement.viewBox", svgSymbolElementViewBox);
+run("SVGTextContentElement.getCharNumAtPosition", svgTextContentElementGetCharNumAtPosition);
+run("SVGTextContentElement.getComputedTextLength", svgTextContentElementGetComputedTextLength);
+run("SVGTextContentElement.getEndPositionOfChar", svgTextContentElementGetEndPositionOfChar);
+run("SVGTextContentElement.getExtentOfChar", svgTextContentElementGetExtentOfChar);
+run("SVGTextContentElement.getNumberOfChars", svgTextContentElementGetNumberOfChars);
+run("SVGTextContentElement.getRotationOfChar", svgTextContentElementGetRotationOfChar);
+run("SVGTextContentElement.getStartPositionOfChar", svgTextContentElementGetStartPositionOfChar);
+run("SVGTextContentElement.getSubStringLength", svgTextContentElementGetSubStringLength);
+run("SVGTextContentElement.lengthAdjust", svgTextContentElementLengthAdjust);
+run("SVGTextContentElement.selectSubString", svgTextContentElementSelectSubString);
+run("SVGTextContentElement.textLength", svgTextContentElementTextLength);
+run("SVGTextPathElement.href", svgTextPathElementHref);
+run("SVGTextPathElement.method", svgTextPathElementMethod);
+run("SVGTextPathElement.side", svgTextPathElementSide);
+run("SVGTextPathElement.spacing", svgTextPathElementSpacing);
+run("SVGTextPathElement.startOffset", svgTextPathElementStartOffset);
+run("SVGTextPositioningElement.dx", svgTextPositioningElementDx);
+run("SVGTextPositioningElement.dy", svgTextPositioningElementDy);
+run("SVGTextPositioningElement.rotate", svgTextPositioningElementRotate);
+run("SVGTextPositioningElement.x", svgTextPositioningElementX);
+run("SVGTextPositioningElement.y", svgTextPositioningElementY);
+run("SVGTransform.angle", svgTransformAngle);
+run("SVGTransform.matrix", svgTransformMatrix);
+run("SVGTransform.setMatrix", svgTransformSetMatrix);
+run("SVGTransform.setRotate", svgTransformSetRotate);
+run("SVGTransform.setScale", svgTransformSetScale);
+run("SVGTransform.setSkewX", svgTransformSetSkewX);
+run("SVGTransform.setSkewY", svgTransformSetSkewY);
+run("SVGTransform.setTranslate", svgTransformSetTranslate);
+run("SVGTransform.type", svgTransformType);
+run("SVGTransformList.appendItem", svgTransformListAppendItem);
+run("SVGTransformList.clear", svgTransformListClear);
+run("SVGTransformList.consolidate", svgTransformListConsolidate);
+run("SVGTransformList.createSVGTransformFromMatrix", svgTransformListCreateSvgTransformFromMatrix);
+run("SVGTransformList.getItem", svgTransformListGetItem);
+run("SVGTransformList.initialize", svgTransformListInitialize);
+run("SVGTransformList.insertItemBefore", svgTransformListInsertItemBefore);
+run("SVGTransformList.length", svgTransformListLength);
+run("SVGTransformList.numberOfItems", svgTransformListNumberOfItems);
+run("SVGTransformList.removeItem", svgTransformListRemoveItem);
+run("SVGTransformList.replaceItem", svgTransformListReplaceItem);
+run("SVGTransformList.setItem", svgTransformListSetItem);
+run("SVGUseElement.height", svgUseElementHeight);
+run("SVGUseElement.href", svgUseElementHref);
+run("SVGUseElement.width", svgUseElementWidth);
+run("SVGUseElement.x", svgUseElementX);
+run("SVGUseElement.y", svgUseElementY);
+run("SVGViewElement.preserveAspectRatio", svgViewElementPreserveAspectRatio);
+run("SVGViewElement.viewBox", svgViewElementViewBox);
+run("SVGViewElement.zoomAndPan", svgViewElementZoomAndPan);
 runAnimated("ScrollTimeline.axis", scrollTimelineAxis);
 runAnimated("ScrollTimeline.constructor", scrollTimelineConstructor);
 runAnimated("ScrollTimeline.source", scrollTimelineSource);
@@ -14640,3 +20317,5 @@ await run("Recording.save", recordingSave);
 await run("Recording.load", recordingLoad);
 await run("Recording.replay", recordingReplay);
 await run("Cache.constructor", cacheConstructor);
+await run("SVGPathElement.setPathData", svgPathElementSetPathData);
+await run("SVGPathElement.getPathSegmentAtLength", svgPathElementGetPathSegmentAtLength);

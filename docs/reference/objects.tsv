@@ -153,3 +153,83 @@ ViewTimeline		new ViewTimeline()
 AnimationEvent		new AnimationEvent("animationend")
 TransitionEvent		new TransitionEvent("transitionend")
 AnimationPlaybackEvent		new AnimationPlaybackEvent("finish")
+SVGSVGElement		document.querySelector("svg")
+SVGElement		document.querySelector("svg rect")
+SVGGraphicsElement		document.querySelector("svg g")
+SVGGeometryElement		document.querySelector("#wave")
+SVGPathElement		document.querySelector("#wave")
+SVGRectElement		document.querySelector("svg rect")
+SVGCircleElement		document.querySelector("circle")
+SVGEllipseElement		document.querySelector("ellipse")
+SVGLineElement		document.querySelector("line")
+SVGPolylineElement		document.querySelector("polyline")
+SVGPolygonElement		document.querySelector("polygon")
+SVGTextContentElement		document.querySelector("svg text")
+SVGTextPositioningElement		document.querySelector("svg text")
+SVGTextPathElement		document.querySelector("textPath")
+SVGImageElement		document.querySelector("svg image")
+SVGUseElement		document.querySelector("use")
+SVGSymbolElement		document.querySelector("symbol")
+SVGForeignObjectElement		document.querySelector("foreignObject")
+SVGAElement		document.querySelector("svg a")
+SVGViewElement		document.querySelector("view")
+SVGStyleElement		document.querySelector("svg style")
+SVGScriptElement		document.querySelector("svg script")
+SVGMarkerElement		document.querySelector("marker")
+SVGClipPathElement		document.querySelector("clipPath")
+SVGMaskElement		document.querySelector("mask")
+SVGPatternElement		document.querySelector("pattern")
+SVGGradientElement		document.querySelector("linearGradient")
+SVGLinearGradientElement		document.querySelector("linearGradient")
+SVGRadialGradientElement		document.querySelector("radialGradient")
+SVGStopElement		document.querySelector("stop")
+SVGFilterElement		document.querySelector("filter")
+SVGComponentTransferFunctionElement		document.querySelector("feFuncR")
+SVGFEBlendElement		document.querySelector("feBlend")
+SVGFEColorMatrixElement		document.querySelector("feColorMatrix")
+SVGFEComponentTransferElement		document.querySelector("feComponentTransfer")
+SVGFECompositeElement		document.querySelector("feComposite")
+SVGFEConvolveMatrixElement		document.querySelector("feConvolveMatrix")
+SVGFEDiffuseLightingElement		document.querySelector("feDiffuseLighting")
+SVGFESpecularLightingElement		document.querySelector("feSpecularLighting")
+SVGFEDistantLightElement		document.querySelector("feDistantLight")
+SVGFEPointLightElement		document.querySelector("fePointLight")
+SVGFESpotLightElement		document.querySelector("feSpotLight")
+SVGFEDisplacementMapElement		document.querySelector("feDisplacementMap")
+SVGFEDropShadowElement		document.querySelector("feDropShadow")
+SVGFEFloodElement		document.querySelector("feFlood")
+SVGFEGaussianBlurElement		document.querySelector("feGaussianBlur")
+SVGFEImageElement		document.querySelector("feImage")
+SVGFEMergeElement		document.querySelector("feMerge")
+SVGFEMergeNodeElement		document.querySelector("feMergeNode")
+SVGFEMorphologyElement		document.querySelector("feMorphology")
+SVGFEOffsetElement		document.querySelector("feOffset")
+SVGFETileElement		document.querySelector("feTile")
+SVGFETurbulenceElement		document.querySelector("feTurbulence")
+SVGMPathElement		document.createElementNS("http://www.w3.org/2000/svg", "mpath")
+SVGAnimationElement		document.createElementNS("http://www.w3.org/2000/svg", "set")
+SVGNumber	SVGSVGElement	drawing.createSVGNumber()
+SVGLength	SVGSVGElement	drawing.createSVGLength()
+SVGAngle	SVGSVGElement	drawing.createSVGAngle()
+SVGPoint	SVGSVGElement	drawing.createSVGPoint()
+SVGMatrix	SVGSVGElement	drawing.createSVGMatrix()
+SVGRect	SVGSVGElement	viewBox = drawing.viewBox; viewBox.baseVal
+SVGTransform	SVGSVGElement	drawing.createSVGTransform()
+SVGTransformList	SVGGraphicsElement	transform = shape.transform; transform.baseVal
+SVGLengthList	SVGTextPositioningElement	places = text.x; places.baseVal
+SVGNumberList	SVGTextPositioningElement	turns = text.rotate; turns.baseVal
+SVGPointList	SVGPolygonElement	polygon.points
+SVGStringList	SVGGraphicsElement	shape.systemLanguage
+SVGPreserveAspectRatio	SVGSVGElement	fit = drawing.preserveAspectRatio; fit.baseVal
+SVGAnimatedLength	SVGRectElement	rect.width
+SVGAnimatedLengthList	SVGTextPositioningElement	text.x
+SVGAnimatedNumber	SVGStopElement	stop.offset
+SVGAnimatedNumberList	SVGTextPositioningElement	text.rotate
+SVGAnimatedInteger	SVGFETurbulenceElement	turbulence.numOctaves
+SVGAnimatedBoolean	SVGFEConvolveMatrixElement	effect.preserveAlpha
+SVGAnimatedEnumeration	SVGMarkerElement	marker.markerUnits
+SVGAnimatedString	SVGElement	shape.className
+SVGAnimatedAngle	SVGMarkerElement	marker.orientAngle
+SVGAnimatedRect	SVGSVGElement	drawing.viewBox
+SVGAnimatedTransformList	SVGGraphicsElement	shape.transform
+SVGAnimatedPreserveAspectRatio	SVGSVGElement	drawing.preserveAspectRatio

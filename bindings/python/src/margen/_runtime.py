@@ -728,14 +728,18 @@ _NODE_CLASSES = {
 # Every generated class by the start of its C functions' names.
 _classes: Dict[str, type] = {}
 
-# The class of the elements with a local name, learned from the first of them (`a` is HTMLAnchorElement).
+# The class of the elements with a local name, learned from the first of them (`a` is HTMLAnchorElement). An SVG element has
+# "svg " in front of its name (`svg a` is SVGAElement).
 _element_classes: Dict[str, type] = {}
+
+# The classes above all elements of a namespace, and what is in front of their names in `_element_classes`.
+_ELEMENT_FAMILIES = {"margen_html_element": "", "margen_svg_element": "svg "}
 
 
 def _most_specific(pointer: int, cls):
     """The most specific class of an object known to be a `cls`, by the library's checked casts."""
     while cls._children:
-        if cls._c_name in ("margen_element", "margen_html_element"):
+        if cls._c_name == "margen_element" or cls._c_name in _ELEMENT_FAMILIES:
             return _element_class(pointer, cls)
         if cls._c_name == "margen_node" and _c.find("margen_node_node_type") is not None:
             node_type = _c.margen_node_node_type(pointer)
@@ -762,19 +766,24 @@ def _element_class(pointer: int, cls):
     if _c.find("margen_element_local_name") is None:
         return cls
     name = take_string(_c.margen_element_local_name(pointer))
-    known = _element_classes.get(name)
-    # The cast is still checked: an SVG `a` has the same name and is no HTMLAnchorElement.
-    if known is not None and known._is(pointer):
-        return known
-    html = cls if cls._c_name == "margen_html_element" else cls._children[0]
-    if html is not cls and not html._is(pointer):
-        return cls
+    for prefix in _ELEMENT_FAMILIES.values():
+        known = _element_classes.get(prefix + name)
+        # The cast is still checked: an HTML `a` and an SVG `a` have the same name.
+        if known is not None and known._is(pointer):
+            return known
 
-    def search():
-        return next((child for child in html._children if child._is(pointer)), html)
+    def search(family):
+        """The class below `family` that has no class below it which the object is of too."""
+        below = next((child for child in family._children if child._is(pointer)), None)
+        return family if below is None else search(below)
 
-    _element_classes[name] = found = run_on_document_thread(search)   # one hand-over for all the casts
-    return found
+    for family_name, prefix in _ELEMENT_FAMILIES.items():
+        family = _classes[family_name]
+        if family is cls or family._is(pointer):
+            # One hand-over for all the casts.
+            _element_classes[prefix + name] = found = run_on_document_thread(functools.partial(search, family))
+            return found
+    return cls
 
 
 def handle_arg(value, cls) -> int:
@@ -804,11 +813,17 @@ def take_handle_array(array: Array, cls, free) -> list:
     return [wrap(pointer, cls) for pointer in pointers]
 
 
+def _item_reader(collection) -> Callable:
+    """What reads one item: `item`, or `get_item` of the lists of SVG."""
+    return collection.item if hasattr(collection, "item") else collection.get_item
+
+
 def list_item(collection, position):
-    """`collection[position]` for the interfaces with `length` and `item`: an index (from the end if negative) or a slice."""
+    """`collection[position]` for the interfaces that are lists: an index (from the end if negative) or a slice."""
     length = collection.length
+    item = _item_reader(collection)
     if isinstance(position, slice):
-        return [collection.item(i) for i in range(*position.indices(length))]
+        return [item(i) for i in range(*position.indices(length))]
     try:
         i = operator.index(position)
     except TypeError:
@@ -817,11 +832,18 @@ def list_item(collection, position):
         i += length
     if not 0 <= i < length:
         raise IndexError(f"{type(collection).__name__} index out of range")
-    return collection.item(i)
+    return item(i)
 
 
 def list_iter(collection):
     """Iterates over a live list as JavaScript does: by position, until there is nothing at the next one."""
+    if not hasattr(collection, "item"):
+        # `get_item` past the end is an error.
+        i = 0
+        while i < collection.length:
+            yield collection.get_item(i)
+            i += 1
+        return
     i = 0
     while True:
         item = collection.item(i)

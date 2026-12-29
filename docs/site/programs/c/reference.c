@@ -3201,6 +3201,1804 @@ static margen_range* make_range(margen_window* window)
     return made;
 }
 
+static margen_status make_svg_a_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg a"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_a_element* make_svg_a_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_a_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_a_element");
+    return margen_svg_a_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_svg_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_svg_element* make_svg_svg_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_svg_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_svg_element");
+    return margen_svg_svg_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_angle_steps(margen_svg_svg_element* drawing, margen_svg_angle** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_angle* made = NULL;
+
+    status = margen_svg_svg_element_create_svg_angle(drawing, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_angle* make_svg_angle(margen_window* window)
+{
+    margen_svg_angle* made = NULL;
+    check(make_svg_angle_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_angle");
+    return made;
+}
+
+static margen_status make_svg_marker_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("marker"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_marker_element* make_svg_marker_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_marker_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_marker_element");
+    return margen_svg_marker_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_animated_angle_steps(margen_svg_marker_element* marker, margen_svg_animated_angle** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_angle* made = NULL;
+
+    made = margen_svg_marker_element_orient_angle(marker);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_angle* make_svg_animated_angle(margen_window* window)
+{
+    margen_svg_animated_angle* made = NULL;
+    check(make_svg_animated_angle_steps(make_svg_marker_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_angle");
+    return made;
+}
+
+static margen_status make_svg_fe_convolve_matrix_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feConvolveMatrix"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_convolve_matrix_element* make_svg_fe_convolve_matrix_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_convolve_matrix_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_convolve_matrix_element");
+    return margen_svg_fe_convolve_matrix_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_animated_boolean_steps(margen_svg_fe_convolve_matrix_element* effect, margen_svg_animated_boolean** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_boolean* made = NULL;
+
+    made = margen_svg_fe_convolve_matrix_element_preserve_alpha(effect);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_boolean* make_svg_animated_boolean(margen_window* window)
+{
+    margen_svg_animated_boolean* made = NULL;
+    check(make_svg_animated_boolean_steps(make_svg_fe_convolve_matrix_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_boolean");
+    return made;
+}
+
+static margen_status make_svg_animated_enumeration_steps(margen_svg_marker_element* marker, margen_svg_animated_enumeration** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* made = NULL;
+
+    made = margen_svg_marker_element_marker_units(marker);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_enumeration* make_svg_animated_enumeration(margen_window* window)
+{
+    margen_svg_animated_enumeration* made = NULL;
+    check(make_svg_animated_enumeration_steps(make_svg_marker_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_enumeration");
+    return made;
+}
+
+static margen_status make_svg_fe_turbulence_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feTurbulence"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_turbulence_element* make_svg_fe_turbulence_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_turbulence_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_turbulence_element");
+    return margen_svg_fe_turbulence_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_animated_integer_steps(margen_svg_fe_turbulence_element* turbulence, margen_svg_animated_integer** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_integer* made = NULL;
+
+    made = margen_svg_fe_turbulence_element_num_octaves(turbulence);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_integer* make_svg_animated_integer(margen_window* window)
+{
+    margen_svg_animated_integer* made = NULL;
+    check(make_svg_animated_integer_steps(make_svg_fe_turbulence_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_integer");
+    return made;
+}
+
+static margen_status make_svg_rect_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg rect"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_rect_element* make_svg_rect_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_rect_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_rect_element");
+    return margen_svg_rect_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_animated_length_steps(margen_svg_rect_element* rect, margen_svg_animated_length** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* made = NULL;
+
+    made = margen_svg_rect_element_width(rect);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_length* make_svg_animated_length(margen_window* window)
+{
+    margen_svg_animated_length* made = NULL;
+    check(make_svg_animated_length_steps(make_svg_rect_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_length");
+    return made;
+}
+
+static margen_status make_svg_text_positioning_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg text"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_text_positioning_element* make_svg_text_positioning_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_text_positioning_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_text_positioning_element");
+    return margen_svg_text_positioning_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_animated_length_list_steps(margen_svg_text_positioning_element* text, margen_svg_animated_length_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length_list* made = NULL;
+
+    made = margen_svg_text_positioning_element_x(text);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_length_list* make_svg_animated_length_list(margen_window* window)
+{
+    margen_svg_animated_length_list* made = NULL;
+    check(make_svg_animated_length_list_steps(make_svg_text_positioning_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_length_list");
+    return made;
+}
+
+static margen_status make_svg_stop_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("stop"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_stop_element* make_svg_stop_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_stop_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_stop_element");
+    return margen_svg_stop_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_animated_number_steps(margen_svg_stop_element* stop, margen_svg_animated_number** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* made = NULL;
+
+    made = margen_svg_stop_element_offset(stop);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_number* make_svg_animated_number(margen_window* window)
+{
+    margen_svg_animated_number* made = NULL;
+    check(make_svg_animated_number_steps(make_svg_stop_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_number");
+    return made;
+}
+
+static margen_status make_svg_animated_number_list_steps(margen_svg_text_positioning_element* text, margen_svg_animated_number_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number_list* made = NULL;
+
+    made = margen_svg_text_positioning_element_rotate(text);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_number_list* make_svg_animated_number_list(margen_window* window)
+{
+    margen_svg_animated_number_list* made = NULL;
+    check(make_svg_animated_number_list_steps(make_svg_text_positioning_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_number_list");
+    return made;
+}
+
+static margen_status make_svg_animated_preserve_aspect_ratio_steps(margen_svg_svg_element* drawing, margen_svg_animated_preserve_aspect_ratio** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* made = NULL;
+
+    made = margen_svg_svg_element_preserve_aspect_ratio(drawing);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_preserve_aspect_ratio* make_svg_animated_preserve_aspect_ratio(margen_window* window)
+{
+    margen_svg_animated_preserve_aspect_ratio* made = NULL;
+    check(make_svg_animated_preserve_aspect_ratio_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_preserve_aspect_ratio");
+    return made;
+}
+
+static margen_status make_svg_animated_rect_steps(margen_svg_svg_element* drawing, margen_svg_animated_rect** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_rect* made = NULL;
+
+    made = margen_svg_svg_element_view_box(drawing);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_rect* make_svg_animated_rect(margen_window* window)
+{
+    margen_svg_animated_rect* made = NULL;
+    check(make_svg_animated_rect_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_rect");
+    return made;
+}
+
+static margen_status make_svg_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg rect"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_element* make_svg_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_element");
+    return margen_svg_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_animated_string_steps(margen_svg_element* shape, margen_svg_animated_string** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* made = NULL;
+
+    made = margen_svg_element_class_name(shape);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_string* make_svg_animated_string(margen_window* window)
+{
+    margen_svg_animated_string* made = NULL;
+    check(make_svg_animated_string_steps(make_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_string");
+    return made;
+}
+
+static margen_status make_svg_graphics_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg g"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_graphics_element* make_svg_graphics_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_graphics_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_graphics_element");
+    return margen_svg_graphics_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_animated_transform_list_steps(margen_svg_graphics_element* shape, margen_svg_animated_transform_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_transform_list* made = NULL;
+
+    made = margen_svg_graphics_element_transform(shape);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animated_transform_list* make_svg_animated_transform_list(margen_window* window)
+{
+    margen_svg_animated_transform_list* made = NULL;
+    check(make_svg_animated_transform_list_steps(make_svg_graphics_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_animated_transform_list");
+    return made;
+}
+
+static margen_status make_svg_animation_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_create_element_ns(document, margen_str_from_cstr("http://www.w3.org/2000/svg"), margen_str_from_cstr("set"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_animation_element* make_svg_animation_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_animation_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_animation_element");
+    return margen_svg_animation_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_circle_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("circle"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_circle_element* make_svg_circle_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_circle_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_circle_element");
+    return margen_svg_circle_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_clip_path_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("clipPath"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_clip_path_element* make_svg_clip_path_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_clip_path_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_clip_path_element");
+    return margen_svg_clip_path_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_component_transfer_function_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feFuncR"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_component_transfer_function_element* make_svg_component_transfer_function_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_component_transfer_function_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_component_transfer_function_element");
+    return margen_svg_component_transfer_function_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_ellipse_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("ellipse"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_ellipse_element* make_svg_ellipse_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_ellipse_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_ellipse_element");
+    return margen_svg_ellipse_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_blend_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feBlend"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_blend_element* make_svg_fe_blend_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_blend_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_blend_element");
+    return margen_svg_fe_blend_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_color_matrix_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feColorMatrix"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_color_matrix_element* make_svg_fe_color_matrix_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_color_matrix_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_color_matrix_element");
+    return margen_svg_fe_color_matrix_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_component_transfer_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feComponentTransfer"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_component_transfer_element* make_svg_fe_component_transfer_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_component_transfer_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_component_transfer_element");
+    return margen_svg_fe_component_transfer_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_composite_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feComposite"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_composite_element* make_svg_fe_composite_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_composite_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_composite_element");
+    return margen_svg_fe_composite_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_diffuse_lighting_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feDiffuseLighting"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_diffuse_lighting_element* make_svg_fe_diffuse_lighting_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_diffuse_lighting_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_diffuse_lighting_element");
+    return margen_svg_fe_diffuse_lighting_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_displacement_map_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feDisplacementMap"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_displacement_map_element* make_svg_fe_displacement_map_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_displacement_map_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_displacement_map_element");
+    return margen_svg_fe_displacement_map_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_distant_light_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feDistantLight"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_distant_light_element* make_svg_fe_distant_light_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_distant_light_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_distant_light_element");
+    return margen_svg_fe_distant_light_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_drop_shadow_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feDropShadow"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_drop_shadow_element* make_svg_fe_drop_shadow_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_drop_shadow_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_drop_shadow_element");
+    return margen_svg_fe_drop_shadow_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_flood_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feFlood"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_flood_element* make_svg_fe_flood_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_flood_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_flood_element");
+    return margen_svg_fe_flood_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_gaussian_blur_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feGaussianBlur"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_gaussian_blur_element* make_svg_fe_gaussian_blur_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_gaussian_blur_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_gaussian_blur_element");
+    return margen_svg_fe_gaussian_blur_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_image_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feImage"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_image_element* make_svg_fe_image_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_image_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_image_element");
+    return margen_svg_fe_image_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_merge_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feMerge"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_merge_element* make_svg_fe_merge_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_merge_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_merge_element");
+    return margen_svg_fe_merge_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_merge_node_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feMergeNode"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_merge_node_element* make_svg_fe_merge_node_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_merge_node_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_merge_node_element");
+    return margen_svg_fe_merge_node_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_morphology_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feMorphology"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_morphology_element* make_svg_fe_morphology_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_morphology_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_morphology_element");
+    return margen_svg_fe_morphology_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_offset_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feOffset"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_offset_element* make_svg_fe_offset_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_offset_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_offset_element");
+    return margen_svg_fe_offset_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_point_light_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("fePointLight"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_point_light_element* make_svg_fe_point_light_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_point_light_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_point_light_element");
+    return margen_svg_fe_point_light_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_specular_lighting_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feSpecularLighting"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_specular_lighting_element* make_svg_fe_specular_lighting_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_specular_lighting_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_specular_lighting_element");
+    return margen_svg_fe_specular_lighting_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_spot_light_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feSpotLight"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_spot_light_element* make_svg_fe_spot_light_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_spot_light_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_spot_light_element");
+    return margen_svg_fe_spot_light_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_fe_tile_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("feTile"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_fe_tile_element* make_svg_fe_tile_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_fe_tile_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_fe_tile_element");
+    return margen_svg_fe_tile_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_filter_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("filter"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_filter_element* make_svg_filter_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_filter_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_filter_element");
+    return margen_svg_filter_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_foreign_object_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("foreignObject"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_foreign_object_element* make_svg_foreign_object_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_foreign_object_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_foreign_object_element");
+    return margen_svg_foreign_object_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_geometry_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("#wave"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_geometry_element* make_svg_geometry_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_geometry_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_geometry_element");
+    return margen_svg_geometry_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_gradient_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("linearGradient"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_gradient_element* make_svg_gradient_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_gradient_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_gradient_element");
+    return margen_svg_gradient_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_image_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg image"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_image_element* make_svg_image_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_image_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_image_element");
+    return margen_svg_image_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_length_steps(margen_svg_svg_element* drawing, margen_svg_length** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* made = NULL;
+
+    status = margen_svg_svg_element_create_svg_length(drawing, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_length* make_svg_length(margen_window* window)
+{
+    margen_svg_length* made = NULL;
+    check(make_svg_length_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_length");
+    return made;
+}
+
+static margen_status make_svg_length_list_steps(margen_svg_text_positioning_element* text, margen_svg_length_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length_list* places = NULL;
+    margen_svg_length_list* made = NULL;
+
+    places = margen_svg_text_positioning_element_x(text);
+    made = margen_svg_animated_length_list_base_val(places);
+
+    *kept = made;
+    margen_svg_animated_length_list_release(places);
+    return status;
+}
+
+static margen_svg_length_list* make_svg_length_list(margen_window* window)
+{
+    margen_svg_length_list* made = NULL;
+    check(make_svg_length_list_steps(make_svg_text_positioning_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_length_list");
+    return made;
+}
+
+static margen_status make_svg_line_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("line"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_line_element* make_svg_line_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_line_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_line_element");
+    return margen_svg_line_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_linear_gradient_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("linearGradient"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_linear_gradient_element* make_svg_linear_gradient_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_linear_gradient_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_linear_gradient_element");
+    return margen_svg_linear_gradient_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_mpath_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_create_element_ns(document, margen_str_from_cstr("http://www.w3.org/2000/svg"), margen_str_from_cstr("mpath"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_mpath_element* make_svg_mpath_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_mpath_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_mpath_element");
+    return margen_svg_mpath_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_mask_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("mask"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_mask_element* make_svg_mask_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_mask_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_mask_element");
+    return margen_svg_mask_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_matrix_steps(margen_svg_svg_element* drawing, margen_svg_matrix** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* made = NULL;
+
+    status = margen_svg_svg_element_create_svg_matrix(drawing, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_matrix* make_svg_matrix(margen_window* window)
+{
+    margen_svg_matrix* made = NULL;
+    check(make_svg_matrix_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_matrix");
+    return made;
+}
+
+static margen_status make_svg_number_steps(margen_svg_svg_element* drawing, margen_svg_number** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number* made = NULL;
+
+    status = margen_svg_svg_element_create_svg_number(drawing, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_number* make_svg_number(margen_window* window)
+{
+    margen_svg_number* made = NULL;
+    check(make_svg_number_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_number");
+    return made;
+}
+
+static margen_status make_svg_number_list_steps(margen_svg_text_positioning_element* text, margen_svg_number_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number_list* turns = NULL;
+    margen_svg_number_list* made = NULL;
+
+    turns = margen_svg_text_positioning_element_rotate(text);
+    made = margen_svg_animated_number_list_base_val(turns);
+
+    *kept = made;
+    margen_svg_animated_number_list_release(turns);
+    return status;
+}
+
+static margen_svg_number_list* make_svg_number_list(margen_window* window)
+{
+    margen_svg_number_list* made = NULL;
+    check(make_svg_number_list_steps(make_svg_text_positioning_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_number_list");
+    return made;
+}
+
+static margen_status make_svg_path_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("#wave"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_path_element* make_svg_path_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_path_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_path_element");
+    return margen_svg_path_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_pattern_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("pattern"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_pattern_element* make_svg_pattern_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_pattern_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_pattern_element");
+    return margen_svg_pattern_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_point_steps(margen_svg_svg_element* drawing, margen_svg_point** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* made = NULL;
+
+    status = margen_svg_svg_element_create_svg_point(drawing, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_point* make_svg_point(margen_window* window)
+{
+    margen_svg_point* made = NULL;
+    check(make_svg_point_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_point");
+    return made;
+}
+
+static margen_status make_svg_polygon_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("polygon"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_polygon_element* make_svg_polygon_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_polygon_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_polygon_element");
+    return margen_svg_polygon_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_point_list_steps(margen_svg_polygon_element* polygon, margen_svg_point_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point_list* made = NULL;
+
+    made = margen_svg_polygon_element_points(polygon);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_point_list* make_svg_point_list(margen_window* window)
+{
+    margen_svg_point_list* made = NULL;
+    check(make_svg_point_list_steps(make_svg_polygon_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_point_list");
+    return made;
+}
+
+static margen_status make_svg_polyline_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("polyline"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_polyline_element* make_svg_polyline_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_polyline_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_polyline_element");
+    return margen_svg_polyline_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_preserve_aspect_ratio_steps(margen_svg_svg_element* drawing, margen_svg_preserve_aspect_ratio** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* fit = NULL;
+    margen_svg_preserve_aspect_ratio* made = NULL;
+
+    fit = margen_svg_svg_element_preserve_aspect_ratio(drawing);
+    made = margen_svg_animated_preserve_aspect_ratio_base_val(fit);
+
+    *kept = made;
+    margen_svg_animated_preserve_aspect_ratio_release(fit);
+    return status;
+}
+
+static margen_svg_preserve_aspect_ratio* make_svg_preserve_aspect_ratio(margen_window* window)
+{
+    margen_svg_preserve_aspect_ratio* made = NULL;
+    check(make_svg_preserve_aspect_ratio_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_preserve_aspect_ratio");
+    return made;
+}
+
+static margen_status make_svg_radial_gradient_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("radialGradient"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_radial_gradient_element* make_svg_radial_gradient_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_radial_gradient_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_radial_gradient_element");
+    return margen_svg_radial_gradient_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_rect_steps(margen_svg_svg_element* drawing, margen_svg_rect** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_rect* view_box = NULL;
+    margen_svg_rect* made = NULL;
+
+    view_box = margen_svg_svg_element_view_box(drawing);
+    made = margen_svg_animated_rect_base_val(view_box);
+
+    *kept = made;
+    margen_svg_animated_rect_release(view_box);
+    return status;
+}
+
+static margen_svg_rect* make_svg_rect(margen_window* window)
+{
+    margen_svg_rect* made = NULL;
+    check(make_svg_rect_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_rect");
+    return made;
+}
+
+static margen_status make_svg_script_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg script"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_script_element* make_svg_script_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_script_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_script_element");
+    return margen_svg_script_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_string_list_steps(margen_svg_graphics_element* shape, margen_svg_string_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* made = NULL;
+
+    made = margen_svg_graphics_element_system_language(shape);
+
+    *kept = made;
+    return status;
+}
+
+static margen_svg_string_list* make_svg_string_list(margen_window* window)
+{
+    margen_svg_string_list* made = NULL;
+    check(make_svg_string_list_steps(make_svg_graphics_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_string_list");
+    return made;
+}
+
+static margen_status make_svg_style_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg style"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_style_element* make_svg_style_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_style_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_style_element");
+    return margen_svg_style_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_symbol_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("symbol"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_symbol_element* make_svg_symbol_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_symbol_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_symbol_element");
+    return margen_svg_symbol_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_text_content_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("svg text"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_text_content_element* make_svg_text_content_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_text_content_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_text_content_element");
+    return margen_svg_text_content_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_text_path_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("textPath"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_text_path_element* make_svg_text_path_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_text_path_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_text_path_element");
+    return margen_svg_text_path_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_transform_steps(margen_svg_svg_element* drawing, margen_svg_transform** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* made = NULL;
+
+    status = margen_svg_svg_element_create_svg_transform(drawing, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_transform* make_svg_transform(margen_window* window)
+{
+    margen_svg_transform* made = NULL;
+    check(make_svg_transform_steps(make_svg_svg_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_transform");
+    return made;
+}
+
+static margen_status make_svg_transform_list_steps(margen_svg_graphics_element* shape, margen_svg_transform_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_transform_list* transform = NULL;
+    margen_svg_transform_list* made = NULL;
+
+    transform = margen_svg_graphics_element_transform(shape);
+    made = margen_svg_animated_transform_list_base_val(transform);
+
+    *kept = made;
+    margen_svg_animated_transform_list_release(transform);
+    return status;
+}
+
+static margen_svg_transform_list* make_svg_transform_list(margen_window* window)
+{
+    margen_svg_transform_list* made = NULL;
+    check(make_svg_transform_list_steps(make_svg_graphics_element(window), &made));
+    if (!made)
+        stop("no object for make_svg_transform_list");
+    return made;
+}
+
+static margen_status make_svg_use_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("use"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_use_element* make_svg_use_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_use_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_use_element");
+    return margen_svg_use_element_downcast(margen_element_as_event_target(made));
+}
+
+static margen_status make_svg_view_element_steps(margen_document* document, margen_element** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* made = NULL;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("view"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_svg_view_element* make_svg_view_element(margen_window* window)
+{
+    margen_element* made = NULL;
+    check(make_svg_view_element_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_svg_view_element");
+    return margen_svg_view_element_downcast(margen_element_as_event_target(made));
+}
+
 static margen_status make_scroll_timeline_steps(margen_document* document, margen_scroll_timeline** kept)
 {
     margen_status status = MARGEN_OK;
@@ -4916,6 +6714,43 @@ static margen_status cache_constructor(margen_window* unused)
     margen_load_cache_release(cache);
     margen_load_controls_release(controls);
     margen_load_hook_release(hook);
+    show_finished();
+    return status;
+}
+
+static margen_status svg_path_element_set_path_data(margen_window* window)
+{
+    margen_status status;
+    margen_svg_path_element* path = make_svg_path_element(window);
+    /* [example SVGPathElement.setPathData] */
+    static const double start[] = { 0, 0 }, end[] = { 10, 5 };
+    margen_svg_path_segment line[2];
+    margen_svg_path_segment_default(&line[0]);
+    line[0].type = margen_str_from_cstr("M");
+    line[0].values = (margen_f64_slice) { start, 2 };
+    margen_svg_path_segment_default(&line[1]);
+    line[1].type = margen_str_from_cstr("L");
+    line[1].values = (margen_f64_slice) { end, 2 };
+    status = margen_svg_path_element_set_path_data(path, (margen_svg_path_segment_slice) { line, 2 });
+    margen_svg_path_segment_array commands;
+    status = margen_svg_path_element_get_path_data(path, NULL, &commands);
+    show_count("commands", commands.len);
+    margen_svg_path_segment_array_free(commands);
+    /* [example end] */
+    show_finished();
+    return status;
+}
+
+static margen_status svg_path_element_get_path_segment_at_length(margen_window* window)
+{
+    margen_status status;
+    margen_svg_path_element* path = make_svg_path_element(window);
+    /* [example SVGPathElement.getPathSegmentAtLength] */
+    margen_svg_path_segment_result command;
+    status = margen_svg_path_element_get_path_segment_at_length(path, 25, &command);
+    show_text("letter", command.type);
+    margen_svg_path_segment_result_clear(&command);
+    /* [example end] */
     show_finished();
     return status;
 }
@@ -10516,6 +12351,21 @@ static margen_status document_replace_children(margen_document* document)
 
 done:
     margen_element_release(root);
+    return status;
+}
+/* [example end] */
+
+/* [example Document.rootElement] */
+static margen_status document_root_element(margen_document* document)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_svg_element* root_element = NULL;
+
+    root_element = margen_document_root_element(document);
+    show_node("root_element", margen_svg_svg_element_as_node(root_element));
+    show_finished();
+
+    margen_svg_svg_element_release(root_element);
     return status;
 }
 /* [example end] */
@@ -24856,6 +26706,8104 @@ done:
 }
 /* [example end] */
 
+/* [example SVGAElement.download] */
+static margen_status svg_a_element_download(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string download = { NULL, 0 };
+
+    status = margen_svg_a_element_set_download(link, margen_str_from_cstr("list.txt"));
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_a_element_download(link, &download);
+    if (status != MARGEN_OK)
+        goto done;
+    show_text("download", download);
+    show_finished();
+
+done:
+    margen_string_free(download);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.hash] */
+static margen_status svg_a_element_hash(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string hash = { NULL, 0 };
+
+    status = margen_svg_a_element_set_hash(link, margen_str_from_cstr("#end"));
+    if (status != MARGEN_OK)
+        goto done;
+    hash = margen_svg_a_element_hash(link);
+    show_text("hash", hash);
+    show_finished();
+
+done:
+    margen_string_free(hash);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.host] */
+static margen_status svg_a_element_host(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string host = { NULL, 0 };
+
+    status = margen_svg_a_element_set_host(link, margen_str_from_cstr("shop.example:8080"));
+    if (status != MARGEN_OK)
+        goto done;
+    host = margen_svg_a_element_host(link);
+    show_text("host", host);
+    show_finished();
+
+done:
+    margen_string_free(host);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.hostname] */
+static margen_status svg_a_element_hostname(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string hostname = { NULL, 0 };
+
+    status = margen_svg_a_element_set_hostname(link, margen_str_from_cstr("shop.example"));
+    if (status != MARGEN_OK)
+        goto done;
+    hostname = margen_svg_a_element_hostname(link);
+    show_text("hostname", hostname);
+    show_finished();
+
+done:
+    margen_string_free(hostname);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.href] */
+static margen_status svg_a_element_href(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_a_element_href(link);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.hreflang] */
+static margen_status svg_a_element_hreflang(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string hreflang = { NULL, 0 };
+
+    status = margen_svg_a_element_set_hreflang(link, margen_str_from_cstr("en"));
+    if (status != MARGEN_OK)
+        goto done;
+    hreflang = margen_svg_a_element_hreflang(link);
+    show_text("hreflang", hreflang);
+    show_finished();
+
+done:
+    margen_string_free(hreflang);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.origin] */
+static margen_status svg_a_element_origin(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string origin = { NULL, 0 };
+
+    origin = margen_svg_a_element_origin(link);
+    show_text("origin", origin);
+    show_finished();
+
+    margen_string_free(origin);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.password] */
+static margen_status svg_a_element_password(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string password = { NULL, 0 };
+
+    status = margen_svg_a_element_set_password(link, margen_str_from_cstr("secret"));
+    if (status != MARGEN_OK)
+        goto done;
+    password = margen_svg_a_element_password(link);
+    show_text("password", password);
+    show_finished();
+
+done:
+    margen_string_free(password);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.pathname] */
+static margen_status svg_a_element_pathname(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string pathname = { NULL, 0 };
+
+    status = margen_svg_a_element_set_pathname(link, margen_str_from_cstr("/plums"));
+    if (status != MARGEN_OK)
+        goto done;
+    pathname = margen_svg_a_element_pathname(link);
+    show_text("pathname", pathname);
+    show_finished();
+
+done:
+    margen_string_free(pathname);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.ping] */
+static margen_status svg_a_element_ping(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string ping = { NULL, 0 };
+
+    status = margen_svg_a_element_set_ping(link, margen_str_from_cstr("/ping"));
+    if (status != MARGEN_OK)
+        goto done;
+    ping = margen_svg_a_element_ping(link);
+    show_text("ping", ping);
+    show_finished();
+
+done:
+    margen_string_free(ping);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.port] */
+static margen_status svg_a_element_port(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string port = { NULL, 0 };
+
+    status = margen_svg_a_element_set_port(link, margen_str_from_cstr("8080"));
+    if (status != MARGEN_OK)
+        goto done;
+    port = margen_svg_a_element_port(link);
+    show_text("port", port);
+    show_finished();
+
+done:
+    margen_string_free(port);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.protocol] */
+static margen_status svg_a_element_protocol(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string protocol = { NULL, 0 };
+
+    status = margen_svg_a_element_set_protocol(link, margen_str_from_cstr("https:"));
+    if (status != MARGEN_OK)
+        goto done;
+    protocol = margen_svg_a_element_protocol(link);
+    show_text("protocol", protocol);
+    show_finished();
+
+done:
+    margen_string_free(protocol);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.referrerPolicy] */
+static margen_status svg_a_element_referrer_policy(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string referrer_policy = { NULL, 0 };
+
+    status = margen_svg_a_element_set_referrer_policy(link, margen_str_from_cstr("no-referrer"));
+    if (status != MARGEN_OK)
+        goto done;
+    referrer_policy = margen_svg_a_element_referrer_policy(link);
+    show_text("referrer_policy", referrer_policy);
+    show_finished();
+
+done:
+    margen_string_free(referrer_policy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.rel] */
+static margen_status svg_a_element_rel(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string rel = { NULL, 0 };
+
+    status = margen_svg_a_element_set_rel(link, margen_str_from_cstr("noopener"));
+    if (status != MARGEN_OK)
+        goto done;
+    rel = margen_svg_a_element_rel(link);
+    show_text("rel", rel);
+    show_finished();
+
+done:
+    margen_string_free(rel);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.relList] */
+static margen_status svg_a_element_rel_list(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_dom_token_list* rel_list = NULL;
+
+    rel_list = margen_svg_a_element_rel_list(link);
+    show_object("rel_list", "margen_dom_token_list", rel_list != NULL);
+    show_finished();
+
+    margen_dom_token_list_release(rel_list);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.search] */
+static margen_status svg_a_element_search(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string search = { NULL, 0 };
+
+    status = margen_svg_a_element_set_search(link, margen_str_from_cstr("?ripe=no"));
+    if (status != MARGEN_OK)
+        goto done;
+    search = margen_svg_a_element_search(link);
+    show_text("search", search);
+    show_finished();
+
+done:
+    margen_string_free(search);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.target] */
+static margen_status svg_a_element_target(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* target = NULL;
+
+    target = margen_svg_a_element_target(link);
+    show_object("target", "margen_svg_animated_string", target != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(target);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.type] */
+static margen_status svg_a_element_type(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string type = { NULL, 0 };
+
+    type = margen_svg_a_element_type(link);
+    show_text("type", type);
+    show_finished();
+
+    margen_string_free(type);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAElement.username] */
+static margen_status svg_a_element_username(margen_svg_a_element* link)
+{
+    margen_status status = MARGEN_OK;
+    margen_string username = { NULL, 0 };
+
+    status = margen_svg_a_element_set_username(link, margen_str_from_cstr("ada"));
+    if (status != MARGEN_OK)
+        goto done;
+    username = margen_svg_a_element_username(link);
+    show_text("username", username);
+    show_finished();
+
+done:
+    margen_string_free(username);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAngle.convertToSpecifiedUnits] */
+static margen_status svg_angle_convert_to_specified_units(margen_svg_angle* angle)
+{
+    margen_status status = MARGEN_OK;
+    margen_string text = { NULL, 0 };
+
+    status = margen_svg_angle_set_value_as_string(angle, margen_str_from_cstr("180deg"));
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_angle_convert_to_specified_units(angle, 3);
+    if (status != MARGEN_OK)
+        goto done;
+    text = margen_svg_angle_value_as_string(angle);
+    show_text("text", text);
+    show_finished();
+
+done:
+    margen_string_free(text);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAngle.newValueSpecifiedUnits] */
+static margen_status svg_angle_new_value_specified_units(margen_svg_angle* angle)
+{
+    margen_status status = MARGEN_OK;
+    margen_string text = { NULL, 0 };
+
+    status = margen_svg_angle_new_value_specified_units(angle, 2, 45);
+    if (status != MARGEN_OK)
+        goto done;
+    text = margen_svg_angle_value_as_string(angle);
+    show_text("text", text);
+    show_finished();
+
+done:
+    margen_string_free(text);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAngle.unitType] */
+static margen_status svg_angle_unit_type(margen_svg_angle* angle)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t unit_type = 0;
+
+    unit_type = margen_svg_angle_unit_type(angle);
+    show_whole("unit_type", unit_type);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAngle.value] */
+static margen_status svg_angle_value(margen_svg_angle* angle)
+{
+    margen_status status = MARGEN_OK;
+    float value = 0;
+
+    status = margen_svg_angle_set_value(angle, 45);
+    if (status != MARGEN_OK)
+        goto done;
+    value = margen_svg_angle_value(angle);
+    show_number("value", value);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAngle.valueAsString] */
+static margen_status svg_angle_value_as_string(margen_svg_angle* angle)
+{
+    margen_status status = MARGEN_OK;
+    margen_string value_as_string = { NULL, 0 };
+
+    status = margen_svg_angle_set_value_as_string(angle, margen_str_from_cstr("45deg"));
+    if (status != MARGEN_OK)
+        goto done;
+    value_as_string = margen_svg_angle_value_as_string(angle);
+    show_text("value_as_string", value_as_string);
+    show_finished();
+
+done:
+    margen_string_free(value_as_string);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAngle.valueInSpecifiedUnits] */
+static margen_status svg_angle_value_in_specified_units(margen_svg_angle* angle)
+{
+    margen_status status = MARGEN_OK;
+    float value_in_specified_units = 0;
+
+    status = margen_svg_angle_set_value_in_specified_units(angle, 45);
+    if (status != MARGEN_OK)
+        goto done;
+    value_in_specified_units = margen_svg_angle_value_in_specified_units(angle);
+    show_number("value_in_specified_units", value_in_specified_units);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedAngle.animVal] */
+static margen_status svg_animated_angle_anim_val(margen_svg_animated_angle* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_angle* anim_val = NULL;
+
+    anim_val = margen_svg_animated_angle_anim_val(attribute);
+    show_object("anim_val", "margen_svg_angle", anim_val != NULL);
+    show_finished();
+
+    margen_svg_angle_release(anim_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedAngle.baseVal] */
+static margen_status svg_animated_angle_base_val(margen_svg_animated_angle* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_angle* base_val = NULL;
+
+    base_val = margen_svg_animated_angle_base_val(attribute);
+    show_object("base_val", "margen_svg_angle", base_val != NULL);
+    show_finished();
+
+    margen_svg_angle_release(base_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedBoolean.animVal] */
+static margen_status svg_animated_boolean_anim_val(margen_svg_animated_boolean* attribute)
+{
+    margen_status status = MARGEN_OK;
+    bool anim_val = false;
+
+    anim_val = margen_svg_animated_boolean_anim_val(attribute);
+    show_flag("anim_val", anim_val);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedBoolean.baseVal] */
+static margen_status svg_animated_boolean_base_val(margen_svg_animated_boolean* attribute)
+{
+    margen_status status = MARGEN_OK;
+    bool base_val = false;
+
+    status = margen_svg_animated_boolean_set_base_val(attribute, true);
+    if (status != MARGEN_OK)
+        goto done;
+    base_val = margen_svg_animated_boolean_base_val(attribute);
+    show_flag("base_val", base_val);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedEnumeration.animVal] */
+static margen_status svg_animated_enumeration_anim_val(margen_svg_animated_enumeration* attribute)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t anim_val = 0;
+
+    anim_val = margen_svg_animated_enumeration_anim_val(attribute);
+    show_whole("anim_val", anim_val);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedEnumeration.baseVal] */
+static margen_status svg_animated_enumeration_base_val(margen_svg_animated_enumeration* attribute)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t base_val = 0;
+
+    status = margen_svg_animated_enumeration_set_base_val(attribute, 1);
+    if (status != MARGEN_OK)
+        goto done;
+    base_val = margen_svg_animated_enumeration_base_val(attribute);
+    show_whole("base_val", base_val);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedInteger.animVal] */
+static margen_status svg_animated_integer_anim_val(margen_svg_animated_integer* attribute)
+{
+    margen_status status = MARGEN_OK;
+    int32_t anim_val = 0;
+
+    anim_val = margen_svg_animated_integer_anim_val(attribute);
+    show_whole("anim_val", anim_val);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedInteger.baseVal] */
+static margen_status svg_animated_integer_base_val(margen_svg_animated_integer* attribute)
+{
+    margen_status status = MARGEN_OK;
+    int32_t base_val = 0;
+
+    status = margen_svg_animated_integer_set_base_val(attribute, 3);
+    if (status != MARGEN_OK)
+        goto done;
+    base_val = margen_svg_animated_integer_base_val(attribute);
+    show_whole("base_val", base_val);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedLength.animVal] */
+static margen_status svg_animated_length_anim_val(margen_svg_animated_length* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* anim_val = NULL;
+
+    anim_val = margen_svg_animated_length_anim_val(attribute);
+    show_object("anim_val", "margen_svg_length", anim_val != NULL);
+    show_finished();
+
+    margen_svg_length_release(anim_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedLength.baseVal] */
+static margen_status svg_animated_length_base_val(margen_svg_animated_length* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* base_val = NULL;
+
+    base_val = margen_svg_animated_length_base_val(attribute);
+    show_object("base_val", "margen_svg_length", base_val != NULL);
+    show_finished();
+
+    margen_svg_length_release(base_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedLengthList.animVal] */
+static margen_status svg_animated_length_list_anim_val(margen_svg_animated_length_list* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length_list* anim_val = NULL;
+
+    anim_val = margen_svg_animated_length_list_anim_val(attribute);
+    show_object("anim_val", "margen_svg_length_list", anim_val != NULL);
+    show_finished();
+
+    margen_svg_length_list_release(anim_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedLengthList.baseVal] */
+static margen_status svg_animated_length_list_base_val(margen_svg_animated_length_list* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length_list* base_val = NULL;
+
+    base_val = margen_svg_animated_length_list_base_val(attribute);
+    show_object("base_val", "margen_svg_length_list", base_val != NULL);
+    show_finished();
+
+    margen_svg_length_list_release(base_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedNumber.animVal] */
+static margen_status svg_animated_number_anim_val(margen_svg_animated_number* attribute)
+{
+    margen_status status = MARGEN_OK;
+    float anim_val = 0;
+
+    anim_val = margen_svg_animated_number_anim_val(attribute);
+    show_number("anim_val", anim_val);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedNumber.baseVal] */
+static margen_status svg_animated_number_base_val(margen_svg_animated_number* attribute)
+{
+    margen_status status = MARGEN_OK;
+    float base_val = 0;
+
+    status = margen_svg_animated_number_set_base_val(attribute, 0.5);
+    if (status != MARGEN_OK)
+        goto done;
+    base_val = margen_svg_animated_number_base_val(attribute);
+    show_number("base_val", base_val);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedNumberList.animVal] */
+static margen_status svg_animated_number_list_anim_val(margen_svg_animated_number_list* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number_list* anim_val = NULL;
+
+    anim_val = margen_svg_animated_number_list_anim_val(attribute);
+    show_object("anim_val", "margen_svg_number_list", anim_val != NULL);
+    show_finished();
+
+    margen_svg_number_list_release(anim_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedNumberList.baseVal] */
+static margen_status svg_animated_number_list_base_val(margen_svg_animated_number_list* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number_list* base_val = NULL;
+
+    base_val = margen_svg_animated_number_list_base_val(attribute);
+    show_object("base_val", "margen_svg_number_list", base_val != NULL);
+    show_finished();
+
+    margen_svg_number_list_release(base_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedPreserveAspectRatio.animVal] */
+static margen_status svg_animated_preserve_aspect_ratio_anim_val(margen_svg_animated_preserve_aspect_ratio* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_preserve_aspect_ratio* anim_val = NULL;
+
+    anim_val = margen_svg_animated_preserve_aspect_ratio_anim_val(attribute);
+    show_object("anim_val", "margen_svg_preserve_aspect_ratio", anim_val != NULL);
+    show_finished();
+
+    margen_svg_preserve_aspect_ratio_release(anim_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedPreserveAspectRatio.baseVal] */
+static margen_status svg_animated_preserve_aspect_ratio_base_val(margen_svg_animated_preserve_aspect_ratio* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_preserve_aspect_ratio* base_val = NULL;
+
+    base_val = margen_svg_animated_preserve_aspect_ratio_base_val(attribute);
+    show_object("base_val", "margen_svg_preserve_aspect_ratio", base_val != NULL);
+    show_finished();
+
+    margen_svg_preserve_aspect_ratio_release(base_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedRect.animVal] */
+static margen_status svg_animated_rect_anim_val(margen_svg_animated_rect* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_rect* anim_val = NULL;
+
+    anim_val = margen_svg_animated_rect_anim_val(attribute);
+    show_object("anim_val", "margen_svg_rect", anim_val != NULL);
+    show_finished();
+
+    margen_svg_rect_release(anim_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedRect.baseVal] */
+static margen_status svg_animated_rect_base_val(margen_svg_animated_rect* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_rect* base_val = NULL;
+
+    base_val = margen_svg_animated_rect_base_val(attribute);
+    show_object("base_val", "margen_svg_rect", base_val != NULL);
+    show_finished();
+
+    margen_svg_rect_release(base_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedString.animVal] */
+static margen_status svg_animated_string_anim_val(margen_svg_animated_string* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_string anim_val = { NULL, 0 };
+
+    anim_val = margen_svg_animated_string_anim_val(attribute);
+    show_text("anim_val", anim_val);
+    show_finished();
+
+    margen_string_free(anim_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedString.baseVal] */
+static margen_status svg_animated_string_base_val(margen_svg_animated_string* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_string base_val = { NULL, 0 };
+
+    status = margen_svg_animated_string_set_base_val(attribute, margen_str_from_cstr("ripe"));
+    if (status != MARGEN_OK)
+        goto done;
+    base_val = margen_svg_animated_string_base_val(attribute);
+    show_text("base_val", base_val);
+    show_finished();
+
+done:
+    margen_string_free(base_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedTransformList.animVal] */
+static margen_status svg_animated_transform_list_anim_val(margen_svg_animated_transform_list* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform_list* anim_val = NULL;
+
+    anim_val = margen_svg_animated_transform_list_anim_val(attribute);
+    show_object("anim_val", "margen_svg_transform_list", anim_val != NULL);
+    show_finished();
+
+    margen_svg_transform_list_release(anim_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimatedTransformList.baseVal] */
+static margen_status svg_animated_transform_list_base_val(margen_svg_animated_transform_list* attribute)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform_list* base_val = NULL;
+
+    base_val = margen_svg_animated_transform_list_base_val(attribute);
+    show_object("base_val", "margen_svg_transform_list", base_val != NULL);
+    show_finished();
+
+    margen_svg_transform_list_release(base_val);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimationElement.requiredExtensions] */
+static margen_status svg_animation_element_required_extensions(margen_svg_animation_element* animation)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* required_extensions = NULL;
+
+    required_extensions = margen_svg_animation_element_required_extensions(animation);
+    show_object("required_extensions", "margen_svg_string_list", required_extensions != NULL);
+    show_finished();
+
+    margen_svg_string_list_release(required_extensions);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimationElement.systemLanguage] */
+static margen_status svg_animation_element_system_language(margen_svg_animation_element* animation)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* system_language = NULL;
+
+    system_language = margen_svg_animation_element_system_language(animation);
+    show_object("system_language", "margen_svg_string_list", system_language != NULL);
+    show_finished();
+
+    margen_svg_string_list_release(system_language);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGAnimationElement.targetElement] */
+static margen_status svg_animation_element_target_element(margen_svg_animation_element* animation)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_element* target_element = NULL;
+
+    target_element = margen_svg_animation_element_target_element(animation);
+    show_node("target_element", margen_svg_element_as_node(target_element));
+    show_finished();
+
+    margen_svg_element_release(target_element);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGCircleElement.cx] */
+static margen_status svg_circle_element_cx(margen_svg_circle_element* circle)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* cx = NULL;
+
+    cx = margen_svg_circle_element_cx(circle);
+    show_object("cx", "margen_svg_animated_length", cx != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(cx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGCircleElement.cy] */
+static margen_status svg_circle_element_cy(margen_svg_circle_element* circle)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* cy = NULL;
+
+    cy = margen_svg_circle_element_cy(circle);
+    show_object("cy", "margen_svg_animated_length", cy != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(cy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGCircleElement.r] */
+static margen_status svg_circle_element_r(margen_svg_circle_element* circle)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* r = NULL;
+
+    r = margen_svg_circle_element_r(circle);
+    show_object("r", "margen_svg_animated_length", r != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(r);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGClipPathElement.clipPathUnits] */
+static margen_status svg_clip_path_element_clip_path_units(margen_svg_clip_path_element* clip_path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* clip_path_units = NULL;
+
+    clip_path_units = margen_svg_clip_path_element_clip_path_units(clip_path);
+    show_object("clip_path_units", "margen_svg_animated_enumeration", clip_path_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(clip_path_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGClipPathElement.transform] */
+static margen_status svg_clip_path_element_transform(margen_svg_clip_path_element* clip_path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_transform_list* transform = NULL;
+
+    transform = margen_svg_clip_path_element_transform(clip_path);
+    show_object("transform", "margen_svg_animated_transform_list", transform != NULL);
+    show_finished();
+
+    margen_svg_animated_transform_list_release(transform);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGComponentTransferFunctionElement.amplitude] */
+static margen_status svg_component_transfer_function_element_amplitude(margen_svg_component_transfer_function_element* component_transfer_function)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* amplitude = NULL;
+
+    amplitude = margen_svg_component_transfer_function_element_amplitude(component_transfer_function);
+    show_object("amplitude", "margen_svg_animated_number", amplitude != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(amplitude);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGComponentTransferFunctionElement.exponent] */
+static margen_status svg_component_transfer_function_element_exponent(margen_svg_component_transfer_function_element* component_transfer_function)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* exponent = NULL;
+
+    exponent = margen_svg_component_transfer_function_element_exponent(component_transfer_function);
+    show_object("exponent", "margen_svg_animated_number", exponent != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(exponent);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGComponentTransferFunctionElement.intercept] */
+static margen_status svg_component_transfer_function_element_intercept(margen_svg_component_transfer_function_element* component_transfer_function)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* intercept = NULL;
+
+    intercept = margen_svg_component_transfer_function_element_intercept(component_transfer_function);
+    show_object("intercept", "margen_svg_animated_number", intercept != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(intercept);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGComponentTransferFunctionElement.offset] */
+static margen_status svg_component_transfer_function_element_offset(margen_svg_component_transfer_function_element* component_transfer_function)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* offset = NULL;
+
+    offset = margen_svg_component_transfer_function_element_offset(component_transfer_function);
+    show_object("offset", "margen_svg_animated_number", offset != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(offset);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGComponentTransferFunctionElement.slope] */
+static margen_status svg_component_transfer_function_element_slope(margen_svg_component_transfer_function_element* component_transfer_function)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* slope = NULL;
+
+    slope = margen_svg_component_transfer_function_element_slope(component_transfer_function);
+    show_object("slope", "margen_svg_animated_number", slope != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(slope);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGComponentTransferFunctionElement.tableValues] */
+static margen_status svg_component_transfer_function_element_table_values(margen_svg_component_transfer_function_element* component_transfer_function)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number_list* table_values = NULL;
+
+    table_values = margen_svg_component_transfer_function_element_table_values(component_transfer_function);
+    show_object("table_values", "margen_svg_animated_number_list", table_values != NULL);
+    show_finished();
+
+    margen_svg_animated_number_list_release(table_values);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGComponentTransferFunctionElement.type] */
+static margen_status svg_component_transfer_function_element_type(margen_svg_component_transfer_function_element* component_transfer_function)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* type = NULL;
+
+    type = margen_svg_component_transfer_function_element_type(component_transfer_function);
+    show_object("type", "margen_svg_animated_enumeration", type != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(type);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.autofocus] */
+static margen_status svg_element_autofocus(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    bool autofocus = false;
+
+    autofocus = margen_svg_element_autofocus(shape);
+    show_flag("autofocus", autofocus);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.blur] */
+static margen_status svg_element_blur(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_element_blur(shape);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.className] */
+static margen_status svg_element_class_name(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* class_name = NULL;
+
+    class_name = margen_svg_element_class_name(shape);
+    show_object("class_name", "margen_svg_animated_string", class_name != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(class_name);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.dataset] */
+static margen_status svg_element_dataset(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_dom_string_map* dataset = NULL;
+
+    dataset = margen_svg_element_dataset(shape);
+    show_object("dataset", "margen_dom_string_map", dataset != NULL);
+    show_finished();
+
+    margen_dom_string_map_release(dataset);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.focus] */
+static margen_status svg_element_focus(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_element_focus(shape, NULL);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.nonce] */
+static margen_status svg_element_nonce(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_string nonce = { NULL, 0 };
+
+    status = margen_svg_element_set_nonce(shape, margen_str_from_cstr("abc"));
+    if (status != MARGEN_OK)
+        goto done;
+    nonce = margen_svg_element_nonce(shape);
+    show_text("nonce", nonce);
+    show_finished();
+
+done:
+    margen_string_free(nonce);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.ownerSVGElement] */
+static margen_status svg_element_owner_svg_element(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_svg_element* owner_svg_element = NULL;
+
+    owner_svg_element = margen_svg_element_owner_svg_element(shape);
+    show_node("owner_svg_element", margen_svg_svg_element_as_node(owner_svg_element));
+    show_finished();
+
+    margen_svg_svg_element_release(owner_svg_element);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.style] */
+static margen_status svg_element_style(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_css_style_properties* value = NULL;
+
+    value = margen_svg_element_style(shape);
+    show_object("value", "margen_css_style_properties", value != NULL);
+    show_finished();
+
+    margen_css_style_properties_release(value);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.tabIndex] */
+static margen_status svg_element_tab_index(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    int32_t tab_index = 0;
+
+    tab_index = margen_svg_element_tab_index(shape);
+    show_whole("tab_index", tab_index);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGElement.viewportElement] */
+static margen_status svg_element_viewport_element(margen_svg_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_element* viewport_element = NULL;
+
+    viewport_element = margen_svg_element_viewport_element(shape);
+    show_node("viewport_element", margen_svg_element_as_node(viewport_element));
+    show_finished();
+
+    margen_svg_element_release(viewport_element);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGEllipseElement.cx] */
+static margen_status svg_ellipse_element_cx(margen_svg_ellipse_element* ellipse)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* cx = NULL;
+
+    cx = margen_svg_ellipse_element_cx(ellipse);
+    show_object("cx", "margen_svg_animated_length", cx != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(cx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGEllipseElement.cy] */
+static margen_status svg_ellipse_element_cy(margen_svg_ellipse_element* ellipse)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* cy = NULL;
+
+    cy = margen_svg_ellipse_element_cy(ellipse);
+    show_object("cy", "margen_svg_animated_length", cy != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(cy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGEllipseElement.rx] */
+static margen_status svg_ellipse_element_rx(margen_svg_ellipse_element* ellipse)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* rx = NULL;
+
+    rx = margen_svg_ellipse_element_rx(ellipse);
+    show_object("rx", "margen_svg_animated_length", rx != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(rx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGEllipseElement.ry] */
+static margen_status svg_ellipse_element_ry(margen_svg_ellipse_element* ellipse)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* ry = NULL;
+
+    ry = margen_svg_ellipse_element_ry(ellipse);
+    show_object("ry", "margen_svg_animated_length", ry != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(ry);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEBlendElement.height] */
+static margen_status svg_fe_blend_element_height(margen_svg_fe_blend_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_blend_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEBlendElement.in1] */
+static margen_status svg_fe_blend_element_in1(margen_svg_fe_blend_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_blend_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEBlendElement.in2] */
+static margen_status svg_fe_blend_element_in2(margen_svg_fe_blend_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in2 = NULL;
+
+    in2 = margen_svg_fe_blend_element_in2(effect);
+    show_object("in2", "margen_svg_animated_string", in2 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in2);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEBlendElement.mode] */
+static margen_status svg_fe_blend_element_mode(margen_svg_fe_blend_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* mode = NULL;
+
+    mode = margen_svg_fe_blend_element_mode(effect);
+    show_object("mode", "margen_svg_animated_enumeration", mode != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(mode);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEBlendElement.result] */
+static margen_status svg_fe_blend_element_result(margen_svg_fe_blend_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_blend_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEBlendElement.width] */
+static margen_status svg_fe_blend_element_width(margen_svg_fe_blend_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_blend_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEBlendElement.x] */
+static margen_status svg_fe_blend_element_x(margen_svg_fe_blend_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_blend_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEBlendElement.y] */
+static margen_status svg_fe_blend_element_y(margen_svg_fe_blend_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_blend_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEColorMatrixElement.height] */
+static margen_status svg_fe_color_matrix_element_height(margen_svg_fe_color_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_color_matrix_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEColorMatrixElement.in1] */
+static margen_status svg_fe_color_matrix_element_in1(margen_svg_fe_color_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_color_matrix_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEColorMatrixElement.result] */
+static margen_status svg_fe_color_matrix_element_result(margen_svg_fe_color_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_color_matrix_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEColorMatrixElement.type] */
+static margen_status svg_fe_color_matrix_element_type(margen_svg_fe_color_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* type = NULL;
+
+    type = margen_svg_fe_color_matrix_element_type(effect);
+    show_object("type", "margen_svg_animated_enumeration", type != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(type);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEColorMatrixElement.values] */
+static margen_status svg_fe_color_matrix_element_values(margen_svg_fe_color_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number_list* values = NULL;
+
+    values = margen_svg_fe_color_matrix_element_values(effect);
+    show_object("values", "margen_svg_animated_number_list", values != NULL);
+    show_finished();
+
+    margen_svg_animated_number_list_release(values);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEColorMatrixElement.width] */
+static margen_status svg_fe_color_matrix_element_width(margen_svg_fe_color_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_color_matrix_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEColorMatrixElement.x] */
+static margen_status svg_fe_color_matrix_element_x(margen_svg_fe_color_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_color_matrix_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEColorMatrixElement.y] */
+static margen_status svg_fe_color_matrix_element_y(margen_svg_fe_color_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_color_matrix_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEComponentTransferElement.height] */
+static margen_status svg_fe_component_transfer_element_height(margen_svg_fe_component_transfer_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_component_transfer_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEComponentTransferElement.in1] */
+static margen_status svg_fe_component_transfer_element_in1(margen_svg_fe_component_transfer_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_component_transfer_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEComponentTransferElement.result] */
+static margen_status svg_fe_component_transfer_element_result(margen_svg_fe_component_transfer_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_component_transfer_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEComponentTransferElement.width] */
+static margen_status svg_fe_component_transfer_element_width(margen_svg_fe_component_transfer_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_component_transfer_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEComponentTransferElement.x] */
+static margen_status svg_fe_component_transfer_element_x(margen_svg_fe_component_transfer_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_component_transfer_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEComponentTransferElement.y] */
+static margen_status svg_fe_component_transfer_element_y(margen_svg_fe_component_transfer_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_component_transfer_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.height] */
+static margen_status svg_fe_composite_element_height(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_composite_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.in1] */
+static margen_status svg_fe_composite_element_in1(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_composite_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.in2] */
+static margen_status svg_fe_composite_element_in2(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in2 = NULL;
+
+    in2 = margen_svg_fe_composite_element_in2(effect);
+    show_object("in2", "margen_svg_animated_string", in2 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in2);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.k1] */
+static margen_status svg_fe_composite_element_k1(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* k1 = NULL;
+
+    k1 = margen_svg_fe_composite_element_k1(effect);
+    show_object("k1", "margen_svg_animated_number", k1 != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(k1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.k2] */
+static margen_status svg_fe_composite_element_k2(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* k2 = NULL;
+
+    k2 = margen_svg_fe_composite_element_k2(effect);
+    show_object("k2", "margen_svg_animated_number", k2 != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(k2);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.k3] */
+static margen_status svg_fe_composite_element_k3(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* k3 = NULL;
+
+    k3 = margen_svg_fe_composite_element_k3(effect);
+    show_object("k3", "margen_svg_animated_number", k3 != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(k3);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.k4] */
+static margen_status svg_fe_composite_element_k4(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* k4 = NULL;
+
+    k4 = margen_svg_fe_composite_element_k4(effect);
+    show_object("k4", "margen_svg_animated_number", k4 != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(k4);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.operator] */
+static margen_status svg_fe_composite_element_operator(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* operator = NULL;
+
+    operator = margen_svg_fe_composite_element_operator(effect);
+    show_object("operator", "margen_svg_animated_enumeration", operator != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(operator);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.result] */
+static margen_status svg_fe_composite_element_result(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_composite_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.width] */
+static margen_status svg_fe_composite_element_width(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_composite_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.x] */
+static margen_status svg_fe_composite_element_x(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_composite_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFECompositeElement.y] */
+static margen_status svg_fe_composite_element_y(margen_svg_fe_composite_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_composite_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.bias] */
+static margen_status svg_fe_convolve_matrix_element_bias(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* bias = NULL;
+
+    bias = margen_svg_fe_convolve_matrix_element_bias(effect);
+    show_object("bias", "margen_svg_animated_number", bias != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(bias);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.divisor] */
+static margen_status svg_fe_convolve_matrix_element_divisor(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* divisor = NULL;
+
+    divisor = margen_svg_fe_convolve_matrix_element_divisor(effect);
+    show_object("divisor", "margen_svg_animated_number", divisor != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(divisor);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.edgeMode] */
+static margen_status svg_fe_convolve_matrix_element_edge_mode(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* edge_mode = NULL;
+
+    edge_mode = margen_svg_fe_convolve_matrix_element_edge_mode(effect);
+    show_object("edge_mode", "margen_svg_animated_enumeration", edge_mode != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(edge_mode);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.height] */
+static margen_status svg_fe_convolve_matrix_element_height(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_convolve_matrix_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.in1] */
+static margen_status svg_fe_convolve_matrix_element_in1(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_convolve_matrix_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.kernelMatrix] */
+static margen_status svg_fe_convolve_matrix_element_kernel_matrix(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number_list* kernel_matrix = NULL;
+
+    kernel_matrix = margen_svg_fe_convolve_matrix_element_kernel_matrix(effect);
+    show_object("kernel_matrix", "margen_svg_animated_number_list", kernel_matrix != NULL);
+    show_finished();
+
+    margen_svg_animated_number_list_release(kernel_matrix);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.kernelUnitLengthX] */
+static margen_status svg_fe_convolve_matrix_element_kernel_unit_length_x(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* kernel_unit_length_x = NULL;
+
+    kernel_unit_length_x = margen_svg_fe_convolve_matrix_element_kernel_unit_length_x(effect);
+    show_object("kernel_unit_length_x", "margen_svg_animated_number", kernel_unit_length_x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(kernel_unit_length_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.kernelUnitLengthY] */
+static margen_status svg_fe_convolve_matrix_element_kernel_unit_length_y(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* kernel_unit_length_y = NULL;
+
+    kernel_unit_length_y = margen_svg_fe_convolve_matrix_element_kernel_unit_length_y(effect);
+    show_object("kernel_unit_length_y", "margen_svg_animated_number", kernel_unit_length_y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(kernel_unit_length_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.orderX] */
+static margen_status svg_fe_convolve_matrix_element_order_x(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_integer* order_x = NULL;
+
+    order_x = margen_svg_fe_convolve_matrix_element_order_x(effect);
+    show_object("order_x", "margen_svg_animated_integer", order_x != NULL);
+    show_finished();
+
+    margen_svg_animated_integer_release(order_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.orderY] */
+static margen_status svg_fe_convolve_matrix_element_order_y(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_integer* order_y = NULL;
+
+    order_y = margen_svg_fe_convolve_matrix_element_order_y(effect);
+    show_object("order_y", "margen_svg_animated_integer", order_y != NULL);
+    show_finished();
+
+    margen_svg_animated_integer_release(order_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.preserveAlpha] */
+static margen_status svg_fe_convolve_matrix_element_preserve_alpha(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_boolean* preserve_alpha = NULL;
+
+    preserve_alpha = margen_svg_fe_convolve_matrix_element_preserve_alpha(effect);
+    show_object("preserve_alpha", "margen_svg_animated_boolean", preserve_alpha != NULL);
+    show_finished();
+
+    margen_svg_animated_boolean_release(preserve_alpha);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.result] */
+static margen_status svg_fe_convolve_matrix_element_result(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_convolve_matrix_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.targetX] */
+static margen_status svg_fe_convolve_matrix_element_target_x(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_integer* target_x = NULL;
+
+    target_x = margen_svg_fe_convolve_matrix_element_target_x(effect);
+    show_object("target_x", "margen_svg_animated_integer", target_x != NULL);
+    show_finished();
+
+    margen_svg_animated_integer_release(target_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.targetY] */
+static margen_status svg_fe_convolve_matrix_element_target_y(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_integer* target_y = NULL;
+
+    target_y = margen_svg_fe_convolve_matrix_element_target_y(effect);
+    show_object("target_y", "margen_svg_animated_integer", target_y != NULL);
+    show_finished();
+
+    margen_svg_animated_integer_release(target_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.width] */
+static margen_status svg_fe_convolve_matrix_element_width(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_convolve_matrix_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.x] */
+static margen_status svg_fe_convolve_matrix_element_x(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_convolve_matrix_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEConvolveMatrixElement.y] */
+static margen_status svg_fe_convolve_matrix_element_y(margen_svg_fe_convolve_matrix_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_convolve_matrix_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.diffuseConstant] */
+static margen_status svg_fe_diffuse_lighting_element_diffuse_constant(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* diffuse_constant = NULL;
+
+    diffuse_constant = margen_svg_fe_diffuse_lighting_element_diffuse_constant(effect);
+    show_object("diffuse_constant", "margen_svg_animated_number", diffuse_constant != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(diffuse_constant);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.height] */
+static margen_status svg_fe_diffuse_lighting_element_height(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_diffuse_lighting_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.in1] */
+static margen_status svg_fe_diffuse_lighting_element_in1(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_diffuse_lighting_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.kernelUnitLengthX] */
+static margen_status svg_fe_diffuse_lighting_element_kernel_unit_length_x(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* kernel_unit_length_x = NULL;
+
+    kernel_unit_length_x = margen_svg_fe_diffuse_lighting_element_kernel_unit_length_x(effect);
+    show_object("kernel_unit_length_x", "margen_svg_animated_number", kernel_unit_length_x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(kernel_unit_length_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.kernelUnitLengthY] */
+static margen_status svg_fe_diffuse_lighting_element_kernel_unit_length_y(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* kernel_unit_length_y = NULL;
+
+    kernel_unit_length_y = margen_svg_fe_diffuse_lighting_element_kernel_unit_length_y(effect);
+    show_object("kernel_unit_length_y", "margen_svg_animated_number", kernel_unit_length_y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(kernel_unit_length_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.result] */
+static margen_status svg_fe_diffuse_lighting_element_result(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_diffuse_lighting_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.surfaceScale] */
+static margen_status svg_fe_diffuse_lighting_element_surface_scale(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* surface_scale = NULL;
+
+    surface_scale = margen_svg_fe_diffuse_lighting_element_surface_scale(effect);
+    show_object("surface_scale", "margen_svg_animated_number", surface_scale != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(surface_scale);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.width] */
+static margen_status svg_fe_diffuse_lighting_element_width(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_diffuse_lighting_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.x] */
+static margen_status svg_fe_diffuse_lighting_element_x(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_diffuse_lighting_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDiffuseLightingElement.y] */
+static margen_status svg_fe_diffuse_lighting_element_y(margen_svg_fe_diffuse_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_diffuse_lighting_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.height] */
+static margen_status svg_fe_displacement_map_element_height(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_displacement_map_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.in1] */
+static margen_status svg_fe_displacement_map_element_in1(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_displacement_map_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.in2] */
+static margen_status svg_fe_displacement_map_element_in2(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in2 = NULL;
+
+    in2 = margen_svg_fe_displacement_map_element_in2(effect);
+    show_object("in2", "margen_svg_animated_string", in2 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in2);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.result] */
+static margen_status svg_fe_displacement_map_element_result(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_displacement_map_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.scale] */
+static margen_status svg_fe_displacement_map_element_scale(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* scale = NULL;
+
+    scale = margen_svg_fe_displacement_map_element_scale(effect);
+    show_object("scale", "margen_svg_animated_number", scale != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(scale);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.width] */
+static margen_status svg_fe_displacement_map_element_width(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_displacement_map_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.x] */
+static margen_status svg_fe_displacement_map_element_x(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_displacement_map_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.xChannelSelector] */
+static margen_status svg_fe_displacement_map_element_x_channel_selector(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* x_channel_selector = NULL;
+
+    x_channel_selector = margen_svg_fe_displacement_map_element_x_channel_selector(effect);
+    show_object("x_channel_selector", "margen_svg_animated_enumeration", x_channel_selector != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(x_channel_selector);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.y] */
+static margen_status svg_fe_displacement_map_element_y(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_displacement_map_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDisplacementMapElement.yChannelSelector] */
+static margen_status svg_fe_displacement_map_element_y_channel_selector(margen_svg_fe_displacement_map_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* y_channel_selector = NULL;
+
+    y_channel_selector = margen_svg_fe_displacement_map_element_y_channel_selector(effect);
+    show_object("y_channel_selector", "margen_svg_animated_enumeration", y_channel_selector != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(y_channel_selector);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDistantLightElement.azimuth] */
+static margen_status svg_fe_distant_light_element_azimuth(margen_svg_fe_distant_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* azimuth = NULL;
+
+    azimuth = margen_svg_fe_distant_light_element_azimuth(effect);
+    show_object("azimuth", "margen_svg_animated_number", azimuth != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(azimuth);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDistantLightElement.elevation] */
+static margen_status svg_fe_distant_light_element_elevation(margen_svg_fe_distant_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* elevation = NULL;
+
+    elevation = margen_svg_fe_distant_light_element_elevation(effect);
+    show_object("elevation", "margen_svg_animated_number", elevation != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(elevation);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.dx] */
+static margen_status svg_fe_drop_shadow_element_dx(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* dx = NULL;
+
+    dx = margen_svg_fe_drop_shadow_element_dx(effect);
+    show_object("dx", "margen_svg_animated_number", dx != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(dx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.dy] */
+static margen_status svg_fe_drop_shadow_element_dy(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* dy = NULL;
+
+    dy = margen_svg_fe_drop_shadow_element_dy(effect);
+    show_object("dy", "margen_svg_animated_number", dy != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(dy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.height] */
+static margen_status svg_fe_drop_shadow_element_height(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_drop_shadow_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.in1] */
+static margen_status svg_fe_drop_shadow_element_in1(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_drop_shadow_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.result] */
+static margen_status svg_fe_drop_shadow_element_result(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_drop_shadow_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.setStdDeviation] */
+static margen_status svg_fe_drop_shadow_element_set_std_deviation(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* across = NULL;
+    float value = 0;
+
+    status = margen_svg_fe_drop_shadow_element_set_std_deviation(effect, 4, 1);
+    if (status != MARGEN_OK)
+        goto done;
+    across = margen_svg_fe_drop_shadow_element_std_deviation_x(effect);
+    value = margen_svg_animated_number_base_val(across);
+    show_number("value", value);
+    show_finished();
+
+done:
+    margen_svg_animated_number_release(across);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.stdDeviationX] */
+static margen_status svg_fe_drop_shadow_element_std_deviation_x(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* std_deviation_x = NULL;
+
+    std_deviation_x = margen_svg_fe_drop_shadow_element_std_deviation_x(effect);
+    show_object("std_deviation_x", "margen_svg_animated_number", std_deviation_x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(std_deviation_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.stdDeviationY] */
+static margen_status svg_fe_drop_shadow_element_std_deviation_y(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* std_deviation_y = NULL;
+
+    std_deviation_y = margen_svg_fe_drop_shadow_element_std_deviation_y(effect);
+    show_object("std_deviation_y", "margen_svg_animated_number", std_deviation_y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(std_deviation_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.width] */
+static margen_status svg_fe_drop_shadow_element_width(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_drop_shadow_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.x] */
+static margen_status svg_fe_drop_shadow_element_x(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_drop_shadow_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEDropShadowElement.y] */
+static margen_status svg_fe_drop_shadow_element_y(margen_svg_fe_drop_shadow_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_drop_shadow_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEFloodElement.height] */
+static margen_status svg_fe_flood_element_height(margen_svg_fe_flood_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_flood_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEFloodElement.result] */
+static margen_status svg_fe_flood_element_result(margen_svg_fe_flood_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_flood_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEFloodElement.width] */
+static margen_status svg_fe_flood_element_width(margen_svg_fe_flood_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_flood_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEFloodElement.x] */
+static margen_status svg_fe_flood_element_x(margen_svg_fe_flood_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_flood_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEFloodElement.y] */
+static margen_status svg_fe_flood_element_y(margen_svg_fe_flood_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_flood_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.edgeMode] */
+static margen_status svg_fe_gaussian_blur_element_edge_mode(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* edge_mode = NULL;
+
+    edge_mode = margen_svg_fe_gaussian_blur_element_edge_mode(effect);
+    show_object("edge_mode", "margen_svg_animated_enumeration", edge_mode != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(edge_mode);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.height] */
+static margen_status svg_fe_gaussian_blur_element_height(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_gaussian_blur_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.in1] */
+static margen_status svg_fe_gaussian_blur_element_in1(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_gaussian_blur_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.result] */
+static margen_status svg_fe_gaussian_blur_element_result(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_gaussian_blur_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.setStdDeviation] */
+static margen_status svg_fe_gaussian_blur_element_set_std_deviation(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* across = NULL;
+    float value = 0;
+
+    status = margen_svg_fe_gaussian_blur_element_set_std_deviation(effect, 4, 1);
+    if (status != MARGEN_OK)
+        goto done;
+    across = margen_svg_fe_gaussian_blur_element_std_deviation_x(effect);
+    value = margen_svg_animated_number_base_val(across);
+    show_number("value", value);
+    show_finished();
+
+done:
+    margen_svg_animated_number_release(across);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.stdDeviationX] */
+static margen_status svg_fe_gaussian_blur_element_std_deviation_x(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* std_deviation_x = NULL;
+
+    std_deviation_x = margen_svg_fe_gaussian_blur_element_std_deviation_x(effect);
+    show_object("std_deviation_x", "margen_svg_animated_number", std_deviation_x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(std_deviation_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.stdDeviationY] */
+static margen_status svg_fe_gaussian_blur_element_std_deviation_y(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* std_deviation_y = NULL;
+
+    std_deviation_y = margen_svg_fe_gaussian_blur_element_std_deviation_y(effect);
+    show_object("std_deviation_y", "margen_svg_animated_number", std_deviation_y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(std_deviation_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.width] */
+static margen_status svg_fe_gaussian_blur_element_width(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_gaussian_blur_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.x] */
+static margen_status svg_fe_gaussian_blur_element_x(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_gaussian_blur_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEGaussianBlurElement.y] */
+static margen_status svg_fe_gaussian_blur_element_y(margen_svg_fe_gaussian_blur_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_gaussian_blur_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEImageElement.height] */
+static margen_status svg_fe_image_element_height(margen_svg_fe_image_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_image_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEImageElement.href] */
+static margen_status svg_fe_image_element_href(margen_svg_fe_image_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_fe_image_element_href(effect);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEImageElement.preserveAspectRatio] */
+static margen_status svg_fe_image_element_preserve_aspect_ratio(margen_svg_fe_image_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* preserve_aspect_ratio = NULL;
+
+    preserve_aspect_ratio = margen_svg_fe_image_element_preserve_aspect_ratio(effect);
+    show_object("preserve_aspect_ratio", "margen_svg_animated_preserve_aspect_ratio", preserve_aspect_ratio != NULL);
+    show_finished();
+
+    margen_svg_animated_preserve_aspect_ratio_release(preserve_aspect_ratio);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEImageElement.result] */
+static margen_status svg_fe_image_element_result(margen_svg_fe_image_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_image_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEImageElement.width] */
+static margen_status svg_fe_image_element_width(margen_svg_fe_image_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_image_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEImageElement.x] */
+static margen_status svg_fe_image_element_x(margen_svg_fe_image_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_image_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEImageElement.y] */
+static margen_status svg_fe_image_element_y(margen_svg_fe_image_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_image_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMergeElement.height] */
+static margen_status svg_fe_merge_element_height(margen_svg_fe_merge_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_merge_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMergeElement.result] */
+static margen_status svg_fe_merge_element_result(margen_svg_fe_merge_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_merge_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMergeElement.width] */
+static margen_status svg_fe_merge_element_width(margen_svg_fe_merge_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_merge_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMergeElement.x] */
+static margen_status svg_fe_merge_element_x(margen_svg_fe_merge_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_merge_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMergeElement.y] */
+static margen_status svg_fe_merge_element_y(margen_svg_fe_merge_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_merge_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMergeNodeElement.in1] */
+static margen_status svg_fe_merge_node_element_in1(margen_svg_fe_merge_node_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_merge_node_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.height] */
+static margen_status svg_fe_morphology_element_height(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_morphology_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.in1] */
+static margen_status svg_fe_morphology_element_in1(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_morphology_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.operator] */
+static margen_status svg_fe_morphology_element_operator(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* operator = NULL;
+
+    operator = margen_svg_fe_morphology_element_operator(effect);
+    show_object("operator", "margen_svg_animated_enumeration", operator != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(operator);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.radiusX] */
+static margen_status svg_fe_morphology_element_radius_x(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* radius_x = NULL;
+
+    radius_x = margen_svg_fe_morphology_element_radius_x(effect);
+    show_object("radius_x", "margen_svg_animated_number", radius_x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(radius_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.radiusY] */
+static margen_status svg_fe_morphology_element_radius_y(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* radius_y = NULL;
+
+    radius_y = margen_svg_fe_morphology_element_radius_y(effect);
+    show_object("radius_y", "margen_svg_animated_number", radius_y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(radius_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.result] */
+static margen_status svg_fe_morphology_element_result(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_morphology_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.width] */
+static margen_status svg_fe_morphology_element_width(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_morphology_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.x] */
+static margen_status svg_fe_morphology_element_x(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_morphology_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEMorphologyElement.y] */
+static margen_status svg_fe_morphology_element_y(margen_svg_fe_morphology_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_morphology_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEOffsetElement.dx] */
+static margen_status svg_fe_offset_element_dx(margen_svg_fe_offset_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* dx = NULL;
+
+    dx = margen_svg_fe_offset_element_dx(effect);
+    show_object("dx", "margen_svg_animated_number", dx != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(dx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEOffsetElement.dy] */
+static margen_status svg_fe_offset_element_dy(margen_svg_fe_offset_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* dy = NULL;
+
+    dy = margen_svg_fe_offset_element_dy(effect);
+    show_object("dy", "margen_svg_animated_number", dy != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(dy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEOffsetElement.height] */
+static margen_status svg_fe_offset_element_height(margen_svg_fe_offset_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_offset_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEOffsetElement.in1] */
+static margen_status svg_fe_offset_element_in1(margen_svg_fe_offset_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_offset_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEOffsetElement.result] */
+static margen_status svg_fe_offset_element_result(margen_svg_fe_offset_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_offset_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEOffsetElement.width] */
+static margen_status svg_fe_offset_element_width(margen_svg_fe_offset_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_offset_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEOffsetElement.x] */
+static margen_status svg_fe_offset_element_x(margen_svg_fe_offset_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_offset_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEOffsetElement.y] */
+static margen_status svg_fe_offset_element_y(margen_svg_fe_offset_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_offset_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEPointLightElement.x] */
+static margen_status svg_fe_point_light_element_x(margen_svg_fe_point_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* x = NULL;
+
+    x = margen_svg_fe_point_light_element_x(effect);
+    show_object("x", "margen_svg_animated_number", x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEPointLightElement.y] */
+static margen_status svg_fe_point_light_element_y(margen_svg_fe_point_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* y = NULL;
+
+    y = margen_svg_fe_point_light_element_y(effect);
+    show_object("y", "margen_svg_animated_number", y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFEPointLightElement.z] */
+static margen_status svg_fe_point_light_element_z(margen_svg_fe_point_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* z = NULL;
+
+    z = margen_svg_fe_point_light_element_z(effect);
+    show_object("z", "margen_svg_animated_number", z != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(z);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.height] */
+static margen_status svg_fe_specular_lighting_element_height(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_specular_lighting_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.in1] */
+static margen_status svg_fe_specular_lighting_element_in1(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_specular_lighting_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.kernelUnitLengthX] */
+static margen_status svg_fe_specular_lighting_element_kernel_unit_length_x(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* kernel_unit_length_x = NULL;
+
+    kernel_unit_length_x = margen_svg_fe_specular_lighting_element_kernel_unit_length_x(effect);
+    show_object("kernel_unit_length_x", "margen_svg_animated_number", kernel_unit_length_x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(kernel_unit_length_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.kernelUnitLengthY] */
+static margen_status svg_fe_specular_lighting_element_kernel_unit_length_y(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* kernel_unit_length_y = NULL;
+
+    kernel_unit_length_y = margen_svg_fe_specular_lighting_element_kernel_unit_length_y(effect);
+    show_object("kernel_unit_length_y", "margen_svg_animated_number", kernel_unit_length_y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(kernel_unit_length_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.result] */
+static margen_status svg_fe_specular_lighting_element_result(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_specular_lighting_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.specularConstant] */
+static margen_status svg_fe_specular_lighting_element_specular_constant(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* specular_constant = NULL;
+
+    specular_constant = margen_svg_fe_specular_lighting_element_specular_constant(effect);
+    show_object("specular_constant", "margen_svg_animated_number", specular_constant != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(specular_constant);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.specularExponent] */
+static margen_status svg_fe_specular_lighting_element_specular_exponent(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* specular_exponent = NULL;
+
+    specular_exponent = margen_svg_fe_specular_lighting_element_specular_exponent(effect);
+    show_object("specular_exponent", "margen_svg_animated_number", specular_exponent != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(specular_exponent);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.surfaceScale] */
+static margen_status svg_fe_specular_lighting_element_surface_scale(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* surface_scale = NULL;
+
+    surface_scale = margen_svg_fe_specular_lighting_element_surface_scale(effect);
+    show_object("surface_scale", "margen_svg_animated_number", surface_scale != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(surface_scale);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.width] */
+static margen_status svg_fe_specular_lighting_element_width(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_specular_lighting_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.x] */
+static margen_status svg_fe_specular_lighting_element_x(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_specular_lighting_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpecularLightingElement.y] */
+static margen_status svg_fe_specular_lighting_element_y(margen_svg_fe_specular_lighting_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_specular_lighting_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpotLightElement.limitingConeAngle] */
+static margen_status svg_fe_spot_light_element_limiting_cone_angle(margen_svg_fe_spot_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* limiting_cone_angle = NULL;
+
+    limiting_cone_angle = margen_svg_fe_spot_light_element_limiting_cone_angle(effect);
+    show_object("limiting_cone_angle", "margen_svg_animated_number", limiting_cone_angle != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(limiting_cone_angle);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpotLightElement.pointsAtX] */
+static margen_status svg_fe_spot_light_element_points_at_x(margen_svg_fe_spot_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* points_at_x = NULL;
+
+    points_at_x = margen_svg_fe_spot_light_element_points_at_x(effect);
+    show_object("points_at_x", "margen_svg_animated_number", points_at_x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(points_at_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpotLightElement.pointsAtY] */
+static margen_status svg_fe_spot_light_element_points_at_y(margen_svg_fe_spot_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* points_at_y = NULL;
+
+    points_at_y = margen_svg_fe_spot_light_element_points_at_y(effect);
+    show_object("points_at_y", "margen_svg_animated_number", points_at_y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(points_at_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpotLightElement.pointsAtZ] */
+static margen_status svg_fe_spot_light_element_points_at_z(margen_svg_fe_spot_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* points_at_z = NULL;
+
+    points_at_z = margen_svg_fe_spot_light_element_points_at_z(effect);
+    show_object("points_at_z", "margen_svg_animated_number", points_at_z != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(points_at_z);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpotLightElement.specularExponent] */
+static margen_status svg_fe_spot_light_element_specular_exponent(margen_svg_fe_spot_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* specular_exponent = NULL;
+
+    specular_exponent = margen_svg_fe_spot_light_element_specular_exponent(effect);
+    show_object("specular_exponent", "margen_svg_animated_number", specular_exponent != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(specular_exponent);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpotLightElement.x] */
+static margen_status svg_fe_spot_light_element_x(margen_svg_fe_spot_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* x = NULL;
+
+    x = margen_svg_fe_spot_light_element_x(effect);
+    show_object("x", "margen_svg_animated_number", x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpotLightElement.y] */
+static margen_status svg_fe_spot_light_element_y(margen_svg_fe_spot_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* y = NULL;
+
+    y = margen_svg_fe_spot_light_element_y(effect);
+    show_object("y", "margen_svg_animated_number", y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFESpotLightElement.z] */
+static margen_status svg_fe_spot_light_element_z(margen_svg_fe_spot_light_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* z = NULL;
+
+    z = margen_svg_fe_spot_light_element_z(effect);
+    show_object("z", "margen_svg_animated_number", z != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(z);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETileElement.height] */
+static margen_status svg_fe_tile_element_height(margen_svg_fe_tile_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_tile_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETileElement.in1] */
+static margen_status svg_fe_tile_element_in1(margen_svg_fe_tile_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* in1 = NULL;
+
+    in1 = margen_svg_fe_tile_element_in1(effect);
+    show_object("in1", "margen_svg_animated_string", in1 != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(in1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETileElement.result] */
+static margen_status svg_fe_tile_element_result(margen_svg_fe_tile_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_tile_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETileElement.width] */
+static margen_status svg_fe_tile_element_width(margen_svg_fe_tile_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_tile_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETileElement.x] */
+static margen_status svg_fe_tile_element_x(margen_svg_fe_tile_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_tile_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETileElement.y] */
+static margen_status svg_fe_tile_element_y(margen_svg_fe_tile_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_tile_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.baseFrequencyX] */
+static margen_status svg_fe_turbulence_element_base_frequency_x(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* base_frequency_x = NULL;
+
+    base_frequency_x = margen_svg_fe_turbulence_element_base_frequency_x(effect);
+    show_object("base_frequency_x", "margen_svg_animated_number", base_frequency_x != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(base_frequency_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.baseFrequencyY] */
+static margen_status svg_fe_turbulence_element_base_frequency_y(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* base_frequency_y = NULL;
+
+    base_frequency_y = margen_svg_fe_turbulence_element_base_frequency_y(effect);
+    show_object("base_frequency_y", "margen_svg_animated_number", base_frequency_y != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(base_frequency_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.height] */
+static margen_status svg_fe_turbulence_element_height(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_fe_turbulence_element_height(effect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.numOctaves] */
+static margen_status svg_fe_turbulence_element_num_octaves(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_integer* num_octaves = NULL;
+
+    num_octaves = margen_svg_fe_turbulence_element_num_octaves(effect);
+    show_object("num_octaves", "margen_svg_animated_integer", num_octaves != NULL);
+    show_finished();
+
+    margen_svg_animated_integer_release(num_octaves);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.result] */
+static margen_status svg_fe_turbulence_element_result(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* result = NULL;
+
+    result = margen_svg_fe_turbulence_element_result(effect);
+    show_object("result", "margen_svg_animated_string", result != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.seed] */
+static margen_status svg_fe_turbulence_element_seed(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* seed = NULL;
+
+    seed = margen_svg_fe_turbulence_element_seed(effect);
+    show_object("seed", "margen_svg_animated_number", seed != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(seed);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.stitchTiles] */
+static margen_status svg_fe_turbulence_element_stitch_tiles(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* stitch_tiles = NULL;
+
+    stitch_tiles = margen_svg_fe_turbulence_element_stitch_tiles(effect);
+    show_object("stitch_tiles", "margen_svg_animated_enumeration", stitch_tiles != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(stitch_tiles);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.type] */
+static margen_status svg_fe_turbulence_element_type(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* type = NULL;
+
+    type = margen_svg_fe_turbulence_element_type(effect);
+    show_object("type", "margen_svg_animated_enumeration", type != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(type);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.width] */
+static margen_status svg_fe_turbulence_element_width(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_fe_turbulence_element_width(effect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.x] */
+static margen_status svg_fe_turbulence_element_x(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_fe_turbulence_element_x(effect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFETurbulenceElement.y] */
+static margen_status svg_fe_turbulence_element_y(margen_svg_fe_turbulence_element* effect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_fe_turbulence_element_y(effect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFilterElement.filterUnits] */
+static margen_status svg_filter_element_filter_units(margen_svg_filter_element* filter)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* filter_units = NULL;
+
+    filter_units = margen_svg_filter_element_filter_units(filter);
+    show_object("filter_units", "margen_svg_animated_enumeration", filter_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(filter_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFilterElement.height] */
+static margen_status svg_filter_element_height(margen_svg_filter_element* filter)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_filter_element_height(filter);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFilterElement.href] */
+static margen_status svg_filter_element_href(margen_svg_filter_element* filter)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_filter_element_href(filter);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFilterElement.primitiveUnits] */
+static margen_status svg_filter_element_primitive_units(margen_svg_filter_element* filter)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* primitive_units = NULL;
+
+    primitive_units = margen_svg_filter_element_primitive_units(filter);
+    show_object("primitive_units", "margen_svg_animated_enumeration", primitive_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(primitive_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFilterElement.width] */
+static margen_status svg_filter_element_width(margen_svg_filter_element* filter)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_filter_element_width(filter);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFilterElement.x] */
+static margen_status svg_filter_element_x(margen_svg_filter_element* filter)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_filter_element_x(filter);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGFilterElement.y] */
+static margen_status svg_filter_element_y(margen_svg_filter_element* filter)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_filter_element_y(filter);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGForeignObjectElement.height] */
+static margen_status svg_foreign_object_element_height(margen_svg_foreign_object_element* foreign_object)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_foreign_object_element_height(foreign_object);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGForeignObjectElement.width] */
+static margen_status svg_foreign_object_element_width(margen_svg_foreign_object_element* foreign_object)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_foreign_object_element_width(foreign_object);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGForeignObjectElement.x] */
+static margen_status svg_foreign_object_element_x(margen_svg_foreign_object_element* foreign_object)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_foreign_object_element_x(foreign_object);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGForeignObjectElement.y] */
+static margen_status svg_foreign_object_element_y(margen_svg_foreign_object_element* foreign_object)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_foreign_object_element_y(foreign_object);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGeometryElement.getPointAtLength] */
+static margen_status svg_geometry_element_get_point_at_length(margen_svg_geometry_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* point = NULL;
+    float x = 0;
+    float y = 0;
+
+    status = margen_svg_geometry_element_get_point_at_length(shape, 25, &point);
+    if (status != MARGEN_OK)
+        goto done;
+    x = margen_svg_point_x(point);
+    show_number("x", x);
+    y = margen_svg_point_y(point);
+    show_number("y", y);
+    show_finished();
+
+done:
+    margen_svg_point_release(point);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGeometryElement.getTotalLength] */
+static margen_status svg_geometry_element_get_total_length(margen_svg_geometry_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    float result = 0;
+
+    status = margen_svg_geometry_element_get_total_length(shape, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_number("result", result);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGeometryElement.isPointInFill] */
+static margen_status svg_geometry_element_is_point_in_fill(margen_svg_geometry_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    bool result = false;
+
+    status = margen_svg_geometry_element_is_point_in_fill(shape, NULL, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_flag("result", result);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGeometryElement.isPointInStroke] */
+static margen_status svg_geometry_element_is_point_in_stroke(margen_svg_geometry_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    bool result = false;
+
+    status = margen_svg_geometry_element_is_point_in_stroke(shape, NULL, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_flag("result", result);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGeometryElement.pathLength] */
+static margen_status svg_geometry_element_path_length(margen_svg_geometry_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* path_length = NULL;
+
+    path_length = margen_svg_geometry_element_path_length(shape);
+    show_object("path_length", "margen_svg_animated_number", path_length != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(path_length);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGradientElement.gradientTransform] */
+static margen_status svg_gradient_element_gradient_transform(margen_svg_gradient_element* gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_transform_list* gradient_transform = NULL;
+
+    gradient_transform = margen_svg_gradient_element_gradient_transform(gradient);
+    show_object("gradient_transform", "margen_svg_animated_transform_list", gradient_transform != NULL);
+    show_finished();
+
+    margen_svg_animated_transform_list_release(gradient_transform);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGradientElement.gradientUnits] */
+static margen_status svg_gradient_element_gradient_units(margen_svg_gradient_element* gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* gradient_units = NULL;
+
+    gradient_units = margen_svg_gradient_element_gradient_units(gradient);
+    show_object("gradient_units", "margen_svg_animated_enumeration", gradient_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(gradient_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGradientElement.href] */
+static margen_status svg_gradient_element_href(margen_svg_gradient_element* gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_gradient_element_href(gradient);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGradientElement.spreadMethod] */
+static margen_status svg_gradient_element_spread_method(margen_svg_gradient_element* gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* spread_method = NULL;
+
+    spread_method = margen_svg_gradient_element_spread_method(gradient);
+    show_object("spread_method", "margen_svg_animated_enumeration", spread_method != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(spread_method);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGraphicsElement.getBBox] */
+static margen_status svg_graphics_element_get_bbox(margen_svg_graphics_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_rect* result = NULL;
+
+    status = margen_svg_graphics_element_get_bbox(shape, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_rect", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_rect_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGraphicsElement.getCTM] */
+static margen_status svg_graphics_element_get_ctm(margen_svg_graphics_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+
+    status = margen_svg_graphics_element_get_ctm(shape, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_matrix", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGraphicsElement.getScreenCTM] */
+static margen_status svg_graphics_element_get_screen_ctm(margen_svg_graphics_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+
+    status = margen_svg_graphics_element_get_screen_ctm(shape, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_matrix", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGraphicsElement.requiredExtensions] */
+static margen_status svg_graphics_element_required_extensions(margen_svg_graphics_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* required_extensions = NULL;
+
+    required_extensions = margen_svg_graphics_element_required_extensions(shape);
+    show_object("required_extensions", "margen_svg_string_list", required_extensions != NULL);
+    show_finished();
+
+    margen_svg_string_list_release(required_extensions);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGraphicsElement.systemLanguage] */
+static margen_status svg_graphics_element_system_language(margen_svg_graphics_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* system_language = NULL;
+
+    system_language = margen_svg_graphics_element_system_language(shape);
+    show_object("system_language", "margen_svg_string_list", system_language != NULL);
+    show_finished();
+
+    margen_svg_string_list_release(system_language);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGGraphicsElement.transform] */
+static margen_status svg_graphics_element_transform(margen_svg_graphics_element* shape)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_transform_list* transform = NULL;
+
+    transform = margen_svg_graphics_element_transform(shape);
+    show_object("transform", "margen_svg_animated_transform_list", transform != NULL);
+    show_finished();
+
+    margen_svg_animated_transform_list_release(transform);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.crossOrigin] */
+static margen_status svg_image_element_cross_origin(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_string cross_origin = { NULL, 0 };
+
+    status = margen_svg_image_element_set_cross_origin(picture, margen_str_from_cstr("anonymous"));
+    if (status != MARGEN_OK)
+        goto done;
+    cross_origin = margen_svg_image_element_cross_origin(picture);
+    show_text("cross_origin", cross_origin);
+    show_finished();
+
+done:
+    margen_string_free(cross_origin);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.fetchPriority] */
+static margen_status svg_image_element_fetch_priority(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_string fetch_priority = { NULL, 0 };
+
+    status = margen_svg_image_element_set_fetch_priority(picture, margen_str_from_cstr("high"));
+    if (status != MARGEN_OK)
+        goto done;
+    fetch_priority = margen_svg_image_element_fetch_priority(picture);
+    show_text("fetch_priority", fetch_priority);
+    show_finished();
+
+done:
+    margen_string_free(fetch_priority);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.height] */
+static margen_status svg_image_element_height(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_image_element_height(picture);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.href] */
+static margen_status svg_image_element_href(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_image_element_href(picture);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.preserveAspectRatio] */
+static margen_status svg_image_element_preserve_aspect_ratio(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* preserve_aspect_ratio = NULL;
+
+    preserve_aspect_ratio = margen_svg_image_element_preserve_aspect_ratio(picture);
+    show_object("preserve_aspect_ratio", "margen_svg_animated_preserve_aspect_ratio", preserve_aspect_ratio != NULL);
+    show_finished();
+
+    margen_svg_animated_preserve_aspect_ratio_release(preserve_aspect_ratio);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.referrerPolicy] */
+static margen_status svg_image_element_referrer_policy(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_string referrer_policy = { NULL, 0 };
+
+    status = margen_svg_image_element_set_referrer_policy(picture, margen_str_from_cstr("no-referrer"));
+    if (status != MARGEN_OK)
+        goto done;
+    referrer_policy = margen_svg_image_element_referrer_policy(picture);
+    show_text("referrer_policy", referrer_policy);
+    show_finished();
+
+done:
+    margen_string_free(referrer_policy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.width] */
+static margen_status svg_image_element_width(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_image_element_width(picture);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.x] */
+static margen_status svg_image_element_x(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_image_element_x(picture);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGImageElement.y] */
+static margen_status svg_image_element_y(margen_svg_image_element* picture)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_image_element_y(picture);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLength.convertToSpecifiedUnits] */
+static margen_status svg_length_convert_to_specified_units(margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    margen_string text = { NULL, 0 };
+
+    status = margen_svg_length_set_value_as_string(length, margen_str_from_cstr("2cm"));
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_length_convert_to_specified_units(length, 7);
+    if (status != MARGEN_OK)
+        goto done;
+    text = margen_svg_length_value_as_string(length);
+    show_text("text", text);
+    show_finished();
+
+done:
+    margen_string_free(text);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLength.newValueSpecifiedUnits] */
+static margen_status svg_length_new_value_specified_units(margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    margen_string text = { NULL, 0 };
+
+    status = margen_svg_length_new_value_specified_units(length, 6, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    text = margen_svg_length_value_as_string(length);
+    show_text("text", text);
+    show_finished();
+
+done:
+    margen_string_free(text);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLength.unitType] */
+static margen_status svg_length_unit_type(margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t unit_type = 0;
+
+    unit_type = margen_svg_length_unit_type(length);
+    show_whole("unit_type", unit_type);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLength.value] */
+static margen_status svg_length_value(margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    float value = 0;
+
+    status = margen_svg_length_set_value(length, 20);
+    if (status != MARGEN_OK)
+        goto done;
+    value = margen_svg_length_value(length);
+    show_number("value", value);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLength.valueAsString] */
+static margen_status svg_length_value_as_string(margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    margen_string value_as_string = { NULL, 0 };
+
+    status = margen_svg_length_set_value_as_string(length, margen_str_from_cstr("2cm"));
+    if (status != MARGEN_OK)
+        goto done;
+    value_as_string = margen_svg_length_value_as_string(length);
+    show_text("value_as_string", value_as_string);
+    show_finished();
+
+done:
+    margen_string_free(value_as_string);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLength.valueInSpecifiedUnits] */
+static margen_status svg_length_value_in_specified_units(margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    float value_in_specified_units = 0;
+
+    status = margen_svg_length_set_value_in_specified_units(length, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    value_in_specified_units = margen_svg_length_value_in_specified_units(length);
+    show_number("value_in_specified_units", value_in_specified_units);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.appendItem] */
+static margen_status svg_length_list_append_item(margen_svg_length_list* lengths, margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* append_item_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_length_list_append_item(lengths, length, &append_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_length_list_length(lengths);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_length_release(append_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.clear] */
+static margen_status svg_length_list_clear(margen_svg_length_list* lengths)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_length_list_clear(lengths);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.getItem] */
+static margen_status svg_length_list_get_item(margen_svg_length_list* lengths)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* first = NULL;
+    margen_string value = { NULL, 0 };
+
+    status = margen_svg_length_list_get_item(lengths, 0, &first);
+    if (status != MARGEN_OK)
+        goto done;
+    value = margen_svg_length_value_as_string(first);
+    show_text("value", value);
+    show_finished();
+
+done:
+    margen_string_free(value);
+    margen_svg_length_release(first);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.initialize] */
+static margen_status svg_length_list_initialize(margen_svg_length_list* lengths, margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* initialize_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_length_list_initialize(lengths, length, &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_length_list_length(lengths);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_length_release(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.insertItemBefore] */
+static margen_status svg_length_list_insert_item_before(margen_svg_length_list* lengths, margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* insert_item_before_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_length_list_insert_item_before(lengths, length, 0, &insert_item_before_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_length_list_length(lengths);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_length_release(insert_item_before_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.length] */
+static margen_status svg_length_list_length(margen_svg_length_list* lengths)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t length = 0;
+
+    length = margen_svg_length_list_length(lengths);
+    show_whole("length", length);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.numberOfItems] */
+static margen_status svg_length_list_number_of_items(margen_svg_length_list* lengths)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t number_of_items = 0;
+
+    number_of_items = margen_svg_length_list_number_of_items(lengths);
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.removeItem] */
+static margen_status svg_length_list_remove_item(margen_svg_length_list* lengths)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* old = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_length_list_remove_item(lengths, 0, &old);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("old", "margen_svg_length", old != NULL);
+    count = margen_svg_length_list_length(lengths);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_length_release(old);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.replaceItem] */
+static margen_status svg_length_list_replace_item(margen_svg_length_list* lengths, margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* replace_item_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_length_list_replace_item(lengths, length, 0, &replace_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_length_list_length(lengths);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_length_release(replace_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLengthList.setItem] */
+static margen_status svg_length_list_set_item(margen_svg_length_list* lengths, margen_svg_length* length)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t count = 0;
+
+    status = margen_svg_length_list_set_item(lengths, 0, length);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_length_list_length(lengths);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLineElement.x1] */
+static margen_status svg_line_element_x1(margen_svg_line_element* line)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x1 = NULL;
+
+    x1 = margen_svg_line_element_x1(line);
+    show_object("x1", "margen_svg_animated_length", x1 != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLineElement.x2] */
+static margen_status svg_line_element_x2(margen_svg_line_element* line)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x2 = NULL;
+
+    x2 = margen_svg_line_element_x2(line);
+    show_object("x2", "margen_svg_animated_length", x2 != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x2);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLineElement.y1] */
+static margen_status svg_line_element_y1(margen_svg_line_element* line)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y1 = NULL;
+
+    y1 = margen_svg_line_element_y1(line);
+    show_object("y1", "margen_svg_animated_length", y1 != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLineElement.y2] */
+static margen_status svg_line_element_y2(margen_svg_line_element* line)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y2 = NULL;
+
+    y2 = margen_svg_line_element_y2(line);
+    show_object("y2", "margen_svg_animated_length", y2 != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y2);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLinearGradientElement.x1] */
+static margen_status svg_linear_gradient_element_x1(margen_svg_linear_gradient_element* linear_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x1 = NULL;
+
+    x1 = margen_svg_linear_gradient_element_x1(linear_gradient);
+    show_object("x1", "margen_svg_animated_length", x1 != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLinearGradientElement.x2] */
+static margen_status svg_linear_gradient_element_x2(margen_svg_linear_gradient_element* linear_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x2 = NULL;
+
+    x2 = margen_svg_linear_gradient_element_x2(linear_gradient);
+    show_object("x2", "margen_svg_animated_length", x2 != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x2);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLinearGradientElement.y1] */
+static margen_status svg_linear_gradient_element_y1(margen_svg_linear_gradient_element* linear_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y1 = NULL;
+
+    y1 = margen_svg_linear_gradient_element_y1(linear_gradient);
+    show_object("y1", "margen_svg_animated_length", y1 != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y1);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGLinearGradientElement.y2] */
+static margen_status svg_linear_gradient_element_y2(margen_svg_linear_gradient_element* linear_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y2 = NULL;
+
+    y2 = margen_svg_linear_gradient_element_y2(linear_gradient);
+    show_object("y2", "margen_svg_animated_length", y2 != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y2);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMPathElement.href] */
+static margen_status svg_mpath_element_href(margen_svg_mpath_element* m_path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_mpath_element_href(m_path);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.markerHeight] */
+static margen_status svg_marker_element_marker_height(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* marker_height = NULL;
+
+    marker_height = margen_svg_marker_element_marker_height(marker);
+    show_object("marker_height", "margen_svg_animated_length", marker_height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(marker_height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.markerUnits] */
+static margen_status svg_marker_element_marker_units(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* marker_units = NULL;
+
+    marker_units = margen_svg_marker_element_marker_units(marker);
+    show_object("marker_units", "margen_svg_animated_enumeration", marker_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(marker_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.markerWidth] */
+static margen_status svg_marker_element_marker_width(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* marker_width = NULL;
+
+    marker_width = margen_svg_marker_element_marker_width(marker);
+    show_object("marker_width", "margen_svg_animated_length", marker_width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(marker_width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.orient] */
+static margen_status svg_marker_element_orient(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_string orient = { NULL, 0 };
+
+    orient = margen_svg_marker_element_orient(marker);
+    show_text("orient", orient);
+    show_finished();
+
+    margen_string_free(orient);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.orientAngle] */
+static margen_status svg_marker_element_orient_angle(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_angle* orient_angle = NULL;
+
+    orient_angle = margen_svg_marker_element_orient_angle(marker);
+    show_object("orient_angle", "margen_svg_animated_angle", orient_angle != NULL);
+    show_finished();
+
+    margen_svg_animated_angle_release(orient_angle);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.orientType] */
+static margen_status svg_marker_element_orient_type(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* orient_type = NULL;
+
+    orient_type = margen_svg_marker_element_orient_type(marker);
+    show_object("orient_type", "margen_svg_animated_enumeration", orient_type != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(orient_type);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.preserveAspectRatio] */
+static margen_status svg_marker_element_preserve_aspect_ratio(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* preserve_aspect_ratio = NULL;
+
+    preserve_aspect_ratio = margen_svg_marker_element_preserve_aspect_ratio(marker);
+    show_object("preserve_aspect_ratio", "margen_svg_animated_preserve_aspect_ratio", preserve_aspect_ratio != NULL);
+    show_finished();
+
+    margen_svg_animated_preserve_aspect_ratio_release(preserve_aspect_ratio);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.refX] */
+static margen_status svg_marker_element_ref_x(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* ref_x = NULL;
+
+    ref_x = margen_svg_marker_element_ref_x(marker);
+    show_object("ref_x", "margen_svg_animated_length", ref_x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(ref_x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.refY] */
+static margen_status svg_marker_element_ref_y(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* ref_y = NULL;
+
+    ref_y = margen_svg_marker_element_ref_y(marker);
+    show_object("ref_y", "margen_svg_animated_length", ref_y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(ref_y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.setOrientToAngle] */
+static margen_status svg_marker_element_set_orient_to_angle(margen_svg_marker_element* marker, margen_svg_angle* angle)
+{
+    margen_status status = MARGEN_OK;
+    margen_string text = { NULL, 0 };
+
+    status = margen_svg_marker_element_set_orient_to_angle(marker, angle);
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_element_get_attribute(margen_svg_marker_element_as_element(marker), margen_str_from_cstr("orient"), &text);
+    if (status != MARGEN_OK)
+        goto done;
+    show_text("text", text);
+    show_finished();
+
+done:
+    margen_string_free(text);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.setOrientToAuto] */
+static margen_status svg_marker_element_set_orient_to_auto(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_marker_element_set_orient_to_auto(marker);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMarkerElement.viewBox] */
+static margen_status svg_marker_element_view_box(margen_svg_marker_element* marker)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_rect* view_box = NULL;
+
+    view_box = margen_svg_marker_element_view_box(marker);
+    show_object("view_box", "margen_svg_animated_rect", view_box != NULL);
+    show_finished();
+
+    margen_svg_animated_rect_release(view_box);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMaskElement.height] */
+static margen_status svg_mask_element_height(margen_svg_mask_element* mask)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_mask_element_height(mask);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMaskElement.maskContentUnits] */
+static margen_status svg_mask_element_mask_content_units(margen_svg_mask_element* mask)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* mask_content_units = NULL;
+
+    mask_content_units = margen_svg_mask_element_mask_content_units(mask);
+    show_object("mask_content_units", "margen_svg_animated_enumeration", mask_content_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(mask_content_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMaskElement.maskUnits] */
+static margen_status svg_mask_element_mask_units(margen_svg_mask_element* mask)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* mask_units = NULL;
+
+    mask_units = margen_svg_mask_element_mask_units(mask);
+    show_object("mask_units", "margen_svg_animated_enumeration", mask_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(mask_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMaskElement.requiredExtensions] */
+static margen_status svg_mask_element_required_extensions(margen_svg_mask_element* mask)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* required_extensions = NULL;
+
+    required_extensions = margen_svg_mask_element_required_extensions(mask);
+    show_object("required_extensions", "margen_svg_string_list", required_extensions != NULL);
+    show_finished();
+
+    margen_svg_string_list_release(required_extensions);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMaskElement.systemLanguage] */
+static margen_status svg_mask_element_system_language(margen_svg_mask_element* mask)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* system_language = NULL;
+
+    system_language = margen_svg_mask_element_system_language(mask);
+    show_object("system_language", "margen_svg_string_list", system_language != NULL);
+    show_finished();
+
+    margen_svg_string_list_release(system_language);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMaskElement.width] */
+static margen_status svg_mask_element_width(margen_svg_mask_element* mask)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_mask_element_width(mask);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMaskElement.x] */
+static margen_status svg_mask_element_x(margen_svg_mask_element* mask)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_mask_element_x(mask);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMaskElement.y] */
+static margen_status svg_mask_element_y(margen_svg_mask_element* mask)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_mask_element_y(mask);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.a] */
+static margen_status svg_matrix_a(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    double a = 0;
+
+    status = margen_svg_matrix_set_a(matrix, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    a = margen_svg_matrix_a(matrix);
+    show_number("a", a);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.b] */
+static margen_status svg_matrix_b(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    double b = 0;
+
+    status = margen_svg_matrix_set_b(matrix, 0.5);
+    if (status != MARGEN_OK)
+        goto done;
+    b = margen_svg_matrix_b(matrix);
+    show_number("b", b);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.c] */
+static margen_status svg_matrix_c(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    double c = 0;
+
+    status = margen_svg_matrix_set_c(matrix, 0.5);
+    if (status != MARGEN_OK)
+        goto done;
+    c = margen_svg_matrix_c(matrix);
+    show_number("c", c);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.d] */
+static margen_status svg_matrix_d(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    double d = 0;
+
+    status = margen_svg_matrix_set_d(matrix, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    d = margen_svg_matrix_d(matrix);
+    show_number("d", d);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.e] */
+static margen_status svg_matrix_e(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    double e = 0;
+
+    status = margen_svg_matrix_set_e(matrix, 10);
+    if (status != MARGEN_OK)
+        goto done;
+    e = margen_svg_matrix_e(matrix);
+    show_number("e", e);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.f] */
+static margen_status svg_matrix_f(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    double f = 0;
+
+    status = margen_svg_matrix_set_f(matrix, 20);
+    if (status != MARGEN_OK)
+        goto done;
+    f = margen_svg_matrix_f(matrix);
+    show_number("f", f);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.flipX] */
+static margen_status svg_matrix_flip_x(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+
+    status = margen_svg_matrix_flip_x(matrix, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_matrix", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.flipY] */
+static margen_status svg_matrix_flip_y(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+
+    status = margen_svg_matrix_flip_y(matrix, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_matrix", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.inverse] */
+static margen_status svg_matrix_inverse(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+
+    status = margen_svg_matrix_inverse(matrix, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_matrix", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.multiply] */
+static margen_status svg_matrix_multiply(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* moved = NULL;
+    margen_svg_matrix* both = NULL;
+    double e = 0;
+
+    status = margen_svg_matrix_translate(matrix, 10, 0, &moved);
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_matrix_multiply(matrix, moved, &both);
+    if (status != MARGEN_OK)
+        goto done;
+    e = margen_svg_matrix_e(both);
+    show_number("e", e);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(both);
+    margen_svg_matrix_release(moved);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.rotate] */
+static margen_status svg_matrix_rotate(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+    double b = 0;
+
+    status = margen_svg_matrix_rotate(matrix, 90, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    b = margen_svg_matrix_b(result);
+    show_number("b", b);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.rotateFromVector] */
+static margen_status svg_matrix_rotate_from_vector(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+    double b = 0;
+
+    status = margen_svg_matrix_rotate_from_vector(matrix, 1, 1, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    b = margen_svg_matrix_b(result);
+    show_number("b", b);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.scale] */
+static margen_status svg_matrix_scale(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+    double a = 0;
+
+    status = margen_svg_matrix_scale(matrix, 2, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    a = margen_svg_matrix_a(result);
+    show_number("a", a);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.scaleNonUniform] */
+static margen_status svg_matrix_scale_non_uniform(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+    double d = 0;
+
+    status = margen_svg_matrix_scale_non_uniform(matrix, 2, 3, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    d = margen_svg_matrix_d(result);
+    show_number("d", d);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.skewX] */
+static margen_status svg_matrix_skew_x(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+    double c = 0;
+
+    status = margen_svg_matrix_skew_x(matrix, 45, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    c = margen_svg_matrix_c(result);
+    show_number("c", c);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.skewY] */
+static margen_status svg_matrix_skew_y(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+    double b = 0;
+
+    status = margen_svg_matrix_skew_y(matrix, 45, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    b = margen_svg_matrix_b(result);
+    show_number("b", b);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGMatrix.translate] */
+static margen_status svg_matrix_translate(margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+    double e = 0;
+
+    status = margen_svg_matrix_translate(matrix, 10, 20, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    e = margen_svg_matrix_e(result);
+    show_number("e", e);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumber.value] */
+static margen_status svg_number_value(margen_svg_number* number)
+{
+    margen_status status = MARGEN_OK;
+    float value = 0;
+
+    status = margen_svg_number_set_value(number, 0.5);
+    if (status != MARGEN_OK)
+        goto done;
+    value = margen_svg_number_value(number);
+    show_number("value", value);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.appendItem] */
+static margen_status svg_number_list_append_item(margen_svg_number_list* numbers, margen_svg_number* number)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number* append_item_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_number_list_append_item(numbers, number, &append_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_number_list_length(numbers);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_number_release(append_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.clear] */
+static margen_status svg_number_list_clear(margen_svg_number_list* numbers)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_number_list_clear(numbers);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.getItem] */
+static margen_status svg_number_list_get_item(margen_svg_number_list* numbers)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number* first = NULL;
+    float value = 0;
+
+    status = margen_svg_number_list_get_item(numbers, 0, &first);
+    if (status != MARGEN_OK)
+        goto done;
+    value = margen_svg_number_value(first);
+    show_number("value", value);
+    show_finished();
+
+done:
+    margen_svg_number_release(first);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.initialize] */
+static margen_status svg_number_list_initialize(margen_svg_number_list* numbers, margen_svg_number* number)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number* initialize_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_number_list_initialize(numbers, number, &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_number_list_length(numbers);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_number_release(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.insertItemBefore] */
+static margen_status svg_number_list_insert_item_before(margen_svg_number_list* numbers, margen_svg_number* number)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number* insert_item_before_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_number_list_insert_item_before(numbers, number, 0, &insert_item_before_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_number_list_length(numbers);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_number_release(insert_item_before_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.length] */
+static margen_status svg_number_list_length(margen_svg_number_list* numbers)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t length = 0;
+
+    length = margen_svg_number_list_length(numbers);
+    show_whole("length", length);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.numberOfItems] */
+static margen_status svg_number_list_number_of_items(margen_svg_number_list* numbers)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t number_of_items = 0;
+
+    number_of_items = margen_svg_number_list_number_of_items(numbers);
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.removeItem] */
+static margen_status svg_number_list_remove_item(margen_svg_number_list* numbers)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number* old = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_number_list_remove_item(numbers, 0, &old);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("old", "margen_svg_number", old != NULL);
+    count = margen_svg_number_list_length(numbers);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_number_release(old);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.replaceItem] */
+static margen_status svg_number_list_replace_item(margen_svg_number_list* numbers, margen_svg_number* number)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number* replace_item_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_number_list_replace_item(numbers, number, 0, &replace_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_number_list_length(numbers);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_number_release(replace_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGNumberList.setItem] */
+static margen_status svg_number_list_set_item(margen_svg_number_list* numbers, margen_svg_number* number)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t count = 0;
+
+    status = margen_svg_number_list_set_item(numbers, 0, number);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_number_list_length(numbers);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPathElement.getPathData] */
+static margen_status svg_path_element_get_path_data(margen_svg_path_element* path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_path_segment_array result = { NULL, 0 };
+
+    status = margen_svg_path_element_get_path_data(path, NULL, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_count("result", result.len);
+    show_finished();
+
+done:
+    margen_svg_path_segment_array_free(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.height] */
+static margen_status svg_pattern_element_height(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_pattern_element_height(pattern);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.href] */
+static margen_status svg_pattern_element_href(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_pattern_element_href(pattern);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.patternContentUnits] */
+static margen_status svg_pattern_element_pattern_content_units(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* pattern_content_units = NULL;
+
+    pattern_content_units = margen_svg_pattern_element_pattern_content_units(pattern);
+    show_object("pattern_content_units", "margen_svg_animated_enumeration", pattern_content_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(pattern_content_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.patternTransform] */
+static margen_status svg_pattern_element_pattern_transform(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_transform_list* pattern_transform = NULL;
+
+    pattern_transform = margen_svg_pattern_element_pattern_transform(pattern);
+    show_object("pattern_transform", "margen_svg_animated_transform_list", pattern_transform != NULL);
+    show_finished();
+
+    margen_svg_animated_transform_list_release(pattern_transform);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.patternUnits] */
+static margen_status svg_pattern_element_pattern_units(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* pattern_units = NULL;
+
+    pattern_units = margen_svg_pattern_element_pattern_units(pattern);
+    show_object("pattern_units", "margen_svg_animated_enumeration", pattern_units != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(pattern_units);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.preserveAspectRatio] */
+static margen_status svg_pattern_element_preserve_aspect_ratio(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* preserve_aspect_ratio = NULL;
+
+    preserve_aspect_ratio = margen_svg_pattern_element_preserve_aspect_ratio(pattern);
+    show_object("preserve_aspect_ratio", "margen_svg_animated_preserve_aspect_ratio", preserve_aspect_ratio != NULL);
+    show_finished();
+
+    margen_svg_animated_preserve_aspect_ratio_release(preserve_aspect_ratio);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.requiredExtensions] */
+static margen_status svg_pattern_element_required_extensions(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* required_extensions = NULL;
+
+    required_extensions = margen_svg_pattern_element_required_extensions(pattern);
+    show_object("required_extensions", "margen_svg_string_list", required_extensions != NULL);
+    show_finished();
+
+    margen_svg_string_list_release(required_extensions);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.systemLanguage] */
+static margen_status svg_pattern_element_system_language(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_string_list* system_language = NULL;
+
+    system_language = margen_svg_pattern_element_system_language(pattern);
+    show_object("system_language", "margen_svg_string_list", system_language != NULL);
+    show_finished();
+
+    margen_svg_string_list_release(system_language);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.viewBox] */
+static margen_status svg_pattern_element_view_box(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_rect* view_box = NULL;
+
+    view_box = margen_svg_pattern_element_view_box(pattern);
+    show_object("view_box", "margen_svg_animated_rect", view_box != NULL);
+    show_finished();
+
+    margen_svg_animated_rect_release(view_box);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.width] */
+static margen_status svg_pattern_element_width(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_pattern_element_width(pattern);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.x] */
+static margen_status svg_pattern_element_x(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_pattern_element_x(pattern);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPatternElement.y] */
+static margen_status svg_pattern_element_y(margen_svg_pattern_element* pattern)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_pattern_element_y(pattern);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPoint.matrixTransform] */
+static margen_status svg_point_matrix_transform(margen_svg_point* point, margen_svg_matrix* matrix)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* moved = NULL;
+    float x = 0;
+
+    status = margen_svg_point_set_x(point, 10);
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_point_matrix_transform(point, matrix, &moved);
+    if (status != MARGEN_OK)
+        goto done;
+    x = margen_svg_point_x(moved);
+    show_number("x", x);
+    show_finished();
+
+done:
+    margen_svg_point_release(moved);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPoint.x] */
+static margen_status svg_point_x(margen_svg_point* point)
+{
+    margen_status status = MARGEN_OK;
+    float x = 0;
+
+    status = margen_svg_point_set_x(point, 10);
+    if (status != MARGEN_OK)
+        goto done;
+    x = margen_svg_point_x(point);
+    show_number("x", x);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPoint.y] */
+static margen_status svg_point_y(margen_svg_point* point)
+{
+    margen_status status = MARGEN_OK;
+    float y = 0;
+
+    status = margen_svg_point_set_y(point, 20);
+    if (status != MARGEN_OK)
+        goto done;
+    y = margen_svg_point_y(point);
+    show_number("y", y);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.appendItem] */
+static margen_status svg_point_list_append_item(margen_svg_point_list* points, margen_svg_point* point)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* append_item_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_point_list_append_item(points, point, &append_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_point_list_length(points);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_point_release(append_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.clear] */
+static margen_status svg_point_list_clear(margen_svg_point_list* points)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_point_list_clear(points);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.getItem] */
+static margen_status svg_point_list_get_item(margen_svg_point_list* points)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* first = NULL;
+    float value = 0;
+
+    status = margen_svg_point_list_get_item(points, 0, &first);
+    if (status != MARGEN_OK)
+        goto done;
+    value = margen_svg_point_x(first);
+    show_number("value", value);
+    show_finished();
+
+done:
+    margen_svg_point_release(first);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.initialize] */
+static margen_status svg_point_list_initialize(margen_svg_point_list* points, margen_svg_point* point)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* initialize_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_point_list_initialize(points, point, &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_point_list_length(points);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_point_release(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.insertItemBefore] */
+static margen_status svg_point_list_insert_item_before(margen_svg_point_list* points, margen_svg_point* point)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* insert_item_before_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_point_list_insert_item_before(points, point, 0, &insert_item_before_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_point_list_length(points);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_point_release(insert_item_before_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.length] */
+static margen_status svg_point_list_length(margen_svg_point_list* points)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t length = 0;
+
+    length = margen_svg_point_list_length(points);
+    show_whole("length", length);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.numberOfItems] */
+static margen_status svg_point_list_number_of_items(margen_svg_point_list* points)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t number_of_items = 0;
+
+    number_of_items = margen_svg_point_list_number_of_items(points);
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.removeItem] */
+static margen_status svg_point_list_remove_item(margen_svg_point_list* points)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* old = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_point_list_remove_item(points, 0, &old);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("old", "margen_svg_point", old != NULL);
+    count = margen_svg_point_list_length(points);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_point_release(old);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.replaceItem] */
+static margen_status svg_point_list_replace_item(margen_svg_point_list* points, margen_svg_point* point)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* replace_item_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_point_list_replace_item(points, point, 0, &replace_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_point_list_length(points);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_point_release(replace_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPointList.setItem] */
+static margen_status svg_point_list_set_item(margen_svg_point_list* points, margen_svg_point* point)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t count = 0;
+
+    status = margen_svg_point_list_set_item(points, 0, point);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_point_list_length(points);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPolygonElement.animatedPoints] */
+static margen_status svg_polygon_element_animated_points(margen_svg_polygon_element* polygon)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point_list* animated_points = NULL;
+
+    animated_points = margen_svg_polygon_element_animated_points(polygon);
+    show_object("animated_points", "margen_svg_point_list", animated_points != NULL);
+    show_finished();
+
+    margen_svg_point_list_release(animated_points);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPolygonElement.points] */
+static margen_status svg_polygon_element_points(margen_svg_polygon_element* polygon)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point_list* points = NULL;
+
+    points = margen_svg_polygon_element_points(polygon);
+    show_object("points", "margen_svg_point_list", points != NULL);
+    show_finished();
+
+    margen_svg_point_list_release(points);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPolylineElement.animatedPoints] */
+static margen_status svg_polyline_element_animated_points(margen_svg_polyline_element* polyline)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point_list* animated_points = NULL;
+
+    animated_points = margen_svg_polyline_element_animated_points(polyline);
+    show_object("animated_points", "margen_svg_point_list", animated_points != NULL);
+    show_finished();
+
+    margen_svg_point_list_release(animated_points);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPolylineElement.points] */
+static margen_status svg_polyline_element_points(margen_svg_polyline_element* polyline)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point_list* points = NULL;
+
+    points = margen_svg_polyline_element_points(polyline);
+    show_object("points", "margen_svg_point_list", points != NULL);
+    show_finished();
+
+    margen_svg_point_list_release(points);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPreserveAspectRatio.align] */
+static margen_status svg_preserve_aspect_ratio_align(margen_svg_preserve_aspect_ratio* fit)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t align = 0;
+
+    status = margen_svg_preserve_aspect_ratio_set_align(fit, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    align = margen_svg_preserve_aspect_ratio_align(fit);
+    show_whole("align", align);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGPreserveAspectRatio.meetOrSlice] */
+static margen_status svg_preserve_aspect_ratio_meet_or_slice(margen_svg_preserve_aspect_ratio* fit)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t meet_or_slice = 0;
+
+    status = margen_svg_preserve_aspect_ratio_set_meet_or_slice(fit, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    meet_or_slice = margen_svg_preserve_aspect_ratio_meet_or_slice(fit);
+    show_whole("meet_or_slice", meet_or_slice);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRadialGradientElement.cx] */
+static margen_status svg_radial_gradient_element_cx(margen_svg_radial_gradient_element* radial_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* cx = NULL;
+
+    cx = margen_svg_radial_gradient_element_cx(radial_gradient);
+    show_object("cx", "margen_svg_animated_length", cx != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(cx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRadialGradientElement.cy] */
+static margen_status svg_radial_gradient_element_cy(margen_svg_radial_gradient_element* radial_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* cy = NULL;
+
+    cy = margen_svg_radial_gradient_element_cy(radial_gradient);
+    show_object("cy", "margen_svg_animated_length", cy != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(cy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRadialGradientElement.fr] */
+static margen_status svg_radial_gradient_element_fr(margen_svg_radial_gradient_element* radial_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* fr = NULL;
+
+    fr = margen_svg_radial_gradient_element_fr(radial_gradient);
+    show_object("fr", "margen_svg_animated_length", fr != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(fr);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRadialGradientElement.fx] */
+static margen_status svg_radial_gradient_element_fx(margen_svg_radial_gradient_element* radial_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* fx = NULL;
+
+    fx = margen_svg_radial_gradient_element_fx(radial_gradient);
+    show_object("fx", "margen_svg_animated_length", fx != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(fx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRadialGradientElement.fy] */
+static margen_status svg_radial_gradient_element_fy(margen_svg_radial_gradient_element* radial_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* fy = NULL;
+
+    fy = margen_svg_radial_gradient_element_fy(radial_gradient);
+    show_object("fy", "margen_svg_animated_length", fy != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(fy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRadialGradientElement.r] */
+static margen_status svg_radial_gradient_element_r(margen_svg_radial_gradient_element* radial_gradient)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* r = NULL;
+
+    r = margen_svg_radial_gradient_element_r(radial_gradient);
+    show_object("r", "margen_svg_animated_length", r != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(r);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRect.height] */
+static margen_status svg_rect_height(margen_svg_rect* rect)
+{
+    margen_status status = MARGEN_OK;
+    float height = 0;
+
+    status = margen_svg_rect_set_height(rect, 30);
+    if (status != MARGEN_OK)
+        goto done;
+    height = margen_svg_rect_height(rect);
+    show_number("height", height);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRect.width] */
+static margen_status svg_rect_width(margen_svg_rect* rect)
+{
+    margen_status status = MARGEN_OK;
+    float width = 0;
+
+    status = margen_svg_rect_set_width(rect, 50);
+    if (status != MARGEN_OK)
+        goto done;
+    width = margen_svg_rect_width(rect);
+    show_number("width", width);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRect.x] */
+static margen_status svg_rect_x(margen_svg_rect* rect)
+{
+    margen_status status = MARGEN_OK;
+    float x = 0;
+
+    x = margen_svg_rect_x(rect);
+    show_number("x", x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRect.y] */
+static margen_status svg_rect_y(margen_svg_rect* rect)
+{
+    margen_status status = MARGEN_OK;
+    float y = 0;
+
+    y = margen_svg_rect_y(rect);
+    show_number("y", y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRectElement.height] */
+static margen_status svg_rect_element_height(margen_svg_rect_element* rect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_rect_element_height(rect);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRectElement.rx] */
+static margen_status svg_rect_element_rx(margen_svg_rect_element* rect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* rx = NULL;
+
+    rx = margen_svg_rect_element_rx(rect);
+    show_object("rx", "margen_svg_animated_length", rx != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(rx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRectElement.ry] */
+static margen_status svg_rect_element_ry(margen_svg_rect_element* rect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* ry = NULL;
+
+    ry = margen_svg_rect_element_ry(rect);
+    show_object("ry", "margen_svg_animated_length", ry != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(ry);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRectElement.width] */
+static margen_status svg_rect_element_width(margen_svg_rect_element* rect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_rect_element_width(rect);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRectElement.x] */
+static margen_status svg_rect_element_x(margen_svg_rect_element* rect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_rect_element_x(rect);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGRectElement.y] */
+static margen_status svg_rect_element_y(margen_svg_rect_element* rect)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_rect_element_y(rect);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.checkEnclosure] */
+static margen_status svg_svg_element_check_enclosure(margen_svg_svg_element* drawing, margen_svg_element* element, margen_svg_rect* rect)
+{
+    margen_status status = MARGEN_OK;
+    bool yes = false;
+
+    status = margen_svg_svg_element_check_enclosure(drawing, element, rect, &yes);
+    if (status != MARGEN_OK)
+        goto done;
+    show_flag("yes", yes);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.checkIntersection] */
+static margen_status svg_svg_element_check_intersection(margen_svg_svg_element* drawing, margen_svg_element* element, margen_svg_rect* rect)
+{
+    margen_status status = MARGEN_OK;
+    bool yes = false;
+
+    status = margen_svg_svg_element_check_intersection(drawing, element, rect, &yes);
+    if (status != MARGEN_OK)
+        goto done;
+    show_flag("yes", yes);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.createSVGAngle] */
+static margen_status svg_svg_element_create_svg_angle(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_angle* result = NULL;
+
+    status = margen_svg_svg_element_create_svg_angle(drawing, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_angle", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_angle_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.createSVGLength] */
+static margen_status svg_svg_element_create_svg_length(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_length* result = NULL;
+
+    status = margen_svg_svg_element_create_svg_length(drawing, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_length", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_length_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.createSVGMatrix] */
+static margen_status svg_svg_element_create_svg_matrix(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* result = NULL;
+
+    status = margen_svg_svg_element_create_svg_matrix(drawing, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_matrix", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_matrix_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.createSVGNumber] */
+static margen_status svg_svg_element_create_svg_number(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_number* result = NULL;
+
+    status = margen_svg_svg_element_create_svg_number(drawing, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_number", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_number_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.createSVGPoint] */
+static margen_status svg_svg_element_create_svg_point(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* result = NULL;
+
+    status = margen_svg_svg_element_create_svg_point(drawing, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_point", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_point_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.createSVGRect] */
+static margen_status svg_svg_element_create_svg_rect(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_rect* result = NULL;
+
+    status = margen_svg_svg_element_create_svg_rect(drawing, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_rect", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_rect_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.createSVGTransform] */
+static margen_status svg_svg_element_create_svg_transform(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* result = NULL;
+
+    status = margen_svg_svg_element_create_svg_transform(drawing, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_transform", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_transform_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.createSVGTransformFromMatrix] */
+static margen_status svg_svg_element_create_svg_transform_from_matrix(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* result = NULL;
+
+    status = margen_svg_svg_element_create_svg_transform_from_matrix(drawing, NULL, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_transform", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_transform_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.currentScale] */
+static margen_status svg_svg_element_current_scale(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    float current_scale = 0;
+
+    status = margen_svg_svg_element_set_current_scale(drawing, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    current_scale = margen_svg_svg_element_current_scale(drawing);
+    show_number("current_scale", current_scale);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.currentTranslate] */
+static margen_status svg_svg_element_current_translate(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* current_translate = NULL;
+
+    current_translate = margen_svg_svg_element_current_translate(drawing);
+    show_object("current_translate", "margen_svg_point", current_translate != NULL);
+    show_finished();
+
+    margen_svg_point_release(current_translate);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.deselectAll] */
+static margen_status svg_svg_element_deselect_all(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_svg_element_deselect_all(drawing);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.forceRedraw] */
+static margen_status svg_svg_element_force_redraw(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_svg_element_force_redraw(drawing);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.getElementById] */
+static margen_status svg_svg_element_get_element_by_id(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* wave = NULL;
+    margen_string name = { NULL, 0 };
+
+    status = margen_svg_svg_element_get_element_by_id(drawing, margen_str_from_cstr("wave"), &wave);
+    if (status != MARGEN_OK)
+        goto done;
+    if (wave == NULL)
+        goto done; /* null: nothing matched */
+    name = margen_element_tag_name(wave);
+    show_text("name", name);
+    show_finished();
+
+done:
+    margen_string_free(name);
+    margen_element_release(wave);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.getEnclosureList] */
+static margen_status svg_svg_element_get_enclosure_list(margen_svg_svg_element* drawing, margen_svg_rect* rect)
+{
+    margen_status status = MARGEN_OK;
+    margen_node_list* found = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_svg_element_get_enclosure_list(drawing, rect, NULL, &found);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_node_list_length(found);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_node_list_release(found);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.getIntersectionList] */
+static margen_status svg_svg_element_get_intersection_list(margen_svg_svg_element* drawing, margen_svg_rect* rect)
+{
+    margen_status status = MARGEN_OK;
+    margen_node_list* found = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_svg_element_get_intersection_list(drawing, rect, NULL, &found);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_node_list_length(found);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_node_list_release(found);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.height] */
+static margen_status svg_svg_element_height(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_svg_element_height(drawing);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.preserveAspectRatio] */
+static margen_status svg_svg_element_preserve_aspect_ratio(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* preserve_aspect_ratio = NULL;
+
+    preserve_aspect_ratio = margen_svg_svg_element_preserve_aspect_ratio(drawing);
+    show_object("preserve_aspect_ratio", "margen_svg_animated_preserve_aspect_ratio", preserve_aspect_ratio != NULL);
+    show_finished();
+
+    margen_svg_animated_preserve_aspect_ratio_release(preserve_aspect_ratio);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.suspendRedraw] */
+static margen_status svg_svg_element_suspend_redraw(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t handle = 0;
+
+    status = margen_svg_svg_element_suspend_redraw(drawing, 100, &handle);
+    if (status != MARGEN_OK)
+        goto done;
+    show_whole("handle", handle);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.unsuspendRedraw] */
+static margen_status svg_svg_element_unsuspend_redraw(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_svg_element_unsuspend_redraw(drawing, 1);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.unsuspendRedrawAll] */
+static margen_status svg_svg_element_unsuspend_redraw_all(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_svg_element_unsuspend_redraw_all(drawing);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.viewBox] */
+static margen_status svg_svg_element_view_box(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_rect* view_box = NULL;
+
+    view_box = margen_svg_svg_element_view_box(drawing);
+    show_object("view_box", "margen_svg_animated_rect", view_box != NULL);
+    show_finished();
+
+    margen_svg_animated_rect_release(view_box);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.width] */
+static margen_status svg_svg_element_width(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_svg_element_width(drawing);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.x] */
+static margen_status svg_svg_element_x(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_svg_element_x(drawing);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.y] */
+static margen_status svg_svg_element_y(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_svg_element_y(drawing);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSVGElement.zoomAndPan] */
+static margen_status svg_svg_element_zoom_and_pan(margen_svg_svg_element* drawing)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t zoom_and_pan = 0;
+
+    zoom_and_pan = margen_svg_svg_element_zoom_and_pan(drawing);
+    show_whole("zoom_and_pan", zoom_and_pan);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGScriptElement.crossOrigin] */
+static margen_status svg_script_element_cross_origin(margen_svg_script_element* script)
+{
+    margen_status status = MARGEN_OK;
+    margen_string cross_origin = { NULL, 0 };
+
+    status = margen_svg_script_element_set_cross_origin(script, margen_str_from_cstr("anonymous"));
+    if (status != MARGEN_OK)
+        goto done;
+    cross_origin = margen_svg_script_element_cross_origin(script);
+    show_text("cross_origin", cross_origin);
+    show_finished();
+
+done:
+    margen_string_free(cross_origin);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGScriptElement.fetchPriority] */
+static margen_status svg_script_element_fetch_priority(margen_svg_script_element* script)
+{
+    margen_status status = MARGEN_OK;
+    margen_string fetch_priority = { NULL, 0 };
+
+    status = margen_svg_script_element_set_fetch_priority(script, margen_str_from_cstr("high"));
+    if (status != MARGEN_OK)
+        goto done;
+    fetch_priority = margen_svg_script_element_fetch_priority(script);
+    show_text("fetch_priority", fetch_priority);
+    show_finished();
+
+done:
+    margen_string_free(fetch_priority);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGScriptElement.href] */
+static margen_status svg_script_element_href(margen_svg_script_element* script)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_script_element_href(script);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGScriptElement.referrerPolicy] */
+static margen_status svg_script_element_referrer_policy(margen_svg_script_element* script)
+{
+    margen_status status = MARGEN_OK;
+    margen_string referrer_policy = { NULL, 0 };
+
+    status = margen_svg_script_element_set_referrer_policy(script, margen_str_from_cstr("no-referrer"));
+    if (status != MARGEN_OK)
+        goto done;
+    referrer_policy = margen_svg_script_element_referrer_policy(script);
+    show_text("referrer_policy", referrer_policy);
+    show_finished();
+
+done:
+    margen_string_free(referrer_policy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGScriptElement.type] */
+static margen_status svg_script_element_type(margen_svg_script_element* script)
+{
+    margen_status status = MARGEN_OK;
+    margen_string type = { NULL, 0 };
+
+    type = margen_svg_script_element_type(script);
+    show_text("type", type);
+    show_finished();
+
+    margen_string_free(type);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStopElement.offset] */
+static margen_status svg_stop_element_offset(margen_svg_stop_element* stop)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number* offset = NULL;
+
+    offset = margen_svg_stop_element_offset(stop);
+    show_object("offset", "margen_svg_animated_number", offset != NULL);
+    show_finished();
+
+    margen_svg_animated_number_release(offset);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.appendItem] */
+static margen_status svg_string_list_append_item(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    margen_string append_item_result = { NULL, 0 };
+    uint32_t count = 0;
+
+    status = margen_svg_string_list_append_item(words, margen_str_from_cstr("en"), &append_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_string_list_length(words);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_string_free(append_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.clear] */
+static margen_status svg_string_list_clear(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_string_list_clear(words);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.getItem] */
+static margen_status svg_string_list_get_item(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    margen_string initialize_result = { NULL, 0 };
+    margen_string word = { NULL, 0 };
+
+    status = margen_svg_string_list_initialize(words, margen_str_from_cstr("en"), &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_string_list_get_item(words, 0, &word);
+    if (status != MARGEN_OK)
+        goto done;
+    show_text("word", word);
+    show_finished();
+
+done:
+    margen_string_free(word);
+    margen_string_free(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.initialize] */
+static margen_status svg_string_list_initialize(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    margen_string initialize_result = { NULL, 0 };
+    uint32_t count = 0;
+
+    status = margen_svg_string_list_initialize(words, margen_str_from_cstr("en"), &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_string_list_length(words);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_string_free(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.insertItemBefore] */
+static margen_status svg_string_list_insert_item_before(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    margen_string insert_item_before_result = { NULL, 0 };
+    uint32_t count = 0;
+
+    status = margen_svg_string_list_insert_item_before(words, margen_str_from_cstr("en"), 0, &insert_item_before_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_string_list_length(words);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_string_free(insert_item_before_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.length] */
+static margen_status svg_string_list_length(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t length = 0;
+
+    length = margen_svg_string_list_length(words);
+    show_whole("length", length);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.numberOfItems] */
+static margen_status svg_string_list_number_of_items(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t number_of_items = 0;
+
+    number_of_items = margen_svg_string_list_number_of_items(words);
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.removeItem] */
+static margen_status svg_string_list_remove_item(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    margen_string initialize_result = { NULL, 0 };
+    margen_string old = { NULL, 0 };
+    uint32_t count = 0;
+
+    status = margen_svg_string_list_initialize(words, margen_str_from_cstr("en"), &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_string_list_remove_item(words, 0, &old);
+    if (status != MARGEN_OK)
+        goto done;
+    show_text("old", old);
+    count = margen_svg_string_list_length(words);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_string_free(old);
+    margen_string_free(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.replaceItem] */
+static margen_status svg_string_list_replace_item(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    margen_string initialize_result = { NULL, 0 };
+    margen_string replace_item_result = { NULL, 0 };
+    margen_string word = { NULL, 0 };
+
+    status = margen_svg_string_list_initialize(words, margen_str_from_cstr("en"), &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_string_list_replace_item(words, margen_str_from_cstr("fr"), 0, &replace_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_string_list_get_item(words, 0, &word);
+    if (status != MARGEN_OK)
+        goto done;
+    show_text("word", word);
+    show_finished();
+
+done:
+    margen_string_free(word);
+    margen_string_free(replace_item_result);
+    margen_string_free(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStringList.setItem] */
+static margen_status svg_string_list_set_item(margen_svg_string_list* words)
+{
+    margen_status status = MARGEN_OK;
+    margen_string initialize_result = { NULL, 0 };
+    margen_string word = { NULL, 0 };
+
+    status = margen_svg_string_list_initialize(words, margen_str_from_cstr("en"), &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_string_list_set_item(words, 0, margen_str_from_cstr("fr"));
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_svg_string_list_get_item(words, 0, &word);
+    if (status != MARGEN_OK)
+        goto done;
+    show_text("word", word);
+    show_finished();
+
+done:
+    margen_string_free(word);
+    margen_string_free(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStyleElement.disabled] */
+static margen_status svg_style_element_disabled(margen_svg_style_element* style)
+{
+    margen_status status = MARGEN_OK;
+    bool disabled = false;
+
+    status = margen_svg_style_element_set_disabled(style, true);
+    if (status != MARGEN_OK)
+        goto done;
+    disabled = margen_svg_style_element_disabled(style);
+    show_flag("disabled", disabled);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStyleElement.media] */
+static margen_status svg_style_element_media(margen_svg_style_element* style)
+{
+    margen_status status = MARGEN_OK;
+    margen_string media = { NULL, 0 };
+
+    status = margen_svg_style_element_set_media(style, margen_str_from_cstr("print"));
+    if (status != MARGEN_OK)
+        goto done;
+    media = margen_svg_style_element_media(style);
+    show_text("media", media);
+    show_finished();
+
+done:
+    margen_string_free(media);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStyleElement.sheet] */
+static margen_status svg_style_element_sheet(margen_svg_style_element* style)
+{
+    margen_status status = MARGEN_OK;
+    margen_css_style_sheet* sheet = NULL;
+
+    sheet = margen_svg_style_element_sheet(style);
+    show_object("sheet", "margen_css_style_sheet", sheet != NULL);
+    show_finished();
+
+    margen_css_style_sheet_release(sheet);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStyleElement.title] */
+static margen_status svg_style_element_title(margen_svg_style_element* style)
+{
+    margen_status status = MARGEN_OK;
+    margen_string title = { NULL, 0 };
+
+    status = margen_svg_style_element_set_title(style, margen_str_from_cstr("Fresh"));
+    if (status != MARGEN_OK)
+        goto done;
+    title = margen_svg_style_element_title(style);
+    show_text("title", title);
+    show_finished();
+
+done:
+    margen_string_free(title);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGStyleElement.type] */
+static margen_status svg_style_element_type(margen_svg_style_element* style)
+{
+    margen_status status = MARGEN_OK;
+    margen_string type = { NULL, 0 };
+
+    type = margen_svg_style_element_type(style);
+    show_text("type", type);
+    show_finished();
+
+    margen_string_free(type);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSymbolElement.preserveAspectRatio] */
+static margen_status svg_symbol_element_preserve_aspect_ratio(margen_svg_symbol_element* symbol)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* preserve_aspect_ratio = NULL;
+
+    preserve_aspect_ratio = margen_svg_symbol_element_preserve_aspect_ratio(symbol);
+    show_object("preserve_aspect_ratio", "margen_svg_animated_preserve_aspect_ratio", preserve_aspect_ratio != NULL);
+    show_finished();
+
+    margen_svg_animated_preserve_aspect_ratio_release(preserve_aspect_ratio);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGSymbolElement.viewBox] */
+static margen_status svg_symbol_element_view_box(margen_svg_symbol_element* symbol)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_rect* view_box = NULL;
+
+    view_box = margen_svg_symbol_element_view_box(symbol);
+    show_object("view_box", "margen_svg_animated_rect", view_box != NULL);
+    show_finished();
+
+    margen_svg_animated_rect_release(view_box);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.getCharNumAtPosition] */
+static margen_status svg_text_content_element_get_char_num_at_position(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    int32_t result = 0;
+
+    status = margen_svg_text_content_element_get_char_num_at_position(text, NULL, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_whole("result", result);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.getComputedTextLength] */
+static margen_status svg_text_content_element_get_computed_text_length(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    float result = 0;
+
+    status = margen_svg_text_content_element_get_computed_text_length(text, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_number("result", result);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.getEndPositionOfChar] */
+static margen_status svg_text_content_element_get_end_position_of_char(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* point = NULL;
+    float x = 0;
+
+    status = margen_svg_text_content_element_get_end_position_of_char(text, 0, &point);
+    if (status != MARGEN_OK)
+        goto done;
+    x = margen_svg_point_x(point);
+    show_number("x", x);
+    show_finished();
+
+done:
+    margen_svg_point_release(point);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.getExtentOfChar] */
+static margen_status svg_text_content_element_get_extent_of_char(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_rect* box = NULL;
+    float width = 0;
+
+    status = margen_svg_text_content_element_get_extent_of_char(text, 0, &box);
+    if (status != MARGEN_OK)
+        goto done;
+    width = margen_svg_rect_width(box);
+    show_number("width", width);
+    show_finished();
+
+done:
+    margen_svg_rect_release(box);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.getNumberOfChars] */
+static margen_status svg_text_content_element_get_number_of_chars(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    int32_t result = 0;
+
+    status = margen_svg_text_content_element_get_number_of_chars(text, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_whole("result", result);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.getRotationOfChar] */
+static margen_status svg_text_content_element_get_rotation_of_char(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    float angle = 0;
+
+    status = margen_svg_text_content_element_get_rotation_of_char(text, 0, &angle);
+    if (status != MARGEN_OK)
+        goto done;
+    show_number("angle", angle);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.getStartPositionOfChar] */
+static margen_status svg_text_content_element_get_start_position_of_char(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_point* point = NULL;
+    float x = 0;
+
+    status = margen_svg_text_content_element_get_start_position_of_char(text, 0, &point);
+    if (status != MARGEN_OK)
+        goto done;
+    x = margen_svg_point_x(point);
+    show_number("x", x);
+    show_finished();
+
+done:
+    margen_svg_point_release(point);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.getSubStringLength] */
+static margen_status svg_text_content_element_get_sub_string_length(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    float length = 0;
+
+    status = margen_svg_text_content_element_get_sub_string_length(text, 0, 2, &length);
+    if (status != MARGEN_OK)
+        goto done;
+    show_number("length", length);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.lengthAdjust] */
+static margen_status svg_text_content_element_length_adjust(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* length_adjust = NULL;
+
+    length_adjust = margen_svg_text_content_element_length_adjust(text);
+    show_object("length_adjust", "margen_svg_animated_enumeration", length_adjust != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(length_adjust);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.selectSubString] */
+static margen_status svg_text_content_element_select_sub_string(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_text_content_element_select_sub_string(text, 0, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextContentElement.textLength] */
+static margen_status svg_text_content_element_text_length(margen_svg_text_content_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* text_length = NULL;
+
+    text_length = margen_svg_text_content_element_text_length(text);
+    show_object("text_length", "margen_svg_animated_length", text_length != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(text_length);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPathElement.href] */
+static margen_status svg_text_path_element_href(margen_svg_text_path_element* text_path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_text_path_element_href(text_path);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPathElement.method] */
+static margen_status svg_text_path_element_method(margen_svg_text_path_element* text_path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* method = NULL;
+
+    method = margen_svg_text_path_element_method(text_path);
+    show_object("method", "margen_svg_animated_enumeration", method != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(method);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPathElement.side] */
+static margen_status svg_text_path_element_side(margen_svg_text_path_element* text_path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* side = NULL;
+
+    side = margen_svg_text_path_element_side(text_path);
+    show_object("side", "margen_svg_animated_enumeration", side != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(side);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPathElement.spacing] */
+static margen_status svg_text_path_element_spacing(margen_svg_text_path_element* text_path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_enumeration* spacing = NULL;
+
+    spacing = margen_svg_text_path_element_spacing(text_path);
+    show_object("spacing", "margen_svg_animated_enumeration", spacing != NULL);
+    show_finished();
+
+    margen_svg_animated_enumeration_release(spacing);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPathElement.startOffset] */
+static margen_status svg_text_path_element_start_offset(margen_svg_text_path_element* text_path)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* start_offset = NULL;
+
+    start_offset = margen_svg_text_path_element_start_offset(text_path);
+    show_object("start_offset", "margen_svg_animated_length", start_offset != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(start_offset);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPositioningElement.dx] */
+static margen_status svg_text_positioning_element_dx(margen_svg_text_positioning_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length_list* dx = NULL;
+
+    dx = margen_svg_text_positioning_element_dx(text);
+    show_object("dx", "margen_svg_animated_length_list", dx != NULL);
+    show_finished();
+
+    margen_svg_animated_length_list_release(dx);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPositioningElement.dy] */
+static margen_status svg_text_positioning_element_dy(margen_svg_text_positioning_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length_list* dy = NULL;
+
+    dy = margen_svg_text_positioning_element_dy(text);
+    show_object("dy", "margen_svg_animated_length_list", dy != NULL);
+    show_finished();
+
+    margen_svg_animated_length_list_release(dy);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPositioningElement.rotate] */
+static margen_status svg_text_positioning_element_rotate(margen_svg_text_positioning_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_number_list* rotate = NULL;
+
+    rotate = margen_svg_text_positioning_element_rotate(text);
+    show_object("rotate", "margen_svg_animated_number_list", rotate != NULL);
+    show_finished();
+
+    margen_svg_animated_number_list_release(rotate);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPositioningElement.x] */
+static margen_status svg_text_positioning_element_x(margen_svg_text_positioning_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length_list* x = NULL;
+
+    x = margen_svg_text_positioning_element_x(text);
+    show_object("x", "margen_svg_animated_length_list", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_list_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTextPositioningElement.y] */
+static margen_status svg_text_positioning_element_y(margen_svg_text_positioning_element* text)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length_list* y = NULL;
+
+    y = margen_svg_text_positioning_element_y(text);
+    show_object("y", "margen_svg_animated_length_list", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_list_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.angle] */
+static margen_status svg_transform_angle(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    float angle = 0;
+
+    angle = margen_svg_transform_angle(transform);
+    show_number("angle", angle);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.matrix] */
+static margen_status svg_transform_matrix(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_matrix* matrix = NULL;
+
+    matrix = margen_svg_transform_matrix(transform);
+    show_object("matrix", "margen_svg_matrix", matrix != NULL);
+    show_finished();
+
+    margen_svg_matrix_release(matrix);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.setMatrix] */
+static margen_status svg_transform_set_matrix(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_transform_set_matrix(transform, NULL);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.setRotate] */
+static margen_status svg_transform_set_rotate(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t kind = 0;
+
+    status = margen_svg_transform_set_rotate(transform, 90, 0, 0);
+    if (status != MARGEN_OK)
+        goto done;
+    kind = margen_svg_transform_type(transform);
+    show_whole("kind", kind);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.setScale] */
+static margen_status svg_transform_set_scale(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t kind = 0;
+
+    status = margen_svg_transform_set_scale(transform, 2, 2);
+    if (status != MARGEN_OK)
+        goto done;
+    kind = margen_svg_transform_type(transform);
+    show_whole("kind", kind);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.setSkewX] */
+static margen_status svg_transform_set_skew_x(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t kind = 0;
+
+    status = margen_svg_transform_set_skew_x(transform, 45);
+    if (status != MARGEN_OK)
+        goto done;
+    kind = margen_svg_transform_type(transform);
+    show_whole("kind", kind);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.setSkewY] */
+static margen_status svg_transform_set_skew_y(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t kind = 0;
+
+    status = margen_svg_transform_set_skew_y(transform, 45);
+    if (status != MARGEN_OK)
+        goto done;
+    kind = margen_svg_transform_type(transform);
+    show_whole("kind", kind);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.setTranslate] */
+static margen_status svg_transform_set_translate(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t kind = 0;
+
+    status = margen_svg_transform_set_translate(transform, 10, 20);
+    if (status != MARGEN_OK)
+        goto done;
+    kind = margen_svg_transform_type(transform);
+    show_whole("kind", kind);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransform.type] */
+static margen_status svg_transform_type(margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t type = 0;
+
+    type = margen_svg_transform_type(transform);
+    show_whole("type", type);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.appendItem] */
+static margen_status svg_transform_list_append_item(margen_svg_transform_list* transforms, margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* append_item_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_transform_list_append_item(transforms, transform, &append_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_transform_list_length(transforms);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_transform_release(append_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.clear] */
+static margen_status svg_transform_list_clear(margen_svg_transform_list* transforms)
+{
+    margen_status status = MARGEN_OK;
+
+    status = margen_svg_transform_list_clear(transforms);
+    if (status != MARGEN_OK)
+        goto done;
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.consolidate] */
+static margen_status svg_transform_list_consolidate(margen_svg_transform_list* transforms)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* result = NULL;
+
+    status = margen_svg_transform_list_consolidate(transforms, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_transform", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_transform_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.createSVGTransformFromMatrix] */
+static margen_status svg_transform_list_create_svg_transform_from_matrix(margen_svg_transform_list* transforms)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* result = NULL;
+
+    status = margen_svg_transform_list_create_svg_transform_from_matrix(transforms, NULL, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("result", "margen_svg_transform", result != NULL);
+    show_finished();
+
+done:
+    margen_svg_transform_release(result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.getItem] */
+static margen_status svg_transform_list_get_item(margen_svg_transform_list* transforms)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* first = NULL;
+    uint16_t value = 0;
+
+    status = margen_svg_transform_list_get_item(transforms, 0, &first);
+    if (status != MARGEN_OK)
+        goto done;
+    value = margen_svg_transform_type(first);
+    show_whole("value", value);
+    show_finished();
+
+done:
+    margen_svg_transform_release(first);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.initialize] */
+static margen_status svg_transform_list_initialize(margen_svg_transform_list* transforms, margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* initialize_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_transform_list_initialize(transforms, transform, &initialize_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_transform_list_length(transforms);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_transform_release(initialize_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.insertItemBefore] */
+static margen_status svg_transform_list_insert_item_before(margen_svg_transform_list* transforms, margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* insert_item_before_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_transform_list_insert_item_before(transforms, transform, 0, &insert_item_before_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_transform_list_length(transforms);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_transform_release(insert_item_before_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.length] */
+static margen_status svg_transform_list_length(margen_svg_transform_list* transforms)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t length = 0;
+
+    length = margen_svg_transform_list_length(transforms);
+    show_whole("length", length);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.numberOfItems] */
+static margen_status svg_transform_list_number_of_items(margen_svg_transform_list* transforms)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t number_of_items = 0;
+
+    number_of_items = margen_svg_transform_list_number_of_items(transforms);
+    show_whole("number_of_items", number_of_items);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.removeItem] */
+static margen_status svg_transform_list_remove_item(margen_svg_transform_list* transforms)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* old = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_transform_list_remove_item(transforms, 0, &old);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("old", "margen_svg_transform", old != NULL);
+    count = margen_svg_transform_list_length(transforms);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_transform_release(old);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.replaceItem] */
+static margen_status svg_transform_list_replace_item(margen_svg_transform_list* transforms, margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_transform* replace_item_result = NULL;
+    uint32_t count = 0;
+
+    status = margen_svg_transform_list_replace_item(transforms, transform, 0, &replace_item_result);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_transform_list_length(transforms);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    margen_svg_transform_release(replace_item_result);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGTransformList.setItem] */
+static margen_status svg_transform_list_set_item(margen_svg_transform_list* transforms, margen_svg_transform* transform)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t count = 0;
+
+    status = margen_svg_transform_list_set_item(transforms, 0, transform);
+    if (status != MARGEN_OK)
+        goto done;
+    count = margen_svg_transform_list_length(transforms);
+    show_whole("count", count);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example SVGUseElement.height] */
+static margen_status svg_use_element_height(margen_svg_use_element* use)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* height = NULL;
+
+    height = margen_svg_use_element_height(use);
+    show_object("height", "margen_svg_animated_length", height != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(height);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGUseElement.href] */
+static margen_status svg_use_element_href(margen_svg_use_element* use)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_string* href = NULL;
+
+    href = margen_svg_use_element_href(use);
+    show_object("href", "margen_svg_animated_string", href != NULL);
+    show_finished();
+
+    margen_svg_animated_string_release(href);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGUseElement.width] */
+static margen_status svg_use_element_width(margen_svg_use_element* use)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* width = NULL;
+
+    width = margen_svg_use_element_width(use);
+    show_object("width", "margen_svg_animated_length", width != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(width);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGUseElement.x] */
+static margen_status svg_use_element_x(margen_svg_use_element* use)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* x = NULL;
+
+    x = margen_svg_use_element_x(use);
+    show_object("x", "margen_svg_animated_length", x != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(x);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGUseElement.y] */
+static margen_status svg_use_element_y(margen_svg_use_element* use)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_length* y = NULL;
+
+    y = margen_svg_use_element_y(use);
+    show_object("y", "margen_svg_animated_length", y != NULL);
+    show_finished();
+
+    margen_svg_animated_length_release(y);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGViewElement.preserveAspectRatio] */
+static margen_status svg_view_element_preserve_aspect_ratio(margen_svg_view_element* view)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_preserve_aspect_ratio* preserve_aspect_ratio = NULL;
+
+    preserve_aspect_ratio = margen_svg_view_element_preserve_aspect_ratio(view);
+    show_object("preserve_aspect_ratio", "margen_svg_animated_preserve_aspect_ratio", preserve_aspect_ratio != NULL);
+    show_finished();
+
+    margen_svg_animated_preserve_aspect_ratio_release(preserve_aspect_ratio);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGViewElement.viewBox] */
+static margen_status svg_view_element_view_box(margen_svg_view_element* view)
+{
+    margen_status status = MARGEN_OK;
+    margen_svg_animated_rect* view_box = NULL;
+
+    view_box = margen_svg_view_element_view_box(view);
+    show_object("view_box", "margen_svg_animated_rect", view_box != NULL);
+    show_finished();
+
+    margen_svg_animated_rect_release(view_box);
+    return status;
+}
+/* [example end] */
+
+/* [example SVGViewElement.zoomAndPan] */
+static margen_status svg_view_element_zoom_and_pan(margen_svg_view_element* view)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t zoom_and_pan = 0;
+
+    zoom_and_pan = margen_svg_view_element_zoom_and_pan(view);
+    show_whole("zoom_and_pan", zoom_and_pan);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
 /* [example ScrollTimeline.axis] */
 static margen_status scroll_timeline_axis(margen_scroll_timeline* scroll_timeline)
 {
@@ -27034,6 +36982,8 @@ int main(void)
     end(document_release_events(margen_window_document(window)));
     begin("Document.replaceChildren", &window);
     end(document_replace_children(margen_window_document(window)));
+    begin("Document.rootElement", &window);
+    end(document_root_element(margen_window_document(window)));
     begin("Document.scripts", &window);
     end(document_scripts(margen_window_document(window)));
     begin("Document.scrollingElement", &window);
@@ -28696,6 +38646,1010 @@ int main(void)
     end(range_surround_contents(margen_window_document(window), make_range(window)));
     begin("Range.toString", &window);
     end(range_to_string(make_range(window)));
+    begin("SVGAElement.download", &window);
+    end(svg_a_element_download(make_svg_a_element(window)));
+    begin("SVGAElement.hash", &window);
+    end(svg_a_element_hash(make_svg_a_element(window)));
+    begin("SVGAElement.host", &window);
+    end(svg_a_element_host(make_svg_a_element(window)));
+    begin("SVGAElement.hostname", &window);
+    end(svg_a_element_hostname(make_svg_a_element(window)));
+    begin("SVGAElement.href", &window);
+    end(svg_a_element_href(make_svg_a_element(window)));
+    begin("SVGAElement.hreflang", &window);
+    end(svg_a_element_hreflang(make_svg_a_element(window)));
+    begin("SVGAElement.origin", &window);
+    end(svg_a_element_origin(make_svg_a_element(window)));
+    begin("SVGAElement.password", &window);
+    end(svg_a_element_password(make_svg_a_element(window)));
+    begin("SVGAElement.pathname", &window);
+    end(svg_a_element_pathname(make_svg_a_element(window)));
+    begin("SVGAElement.ping", &window);
+    end(svg_a_element_ping(make_svg_a_element(window)));
+    begin("SVGAElement.port", &window);
+    end(svg_a_element_port(make_svg_a_element(window)));
+    begin("SVGAElement.protocol", &window);
+    end(svg_a_element_protocol(make_svg_a_element(window)));
+    begin("SVGAElement.referrerPolicy", &window);
+    end(svg_a_element_referrer_policy(make_svg_a_element(window)));
+    begin("SVGAElement.rel", &window);
+    end(svg_a_element_rel(make_svg_a_element(window)));
+    begin("SVGAElement.relList", &window);
+    end(svg_a_element_rel_list(make_svg_a_element(window)));
+    begin("SVGAElement.search", &window);
+    end(svg_a_element_search(make_svg_a_element(window)));
+    begin("SVGAElement.target", &window);
+    end(svg_a_element_target(make_svg_a_element(window)));
+    begin("SVGAElement.type", &window);
+    end(svg_a_element_type(make_svg_a_element(window)));
+    begin("SVGAElement.username", &window);
+    end(svg_a_element_username(make_svg_a_element(window)));
+    begin("SVGAngle.convertToSpecifiedUnits", &window);
+    end(svg_angle_convert_to_specified_units(make_svg_angle(window)));
+    begin("SVGAngle.newValueSpecifiedUnits", &window);
+    end(svg_angle_new_value_specified_units(make_svg_angle(window)));
+    begin("SVGAngle.unitType", &window);
+    end(svg_angle_unit_type(make_svg_angle(window)));
+    begin("SVGAngle.value", &window);
+    end(svg_angle_value(make_svg_angle(window)));
+    begin("SVGAngle.valueAsString", &window);
+    end(svg_angle_value_as_string(make_svg_angle(window)));
+    begin("SVGAngle.valueInSpecifiedUnits", &window);
+    end(svg_angle_value_in_specified_units(make_svg_angle(window)));
+    begin("SVGAnimatedAngle.animVal", &window);
+    end(svg_animated_angle_anim_val(make_svg_animated_angle(window)));
+    begin("SVGAnimatedAngle.baseVal", &window);
+    end(svg_animated_angle_base_val(make_svg_animated_angle(window)));
+    begin("SVGAnimatedBoolean.animVal", &window);
+    end(svg_animated_boolean_anim_val(make_svg_animated_boolean(window)));
+    begin("SVGAnimatedBoolean.baseVal", &window);
+    end(svg_animated_boolean_base_val(make_svg_animated_boolean(window)));
+    begin("SVGAnimatedEnumeration.animVal", &window);
+    end(svg_animated_enumeration_anim_val(make_svg_animated_enumeration(window)));
+    begin("SVGAnimatedEnumeration.baseVal", &window);
+    end(svg_animated_enumeration_base_val(make_svg_animated_enumeration(window)));
+    begin("SVGAnimatedInteger.animVal", &window);
+    end(svg_animated_integer_anim_val(make_svg_animated_integer(window)));
+    begin("SVGAnimatedInteger.baseVal", &window);
+    end(svg_animated_integer_base_val(make_svg_animated_integer(window)));
+    begin("SVGAnimatedLength.animVal", &window);
+    end(svg_animated_length_anim_val(make_svg_animated_length(window)));
+    begin("SVGAnimatedLength.baseVal", &window);
+    end(svg_animated_length_base_val(make_svg_animated_length(window)));
+    begin("SVGAnimatedLengthList.animVal", &window);
+    end(svg_animated_length_list_anim_val(make_svg_animated_length_list(window)));
+    begin("SVGAnimatedLengthList.baseVal", &window);
+    end(svg_animated_length_list_base_val(make_svg_animated_length_list(window)));
+    begin("SVGAnimatedNumber.animVal", &window);
+    end(svg_animated_number_anim_val(make_svg_animated_number(window)));
+    begin("SVGAnimatedNumber.baseVal", &window);
+    end(svg_animated_number_base_val(make_svg_animated_number(window)));
+    begin("SVGAnimatedNumberList.animVal", &window);
+    end(svg_animated_number_list_anim_val(make_svg_animated_number_list(window)));
+    begin("SVGAnimatedNumberList.baseVal", &window);
+    end(svg_animated_number_list_base_val(make_svg_animated_number_list(window)));
+    begin("SVGAnimatedPreserveAspectRatio.animVal", &window);
+    end(svg_animated_preserve_aspect_ratio_anim_val(make_svg_animated_preserve_aspect_ratio(window)));
+    begin("SVGAnimatedPreserveAspectRatio.baseVal", &window);
+    end(svg_animated_preserve_aspect_ratio_base_val(make_svg_animated_preserve_aspect_ratio(window)));
+    begin("SVGAnimatedRect.animVal", &window);
+    end(svg_animated_rect_anim_val(make_svg_animated_rect(window)));
+    begin("SVGAnimatedRect.baseVal", &window);
+    end(svg_animated_rect_base_val(make_svg_animated_rect(window)));
+    begin("SVGAnimatedString.animVal", &window);
+    end(svg_animated_string_anim_val(make_svg_animated_string(window)));
+    begin("SVGAnimatedString.baseVal", &window);
+    end(svg_animated_string_base_val(make_svg_animated_string(window)));
+    begin("SVGAnimatedTransformList.animVal", &window);
+    end(svg_animated_transform_list_anim_val(make_svg_animated_transform_list(window)));
+    begin("SVGAnimatedTransformList.baseVal", &window);
+    end(svg_animated_transform_list_base_val(make_svg_animated_transform_list(window)));
+    begin("SVGAnimationElement.requiredExtensions", &window);
+    end(svg_animation_element_required_extensions(make_svg_animation_element(window)));
+    begin("SVGAnimationElement.systemLanguage", &window);
+    end(svg_animation_element_system_language(make_svg_animation_element(window)));
+    begin("SVGAnimationElement.targetElement", &window);
+    end(svg_animation_element_target_element(make_svg_animation_element(window)));
+    begin("SVGCircleElement.cx", &window);
+    end(svg_circle_element_cx(make_svg_circle_element(window)));
+    begin("SVGCircleElement.cy", &window);
+    end(svg_circle_element_cy(make_svg_circle_element(window)));
+    begin("SVGCircleElement.r", &window);
+    end(svg_circle_element_r(make_svg_circle_element(window)));
+    begin("SVGClipPathElement.clipPathUnits", &window);
+    end(svg_clip_path_element_clip_path_units(make_svg_clip_path_element(window)));
+    begin("SVGClipPathElement.transform", &window);
+    end(svg_clip_path_element_transform(make_svg_clip_path_element(window)));
+    begin("SVGComponentTransferFunctionElement.amplitude", &window);
+    end(svg_component_transfer_function_element_amplitude(make_svg_component_transfer_function_element(window)));
+    begin("SVGComponentTransferFunctionElement.exponent", &window);
+    end(svg_component_transfer_function_element_exponent(make_svg_component_transfer_function_element(window)));
+    begin("SVGComponentTransferFunctionElement.intercept", &window);
+    end(svg_component_transfer_function_element_intercept(make_svg_component_transfer_function_element(window)));
+    begin("SVGComponentTransferFunctionElement.offset", &window);
+    end(svg_component_transfer_function_element_offset(make_svg_component_transfer_function_element(window)));
+    begin("SVGComponentTransferFunctionElement.slope", &window);
+    end(svg_component_transfer_function_element_slope(make_svg_component_transfer_function_element(window)));
+    begin("SVGComponentTransferFunctionElement.tableValues", &window);
+    end(svg_component_transfer_function_element_table_values(make_svg_component_transfer_function_element(window)));
+    begin("SVGComponentTransferFunctionElement.type", &window);
+    end(svg_component_transfer_function_element_type(make_svg_component_transfer_function_element(window)));
+    begin("SVGElement.autofocus", &window);
+    end(svg_element_autofocus(make_svg_element(window)));
+    begin("SVGElement.blur", &window);
+    end(svg_element_blur(make_svg_element(window)));
+    begin("SVGElement.className", &window);
+    end(svg_element_class_name(make_svg_element(window)));
+    begin("SVGElement.dataset", &window);
+    end(svg_element_dataset(make_svg_element(window)));
+    begin("SVGElement.focus", &window);
+    end(svg_element_focus(make_svg_element(window)));
+    begin("SVGElement.nonce", &window);
+    end(svg_element_nonce(make_svg_element(window)));
+    begin("SVGElement.ownerSVGElement", &window);
+    end(svg_element_owner_svg_element(make_svg_element(window)));
+    begin("SVGElement.style", &window);
+    end(svg_element_style(make_svg_element(window)));
+    begin("SVGElement.tabIndex", &window);
+    end(svg_element_tab_index(make_svg_element(window)));
+    begin("SVGElement.viewportElement", &window);
+    end(svg_element_viewport_element(make_svg_element(window)));
+    begin("SVGEllipseElement.cx", &window);
+    end(svg_ellipse_element_cx(make_svg_ellipse_element(window)));
+    begin("SVGEllipseElement.cy", &window);
+    end(svg_ellipse_element_cy(make_svg_ellipse_element(window)));
+    begin("SVGEllipseElement.rx", &window);
+    end(svg_ellipse_element_rx(make_svg_ellipse_element(window)));
+    begin("SVGEllipseElement.ry", &window);
+    end(svg_ellipse_element_ry(make_svg_ellipse_element(window)));
+    begin("SVGFEBlendElement.height", &window);
+    end(svg_fe_blend_element_height(make_svg_fe_blend_element(window)));
+    begin("SVGFEBlendElement.in1", &window);
+    end(svg_fe_blend_element_in1(make_svg_fe_blend_element(window)));
+    begin("SVGFEBlendElement.in2", &window);
+    end(svg_fe_blend_element_in2(make_svg_fe_blend_element(window)));
+    begin("SVGFEBlendElement.mode", &window);
+    end(svg_fe_blend_element_mode(make_svg_fe_blend_element(window)));
+    begin("SVGFEBlendElement.result", &window);
+    end(svg_fe_blend_element_result(make_svg_fe_blend_element(window)));
+    begin("SVGFEBlendElement.width", &window);
+    end(svg_fe_blend_element_width(make_svg_fe_blend_element(window)));
+    begin("SVGFEBlendElement.x", &window);
+    end(svg_fe_blend_element_x(make_svg_fe_blend_element(window)));
+    begin("SVGFEBlendElement.y", &window);
+    end(svg_fe_blend_element_y(make_svg_fe_blend_element(window)));
+    begin("SVGFEColorMatrixElement.height", &window);
+    end(svg_fe_color_matrix_element_height(make_svg_fe_color_matrix_element(window)));
+    begin("SVGFEColorMatrixElement.in1", &window);
+    end(svg_fe_color_matrix_element_in1(make_svg_fe_color_matrix_element(window)));
+    begin("SVGFEColorMatrixElement.result", &window);
+    end(svg_fe_color_matrix_element_result(make_svg_fe_color_matrix_element(window)));
+    begin("SVGFEColorMatrixElement.type", &window);
+    end(svg_fe_color_matrix_element_type(make_svg_fe_color_matrix_element(window)));
+    begin("SVGFEColorMatrixElement.values", &window);
+    end(svg_fe_color_matrix_element_values(make_svg_fe_color_matrix_element(window)));
+    begin("SVGFEColorMatrixElement.width", &window);
+    end(svg_fe_color_matrix_element_width(make_svg_fe_color_matrix_element(window)));
+    begin("SVGFEColorMatrixElement.x", &window);
+    end(svg_fe_color_matrix_element_x(make_svg_fe_color_matrix_element(window)));
+    begin("SVGFEColorMatrixElement.y", &window);
+    end(svg_fe_color_matrix_element_y(make_svg_fe_color_matrix_element(window)));
+    begin("SVGFEComponentTransferElement.height", &window);
+    end(svg_fe_component_transfer_element_height(make_svg_fe_component_transfer_element(window)));
+    begin("SVGFEComponentTransferElement.in1", &window);
+    end(svg_fe_component_transfer_element_in1(make_svg_fe_component_transfer_element(window)));
+    begin("SVGFEComponentTransferElement.result", &window);
+    end(svg_fe_component_transfer_element_result(make_svg_fe_component_transfer_element(window)));
+    begin("SVGFEComponentTransferElement.width", &window);
+    end(svg_fe_component_transfer_element_width(make_svg_fe_component_transfer_element(window)));
+    begin("SVGFEComponentTransferElement.x", &window);
+    end(svg_fe_component_transfer_element_x(make_svg_fe_component_transfer_element(window)));
+    begin("SVGFEComponentTransferElement.y", &window);
+    end(svg_fe_component_transfer_element_y(make_svg_fe_component_transfer_element(window)));
+    begin("SVGFECompositeElement.height", &window);
+    end(svg_fe_composite_element_height(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.in1", &window);
+    end(svg_fe_composite_element_in1(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.in2", &window);
+    end(svg_fe_composite_element_in2(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.k1", &window);
+    end(svg_fe_composite_element_k1(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.k2", &window);
+    end(svg_fe_composite_element_k2(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.k3", &window);
+    end(svg_fe_composite_element_k3(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.k4", &window);
+    end(svg_fe_composite_element_k4(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.operator", &window);
+    end(svg_fe_composite_element_operator(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.result", &window);
+    end(svg_fe_composite_element_result(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.width", &window);
+    end(svg_fe_composite_element_width(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.x", &window);
+    end(svg_fe_composite_element_x(make_svg_fe_composite_element(window)));
+    begin("SVGFECompositeElement.y", &window);
+    end(svg_fe_composite_element_y(make_svg_fe_composite_element(window)));
+    begin("SVGFEConvolveMatrixElement.bias", &window);
+    end(svg_fe_convolve_matrix_element_bias(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.divisor", &window);
+    end(svg_fe_convolve_matrix_element_divisor(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.edgeMode", &window);
+    end(svg_fe_convolve_matrix_element_edge_mode(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.height", &window);
+    end(svg_fe_convolve_matrix_element_height(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.in1", &window);
+    end(svg_fe_convolve_matrix_element_in1(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.kernelMatrix", &window);
+    end(svg_fe_convolve_matrix_element_kernel_matrix(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.kernelUnitLengthX", &window);
+    end(svg_fe_convolve_matrix_element_kernel_unit_length_x(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.kernelUnitLengthY", &window);
+    end(svg_fe_convolve_matrix_element_kernel_unit_length_y(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.orderX", &window);
+    end(svg_fe_convolve_matrix_element_order_x(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.orderY", &window);
+    end(svg_fe_convolve_matrix_element_order_y(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.preserveAlpha", &window);
+    end(svg_fe_convolve_matrix_element_preserve_alpha(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.result", &window);
+    end(svg_fe_convolve_matrix_element_result(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.targetX", &window);
+    end(svg_fe_convolve_matrix_element_target_x(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.targetY", &window);
+    end(svg_fe_convolve_matrix_element_target_y(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.width", &window);
+    end(svg_fe_convolve_matrix_element_width(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.x", &window);
+    end(svg_fe_convolve_matrix_element_x(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEConvolveMatrixElement.y", &window);
+    end(svg_fe_convolve_matrix_element_y(make_svg_fe_convolve_matrix_element(window)));
+    begin("SVGFEDiffuseLightingElement.diffuseConstant", &window);
+    end(svg_fe_diffuse_lighting_element_diffuse_constant(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.height", &window);
+    end(svg_fe_diffuse_lighting_element_height(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.in1", &window);
+    end(svg_fe_diffuse_lighting_element_in1(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.kernelUnitLengthX", &window);
+    end(svg_fe_diffuse_lighting_element_kernel_unit_length_x(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.kernelUnitLengthY", &window);
+    end(svg_fe_diffuse_lighting_element_kernel_unit_length_y(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.result", &window);
+    end(svg_fe_diffuse_lighting_element_result(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.surfaceScale", &window);
+    end(svg_fe_diffuse_lighting_element_surface_scale(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.width", &window);
+    end(svg_fe_diffuse_lighting_element_width(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.x", &window);
+    end(svg_fe_diffuse_lighting_element_x(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDiffuseLightingElement.y", &window);
+    end(svg_fe_diffuse_lighting_element_y(make_svg_fe_diffuse_lighting_element(window)));
+    begin("SVGFEDisplacementMapElement.height", &window);
+    end(svg_fe_displacement_map_element_height(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.in1", &window);
+    end(svg_fe_displacement_map_element_in1(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.in2", &window);
+    end(svg_fe_displacement_map_element_in2(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.result", &window);
+    end(svg_fe_displacement_map_element_result(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.scale", &window);
+    end(svg_fe_displacement_map_element_scale(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.width", &window);
+    end(svg_fe_displacement_map_element_width(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.x", &window);
+    end(svg_fe_displacement_map_element_x(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.xChannelSelector", &window);
+    end(svg_fe_displacement_map_element_x_channel_selector(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.y", &window);
+    end(svg_fe_displacement_map_element_y(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDisplacementMapElement.yChannelSelector", &window);
+    end(svg_fe_displacement_map_element_y_channel_selector(make_svg_fe_displacement_map_element(window)));
+    begin("SVGFEDistantLightElement.azimuth", &window);
+    end(svg_fe_distant_light_element_azimuth(make_svg_fe_distant_light_element(window)));
+    begin("SVGFEDistantLightElement.elevation", &window);
+    end(svg_fe_distant_light_element_elevation(make_svg_fe_distant_light_element(window)));
+    begin("SVGFEDropShadowElement.dx", &window);
+    end(svg_fe_drop_shadow_element_dx(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.dy", &window);
+    end(svg_fe_drop_shadow_element_dy(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.height", &window);
+    end(svg_fe_drop_shadow_element_height(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.in1", &window);
+    end(svg_fe_drop_shadow_element_in1(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.result", &window);
+    end(svg_fe_drop_shadow_element_result(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.setStdDeviation", &window);
+    end(svg_fe_drop_shadow_element_set_std_deviation(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.stdDeviationX", &window);
+    end(svg_fe_drop_shadow_element_std_deviation_x(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.stdDeviationY", &window);
+    end(svg_fe_drop_shadow_element_std_deviation_y(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.width", &window);
+    end(svg_fe_drop_shadow_element_width(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.x", &window);
+    end(svg_fe_drop_shadow_element_x(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEDropShadowElement.y", &window);
+    end(svg_fe_drop_shadow_element_y(make_svg_fe_drop_shadow_element(window)));
+    begin("SVGFEFloodElement.height", &window);
+    end(svg_fe_flood_element_height(make_svg_fe_flood_element(window)));
+    begin("SVGFEFloodElement.result", &window);
+    end(svg_fe_flood_element_result(make_svg_fe_flood_element(window)));
+    begin("SVGFEFloodElement.width", &window);
+    end(svg_fe_flood_element_width(make_svg_fe_flood_element(window)));
+    begin("SVGFEFloodElement.x", &window);
+    end(svg_fe_flood_element_x(make_svg_fe_flood_element(window)));
+    begin("SVGFEFloodElement.y", &window);
+    end(svg_fe_flood_element_y(make_svg_fe_flood_element(window)));
+    begin("SVGFEGaussianBlurElement.edgeMode", &window);
+    end(svg_fe_gaussian_blur_element_edge_mode(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.height", &window);
+    end(svg_fe_gaussian_blur_element_height(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.in1", &window);
+    end(svg_fe_gaussian_blur_element_in1(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.result", &window);
+    end(svg_fe_gaussian_blur_element_result(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.setStdDeviation", &window);
+    end(svg_fe_gaussian_blur_element_set_std_deviation(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.stdDeviationX", &window);
+    end(svg_fe_gaussian_blur_element_std_deviation_x(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.stdDeviationY", &window);
+    end(svg_fe_gaussian_blur_element_std_deviation_y(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.width", &window);
+    end(svg_fe_gaussian_blur_element_width(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.x", &window);
+    end(svg_fe_gaussian_blur_element_x(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEGaussianBlurElement.y", &window);
+    end(svg_fe_gaussian_blur_element_y(make_svg_fe_gaussian_blur_element(window)));
+    begin("SVGFEImageElement.height", &window);
+    end(svg_fe_image_element_height(make_svg_fe_image_element(window)));
+    begin("SVGFEImageElement.href", &window);
+    end(svg_fe_image_element_href(make_svg_fe_image_element(window)));
+    begin("SVGFEImageElement.preserveAspectRatio", &window);
+    end(svg_fe_image_element_preserve_aspect_ratio(make_svg_fe_image_element(window)));
+    begin("SVGFEImageElement.result", &window);
+    end(svg_fe_image_element_result(make_svg_fe_image_element(window)));
+    begin("SVGFEImageElement.width", &window);
+    end(svg_fe_image_element_width(make_svg_fe_image_element(window)));
+    begin("SVGFEImageElement.x", &window);
+    end(svg_fe_image_element_x(make_svg_fe_image_element(window)));
+    begin("SVGFEImageElement.y", &window);
+    end(svg_fe_image_element_y(make_svg_fe_image_element(window)));
+    begin("SVGFEMergeElement.height", &window);
+    end(svg_fe_merge_element_height(make_svg_fe_merge_element(window)));
+    begin("SVGFEMergeElement.result", &window);
+    end(svg_fe_merge_element_result(make_svg_fe_merge_element(window)));
+    begin("SVGFEMergeElement.width", &window);
+    end(svg_fe_merge_element_width(make_svg_fe_merge_element(window)));
+    begin("SVGFEMergeElement.x", &window);
+    end(svg_fe_merge_element_x(make_svg_fe_merge_element(window)));
+    begin("SVGFEMergeElement.y", &window);
+    end(svg_fe_merge_element_y(make_svg_fe_merge_element(window)));
+    begin("SVGFEMergeNodeElement.in1", &window);
+    end(svg_fe_merge_node_element_in1(make_svg_fe_merge_node_element(window)));
+    begin("SVGFEMorphologyElement.height", &window);
+    end(svg_fe_morphology_element_height(make_svg_fe_morphology_element(window)));
+    begin("SVGFEMorphologyElement.in1", &window);
+    end(svg_fe_morphology_element_in1(make_svg_fe_morphology_element(window)));
+    begin("SVGFEMorphologyElement.operator", &window);
+    end(svg_fe_morphology_element_operator(make_svg_fe_morphology_element(window)));
+    begin("SVGFEMorphologyElement.radiusX", &window);
+    end(svg_fe_morphology_element_radius_x(make_svg_fe_morphology_element(window)));
+    begin("SVGFEMorphologyElement.radiusY", &window);
+    end(svg_fe_morphology_element_radius_y(make_svg_fe_morphology_element(window)));
+    begin("SVGFEMorphologyElement.result", &window);
+    end(svg_fe_morphology_element_result(make_svg_fe_morphology_element(window)));
+    begin("SVGFEMorphologyElement.width", &window);
+    end(svg_fe_morphology_element_width(make_svg_fe_morphology_element(window)));
+    begin("SVGFEMorphologyElement.x", &window);
+    end(svg_fe_morphology_element_x(make_svg_fe_morphology_element(window)));
+    begin("SVGFEMorphologyElement.y", &window);
+    end(svg_fe_morphology_element_y(make_svg_fe_morphology_element(window)));
+    begin("SVGFEOffsetElement.dx", &window);
+    end(svg_fe_offset_element_dx(make_svg_fe_offset_element(window)));
+    begin("SVGFEOffsetElement.dy", &window);
+    end(svg_fe_offset_element_dy(make_svg_fe_offset_element(window)));
+    begin("SVGFEOffsetElement.height", &window);
+    end(svg_fe_offset_element_height(make_svg_fe_offset_element(window)));
+    begin("SVGFEOffsetElement.in1", &window);
+    end(svg_fe_offset_element_in1(make_svg_fe_offset_element(window)));
+    begin("SVGFEOffsetElement.result", &window);
+    end(svg_fe_offset_element_result(make_svg_fe_offset_element(window)));
+    begin("SVGFEOffsetElement.width", &window);
+    end(svg_fe_offset_element_width(make_svg_fe_offset_element(window)));
+    begin("SVGFEOffsetElement.x", &window);
+    end(svg_fe_offset_element_x(make_svg_fe_offset_element(window)));
+    begin("SVGFEOffsetElement.y", &window);
+    end(svg_fe_offset_element_y(make_svg_fe_offset_element(window)));
+    begin("SVGFEPointLightElement.x", &window);
+    end(svg_fe_point_light_element_x(make_svg_fe_point_light_element(window)));
+    begin("SVGFEPointLightElement.y", &window);
+    end(svg_fe_point_light_element_y(make_svg_fe_point_light_element(window)));
+    begin("SVGFEPointLightElement.z", &window);
+    end(svg_fe_point_light_element_z(make_svg_fe_point_light_element(window)));
+    begin("SVGFESpecularLightingElement.height", &window);
+    end(svg_fe_specular_lighting_element_height(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.in1", &window);
+    end(svg_fe_specular_lighting_element_in1(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.kernelUnitLengthX", &window);
+    end(svg_fe_specular_lighting_element_kernel_unit_length_x(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.kernelUnitLengthY", &window);
+    end(svg_fe_specular_lighting_element_kernel_unit_length_y(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.result", &window);
+    end(svg_fe_specular_lighting_element_result(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.specularConstant", &window);
+    end(svg_fe_specular_lighting_element_specular_constant(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.specularExponent", &window);
+    end(svg_fe_specular_lighting_element_specular_exponent(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.surfaceScale", &window);
+    end(svg_fe_specular_lighting_element_surface_scale(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.width", &window);
+    end(svg_fe_specular_lighting_element_width(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.x", &window);
+    end(svg_fe_specular_lighting_element_x(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpecularLightingElement.y", &window);
+    end(svg_fe_specular_lighting_element_y(make_svg_fe_specular_lighting_element(window)));
+    begin("SVGFESpotLightElement.limitingConeAngle", &window);
+    end(svg_fe_spot_light_element_limiting_cone_angle(make_svg_fe_spot_light_element(window)));
+    begin("SVGFESpotLightElement.pointsAtX", &window);
+    end(svg_fe_spot_light_element_points_at_x(make_svg_fe_spot_light_element(window)));
+    begin("SVGFESpotLightElement.pointsAtY", &window);
+    end(svg_fe_spot_light_element_points_at_y(make_svg_fe_spot_light_element(window)));
+    begin("SVGFESpotLightElement.pointsAtZ", &window);
+    end(svg_fe_spot_light_element_points_at_z(make_svg_fe_spot_light_element(window)));
+    begin("SVGFESpotLightElement.specularExponent", &window);
+    end(svg_fe_spot_light_element_specular_exponent(make_svg_fe_spot_light_element(window)));
+    begin("SVGFESpotLightElement.x", &window);
+    end(svg_fe_spot_light_element_x(make_svg_fe_spot_light_element(window)));
+    begin("SVGFESpotLightElement.y", &window);
+    end(svg_fe_spot_light_element_y(make_svg_fe_spot_light_element(window)));
+    begin("SVGFESpotLightElement.z", &window);
+    end(svg_fe_spot_light_element_z(make_svg_fe_spot_light_element(window)));
+    begin("SVGFETileElement.height", &window);
+    end(svg_fe_tile_element_height(make_svg_fe_tile_element(window)));
+    begin("SVGFETileElement.in1", &window);
+    end(svg_fe_tile_element_in1(make_svg_fe_tile_element(window)));
+    begin("SVGFETileElement.result", &window);
+    end(svg_fe_tile_element_result(make_svg_fe_tile_element(window)));
+    begin("SVGFETileElement.width", &window);
+    end(svg_fe_tile_element_width(make_svg_fe_tile_element(window)));
+    begin("SVGFETileElement.x", &window);
+    end(svg_fe_tile_element_x(make_svg_fe_tile_element(window)));
+    begin("SVGFETileElement.y", &window);
+    end(svg_fe_tile_element_y(make_svg_fe_tile_element(window)));
+    begin("SVGFETurbulenceElement.baseFrequencyX", &window);
+    end(svg_fe_turbulence_element_base_frequency_x(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.baseFrequencyY", &window);
+    end(svg_fe_turbulence_element_base_frequency_y(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.height", &window);
+    end(svg_fe_turbulence_element_height(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.numOctaves", &window);
+    end(svg_fe_turbulence_element_num_octaves(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.result", &window);
+    end(svg_fe_turbulence_element_result(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.seed", &window);
+    end(svg_fe_turbulence_element_seed(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.stitchTiles", &window);
+    end(svg_fe_turbulence_element_stitch_tiles(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.type", &window);
+    end(svg_fe_turbulence_element_type(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.width", &window);
+    end(svg_fe_turbulence_element_width(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.x", &window);
+    end(svg_fe_turbulence_element_x(make_svg_fe_turbulence_element(window)));
+    begin("SVGFETurbulenceElement.y", &window);
+    end(svg_fe_turbulence_element_y(make_svg_fe_turbulence_element(window)));
+    begin("SVGFilterElement.filterUnits", &window);
+    end(svg_filter_element_filter_units(make_svg_filter_element(window)));
+    begin("SVGFilterElement.height", &window);
+    end(svg_filter_element_height(make_svg_filter_element(window)));
+    begin("SVGFilterElement.href", &window);
+    end(svg_filter_element_href(make_svg_filter_element(window)));
+    begin("SVGFilterElement.primitiveUnits", &window);
+    end(svg_filter_element_primitive_units(make_svg_filter_element(window)));
+    begin("SVGFilterElement.width", &window);
+    end(svg_filter_element_width(make_svg_filter_element(window)));
+    begin("SVGFilterElement.x", &window);
+    end(svg_filter_element_x(make_svg_filter_element(window)));
+    begin("SVGFilterElement.y", &window);
+    end(svg_filter_element_y(make_svg_filter_element(window)));
+    begin("SVGForeignObjectElement.height", &window);
+    end(svg_foreign_object_element_height(make_svg_foreign_object_element(window)));
+    begin("SVGForeignObjectElement.width", &window);
+    end(svg_foreign_object_element_width(make_svg_foreign_object_element(window)));
+    begin("SVGForeignObjectElement.x", &window);
+    end(svg_foreign_object_element_x(make_svg_foreign_object_element(window)));
+    begin("SVGForeignObjectElement.y", &window);
+    end(svg_foreign_object_element_y(make_svg_foreign_object_element(window)));
+    begin("SVGGeometryElement.getPointAtLength", &window);
+    end(svg_geometry_element_get_point_at_length(make_svg_geometry_element(window)));
+    begin("SVGGeometryElement.getTotalLength", &window);
+    end(svg_geometry_element_get_total_length(make_svg_geometry_element(window)));
+    begin("SVGGeometryElement.isPointInFill", &window);
+    end(svg_geometry_element_is_point_in_fill(make_svg_geometry_element(window)));
+    begin("SVGGeometryElement.isPointInStroke", &window);
+    end(svg_geometry_element_is_point_in_stroke(make_svg_geometry_element(window)));
+    begin("SVGGeometryElement.pathLength", &window);
+    end(svg_geometry_element_path_length(make_svg_geometry_element(window)));
+    begin("SVGGradientElement.gradientTransform", &window);
+    end(svg_gradient_element_gradient_transform(make_svg_gradient_element(window)));
+    begin("SVGGradientElement.gradientUnits", &window);
+    end(svg_gradient_element_gradient_units(make_svg_gradient_element(window)));
+    begin("SVGGradientElement.href", &window);
+    end(svg_gradient_element_href(make_svg_gradient_element(window)));
+    begin("SVGGradientElement.spreadMethod", &window);
+    end(svg_gradient_element_spread_method(make_svg_gradient_element(window)));
+    begin("SVGGraphicsElement.getBBox", &window);
+    end(svg_graphics_element_get_bbox(make_svg_graphics_element(window)));
+    begin("SVGGraphicsElement.getCTM", &window);
+    end(svg_graphics_element_get_ctm(make_svg_graphics_element(window)));
+    begin("SVGGraphicsElement.getScreenCTM", &window);
+    end(svg_graphics_element_get_screen_ctm(make_svg_graphics_element(window)));
+    begin("SVGGraphicsElement.requiredExtensions", &window);
+    end(svg_graphics_element_required_extensions(make_svg_graphics_element(window)));
+    begin("SVGGraphicsElement.systemLanguage", &window);
+    end(svg_graphics_element_system_language(make_svg_graphics_element(window)));
+    begin("SVGGraphicsElement.transform", &window);
+    end(svg_graphics_element_transform(make_svg_graphics_element(window)));
+    begin("SVGImageElement.crossOrigin", &window);
+    end(svg_image_element_cross_origin(make_svg_image_element(window)));
+    begin("SVGImageElement.fetchPriority", &window);
+    end(svg_image_element_fetch_priority(make_svg_image_element(window)));
+    begin("SVGImageElement.height", &window);
+    end(svg_image_element_height(make_svg_image_element(window)));
+    begin("SVGImageElement.href", &window);
+    end(svg_image_element_href(make_svg_image_element(window)));
+    begin("SVGImageElement.preserveAspectRatio", &window);
+    end(svg_image_element_preserve_aspect_ratio(make_svg_image_element(window)));
+    begin("SVGImageElement.referrerPolicy", &window);
+    end(svg_image_element_referrer_policy(make_svg_image_element(window)));
+    begin("SVGImageElement.width", &window);
+    end(svg_image_element_width(make_svg_image_element(window)));
+    begin("SVGImageElement.x", &window);
+    end(svg_image_element_x(make_svg_image_element(window)));
+    begin("SVGImageElement.y", &window);
+    end(svg_image_element_y(make_svg_image_element(window)));
+    begin("SVGLength.convertToSpecifiedUnits", &window);
+    end(svg_length_convert_to_specified_units(make_svg_length(window)));
+    begin("SVGLength.newValueSpecifiedUnits", &window);
+    end(svg_length_new_value_specified_units(make_svg_length(window)));
+    begin("SVGLength.unitType", &window);
+    end(svg_length_unit_type(make_svg_length(window)));
+    begin("SVGLength.value", &window);
+    end(svg_length_value(make_svg_length(window)));
+    begin("SVGLength.valueAsString", &window);
+    end(svg_length_value_as_string(make_svg_length(window)));
+    begin("SVGLength.valueInSpecifiedUnits", &window);
+    end(svg_length_value_in_specified_units(make_svg_length(window)));
+    begin("SVGLengthList.appendItem", &window);
+    end(svg_length_list_append_item(make_svg_length_list(window), make_svg_length(window)));
+    begin("SVGLengthList.clear", &window);
+    end(svg_length_list_clear(make_svg_length_list(window)));
+    begin("SVGLengthList.getItem", &window);
+    end(svg_length_list_get_item(make_svg_length_list(window)));
+    begin("SVGLengthList.initialize", &window);
+    end(svg_length_list_initialize(make_svg_length_list(window), make_svg_length(window)));
+    begin("SVGLengthList.insertItemBefore", &window);
+    end(svg_length_list_insert_item_before(make_svg_length_list(window), make_svg_length(window)));
+    begin("SVGLengthList.length", &window);
+    end(svg_length_list_length(make_svg_length_list(window)));
+    begin("SVGLengthList.numberOfItems", &window);
+    end(svg_length_list_number_of_items(make_svg_length_list(window)));
+    begin("SVGLengthList.removeItem", &window);
+    end(svg_length_list_remove_item(make_svg_length_list(window)));
+    begin("SVGLengthList.replaceItem", &window);
+    end(svg_length_list_replace_item(make_svg_length_list(window), make_svg_length(window)));
+    begin("SVGLengthList.setItem", &window);
+    end(svg_length_list_set_item(make_svg_length_list(window), make_svg_length(window)));
+    begin("SVGLineElement.x1", &window);
+    end(svg_line_element_x1(make_svg_line_element(window)));
+    begin("SVGLineElement.x2", &window);
+    end(svg_line_element_x2(make_svg_line_element(window)));
+    begin("SVGLineElement.y1", &window);
+    end(svg_line_element_y1(make_svg_line_element(window)));
+    begin("SVGLineElement.y2", &window);
+    end(svg_line_element_y2(make_svg_line_element(window)));
+    begin("SVGLinearGradientElement.x1", &window);
+    end(svg_linear_gradient_element_x1(make_svg_linear_gradient_element(window)));
+    begin("SVGLinearGradientElement.x2", &window);
+    end(svg_linear_gradient_element_x2(make_svg_linear_gradient_element(window)));
+    begin("SVGLinearGradientElement.y1", &window);
+    end(svg_linear_gradient_element_y1(make_svg_linear_gradient_element(window)));
+    begin("SVGLinearGradientElement.y2", &window);
+    end(svg_linear_gradient_element_y2(make_svg_linear_gradient_element(window)));
+    begin("SVGMPathElement.href", &window);
+    end(svg_mpath_element_href(make_svg_mpath_element(window)));
+    begin("SVGMarkerElement.markerHeight", &window);
+    end(svg_marker_element_marker_height(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.markerUnits", &window);
+    end(svg_marker_element_marker_units(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.markerWidth", &window);
+    end(svg_marker_element_marker_width(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.orient", &window);
+    end(svg_marker_element_orient(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.orientAngle", &window);
+    end(svg_marker_element_orient_angle(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.orientType", &window);
+    end(svg_marker_element_orient_type(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.preserveAspectRatio", &window);
+    end(svg_marker_element_preserve_aspect_ratio(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.refX", &window);
+    end(svg_marker_element_ref_x(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.refY", &window);
+    end(svg_marker_element_ref_y(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.setOrientToAngle", &window);
+    end(svg_marker_element_set_orient_to_angle(make_svg_marker_element(window), make_svg_angle(window)));
+    begin("SVGMarkerElement.setOrientToAuto", &window);
+    end(svg_marker_element_set_orient_to_auto(make_svg_marker_element(window)));
+    begin("SVGMarkerElement.viewBox", &window);
+    end(svg_marker_element_view_box(make_svg_marker_element(window)));
+    begin("SVGMaskElement.height", &window);
+    end(svg_mask_element_height(make_svg_mask_element(window)));
+    begin("SVGMaskElement.maskContentUnits", &window);
+    end(svg_mask_element_mask_content_units(make_svg_mask_element(window)));
+    begin("SVGMaskElement.maskUnits", &window);
+    end(svg_mask_element_mask_units(make_svg_mask_element(window)));
+    begin("SVGMaskElement.requiredExtensions", &window);
+    end(svg_mask_element_required_extensions(make_svg_mask_element(window)));
+    begin("SVGMaskElement.systemLanguage", &window);
+    end(svg_mask_element_system_language(make_svg_mask_element(window)));
+    begin("SVGMaskElement.width", &window);
+    end(svg_mask_element_width(make_svg_mask_element(window)));
+    begin("SVGMaskElement.x", &window);
+    end(svg_mask_element_x(make_svg_mask_element(window)));
+    begin("SVGMaskElement.y", &window);
+    end(svg_mask_element_y(make_svg_mask_element(window)));
+    begin("SVGMatrix.a", &window);
+    end(svg_matrix_a(make_svg_matrix(window)));
+    begin("SVGMatrix.b", &window);
+    end(svg_matrix_b(make_svg_matrix(window)));
+    begin("SVGMatrix.c", &window);
+    end(svg_matrix_c(make_svg_matrix(window)));
+    begin("SVGMatrix.d", &window);
+    end(svg_matrix_d(make_svg_matrix(window)));
+    begin("SVGMatrix.e", &window);
+    end(svg_matrix_e(make_svg_matrix(window)));
+    begin("SVGMatrix.f", &window);
+    end(svg_matrix_f(make_svg_matrix(window)));
+    begin("SVGMatrix.flipX", &window);
+    end(svg_matrix_flip_x(make_svg_matrix(window)));
+    begin("SVGMatrix.flipY", &window);
+    end(svg_matrix_flip_y(make_svg_matrix(window)));
+    begin("SVGMatrix.inverse", &window);
+    end(svg_matrix_inverse(make_svg_matrix(window)));
+    begin("SVGMatrix.multiply", &window);
+    end(svg_matrix_multiply(make_svg_matrix(window)));
+    begin("SVGMatrix.rotate", &window);
+    end(svg_matrix_rotate(make_svg_matrix(window)));
+    begin("SVGMatrix.rotateFromVector", &window);
+    end(svg_matrix_rotate_from_vector(make_svg_matrix(window)));
+    begin("SVGMatrix.scale", &window);
+    end(svg_matrix_scale(make_svg_matrix(window)));
+    begin("SVGMatrix.scaleNonUniform", &window);
+    end(svg_matrix_scale_non_uniform(make_svg_matrix(window)));
+    begin("SVGMatrix.skewX", &window);
+    end(svg_matrix_skew_x(make_svg_matrix(window)));
+    begin("SVGMatrix.skewY", &window);
+    end(svg_matrix_skew_y(make_svg_matrix(window)));
+    begin("SVGMatrix.translate", &window);
+    end(svg_matrix_translate(make_svg_matrix(window)));
+    begin("SVGNumber.value", &window);
+    end(svg_number_value(make_svg_number(window)));
+    begin("SVGNumberList.appendItem", &window);
+    end(svg_number_list_append_item(make_svg_number_list(window), make_svg_number(window)));
+    begin("SVGNumberList.clear", &window);
+    end(svg_number_list_clear(make_svg_number_list(window)));
+    begin("SVGNumberList.getItem", &window);
+    end(svg_number_list_get_item(make_svg_number_list(window)));
+    begin("SVGNumberList.initialize", &window);
+    end(svg_number_list_initialize(make_svg_number_list(window), make_svg_number(window)));
+    begin("SVGNumberList.insertItemBefore", &window);
+    end(svg_number_list_insert_item_before(make_svg_number_list(window), make_svg_number(window)));
+    begin("SVGNumberList.length", &window);
+    end(svg_number_list_length(make_svg_number_list(window)));
+    begin("SVGNumberList.numberOfItems", &window);
+    end(svg_number_list_number_of_items(make_svg_number_list(window)));
+    begin("SVGNumberList.removeItem", &window);
+    end(svg_number_list_remove_item(make_svg_number_list(window)));
+    begin("SVGNumberList.replaceItem", &window);
+    end(svg_number_list_replace_item(make_svg_number_list(window), make_svg_number(window)));
+    begin("SVGNumberList.setItem", &window);
+    end(svg_number_list_set_item(make_svg_number_list(window), make_svg_number(window)));
+    begin("SVGPathElement.getPathData", &window);
+    end(svg_path_element_get_path_data(make_svg_path_element(window)));
+    begin("SVGPatternElement.height", &window);
+    end(svg_pattern_element_height(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.href", &window);
+    end(svg_pattern_element_href(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.patternContentUnits", &window);
+    end(svg_pattern_element_pattern_content_units(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.patternTransform", &window);
+    end(svg_pattern_element_pattern_transform(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.patternUnits", &window);
+    end(svg_pattern_element_pattern_units(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.preserveAspectRatio", &window);
+    end(svg_pattern_element_preserve_aspect_ratio(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.requiredExtensions", &window);
+    end(svg_pattern_element_required_extensions(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.systemLanguage", &window);
+    end(svg_pattern_element_system_language(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.viewBox", &window);
+    end(svg_pattern_element_view_box(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.width", &window);
+    end(svg_pattern_element_width(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.x", &window);
+    end(svg_pattern_element_x(make_svg_pattern_element(window)));
+    begin("SVGPatternElement.y", &window);
+    end(svg_pattern_element_y(make_svg_pattern_element(window)));
+    begin("SVGPoint.matrixTransform", &window);
+    end(svg_point_matrix_transform(make_svg_point(window), make_svg_matrix(window)));
+    begin("SVGPoint.x", &window);
+    end(svg_point_x(make_svg_point(window)));
+    begin("SVGPoint.y", &window);
+    end(svg_point_y(make_svg_point(window)));
+    begin("SVGPointList.appendItem", &window);
+    end(svg_point_list_append_item(make_svg_point_list(window), make_svg_point(window)));
+    begin("SVGPointList.clear", &window);
+    end(svg_point_list_clear(make_svg_point_list(window)));
+    begin("SVGPointList.getItem", &window);
+    end(svg_point_list_get_item(make_svg_point_list(window)));
+    begin("SVGPointList.initialize", &window);
+    end(svg_point_list_initialize(make_svg_point_list(window), make_svg_point(window)));
+    begin("SVGPointList.insertItemBefore", &window);
+    end(svg_point_list_insert_item_before(make_svg_point_list(window), make_svg_point(window)));
+    begin("SVGPointList.length", &window);
+    end(svg_point_list_length(make_svg_point_list(window)));
+    begin("SVGPointList.numberOfItems", &window);
+    end(svg_point_list_number_of_items(make_svg_point_list(window)));
+    begin("SVGPointList.removeItem", &window);
+    end(svg_point_list_remove_item(make_svg_point_list(window)));
+    begin("SVGPointList.replaceItem", &window);
+    end(svg_point_list_replace_item(make_svg_point_list(window), make_svg_point(window)));
+    begin("SVGPointList.setItem", &window);
+    end(svg_point_list_set_item(make_svg_point_list(window), make_svg_point(window)));
+    begin("SVGPolygonElement.animatedPoints", &window);
+    end(svg_polygon_element_animated_points(make_svg_polygon_element(window)));
+    begin("SVGPolygonElement.points", &window);
+    end(svg_polygon_element_points(make_svg_polygon_element(window)));
+    begin("SVGPolylineElement.animatedPoints", &window);
+    end(svg_polyline_element_animated_points(make_svg_polyline_element(window)));
+    begin("SVGPolylineElement.points", &window);
+    end(svg_polyline_element_points(make_svg_polyline_element(window)));
+    begin("SVGPreserveAspectRatio.align", &window);
+    end(svg_preserve_aspect_ratio_align(make_svg_preserve_aspect_ratio(window)));
+    begin("SVGPreserveAspectRatio.meetOrSlice", &window);
+    end(svg_preserve_aspect_ratio_meet_or_slice(make_svg_preserve_aspect_ratio(window)));
+    begin("SVGRadialGradientElement.cx", &window);
+    end(svg_radial_gradient_element_cx(make_svg_radial_gradient_element(window)));
+    begin("SVGRadialGradientElement.cy", &window);
+    end(svg_radial_gradient_element_cy(make_svg_radial_gradient_element(window)));
+    begin("SVGRadialGradientElement.fr", &window);
+    end(svg_radial_gradient_element_fr(make_svg_radial_gradient_element(window)));
+    begin("SVGRadialGradientElement.fx", &window);
+    end(svg_radial_gradient_element_fx(make_svg_radial_gradient_element(window)));
+    begin("SVGRadialGradientElement.fy", &window);
+    end(svg_radial_gradient_element_fy(make_svg_radial_gradient_element(window)));
+    begin("SVGRadialGradientElement.r", &window);
+    end(svg_radial_gradient_element_r(make_svg_radial_gradient_element(window)));
+    begin("SVGRect.height", &window);
+    end(svg_rect_height(make_svg_rect(window)));
+    begin("SVGRect.width", &window);
+    end(svg_rect_width(make_svg_rect(window)));
+    begin("SVGRect.x", &window);
+    end(svg_rect_x(make_svg_rect(window)));
+    begin("SVGRect.y", &window);
+    end(svg_rect_y(make_svg_rect(window)));
+    begin("SVGRectElement.height", &window);
+    end(svg_rect_element_height(make_svg_rect_element(window)));
+    begin("SVGRectElement.rx", &window);
+    end(svg_rect_element_rx(make_svg_rect_element(window)));
+    begin("SVGRectElement.ry", &window);
+    end(svg_rect_element_ry(make_svg_rect_element(window)));
+    begin("SVGRectElement.width", &window);
+    end(svg_rect_element_width(make_svg_rect_element(window)));
+    begin("SVGRectElement.x", &window);
+    end(svg_rect_element_x(make_svg_rect_element(window)));
+    begin("SVGRectElement.y", &window);
+    end(svg_rect_element_y(make_svg_rect_element(window)));
+    begin("SVGSVGElement.checkEnclosure", &window);
+    end(svg_svg_element_check_enclosure(make_svg_svg_element(window), make_svg_element(window), make_svg_rect(window)));
+    begin("SVGSVGElement.checkIntersection", &window);
+    end(svg_svg_element_check_intersection(make_svg_svg_element(window), make_svg_element(window), make_svg_rect(window)));
+    begin("SVGSVGElement.createSVGAngle", &window);
+    end(svg_svg_element_create_svg_angle(make_svg_svg_element(window)));
+    begin("SVGSVGElement.createSVGLength", &window);
+    end(svg_svg_element_create_svg_length(make_svg_svg_element(window)));
+    begin("SVGSVGElement.createSVGMatrix", &window);
+    end(svg_svg_element_create_svg_matrix(make_svg_svg_element(window)));
+    begin("SVGSVGElement.createSVGNumber", &window);
+    end(svg_svg_element_create_svg_number(make_svg_svg_element(window)));
+    begin("SVGSVGElement.createSVGPoint", &window);
+    end(svg_svg_element_create_svg_point(make_svg_svg_element(window)));
+    begin("SVGSVGElement.createSVGRect", &window);
+    end(svg_svg_element_create_svg_rect(make_svg_svg_element(window)));
+    begin("SVGSVGElement.createSVGTransform", &window);
+    end(svg_svg_element_create_svg_transform(make_svg_svg_element(window)));
+    begin("SVGSVGElement.createSVGTransformFromMatrix", &window);
+    end(svg_svg_element_create_svg_transform_from_matrix(make_svg_svg_element(window)));
+    begin("SVGSVGElement.currentScale", &window);
+    end(svg_svg_element_current_scale(make_svg_svg_element(window)));
+    begin("SVGSVGElement.currentTranslate", &window);
+    end(svg_svg_element_current_translate(make_svg_svg_element(window)));
+    begin("SVGSVGElement.deselectAll", &window);
+    end(svg_svg_element_deselect_all(make_svg_svg_element(window)));
+    begin("SVGSVGElement.forceRedraw", &window);
+    end(svg_svg_element_force_redraw(make_svg_svg_element(window)));
+    begin("SVGSVGElement.getElementById", &window);
+    end(svg_svg_element_get_element_by_id(make_svg_svg_element(window)));
+    begin("SVGSVGElement.getEnclosureList", &window);
+    end(svg_svg_element_get_enclosure_list(make_svg_svg_element(window), make_svg_rect(window)));
+    begin("SVGSVGElement.getIntersectionList", &window);
+    end(svg_svg_element_get_intersection_list(make_svg_svg_element(window), make_svg_rect(window)));
+    begin("SVGSVGElement.height", &window);
+    end(svg_svg_element_height(make_svg_svg_element(window)));
+    begin("SVGSVGElement.preserveAspectRatio", &window);
+    end(svg_svg_element_preserve_aspect_ratio(make_svg_svg_element(window)));
+    begin("SVGSVGElement.suspendRedraw", &window);
+    end(svg_svg_element_suspend_redraw(make_svg_svg_element(window)));
+    begin("SVGSVGElement.unsuspendRedraw", &window);
+    end(svg_svg_element_unsuspend_redraw(make_svg_svg_element(window)));
+    begin("SVGSVGElement.unsuspendRedrawAll", &window);
+    end(svg_svg_element_unsuspend_redraw_all(make_svg_svg_element(window)));
+    begin("SVGSVGElement.viewBox", &window);
+    end(svg_svg_element_view_box(make_svg_svg_element(window)));
+    begin("SVGSVGElement.width", &window);
+    end(svg_svg_element_width(make_svg_svg_element(window)));
+    begin("SVGSVGElement.x", &window);
+    end(svg_svg_element_x(make_svg_svg_element(window)));
+    begin("SVGSVGElement.y", &window);
+    end(svg_svg_element_y(make_svg_svg_element(window)));
+    begin("SVGSVGElement.zoomAndPan", &window);
+    end(svg_svg_element_zoom_and_pan(make_svg_svg_element(window)));
+    begin("SVGScriptElement.crossOrigin", &window);
+    end(svg_script_element_cross_origin(make_svg_script_element(window)));
+    begin("SVGScriptElement.fetchPriority", &window);
+    end(svg_script_element_fetch_priority(make_svg_script_element(window)));
+    begin("SVGScriptElement.href", &window);
+    end(svg_script_element_href(make_svg_script_element(window)));
+    begin("SVGScriptElement.referrerPolicy", &window);
+    end(svg_script_element_referrer_policy(make_svg_script_element(window)));
+    begin("SVGScriptElement.type", &window);
+    end(svg_script_element_type(make_svg_script_element(window)));
+    begin("SVGStopElement.offset", &window);
+    end(svg_stop_element_offset(make_svg_stop_element(window)));
+    begin("SVGStringList.appendItem", &window);
+    end(svg_string_list_append_item(make_svg_string_list(window)));
+    begin("SVGStringList.clear", &window);
+    end(svg_string_list_clear(make_svg_string_list(window)));
+    begin("SVGStringList.getItem", &window);
+    end(svg_string_list_get_item(make_svg_string_list(window)));
+    begin("SVGStringList.initialize", &window);
+    end(svg_string_list_initialize(make_svg_string_list(window)));
+    begin("SVGStringList.insertItemBefore", &window);
+    end(svg_string_list_insert_item_before(make_svg_string_list(window)));
+    begin("SVGStringList.length", &window);
+    end(svg_string_list_length(make_svg_string_list(window)));
+    begin("SVGStringList.numberOfItems", &window);
+    end(svg_string_list_number_of_items(make_svg_string_list(window)));
+    begin("SVGStringList.removeItem", &window);
+    end(svg_string_list_remove_item(make_svg_string_list(window)));
+    begin("SVGStringList.replaceItem", &window);
+    end(svg_string_list_replace_item(make_svg_string_list(window)));
+    begin("SVGStringList.setItem", &window);
+    end(svg_string_list_set_item(make_svg_string_list(window)));
+    begin("SVGStyleElement.disabled", &window);
+    end(svg_style_element_disabled(make_svg_style_element(window)));
+    begin("SVGStyleElement.media", &window);
+    end(svg_style_element_media(make_svg_style_element(window)));
+    begin("SVGStyleElement.sheet", &window);
+    end(svg_style_element_sheet(make_svg_style_element(window)));
+    begin("SVGStyleElement.title", &window);
+    end(svg_style_element_title(make_svg_style_element(window)));
+    begin("SVGStyleElement.type", &window);
+    end(svg_style_element_type(make_svg_style_element(window)));
+    begin("SVGSymbolElement.preserveAspectRatio", &window);
+    end(svg_symbol_element_preserve_aspect_ratio(make_svg_symbol_element(window)));
+    begin("SVGSymbolElement.viewBox", &window);
+    end(svg_symbol_element_view_box(make_svg_symbol_element(window)));
+    begin("SVGTextContentElement.getCharNumAtPosition", &window);
+    end(svg_text_content_element_get_char_num_at_position(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.getComputedTextLength", &window);
+    end(svg_text_content_element_get_computed_text_length(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.getEndPositionOfChar", &window);
+    end(svg_text_content_element_get_end_position_of_char(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.getExtentOfChar", &window);
+    end(svg_text_content_element_get_extent_of_char(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.getNumberOfChars", &window);
+    end(svg_text_content_element_get_number_of_chars(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.getRotationOfChar", &window);
+    end(svg_text_content_element_get_rotation_of_char(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.getStartPositionOfChar", &window);
+    end(svg_text_content_element_get_start_position_of_char(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.getSubStringLength", &window);
+    end(svg_text_content_element_get_sub_string_length(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.lengthAdjust", &window);
+    end(svg_text_content_element_length_adjust(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.selectSubString", &window);
+    end(svg_text_content_element_select_sub_string(make_svg_text_content_element(window)));
+    begin("SVGTextContentElement.textLength", &window);
+    end(svg_text_content_element_text_length(make_svg_text_content_element(window)));
+    begin("SVGTextPathElement.href", &window);
+    end(svg_text_path_element_href(make_svg_text_path_element(window)));
+    begin("SVGTextPathElement.method", &window);
+    end(svg_text_path_element_method(make_svg_text_path_element(window)));
+    begin("SVGTextPathElement.side", &window);
+    end(svg_text_path_element_side(make_svg_text_path_element(window)));
+    begin("SVGTextPathElement.spacing", &window);
+    end(svg_text_path_element_spacing(make_svg_text_path_element(window)));
+    begin("SVGTextPathElement.startOffset", &window);
+    end(svg_text_path_element_start_offset(make_svg_text_path_element(window)));
+    begin("SVGTextPositioningElement.dx", &window);
+    end(svg_text_positioning_element_dx(make_svg_text_positioning_element(window)));
+    begin("SVGTextPositioningElement.dy", &window);
+    end(svg_text_positioning_element_dy(make_svg_text_positioning_element(window)));
+    begin("SVGTextPositioningElement.rotate", &window);
+    end(svg_text_positioning_element_rotate(make_svg_text_positioning_element(window)));
+    begin("SVGTextPositioningElement.x", &window);
+    end(svg_text_positioning_element_x(make_svg_text_positioning_element(window)));
+    begin("SVGTextPositioningElement.y", &window);
+    end(svg_text_positioning_element_y(make_svg_text_positioning_element(window)));
+    begin("SVGTransform.angle", &window);
+    end(svg_transform_angle(make_svg_transform(window)));
+    begin("SVGTransform.matrix", &window);
+    end(svg_transform_matrix(make_svg_transform(window)));
+    begin("SVGTransform.setMatrix", &window);
+    end(svg_transform_set_matrix(make_svg_transform(window)));
+    begin("SVGTransform.setRotate", &window);
+    end(svg_transform_set_rotate(make_svg_transform(window)));
+    begin("SVGTransform.setScale", &window);
+    end(svg_transform_set_scale(make_svg_transform(window)));
+    begin("SVGTransform.setSkewX", &window);
+    end(svg_transform_set_skew_x(make_svg_transform(window)));
+    begin("SVGTransform.setSkewY", &window);
+    end(svg_transform_set_skew_y(make_svg_transform(window)));
+    begin("SVGTransform.setTranslate", &window);
+    end(svg_transform_set_translate(make_svg_transform(window)));
+    begin("SVGTransform.type", &window);
+    end(svg_transform_type(make_svg_transform(window)));
+    begin("SVGTransformList.appendItem", &window);
+    end(svg_transform_list_append_item(make_svg_transform_list(window), make_svg_transform(window)));
+    begin("SVGTransformList.clear", &window);
+    end(svg_transform_list_clear(make_svg_transform_list(window)));
+    begin("SVGTransformList.consolidate", &window);
+    end(svg_transform_list_consolidate(make_svg_transform_list(window)));
+    begin("SVGTransformList.createSVGTransformFromMatrix", &window);
+    end(svg_transform_list_create_svg_transform_from_matrix(make_svg_transform_list(window)));
+    begin("SVGTransformList.getItem", &window);
+    end(svg_transform_list_get_item(make_svg_transform_list(window)));
+    begin("SVGTransformList.initialize", &window);
+    end(svg_transform_list_initialize(make_svg_transform_list(window), make_svg_transform(window)));
+    begin("SVGTransformList.insertItemBefore", &window);
+    end(svg_transform_list_insert_item_before(make_svg_transform_list(window), make_svg_transform(window)));
+    begin("SVGTransformList.length", &window);
+    end(svg_transform_list_length(make_svg_transform_list(window)));
+    begin("SVGTransformList.numberOfItems", &window);
+    end(svg_transform_list_number_of_items(make_svg_transform_list(window)));
+    begin("SVGTransformList.removeItem", &window);
+    end(svg_transform_list_remove_item(make_svg_transform_list(window)));
+    begin("SVGTransformList.replaceItem", &window);
+    end(svg_transform_list_replace_item(make_svg_transform_list(window), make_svg_transform(window)));
+    begin("SVGTransformList.setItem", &window);
+    end(svg_transform_list_set_item(make_svg_transform_list(window), make_svg_transform(window)));
+    begin("SVGUseElement.height", &window);
+    end(svg_use_element_height(make_svg_use_element(window)));
+    begin("SVGUseElement.href", &window);
+    end(svg_use_element_href(make_svg_use_element(window)));
+    begin("SVGUseElement.width", &window);
+    end(svg_use_element_width(make_svg_use_element(window)));
+    begin("SVGUseElement.x", &window);
+    end(svg_use_element_x(make_svg_use_element(window)));
+    begin("SVGUseElement.y", &window);
+    end(svg_use_element_y(make_svg_use_element(window)));
+    begin("SVGViewElement.preserveAspectRatio", &window);
+    end(svg_view_element_preserve_aspect_ratio(make_svg_view_element(window)));
+    begin("SVGViewElement.viewBox", &window);
+    end(svg_view_element_view_box(make_svg_view_element(window)));
+    begin("SVGViewElement.zoomAndPan", &window);
+    end(svg_view_element_zoom_and_pan(make_svg_view_element(window)));
     begin_animated("ScrollTimeline.axis", &window);
     end(scroll_timeline_axis(make_scroll_timeline(window)));
     begin_animated("ScrollTimeline.constructor", &window);
@@ -29000,5 +39954,9 @@ int main(void)
     end(recording_replay(window));
     begin("Cache.constructor", &window);
     end(cache_constructor(window));
+    begin("SVGPathElement.setPathData", &window);
+    end(svg_path_element_set_path_data(window));
+    begin("SVGPathElement.getPathSegmentAtLength", &window);
+    end(svg_path_element_get_path_segment_at_length(window));
     return 0;
 }

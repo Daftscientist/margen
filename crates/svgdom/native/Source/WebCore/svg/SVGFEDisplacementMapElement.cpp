@@ -22,6 +22,7 @@
 #include "SVGFEDisplacementMapElement.h"
 
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGNames.h"
 #include "SVGPropertyOwnerRegistry.h"
 #include <wtf/TZoneMallocInlines.h>
@@ -55,15 +56,11 @@ void SVGFEDisplacementMapElement::attributeChanged(const QualifiedName& name, co
 {
     switch (name.nodeName()) {
     case AttributeNames::xChannelSelectorAttr: {
-        auto propertyValue = SVGPropertyTraits<ChannelSelectorType>::fromString(*this, newValue);
-        if (std::to_underlying(propertyValue))
-            Ref { m_xChannelSelector }->setBaseValInternal<ChannelSelectorType>(propertyValue);
+        Ref { m_xChannelSelector }->setBaseValInternal(keywordOrInitialValue(*this, newValue, ChannelSelectorType::CHANNEL_A));
         break;
     }
     case AttributeNames::yChannelSelectorAttr: {
-        auto propertyValue = SVGPropertyTraits<ChannelSelectorType>::fromString(*this, newValue);
-        if (std::to_underlying(propertyValue))
-            Ref { m_yChannelSelector }->setBaseValInternal<ChannelSelectorType>(propertyValue);
+        Ref { m_yChannelSelector }->setBaseValInternal(keywordOrInitialValue(*this, newValue, ChannelSelectorType::CHANNEL_A));
         break;
     }
     case AttributeNames::inAttr:
@@ -73,7 +70,7 @@ void SVGFEDisplacementMapElement::attributeChanged(const QualifiedName& name, co
         Ref { m_in2 }->setBaseValInternal(newValue);
         break;
     case AttributeNames::scaleAttr:
-        m_scale->setBaseValInternal(newValue.toFloat());
+        m_scale->setBaseValInternal(numberOrInitialValue(newValue, 0));
         break;
     default:
         break;

@@ -121,7 +121,7 @@ class Engine(Common):
             self.assertIs(type(self.document.query_selector(selector)), cls)
             self.assertIs(type(self.document.query_selector(selector)), cls, "again, from what was learned")
         svg = self.document.create_element_ns("http://www.w3.org/2000/svg", "a")
-        self.assertIs(type(svg), margen.Element, "an SVG a is no HTMLAnchorElement")
+        self.assertIs(type(svg), margen.SVGAElement, "an SVG a is no HTMLAnchorElement")
         self.assertIsInstance(self.document, margen.HTMLDocument)
         self.assertIs(type(self.card.first_child.first_child), margen.Text)
         self.assertIs(type(self.document.create_comment("x")), margen.Comment)

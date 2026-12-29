@@ -68,7 +68,7 @@ type RawEnvironment = margen_cssstyle_environment_values;
 /// `web` is the one every language binding shares.
 #[path = "../webapi/rust"]
 pub mod web {
-    pub use markdom::web::{dom, html, runtime};
+    pub use svgdom::web::{dom, html, runtime, svg};
     pub mod cssom;
 }
 

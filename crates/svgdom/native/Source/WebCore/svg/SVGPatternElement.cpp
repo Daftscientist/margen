@@ -32,6 +32,7 @@
 #include "ElementRendererKind.h"
 #include "NodeName.h"
 #include "PatternAttributes.h"
+#include "SVGAttributeValues.h"
 #include "SVGElementInlines.h"
 #include "SVGFitToViewBox.h"
 #include "SVGGraphicsElement.h"
@@ -77,19 +78,15 @@ void SVGPatternElement::attributeChanged(const QualifiedName& name, const AtomSt
     auto parseError = SVGParsingError::None;
     switch (name.nodeName()) {
     case AttributeNames::patternUnitsAttr: {
-        auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            Ref { m_patternUnits }->setBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
+        Ref { m_patternUnits }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX));
         break;
     }
     case AttributeNames::patternContentUnitsAttr: {
-        auto propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            Ref { m_patternContentUnits }->setBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
+        Ref { m_patternContentUnits }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE));
         break;
     }
     case AttributeNames::patternTransformAttr: {
-        protect(m_patternTransform)->baseVal()->parse(newValue);
+        protect(m_patternTransform)->parseBaseVal(newValue);
         break;
     }
     case AttributeNames::xAttr:

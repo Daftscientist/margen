@@ -386,8 +386,11 @@ const NODE_CLASSES = {
   8: 'margen_comment', 9: 'margen_document', 10: 'margen_document_type', 11: 'margen_document_fragment',
 };
 
-/** The class of the elements with a local name, learned from the first of them (`a` is HTMLAnchorElement). */
-const elementClasses = new Map();
+/**
+ * The namespaces whose elements have classes of their own: the class above them all, and the class of the elements with a
+ * local name, learned from the first of them (`a` is HTMLAnchorElement in the first and SVGAElement in the second).
+ */
+const ELEMENT_FAMILIES = [{ c: 'margen_html_element', classes: new Map() }, { c: 'margen_svg_element', classes: new Map() }];
 
 /** Whether the library has a function. Only the C test double lacks some. */
 const available = new Map();
@@ -413,8 +416,8 @@ function isA(address, info) {
 /** The class of a node that the call which returned it described, or undefined if that does not tell. */
 function classFrom(description) {
   if (!description) return undefined;
-  // Which interface an HTML element has depends on its local name alone (HTML, "Elements in the DOM").
-  if (description.html) return elementClasses.get(description.name);
+  // Which interface an HTML or SVG element has depends on its local name alone (HTML, "Elements in the DOM").
+  if (description.family > 0) return ELEMENT_FAMILIES[description.family - 1].classes.get(description.name);
   const { type } = description;
   return type === 9 || type === 11 ? undefined : infoByC.get(NODE_CLASSES[type]);
 }
@@ -430,7 +433,7 @@ function firstOf(address, classes) {
 function mostSpecific(address, info) {
   let found = info;
   while (found.children.length > 0) {
-    if (found.c === 'margen_element' || found.c === 'margen_html_element') return elementClass(address, found);
+    if (found.c === 'margen_element' || ELEMENT_FAMILIES.some(({ c }) => c === found.c)) return elementClass(address, found);
     if (found.c === 'margen_node' && has(found.functions, 'margen_node_node_type')) {
       const type = found.functions.margen_node_node_type(address);
       found = infoByC.get(NODE_CLASSES[type]);
@@ -447,14 +450,20 @@ function mostSpecific(address, info) {
 function elementClass(address, info) {
   if (!has(info.functions, 'margen_element_local_name')) return info;
   const name = info.functions.margen_element_local_name(address);
-  const known = elementClasses.get(name);
-  // The cast is still checked: an SVG `a` has the same name and is no HTMLAnchorElement.
-  if (known && isA(address, known)) return known;
-  const html = info.c === 'margen_html_element' ? info : info.children[0];
-  if (html !== info && !isA(address, html)) return info;
-  const found = firstOf(address, html.children) ?? html;
-  elementClasses.set(name, found);
-  return found;
+  for (const { classes } of ELEMENT_FAMILIES) {
+    const known = classes.get(name);
+    // The cast is still checked: an HTML `a` and an SVG `a` have the same name.
+    if (known && isA(address, known)) return known;
+  }
+  for (const { c, classes } of ELEMENT_FAMILIES) {
+    let found = infoByC.get(c);
+    if (found !== info && !isA(address, found)) continue;
+    // Down to the class that has no class below it which the object is of too.
+    for (let below = found; below; below = found.children.length > 0 ? firstOf(address, found.children) : undefined) found = below;
+    classes.set(name, found);
+    return found;
+  }
+  return info;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -463,7 +472,7 @@ function elementClass(address, info) {
 
 /**
  * Finishes a generated class: `c` is the start of its C functions' names, `downcast` says that it has a checked cast from
- * its root, `constants` are its constants, `list` says that it has `length` and `item`, `named` that its named items
+ * its root, `constants` are its constants, `list` says that it is a list, with `length` and `item`, `named` that its named items
  * are properties (`dataset.status`), `pairs` that `keys()` and `values()` give its entries, and `cssProperties` that every
  * CSS property is an attribute.
  */
@@ -529,19 +538,21 @@ function indexOf(name) {
  */
 function defineList(Class) {
   const { prototype } = Class;
+  // The lists of SVG call it `getItem`.
+  const itemOf = 'item' in prototype ? (list, index) => list.item(index) : (list, index) => list.getItem(index);
   const above = Object.getPrototypeOf(prototype);
   Object.setPrototypeOf(prototype, new Proxy(Object.create(above), {
     get(target, name, list) {
       const index = indexOf(name);
       if (index < 0) return Reflect.get(target, name, list);
-      const item = index < list.length ? list.item(index) : null;
+      const item = index < list.length ? itemOf(list, index) : null;
       return item ?? undefined;
     },
   }));
   const add = (name, value) => Object.defineProperty(prototype, name, { value, writable: true, configurable: true });
   function* values() {
     // A live list is read by position until its end, as a browser does.
-    for (let i = 0; i < this.length; i++) yield this.item(i);
+    for (let i = 0; i < this.length; i++) yield itemOf(this, i);
   }
   add(Symbol.iterator, values);
   if (Class.name === 'NodeList' || Class.name === 'DOMTokenList') {

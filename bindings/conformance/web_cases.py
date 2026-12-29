@@ -182,13 +182,13 @@ def snake(name):
 
 
 def numeral(value, of):
-    """A number as the three languages write it: `10.0` for a double. A date is its milliseconds since 1970."""
+    """A number as the three languages write it: `10.0` for a float or a double. A date is its milliseconds since 1970."""
     if isinstance(value, dict):
         value = value["date"]
-    return repr(float(value)) if of["kind"] == "f64" else str(value)
+    return repr(float(value)) if of["kind"] in ("f32", "f64") else str(value)
 
 
-NUMBERS = ("i16", "u16", "i32", "u32", "f64")
+NUMBERS = ("i16", "u16", "i32", "u32", "f32", "f64")
 
 
 def default_of(default):
@@ -519,7 +519,7 @@ int main(void)
             return "margen_string_array" if of["of"]["kind"] == "string" else f"margen_{self.stem(of['of']['name'])}_array"
         if of["kind"] == "f64" and of.get("nullable"):
             return "margen_optional_f64"
-        return {"i16": "int16_t", "string": "margen_string", "bool": "bool", "u16": "uint16_t", "u32": "uint32_t", "i32": "int32_t", "f64": "double",
+        return {"i16": "int16_t", "string": "margen_string", "bool": "bool", "u16": "uint16_t", "u32": "uint32_t", "i32": "int32_t", "f32": "float", "f64": "double",
                 "u64": "uint64_t"}.get(of["kind"]) or f"margen_{self.stem(of['name'])}*"
 
     def step(self, number, step):
@@ -890,6 +890,7 @@ class Rust(Backend):
 use margen::cssom::*;
 use margen::dom::*;
 use margen::html::*;
+use margen::svg::*;
 use margen::{DomException, Engine, Window, WindowInit};
 use std::fmt::Write as _;
 use std::sync::Mutex;

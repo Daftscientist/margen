@@ -100,7 +100,7 @@ A setting the window refuses fails with the web's error for it: `TypeError` for 
 
 ## The languages
 
-The supported languages run the same two [conformance suites](../../bindings/conformance/README.md) (87 cases) against this library, in CI on GitHub's runners (the engine job of [`.github/workflows/bindings.yml`](../../.github/workflows/bindings.yml)):
+The supported languages run the same two [conformance suites](../../bindings/conformance/README.md) (94 cases) against this library, in CI on GitHub's runners (the engine job of [`.github/workflows/bindings.yml`](../../.github/workflows/bindings.yml)):
 
 | Language | How it reaches the engine | Runner |
 |---|---|---|

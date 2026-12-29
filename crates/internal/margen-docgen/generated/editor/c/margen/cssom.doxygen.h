@@ -2246,6 +2246,34 @@ bool margen_media_query_list_event_matches(margen_media_query_list_event* self);
 margen_style_sheet* margen_processing_instruction_sheet(margen_processing_instruction* self);
 
 /**
+ * The `style` property of `SVGElement`, as the specification defines it.
+ *
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ *
+ * @note Returns a new reference you own: release it with margen_css_style_properties_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Never fails.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/SVGElement.html#style
+ * @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
+ */
+margen_css_style_properties* margen_svg_element_style(margen_svg_element* self);
+
+/**
+ * The `sheet` property of `SVGStyleElement`, as the specification defines it.
+ *
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ *
+ * @note Returns a new reference you own: release it with margen_css_style_sheet_release (or the release function of any interface it inherits from) exactly once. It is NULL when the value is null; releasing NULL does nothing.
+ *
+ * @note Never fails.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/SVGStyleElement.html#sheet
+ * @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
+ */
+margen_css_style_sheet* margen_svg_style_element_sheet(margen_svg_style_element* self);
+
+/**
  * The `styleSheets` property of `ShadowRoot`, as the specification defines it.
  *
  * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
