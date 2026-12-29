@@ -42,14 +42,14 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 | Limit | Where it was named | Cause | Result |
 |---|---|---|---|
-| A transform with percentages resolves against an empty box | README, STUBS "animtimeline (2026-12-18)" | Without a render tree there is no box | **Fixed** in the crate: it asks for the size of the box, which the program (`set_box`, tested in `tests/timelines.rs`) or the layout of a `TreeLayout` (tested in `tests/laid_out.rs`) gives. Open for the `Window`, which has it when `window-treelayout` gives it a layout that answers |
-| An animated transform does not move geometry | STUBS "The Animations engine on the Window" | The layout without a render tree does not apply transforms | Other owner: `window-treelayout`, whose layout applies transforms |
-| Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | **Fixed** in the crate: they follow the offsets given with `set_scroll_container` and `set_box` (tested in `tests/timelines.rs`), or else the boxes and sizes of the layout of a `TreeLayout`, in which nothing scrolls until the program says so (tested in `tests/laid_out.rs`). Open for the `Window`: it has no scroll positions until `window-treelayout` (geometry) and `pagerun` (scrolling) give them |
+| A transform with percentages resolves against an empty box | README, STUBS "animtimeline (2026-12-18)" | Without a render tree there is no box | **Fixed** in the crate: it asks for the size of the box, which the program (`set_box`, tested in `tests/timelines.rs`) or the layout of a `TreeLayout` (tested in `tests/laid_out.rs`) gives. In a `Window` with `Layout` the layout of the window gives it (`crates/margen/tests/animations.rs`) |
+| An animated transform does not move geometry | STUBS "The Animations engine on the Window" | The layout without a render tree does not apply transforms | **Fixed**: a `Window` with `Layout` lays out a render tree, which applies them (`window-treelayout`) |
+| Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | **Fixed** in the crate: they follow the offsets given with `set_scroll_container` and `set_box` (tested in `tests/timelines.rs`), or else the boxes and sizes of the layout of a `TreeLayout`, in which nothing scrolls until the program says so (tested in `tests/laid_out.rs`). In a `Window` with `Layout` they are active and measure the boxes of its layout, where the scroll position is 0 (`crates/margen/tests/animations.rs`). Other owner for scrolling: `pagerun` |
 | Animations on a compositing layer, and threaded animations | README, STUBS "animtimeline (2026-12-18)" | Nothing composites yet | **Left out** until a crate composites. No computed value depends on it |
 | A view timeline whose subject is a `position: sticky` box that a layout placed | Found while testing with a layout | No layout query leaves the sticky offset out | Other owner: `rendertree` and `domtree`, which need such a query. A box given with `set_box` is right |
 | The computed style of a `::before` or `::after` with a box is that of the last layout | Found while testing with a layout | `Element::computedStyle` reads the style of its box | Other owner: `domtree` |
 
-One thing is still open here: a `Window` whose layout gives these figures. `window-treelayout` brings that layout and is not merged. Until a `Window` has a test for transforms in percent and for scroll and view timelines, this crate is not called complete.
+The last thing that was open here, a `Window` whose layout gives these figures, came with `window-treelayout`. `crates/margen/tests/animations.rs` tests transforms in percent and scroll and view timelines there.
 
 ## The engine tests
 
@@ -85,7 +85,7 @@ These run in the whole engine and compare pictures or computed values.
 | 392 | 14 | 14 | `calc()` as an offset, and values that the newer specification does not clamp. WebKit 2.54.3 does neither: **left out** |
 | 393 | 9 | 9 | Frames, `showModal()` and the load event, which a `Window` does not have: **left out** |
 | 394 | 32 | 23 | Single tests. WebKit 2.54.3 fails them or does not have the page: **left out**. Frames and the clock of the test layer: other owner, the test tools |
-| 385 | 54 | 37 | Scroll and view timelines. A `Window` has no scroll positions: other owner, `window-treelayout` (boxes) and `pagerun` (scrolling) |
+| 385 | 54 | 37 | Scroll and view timelines. Most need a `Window` that scrolls: other owner, `pagerun`. `window-treelayout` brought the boxes |
 
 In the whole run 262,078 of 324,050 script tests pass, where `main` has 262,041 of 324,048: 37 more, and none that passed fails (engine run of 2026-12-29, commit a70a19588).
 

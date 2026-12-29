@@ -288,7 +288,7 @@ quirks	script	7
 resize-observer	no-result	26
 resize-observer	script	4
 resize-observer	server	1
-scroll-animations	no-result	64
+scroll-animations	no-result	35
 scroll-animations	print	2
 scroll-animations	script	50
 selection	no-result	66
@@ -307,7 +307,7 @@ svg/animations	no-result	40
 svg/animations	script	26
 uievents	no-result	41
 uievents	script	1
-web-animations	no-result	7
+web-animations	no-result	6
 web-animations	script	64
 xml	no-result	8
 xml	script	1
