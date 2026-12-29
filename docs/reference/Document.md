@@ -143,6 +143,12 @@ Returns: the root element, or null for a document with no element children.
 root = document.documentElement
 ```
 
+## rootElement
+
+The `<svg>` that is the root of a file with a drawing.
+
+Returns: the element, or null if the page is HTML.
+
 ## xmlEncoding
 
 The encoding named in an XML document's declaration (`<?xml version="1.0" encoding="UTF-8"?>`).

@@ -39,9 +39,10 @@ public:
 
     SVGValuePropertyList& operator=(const SVGValuePropertyList& other)
     {
-        clearItems();
-        for (const auto& item : other.items())
-            append(PropertyType::create(item->value()));
+        auto& otherItems = other.items();
+        resize(otherItems.size());
+        for (size_t i = 0; i < otherItems.size(); ++i)
+            this->m_items[i]->setValue(otherItems[i]->value());
         return *this;
     }
 
@@ -67,6 +68,15 @@ public:
     }
 
 protected:
+    // SVG 2, "Synchronizing reflected values": an attribute that changes gives its values to the items there are, which a
+    // program may hold. Only the items past the new end leave the list.
+    void setValuesKeepingItems(Vector<typename PropertyType::ValueType>&& values)
+    {
+        resize(values.size());
+        for (size_t i = 0; i < values.size(); ++i)
+            this->m_items[i]->setValue(values[i]);
+    }
+
     using Base::append;
     using Base::removeAt;
 

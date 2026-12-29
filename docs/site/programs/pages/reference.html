@@ -57,5 +57,40 @@ h1 { color: tomato; & em { color: teal } margin: 0 }
 <menu><li>Peel</li></menu><dir><li>Old</li></dir><font color="red" face="serif" size="3">Sale</font>
 <template id="row"><p>New row</p></template>
 <section id="host"><span slot="label">Lemon</span></section>
+<svg id="drawing" width="200" height="120" viewBox="0 0 100 60">
+<title>A lemon</title><style>text { font-size: 8px }</style><script></script>
+<defs>
+<linearGradient id="sun"><stop offset="0" stop-color="gold"/><stop offset="1" stop-color="orange"/></linearGradient>
+<radialGradient id="glow"/><pattern id="dots" width="4" height="4"/><clipPath id="cut"/><mask id="fade"/>
+<marker id="arrow" refX="2" refY="2" markerWidth="4" markerHeight="4"/><symbol id="leaf" viewBox="0 0 10 10"/>
+<filter id="soft">
+<feBlend in2="flat" mode="multiply"/>
+<feColorMatrix type="saturate" values="0.5"/>
+<feComposite in2="flat" operator="in"/>
+<feConvolveMatrix order="3" kernelMatrix="0 1 0 1 1 1 0 1 0"/>
+<feDisplacementMap in2="flat" scale="4"/>
+<feDropShadow dx="1" dy="1"/>
+<feFlood result="flat"/>
+<feGaussianBlur stdDeviation="2 3"/>
+<feImage href="lemon.png"/>
+<feMorphology radius="1"/>
+<feOffset dx="2" dy="2"/>
+<feTile/>
+<feTurbulence baseFrequency="0.1"/>
+<feComponentTransfer><feFuncR type="linear" slope="0.5"/></feComponentTransfer>
+<feMerge><feMergeNode in="flat"/></feMerge>
+<feDiffuseLighting><feDistantLight azimuth="45" elevation="30"/></feDiffuseLighting>
+<feDiffuseLighting><fePointLight x="5" y="5" z="9"/></feDiffuseLighting>
+<feSpecularLighting><feSpotLight x="5" y="5" z="9"/></feSpecularLighting>
+</filter>
+</defs>
+<view id="left" viewBox="0 0 50 60"/>
+<g transform="translate(5 5) scale(2)"><rect x="1" y="2" width="20" height="10" rx="2"/></g>
+<circle cx="70" cy="20" r="10"/><ellipse cx="70" cy="45" rx="8" ry="4"/><line x1="0" y1="50" x2="30" y2="50"/>
+<polyline points="0,0 5,5 10,0"/><polygon points="50,0 55,5 45,5"/><path id="wave" d="M0 40 L20 40 L20 50"/>
+<text x="5 10" y="55" rotate="0 10"><tspan>Le</tspan>mon<textPath href="#wave">Fresh</textPath></text>
+<image href="lemon.png" width="10" height="10"/><use href="#leaf" x="80" y="5" width="9" height="9"/>
+<a href="/lemons"><rect width="3" height="3"/></a><foreignObject width="20" height="10"><b>Ripe</b></foreignObject>
+</svg>
 </body>
 </html>

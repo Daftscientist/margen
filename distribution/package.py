@@ -53,6 +53,7 @@ HEADER_ROOTS = [
     "crates/internal/margen-abi/include",
     "crates/domtree/webapi",
     "crates/markdom/webapi",
+    "crates/svgdom/webapi",
     "crates/cssstyle/webapi",
     "crates/boxlayout/webapi",
     "crates/animtimeline/webapi",
@@ -683,13 +684,13 @@ def stage_margen(destination, version, ffi):
     source = ROOT / "crates/margen"
     (destination / "src/web").mkdir(parents=True)
     # The generated web API: the same files the engine's crates compile (the C side of them is in libmargen).
-    for group, name in [("domtree", "runtime"), ("domtree", "dom"), ("markdom", "html"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view"), ("animtimeline", "web_animations")]:
+    for group, name in [("domtree", "runtime"), ("domtree", "dom"), ("markdom", "html"), ("svgdom", "svg"), ("cssstyle", "cssom"), ("boxlayout", "cssom_view"), ("animtimeline", "web_animations")]:
         shutil.copy2(ROOT / f"crates/{group}/webapi/rust/{name}.rs", destination / "src/web" / f"{name}.rs")
     text = (source / "src/lib.rs").read_text()
     text = replace_once(text, "This crate is also `libmargen`, the shared library that C, C++, Python and Bun\n//! load: the same functions, as plain C (`include/margen/margen.h`).",
                         "It links `libmargen`, the shared library that C, C++, Python and\n//! Bun load too; the build script of `margen-abi` downloads it.", "margen lib.rs docs")
-    text = replace_once(text, "mod layout;\nmod loading;\n\npub use animtimeline::web::web_animations;\npub use boxlayout::web::cssom_view;\npub use cssstyle::web::{cssom, dom, html, runtime};",
-                        'extern crate std;\n\nmod loading;\nmod platform;\n\n#[path = "web"]\nmod web {\n    pub mod cssom;\n    pub mod cssom_view;\n    pub mod dom;\n    pub mod html;\n    pub mod runtime;\n    pub mod web_animations;\n}\npub use web::{cssom, cssom_view, dom, html, runtime, web_animations};', "margen lib.rs web")
+    text = replace_once(text, "mod layout;\nmod loading;\n\npub use animtimeline::web::web_animations;\npub use boxlayout::web::cssom_view;\npub use cssstyle::web::{cssom, dom, html, runtime, svg};",
+                        'extern crate std;\n\nmod loading;\nmod platform;\n\n#[path = "web"]\nmod web {\n    pub mod cssom;\n    pub mod cssom_view;\n    pub mod dom;\n    pub mod html;\n    pub mod runtime;\n    pub mod svg;\n    pub mod web_animations;\n}\npub use web::{cssom, cssom_view, dom, html, runtime, svg, web_animations};', "margen lib.rs web")
     # The loader's Rust is a module here, and asks libmargen through its C interface.
     text = replace_once(text, "pub use loader;\n", "pub mod loader;\n", "margen lib.rs loader")
     text = replace_once(text, "OwnedHook(loader::ffi::hook_handle(load.hook().clone()))", "loading::OwnedHook::new(load.hook().clone())", "margen lib.rs hook")
