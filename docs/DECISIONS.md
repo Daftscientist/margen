@@ -2722,6 +2722,10 @@ Considered for Bun:
   - White space that collapses is never the first letter, so the search goes on behind it, as CSS Pseudo-Elements 4 asks. A new tree used to stop there.
 - **The number of a counter is not split for `::first-letter`.** It is only known when the tree is there, and can change with any other element. Quotation marks are split.
 - **The tests' count of work is what it was.** `Work` counts elements that are resolved and renderers that are made for elements, `::before`, `::after` and text. The repairs make a few objects it never counted: the space after a box that left, and the style of `::first-letter` for a box that gets it by a change around it. They cost a walk to the ancestors and over the siblings of the node that changed.
+- **Scrolling in a document without a page.** A box with `overflow` scrolls when the program asks for it, and nobody is told: there is no mouse and no page. Three things differ from a page:
+  - The viewport stays at the start of the document. All positions in such a document are given from there, so a viewport that moved would make them wrong. `scrollTop` of the root element stays 0, and `scrollIntoView()` scrolls the boxes around the element only.
+  - A smooth scroll arrives at once. A page moves the animation on with its rendering updates, and without them the box would stay where it was. CSSOM View lets a browser ignore `scroll-behavior`.
+  - The events `scroll` and `scrollend` are not sent, because a rendering update sends them.
 - **The tests leave out what WebKit's test runner adds.** Its mock scrollbars are no part of the engine. 393 dump tests need a script, a frame, a plugin, a server or a setting of the runner, or WebKitGTK skips them. `fixed-position-stacking-context.html` has no tree to compare with, because WebKitGTK fails it too.
 
 **Alternatives.**

@@ -376,8 +376,10 @@ RenderLayer::RenderLayer(RenderLayerModelObject& renderer)
 
 RenderLayer::~RenderLayer()
 {
-    if (inResizeMode())
-        renderer().interaction().resizeLayerDestroyed();
+    if (inResizeMode()) {
+        if (auto* interaction = renderer().document().interaction())
+            interaction->resizeLayerDestroyed();
+    }
 
     if (m_reflection)
         removeReflection();
@@ -2527,7 +2529,7 @@ bool RenderLayer::shouldTryToScrollForScrollIntoView(const ScrollRectToVisibleOp
 
     auto& box = *renderBox();
 
-    if (box.interaction().autoscrollInProgress()) {
+    if (auto* interaction = box.document().interaction(); interaction && interaction->autoscrollInProgress()) {
         // The "programmatically" here is misleading; this asks whether the box has scrollable overflow,
         // or is a special case like a form control.
         return box.canBeProgramaticallyScrolled();
@@ -2539,8 +2541,11 @@ bool RenderLayer::shouldTryToScrollForScrollIntoView(const ScrollRectToVisibleOp
 
 void RenderLayer::autoscroll(const IntPoint& positionInWindow)
 {
+    auto* interaction = renderer().document().interaction();
+    if (!interaction)
+        return;
     IntPoint currentDocumentPosition = renderer().view().frameView().windowToContents(positionInWindow);
-    renderer().interaction().scrollRectToVisible(LayoutRect(currentDocumentPosition, LayoutSize(1, 1)), renderer(), false, { SelectionRevealMode::Reveal, ScrollAlignment::alignToEdgeIfNeeded, ScrollAlignment::alignToEdgeIfNeeded, ShouldAllowCrossOriginScrolling::Yes });
+    interaction->scrollRectToVisible(LayoutRect(currentDocumentPosition, LayoutSize(1, 1)), renderer(), false, { SelectionRevealMode::Reveal, ScrollAlignment::alignToEdgeIfNeeded, ScrollAlignment::alignToEdgeIfNeeded, ShouldAllowCrossOriginScrolling::Yes });
 }
 
 bool RenderLayer::canResize() const
@@ -2579,7 +2584,7 @@ void RenderLayer::resize(const PlatformMouseEvent& evt, const LayoutSize& oldOff
     CheckedPtr renderer = downcast<RenderBox>(styledElement->renderer());
 
     Ref document = styledElement->document();
-    if (!document->interaction()->mousePressed())
+    if (auto* interaction = document->interaction(); !interaction || !interaction->mousePressed())
         return;
 
     float zoomFactor = renderer->style().usedZoom();

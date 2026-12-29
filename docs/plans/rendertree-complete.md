@@ -1,6 +1,6 @@
 # rendertree, complete: every open limit, its cause and its result
 
-This page lists every limit of [`rendertree`](../../crates/rendertree/README.md) that some document of the repository still named on 2026-12-29: the crate's README, [STUBS.md](../STUBS.md) (the "G5" sections about the tree builder and the renderers, "rendertree v1", and the rows of "stylecompose part 2" that ask for a change in `rendertree`), [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) KI-31 and KI-81, [plans/rendertree.md](rendertree.md), and the lists of known differences in `crates/stylecompose/tests/parity.rs`.
+This page lists every limit of [`rendertree`](../../crates/rendertree/README.md) that some document of the repository still named on 2026-12-29: the crate's README, [STUBS.md](../STUBS.md) (the "G5" sections about the tree builder and the renderers, "rendertree v1", and the rows of "stylecompose part 2" that ask for a change in `rendertree`), [KNOWN-ISSUES.md](../KNOWN-ISSUES.md) KI-31, KI-81 and KI-141, [plans/rendertree.md](rendertree.md), and the lists of known differences in `crates/stylecompose/tests/parity.rs`.
 
 Each limit has one of these results:
 
@@ -52,6 +52,15 @@ The new series of random edits, which also insert nodes between others, showed m
 | A tree with no stage installed tells no stage | It is the rule for a tree that is only built, read and edited | **left out** by decision |
 | No mock scrollbars in the dump program | WebKit's test runner draws scrollbars of its own, which are no part of the engine | **left out** by decision |
 | 393 of WebKit's render tree dump tests are left out | They need a script, a frame, a plugin, a server or a setting of WebKit's test runner | **left out** by decision |
+
+## Scrolling without a page
+
+| Limit | Cause | Result |
+|---|---|---|
+| KI-141: setting `scrollTop` on a box ended the program in a document that `boxlayout::TreeLayout` laid out | `RenderLayerScrollableArea::scrollTo` told the page about the scroll, and there is none. Five more places in the scrollable area, the layer and the list box did the same | **fixed**: each asks whether there is a page. `tests/scrolling.rs` scrolls boxes and form controls and reads the positions back |
+| `scrollIntoView()` did nothing there | Only the page's code did the scrolling, because it knows the frames | **fixed** in `RenderDOMServices`: without a page the boxes around the element scroll |
+| A smooth scroll never arrived there | The page moves the animation on | **fixed** in `useSmoothScrolling`: without a page the box goes there at once |
+| The viewport does not scroll there | Every position is given from the start of the document | **left out** by decision |
 
 ## Pages of the crate's own test
 

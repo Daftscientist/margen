@@ -353,10 +353,15 @@ void RenderListBox::panScroll(const IntPoint& panStartMousePosition)
     const int iconRadius = 7;
     const int speedReducer = 4;
 
+    // Only a mouse pans.
+    auto* interaction = document().interaction();
+    if (!interaction)
+        return;
+
     // FIXME: This doesn't work correctly with transforms.
     FloatPoint absOffset = localToAbsolute();
 
-    IntPoint lastKnownMousePosition = flooredIntPoint(interaction().lastKnownMousePosition());
+    IntPoint lastKnownMousePosition = flooredIntPoint(interaction->lastKnownMousePosition());
     // We need to check if the last known mouse position is out of the window. When the mouse is out of the window, the position is incoherent
     static IntPoint previousMousePosition;
     if (lastKnownMousePosition.y() < 0)
@@ -420,11 +425,12 @@ int RenderListBox::scrollToward(const IntPoint& destination)
 
 void RenderListBox::autoscroll(const IntPoint&)
 {
-    // The original dereferenced frame().view() unchecked; with no bound view there is nothing to autoscroll.
+    // The original dereferenced frame().view() unchecked; with no bound view, or no mouse, there is nothing to autoscroll.
     auto* frameView = document().frameView();
-    if (!frameView)
+    auto* interaction = document().interaction();
+    if (!frameView || !interaction)
         return;
-    IntPoint pos = flooredIntPoint(protect(frameView)->windowToContents(interaction().lastKnownMousePosition()));
+    IntPoint pos = flooredIntPoint(protect(frameView)->windowToContents(interaction->lastKnownMousePosition()));
 
     int endIndex = scrollToward(pos);
     if (selectElement().isDisabledFormControl())

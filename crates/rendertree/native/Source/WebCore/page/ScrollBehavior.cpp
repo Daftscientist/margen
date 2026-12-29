@@ -27,6 +27,7 @@
 #include "ScrollBehavior.h"
 
 #include "ContainerNodeInlines.h"
+#include "Document.h"
 #include "Element.h"
 #include "NodeDocument.h"
 #include "RenderElement.h"
@@ -47,6 +48,11 @@ bool useSmoothScrolling(ScrollBehavior behavior, Element* associatedElement)
         element = element->document().documentElement();
 
     if (!element->renderer())
+        return false;
+
+    // A smooth scroll is an animation, and the page is what moves it on. Without one the box would never arrive, so it goes there at once,
+    // as CSSOM View lets a browser do.
+    if (!element->document().interaction())
         return false;
 
     // https://drafts.csswg.org/cssom-view/#scrolling
