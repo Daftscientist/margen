@@ -719,6 +719,8 @@ fn every_at_rule_has_its_prelude_and_its_declarations() {
         ("@font-palette-values --p { font-family: Y; base-palette: 2; override-colors: 0 red }", FONT_PALETTE_VALUES, "--p", "font-family: Y; base-palette: 2; override-colors: 0 rgb(255, 0, 0);"),
         ("@font-feature-values Font One { @styleset { nice: 12 } }", FONT_FEATURE_VALUES, "Font One", "@styleset { nice: 12; }"),
         ("@container box (width > 1px) {}", CONTAINER, "box (width > 1px)", ""),
+        ("@container style(--x:) {}", CONTAINER, "style(--x: )", ""),
+        ("@container style(--x: a) {}", CONTAINER, "style(--x: a)", ""),
         ("@scope (.a) to (.b) {}", SCOPE, "(.a) to (.b)", ""),
         ("@import 'x.css' supports(display:grid) print;", IMPORT, "supports(display:grid) print", ""),
     ] {

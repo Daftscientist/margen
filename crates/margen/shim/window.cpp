@@ -17,9 +17,8 @@
 #include "Document.h"
 #include "Element.h"
 #include "EventLoop.h"
-#include "EventNames.h"
-#include "EventTargetInlines.h"
 #include "HTMLDocument.h"
+#include "MediaQueryList.h"
 #include "MediaQueryMatcher.h"
 #include "Microtasks.h"
 #include "ParserContentPolicy.h"
@@ -33,6 +32,7 @@
 #include <cstring>
 #include <wtf/ListHashSet.h>
 #include <wtf/URL.h>
+#include <wtf/Vector.h>
 
 // Every function defined here is declared in margen/window.h, which the compiler checks it against.
 #pragma clang diagnostic error "-Wmissing-prototypes"
@@ -351,7 +351,6 @@ void margen_window_release(margen_window* self)
     if (self->loading)
         margen::stopLoading(self->document, std::exchange(self->loading, nullptr));
     dropWaitingTasks(self->document);
-    self->mediaQueryLists.clear();
     delete self;
 }
 
@@ -446,12 +445,8 @@ margen_status margen_window_match_media(margen_window* self, margen_str query, m
         return margen::glue::nullArgument("query");
     if (!self->style)
         return notSupported("matchMedia needs the Style engine (the cssstyle crate): add MARGEN_ENGINE_STYLE to the window's engines"_s);
-    self->mediaQueryLists.removeAllMatching([](auto& list) {
-        return list->hasOneRef() && !list->hasEventListeners(eventNames().changeEvent);
-    });
-    // The document has a matcher, so there is always a list.
+    // The document has a matcher, so there is always a list. The matcher keeps the list while it has a listener.
     Ref list = self->document->mediaQueryMatcher().matchMedia(fromC(query)).releaseNonNull();
-    self->mediaQueryLists.append(list);
     *result = margen::glue::toHandle<margen_media_query_list>(WTF::move(list));
     return MARGEN_OK;
 }

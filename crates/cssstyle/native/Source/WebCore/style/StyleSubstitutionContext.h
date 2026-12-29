@@ -60,6 +60,7 @@ public:
     // Unguards on destruction (unless the context was already guarded).
     class Guard {
         WTF_MAKE_NONCOPYABLE(Guard);
+        friend class GuardedSubstitutionContexts;
     public:
         Guard(GuardedSubstitutionContexts& contexts, SubstitutionContext&& context)
             : m_contexts(contexts)
@@ -97,6 +98,17 @@ public:
     };
 
     Guard guard(SubstitutionContext&& context) { return { *this, WTF::move(context) }; }
+
+    // For a cycle that goes through a property that is not guarded here: `font-size: var(--x)` with `--x: 1em` registered as
+    // a length. Everything guarded was started from that property, so all of it is in the cycle.
+    void markAllAsCyclic()
+    {
+        for (auto* guard = m_top; guard; guard = guard->m_previous)
+            guard->m_isCyclicContext = true;
+    }
+
+    // Whether what is being resolved now is already known to be in a cycle, and so invalid whatever else is in it.
+    bool isResolvingCyclicContext() const { return m_top && m_top->m_isCyclicContext; }
 
     void addFunctionContextsFrom(const GuardedSubstitutionContexts& other)
     {

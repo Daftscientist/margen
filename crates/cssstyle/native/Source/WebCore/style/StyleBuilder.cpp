@@ -45,6 +45,7 @@
 #include "ComputedStyleDependencies.h"
 #include "Document.h"
 #include "HTMLElement.h"
+#include "PseudoElementUtilities.h"
 #include "Settings.h"
 #include "StyleAdjuster.h"
 #include "StyleBuilderGenerated.h"
@@ -58,6 +59,7 @@
 #include "StyleFontSizeFunctions.h"
 #include "StylePropertyShorthand.h"
 #include "StyleSubstitutionResolver.h"
+#include <wtf/Scope.h>
 #include <wtf/SetForScope.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -151,6 +153,12 @@ void Builder::applyHighPriorityProperties()
 void Builder::applyNonHighPriorityProperties()
 {
     ASSERT(!m_state->fontDirty());
+
+    // The system colors AccentColor and AccentColorText in the other properties read it, and an accent-color that names
+    // currentcolor reads color.
+    applyProperty(CSSPropertyAccentColor);
+    if (!m_state->style().accentColor().isAuto())
+        applyProperty(CSSPropertyColor);
 
     applyProperties(firstLowPriorityProperty, lastLowPriorityProperty);
     applyLogicalGroupProperties();
@@ -322,6 +330,30 @@ inline void Builder::applyCascadeProperty(const PropertyCascade::Property& prope
     m_state->m_linkMatch = SelectorChecker::MatchDefault;
 }
 
+// `revert` and `revert-layer` count the rules of the layers that are left from the start, so they can lead back to an
+// important declaration whose `revert-rule` brought us here:
+//
+//   @layer a { p { color: revert-rule !important } }
+//   @layer b { p { color: revert-layer } }
+//
+// Such a cycle acts as `unset`. A layer is left out as a whole, so when the winning declaration comes from the same place in
+// the cascade as one in progress, it is that one, or one that was rolled back on the way to it.
+bool Builder::isRevertRuleCycle(CSSPropertyID id, const AtomString& customPropertyName, const PropertyCascade::Property& found) const
+{
+    // `revert-rule` itself goes on to the next declaration, which can be in the same layer.
+    if (m_revertRulesInProgress.isEmpty() || m_revertRulesInProgress.last().property == m_state->m_currentProperty)
+        return false;
+
+    return m_revertRulesInProgress.containsIf([&](auto& inProgress) {
+        return inProgress.id == id
+            && inProgress.customPropertyName == customPropertyName
+            && inProgress.property->origin == found.origin
+            && inProgress.property->styleScopeOrdinal == found.styleScopeOrdinal
+            && inProgress.property->cascadeLayerPriority == found.cascadeLayerPriority
+            && inProgress.property->fromStyleAttribute == found.fromStyleAttribute;
+    });
+}
+
 bool Builder::applyRollbackCascadeProperty(const PropertyCascade& rollbackCascade, CSSPropertyID propertyID, SelectorChecker::LinkMatchMask linkMatchMask)
 {
     ASSERT(propertyID != CSSPropertyCustom);
@@ -335,7 +367,7 @@ bool Builder::applyRollbackCascadeProperty(const PropertyCascade& rollbackCascad
         return rollbackCascade.lastPropertyResolvingLogicalPropertyPair(propertyID, m_state->style().writingMode());
     }();
 
-    if (!rollbackProperty)
+    if (!rollbackProperty || isRevertRuleCycle(propertyID, nullAtom(), *rollbackProperty))
         return false;
 
     if (RefPtr value = rollbackProperty->cssValue[linkMatchMask]) {
@@ -352,6 +384,9 @@ bool Builder::applyRollbackCascadeCustomProperty(const PropertyCascade& rollback
         return false;
 
     auto& rollbackProperty = iterator->value;
+    if (isRevertRuleCycle(CSSPropertyCustom, name, rollbackProperty))
+        return false;
+
     if (RefPtr value = rollbackProperty.cssValue[SelectorChecker::MatchDefault]) {
         Ref customPropertyValue = downcast<CSSCustomPropertyValue>(*value);
 
@@ -374,7 +409,24 @@ void Builder::applyProperty(CSSPropertyID id, CSSValue& value, SelectorChecker::
 
     id = CSSProperty::resolveDirectionAwareProperty(id, style.writingMode());
 
+    if (auto pseudoElementType = style.pseudoElementType(); pseudoElementType && !propertyAppliesToPseudoElement(*pseudoElementType, id))
+        return;
+
     auto valueToApply = resolveSubstitutionFunctions(id, value);
+
+    // `accent-color: AccentColor` is the accent-color of the parent, also when this is not the first time that it applies.
+    // Inside a link each property applies up to three times (applyCascadeProperty()). A value for one state of the link must
+    // leave what the other state already has, so only what this call writes goes back to the parent's.
+    if (id == CSSPropertyAccentColor && m_state->applyPropertyToRegularStyle())
+        style.setAccentColor(AccentColor { m_state->parentStyle().accentColor() });
+
+    // The same for `color: AccentColor` with an accent-color that names currentcolor: it is the color of the parent.
+    if (id == CSSPropertyColor && !style.accentColor().isAuto()) {
+        if (m_state->applyPropertyToRegularStyle())
+            style.setColor(WebCore::Color { m_state->parentStyle().color() });
+        if (m_state->applyPropertyToVisitedLinkStyle())
+            style.setVisitedLinkColor(WebCore::Color { m_state->parentStyle().visitedLinkColor() });
+    }
 
     if (m_state->positionTryFallback())
         id = AnchorPositionEvaluator::resolvePositionTryFallbackProperty(id, style.writingMode(), *m_state->positionTryFallback());
@@ -414,6 +466,12 @@ void Builder::applyProperty(CSSPropertyID id, CSSValue& value, SelectorChecker::
             // With the rollback cascade built, we need to obtain the property and apply it. If the property is
             // not present, then we behave like "unset." Otherwise we apply the property instead of our own.
             SetForScope rollbackScope(m_state->m_currentRollbackCascade, rollbackCascade);
+            if (isRevertRule)
+                m_revertRulesInProgress.append({ id, nullAtom(), m_state->m_currentProperty });
+            auto endRevertRule = makeScopeExit([&] {
+                if (isRevertRule)
+                    m_revertRulesInProgress.removeLast();
+            });
             if (applyRollbackCascadeProperty(*rollbackCascade, id, linkMatchMask))
                 return;
         }
@@ -553,6 +611,12 @@ void Builder::applyCustomProperty(const AtomString& name, CustomPropertyOrKeywor
                     // With the rollback cascade built, we need to obtain the property and apply it. If the property is
                     // not present, then we behave like "unset." Otherwise we apply the property instead of our own.
                     SetForScope rollbackScope(m_state->m_currentRollbackCascade, rollbackCascade);
+                    if (isRevertRule)
+                        m_revertRulesInProgress.append({ CSSPropertyCustom, name, m_state->m_currentProperty });
+                    auto endRevertRule = makeScopeExit([&] {
+                        if (isRevertRule)
+                            m_revertRulesInProgress.removeLast();
+                    });
                     if (applyRollbackCascadeCustomProperty(*rollbackCascade, name))
                         return;
                 }
@@ -661,6 +725,20 @@ RefPtr<const CustomProperty> Builder::resolveCustomPropertyForContainerQueries(c
     );
 }
 
+void Builder::applyFunctionParameters(const Vector<AtomString>& names)
+{
+    // A parameter hides the custom property of that name of the calling context from the start, so until it has its
+    // value a reference to it is guaranteed-invalid.
+    for (auto& name : names) {
+        applyCustomProperty(name, CSSWideKeyword::Initial);
+        m_state->m_appliedCustomProperties.add(name);
+    }
+    for (auto& name : names) {
+        m_state->m_appliedCustomProperties.remove(name);
+        applyCustomProperty(name);
+    }
+}
+
 std::optional<Builder::CustomPropertyOrKeyword> Builder::resolveFunctionResult()
 {
     // resolveFunctionResult is only called while evaluating a custom function.
@@ -759,10 +837,13 @@ std::optional<Builder::CustomPropertyOrKeyword> Builder::resolveCustomPropertyVa
     if (m_state->element() == m_state->document().documentElement())
         checkDependencies(dependencies.rootProperties);
 
-    if (hasCycles)
+    if (hasCycles) {
+        m_state->markSubstitutionContextsAsCyclic();
         return { };
+    }
 
-    if (isFontDependent)
+    // In a font property the units mean the font of the parent, which is done.
+    if (isFontDependent && !m_state->isResolvingFontProperty())
         m_state->updateFont();
 
     auto isAttrTainted = resolvedData->isAttrTainted();

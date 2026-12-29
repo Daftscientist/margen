@@ -1,7 +1,7 @@
 //! The screen a page is shown on: colour scheme, media type, page zoom and device pixel ratio are the host's to set, and
 //! changing them re-evaluates media queries and recomputes values that were already read.
 
-use cssstyle::{computed_value, environment, set_environment, set_viewport, ColorScheme, Environment, MediaType};
+use cssstyle::{computed_value, environment, set_environment, set_viewport, ColorScheme, Contrast, Environment, MediaType, PointingDevice};
 use domtree::{Document, Node};
 
 const RED: &str = "rgb(255, 0, 0)";
@@ -39,7 +39,7 @@ fn dark() -> Environment {
 fn the_environment_reads_back_what_was_set() {
     let doc = Document::new("http://example.test/");
     assert_eq!(environment(&doc), None);
-    let wanted = Environment { width: 1280, height: 720, page_zoom: 1.5, device_pixel_ratio: 2.0, color_scheme: ColorScheme::Dark, media_type: MediaType::Print };
+    let wanted = Environment { width: 1280, height: 720, page_zoom: 1.5, device_pixel_ratio: 2.0, color_scheme: ColorScheme::Dark, media_type: MediaType::Print, contrast: Contrast::More, reduced_motion: true, forced_colors: true, pointer: Some(PointingDevice::TOUCH), second_pointer: Some(PointingDevice::MOUSE) };
     set_environment(&doc, &wanted).unwrap();
     assert_eq!(environment(&doc), Some(wanted));
     // set_viewport changes the size and keeps the rest.
@@ -184,4 +184,97 @@ fn printing_ends_page_zoom() {
     assert_eq!(value(&doc, "#p", "color"), BLACK);
     set_environment(&doc, &Environment { page_zoom: 2.0, media_type: MediaType::Print, ..screen() }).unwrap();
     assert_eq!(value(&doc, "#p", "color"), GREEN);
+}
+
+/// Which of `queries` match on `environment`.
+fn matching<'a>(environment: Environment, queries: &[&'a str]) -> Vec<&'a str> {
+    let doc = document("<!DOCTYPE html>", environment);
+    queries.iter().copied().filter(|query| cssstyle::cssom::match_media(&doc, query).unwrap().matches()).collect()
+}
+
+#[test]
+fn an_ordinary_screen_has_no_preferences_and_no_pointer() {
+    let queries = [
+        "(prefers-contrast: no-preference)",
+        "(prefers-contrast)",
+        "(prefers-reduced-motion: no-preference)",
+        "(prefers-reduced-motion)",
+        "(forced-colors: none)",
+        "(forced-colors)",
+        "(pointer: none)",
+        "(pointer)",
+        "(hover: none)",
+        "(any-pointer: none)",
+        "(any-hover)",
+    ];
+    assert_eq!(
+        matching(screen(), &queries),
+        [
+            "(prefers-contrast: no-preference)",
+            "(prefers-reduced-motion: no-preference)",
+            "(forced-colors: none)",
+            "(pointer: none)",
+            "(hover: none)",
+            "(any-pointer: none)",
+        ]
+    );
+}
+
+#[test]
+fn contrast_motion_and_forced_colours_follow_the_user() {
+    let contrast = ["(prefers-contrast)", "(prefers-contrast: more)", "(prefers-contrast: less)", "(prefers-contrast: custom)"];
+    assert_eq!(matching(Environment { contrast: Contrast::More, ..screen() }, &contrast), ["(prefers-contrast)", "(prefers-contrast: more)"]);
+    assert_eq!(matching(Environment { contrast: Contrast::Less, ..screen() }, &contrast), ["(prefers-contrast)", "(prefers-contrast: less)"]);
+    // A forced palette is a contrast of its own, unless the user also asks for more or less.
+    assert_eq!(matching(Environment { forced_colors: true, ..screen() }, &contrast), ["(prefers-contrast)", "(prefers-contrast: custom)"]);
+    assert_eq!(
+        matching(Environment { forced_colors: true, contrast: Contrast::More, ..screen() }, &contrast),
+        ["(prefers-contrast)", "(prefers-contrast: more)"]
+    );
+    let forced = ["(forced-colors)", "(forced-colors: active)", "(forced-colors: none)"];
+    assert_eq!(matching(Environment { forced_colors: true, ..screen() }, &forced), ["(forced-colors)", "(forced-colors: active)"]);
+    let motion = ["(prefers-reduced-motion)", "(prefers-reduced-motion: reduce)", "(prefers-reduced-motion: no-preference)"];
+    assert_eq!(matching(Environment { reduced_motion: true, ..screen() }, &motion), ["(prefers-reduced-motion)", "(prefers-reduced-motion: reduce)"]);
+}
+
+#[test]
+fn pointer_queries_ask_the_first_device_and_any_queries_both() {
+    let queries = [
+        "(pointer: fine)",
+        "(pointer: coarse)",
+        "(hover: hover)",
+        "(hover: none)",
+        "(any-pointer: fine)",
+        "(any-pointer: coarse)",
+        "(any-hover: hover)",
+    ];
+    assert_eq!(
+        matching(Environment { pointer: Some(PointingDevice::MOUSE), ..screen() }, &queries),
+        ["(pointer: fine)", "(hover: hover)", "(any-pointer: fine)", "(any-hover: hover)"]
+    );
+    assert_eq!(
+        matching(Environment { pointer: Some(PointingDevice::TOUCH), ..screen() }, &queries),
+        ["(pointer: coarse)", "(hover: none)", "(any-pointer: coarse)"]
+    );
+    // A tablet with a mouse next to it.
+    assert_eq!(
+        matching(Environment { pointer: Some(PointingDevice::TOUCH), second_pointer: Some(PointingDevice::MOUSE), ..screen() }, &queries),
+        ["(pointer: coarse)", "(hover: none)", "(any-pointer: fine)", "(any-pointer: coarse)", "(any-hover: hover)"]
+    );
+}
+
+#[test]
+fn a_new_preference_restyles_what_was_already_read() {
+    let doc = document(
+        "<!DOCTYPE html><style>p { color: black } @media (prefers-reduced-motion) { p { color: red } } \
+         @media (hover) and (pointer: fine) { p { color: green } }</style><p id=p>text</p>",
+        screen(),
+    );
+    assert_eq!(value(&doc, "#p", "color"), BLACK);
+    set_environment(&doc, &Environment { reduced_motion: true, ..screen() }).unwrap();
+    assert_eq!(value(&doc, "#p", "color"), RED);
+    set_environment(&doc, &Environment { pointer: Some(PointingDevice::MOUSE), ..screen() }).unwrap();
+    assert_eq!(value(&doc, "#p", "color"), GREEN);
+    set_environment(&doc, &screen()).unwrap();
+    assert_eq!(value(&doc, "#p", "color"), BLACK);
 }

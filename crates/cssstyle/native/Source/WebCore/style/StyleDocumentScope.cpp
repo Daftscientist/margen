@@ -219,6 +219,18 @@ void DocumentScope::discardRendererFreeComputedStyles()
     resetComputedStylesOfTree(m_document.get());
 }
 
+bool DocumentScope::updateRootElementUnits(const ComputedStyle& rootStyle)
+{
+    // Kept here and not read from the element, whose own style is dropped with the others when the document changes.
+    auto previousStyle = std::exchange(m_rootElementUnitsStyle, ComputedStyle::clonePtr(rootStyle));
+    if (!previousStyle)
+        return false;
+    if (previousStyle->fontCascadeEqual(rootStyle) && previousStyle->computedLineHeight() == rootStyle.computedLineHeight())
+        return false;
+    invalidateMatchedDeclarationsCache();
+    return true;
+}
+
 std::unique_ptr<StyleScopeInvalidationServices> DocumentScope::exchangeServices(std::unique_ptr<StyleScopeInvalidationServices>&& services)
 {
     return std::exchange(m_services, WTF::move(services));

@@ -326,8 +326,7 @@ getComputedStyle-insets-relpos-inline-002.html	0/4	JwQvKHIDNg-Evpt2
 getComputedStyle-insets-relpos-inline.html	0/4	6HPUKwibeRVGqKqO
 getComputedStyle-layout-dependent-removed-ib-sibling.html	0/1	m3Tw
 getComputedStyle-layout-dependent-replaced-into-ib-split.html	0/1	J6Pk
-getComputedStyle-line-height.html	3/4	7d-BGNRog35H
-	F	line-height: 1
+getComputedStyle-line-height.html	4/4	7d-BGNRog35Ht2GP
 getComputedStyle-live.html	1/1	LopO
 getComputedStyle-logical-enumeration.html	1/1	NLpb
 getComputedStyle-margins-roundtrip.html	4/4	9tx8RU6Du59Ou5nq
@@ -350,14 +349,7 @@ getComputedStyle-pseudo.html	23/28	74rdCvDvDBpJEiYKIGZFIZ-VKwNEOMG4PZO-P_YgSRZtU
 	F	Resolution of width is c…ouble-colon)~rsb9
 getComputedStyle-resolved-colors.html	13/13	5uyxAJdkH2i-JAICMchglwMcoW88rbMqrfTPs0L8v-FLvUTVvk8f
 getComputedStyle-resolved-min-max-clamping.html	1/1	Y0A-
-getComputedStyle-resolved-min-size-auto.html	9/16	2iavCVIWXv_8ZHJsbF7sbkt4obH3qV35sQ65
-	F	Resolved value of min-wi…"inline-box"~F6fH
-	F	Resolved value of min-wi…="block-box"~-09H
-	F	Resolved value of min-wi…e-flex-item"~qnT0
-	F	Resolved value of min-wi…e-grid-item"~o9qd
-	F	Resolved value of min-wi…isplay-none"~s696
-	F	Resolved value of min-wi…spect-ratio"~03ik
-	F	Resolved value of min-wi…spect-ratio"~9yG8
+getComputedStyle-resolved-min-size-auto.html	16/16	-09H03ik2iav9yG8CVIWF6fHXv_8ZHJsbF7sbkt4o9qdobH3qV35qnT0s696sQ65
 getComputedStyle-root-variables.html	1/1	6O0b
 getComputedStyle-root.html	1/1	49UF
 getComputedStyle-ruby-width-height.html	4/5	HF8hPXFVl0tuuDvq
@@ -530,8 +522,7 @@ style-global-variable.html	1/1	BQiK
 style-set-cssText.html	3/3	7KuxSPEmdCyJ
 style-set-custom-property-priority.html	3/3	ADREaxsbdl9M
 style-set-custom-property.html	1/1	bXHP
-style-set-property.html	20/21	0e402UN_3RnN5T_I6bZABk4cCjlUNg9CNh6GYw1Jbe4Xc4vEe84MfZPlnUscoW18pLGdpeHqwztuzqIh
-	F	set toString() returning…tom property~MwyN
+style-set-property.html	21/21	0e402UN_3RnN5T_I6bZABk4cCjlUMwyNNg9CNh6GYw1Jbe4Xc4vEe84MfZPlnUscoW18pLGdpeHqwztuzqIh
 style-sheet-interfaces-001.html	5/7	1N4dH2f7RI5EjY0TuX3C
 	F	StyleSheet_property_values
 	F	sheet_property
@@ -541,8 +532,7 @@ stylesheet-title.html	2/2	_cqDc_R3
 stylesheets-in-non-rendered-document.html	2/3	-MZ10sxp
 	F	A DOMParser document exp… parsed with~Lb28
 system-color-inherit.html	2/2	YffGfPvF
-system-color-lowercase.html	3/4	CG0LgCiTz0r8
-	F	Sanity check
+system-color-lowercase.html	4/4	CG0LaxsbgCiTz0r8
 ttwf-cssom-doc-ext-load-count.html	0/4	47DE9J5UIKOUp0zb
 ttwf-cssom-doc-ext-load-tree-order.html	1/6	ZM2e
 	F	styleSheets item 0 title must be alpha

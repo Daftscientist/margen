@@ -42,11 +42,16 @@
 #include "CSSPropertyParserState.h"
 #include "ComputedStyleDependencies.h"
 #include "ContainerQueryEvaluator.h"
+#include "CSSRegisteredCustomProperty.h"
+#include "Color.h"
+#include "ColorConversion.h"
 #include "GenericMediaQueryParser.h"
 #include "StyleBuilder.h"
+#include "StyleColor.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include "StyleCustomProperty.h"
 #include "StyleCustomPropertyRegistry.h"
+#include "StyleLocalPropertyRegistry.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePrimitiveNumericTypes+Evaluation.h"
 #include "StyleResolutionContexts.h"
@@ -141,6 +146,9 @@ static std::optional<StyleRangeValue> evaluateStyleRangeValue(const Vector<CSSPa
 
     auto& conversionData = context.conversionData;
     auto parserState = CSS::PropertyParserState { .context = protect(context.document.get())->cssParserContext() };
+    // In if() the values are part of a declaration for the element, where sibling-index() and sibling-count() count.
+    if (conversionData.context() && conversionData.context()->hasBuilderState())
+        parserState.currentProperty = CSSPropertyCustom;
 
     auto isFullyConsumed = [](CSSParserTokenRange consumed) {
         consumed.consumeWhitespace();
@@ -243,6 +251,87 @@ static const Element* containerElement(const FeatureEvaluationContext& context)
     return resolutionContext ? resolutionContext->elementForContainerUnitResolution() : nullptr;
 }
 
+struct ComparableColor {
+    ColorSpace colorSpace;
+    ColorComponents<float, 4> components; // NaN for a missing component (`none`).
+};
+
+static ComparableColor comparableColor(const Color& color)
+{
+    return color.callOnUnderlyingType([]<typename ColorType>(const ColorType& underlyingColor) -> ComparableColor {
+        if constexpr (std::same_as<typename ColorType::ComponentType, float>)
+            return { ColorSpaceFor<ColorType>, asColorComponents(underlyingColor.unresolved()) };
+        else
+            return { ColorSpaceFor<SRGBA<float>>, asColorComponents(convertColor<SRGBA<float>>(underlyingColor).unresolved()) };
+    });
+}
+
+// The hue of a gray has no meaning, so two grays are the same color whatever hue they are written with.
+// https://drafts.csswg.org/css-color-4/#powerless-color-component
+static void dropPowerlessHue(ComparableColor& color)
+{
+    constexpr float maximumLCHChroma = 0.0015f;
+    constexpr float maximumOKLCHChroma = 0.000004f;
+    if ((color.colorSpace == ColorSpace::LCH && color.components[1] <= maximumLCHChroma)
+        || (color.colorSpace == ColorSpace::OKLCH && color.components[1] <= maximumOKLCHChroma))
+        color.components[2] = std::numeric_limits<float>::quiet_NaN();
+}
+
+static bool areComponentsClose(const ColorComponents<float, 4>& a, const ColorComponents<float, 4>& b)
+{
+    for (size_t i = 0; i < 4; ++i) {
+        if (std::isnan(a[i]) || std::isnan(b[i])) {
+            if (std::isnan(a[i]) != std::isnan(b[i]))
+                return false;
+            continue;
+        }
+        if (std::abs(a[i] - b[i]) > 0.00001f)
+            return false;
+    }
+    return true;
+}
+
+// Whether two colors are the same color, in whichever color space each of them is written.
+// https://drafts.csswg.org/css-color-4/#comparing-color-values
+static bool areEquivalentColors(const Color& a, const Color& b)
+{
+    if (!a.isValid() || !b.isValid())
+        return a == b;
+
+    auto first = comparableColor(a);
+    auto second = comparableColor(b);
+    if (first.colorSpace == second.colorSpace) {
+        dropPowerlessHue(first);
+        dropPowerlessHue(second);
+        return areComponentsClose(first.components, second.components);
+    }
+    // A color with a missing component depends on where it is used, so it equals no color of another space.
+    if (a.anyComponentIsNone() || b.anyComponentIsNone())
+        return false;
+    return areComponentsClose(asColorComponents(a.toColorTypeLossy<OKLab<float>>().resolved()), asColorComponents(b.toColorTypeLossy<OKLab<float>>().resolved()));
+}
+
+// Like CustomProperty::valueEquals(), except that colors are compared as colors and not by how they are written.
+static bool matchesInStyleQuery(const Style::CustomProperty& a, const Style::CustomProperty& b)
+{
+    auto matches = [](const Style::CustomProperty::Value& first, const Style::CustomProperty::Value& second) {
+        auto* firstColor = std::get_if<Style::Color>(&first);
+        auto* secondColor = std::get_if<Style::Color>(&second);
+        if (firstColor && secondColor && firstColor->isResolvedColor() && secondColor->isResolvedColor())
+            return areEquivalentColors(firstColor->resolvedColor(), secondColor->resolvedColor());
+        return first == second;
+    };
+
+    if (a.isValue() && b.isValue())
+        return matches(std::get<Style::CustomProperty::Value>(a.value()), std::get<Style::CustomProperty::Value>(b.value()));
+    if (a.isValueList() && b.isValueList()) {
+        auto& first = std::get<Style::CustomProperty::ValueList>(a.value());
+        auto& second = std::get<Style::CustomProperty::ValueList>(b.value());
+        return first.separator == second.separator && std::ranges::equal(first.values, second.values, matches);
+    }
+    return a.valueEquals(b);
+}
+
 static EvaluationResult evaluateStyle(const MQ::Feature& feature, const FeatureEvaluationContext& context)
 {
     CheckedPtr style = containerStyle(context);
@@ -268,6 +357,15 @@ static EvaluationResult evaluateStyle(const MQ::Feature& feature, const FeatureE
             containerElement(context)
         };
 
+        // In a custom function the queried property can be a local one, with the type of the function's parameter.
+        Style::LocalPropertyRegistry localRegistrations;
+        auto* builderState = lengthResolutionContext(context)->styleBuilderState();
+        if (builderState && builderState->callingContextBuilder()) {
+            if (auto* registered = builderState->registeredPropertyForStyleQuery(feature.name))
+                localRegistrations.add(CSSRegisteredCustomProperty { *registered });
+            builderContext.localPropertyRegistry = &localRegistrations;
+        }
+
         auto dummyStyle = Style::ComputedStyle::clone(*style);
         auto dummyMatchResult = Style::MatchResult::create();
 
@@ -278,12 +376,18 @@ static EvaluationResult evaluateStyle(const MQ::Feature& feature, const FeatureE
     if (!resolvedFeatureValue)
         return EvaluationResult::False;
 
+    // In if() a reference without a value does not match, not even a property without a value.
+    auto& featureValue = std::get<Ref<CSSCustomPropertyValue>>(*feature.rightComparison->value);
+    bool isInIf = lengthResolutionContext(context)->styleBuilderState();
+    if (isInIf && resolvedFeatureValue->isGuaranteedInvalid() && std::holds_alternative<Ref<CSSSubstitutionValue>>(featureValue->value()))
+        return EvaluationResult::False;
+
     // Guaranteed-invalid values match guaranteed-invalid values.
     if (resolvedFeatureValue->isGuaranteedInvalid())
         return toEvaluationResult(!customPropertyValue || customPropertyValue->isGuaranteedInvalid());
 
     ASSERT(feature.rightComparison->op == ComparisonOperator::Equal);
-    return toEvaluationResult(customPropertyValue && customPropertyValue->valueEquals(*resolvedFeatureValue));
+    return toEvaluationResult(customPropertyValue && matchesInStyleQuery(*customPropertyValue, *resolvedFeatureValue));
 }
 
 // https://drafts.csswg.org/css-conditional-5/#ref-for-typedef-style-range

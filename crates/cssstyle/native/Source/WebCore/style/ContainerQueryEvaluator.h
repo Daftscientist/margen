@@ -41,6 +41,10 @@ struct StyleResolutionSession;
 struct ContainerQueryEvaluationState {
     Vector<Ref<const Element>> sizeQueryContainers;
     CheckedPtr<StylePendingElementStyles> pendingStyles;
+    // While the style of a pseudo-element is computed: its originating element, which can be the container and whose new style
+    // is not among the pending styles yet.
+    const Element* originatingElement { nullptr };
+    const ComputedStyle* originatingElementStyle { nullptr };
     // P11b: the resolution pass the queries are evaluated in; its facts answer the containers' boxes.
     const StyleResolutionSession* session { nullptr };
 };
@@ -51,6 +55,9 @@ public:
     ContainerQueryEvaluator(const Element&, SelectionMode, ScopeOrdinal, ContainerQueryEvaluationState*);
 
     bool evaluate(const CQ::ContainerQuery&) const;
+
+    // Whether the answer depends on the new style of the element itself. That is only known when the element's own rules are matched.
+    static bool dependsOnStyleOfOriginatingElement(const CQ::ContainerQuery&, SelectionMode);
 
     static RefPtr<const Element> selectContainer(CQ::ContainerRequirements, const WTF::String& name, const Element&, SelectionMode = SelectionMode::Element, ScopeOrdinal = ScopeOrdinal::Element, const ContainerQueryEvaluationState* = nullptr, const StyleResolutionSession* factsSession = nullptr);
     // factsSession: the resolution pass whose facts answer the candidates' boxes when no evaluation state carries one (a container unit
