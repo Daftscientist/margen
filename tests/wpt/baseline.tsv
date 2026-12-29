@@ -7115,7 +7115,7 @@ css/css-animations/parsing/animation-range-shorthand.html | Property animation-r
 css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry 50%'	PASS
 css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry 50px exit 100px'	PASS
 css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry calc(10% - 10%) entry calc(50% + 50%)'	PASS
-css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry normal'	FAIL
+css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry normal'	PASS
 css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry'	PASS
 css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry, exit'	PASS
 css/css-animations/parsing/animation-range-shorthand.html | Property animation-range value 'entry-crossing 0% entry-crossing 100%'	PASS
@@ -18320,11 +18320,11 @@ css/css-lists/parsing/counter-set-valid.html | e.style['counter-set'] = "section
 css/css-lists/parsing/counter-set-valid.html | e.style['counter-set'] = "section calc(-2.5)" should set the property value	PASS
 css/css-lists/parsing/counter-set-valid.html | e.style['counter-set'] = "section calc(1)" should set the property value	PASS
 css/css-lists/parsing/counter-set-valid.html | e.style['counter-set'] = "section calc(10 + (5 * sign(2cqw - 10px)))" should set the property value	PASS
-css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'inside none disc'	FAIL
+css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'inside none disc'	PASS
 css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'inside url("https://{{host}}/") square'	PASS
-css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside none none'	FAIL
-css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside none square'	FAIL
-css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside url("https://{{host}}/") disc'	FAIL
+css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside none none'	PASS
+css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside none square'	PASS
+css/css-lists/parsing/list-style-computed.sub.html | Property list-style value 'outside url("https://{{host}}/") disc'	PASS
 css/css-lists/parsing/list-style-image-computed.sub.html | Property list-style-image value 'conic-gradient(black 1turn, white'	PASS
 css/css-lists/parsing/list-style-image-computed.sub.html | Property list-style-image value 'conic-gradient(gold calc(100% / 2), #f06 calc(360deg * 4 / 5))'	PASS
 css/css-lists/parsing/list-style-image-computed.sub.html | Property list-style-image value 'linear-gradient(calc(90deg - 45deg), rgb(0, 128, 0), rgb(0, 0, 255)'	PASS
@@ -33669,8 +33669,8 @@ web-animations/animation-model/animation-types/accumulation-per-property-002.htm
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration-skip: "none" onto "auto"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration-style: "dotted" onto "solid"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration-style: "solid" onto "dotted"	PASS
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration: "overline" onto "underline"	FAIL
-web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration: "underline" onto "overline"	FAIL
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration: "overline" onto "underline"	PASS
+web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-decoration: "underline" onto "overline"	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-emphasis-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-emphasis-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/accumulation-per-property-002.html | text-emphasis-color supports animating as color of hsl()	PASS
@@ -34243,8 +34243,8 @@ web-animations/animation-model/animation-types/addition-per-property-002.html | 
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration-skip: "none" onto "auto"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration-style: "dotted" onto "solid"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration-style: "solid" onto "dotted"	PASS
-web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration: "overline" onto "underline"	FAIL
-web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration: "underline" onto "overline"	FAIL
+web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration: "overline" onto "underline"	PASS
+web-animations/animation-model/animation-types/addition-per-property-002.html | text-decoration: "underline" onto "overline"	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-emphasis-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-emphasis-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/addition-per-property-002.html | text-emphasis-color supports animating as color of hsl()	PASS
@@ -34974,9 +34974,9 @@ web-animations/animation-model/animation-types/interpolation-per-property-002.ht
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-box-trim uses discrete animation when animating between "none" and "trim-start" with effect easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-box-trim uses discrete animation when animating between "none" and "trim-start" with keyframe easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-box-trim uses discrete animation when animating between "none" and "trim-start" with linear easing	PASS
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with effect easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with keyframe easing	FAIL
-web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with linear easing	FAIL
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with effect easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with keyframe easing	PASS
+web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration uses discrete animation when animating between "underline" and "overline" with linear easing	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration-color supports animating as color of #RGB	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration-color supports animating as color of #RGBa	PASS
 web-animations/animation-model/animation-types/interpolation-per-property-002.html | text-decoration-color supports animating as color of hsl()	PASS
