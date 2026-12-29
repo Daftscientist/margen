@@ -78,7 +78,10 @@ Ref<ScrollTimeline> ScrollTimeline::create(Document& document, ScrollTimelineOpt
     timeline->setAxis(options.axis);
 
     if (auto source = timeline->m_source.element()) {
-        protect(source->document())->updateLayoutIgnorePendingStylesheets();
+        Ref sourceDocument = source->document();
+        // The layout brings the styles of a document with a render tree up to date.
+        DocumentAnimationExtension::updateStyle(sourceDocument);
+        sourceDocument->updateLayoutIgnorePendingStylesheets();
         timeline->cacheCurrentTime();
     }
 
@@ -211,6 +214,8 @@ ScrollTimeline::ResolvedScrollDirection ScrollTimeline::resolvedScrollDirection(
         if (RefPtr source = this->source()) {
             if (auto* boxStyle = AnimationRenderServices::singleton().boxStyle(Styleable::fromElement(*source)))
                 return boxStyle->writingMode();
+            if (auto* style = source->existingComputedStyle())
+                return style->writingMode();
         }
 
         return { Style::ComputedStyle::initialWritingMode(), Style::ComputedStyle::initialDirection(), Style::ComputedStyle::initialTextOrientation() };
@@ -255,7 +260,7 @@ auto ScrollTimeline::computeCurrentTimeData() const -> CurrentTimeData
     RefPtr source = this->source();
     if (!source)
         return { };
-    // Without a render tree nothing is a scroll container and the timeline stays inactive (AnimationRenderServices).
+    // Nothing knows a scroll position of the source: it is no scroll container, or not laid out. The timeline is inactive.
     auto offsets = AnimationRenderServices::singleton().scrollOffsets(*source);
     if (!offsets)
         return { };
@@ -269,12 +274,14 @@ auto ScrollTimeline::computeCurrentTimeData() const -> CurrentTimeData
     return { scrollOffset, maxScrollOffset };
 }
 
-void ScrollTimeline::cacheCurrentTime()
+bool ScrollTimeline::cacheCurrentTime()
 {
     auto previousMaxScrollOffset = m_cachedCurrentTimeData.maxScrollOffset;
     m_cachedCurrentTimeData = computeCurrentTimeData();
-    if (previousMaxScrollOffset != m_cachedCurrentTimeData.maxScrollOffset)
-        sourceMetricsDidChange();
+    if (previousMaxScrollOffset == m_cachedCurrentTimeData.maxScrollOffset)
+        return false;
+    sourceMetricsDidChange();
+    return true;
 }
 
 void ScrollTimeline::sourceMetricsDidChange()
@@ -304,25 +311,19 @@ void ScrollTimeline::updateCurrentTimeIfStale()
     // updated, requestAnimationFrame callbacks have been serviced, styles have been updated
     // and resize observers have been run.
     // See https://github.com/w3c/csswg-drafts/issues/12120 about clarifying this.
-    auto source = m_source.styleable();
-    if (!source || m_animations.isEmpty())
+    if (!cacheCurrentTime())
         return;
 
-    auto previousMaxScrollOffset = m_cachedCurrentTimeData.maxScrollOffset;
-    cacheCurrentTime();
-    if (previousMaxScrollOffset == m_cachedCurrentTimeData.maxScrollOffset)
-        return;
-
-    bool needsStyleUpdate = false;
+    RefPtr<Document> documentThatNeedsStyleUpdate;
     for (auto& animation : m_animations) {
         if (RefPtr effect = animation->keyframeEffect()) {
             effect->invalidate();
-            needsStyleUpdate = true;
+            documentThatNeedsStyleUpdate = effect->document();
         }
     }
 
-    if (needsStyleUpdate)
-        protect(source->element.document())->updateStyleIfNeeded();
+    if (documentThatNeedsStyleUpdate)
+        documentThatNeedsStyleUpdate->updateStyleIfNeeded();
 }
 
 void ScrollTimeline::setTimelineScopeElement(const Element& element)

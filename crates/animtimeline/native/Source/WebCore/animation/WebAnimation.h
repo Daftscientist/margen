@@ -145,8 +145,8 @@ public:
 
     TimelineRangeValue bindingsRangeStart() const { return toTimelineRangeValue(m_timelineRange.start, m_timelineRange.startZoom); }
     TimelineRangeValue bindingsRangeEnd() const { return toTimelineRangeValue(m_timelineRange.end, m_timelineRange.endZoom); }
-    virtual void setBindingsRangeStart(TimelineRangeValue&&);
-    virtual void setBindingsRangeEnd(TimelineRangeValue&&);
+    virtual ExceptionOr<void> setBindingsRangeStart(TimelineRangeValue&&);
+    virtual ExceptionOr<void> setBindingsRangeEnd(TimelineRangeValue&&);
     void setRangeStart(Style::SingleAnimationRangeStart&&, Style::ZoomFactor);
     void setRangeEnd(Style::SingleAnimationRangeEnd&&, Style::ZoomFactor);
     const ResolvableTimelineRange& range() LIFETIME_BOUND;
