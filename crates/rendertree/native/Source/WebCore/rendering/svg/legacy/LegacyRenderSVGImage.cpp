@@ -66,8 +66,11 @@ void LegacyRenderSVGImage::notifyFinished(CachedResource& newImage, const Networ
     if (renderTreeBeingDestroyed())
         return;
 
-    if (RefPtr image = dynamicDowncast<SVGImageElement>(LegacyRenderSVGModelObject::element()))
-        protect(document().host())->didFinishLoadingImageForSVGImage(*image);
+    if (RefPtr image = dynamicDowncast<SVGImageElement>(LegacyRenderSVGModelObject::element())) {
+        // Margen: a document that is laid out without a page has no host to tell.
+        if (RefPtr host = document().host())
+            host->didFinishLoadingImageForSVGImage(*image);
+    }
 
     LegacyRenderSVGModelObject::notifyFinished(newImage, metrics, loadWillContinueInAnotherProcess);
 }

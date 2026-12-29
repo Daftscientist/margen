@@ -1,0 +1,63 @@
+# Expected results of the script tests in content-security-policy/style-src/ (scripts/verify/wpt_script_baseline.py has the format).
+import-style-allowed.sub.html	0/1	1OeY
+import-style-blocked.sub.html	0/1	LlcO
+inline-style-allowed-while-cloning-objects.sub.html	21/26	-drM4QF16cSw7scJAr3QCG-sChIfDWdHH4F4IzTUPK35U9pNVd8AXmpIcw_ZdBnGhgH6tSAxtjHHuyvCxsvC
+	T	
+	N	Test that violation report event was fired
+	F	inline-style-allowed-whi…g-objects 19~tAMN
+	F	inline-style-allowed-whi…g-objects 20~06sU
+	F	non-HTML namespace
+inline-style-blocked.sub.html	1/3	XFi2
+	T	
+	T	Triggers securitypolicyviolation.
+style-blocked.html	0/3	47DEI4THQ7BK
+style-src-attr-blocked-createhtmldocument-adopt.html	0/3	47DE__sJjqjW
+style-src-attr-blocked-template-move.html	0/3	-VzR47DEKmjt
+style-src-error-event-fires.html	2/2	bkLfhsQ7
+style-src-hash-allowed.html	1/1	aRb4
+style-src-hash-blocked.html	2/4	0InDM9xu
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+style-src-hash-case-insensitive.html	1/1	aRb4
+style-src-hash-default-src-allowed.html	1/1	aRb4
+style-src-imported-style-allowed.sub.html	1/1	LjWt
+style-src-imported-style-blocked.html	1/3	TPmh
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+style-src-injected-inline-style-allowed-with-content-hash.html	4/4	87SJ_xxHhUVlhlVT
+style-src-injected-inline-style-allowed.html	0/2	47DEurJ1
+style-src-injected-inline-style-blocked.html	0/3	47DES8QTzoM0
+style-src-injected-stylesheet-allowed.sub.html	1/1	ayPt
+style-src-injected-stylesheet-blocked.sub.html	1/3	RN9v
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+style-src-inline-style-allowed.html	1/1	-22l
+style-src-inline-style-attribute-allowed.html	1/1	oRzX
+style-src-inline-style-attribute-blocked.html	1/3	hai2
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+style-src-inline-style-blocked.html	1/3	OtcT
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+style-src-inline-style-nonce-allowed.html	1/1	8UkJ
+style-src-inline-style-nonce-blocked-error-event.html	1/3	cjmH
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+style-src-inline-style-nonce-blocked.html	1/3	5Qqo
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+style-src-inline-style-with-csstext.html	1/1	uEHr
+style-src-none-blocked.html	1/3	ha5B
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+style-src-star-allowed.html	0/1	bW_d
+style-src-stylesheet-nonce-allowed.html	0/1	5tGF
+style-src-stylesheet-nonce-blocked.html	1/3	WPER
+	T	
+	N	Should fire a securitypo…lation event~S8QT
+stylehash-allowed.sub.html	1/1	MzVa
+stylehash-default-src.sub.html	1/1	zkx4
+stylenonce-allowed.sub.html	2/4	RgwxWzgM
+	T	
+	N	Should fire securitypolicyviolation
+stylenonce-blocked.sub.html	0/3	47DEDE91nGks

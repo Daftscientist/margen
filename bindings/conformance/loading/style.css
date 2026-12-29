@@ -1,0 +1,4 @@
+@import "base.css";
+@font-face { font-family: "Page Font"; src: url(page-font.ttf) }
+p { font: 20px/1 "Page Font" }
+#banner { height: 30px; background: url(banner.svg) }

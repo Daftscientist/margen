@@ -7,6 +7,7 @@
 #include <margen/loader.hpp>
 
 #include <cstdio>
+#include <stdexcept>
 #include <thread>
 
 extern "C" int margen_loader_cpp_tests();
@@ -54,8 +55,8 @@ void testHooks()
 
     Outcome missing = fetch(hook, Request("https://example.com/none", MARGEN_LOAD_KIND_OTHER));
     CHECK(!missing.ok());
-    CHECK(missing.errorKind() == MARGEN_LOAD_ERROR_NOT_FOUND);
-    CHECK(missing.errorMessage() == "no such file");
+    CHECK(missing.error_kind() == MARGEN_LOAD_ERROR_NOT_FOUND);
+    CHECK(missing.error_message() == "no such file");
 
     // The request a hook sees.
     std::optional<std::string> origin;
@@ -68,10 +69,26 @@ void testHooks()
         reply.send(Response(204));
     });
     Request request("https://fonts.example/a.woff2", MARGEN_LOAD_KIND_FONT);
-    request.setMode(MARGEN_LOAD_MODE_CORS).setOrigin("https://example.com").setHeader("Accept", "*/*");
+    request.set_mode(MARGEN_LOAD_MODE_CORS).set_origin("https://example.com").set_header("Accept", "*/*");
     CHECK(fetch(inspect, request).response()->status() == 204);
     CHECK(origin == "https://example.com");
     CHECK(headers.size() == 1 && headers[0].first == "Accept");
+}
+
+// A hook that just returns its response, and what an exception in a hook does.
+void testReturningAndThrowingHooks()
+{
+    Hook simple([](const Request& request) {
+        if (request.kind() != MARGEN_LOAD_KIND_STYLE)
+            throw std::runtime_error("only style sheets here");
+        return Response(200).header("Content-Type", "text/css").body("p { color: green }");
+    });
+    CHECK(fetch(simple, Request("https://example.com/style.css", MARGEN_LOAD_KIND_STYLE)).response()->text() == "p { color: green }");
+    Outcome threw = fetch(simple, Request("https://example.com/a.png", MARGEN_LOAD_KIND_IMAGE));
+    CHECK(!threw.ok() && threw.error_kind() == MARGEN_LOAD_ERROR_NETWORK && threw.error_message() == "only style sheets here");
+
+    Hook careless([](const Request&, Reply) { throw 1; });
+    CHECK(fetch(careless, Request("https://example.com/a.png", MARGEN_LOAD_KIND_IMAGE)).error_kind() == MARGEN_LOAD_ERROR_CANCELLED);
 }
 
 void testControlsAndRecording()
@@ -81,11 +98,11 @@ void testControlsAndRecording()
     controls.deny(Rule().host("*.ads.example")).allow(Rule().scheme("https")).record(recording);
     Hook hook = controls.hook();
     CHECK(fetch(hook, Request("https://example.com/style.css", MARGEN_LOAD_KIND_STYLE)).ok());
-    CHECK(fetch(hook, Request("https://x.ads.example/a.css", MARGEN_LOAD_KIND_STYLE)).errorKind() == MARGEN_LOAD_ERROR_REFUSED);
-    CHECK(fetch(hook, Request("https://localhost/a.css", MARGEN_LOAD_KIND_STYLE)).errorKind() == MARGEN_LOAD_ERROR_REFUSED);
+    CHECK(fetch(hook, Request("https://x.ads.example/a.css", MARGEN_LOAD_KIND_STYLE)).error_kind() == MARGEN_LOAD_ERROR_REFUSED);
+    CHECK(fetch(hook, Request("https://localhost/a.css", MARGEN_LOAD_KIND_STYLE)).error_kind() == MARGEN_LOAD_ERROR_REFUSED);
     bool threw = false;
     try {
-        controls.allowPrivateAddresses(true);
+        controls.allow_private_addresses(true);
     } catch (const std::runtime_error&) {
         threw = true;
     }
@@ -94,7 +111,7 @@ void testControlsAndRecording()
     auto log = controls.log();
     CHECK(log.size() == 3);
     CHECK(log[0].loaded && log[0].status == 200 && log[0].bytes == 18);
-    CHECK(!log[1].loaded && log[1].errorKind == MARGEN_LOAD_ERROR_REFUSED && log[1].message.find("deny rule 1") != std::string::npos);
+    CHECK(!log[1].loaded && log[1].error_kind == MARGEN_LOAD_ERROR_REFUSED && log[1].message.find("deny rule 1") != std::string::npos);
     CHECK(log[2].message.find("localhost") != std::string::npos);
 
     Recording restored = Recording::load(recording.save());
@@ -109,6 +126,7 @@ int margen_loader_cpp_tests()
 {
     failures = 0;
     testHooks();
+    testReturningAndThrowingHooks();
     testControlsAndRecording();
     return failures;
 }

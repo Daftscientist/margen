@@ -388,8 +388,9 @@ holder.itself, holder.document = holder, document
         with self.assertRaises(TypeError):
             web.DOMQuad(corners[0], x=1)
 
-    # What the engine does not free yet, in any language. Each runs in a process of its own, because what it leaves behind
-    # would fail the tests after it. When the engine is fixed the test succeeds unexpectedly: then remove its mark.
+    # What the engine frees when a page goes. Each runs in a process of its own, because what a page leaves behind would fail
+    # the tests after it. An expected failure is something the engine does not free yet, in any language. When the engine is
+    # fixed the test succeeds unexpectedly: then remove its mark.
 
     def left_behind(self, html, statement):
         program = (f"import sys; sys.path[:0] = [{str(Path(__file__).parent)!r}]\n"
@@ -402,9 +403,7 @@ holder.itself, holder.document = holder, document
     def test_a_page_is_freed(self):
         self.assertEqual(self.left_behind("<p class=a>", "document.query_selector_all('p.a')[0]"), 0)
 
-    @unittest.expectedFailure
     def test_a_page_with_a_title_is_freed(self):
-        """docs/STUBS.md, "A page with a title is never freed"."""
         self.assertEqual(self.left_behind("<title>Users</title><p>", "document.body"), 0)
 
     @unittest.expectedFailure
