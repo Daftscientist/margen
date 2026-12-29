@@ -109,7 +109,7 @@ On 2026-12-28 `loader` and `margen` went over, when a `Window` learned to load i
 
 On 2026-12-29 `htmlparse` grew from about 325,000 to 364,588 bytes and went over its limit of 341,656. It now gives the place in the source of every token (`tokenize_spanned`, #230). Its limit is 382,818 bytes, 5% above.
 
-On 2026-12-29 `margen` went over again, from 414,376 to 450,202 bytes. A `Window` now keeps the layout of its document between two questions and brings it up to date after a change, and this crate holds the code that does so. Its limit is 472,713 bytes, 5% above.
+On 2026-12-29 `margen` went over again, from 414,376 to 450,790 bytes. A `Window` now keeps the layout of its document between two questions and brings it up to date after a change, and this crate holds the code that does so. Its limit is 472,713 bytes, just under 5% above.
 
 ## Reproduce and review a change
 

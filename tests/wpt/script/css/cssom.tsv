@@ -319,7 +319,10 @@ getComputedStyle-layout-dependent-replaced-into-ib-split.html	1/1	J6Pk
 getComputedStyle-line-height.html	4/4	7d-BGNRog35Ht2GP
 getComputedStyle-live.html	1/1	LopO
 getComputedStyle-logical-enumeration.html	1/1	NLpb
-getComputedStyle-margins-roundtrip.html	4/4	9tx8RU6Du59Ou5nq
+getComputedStyle-margins-roundtrip.html	1/4	u5nq
+	F	Fixed-length margin-bott…ld roundtrip~9tx8
+	F	Fixed-length margin-left…ld roundtrip~RU6D
+	F	Fixed-length margin-top …ld roundtrip~u59O
 getComputedStyle-math-function-percentage.html	12/12	7qrjKG6WMbXtNv39OmjrPTDTcJZ1fJnSfZaFgXw9sZoLzjpa
 getComputedStyle-mutations.html	9/9	8I0OBuu3PYoJPyaXVJmy_yixqcFVwvoGxVFM
 getComputedStyle-page-rule.xhtml	1/1	wtz_
