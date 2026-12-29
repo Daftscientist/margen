@@ -373,6 +373,7 @@ dependencies = [
  "domtree",
  "gfxtypes",
  "imgcodec",
+ "margen-host-std",
  "markdom",
  "paintlist",
  "pixpaint",
