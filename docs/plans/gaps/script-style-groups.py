@@ -36,7 +36,7 @@ GROUPS = {
     431: ("Container size queries and container units", "layout"),
     432: ("`calc-size()` and `interpolate-size`", "layout ([group](css-calc-size.md))"),
     433: ("Values and sizes that come from the layout", "layout"),
-    434: ("Files that a page loads: `<link>`, `@import`, fonts, frames", "`loader-2`"),
+    434: ("Frames, and pages that need the `Load` engine", "`navigate`; the test runner"),
     435: ("The pointer, the keyboard, focus, dialogs, canvas and other parts of a page", "`pagerun`"),
     436: ("Properties, values and selectors that the parser does not have", "`cssparse`"),
     437: ("Features that are off by default", "`crate-settings`"),

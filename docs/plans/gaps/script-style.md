@@ -13,8 +13,8 @@ The [script tests](../../TESTING.md#running-a-page-under-bun) of the directories
 | [430](#430) | Calls that the C interface does not have: `matchMedia()`, `computedStyleMap()`, `pseudo()`, `@property` rules | `margen-bindgen` | 1,013 |
 | [431](#431) | Container size queries and container units | layout | 519 |
 | [432](#432) | `calc-size()` and `interpolate-size` | layout ([group](css-calc-size.md)) | 3,090 |
-| [433](#433) | Values and sizes that come from the layout | layout | 354 |
-| [434](#434) | Files that a page loads: `<link>`, `@import`, fonts, frames | `loader-2` | 393 |
+| [433](#433) | Values and sizes that come from the layout | layout | 352 |
+| [434](#434) | Frames, and pages that need the `Load` engine | `navigate`; the test runner | 393 |
 | [435](#435) | The pointer, the keyboard, focus, dialogs, canvas and other parts of a page | `pagerun` | 330 |
 | [436](#436) | Properties, values and selectors that the parser does not have | `cssparse` | 279 |
 | [437](#437) | Features that are off by default | `crate-settings` | 193 |
@@ -34,10 +34,10 @@ The [script tests](../../TESTING.md#running-a-page-under-bun) of the directories
 | [452](#452) | `:has-slotted` looks at the nodes of a slot, not at the flattened ones | `domtree` | 3 |
 | [453](#453) | Single differences in computed values | `cssstyle` | 0 |
 | [454](#454) | Tests that expect something else than the specification or Margen's decisions | left out | 43 |
-| | **All** | | **6,742** |
+| | **All** | | **6,740** |
 <!-- script-style-groups:end -->
 
-6,998 tests failed at the start, on main at c5fb2eeaa, and 6,742 now. The groups that were `cssstyle`'s are at 0.
+6,998 tests failed at the start, on main at c5fb2eeaa, and 6,740 now, on main at 355b0d3bb with this package. The groups that were `cssstyle`'s are at 0.
 
 The package that finishes `cssparse` and `domtree` is `document-crates`, and the one for layout comes after `window-treelayout`. `margen-bindgen` makes the C interface and the calls of the five languages from it.
 
@@ -61,7 +61,7 @@ The table is made by [script-style-groups.py](script-style-groups.py) from the r
 
 ### 434
 
-**Files that a page loads.** A page under Bun loads no style sheet, font or frame.
+**Frames and files.** 219 of these tests are on pages with an `<iframe>`, for which nothing is loaded yet: package `navigate`. Most of the other 174 need a style sheet, a font or an image. A `Window` with the `Load` engine loads those since 2026-12-29, but the test runner gives that engine only to the pages in the list `LOADING` of [`run.py`](../../../scripts/verify/wpt-bun/run.py), and the style directories are not in it. A few need `FontFace`, `DOMParser` or custom elements.
 
 ### 435
 

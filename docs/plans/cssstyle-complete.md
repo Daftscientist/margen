@@ -44,12 +44,13 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 [gaps/script-style.md](gaps/script-style.md) sorts the script tests of the style directories that fail into groups 430 to 454, each with its owner.
 
-| | At the start | Now |
+| | Before | Now |
 |---|---|---|
-| Failing tests of the style directories | 6,998 | 6,742 |
-| Passing tests of the whole suite, of 331,271 | 259,474 | 259,731 |
+| Failing tests of the style directories | 6,998 | 6,740 |
+| Passing script tests of the expected results, of 324,048 | 260,955 | 261,270 |
+| Passing engine tests, of 35,268 | 33,033 | 33,045 |
 
-257 tests were gained and none was lost. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface or files that a page loads; 43 tests are left out by decision (group 454).
+"Before" is main without this package: c5fb2eeaa for the first row and 355b0d3bb for the others. 315 script tests and 12 engine tests were gained, and none was lost (Engine run 52455703464). The other checks of the run passed too: 18 plumbing programs, 29 feature tests, and the LayoutTests without a regression. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface, frames, or a test runner that loads the files of these pages; 43 tests are left out by decision (group 454).
 
 The tests in the `parsing/` directories and in `cssom` are sorted by package `document-crates`, in `gaps/script-css-parsing.md`. Its group 421 is about computed values:
 
