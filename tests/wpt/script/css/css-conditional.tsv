@@ -138,7 +138,10 @@ container-queries/container-units-media-queries.html	0/9	47DEExiQI-4oIv92ML79R1d
 container-queries/container-units-selection.html	2/2	RnbQdPw3
 container-queries/container-units-shadow.html	2/2	FQq-gUGU
 container-queries/container-units-small-viewport-fallback.html	0/1	_shB
-container-queries/container-units-svglength.html	0/7	77Ik7WTb8pKHFNqmQc7gm1NEzmBl
+container-queries/container-units-svglength.html	4/7	77IkQc7gm1NEzmBl
+	F	CSS Container Queries Te…in SVGLength~7WTb
+	F	Can modify value with co…lative units~8pKH
+	F	calc() with container-re… be resolved~FNqm
 container-queries/container-units-typed-om.html	0/24	00Zw2kbT55g471oq9EWdAzTFDSYxEBtDGXa_IVXVIxqbJhnYKQ3ONxz8VYRgWxFQX4-jZSA__dLhf-Uhgcofh-jvnAzayYi_
 container-queries/content-box-size-invalidation-border-box.html	0/4	EYHfX_B7o295wtCg
 container-queries/counters-flex-circular.html	4/4	YOJc_47-rAezvyfe

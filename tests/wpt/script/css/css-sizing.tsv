@@ -707,6 +707,40 @@ contain-intrinsic-size/animation/contain-intrinsic-size-interpolation.html	432/4
 	+	x48168oCo0FTlTYEV-HVTkaXT
 	+	yqogyOp
 	+	z6ecDtaX6NXxSebkgCE
+contain-intrinsic-size/auto-007.html	9/42	47jR6eDLDinrFSDvHA4dYppDdQydkUSwr5q1
+	F	.test 1
+	F	.test 10
+	F	.test 11
+	F	.test 12
+	F	.test 13
+	F	.test 14
+	F	.test 15
+	F	.test 16
+	F	.test 17
+	F	.test 18
+	F	.test 19
+	F	.test 2
+	F	.test 20
+	F	.test 21
+	F	.test 22
+	F	.test 23
+	F	.test 24
+	F	.test 3
+	F	.test 34
+	F	.test 35
+	F	.test 36
+	F	.test 37
+	F	.test 38
+	F	.test 39
+	F	.test 4
+	F	.test 40
+	F	.test 41
+	F	.test 42
+	F	.test 5
+	F	.test 6
+	F	.test 7
+	F	.test 8
+	F	.test 9
 contain-intrinsic-size/auto-008.html	0/3	47DEGaI6yx60
 contain-intrinsic-size/auto-009.html	0/2	t8DsxU3-
 contain-intrinsic-size/auto-010.html	0/2	MpAnz_pF
@@ -743,6 +777,8 @@ contain-intrinsic-size/contain-intrinsic-size-029.html	8/8	2__M7OU0LcLNXNlo_V9wh
 contain-intrinsic-size/contain-intrinsic-size-030.html	24/24	1jI32__M4Ywg6UHB7OU0JCzxKt6XLcLNSZpeWJYOXNloY1SG_V9wa2CQchBMeed-faZthrcEqhomuzujw8MQwD4KykYuyyzH
 contain-intrinsic-size/contain-intrinsic-size-031.html	12/12	2__M6UHB7OU0LcLNXNlo_V9weed-hrcEqhomw8MQwD4KykYu
 contain-intrinsic-size/contain-intrinsic-size-032.html	9/9	2__M7OU0LcLNXNlo_V9whrcEw8MQwD4KykYu
+contain-intrinsic-size/contain-intrinsic-size-033.html	41/42	-F071jI32__M3Hta47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4yQmfNSZpeWJYOXNloY1SGYppD_V9wa2CQchBMdKvddQydeed-faZthrcEig6kkUSwqhomr5q1uzujw8MQwD4KyGeWykYuyyzH
+	F	.test 37
 contain-intrinsic-size/contain-intrinsic-size-logical-003.html	48/48	-F071jI32__M3Hta47jR4Ywg6UHB6eDL7OU0DinrFSDvHA4dJCzxKt6XLcLNM4QHPl4yQmfNRtbcSZpeWJYOXNloXbTKY1SGYppD_V9wa2CQbpvichBMdKvddQydeed-faZthfP8hrcEig6kkUSwlgeSqhomr5q1sK2auzujw8MQwD4KyGeWykYuyyzHzP-5
 contain-intrinsic-size/forget-on-disconnect-in-iframe.html	0/1	ohul
 contain-intrinsic-size/parsing/contain-intrinsic-size-computed.html	21/21	0GGg32h04meHA7y6DzJlEvrTJUAWN4bqVn7NX_qlYZo9cMrBek_hg7pegK6XgNtEqoKRs70LtYyryb3qzoDz

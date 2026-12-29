@@ -54,7 +54,7 @@ content-visibility/content-visibility-029.html	1/1	FLgX
 content-visibility/content-visibility-035.html	1/1	qeKn
 content-visibility/content-visibility-036.html	1/1	Nv2_
 content-visibility/content-visibility-038.html	1/1	WFE6
-content-visibility/content-visibility-039.html	0/1	elJr
+content-visibility/content-visibility-039.html	1/1	elJr
 content-visibility/content-visibility-044.html	1/1	akTD
 content-visibility/content-visibility-048.html	0/2	AKoPaOEd
 content-visibility/content-visibility-050.html	0/1	eU5P
@@ -152,20 +152,17 @@ content-visibility/content-visibility-layout-containment-001.html	0/8	00SVF46aGA
 content-visibility/content-visibility-layout-paint-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
 content-visibility/content-visibility-size-containment-001.html	0/14	00SV47DEF46aGA7nJgrZR-uDSEMNYWRjfTFRfw2RkYALtLAGwi4Wx29A
 content-visibility/content-visibility-style-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
-content-visibility/content-visibility-svg-path.html	2/9	EIqUT-T8
+content-visibility/content-visibility-svg-path.html	5/9	96eWEIqUQqfwT-T8agzk
 	F	checkEnclosure() should …den subtree.~QUkq
-	F	checkIntersection() shou…den subtree.~96eW
 	F	getEnclosureList() shoul…den subtree.~nG7Z
-	F	getIntersectionList() sh…den subtree.~Qqfw
 	F	isPointInFill() should r…den subtree.~iSRR
 	F	isPointInStroke() should…den subtree.~nbWc
-	F	path getBBox() should re…den subtree.~agzk
 content-visibility/content-visibility-svg-rect.html	2/4	EIqUT-T8
 	F	isPointInFill() should r…den subtree.~iSRR
 	F	isPointInStroke() should…den subtree.~nbWc
-content-visibility/content-visibility-svg-text.html	0/5	JVnVKzvCPehMnNVLvz7u
-content-visibility/content-visibility-svg-textpath.html	0/2	AyCbV1Bz
-content-visibility/content-visibility-svg.html	0/1	cksB
+content-visibility/content-visibility-svg-text.html	5/5	JVnVKzvCPehMnNVLvz7u
+content-visibility/content-visibility-svg-textpath.html	2/2	AyCbV1Bz
+content-visibility/content-visibility-svg.html	1/1	cksB
 content-visibility/content-visibility-web-animation-in-auto-subtree.html	1/1	f-Gl
 content-visibility/content-visibility-with-popover-top-layer-006.html	0/1	gHj0
 content-visibility/content-visibility-with-top-layer-006.html	0/1	gHj0

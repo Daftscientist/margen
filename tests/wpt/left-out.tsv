@@ -173,7 +173,7 @@ css/css-shapes	script	9
 css/css-sizing	canvas	46
 css/css-sizing	frame	23
 css/css-sizing	media	5
-css/css-sizing	no-result	20
+css/css-sizing	no-result	18
 css/css-sizing	script	44
 css/css-sizing	server	3
 css/css-syntax	script	2
@@ -298,7 +298,7 @@ shadow-dom	no-result	49
 shadow-dom	script	65
 svg	frame	9
 svg	missing	1
-svg	no-result	46
+svg	no-result	32
 svg	print	8
 svg	remote	6
 svg	script	149
