@@ -7,7 +7,6 @@
 use domtree::{Document, Node};
 use svgdom::create_svg_element;
 use svgdom::web::dom::{Element, EventTarget};
-use svgdom::web::runtime::Handle;
 use svgdom::web::svg::*;
 
 fn document() -> Document {

@@ -127,7 +127,7 @@ Every test of `svg/` in the engine job that still fails, by cause. Test names le
 
 These were `svgdom`'s, or in the SVG renderers:
 
-- **Text and dashes along a circle or an ellipse** sit where they do on the same arcs of a `<path>` (`shapes/reftests/pathlength-002` and `-003`, `css/motion/offset-path-url-004`).
+- **Text and dashes along a circle or an ellipse** sit where they do on the same arcs of a `<path>` (not with `vector-effect: non-scaling-stroke`, where the outline is still one ellipse) (`shapes/reftests/pathlength-002` and `-003`, `css/motion/offset-path-url-004`).
 - **A gradient that refers to one inside `<text>`** inherits nothing from it and keeps its own stops (`pservers/reftests/gradient-inheritance-not-in-rendertree-01` and `-02`).
 - **`width: min-content`** and the other keywords on `<image>` mean the size of the picture (`styling/image-sizing-min-content`).
 - **A gradient or pattern on a stroke with `vector-effect: non-scaling-stroke`** follows the CSS transforms around the drawing once, not twice (`painting/reftests/non-scaling-stroke-paint-server-transform`).

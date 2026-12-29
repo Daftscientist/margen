@@ -564,7 +564,7 @@ def camel(snake_name):
 
 def describe(model):
     api = {"interfaces": [], "functions": {}, "dicts": {}, "records": {}, "unions": {}, "enums": {}, "union_words": UNION_WORDS,
-           "dict_stride": DICT_STRIDE}
+           "null_marks": capi.NULL_MARKS, "dict_stride": DICT_STRIDE}
     for iface in model.interfaces.values():
         api["interfaces"].append({"c": iface.c, "idl": iface.idl, "parent": iface.parent, "downcast": iface.downcast,
                                   "group": iface.group, "constants": model.constants.get(iface.idl, {})})

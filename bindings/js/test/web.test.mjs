@@ -129,7 +129,7 @@ await engineCheck('objects are of their most specific class', () => {
     assert.equal(document.querySelector(selector).constructor, Class, 'again, from what was learned');
   }
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'a');
-  assert.equal(svg.constructor, margen.Element, 'an SVG a is no HTMLAnchorElement');
+  assert.equal(svg.constructor, margen.SVGAElement, 'an SVG a is no HTMLAnchorElement');
   assert.ok(document instanceof margen.HTMLDocument);
   assert.equal(card.firstChild.firstChild.constructor, margen.Text);
   assert.equal(document.createComment('x').constructor, margen.Comment);

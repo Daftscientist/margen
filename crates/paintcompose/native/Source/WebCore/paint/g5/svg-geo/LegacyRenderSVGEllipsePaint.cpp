@@ -37,6 +37,7 @@
 #include "SVGCircleElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGEllipseElement.h"
+#include "SVGShapePath.h"
 #include "StyleComputedStyle+GettersInlines.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -57,6 +58,11 @@ void LegacyRenderSVGEllipse::strokeShapeImplementation(GraphicsContext& context)
         return;
     if (hasPath()) {
         LegacyRenderSVGShape::strokeShape(context);
+        return;
+    }
+    if (!style().strokeDashArray().isNone()) {
+        // The dashes are where they would be along the same arcs of a <path>.
+        context.strokePath(outlineOfEllipse(m_fillBoundingBox));
         return;
     }
     context.strokeEllipse(m_fillBoundingBox);
