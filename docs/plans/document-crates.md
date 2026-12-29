@@ -39,6 +39,17 @@ It has every limit that their READMEs, [STUBS.md](../STUBS.md) and [KNOWN-ISSUES
 | `cssparse` | `.foo-*` rules are checked for every element; `:has-slotted()` does not restyle; `:visited` in `:is()` in `@scope` | STUBS "Selectors" | Other owner: `cssstyle` (rule buckets, invalidation and the scope roots are there) |
 | `domtree` | `<dialog>`, submitting a form over the network, the Tab key, attributes of processing instructions | STUBS "The DOM and HTML through the `Window`" | Left out, decided before this package ([DECISIONS.md](../DECISIONS.md)) |
 
+| `domtree` | `customElements` is absent: an element with a custom name is a plain `HTMLElement`; no form-associated elements and no `ElementInternals` | STUBS, first table | Left out, decided when the script engine was taken out ([DECISIONS.md](../DECISIONS.md#2026-11-20-m7-dom-page-html-and-svg-compile-fix-decisions)). Defining elements from a program is `margen`'s, in the generated API |
+| `domtree` | `onclick` and the other handler attributes make no listeners, and `<script>` does nothing | STUBS, first table | Left out: Margen has no script engine ([DECISIONS.md](../DECISIONS.md)). A program adds listeners through `margen` |
+| `domtree` | Messages for the console are dropped | STUBS, first table | Other owner: `margen`, which would give a program a function that receives them |
+| `domtree` | The drag image of an `<img>`, and questions about a loaded image, need a host or an image layer | STUBS "dep-diet" | Left out: that is the design, `domtree` links no image or paint code |
+| `domtree` | `SecurityOrigin::passesAccessControlCheckForResponse` needs `domtree` to install its check | STUBS "webdata" | Left out: that is the design, the check needs the loading code above `webdata` |
+| `cssparse` | `symbols()` takes strings and no images | STUBS "symbols() and reversed counters" | Left out: list markers draw text ([DECISIONS.md](../DECISIONS.md)) |
+| `cssparse` | `size` is not a shorthand of `width` and `height` | STUBS "CSS values kept for the computed value only" | Fixed before this package, by #211; the row was out of date |
+| `cssparse` | 20 tests of how five properties are written | [Group 20](gaps/css-serialization-details.md) | Other owner: `cssstyle`. The parser's part is done; what is left is in computed values and interpolation |
+| `cssparse` | `cross-fade()` of more than two images is computed as nested pairs | STUBS "Conformance gaps: CSS values" | Other owner: `cssstyle` and `pixpaint`. The parser keeps the list as it was written |
+| `cssparse` | `caption`, `menu` and the other system fonts are all `system-ui` | STUBS "dep-diet" | Other owner: `textshape` and the program, which know the desktop's fonts |
+
 ## The web-platform tests
 
 The failing script tests of `dom/`, `domparsing/`, `html/syntax/`, `html/dom/`, `css/css-syntax/`, `css/cssom/` and the `parsing/` directories of CSS, by cause. The counts are from the script tests of [`tests/wpt/script/`](../TESTING.md#running-a-page-under-bun).
@@ -49,12 +60,24 @@ The failing script tests of `dom/`, `domparsing/`, `html/syntax/`, `html/dom/`, 
 | `border-*-radius` shorthands for a side, `border-clip`, `box-shadow-*` longhands | about 200 | `cssparse`, `cssstyle` | Other owner: `cssstyle` and a painter; not in WebKit 2.54.3 ([group 415](gaps/script-css-parsing.md#415)) |
 | CSS Gaps (`column-rule`, `row-rule`) | 1,392 | - | Other owner: the package `gap-decorations`, which has fixed them ([group 414](gaps/script-css-parsing.md#414)) |
 | `color-layers()` | 170 | - | Other owner: the package `crate-settings` ([group 416](gaps/script-css-parsing.md#416)) |
-| Members that the C interface does not have | about 9,600 | - | Other owner: `margen-bindgen` (groups 304 and 321 to 324) |
+| `getSelection()`, and the classes of mouse, keyboard and focus events | 2,950 | - | Other owner: `pagerun`, which compiles them ([groups 425](gaps/script-dom-members.md#425) and [323](gaps/script-dom-html.md#323)) |
+| Attributes of elements that Margen leaves out (`<iframe>`, `<video>`, `<object>`, `<marquee>` and others) | about 4,100 | - | Left out, decided before this package ([group 330](gaps/script-dom-html.md#330)) |
+| Newer parts of the standard: streaming HTML, observables, `createValueRange()`, attributes of processing instructions, ARIA enumerations | about 4,700 | - | Left out: not in WebKit 2.54.3 ([groups 340 to 346](gaps/script-dom-html.md#340) and [428](gaps/script-dom-members.md#428)) |
+| Pages that work on a document in a frame or another window | 1,193 | - | Left out with frames ([group 427](gaps/script-dom-members.md#427)) |
+| `moveBefore()`, `enterkeyhint`, `<input switch>`, `download`: in the engine, switched off | 352 | `domtree` | Other owner: the package `crate-settings` ([group 429](gaps/script-dom-members.md#429)) |
+| `DOMParser`, `XMLSerializer`, XPath | 122 | `markdom`, `domtree` | Left out ([group 426](gaps/script-dom-members.md#426), [DECISIONS.md](../DECISIONS.md)) |
+| Other members that the C interface does not have | about 300 | - | Other owner: `margen-bindgen` (groups 304, 321, 322, 324 and [431](gaps/script-dom-members.md#431)) |
 | Pages that need another file (character sets, links, frames) | about 60 | - | Other owner: the package `loader-2` ([group 410](gaps/script-css-parsing.md#410)) |
 | Values that need a laid out element | about 700 | - | Other owner: the package `window-treelayout` |
 | How values, rules, selectors and shorthands are written; `@page` descriptors; `.foo-*`; both axes of a position; numbers kept as floats | about 200 | `cssparse`, `domtree` | Fixed. What is left on purpose is [group 423](gaps/script-css-parsing.md#423) |
+| `text-box-edge: alphabetic` alone, and a number in `-webkit-perspective` | 19 | `cssparse`, `cssstyle`, `svgdom` | Fixed, with small changes in `cssstyle` and `svgdom` |
+| Properties, keywords, pseudo-elements and shape functions of newer drafts, which WebKit 2.54.3 does not have | about 450 | `cssparse`, `cssstyle` | Left out: a property that parses and does nothing makes `@supports` lie. Each is a feature through style and layout ([groups 418 to 420](gaps/script-css-parsing.md#418), [DECISIONS.md](../DECISIONS.md)) |
+| Values that `cssstyle` computes in another way | 94 | `cssstyle` | Other owner: `cssstyle` ([groups 421 and 422](gaps/script-css-parsing.md#421)) |
 | Form controls: a changed input type, `valueAsNumber`, options in groups, images of a form; `dir=auto` through slots | 14 | `domtree` | Fixed ([groups 300 and 305](gaps/script-dom-html.md#300)) |
+| The placeholder of a required `<select>` when text deep inside an option changes | 3 | `domtree` | Left out: every change of a text would have to look for an option above it ([group 300](gaps/script-dom-html.md#300)) |
+| A `popover=hint` that belongs to the `auto` popover it was opened over | 2 | `domtree` | Left out: newer than WebKit 2.54.3 ([group 302](gaps/script-dom-html.md#302)) |
+| Scripts that look at a declarative shadow tree while the page is still being read | 4 | - | Left out: a `Window` parses its HTML at once ([group 303](gaps/script-dom-html.md#303)) |
 
-**Result.** 1,067 more script tests pass than on `main`, and none that passed fails (259,379 to 260,446 of 322,346). In the CSS directories above, the failures went from 3,787 to 1,551, of which 1,392 were gap decorations; in the DOM and HTML, those with a cause in the engine went from 108 to 9. Of the 1,067, about 620 are colours, most of which need the change in `gfxtypes`, and 208 are `<input type=color>`, which need a setting of the window.
+**Result.** 1,086 more script tests pass than on `main`, and none that passed fails (259,379 to 260,465 of 322,346). In the CSS directories above, the failures went from 3,787 to 1,532, of which 1,392 were gap decorations; in the DOM and HTML, those with a cause in the engine went from 108 to 9. Of the 1,086, about 620 are colours, most of which need the change in `gfxtypes`, and 208 are `<input type=color>`, which need a setting of the window.
 
-Every test of these directories that still fails is in a group with its cause: groups 300 to 346 for the [DOM and HTML](gaps/script-dom-html.md), groups 410 to 424 for [CSS syntax, the CSSOM and CSS parsing](gaps/script-css-parsing.md).
+Every test of these directories that still fails is in a group with its cause: groups 300 to 346 for the [DOM and HTML](gaps/script-dom-html.md) where the engine answered otherwise, those and 425 to 431 for [tests that stop before the engine is asked](gaps/script-dom-members.md), groups 410 to 424 for [CSS syntax, the CSSOM and CSS parsing](gaps/script-css-parsing.md).

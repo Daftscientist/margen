@@ -6,7 +6,7 @@ The [script tests](../../TESTING.md#running-a-page-under-bun) of `css/css-syntax
 
 ## The groups
 
-<!-- script-css-groups:begin -->
+<!-- groups:begin -->
 | Group | What | Whose | Tests failing |
 |---|---|---|---|
 | [410](#410) | Style sheets that are loaded: `<link>`, `@import`, `@charset` | `loader-2` | 93 |
@@ -22,12 +22,12 @@ The [script tests](../../TESTING.md#running-a-page-under-bun) of `css/css-syntax
 | [420](#420) | Shape functions: `polygon(round)`, `path()` and `shape()` in `shape-outside` | `cssparse` and `cssstyle` | 61 |
 | [421](#421) | Computed values that `cssstyle` writes in another way | `cssstyle` | 70 |
 | [422](#422) | Container units in `calc()` with `sign()` | `cssstyle` ([group 52](css-math-container-units.md)) | 24 |
-| [423](#423) | How a value or a selector is written | `cssparse` | 45 |
+| [423](#423) | How a value or a selector is written | `cssparse` | 26 |
 | [424](#424) | Frames, `matchMedia`, other realms and SVG pages under Bun | test layer | 34 |
-| | **All** | | **1,551** |
-<!-- script-css-groups:end -->
+| | **All** | | **1,532** |
+<!-- groups:end -->
 
-The table is made by [script-css-groups.py](script-css-groups.py) from the results of the engine workflow (artifact `script-test-results`). Run it again with a newer result and `--write`; it fails when a failure is in no group. `--list 418` prints the tests of a group.
+The table is made by [script-document-groups.py](script-document-groups.py) (area `css`) from the results of the engine workflow (artifact `script-test-results`). Run it again with a newer result and `--write`; it fails when a failure is in no group. `--list 418` prints the tests of a group.
 
 ### 410
 
@@ -100,10 +100,10 @@ The table is made by [script-css-groups.py](script-css-groups.py) from the resul
 - `scaleX(7)` keeps its capital. Ten tests want `scalex(7)`, `skewx(90deg)` and the like, while the same page wants `translateX(-4px)` as it is.
 - `flex: 0` is written `0 1 0%`; one test wants `0px`. The percentage is WebKit's: in a column without a definite height such an item is as tall as its content, and with a length it would have no height.
 - A custom property is written from its tokens, not from its source text (3 tests): the engine does not keep the text of every value.
-- `text-box-edge: alphabetic` as one keyword, and `-webkit-perspective: 1000` as pixels.
+- `perspective(1000)` in `transform` is taken as pixels and written as it was given (3 tests). The standard takes a number in `-webkit-transform` only, and that name is an alias: the parser no longer knows which of the two was written.
 - `inline grid-lanes` is written `inline-grid-lanes`, as `inline-grid` is.
 - `margin-inline` is written as one where `margin-block` stands between its two sides. The CSSOM standard asks for the parts only where the declaration between can override one of them, and these cannot.
-- A generic family keeps the name it has in WebKit: there is no `generic(fangsong)`, and `"system-ui"` in quotes is the same family as without.
+- A font family has the name it has in WebKit: there is no `generic(fangsong)`, `"system-ui"` in quotes is the same family as without, and `-webkit-body` is computed to the standard font of the settings, which is empty in a `Window` (3 tests).
 - An angle in radians has six decimals (`90.00021deg`), where one test wants four.
 
 ### 424

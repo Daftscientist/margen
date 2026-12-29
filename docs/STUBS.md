@@ -822,7 +822,7 @@ These values parse, compute and serialize as the specifications say, and the web
 | `display: flow-root list-item` | Laid out as `list-item`: it has a marker but does not establish an independent formatting context (floats inside are not contained). `DisplayFlag::FlowRootListItem` keeps the computed value. Removed when a list item can also be a flow root in layout. |
 | `font-language-override` | Parsed (`normal` or a tag of one to four printable ASCII characters), inherited, computed and animated discretely; text shaping does not pass the tag to HarfBuzz, so it changes no glyph. Removed when `textshape` reads it from the font description ([group 270](plans/gaps/css-font-language-override-shaping.md)). |
 | `repeat(auto-fill \| auto-fit, ...)` with intrinsic track sizes | Accepted when grid lanes are on, and laid out: a grid lanes container counts the repetitions from the sizes the items give the tracks. On any other element the track list computes to `none`, as the tests expect. |
-| `size` as a shorthand of `width` and `height` (CSS Sizing 4) | Not added: the name is the `@page` descriptor's property ID, which the page cascade applies ([group 95](plans/gaps/css-size-shorthand-name.md)). `min-size` and `max-size` are there. |
+| ~~`size` as a shorthand of `width` and `height` (CSS Sizing 4)~~ | ~~Not added: the name is the `@page` descriptor's property ID, which the page cascade applies ([group 95](plans/gaps/css-size-shorthand-name.md)). `min-size` and `max-size` are there.~~ **Superseded (2026-12-24, #211).** `size` is a shorthand in style rules, and the descriptor of `@page` has a name of its own inside the engine. `size_is_a_shorthand_of_width_and_height` in `crates/cssparse/tests/parse.rs` checks it. |
 
 ## The default serif (2026-12-22)
 
@@ -1068,6 +1068,7 @@ What a program meets when it uses the document of a `Window`, found with the scr
 | Moving the focus with the Tab key | There is no keyboard. `focus()`, `blur()`, `autofocus` in popovers, and `document.activeElement` work. By design until the event engine's input functions are on the `Window`. |
 | `<dialog>` | An unknown element (`HTMLUnknownElement`). The style sheet of the engine hides it, and shows it in place when it has the `open` attribute. It has no `open` property, no `show()`, `showModal()` or `close()`, and no `close` event; a form with `method=dialog` fires its events and does nothing else. Removed on purpose in M7 ([DECISIONS.md](DECISIONS.md)); the tests are in [group 336](plans/gaps/script-dom-html.md#336). A popover works. |
 | `composedPath()`, `document.someName`, reading a `FormData` | In the engine, not in the C interface yet. Removed when the C interface has them ([groups 321 to 324](plans/gaps/script-dom-html.md#321)). |
+| `DOMParser`, `XMLSerializer`, XPath | Taken out with the script engine (2026-11-20) and not coming back: a `Window` parses HTML, XHTML and XML, `outerHTML` writes a tree, and selectors search it. By design ([DECISIONS.md](DECISIONS.md), 2026-12-25, document-crates; [group 426](plans/gaps/script-dom-members.md#426)). |
 | Attributes of processing instructions | Not in WebKit 2.54.3 ([group 346](plans/gaps/script-dom-html.md#346)). |
 
 ## Fonts, counter styles, containment and paths (2026-12-24)
