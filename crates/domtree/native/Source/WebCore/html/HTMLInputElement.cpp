@@ -546,10 +546,13 @@ void HTMLInputElement::updateType(const AtomString& typeAttributeValue)
     bool didRespectHeightAndWidth = m_inputType->shouldRespectHeightAndWidthAttributes();
     bool wasSuccessfulSubmitButtonCandidate = m_inputType->canBeSuccessfulSubmitButton();
 
-    if (didStoreValue && !willStoreValue) {
-        // The value becomes the value attribute, except in a file input, whose value is its list of files.
-        // https://html.spec.whatwg.org/multipage/input.html#input-type-change
-        if (auto dirtyValue = std::exchange(m_valueIfDirty, { }); !dirtyValue.isEmpty() && newType->type() != InputType::Type::File)
+    // https://html.spec.whatwg.org/multipage/input.html#input-type-change
+    if (newType->type() == InputType::Type::File) {
+        // The value of a file input is its list of files, so what was typed is forgotten, also when the type changes again.
+        m_valueIfDirty = { };
+    } else if (didStoreValue && !willStoreValue) {
+        // The value becomes the value attribute.
+        if (auto dirtyValue = std::exchange(m_valueIfDirty, { }); !dirtyValue.isEmpty())
             setAttributeWithoutSynchronization(valueAttr, AtomString { WTF::move(dirtyValue) });
     }
 
@@ -1229,8 +1232,11 @@ double HTMLInputElement::valueAsNumber() const
 
 ExceptionOr<void> HTMLInputElement::setValueAsNumber(double newValue, TextFieldEventBehavior eventBehavior)
 {
-    if (!std::isfinite(newValue))
-        return Exception { ExceptionCode::NotSupportedError };
+    // https://html.spec.whatwg.org/multipage/input.html#dom-input-valueasnumber
+    if (std::isinf(newValue))
+        return Exception { ExceptionCode::TypeError, "The value must not be infinite"_s };
+    if (std::isnan(newValue) && m_inputType->isSteppable())
+        return setValue(emptyString(), eventBehavior);
     return m_inputType->setValueAsDouble(newValue, eventBehavior);
 }
 

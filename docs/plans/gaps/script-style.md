@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 # Script tests of style: what is left
 
-Groups 430 to 459 of the [conformance gap list](../conformance-gaps.md). Opened by the package `cssstyle-complete` on 2026-12-28.
+Groups 432 to 459 of the [conformance gap list](../conformance-gaps.md). Opened by the package `cssstyle-complete` on 2026-12-28.
 
 The [script tests](../../TESTING.md#running-a-page-under-bun) of the directories about style: `css-variables`, `css-cascade`, `css-values`, `css-env`, `css-mixins`, `css-properties-values-api`, `css-pseudo`, `css-conditional`, `css-color`, `css-color-hdr`, `css-color-adjust`, `css-ui`, `css-nesting`, `css-shadow`, `css-content`, `css-logical`, `selectors` and `mediaqueries`. The CSSOM and every `parsing/` directory have their own page (groups 410 to 424). Each failing test is in one group. "Whose" is the crate or package that has the code to change.
 
@@ -10,8 +10,8 @@ The [script tests](../../TESTING.md#running-a-page-under-bun) of the directories
 <!-- script-style-groups:begin -->
 | Group | What | Whose | Tests failing |
 |---|---|---|---|
-| [430](#430) | Calls that the C interface does not have: `matchMedia()`, `computedStyleMap()`, `pseudo()`, `@property` rules | `margen-bindgen` | 1,013 |
-| [431](#431) | Container size queries and container units | layout | 519 |
+| [455](#455) | Calls that the C interface does not have: `matchMedia()`, `computedStyleMap()`, `pseudo()`, `@property` rules | `margen-bindgen` | 1,013 |
+| [456](#456) | Container size queries and container units | layout | 519 |
 | [432](#432) | `calc-size()` and `interpolate-size` | layout ([group](css-calc-size.md)) | 3,090 |
 | [433](#433) | Values and sizes that come from the layout | layout | 352 |
 | [434](#434) | Frames, and pages that need the `Load` engine | `navigate`; the test runner | 393 |
@@ -43,11 +43,11 @@ The package that finishes `cssparse` and `domtree` is `document-crates`, and the
 
 The table is made by [script-style-groups.py](script-style-groups.py) from the results of the engine workflow (artifact `script-test-results`). Run it again with a newer result and `--write`; it fails when a failure is in no group. `--list 443` prints the tests of a group. The groups were sorted by page and message; where a cause below was not found by reading the code, it says so.
 
-### 430
+### 455
 
 **Calls that the C interface does not have.** The engine has them, and the [C interface](../../BINDINGS.md) that the script tests go through does not: `window.matchMedia()`, `computedStyleMap()` and `attributeStyleMap`, `element.pseudo()`, the members of an `@property` rule, and the `-webkit-` names of declarations.
 
-### 431
+### 456
 
 **Container size queries and container units.** They need the size of a laid-out box, and style is resolved here without one.
 
@@ -93,7 +93,7 @@ The table is made by [script-style-groups.py](script-style-groups.py) from the r
 
 ### 442
 
-**`@scope`.** Fixed: an implicit `@scope`, nested scopes, and visited links as roots and limits. The tests with a constructed sheet are in [430](#430).
+**`@scope`.** Fixed: an implicit `@scope`, nested scopes, and visited links as roots and limits. The tests with a constructed sheet are in [455](#455).
 
 ### 443
 

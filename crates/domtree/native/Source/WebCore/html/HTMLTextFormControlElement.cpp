@@ -293,7 +293,9 @@ ExceptionOr<void> HTMLTextFormControlElement::setRangeText(StringView replacemen
     if (start > end)
         return Exception { ExceptionCode::IndexSizeError };
 
-    String text = innerTextValue();
+    // A control that was never shown has no inner text element yet, and its value is not empty for that.
+    RefPtr innerText = innerTextElementCreatingShadowSubtreeIfNeeded();
+    String text = innerText ? innerTextValueFrom(*innerText) : emptyString();
     unsigned textLength = text.length();
     unsigned replacementLength = replacement.length();
     unsigned newSelectionStart = selectionStart();

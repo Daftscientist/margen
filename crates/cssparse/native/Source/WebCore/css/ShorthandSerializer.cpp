@@ -36,6 +36,7 @@
 #include "CSSGridTrackSizesValue.h"
 #include "CSSKeywordValueInlines.h"
 #include "CSSParserIdioms.h"
+#include "CSSPositionValue.h"
 #include "CSSPrimitiveNumericTypes+Serialization.h"
 #include "CSSPropertyInitialValues.h"
 #include "CSSPropertyNames.h"
@@ -604,15 +605,55 @@ public:
                 continue;
             if (longhand == CSSPropertyBackgroundSize || longhand == CSSPropertyMaskSize)
                 separator = " / "_s;
+            builder.append(separator, edgeForBareOffset(j));
             if (auto& value = m_values[j])
-                builder.append(separator, serializeLonghandValue(context, longhand, *value));
+                builder.append(serializeLonghandValue(context, longhand, *value));
             else
-                builder.append(separator, initialValueTextForLonghand(longhand));
+                builder.append(initialValueTextForLonghand(longhand));
             separator = " "_s;
         }
     }
 
 private:
+    enum class PositionForm : uint8_t { Keyword, Offset, EdgeAndOffset };
+
+    static PositionForm positionForm(const CSSValue* value)
+    {
+        auto form = [](const auto& position) {
+            using Position = std::decay_t<decltype(position)>;
+            if constexpr (std::same_as<Position, CSS::FourComponentPositionHorizontal> || std::same_as<Position, CSS::FourComponentPositionVertical>)
+                return PositionForm::EdgeAndOffset;
+            else
+                return WTF::holdsAlternative<CSS::LengthPercentage<CSS::AllUnzoomed>>(position.offset) ? PositionForm::Offset : PositionForm::Keyword;
+        };
+        if (auto* x = dynamicDowncast<CSSPositionXValue>(value))
+            return x->position().switchOn(form);
+        if (auto* y = dynamicDowncast<CSSPositionYValue>(value))
+            return y->position().switchOn(form);
+        // The initial value of both axes is 0%.
+        return PositionForm::Offset;
+    }
+
+    // "right 10px" on one axis does not combine with a bare "0%" on the other. The bare offset then gets the edge that it
+    // is measured from: "right 10px top 0%".
+    ASCIILiteral edgeForBareOffset(unsigned index) const
+    {
+        switch (m_shorthand.properties()[index]) {
+        case CSSPropertyBackgroundPositionX:
+        case CSSPropertyWebkitMaskPositionX:
+            if (positionForm(m_values[index].get()) == PositionForm::Offset && positionForm(m_values[index + 1].get()) == PositionForm::EdgeAndOffset)
+                return "left "_s;
+            return ""_s;
+        case CSSPropertyBackgroundPositionY:
+        case CSSPropertyWebkitMaskPositionY:
+            if (positionForm(m_values[index].get()) == PositionForm::Offset && positionForm(m_values[index - 1].get()) == PositionForm::EdgeAndOffset)
+                return "top "_s;
+            return ""_s;
+        default:
+            return ""_s;
+        }
+    }
+
     const StylePropertyShorthand& m_shorthand;
     std::array<bool, maxShorthandLength> m_skipSerializing = { };
     std::array<RefPtr<const CSSValue>, maxShorthandLength> m_values;
@@ -724,8 +765,10 @@ String ShorthandSerializerBase::serializeLayered() const
                 } else {
                     // Always serialize positions to at least 2 values.
                     // https://drafts.csswg.org/css-values-4/#position-serialization
-                    if (!layerValues.skip(j - 1))
+                    if (!layerValues.skip(j - 1) || !layerValues.skip(j)) {
+                        layerValues.skip(j - 1) = false;
                         layerValues.skip(j) = false;
+                    }
                 }
             }
 
@@ -1403,7 +1446,8 @@ String ShorthandSerializerBase::serializeGridTemplate() const
                 if (!validForShorthand)
                     return false;
             }
-            return true;
+            // The shorthand gives every row of areas a size, so with fewer sizes than rows it cannot say the same.
+            return row >= areasValue->areas().map.rowCount;
         }
     );
     if (!validForShorthand)

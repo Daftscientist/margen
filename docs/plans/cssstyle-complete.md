@@ -43,7 +43,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 ## The script tests
 
-[gaps/script-style.md](gaps/script-style.md) sorts the script tests of the style directories that fail into groups 430 to 454, each with its owner.
+[gaps/script-style.md](gaps/script-style.md) sorts the script tests of the style directories that fail into groups 432 to 456, each with its owner.
 
 | | Before | Now |
 |---|---|---|

@@ -124,7 +124,8 @@ void Serialize<ColorMix>::operator()(StringBuilder& builder, const Serialization
 
     double omittedPercentageValue = 0;
     if (numberOfOmittedPercentages > 0 && !anyComponentHasCalcPercentage) {
-        omittedPercentageValue = (100.0 - specifiedSum) / numberOfOmittedPercentages;
+        // The sum counts as 100% when it is more: https://drafts.csswg.org/css-color-5/#normalize-mix-percentages
+        omittedPercentageValue = (100.0 - std::min(specifiedSum, 100.0)) / numberOfOmittedPercentages;
         if (omittedPercentageValue != valueToMatch)
             canOmitAllPercentages = false;
     }

@@ -121,7 +121,11 @@ auto CSSParser::parseValue(MutableStyleProperties& declaration, CSSPropertyID pr
         return declaration.addParsedProperty(CSSProperty(propertyID, value.releaseNonNull(), important)) ? ParseResult::Changed : ParseResult::Unchanged;
 
     CSSParser parser(context, string);
-    parser.consumeDeclarationValue(parser.tokenizer()->tokenRange(), propertyID, important, ruleType);
+    // Whitespace around the value is not part of it. It shows in a value with var(), which keeps its text.
+    auto range = parser.tokenizer()->tokenRange();
+    range.consumeWhitespace();
+    range.trimTrailingWhitespace();
+    parser.consumeDeclarationValue(range, propertyID, important, ruleType);
     if (parser.topContext().m_parsedProperties.isEmpty())
         return ParseResult::Error;
     return declaration.addParsedProperties(parser.topContext().m_parsedProperties) ? ParseResult::Changed : ParseResult::Unchanged;
@@ -257,42 +261,53 @@ void CSSParser::parseStyleSheet(const String& string, const CSSParserContext& co
     styleSheet.shrinkToFit();
 }
 
+// <page-selector> = [ <ident-token>? <pseudo-page>* ]!, without whitespace between the parts; and no selector at all.
+// https://drafts.csswg.org/css-page-3/#syntax-page-selector
 CSSSelectorList CSSParser::parsePageSelector(CSSParserTokenRange range, StyleSheetContents* styleSheet)
 {
-    // We only support a small subset of the css-page spec.
     range.consumeWhitespace();
-    AtomString typeSelector;
-    if (range.peek().type() == IdentToken)
-        typeSelector = range.consume().value().toAtomString();
 
-    StringView pseudo;
-    if (range.peek().type() == ColonToken) {
+    AtomString pageName;
+    if (range.peek().type() == IdentToken)
+        pageName = range.consume().value().toAtomString();
+
+    std::unique_ptr<MutableCSSSelector> selector;
+    while (range.peek().type() == ColonToken) {
         range.consume();
         if (range.peek().type() != IdentToken)
             return { };
-        pseudo = range.consume().value();
+        auto pseudoPage = MutableCSSSelector::parsePagePseudoSelector(range.consume().value());
+        if (!pseudoPage || pseudoPage->match() != CSSSelector::Match::PagePseudoClass)
+            return { };
+        if (selector)
+            selector->prependInComplexSelector(CSSSelector::Relation::Subselector, WTF::move(pseudoPage));
+        else
+            selector = WTF::move(pseudoPage);
     }
 
     range.consumeWhitespace();
     if (!range.atEnd())
         return { }; // Parse error; extra tokens in @page selector
 
-    std::unique_ptr<MutableCSSSelector> selector;
-    if (!typeSelector.isNull() && pseudo.isNull())
-        selector = makeUnique<MutableCSSSelector>(QualifiedName(nullAtom(), typeSelector, styleSheet->defaultNamespace()));
-    else {
-        selector = makeUnique<MutableCSSSelector>();
-        if (!pseudo.isNull()) {
-            selector = std::unique_ptr<MutableCSSSelector>(MutableCSSSelector::parsePagePseudoSelector(pseudo));
-            if (!selector || selector->match() != CSSSelector::Match::PagePseudoClass)
-                return { };
-        }
-        if (!typeSelector.isNull())
-            selector->appendTagInComplexSelector(QualifiedName(nullAtom(), typeSelector, styleSheet->defaultNamespace()));
+    if (!pageName.isNull()) {
+        auto name = QualifiedName(nullAtom(), pageName, styleSheet ? styleSheet->defaultNamespace() : starAtom());
+        if (selector)
+            selector->appendTagInComplexSelector(name);
+        else
+            selector = makeUnique<MutableCSSSelector>(name);
     }
+
+    if (!selector)
+        selector = makeUnique<MutableCSSSelector>();
 
     selector->setForPage();
     return CSSSelectorList { MutableCSSSelectorList::from(WTF::move(selector)) };
+}
+
+CSSSelectorList CSSParser::parsePageSelector(const String& string, StyleSheetContents* styleSheet)
+{
+    CSSTokenizer tokenizer(string);
+    return parsePageSelector(tokenizer.tokenRange(), styleSheet);
 }
 
 bool CSSParser::supportsDeclaration(CSSParserTokenRange& range)
@@ -1170,7 +1185,9 @@ RefPtr<StyleRuleFunction> CSSParser::consumeFunctionRule(CSSParserTokenRange pre
                 while (!parametersRange.atEnd() && parametersRange.peek().type() != CommaToken) {
                     if (parametersRange.peek().type() == DelimiterToken && parametersRange.peek().delimiter() == '!')
                         return { };
-                    parametersRange.consumeIncludingWhitespace();
+                    // A comma inside a function or block does not separate parameters.
+                    parametersRange.consumeComponentValue();
+                    parametersRange.consumeWhitespace();
                 }
 
                 auto defaultRange = defaultRangeStart.rangeUntil(parametersRange);

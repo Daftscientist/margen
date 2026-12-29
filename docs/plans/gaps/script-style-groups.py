@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # SPDX-FileCopyrightText: 2026 Margen contributors
-"""Sorts the failing script tests of the style directories into gap groups 430 to 459.
+"""Sorts the failing script tests of the style directories into gap groups 432 to 459.
 
 The groups are described in script-style.md. A rule assigns a failure by its page, and sometimes by its name and message.
 The rules were written after reading the results, so a new failure on a known page lands in that page's group and has to be
@@ -32,8 +32,8 @@ SCOPE = re.compile(
 
 # number: (what the group is, who can make the tests pass)
 GROUPS = {
-    430: ("Calls that the C interface does not have: `matchMedia()`, `computedStyleMap()`, `pseudo()`, `@property` rules", "`margen-bindgen`"),
-    431: ("Container size queries and container units", "layout"),
+    455: ("Calls that the C interface does not have: `matchMedia()`, `computedStyleMap()`, `pseudo()`, `@property` rules", "`margen-bindgen`"),
+    456: ("Container size queries and container units", "layout"),
     432: ("`calc-size()` and `interpolate-size`", "layout ([group](css-calc-size.md))"),
     433: ("Values and sizes that come from the layout", "layout"),
     434: ("Frames, and pages that need the `Load` engine", "`navigate`; the test runner"),

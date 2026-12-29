@@ -80,6 +80,7 @@ margen_html_tokens* margen_html_tokenize(const char* bytes, size_t len)
             break;
         margen_html_tokens::Entry entry;
         entry.raw.kind = kindOf(token->type());
+        entry.raw.end = input.numberOfCharactersConsumed();
         bool done = false;
         switch (token->type()) {
         case HTMLToken::Type::DOCTYPE: {
