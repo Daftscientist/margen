@@ -9,9 +9,9 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 - **Left out**: decided, with the reason in [DECISIONS.md](../DECISIONS.md).
 - **Other owner**: the code that has to change is in another crate or package, which is named.
 
-"The composer" is `stylecompose`, which computes the styles of a document that has a render tree. Without a render tree, `cssstyle` computes the style of one element when somebody reads it, and `animtimeline` adds the animations.
+"The composer" is `stylecompose`, which computes the styles of a document it drives. In every other document, `cssstyle` computes the style of one element when somebody reads it, and `animtimeline` adds the animations. That includes the documents that `boxlayout::TreeLayout` lays out: they have a render tree and no composer.
 
-## Styles without a render tree
+## Styles without the composer
 
 | Limit | Where it was named | Cause | Result |
 |---|---|---|---|
@@ -20,7 +20,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | Animated styles of `::selection`, `::placeholder`, `::backdrop` and the others have no test | README, STUBS "animtimeline (2026-12-18)" | They have no box, so only a read works them out | **Fixed** for `::first-line`, `::first-letter` and `::backdrop`, with tests (`tests/style_change_events.rs`). `::selection` and the other highlights take no `transition` or `animation`, by their specification; `animate()` on them is tested. `::placeholder` is an ordinary element inside the control |
 | A descendant of a transitioning element inherits the wrong value for its own `@starting-style` | STUBS "animtimeline (2026-12-21)" | The after-change style of elements without animations was not kept | **Fixed**: the event keeps the after-change style of the elements between (`tests/style_change_events.rs`) |
 | SVG elements outside an `<svg>` root are not animated | STUBS "HTML parser and animation gaps" | Not looked for | **Fixed**, with a test (`tests/style_change_events.rs`) |
-| Anchor-positioned elements are not deferred | STUBS "animtimeline (2026-12-18)" | Without a render tree there are no anchors, so there is nothing to wait for | **Left out**: nothing is missing, because without a render tree nothing is anchored |
+| Anchor-positioned elements are not deferred | STUBS "animtimeline (2026-12-18)" | Only the composer places a box at its anchor, so there is nothing to wait for | **Left out**: nothing is missing, because without the composer nothing is anchored |
 
 ## The Rust API
 
@@ -42,12 +42,13 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 | Limit | Where it was named | Cause | Result |
 |---|---|---|---|
-| A transform with percentages resolves against an empty box | README, STUBS "animtimeline (2026-12-18)" | Without a render tree there is no box | **Fixed** in the crate: it asks for the size of the box, which the program (`set_box`, tested in `tests/timelines.rs`) or a layout gives. A `Window` has it when `window-treelayout` gives it a layout that answers |
+| A transform with percentages resolves against an empty box | README, STUBS "animtimeline (2026-12-18)" | Without a render tree there is no box | **Fixed** in the crate: it asks for the size of the box, which the program (`set_box`, tested in `tests/timelines.rs`) or the layout of a `TreeLayout` (tested in `tests/laid_out.rs`) gives. Open for the `Window`, which has it when `window-treelayout` gives it a layout that answers |
 | An animated transform does not move geometry | STUBS "The Animations engine on the Window" | The layout without a render tree does not apply transforms | Other owner: `window-treelayout`, whose layout applies transforms |
-| Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | **Fixed** in the crate: they follow the offsets given with `set_scroll_container` and `set_box` (tested in `tests/timelines.rs`), or else those of a layout. Other owner for the `Window`: it has no scroll positions until `window-treelayout` (geometry) and `pagerun` (scrolling) give them |
+| Scroll and view timelines are inactive | README, both STUBS sections | Nothing is a scroll container | **Fixed** in the crate: they follow the offsets given with `set_scroll_container` and `set_box` (tested in `tests/timelines.rs`), or else the boxes and sizes of the layout of a `TreeLayout`, in which nothing scrolls until the program says so (tested in `tests/laid_out.rs`). Open for the `Window`: it has no scroll positions until `window-treelayout` (geometry) and `pagerun` (scrolling) give them |
 | Animations on a compositing layer, and threaded animations | README, STUBS "animtimeline (2026-12-18)" | Nothing composites yet | **Left out** until a crate composites. No computed value depends on it |
+| A view timeline whose subject is a `position: sticky` box that a layout placed | Found while testing with a layout | No layout query leaves the sticky offset out | Other owner: `rendertree` and `domtree`, which need such a query. A box given with `set_box` is right |
 
-One thing is still to be shown here: that the crate reads these figures right from a living layout. No crate on `main` gives a document one yet, so nothing tests that path. When `window-treelayout` has merged, transforms in percent and scroll and view timelines get a test on a document that is laid out.
+One thing is still open here: a `Window` whose layout gives these figures. `window-treelayout` brings that layout and is not merged. Until a `Window` has a test for transforms in percent and for scroll and view timelines, this crate is not called complete.
 
 ## The engine tests
 
@@ -87,4 +88,4 @@ These run in the whole engine and compare pictures or computed values.
 
 In the whole run 260,992 of 324,050 script tests pass, where 260,955 of 324,048 did before: 37 more, and none that passed fails (engine run of 2026-12-29).
 
-The decision to leave out what WebKit 2.54.3 does otherwise is in [DECISIONS.md](../DECISIONS.md), "animtimeline is complete".
+The decision to leave out what WebKit 2.54.3 does otherwise is in [DECISIONS.md](../DECISIONS.md), "animtimeline: what it reads, and what it leaves to others".
