@@ -122,6 +122,41 @@ fn only_elements_have_a_computed_style() {
     assert_eq!(get_computed_style(&detached, "").unwrap().property("display").unwrap(), "");
 }
 
+/// The computed value of a property of an element.
+fn value(element: &Node, property: &str) -> String {
+    get_computed_style(element, "").unwrap().property(property).unwrap()
+}
+
+#[test]
+fn units_of_the_root_on_the_root_itself_are_its_own() {
+    let doc = document(
+        "<!DOCTYPE html><style>html { font-size: 20px; line-height: 73px; padding-left: 2rlh; margin-left: 2rem }
+         html::before { content: ''; width: 2rem }</style>",
+    );
+    let root = element(&doc, "html");
+    assert_eq!(value(&root, "padding-left"), "146px");
+    assert_eq!(value(&root, "margin-left"), "40px");
+    assert_eq!(get_computed_style(&root, "::before").unwrap().property("width").unwrap(), "40px");
+    // In its font and its line height they would refer to themselves, so they mean the initial values.
+    let doc = document("<!DOCTYPE html><style>html { font-size: 2rem; line-height: 1rlh }</style>");
+    let root = element(&doc, "html");
+    assert_eq!(value(&root, "font-size"), "32px");
+    assert_ne!(value(&root, "line-height"), "1px");
+}
+
+#[test]
+fn a_change_of_the_root_font_reaches_every_element() {
+    // The element between does not inherit the change.
+    let doc = document("<!DOCTYPE html><div style='font-size: 16px; line-height: 1'><p style='width: 10rem; height: 1rlh'>");
+    let (root, p) = (element(&doc, "html"), element(&doc, "p"));
+    root.set_attribute("style", "font-size: 16px; line-height: 20px").unwrap();
+    assert_eq!(value(&p, "width"), "160px");
+    assert_eq!(value(&p, "height"), "20px");
+    root.set_attribute("style", "font-size: 16.25px; line-height: 21px").unwrap();
+    assert_eq!(value(&p, "width"), "162.5px");
+    assert_eq!(value(&p, "height"), "21px");
+}
+
 #[test]
 fn typed_values_carry_numbers_with_their_unit_and_keywords() {
     let doc = document(

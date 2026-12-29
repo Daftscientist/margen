@@ -422,6 +422,13 @@ const Style::ComputedStyle* StyleDOMServices::resolveComputedStyle(Element& targ
                 }
             }
         }
+        // Any element can use the units of the root element, whether or not it inherits what changed.
+        if (element == document->documentElement() && Style::documentScope(document.get()).updateRootElementUnits(*style)) {
+            for (Ref descendant : composedTreeDescendants(*element)) {
+                if (RefPtr descendantElement = dynamicDowncast<Element>(WTF::move(descendant)))
+                    descendantElement->setStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag);
+            }
+        }
         rareData.setComputedStyle(WTF::move(style));
         element->clearStateFlag(Element::StateFlag::IsComputedStyleInvalidFlag);
 
