@@ -105,6 +105,8 @@ On 2026-12-25 `animtimeline` and `margen-bindgen` went over, when a `Window` lea
 
 The same day the whole engine went over too: the stripped `margen_render` grew from 31,456,864 to 33,070,992 bytes. What was added in between: more of CSS text, fonts and containment (#219, #221), and gap decorations (#224). How much each of them adds has not been measured. Its limit is 34,724,542 bytes, 5% above.
 
+On 2026-12-28 `margen` went over again, from 170,662 to 218,788 bytes. A `Window` now keeps the layout of its document between two questions and brings it up to date after a change, and this crate holds the code that does so. Its limit is 235,172 bytes, 16 KiB above.
+
 ## Reproduce and review a change
 
 Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):

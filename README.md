@@ -185,12 +185,12 @@ Measured on 2026-12-28 at commit [`de274cf8`](https://github.com/Daftscientist/m
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|
-| Python | 9,676 | 9,826,096 | 6,583 | 833,298 | 0 | 0 |
-| Rust | 9,676 | 9,826,096 | 6,583 | 833,298 | 0 | 0 |
-| C | 9,676 | 9,826,096 | 6,583 | 833,298 | 0 | 0 |
-| C++ | 9,676 | 9,826,096 | 6,583 | 833,298 | 0 | 0 |
+| Python | 9,799 | 10,563,126 | 6,707 | 811,238 | 0 | 0 |
+| Rust | 9,799 | 10,563,126 | 6,707 | 811,238 | 0 | 0 |
+| C | 9,799 | 10,563,126 | 6,707 | 811,238 | 0 | 0 |
+| C++ | 9,799 | 10,563,126 | 6,707 | 811,238 | 0 | 0 |
 
-Replayed on 2026-12-25 at commit [`4e30989f`](https://github.com/Daftscientist/margen/commit/4e30989f110570ea72ccdafada25108dd3cd39d7) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,722 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`f019ae87`](https://github.com/Daftscientist/margen/commit/f019ae87b8) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,730 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).
