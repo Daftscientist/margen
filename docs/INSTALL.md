@@ -6,7 +6,7 @@ Margen supports five languages: Rust, C, C++, Python and JavaScript on Bun. Each
 
 **What you get.** The `Window` and the web API (the DOM, the HTML elements, the CSS object model, events) with the `Style` engine, which gives `getComputedStyle()`, the `Layout` engine, which gives the geometry of elements (`getBoundingClientRect()`, `offsetTop`), and the `Animations` engine, which runs CSS animations, transitions and `element.animate()` on a clock your program moves. The `Load` engine asks your program for the style sheets, fonts and images a page names ([how](LOADING.md)). Pictures and the other crates' own APIs (parsing, layout, painting on their own) are not in the packages. All five languages have the same API ([what is left](STUBS.md#bindings-on-the-real-engine-2026-12-22)). Margen has no network of its own, and no script runs.
 
-**Platform.** Linux on x86-64 with glibc 2.38 or newer (Ubuntu 24.04, Debian 13, Fedora 39 and newer). macOS, Windows and ARM Linux have no packages yet; [build from source](#from-source) there: the engine builds on macOS (Apple silicon) and on Windows, where you have to set [a linker option](PLATFORMS.md#the-linker-option-on-windows), but no package uses those builds yet ([PLATFORMS.md](PLATFORMS.md)).
+**Platform.** Linux on x86-64 with glibc 2.38 or newer (Ubuntu 24.04, Debian 13, Fedora 39 and newer). macOS, Windows and ARM Linux have no packages yet. The engine [builds from source](#from-source) on macOS (Apple silicon) and on Windows, where you have to set [a linker option](PLATFORMS.md#the-linker-option-on-windows), but no package uses those builds yet. ARM Linux has not been tried ([PLATFORMS.md](PLATFORMS.md)).
 
 | Language | Install | Needs on the machine |
 |---|---|---|
