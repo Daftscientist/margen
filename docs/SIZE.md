@@ -109,6 +109,8 @@ On 2026-12-28 `loader` and `margen` went over, when a `Window` learned to load i
 
 On 2026-12-29 `htmlparse` grew from about 325,000 to 364,588 bytes and went over its limit of 341,656. It now gives the place in the source of every token (`tokenize_spanned`, #230). Its limit is 382,818 bytes, 5% above.
 
+On 2026-12-29 `cssstyle` grew from 18,455,196 to 18,766,172 bytes and went 6,040 bytes over its limit of 18,760,132. It now has typed values for transforms, images and calculations, style sheets of shadow roots, and the user's preferences and pointers for media queries (#231). Its limit is 19,704,481 bytes, 5% above.
+
 ## Reproduce and review a change
 
 Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):
