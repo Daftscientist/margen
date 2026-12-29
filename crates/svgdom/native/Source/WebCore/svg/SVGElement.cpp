@@ -250,7 +250,8 @@ SVGElement* SVGElement::viewportElement(ViewportElementType type) const
         if (isAnyOf<SVGSVGElement, SVGImageElement>(*node))
             return dynamicDowncast<SVGElement>(node);
 
-        if (type == ViewportElementType::Any && node->hasTagName(SVGNames::symbolTag))
+        // A <symbol> has a viewport only where a <use> shows it.
+        if (type == ViewportElementType::Any && node->hasTagName(SVGNames::symbolTag) && node->isInShadowTree())
             return dynamicDowncast<SVGElement>(node);
 
         node = node->parentOrShadowHostNode();
@@ -600,13 +601,37 @@ void SVGElement::commitPropertyChange(SVGProperty* property)
     property->setDirty();
 
     setAnimatedSVGAttributesAreDirty();
+    protect(document())->incDOMTreeVersion();
     svgAttributeChanged(propertyRegistry().propertyAttributeName(*property));
+}
+
+// The text of a length that a program made negative, for an attribute where SVG 2 allows none. Null for any other change.
+static AtomString negativeLengthWhereNoneIsAllowed(const QualifiedName& attributeName, const SVGAnimatedPropertyBase& animatedProperty)
+{
+    switch (attributeName.nodeName()) {
+    case AttributeNames::widthAttr:
+    case AttributeNames::heightAttr:
+    case AttributeNames::rAttr:
+    case AttributeNames::rxAttr:
+    case AttributeNames::ryAttr:
+    case AttributeNames::frAttr:
+    case AttributeNames::textLengthAttr:
+        break;
+    default:
+        return nullAtom();
+    }
+    auto text = animatedProperty.baseValAsString();
+    return text.startsWith('-') ? AtomString { text } : nullAtom();
 }
 
 void SVGElement::commitPropertyChange(SVGAnimatedPropertyBase& animatedProperty)
 {
     QualifiedName attributeName = propertyRegistry().animatedPropertyAttributeName(animatedProperty);
     ASSERT(attributeName != nullQName());
+
+    // Computed styles of a document without a renderer are kept until its tree changes. An attribute that is written later
+    // counts as such a change now.
+    protect(document())->incDOMTreeVersion();
 
     if (attributeName.matches(SVGNames::hrefAttr) || attributeName.matches(XLinkNames::hrefAttr)) {
         // One property, two attributes. SVG 2, "Linking attributes": 'href' is written, unless only 'xlink:href' is there.
@@ -615,6 +640,15 @@ void SVGElement::commitPropertyChange(SVGAnimatedPropertyBase& animatedProperty)
         setSynchronizedLazyAttribute(writtenName, AtomString { animatedProperty.baseValAsString() });
         setAnimatedSVGAttributesAreDirty();
         svgAttributeChanged(writtenName);
+        return;
+    }
+
+    // SVG 2, "Reflecting content attributes in the DOM": the attribute keeps a negative length that a program wrote, but the
+    // value is the one that markup with this attribute gets. attributeChanged() knows it.
+    if (auto written = negativeLengthWhereNoneIsAllowed(attributeName, animatedProperty); !written.isNull()) {
+        animatedProperty.synchronize(); // The attribute is written here, not later from the value.
+        setSynchronizedLazyAttribute(attributeName, written);
+        attributeChanged(attributeName, nullAtom(), written, AttributeModificationReason::Directly);
         return;
     }
 

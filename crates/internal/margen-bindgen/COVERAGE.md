@@ -10,10 +10,10 @@ For every interface of the bound API set: the C functions generated (getters, se
 |---|---|---|---|---|
 | `dom` | `margen/dom.h` | `domtree` | 32 | 403 |
 | `html` | `margen/html.h` | `markdom` | 70 | 920 |
-| `svg` | `margen/svg.h` | `svgdom` | 97 | 555 |
+| `svg` | `margen/svg.h` | `svgdom` | 97 | 556 |
 | `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 129 |
 | `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 73 |
-| `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 185 |
+| `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 186 |
 | `ui_events` | `margen/ui_events.h` | `pagerun` | 9 | 62 |
 | `pointer_events` | `margen/pointer_events.h` | `pagerun` | 1 | 16 |
 | `drag_drop` | `margen/drag_drop.h` | `pagerun` | 4 | 17 |
@@ -21,7 +21,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `resize_observer` | `margen/resize_observer.h` | `pagerun` | 3 | 10 |
 | `intersection_observer` | `margen/intersection_observer.h` | `pagerun` | 2 | 17 |
 
-In total 2417 functions for 278 interfaces; 1095 members skipped; 0 interfaces not generated.
+In total 2419 functions for 278 interfaces; 1095 members skipped; 0 interfaces not generated.
 
 ### Skipped members by reason
 
@@ -69,6 +69,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 | `HTMLTextAreaElement` | `undefined setRangeText(DOMString replacement, unsigned long start, unsigned long end, optional DOMString selectionMode);` | `margen_html_text_area_element_set_range_text_replacement_start_end_selection_mode` |
 | `KeyframeEffect` | `constructor(Element? target, sequence<Keyframe> keyframes, optional (unrestricted double or KeyframeEffectOptions) options = {});` | `margen_keyframe_effect_new` |
 | `KeyframeEffect` | `constructor(KeyframeEffect source);` | `margen_keyframe_effect_new_source` |
+| `SVGMatrix` | `SVGMatrix multiply(SVGMatrix secondMatrix);` | `margen_svg_matrix_multiply` |
+| `SVGMatrix` | `SVGMatrix multiply(optional DOMMatrix2DInit other = {});` | `margen_svg_matrix_multiply_other` |
 | `Animation` | `attribute AnimationEffect? effect; (getter)` | `margen_animation_get_effect` (instead of `margen_animation_effect`) |
 | `Animation` | `attribute AnimationTimeline? timeline; (getter)` | `margen_animation_get_timeline` (instead of `margen_animation_timeline`) |
 | `Animation` | `attribute AnimationPlayState playState; (getter)` | `margen_animation_get_play_state` (instead of `margen_animation_play_state`) |
@@ -1094,7 +1096,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`SVGMPathElement`** (`svg/SVGMPathElement.idl`): 1 generated; nothing skipped.
 - **`SVGMarkerElement`** (`svg/SVGMarkerElement.idl`): 13 generated, 7 constants; nothing skipped.
 - **`SVGMaskElement`** (`svg/SVGMaskElement.idl`): 8 generated; nothing skipped.
-- **`SVGMatrix`** (`svg/SVGMatrix.idl`): 23 generated; nothing skipped.
+- **`SVGMatrix`** (`svg/SVGMatrix.idl`): 24 generated (23 here, 1 in `cssom_view` (`boxlayout`)); nothing skipped.
 - **`SVGMetadataElement`** (`svg/SVGMetadataElement.idl`): 0 generated; nothing skipped.
 - **`SVGNumber`** (`svg/SVGNumber.idl`): 2 generated; nothing skipped.
 - **`SVGNumberList`** (`svg/SVGNumberList.idl`): 10 generated; nothing skipped.
@@ -1149,7 +1151,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`SVGTSpanElement`** (`svg/SVGTSpanElement.idl`): 0 generated; nothing skipped.
 - **`SVGTextContentElement`** (`svg/SVGTextContentElement.idl`): 11 generated (10 here, 1 in `cssom_view` (`boxlayout`)), 3 constants; nothing skipped.
 - **`SVGTextElement`** (`svg/SVGTextElement.idl`): 0 generated; nothing skipped.
-- **`SVGTextPathElement`** (`svg/SVGTextPathElement.idl`): 4 generated, 6 constants; nothing skipped.
+- **`SVGTextPathElement`** (`svg/SVGTextPathElement.idl`): 5 generated, 9 constants; nothing skipped.
 - **`SVGTextPositioningElement`** (`svg/SVGTextPositioningElement.idl`): 5 generated; nothing skipped.
 - **`SVGTitleElement`** (`svg/SVGTitleElement.idl`): 0 generated; nothing skipped.
 - **`SVGTransform`** (`svg/SVGTransform.idl`): 9 generated (8 here, 1 in `cssom_view` (`boxlayout`)), 7 constants; nothing skipped.

@@ -279,6 +279,7 @@ pub const GROUPS: &[GroupInfo] = &[
             "svg/SVGUseElement.idl",
             "svg/SVGViewElement.idl",
             "svg/SVGZoomAndPan.idl",
+            "margen/SVG2.idl",
             "margen/SVGFetchAttributes.idl",
             "margen/SVGPathData.idl",
         ],

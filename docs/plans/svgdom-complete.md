@@ -49,6 +49,24 @@ The 2,733 script results that are not a pass, by what stands in their way:
 | SVG images with a size of their own in `<image>` (5) | svgdom.md | Layout of the image | `boxlayout`, `paintcompose` |
 | The path command `B` (3) | svgdom.md | The path parser does not know it | Left out by [decision](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete): no browser has it |
 | `getPathData()`, `setPathData()`, `getPathSegmentAtLength()` (90 script results) | script tests | WebKit does not have them | **Fixed**: new code in `svgdom` |
+| The parts of a link's address, `ping`, `download` and `referrerPolicy` of `<a>` (about 90) | script tests | WebKit does not have them | **Fixed**: the code of HTML's `<a>` |
+| `referrerPolicy`, `fetchPriority` and `crossOrigin` of `<image>` and `<script>` (24) | script tests | WebKit does not have them | **Fixed** |
+| A negative length where none is allowed, from the markup (29) or from a program (108); an invalid `tabindex` (24) | script tests | WebKit kept the wrong value, or the one before it | **Fixed**: the initial value, as SVG 2 says |
+| A held item of a list went dead when the attribute changed (30); `animVal` of a list kept the old items (8) | script tests | Every change made new items | **Fixed**: the items stay and take the new values |
+| Computed styles and lengths stayed old after a change through the SVG DOM, in a document without layout (2, and 20 of the lengths above) | script tests | The change did not count as one of the document | **Fixed** |
+| `SVGMatrix.multiply({ a: 2 })` (7), `side` of `<textPath>` (1) | script tests | WebKit does not have them | **Fixed**: both in the API |
+| Angles too large for a number, and how angles are written (3) | script tests | A conversion could give infinity | **Fixed**: clamped, and written as CSS writes numbers |
+| The viewport of elements in a `<symbol>` that no `<use>` shows (1), the length of a shape sized in percent (1), a point on a straight edge (1) | script tests | Small differences from SVG 2 | **Fixed** |
+| A length with `var()` (9) | script tests | The parser refused it | **Fixed**: reads as 0 of unknown type |
+| `href.baseVal` changed `href` and `xlink:href` (20) | script tests | Two attributes stand for one property | **Fixed** |
+| `currentScale` and `currentTranslate` of an `<svg>` in a page (3) | script tests | WebKit has them for standalone documents only | **Fixed** |
+| `text-overflow` and `white-space` as attributes (6) | script tests | Not in WebKit's list | **Fixed** |
+| `transform`, `gradientTransform` and `patternTransform` in the computed style (5) | script tests | The renderer reads the attribute, not the style | Left out by [decision](../DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete) |
+| `isPointInFill()` and `isPointInStroke()` in the `Window` (23) | STUBS, script tests | Only the drawing library knows | `paintcompose` |
+| `attributeStyleMap` and other typed values (37); computed `width` and `height` of elements without a box (about 21) | script tests | CSSOM, not SVG | `cssstyle` |
+| `oncut`, `oncopy`, `onpaste` and `oncontextmenu` belong to `SVGElement` and not to `Element` (4); the root element, iframes and players take the focus (4) | script tests | WebKit's DOM for every element | `document-crates` |
+| Three old values of `dominant-baseline` are still accepted (3) | script tests | The CSS parser | `cssparse` |
+| Loads, navigation, iframes, scripts, `@import` in `svg/` tests | script tests | Nothing is loaded and no script of the page runs | `loader-2`, `pagerun` |
 
 ## The filter primitives
 
@@ -65,9 +83,12 @@ The evidence:
 
 ## What the SVG DOM has
 
-Every interface of WebKit's `svg/` folder: all elements, their animated attributes, lengths, angles, points, transforms, matrices and the lists of them, in C (`margen/svg.h`), C++, Rust, Python and Bun. New besides WebKit's own:
+The interfaces of SVG 2, from WebKit's `svg/` folder: all elements, their animated attributes, lengths, angles, points, transforms, matrices and the lists of them, in C (`margen/svg.h`), C++, Rust, Python and Bun. New besides WebKit's own:
 
 - `getPathData()`, `setPathData()` and `getPathSegmentAtLength()`.
 - `getTotalLength()` and `getPointAtLength()` answer for shapes that are not displayed.
+- On `<a>` the parts of the address (`protocol`, `host`, `hash` and the rest), `download`, `ping` and `referrerPolicy`; on `<image>` and `<script>` `referrerPolicy` and `fetchPriority`.
+- `side` of `<textPath>`, and `SVGMatrix.multiply()` with any object that has the numbers of a matrix.
+- The items of a list stay the same objects when the attribute changes.
 
-What needs layout (`getBBox()`, `getCTM()`, the text metrics) is refused until the Window's Layout engine lays out SVG (`window-treelayout`). Hit tests of a path (`isPointInFill()`) need the drawing library. Not in the API, by decision: the clock of SMIL, `SVGPathSeg`, `decode()`.
+What needs layout (`getBBox()`, `getCTM()`, the text metrics) is refused until the Window's Layout engine lays out SVG (`window-treelayout`). Hit tests of a path (`isPointInFill()`) need the drawing library. Not in the API, by decision: the clock of SMIL, `decode()`, and what SVG 2 removed (`SVGPathSeg`, `SVGViewSpec`, `SVGFontElement`, `SVGTRefElement`).

@@ -59,7 +59,7 @@ void SVGComponentTransferFunctionElement::attributeChanged(const QualifiedName& 
         break;
     }
     case AttributeNames::tableValuesAttr:
-        protect(m_tableValues)->baseVal()->parse(newValue);
+        protect(m_tableValues)->parseBaseVal(newValue);
         break;
     case AttributeNames::slopeAttr:
         m_slope->setBaseValInternal(numberOrInitialValue(newValue, 1));

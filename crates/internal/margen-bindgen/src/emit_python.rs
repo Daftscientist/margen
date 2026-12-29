@@ -16,7 +16,7 @@ use crate::idl::Value;
 use crate::model::{value_is_null, Model};
 use crate::naming;
 use crate::plan::{FnKind, Function, Param, Plan};
-use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, Scope, KEYFRAMES, PROMISES_OF_ANIMATION};
+use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, object_or_dictionary, Scope, KEYFRAMES, PROMISES_OF_ANIMATION};
 use crate::types::{Ty, Union};
 use std::collections::BTreeMap;
 use std::fmt::Write;
@@ -395,7 +395,7 @@ fn method(o: &mut String, s: &Scope, name: &str, fs: &[&Function]) {
     let constructor = fs[0].kind == FnKind::Constructor;
     let longest = fs.last().expect("a method has a function");
     if let [options, values] = fs {
-        if !constructor && !values.is_static && !is_beginning_of(options, values) && differs_in_count(options, values) && options.params.len() == 1 && keyword_dictionary(options).is_some() {
+        if !constructor && !values.is_static && !is_beginning_of(options, values) && (differs_in_count(options, values) || object_or_dictionary(options, values)) && options.params.len() == 1 && keyword_dictionary(options).is_some() {
             return options_or_values(o, name, options, values);
         }
     }
@@ -923,8 +923,9 @@ fn stubs(s: &Scope) -> String {
         for (web, g) in s.members(&name) {
             let n = ident(&web);
             if let Some(f) = g.getter {
-                let ignore = if s.retypes_parent(&name, &web, f) { "  # type: ignore[override]" } else { "" };
-                let _ = writeln!(o, "    @property{ignore}\n    def {n}(self) -> {}:\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
+                // Another type than in the parent, and read-only where the parent's can be set: mypy counts these as two mistakes.
+                let (read_only, retyped) = if s.retypes_parent(&name, &web, f) { ("  # type: ignore[misc]", "  # type: ignore[override]") } else { ("", "") };
+                let _ = writeln!(o, "    @property{read_only}\n    def {n}(self) -> {}:{retyped}\n        \"\"\"{}\"\"\"", hint(&f.ret, true), doc(f));
             }
             if let Some(f) = g.setter.or_else(|| g.getter.and_then(|f| s.forwarded(f))) {
                 let _ = writeln!(o, "    @{n}.setter\n    def {n}(self, value: {}) -> None: ...", hint(&f.params[0].ty, false));

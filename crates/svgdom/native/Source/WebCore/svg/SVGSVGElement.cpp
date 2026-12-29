@@ -584,10 +584,8 @@ FloatSize SVGSVGElement::computeCurrentViewportSizeExcludingZoom() const
     if (!viewportSize.isEmpty())
         return viewportSize;
 
-    if (!(hasIntrinsicWidth() && hasIntrinsicHeight()))
-        return { };
-
-    return { intrinsicWidth(), intrinsicHeight() };
+    // A percentage has nothing to refer to without a layout, but the other side can still be known.
+    return { hasIntrinsicWidth() ? intrinsicWidth() : 0, hasIntrinsicHeight() ? intrinsicHeight() : 0 };
 }
 
 bool SVGSVGElement::hasIntrinsicWidth() const

@@ -28,21 +28,28 @@
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/FastCharacterComparison.h>
 #include <wtf/text/MakeString.h>
+#include <wtf/text/StringConcatenateNumbers.h>
 #include <wtf/text/StringParsingBuffer.h>
 
 namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGAngleValue);
 
+// Converts in double and clamps: a large angle in another unit can be more than a float holds, and SVG has no infinite angles.
+static float finiteAngle(double value)
+{
+    return clampTo<float>(value);
+}
+
 float SVGAngleValue::value() const
 {
     switch (m_unitType) {
     case SVG_ANGLETYPE_GRAD:
-        return grad2deg(m_valueInSpecifiedUnits);
+        return finiteAngle(grad2deg(static_cast<double>(m_valueInSpecifiedUnits)));
     case SVG_ANGLETYPE_RAD:
-        return rad2deg(m_valueInSpecifiedUnits);
+        return finiteAngle(rad2deg(static_cast<double>(m_valueInSpecifiedUnits)));
     case SVG_ANGLETYPE_TURN:
-        return turn2deg(m_valueInSpecifiedUnits);
+        return finiteAngle(turn2deg(static_cast<double>(m_valueInSpecifiedUnits)));
     case SVG_ANGLETYPE_UNSPECIFIED:
     case SVG_ANGLETYPE_UNKNOWN:
     case SVG_ANGLETYPE_DEG:
@@ -56,13 +63,13 @@ void SVGAngleValue::setValue(float value)
 {
     switch (m_unitType) {
     case SVG_ANGLETYPE_GRAD:
-        m_valueInSpecifiedUnits = deg2grad(value);
+        m_valueInSpecifiedUnits = finiteAngle(deg2grad(static_cast<double>(value)));
         return;
     case SVG_ANGLETYPE_RAD:
-        m_valueInSpecifiedUnits = deg2rad(value);
+        m_valueInSpecifiedUnits = finiteAngle(deg2rad(static_cast<double>(value)));
         return;
     case SVG_ANGLETYPE_TURN:
-        m_valueInSpecifiedUnits = deg2turn(value);
+        m_valueInSpecifiedUnits = finiteAngle(deg2turn(static_cast<double>(value)));
         return;
     case SVG_ANGLETYPE_UNSPECIFIED:
     case SVG_ANGLETYPE_UNKNOWN:
@@ -75,18 +82,20 @@ void SVGAngleValue::setValue(float value)
 
 String SVGAngleValue::valueAsString() const
 {
+    // Written the way CSS writes numbers, like the lengths of SVG. Adding 0 turns -0 into 0.
+    auto number = FormattedCSSNumber::create(m_valueInSpecifiedUnits + 0.f);
     switch (m_unitType) {
     case SVG_ANGLETYPE_DEG:
-        return makeString(m_valueInSpecifiedUnits, "deg"_s);
+        return makeString(number, "deg"_s);
     case SVG_ANGLETYPE_RAD:
-        return makeString(m_valueInSpecifiedUnits, "rad"_s);
+        return makeString(number, "rad"_s);
     case SVG_ANGLETYPE_TURN:
-        return makeString(m_valueInSpecifiedUnits, "turn"_s);
+        return makeString(number, "turn"_s);
     case SVG_ANGLETYPE_GRAD:
-        return makeString(m_valueInSpecifiedUnits, "grad"_s);
+        return makeString(number, "grad"_s);
     case SVG_ANGLETYPE_UNSPECIFIED:
     case SVG_ANGLETYPE_UNKNOWN:
-        return String::number(m_valueInSpecifiedUnits);
+        return makeString(number);
     }
 
     ASSERT_NOT_REACHED();
@@ -154,18 +163,20 @@ ExceptionOr<void> SVGAngleValue::convertToSpecifiedUnits(unsigned short unitType
     if (unitType == m_unitType)
         return { };
 
+    double value = m_valueInSpecifiedUnits;
+
     switch (m_unitType) {
     case SVG_ANGLETYPE_TURN:
         switch (unitType) {
         case SVG_ANGLETYPE_GRAD:
-            m_valueInSpecifiedUnits = turn2grad(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(turn2grad(value));
             break;
         case SVG_ANGLETYPE_UNSPECIFIED:
         case SVG_ANGLETYPE_DEG:
-            m_valueInSpecifiedUnits = turn2deg(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(turn2deg(value));
             break;
         case SVG_ANGLETYPE_RAD:
-            m_valueInSpecifiedUnits = deg2rad(turn2deg(m_valueInSpecifiedUnits));
+            m_valueInSpecifiedUnits = finiteAngle(deg2rad(turn2deg(value)));
             break;
         case SVG_ANGLETYPE_TURN:
         case SVG_ANGLETYPE_UNKNOWN:
@@ -176,14 +187,14 @@ ExceptionOr<void> SVGAngleValue::convertToSpecifiedUnits(unsigned short unitType
     case SVG_ANGLETYPE_RAD:
         switch (unitType) {
         case SVG_ANGLETYPE_GRAD:
-            m_valueInSpecifiedUnits = rad2grad(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(rad2grad(value));
             break;
         case SVG_ANGLETYPE_UNSPECIFIED:
         case SVG_ANGLETYPE_DEG:
-            m_valueInSpecifiedUnits = rad2deg(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(rad2deg(value));
             break;
         case SVG_ANGLETYPE_TURN:
-            m_valueInSpecifiedUnits = deg2turn(rad2deg(m_valueInSpecifiedUnits));
+            m_valueInSpecifiedUnits = finiteAngle(deg2turn(rad2deg(value)));
             break;
         case SVG_ANGLETYPE_RAD:
         case SVG_ANGLETYPE_UNKNOWN:
@@ -194,14 +205,14 @@ ExceptionOr<void> SVGAngleValue::convertToSpecifiedUnits(unsigned short unitType
     case SVG_ANGLETYPE_GRAD:
         switch (unitType) {
         case SVG_ANGLETYPE_RAD:
-            m_valueInSpecifiedUnits = grad2rad(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(grad2rad(value));
             break;
         case SVG_ANGLETYPE_UNSPECIFIED:
         case SVG_ANGLETYPE_DEG:
-            m_valueInSpecifiedUnits = grad2deg(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(grad2deg(value));
             break;
         case SVG_ANGLETYPE_TURN:
-            m_valueInSpecifiedUnits = grad2turn(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(grad2turn(value));
             break;
         case SVG_ANGLETYPE_GRAD:
         case SVG_ANGLETYPE_UNKNOWN:
@@ -214,13 +225,13 @@ ExceptionOr<void> SVGAngleValue::convertToSpecifiedUnits(unsigned short unitType
     case SVG_ANGLETYPE_DEG:
         switch (unitType) {
         case SVG_ANGLETYPE_RAD:
-            m_valueInSpecifiedUnits = deg2rad(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(deg2rad(value));
             break;
         case SVG_ANGLETYPE_GRAD:
-            m_valueInSpecifiedUnits = deg2grad(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(deg2grad(value));
             break;
         case SVG_ANGLETYPE_TURN:
-            m_valueInSpecifiedUnits = deg2turn(m_valueInSpecifiedUnits);
+            m_valueInSpecifiedUnits = finiteAngle(deg2turn(value));
             break;
         case SVG_ANGLETYPE_UNSPECIFIED:
         case SVG_ANGLETYPE_DEG:

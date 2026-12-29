@@ -1185,7 +1185,6 @@ pub mod ffi {
         pub fn margen_svg_matrix_set_e(self_: *mut margen_svg_matrix, value: f64) -> margen_status;
         pub fn margen_svg_matrix_f(self_: *mut margen_svg_matrix) -> f64;
         pub fn margen_svg_matrix_set_f(self_: *mut margen_svg_matrix, value: f64) -> margen_status;
-        pub fn margen_svg_matrix_multiply(self_: *mut margen_svg_matrix, second_matrix: *mut margen_svg_matrix, result: *mut *mut margen_svg_matrix) -> margen_status;
         pub fn margen_svg_matrix_inverse(self_: *mut margen_svg_matrix, result: *mut *mut margen_svg_matrix) -> margen_status;
         pub fn margen_svg_matrix_translate(self_: *mut margen_svg_matrix, x: f32, y: f32, result: *mut *mut margen_svg_matrix) -> margen_status;
         pub fn margen_svg_matrix_scale(self_: *mut margen_svg_matrix, scale_factor: f32, result: *mut *mut margen_svg_matrix) -> margen_status;
@@ -1196,6 +1195,7 @@ pub mod ffi {
         pub fn margen_svg_matrix_flip_y(self_: *mut margen_svg_matrix, result: *mut *mut margen_svg_matrix) -> margen_status;
         pub fn margen_svg_matrix_skew_x(self_: *mut margen_svg_matrix, angle: f32, result: *mut *mut margen_svg_matrix) -> margen_status;
         pub fn margen_svg_matrix_skew_y(self_: *mut margen_svg_matrix, angle: f32, result: *mut *mut margen_svg_matrix) -> margen_status;
+        pub fn margen_svg_matrix_multiply(self_: *mut margen_svg_matrix, second_matrix: *mut margen_svg_matrix, result: *mut *mut margen_svg_matrix) -> margen_status;
         pub fn margen_svg_number_value(self_: *mut margen_svg_number) -> f32;
         pub fn margen_svg_number_set_value(self_: *mut margen_svg_number, value: f32) -> margen_status;
         pub fn margen_svg_number_list_length(self_: *mut margen_svg_number_list) -> u32;
@@ -1337,6 +1337,7 @@ pub mod ffi {
         pub fn margen_svg_text_path_element_start_offset(self_: *mut margen_svg_text_path_element) -> *mut margen_svg_animated_length;
         pub fn margen_svg_text_path_element_method(self_: *mut margen_svg_text_path_element) -> *mut margen_svg_animated_enumeration;
         pub fn margen_svg_text_path_element_spacing(self_: *mut margen_svg_text_path_element) -> *mut margen_svg_animated_enumeration;
+        pub fn margen_svg_text_path_element_side(self_: *mut margen_svg_text_path_element) -> *mut margen_svg_animated_enumeration;
         pub fn margen_svg_text_path_element_href(self_: *mut margen_svg_text_path_element) -> *mut margen_svg_animated_string;
         pub fn margen_svg_text_positioning_element_x(self_: *mut margen_svg_text_positioning_element) -> *mut margen_svg_animated_length_list;
         pub fn margen_svg_text_positioning_element_y(self_: *mut margen_svg_text_positioning_element) -> *mut margen_svg_animated_length_list;
@@ -7582,6 +7583,12 @@ impl SvgTextPathElement {
     pub const TEXTPATH_SPACINGTYPE_AUTO: u16 = 1;
     /// `SVGTextPathElement.TEXTPATH_SPACINGTYPE_EXACT`
     pub const TEXTPATH_SPACINGTYPE_EXACT: u16 = 2;
+    /// `SVGTextPathElement.TEXTPATH_SIDETYPE_UNKNOWN`
+    pub const TEXTPATH_SIDETYPE_UNKNOWN: u16 = 0;
+    /// `SVGTextPathElement.TEXTPATH_SIDETYPE_LEFT`
+    pub const TEXTPATH_SIDETYPE_LEFT: u16 = 1;
+    /// `SVGTextPathElement.TEXTPATH_SIDETYPE_RIGHT`
+    pub const TEXTPATH_SIDETYPE_RIGHT: u16 = 2;
     /// `object` as a `SVGTextPathElement`, or `None` if it is not one.
     pub fn downcast(object: &EventTarget) -> Option<Self> {
         unsafe { Self::from_borrowed(ffi::margen_svg_text_path_element_downcast(object.as_raw())) }
@@ -11332,16 +11339,6 @@ impl SvgMatrix {
         }
     }
 
-    /// `SVGMatrix.SVGMatrix multiply(SVGMatrix secondMatrix)`
-    pub fn multiply(&self, second_matrix: &SvgMatrix) -> Result<SvgMatrix, DomException> {
-        unsafe {
-            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_matrix>::uninit();
-            check(ffi::margen_svg_matrix_multiply(self.as_raw(), second_matrix.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(SvgMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
-        }
-    }
-
     /// `SVGMatrix.SVGMatrix inverse()`
     pub fn inverse(&self) -> Result<SvgMatrix, DomException> {
         unsafe {
@@ -11437,6 +11434,16 @@ impl SvgMatrix {
         unsafe {
             let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_matrix>::uninit();
             check(ffi::margen_svg_matrix_skew_y(self.as_raw(), angle, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+    /// `SVGMatrix.SVGMatrix multiply(SVGMatrix secondMatrix)`
+    pub fn multiply(&self, second_matrix: &SvgMatrix) -> Result<SvgMatrix, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_matrix>::uninit();
+            check(ffi::margen_svg_matrix_multiply(self.as_raw(), second_matrix.as_raw(), result.as_mut_ptr()))?;
             let result = result.assume_init();
             Ok(SvgMatrix::from_owned(result).expect("the engine returned null for a non-nullable object"))
         }
@@ -12712,6 +12719,14 @@ impl SvgTextPathElement {
     pub fn spacing(&self) -> SvgAnimatedEnumeration {
         unsafe {
             let result = ffi::margen_svg_text_path_element_spacing(self.as_raw());
+            SvgAnimatedEnumeration::from_owned(result).expect("the engine returned null for a non-nullable object")
+        }
+    }
+
+    /// `SVGTextPathElement.attribute SVGAnimatedEnumeration side; (getter)`
+    pub fn side(&self) -> SvgAnimatedEnumeration {
+        unsafe {
+            let result = ffi::margen_svg_text_path_element_side(self.as_raw());
             SvgAnimatedEnumeration::from_owned(result).expect("the engine returned null for a non-nullable object")
         }
     }

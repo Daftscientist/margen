@@ -47,8 +47,7 @@ SVGPointList::~SVGPointList() = default;
 
 bool SVGPointList::parse(StringView value)
 {
-    clearItems();
-
+    Vector<FloatPoint> values;
     bool parsingSucceeded = readCharactersForParsing(value, [&](auto buffer) {
         skipOptionalSVGSpaces(buffer);
 
@@ -75,12 +74,14 @@ bool SVGPointList::parse(StringView value)
 
             skipOptionalSVGSpaces(buffer);
 
-            append(SVGPoint::create({ *xPos, *yPos }));
+            values.append({ *xPos, *yPos });
         }
 
         return !delimParsed;
     });
-    if (!parsingSucceeded)
+    if (parsingSucceeded)
+        setValuesKeepingItems(WTF::move(values));
+    else
         clearItems();
     return parsingSucceeded;
 }

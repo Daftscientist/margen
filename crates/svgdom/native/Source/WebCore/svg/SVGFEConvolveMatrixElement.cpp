@@ -97,7 +97,7 @@ void SVGFEConvolveMatrixElement::attributeChanged(const QualifiedName& name, con
         break;
     }
     case AttributeNames::kernelMatrixAttr:
-        protect(m_kernelMatrix)->baseVal()->parse(newValue);
+        protect(m_kernelMatrix)->parseBaseVal(newValue);
         break;
     case AttributeNames::divisorAttr: {
         auto result = parseNumber(newValue);

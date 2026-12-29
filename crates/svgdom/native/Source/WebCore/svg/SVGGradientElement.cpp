@@ -61,7 +61,7 @@ void SVGGradientElement::attributeChanged(const QualifiedName& name, const AtomS
         break;
     }
     case AttributeNames::gradientTransformAttr:
-        protect(m_gradientTransform)->baseVal()->parse(newValue);
+        protect(m_gradientTransform)->parseBaseVal(newValue);
         break;
     case AttributeNames::spreadMethodAttr: {
         protect(m_spreadMethod)->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGSpreadMethodPad));

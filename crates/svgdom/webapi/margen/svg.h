@@ -1314,6 +1314,9 @@ MARGEN_INLINE margen_event_target* margen_svg_view_element_as_event_target(marge
 #define MARGEN_SVG_TEXT_PATH_ELEMENT_TEXTPATH_SPACINGTYPE_UNKNOWN ((uint16_t)0) /* SVGTextPathElement.TEXTPATH_SPACINGTYPE_UNKNOWN */
 #define MARGEN_SVG_TEXT_PATH_ELEMENT_TEXTPATH_SPACINGTYPE_AUTO ((uint16_t)1) /* SVGTextPathElement.TEXTPATH_SPACINGTYPE_AUTO */
 #define MARGEN_SVG_TEXT_PATH_ELEMENT_TEXTPATH_SPACINGTYPE_EXACT ((uint16_t)2) /* SVGTextPathElement.TEXTPATH_SPACINGTYPE_EXACT */
+#define MARGEN_SVG_TEXT_PATH_ELEMENT_TEXTPATH_SIDETYPE_UNKNOWN ((uint16_t)0) /* SVGTextPathElement.TEXTPATH_SIDETYPE_UNKNOWN */
+#define MARGEN_SVG_TEXT_PATH_ELEMENT_TEXTPATH_SIDETYPE_LEFT ((uint16_t)1) /* SVGTextPathElement.TEXTPATH_SIDETYPE_LEFT */
+#define MARGEN_SVG_TEXT_PATH_ELEMENT_TEXTPATH_SIDETYPE_RIGHT ((uint16_t)2) /* SVGTextPathElement.TEXTPATH_SIDETYPE_RIGHT */
 #define MARGEN_SVG_TRANSFORM_SVG_TRANSFORM_UNKNOWN ((uint16_t)0) /* SVGTransform.SVG_TRANSFORM_UNKNOWN */
 #define MARGEN_SVG_TRANSFORM_SVG_TRANSFORM_MATRIX ((uint16_t)1) /* SVGTransform.SVG_TRANSFORM_MATRIX */
 #define MARGEN_SVG_TRANSFORM_SVG_TRANSFORM_TRANSLATE ((uint16_t)2) /* SVGTransform.SVG_TRANSFORM_TRANSLATE */
@@ -2918,10 +2921,6 @@ MARGEN_API double margen_svg_matrix_f(margen_svg_matrix* self);
  */
 MARGEN_API margen_status margen_svg_matrix_set_f(margen_svg_matrix* self, double value);
 
-/* SVGMatrix.SVGMatrix multiply(SVGMatrix secondMatrix);
- */
-MARGEN_API margen_status margen_svg_matrix_multiply(margen_svg_matrix* self, margen_svg_matrix* second_matrix, margen_svg_matrix** result);
-
 /* SVGMatrix.SVGMatrix inverse();
  */
 MARGEN_API margen_status margen_svg_matrix_inverse(margen_svg_matrix* self, margen_svg_matrix** result);
@@ -2961,6 +2960,10 @@ MARGEN_API margen_status margen_svg_matrix_skew_x(margen_svg_matrix* self, float
 /* SVGMatrix.SVGMatrix skewY(float angle);
  */
 MARGEN_API margen_status margen_svg_matrix_skew_y(margen_svg_matrix* self, float angle, margen_svg_matrix** result);
+
+/* SVGMatrix.SVGMatrix multiply(SVGMatrix secondMatrix);
+ */
+MARGEN_API margen_status margen_svg_matrix_multiply(margen_svg_matrix* self, margen_svg_matrix* second_matrix, margen_svg_matrix** result);
 
 /* ---- SVGNumber ---- */
 
@@ -3565,6 +3568,10 @@ MARGEN_API margen_svg_animated_enumeration* margen_svg_text_path_element_method(
 /* SVGTextPathElement.attribute SVGAnimatedEnumeration spacing; (getter)
  */
 MARGEN_API margen_svg_animated_enumeration* margen_svg_text_path_element_spacing(margen_svg_text_path_element* self);
+
+/* SVGTextPathElement.attribute SVGAnimatedEnumeration side; (getter)
+ */
+MARGEN_API margen_svg_animated_enumeration* margen_svg_text_path_element_side(margen_svg_text_path_element* self);
 
 /* SVGTextPathElement.attribute SVGAnimatedString href; (getter)
  */

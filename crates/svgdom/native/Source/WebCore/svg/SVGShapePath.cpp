@@ -23,6 +23,7 @@
 #include "DOMLayerRegistry.h"
 #include "DOMRenderLayer.h"
 #include "DOMSVGLayers.h"
+#include "DOMStyleLayer.h"
 #include "NodeName.h"
 #include "Path.h"
 #include "SVGCircleElement.h"
@@ -344,7 +345,11 @@ Path shapeElementPathWithoutRenderer(const SVGElement& element)
     if (name != ElementNames::SVG::circle && name != ElementNames::SVG::ellipse && name != ElementNames::SVG::rect)
         return shapeElementPath(element);
 
-    if (CheckedPtr style = const_cast<SVGElement&>(element).computedStyle())
+    // The style layer and not Element::computedStyle(): the document may have changed since the style was computed.
+    auto resolvedStyle = [&] {
+        return DOMLayerRegistry::style().resolveComputedStyle(const_cast<SVGElement&>(element), ResolveComputedStyleMode::Normal);
+    };
+    if (CheckedPtr style = element.isConnected() ? resolvedStyle() : nullptr)
         return outlineOfStyledShape(styledShapeElementPath(element, *style));
 
     switch (name) {

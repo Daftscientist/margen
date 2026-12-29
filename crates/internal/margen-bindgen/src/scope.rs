@@ -183,7 +183,7 @@ impl<'a> Scope<'a> {
             }
         }
         for (_, m) in &mut out {
-            m.operations.sort_by_key(|f| f.params.len());
+            m.operations.sort_by_key(|f| (f.params.len(), f.params.iter().filter(|p| !p.optional).count()));
         }
         out
     }
@@ -250,6 +250,13 @@ pub fn is_beginning_of(shorter: &Function, longest: &Function) -> bool {
 /// whatever their types: `scroll(options)` and `scroll(x, y)`.
 pub fn differs_in_count(shorter: &Function, longest: &Function) -> bool {
     shorter.params.len() < longest.params.iter().filter(|p| !p.optional && !p.variadic).count()
+}
+
+/// `values` takes an object where `options` takes a dictionary, one argument each: the type tells the two apart
+/// (`multiply(matrix)` and `multiply({ a: 2 })` of `SVGMatrix`).
+pub fn object_or_dictionary(options: &Function, values: &Function) -> bool {
+    let only = |f: &Function| if let [p] = &f.params[..] { Some(p.ty.inner().clone()) } else { None };
+    matches!((only(options), only(values)), (Some(Ty::Dictionary(_)), Some(Ty::Interface(_))))
 }
 
 /// An event has no document of its own, but reads its time from one: the runtime finds it, so `timeStamp` stays a property.

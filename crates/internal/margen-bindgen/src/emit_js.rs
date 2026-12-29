@@ -15,7 +15,7 @@ use crate::emit_c;
 use crate::idl::Value;
 use crate::naming;
 use crate::plan::{FnKind, Function, Param};
-use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, runs_no_callback, Scope, PROMISES_OF_ANIMATION};
+use crate::scope::{differs_in_count, is_beginning_of, is_keyframes, needs_document_of_event, object_or_dictionary, runs_no_callback, Scope, PROMISES_OF_ANIMATION};
 use crate::types::{Ty, Union};
 use std::fmt::Write;
 
@@ -314,6 +314,11 @@ fn call(o: &mut String, f: &Function, pad: &str) {
 /// One method for every overload of it: the longest signature, and the number of arguments chooses.
 fn method(o: &mut String, name: &str, fs: &[&Function]) {
     let longest = fs.last().expect("a method has a function");
+    if let [options, values] = fs {
+        if object_or_dictionary(options, values) {
+            return object_or_options(o, name, options, values);
+        }
+    }
     for f in &fs[..fs.len() - 1] {
         assert!(
             is_beginning_of(f, longest) || differs_in_count(f, longest),
@@ -352,6 +357,19 @@ fn method(o: &mut String, name: &str, fs: &[&Function]) {
         }
         o.push_str("    }\n");
     }
+    o.push_str("  }\n");
+}
+
+/// A method that takes either an object or a dictionary: the class of the argument chooses.
+fn object_or_options(o: &mut String, name: &str, options: &Function, object: &Function) {
+    let Ty::Interface(class) = object.params[0].ty.inner() else { unreachable!("object_or_dictionary() checked it") };
+    let _ = writeln!(o, "\n  /** {}; {} */\n  {name}({}) {{", doc(object), doc(options), options.params[0].idl_name);
+    let _ = writeln!(o, "    if ({} instanceof {class}) {{", options.params[0].idl_name);
+    let mut object = object.clone();
+    object.params[0].idl_name = options.params[0].idl_name.clone();
+    call(o, &object, "      ");
+    o.push_str("    }\n");
+    call(o, options, "    ");
     o.push_str("  }\n");
 }
 

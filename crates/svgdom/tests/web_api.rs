@@ -224,6 +224,96 @@ fn a_length_that_only_the_cascade_knows_reads_as_zero() {
 }
 
 #[test]
+fn a_negative_length_from_a_program_counts_as_one_from_the_markup() {
+    let document = document();
+    let node = element(&document, "rect", &[("width", "20"), ("x", "20")]);
+    let rect = view!(node, SvgRectElement);
+    let width = rect.width().base_val();
+    // The first write waits in the object; the second one must not lose the text that replaces it.
+    width.set_value(30.0).unwrap();
+    width.set_value(-20.0).unwrap();
+    assert_eq!((attribute(&node, "width").as_deref(), width.value(), rect.width().anim_val().value()), (Some("-20"), 0.0, 0.0));
+    width.set_value(5.0).unwrap();
+    assert_eq!((attribute(&node, "width").as_deref(), width.value()), (Some("5"), 5.0));
+    // `x` may be negative.
+    rect.x().base_val().set_value(-20.0).unwrap();
+    assert_eq!((attribute(&node, "x").as_deref(), rect.x().base_val().value()), (Some("-20"), -20.0));
+
+    // The initial width of an <svg> is not 0.
+    let node = element(&document, "svg", &[("width", "20")]);
+    let svg = view!(node, SvgSvgElement);
+    svg.width().base_val().set_value_as_string("-20px").unwrap();
+    assert_eq!((attribute(&node, "width").as_deref(), svg.width().base_val().value_as_string().as_str()), (Some("-20px"), "100%"));
+}
+
+#[test]
+fn the_items_of_a_list_follow_the_attribute() {
+    let document = document();
+    let node = element(&document, "polyline", &[("points", "1,2 3,4 5,6")]);
+    let line = view!(node, SvgPolylineElement);
+    let (points, shown) = (line.points(), line.animated_points());
+    let (first, last) = (points.get_item(0).unwrap(), points.get_item(2).unwrap());
+    assert_eq!(shown.number_of_items(), 3);
+    node.set_attribute("points", "11,12 13,14").unwrap();
+    assert_eq!((points.number_of_items(), shown.number_of_items()), (2, 2));
+    assert_eq!((first.x(), shown.get_item(1).unwrap().y()), (11.0, 14.0));
+    assert_eq!(points.get_item(0).unwrap().as_raw(), first.as_raw());
+    first.set_x(7.0).unwrap();
+    assert_eq!(attribute(&node, "points").as_deref(), Some("7 12 13 14"));
+    // The item past the end left the list, with its value.
+    last.set_x(9.0).unwrap();
+    assert_eq!((last.x(), last.y(), attribute(&node, "points").as_deref()), (9.0, 6.0, Some("7 12 13 14")));
+    node.set_attribute("points", "1,2 wrong").unwrap();
+    assert_eq!((points.number_of_items(), first.x()), (0, 7.0));
+
+    let node = element(&document, "g", &[("transform", "translate(1,2)")]);
+    let transforms = view!(node, SvgGElement).transform().base_val();
+    let held = transforms.get_item(0).unwrap();
+    node.set_attribute("transform", "scale(4) rotate(90)").unwrap();
+    assert_eq!((held.type_(), held.matrix().a(), held.matrix().e()), (SvgTransform::SVG_TRANSFORM_SCALE, 4.0, 0.0));
+    assert_eq!(transforms.number_of_items(), 2);
+}
+
+#[test]
+fn an_angle_stays_finite_and_reads_like_css() {
+    let document = document();
+    let angle = view!(element(&document, "svg", &[]), SvgSvgElement).create_svg_angle().unwrap();
+    angle.new_value_specified_units(SvgAngle::SVG_ANGLETYPE_RAD, 1e38).unwrap();
+    assert_eq!(angle.value(), f32::MAX);
+    angle.convert_to_specified_units(SvgAngle::SVG_ANGLETYPE_DEG).unwrap();
+    assert_eq!(angle.value_in_specified_units(), f32::MAX);
+    for (value, text) in [(90.5, "90.5"), (1e-7, "0"), (-0.0, "0")] {
+        angle.new_value_specified_units(SvgAngle::SVG_ANGLETYPE_UNSPECIFIED, value).unwrap();
+        assert_eq!(angle.value_as_string(), text);
+    }
+}
+
+#[test]
+fn text_stands_on_a_side_of_its_path() {
+    let document = document();
+    let node = element(&document, "textPath", &[]);
+    let side = view!(node, SvgTextPathElement).side();
+    assert_eq!(side.base_val(), SvgTextPathElement::TEXTPATH_SIDETYPE_LEFT);
+    node.set_attribute("side", "right").unwrap();
+    assert_eq!(side.base_val(), SvgTextPathElement::TEXTPATH_SIDETYPE_RIGHT);
+    side.set_base_val(SvgTextPathElement::TEXTPATH_SIDETYPE_LEFT).unwrap();
+    assert_eq!(attribute(&node, "side").as_deref(), Some("left"));
+    assert_eq!(side.set_base_val(3).unwrap_err().name, "TypeError");
+    node.set_attribute("side", "top").unwrap();
+    assert_eq!(side.base_val(), SvgTextPathElement::TEXTPATH_SIDETYPE_LEFT);
+}
+
+#[test]
+fn a_symbol_that_no_use_shows_is_no_viewport() {
+    let document = document();
+    let (svg, symbol, group) = (element(&document, "svg", &[]), element(&document, "symbol", &[]), element(&document, "g", &[]));
+    symbol.append_child(&group).unwrap();
+    svg.append_child(&symbol).unwrap();
+    let viewport = view!(group, SvgElement).viewport_element().unwrap();
+    assert_eq!(viewport.as_raw().cast(), svg.as_ptr());
+}
+
+#[test]
 fn a_tab_index_that_is_no_number_counts_as_none() {
     let document = document();
     let node = element(&document, "g", &[("tabindex", "3")]);

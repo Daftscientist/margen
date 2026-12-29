@@ -5764,18 +5764,6 @@ MARGEN_API margen_status margen_svg_matrix_set_f(margen_svg_matrix* self, double
     return call([&]() -> decltype(auto) { return impl.setF(v_1); });
 }
 
-MARGEN_API margen_status margen_svg_matrix_multiply(margen_svg_matrix* self, margen_svg_matrix* second_matrix, margen_svg_matrix** result)
-{
-    MARGEN_ON_DOCUMENT_THREAD(margen_svg_matrix_multiply, self, second_matrix, result);
-    if (!self) return nullArgument("self");
-    auto& impl = fromHandle<margen_svg_matrix>(self);
-    if (!second_matrix) return nullArgument("secondMatrix");
-    auto& v_1 = fromHandle<margen_svg_matrix>(second_matrix);
-    if (!result)
-        return nullArgument("result");
-    return callResult<margen_svg_matrix*>([&]() -> decltype(auto) { return impl.multiply(v_1); }, result);
-}
-
 MARGEN_API margen_status margen_svg_matrix_inverse(margen_svg_matrix* self, margen_svg_matrix** result)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_matrix_inverse, self, result);
@@ -5894,6 +5882,18 @@ MARGEN_API margen_status margen_svg_matrix_skew_y(margen_svg_matrix* self, float
     if (!result)
         return nullArgument("result");
     return callResult<margen_svg_matrix*>([&]() -> decltype(auto) { return impl.skewY(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_svg_matrix_multiply(margen_svg_matrix* self, margen_svg_matrix* second_matrix, margen_svg_matrix** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_matrix_multiply, self, second_matrix, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_matrix>(self);
+    if (!second_matrix) return nullArgument("secondMatrix");
+    auto& v_1 = fromHandle<margen_svg_matrix>(second_matrix);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_matrix*>([&]() -> decltype(auto) { return impl.multiply(v_1); }, result);
 }
 
 MARGEN_API float margen_svg_number_value(margen_svg_number* self)
@@ -7192,6 +7192,13 @@ MARGEN_API margen_svg_animated_enumeration* margen_svg_text_path_element_spacing
     MARGEN_ON_DOCUMENT_THREAD(margen_svg_text_path_element_spacing, self);
     auto& impl = fromHandle<margen_svg_text_path_element>(self);
     return callDirect<margen_svg_animated_enumeration*>([&]() -> decltype(auto) { return impl.spacingAnimated(); });
+}
+
+MARGEN_API margen_svg_animated_enumeration* margen_svg_text_path_element_side(margen_svg_text_path_element* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_text_path_element_side, self);
+    auto& impl = fromHandle<margen_svg_text_path_element>(self);
+    return callDirect<margen_svg_animated_enumeration*>([&]() -> decltype(auto) { return impl.sideAnimated(); });
 }
 
 MARGEN_API margen_svg_animated_string* margen_svg_text_path_element_href(margen_svg_text_path_element* self)

@@ -2596,6 +2596,9 @@ Considered for Bun:
 - **Links, images and scripts of SVG have the members of HTML's.** SVG 2 gives `<a>` the parts of its address (`protocol`, `host`, `hash` and the rest), `download`, `ping` and `referrerPolicy`, and `<image>` and `<script>` `referrerPolicy` and `fetchPriority`. WebKit lacks them. `svgdom` has them, over the same code as the elements of HTML.
 - **`href` counts before `xlink:href`, also when it is written.** `element.href.baseVal = ...` changes `href`, unless the element has only `xlink:href`. WebKit wrote both.
 - **A value that only the cascade can know reads as 0.** `width="var(--w)"` is a length of unknown type with the text as written (SVG 2). The drawing gets the real value through the style, as before.
+- **The items of a list live as long as the list has a place for them.** When `points` or `transform` changes, the points and transforms that a program holds take the new values, and only those past the new end leave the list (SVG 2). WebKit made new ones, so a held item went dead at the first change.
+- **A negative length that a program writes counts as the same length in the markup.** The attribute keeps `-20`, the value is the initial one.
+- **`SVGMatrix.multiply()` takes a matrix or any object with its numbers.** SVG 2 has only the second, which in C would mean copying six numbers out of a matrix you already have. JavaScript and Python have one method for both, C++ and Rust and C two functions.
 - **An `<svg>` in an HTML page has a scale and a translation of its own** (`currentScale`, `currentTranslate`). In a standalone document the scale is the zoom of the page, as in WebKit.
 - **A dictionary that a function may return as null is a struct of zeros in C.** `getPathSegmentAtLength()` is the first. The other languages give their own null.
 
