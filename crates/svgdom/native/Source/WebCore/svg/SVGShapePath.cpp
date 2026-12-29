@@ -43,18 +43,36 @@
 
 namespace WebCore {
 
+// A circle or an ellipse as the four curves of SVG 2 ("Basic shapes"), and not as Path's own ellipse. A paint backend measures
+// that one in another way than curves, and then dashes and text along a circle are not where they are along the same arcs of a
+// <path>.
+static Path outlineOfEllipse(const FloatRect& box)
+{
+    auto radii = box.size() / 2;
+    auto center = box.center();
+    auto control = radii * (1 - Path::circleControlPoint());
+
+    Path path;
+    path.moveTo({ box.maxX(), center.y() });
+    path.addBezierCurveTo({ box.maxX(), center.y() + control.height() }, { center.x() + control.width(), box.maxY() }, { center.x(), box.maxY() });
+    path.addBezierCurveTo({ center.x() - control.width(), box.maxY() }, { box.x(), center.y() + control.height() }, { box.x(), center.y() });
+    path.addBezierCurveTo({ box.x(), center.y() - control.height() }, { center.x() - control.width(), box.y() }, { center.x(), box.y() });
+    path.addBezierCurveTo({ center.x() + control.width(), box.y() }, { box.maxX(), center.y() - control.height() }, { box.maxX(), center.y() });
+    path.closeSubpath();
+    return path;
+}
+
 static Path pathFromCircleElement(const SVGCircleElement& element, const Style::ComputedStyle& style)
 {
-    Path path;
     auto usedZoom = style.usedZoomForLength();
     SVGLengthContext lengthContext(&element);
     float r = lengthContext.valueForLength(style.r(), usedZoom);
-    if (r > 0) {
-        float cx = lengthContext.valueForLength(style.cx(), usedZoom, SVGLengthMode::Width);
-        float cy = lengthContext.valueForLength(style.cy(), usedZoom, SVGLengthMode::Height);
-        path.addEllipseInRect(FloatRect(cx - r, cy - r, r * 2, r * 2));
-    }
-    return path;
+    if (r <= 0)
+        return { };
+
+    float cx = lengthContext.valueForLength(style.cx(), usedZoom, SVGLengthMode::Width);
+    float cy = lengthContext.valueForLength(style.cy(), usedZoom, SVGLengthMode::Height);
+    return outlineOfEllipse({ cx - r, cy - r, r * 2, r * 2 });
 }
 
 static Path pathFromEllipseElement(const SVGEllipseElement& element, const Style::ComputedStyle& style)
@@ -83,11 +101,9 @@ static Path pathFromEllipseElement(const SVGEllipseElement& element, const Style
     if (rx <= 0 || ry <= 0)
         return { };
 
-    Path path;
     float cx = lengthContext.valueForLength(style.cx(), usedZoom, SVGLengthMode::Width);
     float cy = lengthContext.valueForLength(style.cy(), usedZoom, SVGLengthMode::Height);
-    path.addEllipseInRect(FloatRect(cx - rx, cy - ry, rx * 2, ry * 2));
-    return path;
+    return outlineOfEllipse({ cx - rx, cy - ry, rx * 2, ry * 2 });
 }
 
 static Path pathFromRectElement(const SVGRectElement& element, const Style::ComputedStyle& style)
@@ -239,24 +255,8 @@ Path shapeElementPath(const SVGElement& element)
     return { };
 }
 
-// The shapes of SVG as the lines and curves that SVG 2 defines them by ("Basic shapes"), in its order. Path keeps a box or an
-// ellipse as one segment, which only a paint backend can take apart and measure; these need none.
-
-static Path outlineOfEllipse(const FloatRect& box)
-{
-    auto radii = box.size() / 2;
-    auto center = box.center();
-    auto control = radii * (1 - Path::circleControlPoint());
-
-    Path path;
-    path.moveTo({ box.maxX(), center.y() });
-    path.addBezierCurveTo({ box.maxX(), center.y() + control.height() }, { center.x() + control.width(), box.maxY() }, { center.x(), box.maxY() });
-    path.addBezierCurveTo({ center.x() - control.width(), box.maxY() }, { box.x(), center.y() + control.height() }, { box.x(), center.y() });
-    path.addBezierCurveTo({ box.x(), center.y() - control.height() }, { center.x() - control.width(), box.y() }, { center.x(), box.y() });
-    path.addBezierCurveTo({ center.x() + control.width(), box.y() }, { box.maxX(), center.y() - control.height() }, { box.maxX(), center.y() });
-    path.closeSubpath();
-    return path;
-}
+// A rect as the lines and curves that SVG 2 defines it by ("Basic shapes"), in its order. Path keeps a box as one segment, which
+// only a paint backend can take apart and measure; this needs none.
 
 static Path outlineOfRect(const FloatRect& rect, const FloatSize& radii)
 {
@@ -292,7 +292,6 @@ static Path outlineOfStyledShape(const Path& path)
     if (!segment)
         return path;
     return WTF::switchOn(segment->data(),
-        [](const PathEllipseInRect& ellipse) { return outlineOfEllipse(ellipse.rect); },
         [](const PathRect& rect) { return outlineOfRect(rect.rect, { }); },
         [](const PathRoundedRect& rounded) { return outlineOfRect(rounded.roundedRect.rect(), rounded.roundedRect.radii().topLeft()); },
         [&](const auto&) { return path; }
