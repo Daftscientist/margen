@@ -356,7 +356,8 @@ impl Window {
     /// ```
     /// use margen::{Engine, Window, WindowInit};
     ///
-    /// let window = Window::new(WindowInit { width: 1000, engines: vec![Engine::Style], ..Default::default() }).unwrap();
+    /// let init = WindowInit { html: Some("<p>Hello</p>".into()), width: 1000, engines: vec![Engine::Style], ..Default::default() };
+    /// let window = Window::new(init).unwrap();
     /// let narrow = window.match_media("(max-width: 600px)").unwrap();
     /// assert!(!narrow.matches());
     /// window.resize_to(400, 700).unwrap();

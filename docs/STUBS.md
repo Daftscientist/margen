@@ -1138,6 +1138,7 @@ What the package `gap-decorations` leaves out of [CSS Gap Decorations](https://d
 | Child documents of two windows that load the same site | A document that `DOMParser` or `createHTMLDocument()` made in a window with a `url` can share its queue with one of another window of the same site, as WebKit shares a queue between pages of a site. `run_tasks()` on one window can then run a task of the other. A window's own document is not affected ([KI-150](KNOWN-ISSUES.md)). |
 | WebKit's timers and the work it leaves for the main thread | Not run. Nothing that a `Window` does needs them. |
 | The `resize` event | Not fired by `resize_to()`. The window has no event of its own; `matchMedia()` tells when an answer changes. |
+| `matchMedia()` on a window without a page | A window made without `html` has no root element, and WebKit answers no query about the size of such a document: `matches` is false. `html: ""` is enough to have one. |
 | `matchMedia()` without the `Style` engine | Fails with `NotSupportedError`, as `getComputedStyle()` does. |
 | `TouchEvent` | WebKit builds it only for touch platforms (`ENABLE(TOUCH_EVENTS)`), and Margen does not. |
 | `view` of the mouse and keyboard events, and `initMouseEvent()` and its relatives | Left out: their type is the script engine's window. The constructors do the same work. |
