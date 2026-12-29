@@ -95,7 +95,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 
 | Crate | Licence expression | Files under the project's own licence | Portable with attribution | Copyleft (LGPL and similar) |
 |---|---|---|---|---|
-| `animtimeline` (`crates/animtimeline`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 13 | 120 | 13 |
+| `animtimeline` (`crates/animtimeline`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 18 | 120 | 13 |
 | `axtree` (`crates/axtree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 13 | 75 | 16 |
 | `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)` | 933 | 229 | 112 |
 | `boxpaint` (`crates/boxpaint`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |

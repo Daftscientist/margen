@@ -37,6 +37,10 @@ The "Animations and transitions" area of the WPT subset (`css/css-animations`, `
 - **Corrected on the way, all in the path without a render tree:** elements below a hidden one (their animations end), an animation on a timeline that does not exist, keyframes with a shorthand or without offsets, and effects that read an older style of their element.
 - **The script tests of the web-platform-tests run on it.** What still fails is sorted into groups in [gaps/script-animations.md](gaps/script-animations.md).
 
+## Status 2026-12-29: a `Window` with a layout is what is left
+
+Every limit but one (geometry in a `Window`, which waits for `window-treelayout`) has a result: fixed, left out by a decision, or another owner, one line each in [animtimeline-complete.md](animtimeline-complete.md). New in the crate: the style change event of the whole document, timelines, ranges, `next_update`, and the geometry that a layout or the program gives.
+
 ## Purpose
 
 `animtimeline` is the running part of animation: CSS animations, CSS transitions and the Web Animations API (`Animation`, `KeyframeEffect`, `DocumentTimeline`, `ScrollTimeline`, `ViewTimeline`, `getAnimations()`). It decides which animations exist for each element, how far along each one is at a given time, which value each animated property has at that moment, and which animation events fire.

@@ -20,13 +20,21 @@
 //! assert_eq!(cssstyle::computed_value(&p, "opacity").unwrap(), "0.25");
 //! ```
 //!
-//! # Without a render tree
+//! # Style and layout
 //!
-//! There is no render tree, layout or compositor here. Animations run on style alone: no animation runs on a
-//! compositing layer, scroll and view timelines stay inactive (nothing is a scroll container), and an element is
-//! "being rendered" when its style gives it a box. Style is resolved by the style crate's renderer-free driver; every
-//! resolution of an element's style is a style change event for its animations. See `docs/STUBS.md` for what is left
-//! out.
+//! This crate has no layout and no compositor. Animations run on style alone: an element is "being rendered" when its
+//! style gives it a box, and no animation runs on a compositing layer. The first style you read after a change is a style change
+//! event for the whole document, as in a browser: it starts the transitions and animations of every element and pseudo-element at
+//! the same moment.
+//!
+//! Scroll and view timelines, and percentages in a `transform`, need the geometry of the document. The crate takes it from you
+//! ([`set_scroll_container`] and [`set_box`]), or else from the last layout of a document that a crate above laid out, such as
+//! `boxlayout` with its `TreeLayout`. With neither, scroll and view timelines are inactive.
+//!
+//! # When to update
+//!
+//! [`next_update`] says how long the animations can wait. A program that draws calls [`update`] before each frame while the answer is
+//! [`NextUpdate::NextFrame`], and sleeps until the time in [`NextUpdate::At`]. How many frames a second there are is the program's choice.
 //!
 //! Every function runs on the [engine thread](margen_wtf::engine), after [`ANIMATION_LAYER`].
 
@@ -36,8 +44,12 @@ extern crate alloc;
 
 use alloc::{string::String, vec::Vec};
 
+mod timeline;
 mod web_animations;
 
+pub use timeline::{
+    set_box, set_scroll_container, ElementBox, OnTimeline, ScrollAxis, ScrollContainer, Timeline, TimelineKind, TimelineTime,
+};
 pub use web_animations::{
     animate, new_animation, AnimateOptions, ComputedKeyframe, ComputedTiming, Composite, Direction, Duration, EffectTiming, Fill,
     Keyframe, ReplaceState, Timing,
@@ -78,7 +90,7 @@ pub mod web {
 
 /// This crate's animation layer, registered with the DOM's layer registry on the [engine thread](margen_wtf::engine)
 /// before the crate's first call, after the style layer ([`cssstyle::STYLE_LAYER`]). With it, documents have a timeline,
-/// elements keep their animations, and every style resolved without a render tree starts, updates and applies the
+/// elements keep their animations, and every style that is resolved when it is read starts, updates and applies the
 /// element's animations. Ensure it before the first style of a document is read, so that no style change event is
 /// missed. The integrated engine registers the same layer.
 pub static ANIMATION_LAYER: Initializer = Initializer::new("animtimeline: the animation layer", register_animation_layer);
@@ -153,6 +165,34 @@ pub fn needs_update(document: &Document) -> bool {
     let node = document.node();
     let target = NativePtr::new(node.as_ptr());
     run(move || unsafe { margen_animtimeline_needs_update(target.get()) } != 0)
+}
+
+/// When the animations of a document need the next [`update`]: see [`next_update`].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum NextUpdate {
+    /// No animation needs one. A change of the document, its style or its geometry can start one.
+    Never,
+    /// Nothing changes before this time, in milliseconds on the document's clock: an animation is waiting for its delay to pass, or
+    /// holds a value until its next step.
+    At(f64),
+    /// An animation changes all the time, or something waits to be done: update for the next frame that is drawn.
+    NextFrame,
+}
+
+/// When the animations of `document` need the next [`update`], as of the last one. A change you make after that update (to the
+/// document, its style, or an animation) can make one necessary sooner: after a change, update for the next frame.
+pub fn next_update(document: &Document) -> NextUpdate {
+    let node = document.node();
+    let target = NativePtr::new(node.as_ptr());
+    let delay = run(move || {
+        let mut delay = 0.0;
+        (unsafe { margen_animtimeline_next_update(target.get(), &mut delay) } != 0).then_some(delay)
+    });
+    match delay {
+        None => NextUpdate::Never,
+        Some(delay) if delay > 0.0 => NextUpdate::At(timeline_current_time(document).unwrap_or(0.0) + delay),
+        Some(_) => NextUpdate::NextFrame,
+    }
 }
 
 /// `document.timeline.currentTime`, in milliseconds: the time of the last [`update`], or `None` before the first.
@@ -278,6 +318,8 @@ impl Animation {
         self.call(|animation| unsafe { margen_animtimeline_pending(animation) } != 0)
     }
 
+    /// `Animation.currentTime`, in milliseconds. An animation on a scroll or view timeline has none: see
+    /// [`position`](Animation::position).
     pub fn current_time(&self) -> Option<f64> {
         self.call(|animation| {
             let mut resolved = 0;
@@ -286,6 +328,7 @@ impl Animation {
         })
     }
 
+    /// `Animation.startTime`, in milliseconds, or see [`start_position`](Animation::start_position).
     pub fn start_time(&self) -> Option<f64> {
         self.call(|animation| {
             let mut resolved = 0;
@@ -315,7 +358,8 @@ impl Animation {
         result(self.call(|animation| unsafe { margen_animtimeline_finish(animation) }))
     }
 
-    /// Sets `Animation.currentTime` (seeks).
+    /// Sets `Animation.currentTime` (seeks), in milliseconds. Fails with a `TypeError` for a time that is NaN or infinite, and for an
+    /// animation on a scroll or view timeline: [`set_position`](Animation::set_position) seeks that one.
     pub fn set_current_time(&self, time_ms: f64) -> Result<(), AnimationError> {
         result(self.call(move |animation| unsafe { margen_animtimeline_set_current_time(animation, time_ms) }))
     }

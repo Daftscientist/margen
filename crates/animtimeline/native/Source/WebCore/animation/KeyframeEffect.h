@@ -47,6 +47,7 @@
 
 namespace WebCore {
 
+class CSSAnimation;
 class Element;
 class FilterOperations;
 class MutableStyleProperties;
@@ -164,6 +165,9 @@ public:
 
     std::optional<unsigned> transformFunctionListPrefix() const override;
     std::optional<LayoutSize> referenceBoxSize() const final;
+    // Whether the box of the target has another size than when a value was last blended that depends on it (a transform in percent
+    // that is blended as a matrix).
+    bool referenceBoxSizeDidChange() const;
 
     void computeStyleOriginatedAnimationBlendingKeyframes(const Style::ComputedStyle* oldStyle, const Style::ComputedStyle& newStyle, const Style::ResolutionContext&);
     const BlendingKeyframes& blendingKeyframes() const LIFETIME_BOUND { return m_blendingKeyframes; }
@@ -247,6 +251,7 @@ private:
     void computeCSSTransitionBlendingKeyframes(const Style::ComputedStyle& oldStyle, const Style::ComputedStyle& newStyle);
     void computeAcceleratedPropertiesState();
     void setBlendingKeyframes(BlendingKeyframes&&);
+    void keepKeyframesOfCSSAnimation(const CSSAnimation&);
     void checkForMatchingTransformFunctionLists();
     void computeHasImplicitKeyframeForAcceleratedProperty();
     void computeHasKeyframeComposingAcceleratedProperty();
@@ -340,6 +345,7 @@ private:
     bool m_hasKeyframeComposingAcceleratedProperty : 1 { false };
     bool m_hasAcceleratedPropertyOverriddenByCascadeProperty : 1 { false };
     bool m_hasReferenceFilter : 1 { false };
+    bool m_wasTakenOffCSSAnimation : 1 { false };
     bool m_animatesSizeAndSizeDependentTransform : 1 { false };
     bool m_isAssociatedWithProgressBasedTimeline : 1 { false };
     bool m_needsComputedKeyframeOffsetsUpdate : 1 { false };
@@ -348,6 +354,8 @@ private:
     // for anchor positioning purpose. An example is animating scale/rotation/translate
     // of an anchor or its layout containers.
     bool m_animationIsAcceleratedAndAffectsAnchorGeometry : 1 { false };
+
+    mutable std::optional<LayoutSize> m_referenceBoxSizeOfLastBlend;
 };
 
 } // namespace WebCore

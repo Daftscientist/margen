@@ -398,7 +398,8 @@ void WebAnimation::effectTargetDidChange(const std::optional<const Styleable>& p
 bool WebAnimation::isTimeValid(const std::optional<WebAnimationTime>& time) const
 {
     // https://drafts.csswg.org/web-animations-2/#validating-a-css-numberish-time
-    if (time && !time->isValid())
+    // The numbers are the web's `double`, which has no NaN and no infinity.
+    if (time && (!time->isValid() || time->isNaN() || time->isInfinity()))
         return false;
     if (m_timeline && m_timeline->isProgressBased() && time && time->time())
         return false;
@@ -1930,34 +1931,40 @@ std::optional<double> WebAnimation::overallProgress() const
     return std::min(std::max(*currentTime / endTime, 0.0), 1.0);
 }
 
-void WebAnimation::setBindingsRangeStart(TimelineRangeValue&& rangeStartValue)
+ExceptionOr<void> WebAnimation::setBindingsRangeStart(TimelineRangeValue&& rangeStart)
 {
-    RefPtr keyframeEffect = this->keyframeEffect();
-    if (!keyframeEffect)
-        return;
+    RefPtr document = dynamicDowncast<Document>(scriptExecutionContext());
+    if (!document)
+        return { };
 
-    auto rangeStart = convertToCSSValue(WTF::move(rangeStartValue), keyframeEffect->target(), Style::SingleAnimationRangeType::Start);
-    if (m_specifiedRangeStart == rangeStart)
-        return;
+    auto range = convertToCSSValue(WTF::move(rangeStart), *document, Style::SingleAnimationRangeType::Start);
+    if (range.hasException())
+        return range.releaseException();
 
-    m_specifiedRangeStart = WTF::move(rangeStart);
+    m_specifiedRangeStart = range.releaseReturnValue();
+    if (!m_specifiedRangeStart)
+        m_specifiedRangeStart = CSSKeywordValue::create(CSSValueNormal);
     if (auto* effect = this->effect())
         effect->animationRangeDidChange();
+    return { };
 }
 
-void WebAnimation::setBindingsRangeEnd(TimelineRangeValue&& rangeEndValue)
+ExceptionOr<void> WebAnimation::setBindingsRangeEnd(TimelineRangeValue&& rangeEnd)
 {
-    RefPtr keyframeEffect = this->keyframeEffect();
-    if (!keyframeEffect)
-        return;
+    RefPtr document = dynamicDowncast<Document>(scriptExecutionContext());
+    if (!document)
+        return { };
 
-    auto rangeEnd = convertToCSSValue(WTF::move(rangeEndValue), keyframeEffect->target(), Style::SingleAnimationRangeType::End);
-    if (m_specifiedRangeEnd == rangeEnd)
-        return;
+    auto range = convertToCSSValue(WTF::move(rangeEnd), *document, Style::SingleAnimationRangeType::End);
+    if (range.hasException())
+        return range.releaseException();
 
-    m_specifiedRangeEnd = WTF::move(rangeEnd);
+    m_specifiedRangeEnd = range.releaseReturnValue();
+    if (!m_specifiedRangeEnd)
+        m_specifiedRangeEnd = CSSKeywordValue::create(CSSValueNormal);
     if (auto* effect = this->effect())
         effect->animationRangeDidChange();
+    return { };
 }
 
 void WebAnimation::setRangeStart(Style::SingleAnimationRangeStart&& start, Style::ZoomFactor startZoom)
@@ -1987,23 +1994,22 @@ void WebAnimation::setRangeEnd(Style::SingleAnimationRangeEnd&& end, Style::Zoom
 const ResolvableTimelineRange& WebAnimation::range()
 {
     if (m_specifiedRangeStart || m_specifiedRangeEnd) {
-        if (RefPtr keyframeEffect = this->keyframeEffect()) {
-            auto conversionData = Style::tryCreateConversionDataForNonStyleBuildingResolution(keyframeEffect->target());
+        RefPtr keyframeEffect = this->keyframeEffect();
+        auto conversionData = Style::tryCreateConversionDataForNonStyleBuildingResolution(keyframeEffect ? keyframeEffect->target() : nullptr);
 
-            auto computedEdge = [&]<typename To>(const CSSValue& specifiedEdge, To&& defaultValue) {
-                if (!conversionData)
-                    return Style::deprecatedToStyleFromCSSValue<To>(specifiedEdge).value_or(defaultValue);
-                return Style::toStyleFromCSSValue<To>(*conversionData, specifiedEdge);
-            };
+        auto computedEdge = [&]<typename To>(const CSSValue& specifiedEdge, To&& defaultValue) {
+            if (!conversionData)
+                return Style::deprecatedToStyleFromCSSValue<To>(specifiedEdge).value_or(defaultValue);
+            return Style::toStyleFromCSSValue<To>(*conversionData, specifiedEdge);
+        };
 
-            if (m_specifiedRangeStart) {
-                m_timelineRange.start = computedEdge(protect(*m_specifiedRangeStart), Style::SingleAnimationRangeStart { CSS::Keyword::Normal { } });
-                m_timelineRange.startZoom = Style::ZoomFactor::none();
-            }
-            if (m_specifiedRangeEnd) {
-                m_timelineRange.end = computedEdge(protect(*m_specifiedRangeEnd), Style::SingleAnimationRangeEnd { CSS::Keyword::Normal { } });
-                m_timelineRange.endZoom = Style::ZoomFactor::none();
-            }
+        if (m_specifiedRangeStart) {
+            m_timelineRange.start = computedEdge(protect(*m_specifiedRangeStart), Style::SingleAnimationRangeStart { CSS::Keyword::Normal { } });
+            m_timelineRange.startZoom = Style::ZoomFactor::none();
+        }
+        if (m_specifiedRangeEnd) {
+            m_timelineRange.end = computedEdge(protect(*m_specifiedRangeEnd), Style::SingleAnimationRangeEnd { CSS::Keyword::Normal { } });
+            m_timelineRange.endZoom = Style::ZoomFactor::none();
         }
     }
 

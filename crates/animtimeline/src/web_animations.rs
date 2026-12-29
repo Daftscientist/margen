@@ -2,13 +2,13 @@
 //! `new Animation()` with their arguments given as Rust values, and the timing and keyframes of an effect.
 //!
 //! The values follow the web's dictionaries (`EffectTiming`, `ComputedEffectTiming`, `Keyframe`) and keep their names in
-//! snake case. Times are milliseconds. Properties are named as in CSS (`margin-left`, `--my-property`); the web's
+//! snake case. Times are milliseconds, or percent on a scroll or view timeline ([`Timeline`](crate::Timeline)). Properties are named as in CSS (`margin-left`, `--my-property`); the web's
 //! attribute names (`marginLeft`, `cssFloat`) are accepted too when you give keyframes. The engine's own errors are the
 //! web's: [`AnimationError::name`] is `"TypeError"` for a bad offset or easing.
 
 use alloc::{string::{String, ToString}, vec::Vec};
 use crate::sys::*;
-use crate::{result, run, take, time, Animation, AnimationError};
+use crate::{result, run, take, time, Animation, AnimationError, OnTimeline};
 use domtree::Node;
 use margen_wtf::engine::NativePtr;
 use core::ffi::{c_char, c_int};
@@ -110,6 +110,9 @@ pub enum Duration {
     /// `"auto"`: 0 for an effect on the document timeline.
     Auto,
     Millis(f64),
+    /// The computed duration of an effect on a scroll or view timeline, in percent of the timeline. As a member of a [`Timing`]
+    /// it is refused with a `TypeError`: the web takes milliseconds or `auto` there.
+    Percent(f64),
 }
 
 /// `OptionalEffectTiming`: the timing members to set. A member left `None` keeps the effect's value (the web's default for a
@@ -179,6 +182,11 @@ impl Timing {
                 timing.duration = millis;
             }
             Some(Duration::Auto) => present |= 64,
+            // The engine refuses NaN with the TypeError that the web has for a percentage.
+            Some(Duration::Percent(_)) => {
+                present |= 32;
+                timing.duration = f64::NAN;
+            }
             None => {}
         }
         if let Some(direction) = self.direction {
@@ -203,17 +211,21 @@ pub struct EffectTiming {
     pub fill: Fill,
     pub iteration_start: f64,
     pub iterations: f64,
-    /// `Auto` for the timing an effect was given (`getTiming()`); a number for `getComputedTiming()`.
+    /// `Auto` or `Millis` for the timing an effect was given (`getTiming()`); a number for `getComputedTiming()`: `Percent` on a
+    /// scroll or view timeline, `Millis` on another.
     pub duration: Duration,
     pub direction: Direction,
     pub easing: String,
 }
 
-/// `ComputedEffectTiming`: the effect's timing as it applies at the animation's current time.
+/// `ComputedEffectTiming`: the effect's timing as it applies at the animation's current time. The times are in milliseconds, or in
+/// percent when [`in_percent`](ComputedTiming::in_percent) is set.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComputedTiming {
     /// The timing, with `fill: auto` as `none` and the duration as a number.
     pub timing: EffectTiming,
+    /// The animation is on a scroll or view timeline: the times below are percent of it.
+    pub in_percent: bool,
     /// `startTime`: where the effect's own timeline begins, always 0 (the delay is not an offset of it).
     pub start_time: f64,
     /// `endTime`: delay plus active duration plus end delay.
@@ -285,6 +297,13 @@ pub struct AnimateOptions {
     pub composite: Option<Composite>,
     /// A pseudo-element selector (`::before`) to animate that pseudo-element of the element.
     pub pseudo_element: Option<String>,
+    /// The timeline: the document's, unless you say otherwise.
+    pub timeline: OnTimeline,
+    /// Where on a scroll or view timeline the animation starts, as CSS text (`"entry 25%"`); `None` is `normal`, the start of the
+    /// timeline. See [`Animation::set_range_start`].
+    pub range_start: Option<String>,
+    /// Where on a scroll or view timeline the animation ends.
+    pub range_end: Option<String>,
 }
 
 /// `Animation.replaceState`.
@@ -357,7 +376,14 @@ impl KeyframeArrays {
 
 fn create(element: &Node, keyframes: &[Keyframe], options: &AnimateOptions, play: bool) -> Result<Animation, AnimationError> {
     let target = NativePtr::new(element.as_ptr());
+    let timeline = match &options.timeline {
+        OnTimeline::Of(timeline) => timeline.as_native(),
+        OnTimeline::Document | OnTimeline::Nothing => NativePtr::new(core::ptr::null_mut::<margen_animtimeline_timeline>()),
+    };
     let outcome = run(move || {
+        let text = |text: &Option<String>| text.as_deref().map_or((core::ptr::null(), 0), |text| (text.as_ptr() as *const c_char, text.len()));
+        let (range_start, range_start_len) = text(&options.range_start);
+        let (range_end, range_end_len) = text(&options.range_end);
         let raw_keyframes = KeyframeArrays::new(keyframes);
         let id = options.id.as_deref().unwrap_or("");
         let pseudo_element = options.pseudo_element.as_deref().unwrap_or("");
@@ -376,6 +402,12 @@ fn create(element: &Node, keyframes: &[Keyframe], options: &AnimateOptions, play
             pseudo_element: pseudo_element.as_ptr() as *const c_char,
             pseudo_element_len: pseudo_element.len(),
             play: play as c_int,
+            has_timeline: (options.timeline != OnTimeline::Document) as c_int,
+            timeline: timeline.get(),
+            range_start,
+            range_start_len,
+            range_end,
+            range_end_len,
         };
         let mut out: *mut margen_animtimeline_animation = core::ptr::null_mut();
         let code = unsafe { margen_animtimeline_animate(target.get(), &request, &mut out) };
@@ -385,9 +417,9 @@ fn create(element: &Node, keyframes: &[Keyframe], options: &AnimateOptions, play
     Ok(Animation { raw: outcome.1.get() })
 }
 
-/// `element.animate(keyframes, options)`: an animation of `keyframes` on `element`, on the document's timeline, playing from
-/// the next [`update`](crate::update). Fails as the web does: a `TypeError` for an offset outside 0 to 1 or out of order, for
-/// an easing that does not parse, for a timing member the web refuses (see [`Timing`]); a `SyntaxError` for a pseudo-element
+/// `element.animate(keyframes, options)`: an animation of `keyframes` on `element`, on the document's timeline unless
+/// [`AnimateOptions::timeline`] says otherwise, playing from the next [`update`](crate::update). Fails as the web does: a `TypeError` for an offset outside 0 to 1 or out of order, for
+/// an easing that does not parse, for a timing member the web refuses (see [`Timing`]), for text that is no animation range; a `SyntaxError` for a pseudo-element
 /// selector that does not parse. A property the engine does not know, or a value that does not parse for it, is left out.
 ///
 /// A relevant animation lives on after you drop the handle, as one made by a style sheet does; drop it, or call
@@ -409,7 +441,11 @@ fn effect_timing(raw: &margen_animtimeline_timing_values) -> EffectTiming {
         fill: Fill::from_raw(raw.fill),
         iteration_start: raw.iteration_start,
         iterations: raw.iterations,
-        duration: if raw.duration_auto != 0 { Duration::Auto } else { Duration::Millis(raw.duration) },
+        duration: match raw {
+            raw if raw.duration_auto != 0 => Duration::Auto,
+            raw if raw.duration_percent != 0 => Duration::Percent(raw.duration),
+            raw => Duration::Millis(raw.duration),
+        },
         direction: Direction::from_raw(raw.direction),
         easing: take(raw.easing, raw.easing_len),
     }
@@ -448,6 +484,7 @@ impl Animation {
             }
             Some(ComputedTiming {
                 timing: effect_timing(&raw),
+                in_percent: raw.in_percent != 0,
                 start_time: raw.start_time,
                 end_time: raw.end_time,
                 active_duration: raw.active_duration,
@@ -506,14 +543,16 @@ impl Animation {
         }))
     }
 
-    /// Sets `Animation.playbackRate`. The animation keeps its current time; a negative rate plays backwards.
-    pub fn set_playback_rate(&self, rate: f64) {
-        self.call(|animation| unsafe { margen_animtimeline_set_playback_rate(animation, rate) });
+    /// Sets `Animation.playbackRate`. The animation keeps its current time; a negative rate plays backwards. Fails with
+    /// a `TypeError` for a rate that is NaN or infinite.
+    pub fn set_playback_rate(&self, rate: f64) -> Result<(), AnimationError> {
+        result(self.call(|animation| unsafe { margen_animtimeline_set_playback_rate(animation, rate) }))
     }
 
     /// `Animation.updatePlaybackRate(rate)`: changes the rate without a jump in the visible values, when the animation is ready.
-    pub fn update_playback_rate(&self, rate: f64) {
-        self.call(|animation| unsafe { margen_animtimeline_update_playback_rate(animation, rate) });
+    /// Fails as [`set_playback_rate`](Animation::set_playback_rate) does.
+    pub fn update_playback_rate(&self, rate: f64) -> Result<(), AnimationError> {
+        result(self.call(|animation| unsafe { margen_animtimeline_update_playback_rate(animation, rate) }))
     }
 
     /// `Animation.reverse()`: plays the animation backwards from where it is.
@@ -521,7 +560,8 @@ impl Animation {
         result(self.call(|animation| unsafe { margen_animtimeline_reverse(animation) }))
     }
 
-    /// Sets `Animation.startTime`; `None` sets it to null.
+    /// Sets `Animation.startTime` in milliseconds; `None` sets it to null. For an animation on a scroll or view timeline use
+    /// [`set_start_position`](Animation::set_start_position).
     pub fn set_start_time(&self, time_ms: Option<f64>) -> Result<(), AnimationError> {
         result(self.call(|animation| unsafe { margen_animtimeline_set_start_time(animation, time_ms.unwrap_or(0.0), time_ms.is_some() as c_int) }))
     }

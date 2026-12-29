@@ -233,7 +233,7 @@ Done criteria:
 - Config skew: the crates' cmakeconfig.h has USE_SKIA_ENCODERS 1 and no USE_MARGEN_GPU, while the engine's core profile has no encoders and the full profile has GPU. Pixel goldens for the crate tests must come from an engine configuration that matches, or parity comparisons will drift.
 - SkiaGPUTypes.h includes Ganesh headers even in CPU builds, so margen-skia must ship include/gpu/ganesh headers. The isolation regex must check symbols, not headers.
 - The static-initializer install in SkiaPaintBackend.cpp can be dropped by the linker when pixpaint is a static archive, so crate tests and consumers need an explicit pixpaint::install().
-- Skia compile cost (src is about 30 MB; about 600+ CPU TUs) lands on margen-skia. Without the Depot cache, pixpaint's first build will be slow, even though pixpaint itself is only about 25 Skia-specific TUs (about 60 with the software appliers and Adwaita).
+- Skia compile cost (src is about 30 MB; about 600+ CPU TUs) lands on margen-skia. Without a compiler cache, pixpaint's first build is slow, even though pixpaint itself is only about 25 Skia-specific TUs (about 60 with the software appliers and Adwaita).
 
 ## Size
 

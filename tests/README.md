@@ -30,7 +30,7 @@ The tests come from [web-platform-tests](https://github.com/web-platform-tests/w
 | File | What it holds |
 |---|---|
 | [`WPT_REV`](reftests/WPT_REV) | The WPT commit the suite is pinned to. Every pass list in `golden/` was captured at this revision. |
-| [`excluded.tsv`](reftests/excluded.tsv) | Tests that are skipped, one per line, with the reason. About 3,900 tests. |
+| [`excluded.tsv`](reftests/excluded.tsv) | Tests that are skipped, one per line, with the reason. About 4,000 tests. |
 | [`quick.txt`](reftests/quick.txt) | A fixed sample of 585 tests for the quick reference-build check. |
 
 ### Why tests are excluded
@@ -39,14 +39,15 @@ Exclusion is mechanical: [`scripts/reftest-manifest.py`](../scripts/reftest-mani
 
 | Reason | Meaning | Count |
 |---|---|---|
-| `script` | Uses `<script>`. Margen has no JavaScript. | 3,305 |
-| `iframe`, `object`, `embed` | Embeds another document; not supported | 253 |
-| `canvas`, `video`, `audio` | Uses elements removed from Margen | 168 |
+| `script` | Uses `<script>`. Margen has no JavaScript. | 3,392 |
+| `iframe`, `object`, `embed` | Embeds another document; not supported | 257 |
+| `canvas`, `video`, `audio` | Uses elements removed from Margen | 172 |
 | `print` | A print-layout test | 88 |
 | `ref:<reason>` | The test itself is fine but one of its reference pages hits one of the reasons above | 34 |
-| `remote-url`, `remote-ref` | Loads something from an `http(s)://` address. Margen never touches the network. | 31 |
+| `remote-url`, `remote-ref` | Loads something from an `http(s)://` address. Margen never touches the network. | 32 |
 | `reftest-wait`, `testharness` | Needs script-driven timing or the script test harness | 3 |
-| `missing-ref:<path>` | A reference page that does not exist in the pinned WPT checkout | 5 |
+| `missing-ref:<path>` | A reference page that does not exist in the pinned WPT checkout | 3 |
+| `needs-script` | An inline event handler changes what the page shows ([`needs-script.tsv`](reftests/needs-script.tsv)) | 2 |
 
 Counts are from the current `excluded.tsv` and will move if WPT is re-pinned.
 
@@ -55,7 +56,7 @@ Counts are from the current `excluded.tsv` and will move if WPT is re-pinned.
 | Tier | Tests | Used by |
 |---|---|---|
 | Quick | The 585 in `quick.txt`: every Nth test of the selected list, so every directory is represented | [`scripts/check-quick.sh`](../scripts/check-quick.sh), the reference-build check for changes to `webkit/` that affect rendering |
-| Full | Every selected test, about 18,000 (about 14,900 of them are on the golden list) | [`scripts/check-full.sh`](../scripts/check-full.sh) and [`scripts/check-phase1.sh`](../scripts/check-phase1.sh) |
+| Full | Every selected test, about 18,600 (16,511 of them are on the golden list) | [`scripts/check-full.sh`](../scripts/check-full.sh) and [`scripts/check-phase1.sh`](../scripts/check-phase1.sh) |
 
 ### Running them
 
@@ -133,6 +134,8 @@ Single-file C++ programs that compile one engine header with nothing else linked
 | [`check-phase1.sh`](../scripts/check-phase1.sh) | Full tier three times; results must be identical | Yes | The rest of the Phase 1 acceptance checks, including fuzzing and the viewer |
 | [`check-viewer.sh`](../scripts/check-viewer.sh) | | | Samples |
 | [`check-fuzz-regressions.sh`](../scripts/check-fuzz-regressions.sh) | | | Fuzz reproducers; run by hand after fixing a fuzz finding |
+
+`check-quick.sh`, `check-full.sh` and `check-phase1.sh` configure CMake on `webkit/` alone, which no longer holds the whole engine. So they build only the tree as it was before the crates ([CONTRIBUTING.md](../CONTRIBUTING.md#checks)); on today's tree the engine job runs the tests.
 
 [`scripts/README.md`](../scripts/README.md) describes every script.
 
