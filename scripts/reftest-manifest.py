@@ -39,9 +39,10 @@ SKIP_NAME = re.compile(r"(-|_)(ref|notref|manual)\d*\.[a-z]+$|^ref-", re.I)
 
 LINK_TAG = re.compile(r"<(?:\w+:)?link\b[^>]*>", re.I)
 ATTR = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))""")
-# The attribute value of name may be unquoted (<meta name=fuzzy content="0-5;0-150">, as in the image-orientation tests).
-META_FUZZY = re.compile(r"""<meta\b[^>]*name\s*=\s*["']?fuzzy\b["']?[^>]*content\s*=\s*["']([^"']+)["']""", re.I)
-META_FUZZY_REV = re.compile(r"""<meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*name\s*=\s*["']?fuzzy\b["']?""", re.I)
+# The attribute value of name may be unquoted (<meta name=fuzzy content="0-5;0-150">, as in the image-orientation tests), and in SVG
+# the element has a prefix (<html:meta>, <h:meta>).
+META_FUZZY = re.compile(r"""<(?:\w+:)?meta\b[^>]*name\s*=\s*["']?fuzzy\b["']?[^>]*content\s*=\s*["']([^"']+)["']""", re.I)
+META_FUZZY_REV = re.compile(r"""<(?:\w+:)?meta\b[^>]*content\s*=\s*["']([^"']+)["'][^>]*name\s*=\s*["']?fuzzy\b["']?""", re.I)
 
 # Mechanical exclusion rules, evaluated on the test and on every file in its reference closure.
 TAG = lambda names: re.compile(r"<(?:\w+:)?(?:%s)\b" % names, re.I)

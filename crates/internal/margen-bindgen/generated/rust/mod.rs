@@ -6,6 +6,7 @@
 pub mod runtime;
 pub mod dom;
 pub mod html;
+pub mod svg;
 pub mod cssom;
 pub mod web_animations;
 pub mod cssom_view;

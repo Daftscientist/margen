@@ -29,6 +29,7 @@
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGDocumentExtensions.h"
 #include "SVGElementInlines.h"
 #include "SVGElementTypeHelpers.h"
@@ -43,6 +44,9 @@ namespace WebCore {
 
 WTF_MAKE_TZONE_ALLOCATED_IMPL(SVGTextPathElement);
 
+// Not in WebKit's list of attribute names (svgattrs.in).
+static LazyNeverDestroyed<const QualifiedName> sideAttr;
+
 inline SVGTextPathElement::SVGTextPathElement(const QualifiedName& tagName, Document& document)
     : SVGTextContentElement(tagName, document, makeUniqueRef<PropertyRegistry>(*this))
     , SVGURIReference(this)
@@ -55,6 +59,8 @@ inline SVGTextPathElement::SVGTextPathElement(const QualifiedName& tagName, Docu
         PropertyRegistry::registerProperty<SVGNames::startOffsetAttr, &SVGTextPathElement::m_startOffset>();
         PropertyRegistry::registerProperty<SVGNames::methodAttr, SVGTextPathMethodType, &SVGTextPathElement::m_method>();
         PropertyRegistry::registerProperty<SVGNames::spacingAttr, SVGTextPathSpacingType, &SVGTextPathElement::m_spacing>();
+        sideAttr.construct(nullAtom(), "side"_s, nullAtom());
+        PropertyRegistry::registerProperty<sideAttr, SVGTextPathSideType, &SVGTextPathElement::m_side>();
     }
 }
 
@@ -82,45 +88,32 @@ void SVGTextPathElement::attributeChanged(const QualifiedName& name, const AtomS
         Ref { m_startOffset }->setBaseValInternal(SVGLengthValue::construct(SVGLengthMode::Other, newValue, parseError));
         break;
     case AttributeNames::methodAttr: {
-        SVGTextPathMethodType propertyValue = SVGPropertyTraits<SVGTextPathMethodType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            Ref { m_method }->setBaseValInternal<SVGTextPathMethodType>(propertyValue);
+        Ref { m_method }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGTextPathMethodAlign));
         break;
     }
     case AttributeNames::spacingAttr: {
-        SVGTextPathSpacingType propertyValue = SVGPropertyTraits<SVGTextPathSpacingType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            Ref { m_spacing }->setBaseValInternal<SVGTextPathSpacingType>(propertyValue);
+        Ref { m_spacing }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGTextPathSpacingExact));
         break;
     }
     default:
         break;
     }
+    if (name == sideAttr.get())
+        Ref { m_side }->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGTextPathSideLeft));
     reportAttributeParsingError(parseError, name, newValue);
 
     SVGURIReference::parseAttribute(name, newValue);
     SVGTextContentElement::attributeChanged(name, oldValue, newValue, attributeModificationReason);
 
-    if (name == SVGNames::pathAttr || name == sideAttribute()) {
+    if (name == SVGNames::pathAttr) {
         InstanceInvalidationGuard guard(*this);
         updateSVGRendererForElementChange();
     }
 }
 
-const QualifiedName& SVGTextPathElement::sideAttribute()
-{
-    static NeverDestroyed<const QualifiedName> name(nullAtom(), "side"_s, nullAtom());
-    return name;
-}
-
 String SVGTextPathElement::pathData() const
 {
     return getAttribute(SVGNames::pathAttr);
-}
-
-bool SVGTextPathElement::isOnRightSide() const
-{
-    return getAttribute(sideAttribute()) == "right"_s;
 }
 
 void SVGTextPathElement::svgAttributeChanged(const QualifiedName& attrName)

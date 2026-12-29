@@ -31,6 +31,7 @@
 #include "ContainerNodeInlines.h"
 #include "ElementRendererKind.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGElementInlines.h"
 #include "SVGFilterPrimitiveStandardAttributes.h"
 #include "SVGNames.h"
@@ -74,15 +75,11 @@ void SVGFilterElement::attributeChanged(const QualifiedName& name, const AtomStr
 
     switch (name.nodeName()) {
     case AttributeNames::filterUnitsAttr: {
-        SVGUnitTypes::SVGUnitType propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            protect(m_filterUnits)->setBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
+        protect(m_filterUnits)->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGUnitTypes::SVG_UNIT_TYPE_OBJECTBOUNDINGBOX));
         break;
     }
     case AttributeNames::primitiveUnitsAttr: {
-        SVGUnitTypes::SVGUnitType propertyValue = SVGPropertyTraits<SVGUnitTypes::SVGUnitType>::fromString(*this, newValue);
-        if (propertyValue > 0)
-            protect(m_primitiveUnits)->setBaseValInternal<SVGUnitTypes::SVGUnitType>(propertyValue);
+        protect(m_primitiveUnits)->setBaseValInternal(keywordOrInitialValue(*this, newValue, SVGUnitTypes::SVG_UNIT_TYPE_USERSPACEONUSE));
         break;
     }
     case AttributeNames::xAttr:

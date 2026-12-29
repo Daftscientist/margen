@@ -44,6 +44,7 @@
 #include "RenderView.h"
 #include "SVGPaintServerHandlingInlines.h"
 #include "SVGPathFromElement.h"
+#include "SVGShapePath.h"
 #include "SVGURIReference.h"
 #include "SVGVisitedRendererTracking.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -180,12 +181,12 @@ bool RenderSVGShape::isPointInStroke(const FloatPoint& point)
 
 float RenderSVGShape::getTotalLength() const
 {
-    return hasPath() ? path().length() : createPath()->length();
+    return hasPath() ? path().length() : outlineOfShapeElement(protect(graphicsElement())).length();
 }
 
 FloatPoint RenderSVGShape::getPointAtLength(float distance) const
 {
-    return hasPath() ? path().pointAtLength(distance) : createPath()->pointAtLength(distance);
+    return hasPath() ? path().pointAtLength(distance) : outlineOfShapeElement(protect(graphicsElement())).pointAtLength(distance);
 }
 
 bool RenderSVGShape::nodeAtPoint(const HitTestRequest& request, HitTestResult& result, const HitTestLocation& locationInContainer, const LayoutPoint& accumulatedOffset, HitTestAction hitTestAction)

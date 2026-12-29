@@ -108,7 +108,12 @@ pub struct Model {
 /// WebIDL that Margen adds to WebKit's: declarations of its own, and members that WebKit writes in terms of JavaScript
 /// values or in hand-written bindings. A member of a partial interface or mixin in one of these files replaces the members of
 /// the same name. The paths start with [`OVERLAY_DIR`], which no WebKit file does; `groups.rs` lists them like the others.
-pub const OVERLAYS: &[(&str, &str)] = &[("margen/WebAnimations.idl", include_str!("../idl/WebAnimations.idl"))];
+pub const OVERLAYS: &[(&str, &str)] = &[
+    ("margen/SVG2.idl", include_str!("../idl/SVG2.idl")),
+    ("margen/SVGFetchAttributes.idl", include_str!("../idl/SVGFetchAttributes.idl")),
+    ("margen/SVGPathData.idl", include_str!("../idl/SVGPathData.idl")),
+    ("margen/WebAnimations.idl", include_str!("../idl/WebAnimations.idl")),
+];
 pub const OVERLAY_DIR: &str = "margen/";
 
 /// Takes out of `members` those that the file at `path`, if it is an overlay, declares again in `new`.

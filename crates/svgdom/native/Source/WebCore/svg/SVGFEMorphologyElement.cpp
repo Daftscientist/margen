@@ -23,6 +23,7 @@
 #include "SVGFEMorphologyElement.h"
 
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
 #include "SVGPropertyOwnerRegistry.h"
@@ -55,20 +56,18 @@ void SVGFEMorphologyElement::attributeChanged(const QualifiedName& name, const A
 {
     switch (name.nodeName()) {
     case AttributeNames::operatorAttr: {
-        MorphologyOperatorType propertyValue = SVGPropertyTraits<MorphologyOperatorType>::fromString(*this, newValue);
-        if (propertyValue != MorphologyOperatorType::Unknown)
-            Ref { m_svgOperator }->setBaseValInternal<MorphologyOperatorType>(propertyValue);
+        Ref { m_svgOperator }->setBaseValInternal(keywordOrInitialValue(*this, newValue, MorphologyOperatorType::Erode));
         break;
     }
     case AttributeNames::inAttr:
         Ref { m_in1 }->setBaseValInternal(newValue);
         break;
-    case AttributeNames::radiusAttr:
-        if (auto result = parseNumberOptionalNumber(newValue)) {
-            m_radiusX->setBaseValInternal(result->first);
-            m_radiusY->setBaseValInternal(result->second);
-        }
+    case AttributeNames::radiusAttr: {
+        auto [x, y] = numberPairOrInitialValue(newValue, 0);
+        m_radiusX->setBaseValInternal(x);
+        m_radiusY->setBaseValInternal(y);
         break;
+    }
     default:
         break;
     }

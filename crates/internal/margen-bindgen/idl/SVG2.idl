@@ -1,0 +1,15 @@
+// Members that SVG 2 gives to interfaces WebKit has, and that WebKit lacks. svgdom implements them.
+
+// https://svgwg.org/svg2-draft/coords.html#InterfaceSVGMatrix: any object with the numbers of a matrix, `{ a: 2, d: 2 }`.
+partial interface SVGMatrix {
+    [NewObject] SVGMatrix multiply(SVGMatrix secondMatrix);
+    [NewObject] SVGMatrix multiply(optional DOMMatrix2DInit other = {});
+};
+
+// https://svgwg.org/svg2-draft/text.html#InterfaceSVGTextPathElement
+partial interface SVGTextPathElement {
+    const unsigned short TEXTPATH_SIDETYPE_UNKNOWN = 0;
+    const unsigned short TEXTPATH_SIDETYPE_LEFT = 1;
+    const unsigned short TEXTPATH_SIDETYPE_RIGHT = 2;
+    readonly attribute SVGAnimatedEnumeration side;
+};

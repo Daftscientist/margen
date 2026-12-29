@@ -1,0 +1,21 @@
+// What the links, images and scripts of SVG 2 have in common with those of HTML
+// (https://svgwg.org/svg2-draft/linking.html#InterfaceSVGAElement), and WebKit's SVG elements lack. svgdom implements it.
+
+SVGAElement includes HyperlinkElementUtils;
+
+partial interface SVGAElement {
+    [EnabledBySetting=DownloadAttributeEnabled, Reflect] attribute DOMString download;
+    [Reflect] attribute USVString ping;
+    [ImplementedAs=referrerPolicyForBindings, ReflectSetter] attribute [AtomString] DOMString referrerPolicy;
+};
+
+partial interface SVGImageElement {
+    [ImplementedAs=referrerPolicyForBindings, ReflectSetter] attribute [AtomString] DOMString referrerPolicy;
+    [ImplementedAs=fetchPriorityForBindings, ReflectSetter] attribute [AtomString] DOMString fetchPriority;
+};
+
+partial interface SVGScriptElement {
+    attribute [AtomString] DOMString? crossOrigin;
+    [ImplementedAs=referrerPolicyForBindings, ReflectSetter] attribute [AtomString] DOMString referrerPolicy;
+    [ImplementedAs=fetchPriorityForBindings, ReflectSetter] attribute [AtomString] DOMString fetchPriority;
+};

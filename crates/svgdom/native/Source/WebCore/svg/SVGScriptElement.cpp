@@ -24,6 +24,10 @@
 
 #include "Document.h"
 #include "ElementInlines.h"
+#include "HTMLNames.h"
+#include "HTMLParserIdioms.h"
+#include "ReferrerPolicy.h"
+#include "RequestPriority.h"
 #include "XLinkNames.h"
 #include <wtf/TZoneMallocInlines.h>
 
@@ -60,6 +64,26 @@ void SVGScriptElement::addSubresourceAttributeURLs(OrderedHashSet<URL>& urls) co
     SVGElement::addSubresourceAttributeURLs(urls);
 
     addSubresourceURL(urls, protect(document())->encodingParseURL(href()));
+}
+
+void SVGScriptElement::setCrossOrigin(const AtomString& value)
+{
+    setAttributeWithoutSynchronization(HTMLNames::crossoriginAttr, value);
+}
+
+String SVGScriptElement::crossOrigin() const
+{
+    return parseCORSSettingsAttribute(attributeWithoutSynchronization(HTMLNames::crossoriginAttr));
+}
+
+String SVGScriptElement::referrerPolicyForBindings() const
+{
+    return referrerPolicyToString(parseReferrerPolicy(attributeWithoutSynchronization(HTMLNames::referrerpolicyAttr), ReferrerPolicySource::ReferrerPolicyAttribute).value_or(ReferrerPolicy::EmptyString));
+}
+
+String SVGScriptElement::fetchPriorityForBindings() const
+{
+    return requestPriorityName(parseRequestPriority(attributeWithoutSynchronization(HTMLNames::fetchpriorityAttr)));
 }
 
 Ref<Element> SVGScriptElement::cloneElementWithoutAttributesAndChildren(Document& document, CustomElementRegistry*) const

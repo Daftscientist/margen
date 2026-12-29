@@ -2,8 +2,30 @@
 
 /// Splits an IDL identifier into words at case changes, keeping acronyms together: `HTMLInputElement` gives
 /// `HTML Input Element`, `getBoundingClientRect` gives `get Bounding Client Rect`, `baseURI` gives `base URI`,
-/// `margin-top` gives `margin top`.
+/// `margin-top` gives `margin top`. SVG names its interfaces after elements, some of one letter, so its prefix is a word of
+/// its own and the element's name stays whole: `SVGAElement` gives `SVG A Element`, `SVGFEBlendElement` gives
+/// `SVG FE Blend Element` and `SVGTSpanElement` gives `SVG TSpan Element`.
 pub fn words(name: &str) -> Vec<String> {
+    if let Some(rest) = name.strip_prefix("SVG").filter(|rest| rest.starts_with(|c: char| c.is_ascii_uppercase())) {
+        let mut out = vec!["SVG".to_string()];
+        match SVG_ELEMENTS_IN_ONE_WORD.iter().find(|element| rest.starts_with(**element)) {
+            Some(element) => {
+                out.push(element.to_string());
+                out.extend(split_words(&rest[element.len()..]));
+            }
+            None => out.extend(split_words(rest)),
+        }
+        return out;
+    }
+    split_words(name)
+}
+
+/// The SVG elements whose interface has two capitals at the start of the element's name (`<tspan>`, `<tref>`, `<mpath>`).
+const SVG_ELEMENTS_IN_ONE_WORD: &[&str] = &["TSpan", "MPath"];
+
+fn split_words(name: &str) -> Vec<String> {
+    // `getBBox` is `get BBox` (bounding box), not `get B Box`.
+    let name = &name.replace("BBox", "Bbox");
     let chars: Vec<char> = name.chars().collect();
     let mut out: Vec<String> = Vec::new();
     let mut cur = String::new();
@@ -321,12 +343,24 @@ mod tests {
         assert_eq!(snake("p1"), "p1");
         assert_eq!(snake("m11"), "m11");
         assert_eq!(snake("toJSON"), "to_json");
+        assert_eq!(snake("SVGAElement"), "svg_a_element");
+        assert_eq!(snake("SVGSVGElement"), "svg_svg_element");
+        assert_eq!(snake("SVGFEBlendElement"), "svg_fe_blend_element");
+        assert_eq!(snake("SVGFEFuncRElement"), "svg_fe_func_r_element");
+        assert_eq!(snake("SVGTSpanElement"), "svg_tspan_element");
+        assert_eq!(snake("SVGMPathElement"), "svg_mpath_element");
+        assert_eq!(snake("SVGAnimatedLengthList"), "svg_animated_length_list");
+        assert_eq!(snake("createSVGLength"), "create_svg_length");
+        assert_eq!(snake("getBBox"), "get_bbox");
+        assert_eq!(snake("getScreenCTM"), "get_screen_ctm");
     }
 
     #[test]
     fn rust_names() {
         assert_eq!(rust_type("HTMLInputElement"), "HtmlInputElement");
         assert_eq!(rust_type("DOMTokenList"), "DomTokenList");
+        assert_eq!(rust_type("SVGGElement"), "SvgGElement");
+        assert_eq!(rust_type("SVGTSpanElement"), "SvgTspanElement");
         assert_eq!(rust_ident("type"), "type_");
         assert_eq!(enum_value_rust("no-preference"), "NoPreference");
         assert_eq!(enum_value_rust(""), "Empty");

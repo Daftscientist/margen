@@ -140,7 +140,6 @@ template<typename CharacterType> bool SVGTransformList::parseGeneric(StringParsi
     skipOptionalSVGSpaces(buffer);
 
     size_t itemIndex = 0;
-    auto currentListReplacement = listReplacement;
 
     while (buffer.hasCharactersRemaining()) {
         delimParsed = false;
@@ -149,16 +148,11 @@ template<typename CharacterType> bool SVGTransformList::parseGeneric(StringParsi
         if (!parsedTransformType)
             return false;
 
-        if (currentListReplacement == ListReplacement::Replace && itemIndex < m_items.size() && parsedTransformType == m_items[itemIndex]->type()) {
+        if (listReplacement == ListReplacement::Replace && itemIndex < m_items.size()) {
+            // The item stays in the list even if it becomes another kind of transform: a program may hold it.
             if (!parseAndReplaceTransform(*parsedTransformType, buffer, m_items[itemIndex]))
                 return false;
         } else {
-            // Switch to `Append` mode and remove the existing SVGTransforms starting from `itemIndex`.
-            if (currentListReplacement == ListReplacement::Replace) {
-                currentListReplacement = ListReplacement::Append;
-                resize(itemIndex);
-            }
-
             RefPtr parsedTransform = parseTransform(*parsedTransformType, buffer);
             if (!parsedTransform)
                 return false;
@@ -176,10 +170,8 @@ template<typename CharacterType> bool SVGTransformList::parseGeneric(StringParsi
         ++itemIndex;
     }
 
-    if (itemIndex < m_items.size()) {
-        ASSERT(currentListReplacement == ListReplacement::Replace);
+    if (listReplacement == ListReplacement::Replace && itemIndex < m_items.size())
         resize(itemIndex);
-    }
 
     return !delimParsed;
 }

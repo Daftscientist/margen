@@ -93,8 +93,6 @@ static constexpr std::array optionalValuesForType { 0, 0, 1, 1, 2, 0, 0 };
 template<typename CharacterType>
 bool SVGTransformList::parseAndReplaceTransform(SVGTransformValue::SVGTransformType type, StringParsingBuffer<CharacterType>& buffer, SVGTransform& transform)
 {
-    ASSERT(type == transform.value().type());
-
     if (type == SVGTransformValue::SVG_TRANSFORM_UNKNOWN)
         return false;
 

@@ -24,6 +24,7 @@
 
 #include "SVGGraphicsElement.h"
 #include "SVGURIReference.h"
+#include "URLDecomposition.h"
 #include "SharedStringHash.h"
 #include <wtf/TZoneMalloc.h>
 
@@ -33,7 +34,7 @@ class DOMTokenList;
 
 enum class Relation : uint8_t;
 
-class SVGAElement final : public SVGGraphicsElement, public SVGURIReference {
+class SVGAElement final : public SVGGraphicsElement, public SVGURIReference, public URLDecomposition {
     WTF_MAKE_TZONE_ALLOCATED(SVGAElement);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(SVGAElement);
 public:
@@ -44,6 +45,13 @@ public:
     SVGAnimatedString& targetAnimated() { return m_target; }
 
     URL hrefURL() const;
+
+    // The members of HyperlinkElementUtils come from URLDecomposition, as those of HTMLAnchorElement do.
+    String origin() const;
+    void setProtocol(StringView);
+
+    String referrerPolicyForBindings() const;
+    ReferrerPolicy referrerPolicy() const;
 
     SharedStringHash visitedLinkHash() const;
 
@@ -74,6 +82,12 @@ private:
     int defaultTabIndex() const final;
 
     bool willRespondToMouseClickEventsWithEditability(Editability) const final;
+
+    URL fullURL() const final { return hrefURL(); }
+    void setFullURL(const URL&) final;
+
+    AtomString downloadAttributeForNavigation(const URL&) const;
+    void sendPings(const URL& destinationURL);
 
     const Ref<SVGAnimatedString> m_target { SVGAnimatedString::create(this) };
 

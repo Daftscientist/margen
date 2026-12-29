@@ -9,6 +9,7 @@
  *   margen/loader.h    what answers a page's requests: hooks, limits, caches and recordings
  *   margen/dom.h       the DOM core: nodes, documents, elements, events, mutation observers, ranges
  *   margen/html.h      the HTML elements, forms and inputs
+ *   margen/svg.h       the SVG elements, their animated attributes, lengths, transforms and lists
  *   margen/cssom.h     the CSS object model: style declarations, style sheets, rules
  *   margen/cssom_view.h  geometry: getBoundingClientRect, offsetTop, clientWidth
  *   margen/web_animations.h
@@ -24,6 +25,7 @@
 #include <margen/common.h>
 #include <margen/dom.h>
 #include <margen/html.h>
+#include <margen/svg.h>
 #include <margen/cssom.h>
 #include <margen/cssom_view.h>
 #include <margen/web_animations.h>

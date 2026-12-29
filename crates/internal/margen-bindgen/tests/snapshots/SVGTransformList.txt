@@ -1,0 +1,352 @@
+==== SVGTransformList: coverage ====
+
+- **`SVGTransformList`** (`svg/SVGTransformList.idl`): 12 generated (11 here, 1 in `cssom_view` (`boxlayout`)); nothing skipped.
+
+==== SVGTransformList: C ====
+
+/* SVGTransformList: reference counting and casts (sections 2 and 12). */
+MARGEN_API void margen_svg_transform_list_release(margen_svg_transform_list* self);
+MARGEN_API margen_svg_transform_list* margen_svg_transform_list_retain(margen_svg_transform_list* self);
+/* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
+MARGEN_API void margen_svg_transform_list_release_later(margen_svg_transform_list* self);
+
+/* in margen/svg.h */
+/* SVGTransformList.attribute unsigned long length; (getter)
+ */
+MARGEN_API uint32_t margen_svg_transform_list_length(margen_svg_transform_list* self);
+
+/* in margen/svg.h */
+/* SVGTransformList.attribute unsigned long numberOfItems; (getter)
+ */
+MARGEN_API uint32_t margen_svg_transform_list_number_of_items(margen_svg_transform_list* self);
+
+/* in margen/svg.h */
+/* SVGTransformList.undefined clear();
+ */
+MARGEN_API margen_status margen_svg_transform_list_clear(margen_svg_transform_list* self);
+
+/* in margen/svg.h */
+/* SVGTransformList.SVGTransform initialize(SVGTransform newItem);
+ */
+MARGEN_API margen_status margen_svg_transform_list_initialize(margen_svg_transform_list* self, margen_svg_transform* new_item, margen_svg_transform** result);
+
+/* in margen/svg.h */
+/* SVGTransformList.SVGTransform getItem(unsigned long index);
+ */
+MARGEN_API margen_status margen_svg_transform_list_get_item(margen_svg_transform_list* self, uint32_t index, margen_svg_transform** result);
+
+/* in margen/svg.h */
+/* SVGTransformList.SVGTransform insertItemBefore(SVGTransform newItem, unsigned long index);
+ */
+MARGEN_API margen_status margen_svg_transform_list_insert_item_before(margen_svg_transform_list* self, margen_svg_transform* new_item, uint32_t index, margen_svg_transform** result);
+
+/* in margen/svg.h */
+/* SVGTransformList.SVGTransform replaceItem(SVGTransform newItem, unsigned long index);
+ */
+MARGEN_API margen_status margen_svg_transform_list_replace_item(margen_svg_transform_list* self, margen_svg_transform* new_item, uint32_t index, margen_svg_transform** result);
+
+/* in margen/svg.h */
+/* SVGTransformList.SVGTransform removeItem(unsigned long index);
+ */
+MARGEN_API margen_status margen_svg_transform_list_remove_item(margen_svg_transform_list* self, uint32_t index, margen_svg_transform** result);
+
+/* in margen/svg.h */
+/* SVGTransformList.SVGTransform appendItem(SVGTransform newItem);
+ */
+MARGEN_API margen_status margen_svg_transform_list_append_item(margen_svg_transform_list* self, margen_svg_transform* new_item, margen_svg_transform** result);
+
+/* in margen/svg.h */
+/* SVGTransformList.undefined setItem(unsigned long index, SVGTransform newItem);
+ */
+MARGEN_API margen_status margen_svg_transform_list_set_item(margen_svg_transform_list* self, uint32_t index, margen_svg_transform* new_item);
+
+/* in margen/cssom_view.h */
+/* SVGTransformList.SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {});
+ */
+MARGEN_API margen_status margen_svg_transform_list_create_svg_transform_from_matrix(margen_svg_transform_list* self, const margen_dom_matrix_2d_init* matrix /* optional */, margen_svg_transform** result);
+
+/* in margen/svg.h */
+/* SVGTransformList.SVGTransform? consolidate();
+ */
+MARGEN_API margen_status margen_svg_transform_list_consolidate(margen_svg_transform_list* self, margen_svg_transform** result);
+
+==== SVGTransformList: C++ glue ====
+
+MARGEN_API uint32_t margen_svg_transform_list_length(margen_svg_transform_list* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_length, self);
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.length(); });
+}
+
+MARGEN_API uint32_t margen_svg_transform_list_number_of_items(margen_svg_transform_list* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_number_of_items, self);
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    return callDirect<uint32_t>([&]() -> decltype(auto) { return impl.numberOfItems(); });
+}
+
+MARGEN_API margen_status margen_svg_transform_list_clear(margen_svg_transform_list* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_clear, self);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    return call([&]() -> decltype(auto) { return impl.clear(); });
+}
+
+MARGEN_API margen_status margen_svg_transform_list_initialize(margen_svg_transform_list* self, margen_svg_transform* new_item, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_initialize, self, new_item, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    if (!new_item) return nullArgument("newItem");
+    auto& v_1 = fromHandle<margen_svg_transform>(new_item);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.initialize(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_svg_transform_list_get_item(margen_svg_transform_list* self, uint32_t index, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_get_item, self, index, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    auto v_1 = index;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.getItem(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_svg_transform_list_insert_item_before(margen_svg_transform_list* self, margen_svg_transform* new_item, uint32_t index, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_insert_item_before, self, new_item, index, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    if (!new_item) return nullArgument("newItem");
+    auto& v_1 = fromHandle<margen_svg_transform>(new_item);
+    auto v_2 = index;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.insertItemBefore(v_1, v_2); }, result);
+}
+
+MARGEN_API margen_status margen_svg_transform_list_replace_item(margen_svg_transform_list* self, margen_svg_transform* new_item, uint32_t index, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_replace_item, self, new_item, index, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    if (!new_item) return nullArgument("newItem");
+    auto& v_1 = fromHandle<margen_svg_transform>(new_item);
+    auto v_2 = index;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.replaceItem(v_1, v_2); }, result);
+}
+
+MARGEN_API margen_status margen_svg_transform_list_remove_item(margen_svg_transform_list* self, uint32_t index, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_remove_item, self, index, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    auto v_1 = index;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.removeItem(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_svg_transform_list_append_item(margen_svg_transform_list* self, margen_svg_transform* new_item, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_append_item, self, new_item, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    if (!new_item) return nullArgument("newItem");
+    auto& v_1 = fromHandle<margen_svg_transform>(new_item);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.appendItem(v_1); }, result);
+}
+
+MARGEN_API margen_status margen_svg_transform_list_set_item(margen_svg_transform_list* self, uint32_t index, margen_svg_transform* new_item)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_set_item, self, index, new_item);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    auto v_1 = index;
+    if (!new_item) return nullArgument("newItem");
+    auto& v_2 = fromHandle<margen_svg_transform>(new_item);
+    return call([&]() -> decltype(auto) { return impl.setItem(v_1, v_2); });
+}
+
+MARGEN_API margen_status margen_svg_transform_list_create_svg_transform_from_matrix(margen_svg_transform_list* self, const margen_dom_matrix_2d_init* matrix, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_create_svg_transform_from_matrix, self, matrix, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    WebCore::DOMMatrix2DInit v_1;
+    if (auto s = dictFromC(matrix, v_1)) return s;
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.createSVGTransformFromMatrix(WTF::move(v_1)); }, result);
+}
+
+MARGEN_API margen_status margen_svg_transform_list_consolidate(margen_svg_transform_list* self, margen_svg_transform** result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_svg_transform_list_consolidate, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_svg_transform_list>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_svg_transform*>([&]() -> decltype(auto) { return impl.consolidate(); }, result);
+}
+
+==== SVGTransformList: Rust ====
+
+impl SvgTransformList {
+    /// `SVGTransformList.attribute unsigned long length; (getter)`
+    pub fn length(&self) -> u32 {
+        unsafe {
+            let result = ffi::margen_svg_transform_list_length(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.attribute unsigned long numberOfItems; (getter)`
+    pub fn number_of_items(&self) -> u32 {
+        unsafe {
+            let result = ffi::margen_svg_transform_list_number_of_items(self.as_raw());
+            result
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.undefined clear()`
+    pub fn clear(&self) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_transform_list_clear(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.SVGTransform initialize(SVGTransform newItem)`
+    pub fn initialize(&self, new_item: &SvgTransform) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_initialize(self.as_raw(), new_item.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.SVGTransform getItem(unsigned long index)`
+    pub fn get_item(&self, index: u32) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_get_item(self.as_raw(), index, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.SVGTransform insertItemBefore(SVGTransform newItem, unsigned long index)`
+    pub fn insert_item_before(&self, new_item: &SvgTransform, index: u32) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_insert_item_before(self.as_raw(), new_item.as_raw(), index, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.SVGTransform replaceItem(SVGTransform newItem, unsigned long index)`
+    pub fn replace_item(&self, new_item: &SvgTransform, index: u32) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_replace_item(self.as_raw(), new_item.as_raw(), index, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.SVGTransform removeItem(unsigned long index)`
+    pub fn remove_item(&self, index: u32) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_remove_item(self.as_raw(), index, result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.SVGTransform appendItem(SVGTransform newItem)`
+    pub fn append_item(&self, new_item: &SvgTransform) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_append_item(self.as_raw(), new_item.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.undefined setItem(unsigned long index, SVGTransform newItem)`
+    pub fn set_item(&self, index: u32, new_item: &SvgTransform) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_svg_transform_list_set_item(self.as_raw(), index, new_item.as_raw()))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl SvgTransformListCssomView for SvgTransformList {
+    fn create_svg_transform_from_matrix(&self, matrix: Option<&DomMatrix2dInit>) -> Result<SvgTransform, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d1 = matrix.map(|d| d.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_create_svg_transform_from_matrix(self.as_raw(), d1.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+}
+
+impl SvgTransformList {
+    /// `SVGTransformList.SVGTransform? consolidate()`
+    pub fn consolidate(&self) -> Result<Option<SvgTransform>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_svg_transform>::uninit();
+            check(ffi::margen_svg_transform_list_consolidate(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(SvgTransform::from_owned(result))
+        }
+    }
+
+}
+

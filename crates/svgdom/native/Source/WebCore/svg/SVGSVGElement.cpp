@@ -126,8 +126,7 @@ SVGViewSpec& SVGSVGElement::currentView()
 
 RefPtr<DocumentHost> SVGSVGElement::hostForCurrentScale() const
 {
-    // The behavior of currentScale() is undefined when we're dealing with non-standalone SVG documents.
-    // If the document is embedded, the scaling is handled by the host renderer.
+    // Only the root of a standalone SVG document scales the page. Any other outermost <svg> scales its own drawing.
     if (!isConnected() || !isOutermostSVGSVGElement() || document().documentElement() != this)
         return nullptr;
     RefPtr host = document().boundHost();
@@ -136,17 +135,44 @@ RefPtr<DocumentHost> SVGSVGElement::hostForCurrentScale() const
 
 float SVGSVGElement::currentScale() const
 {
-    // When asking from inside an embedded SVG document, a scale value of 1 seems reasonable, as it doesn't
-    // know anything about the parent scale.
-    auto host = hostForCurrentScale();
-    return host ? host->styleEnvironment().pageZoomFactor() : 1;
+    if (auto host = hostForCurrentScale())
+        return host->styleEnvironment().pageZoomFactor();
+    return isOutermostSVGSVGElement() ? m_currentScale : 1;
 }
 
 void SVGSVGElement::setCurrentScale(float scale)
 {
     ASSERT(std::isfinite(scale));
-    if (auto host = hostForCurrentScale())
+    if (auto host = hostForCurrentScale()) {
         host->setPageZoomFactor(scale);
+        return;
+    }
+    // SVG 2, "Interface SVGSVGElement": setting it on an <svg> inside another one has no effect.
+    if (!isOutermostSVGSVGElement() || m_currentScale == scale)
+        return;
+    m_currentScale = scale;
+    updateCurrentTranslate();
+}
+
+// SVG 2, "Interface SVGSVGElement": the translation of an <svg> inside another one is (0, 0) and cannot be changed.
+class ReadOnlySVGPoint final : public SVGPoint {
+public:
+    static Ref<SVGPoint> create() { return adoptRef(*new ReadOnlySVGPoint); }
+
+private:
+    ReadOnlySVGPoint()
+        : SVGPoint(nullptr, SVGPropertyAccess::ReadOnly)
+    {
+    }
+};
+
+SVGPoint& SVGSVGElement::currentTranslate()
+{
+    if (isOutermostSVGSVGElement())
+        return m_currentTranslate;
+    if (!m_translateOfNestedElement)
+        m_translateOfNestedElement = ReadOnlySVGPoint::create();
+    return *m_translateOfNestedElement;
 }
 
 void SVGSVGElement::setCurrentTranslate(const FloatPoint& translation)
@@ -558,10 +584,8 @@ FloatSize SVGSVGElement::computeCurrentViewportSizeExcludingZoom() const
     if (!viewportSize.isEmpty())
         return viewportSize;
 
-    if (!(hasIntrinsicWidth() && hasIntrinsicHeight()))
-        return { };
-
-    return { intrinsicWidth(), intrinsicHeight() };
+    // A percentage has nothing to refer to without a layout, but the other side can still be known.
+    return { hasIntrinsicWidth() ? intrinsicWidth() : 0, hasIntrinsicHeight() ? intrinsicHeight() : 0 };
 }
 
 bool SVGSVGElement::hasIntrinsicWidth() const

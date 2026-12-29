@@ -85,6 +85,7 @@ native/Source/WebCore/svg/SVGNumberList.cpp
 native/Source/WebCore/svg/SVGPathAbsoluteConverter.cpp
 native/Source/WebCore/svg/SVGPathBlender.cpp
 native/Source/WebCore/svg/SVGPathByteStreamOperations.cpp
+native/Source/WebCore/svg/SVGPathData.cpp
 native/Source/WebCore/svg/SVGPathElement.cpp
 native/Source/WebCore/svg/SVGPathSegListBuilder.cpp
 native/Source/WebCore/svg/SVGPathSegListSource.cpp

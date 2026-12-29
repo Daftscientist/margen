@@ -29,6 +29,7 @@
 
 #include "ContainerNodeInlines.h"
 #include "NodeName.h"
+#include "SVGAttributeValues.h"
 #include "SVGFELightElement.h"
 #include "SVGNames.h"
 #include "SVGParserUtilities.h"
@@ -67,20 +68,20 @@ void SVGFESpecularLightingElement::attributeChanged(const QualifiedName& name, c
         Ref { m_in1 }->setBaseValInternal(newValue);
         break;
     case AttributeNames::surfaceScaleAttr:
-        m_surfaceScale->setBaseValInternal(newValue.toFloat());
+        m_surfaceScale->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
     case AttributeNames::specularConstantAttr:
-        m_specularConstant->setBaseValInternal(newValue.toFloat());
+        m_specularConstant->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
     case AttributeNames::specularExponentAttr:
-        m_specularExponent->setBaseValInternal(newValue.toFloat());
+        m_specularExponent->setBaseValInternal(numberOrInitialValue(newValue, 1));
         break;
-    case AttributeNames::kernelUnitLengthAttr:
-        if (auto result = parseNumberOptionalNumber(newValue)) {
-            m_kernelUnitLengthX->setBaseValInternal(result->first);
-            m_kernelUnitLengthY->setBaseValInternal(result->second);
-        }
+    case AttributeNames::kernelUnitLengthAttr: {
+        auto [x, y] = numberPairOrInitialValue(newValue, 0);
+        m_kernelUnitLengthX->setBaseValInternal(x);
+        m_kernelUnitLengthY->setBaseValInternal(y);
         break;
+    }
     default:
         break;
     }
