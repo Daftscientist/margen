@@ -13,10 +13,6 @@ A window with no engines is a DOM-only window: parsing, querying and editing the
 or laid out. Add `Style` for computed styles, `Layout` with it for the place and size of boxes, and `Animations` with it
 for what moves.
 
-Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet:
-`requestAnimationFrame`, `pointer` and `key`. The site leaves them out, because
-it lists only what the bindings declare.
-
 ```python
 from margen import Window
 from margen.cssstyle import Style
@@ -34,8 +30,8 @@ print(window.get_computed_style(title).get_property_value("font-size"))
 
 ```ts
 import { Window } from "margen";
-import { Style } from "@margen/cssstyle";
-import { Layout } from "@margen/boxlayout";
+import { Style } from "margen/cssstyle";
+import { Layout } from "margen/boxlayout";
 
 const window = new Window({
   html: "<!doctype html><h1 class=title>Hello</h1>",
@@ -48,16 +44,14 @@ if (title) console.log(window.getComputedStyle(title).getPropertyValue("font-siz
 ```
 
 ```rust
-use margen::{Window, WindowInit};
-use margen_boxlayout::Layout;
-use margen_cssstyle::Style;
+use margen::{Engine, Window, WindowInit};
 
 fn main() -> Result<(), margen::DomException> {
-    let window = Window::new(&WindowInit {
+    let window = Window::new(WindowInit {
         html: Some("<!doctype html><h1 class=title>Hello</h1>".into()),
         width: 800,
         height: 600,
-        engines: vec![Style::new()?.into(), Layout::new()?.into()],
+        engines: vec![Engine::Style, Engine::Layout],
         ..Default::default()
     })?;
     if let Some(title) = window.document().query_selector(".title")? {
@@ -68,21 +62,17 @@ fn main() -> Result<(), margen::DomException> {
 ```
 
 ```cpp
-#include <margen/window.hpp>
-#include <margen/cssstyle.hpp>
-#include <margen/boxlayout.hpp>
+#include <margen/margen.hpp>
 #include <iostream>
 
 int main()
 {
-    margen::Style style;
-    margen::Layout layout;
-    margen::WindowInit init;
-    init.html = "<!doctype html><h1 class=title>Hello</h1>";
-    init.width = 800;
-    init.height = 600;
-    init.engines = { &style, &layout };
-    margen::Window window(init);
+    margen::Window window({
+        .html = "<!doctype html><h1 class=title>Hello</h1>",
+        .width = 800,
+        .height = 600,
+        .engines = { margen::Engine::Style, margen::Engine::Layout },
+    });
     if (auto title = window.document().query_selector(".title"))
         std::cout << window.get_computed_style(*title).get_property_value("font-size") << "\n";
 }
@@ -90,37 +80,19 @@ int main()
 
 ```c
 #include <margen/window.h>
-#include <margen/cssstyle.h>
-#include <margen/boxlayout.h>
 
 /* Makes a window with both engines; on success *out is a window you own and must release. */
 static margen_status make_window(margen_window** out)
 {
-    margen_status status = MARGEN_OK;
-    margen_style* style = NULL;
-    margen_layout* layout = NULL;
-
-    status = margen_style_new(&style);
-    if (status != MARGEN_OK)
-        goto done;
-    status = margen_layout_new(&layout);
-    if (status != MARGEN_OK)
-        goto done;
-
-    margen_engine* engines[] = { margen_style_as_engine(style), margen_layout_as_engine(layout) };
+    const margen_engine engines[] = { MARGEN_ENGINE_STYLE, MARGEN_ENGINE_LAYOUT };
     margen_window_init init;
     margen_window_init_default(&init);
     init.html = margen_str_from_cstr("<!doctype html><h1 class=title>Hello</h1>");
     init.width = 800;
     init.height = 600;
-    init.engines = (margen_engine_slice){ engines, 2 };
-    status = margen_window_new(&init, out);
-
-done:
-    /* The window keeps its own references to the engines; ours are released either way. */
-    margen_layout_release(layout);
-    margen_style_release(style);
-    return status;
+    init.engines = engines;
+    init.engine_count = 2;
+    return margen_window_new(&init, out);
 }
 ```
 
@@ -147,7 +119,7 @@ const window = new Window({ html: "<p>Hi</p>", baseURL: "https://example.com/" }
 ```
 
 ```rust
-let window = Window::new(&WindowInit {
+let window = Window::new(WindowInit {
     html: Some("<p>Hi</p>".into()),
     base_url: Some("https://example.com/".into()),
     ..Default::default()
@@ -191,6 +163,8 @@ title = document.title
 The engines the window runs, in the order you listed them.
 
 Returns: a list of `Engine` objects; empty for a DOM-only window.
+
+Note: not implemented yet. `hasEngine` says whether the window runs one engine.
 
 ```example
 engines = window.engines
@@ -259,6 +233,8 @@ Returns: a handle (a whole number greater than 0) to pass to `cancelAnimationFra
 
 Errors: `TypeError` if the callback is not callable.
 
+Note: not implemented yet.
+
 ```python
 def step(time):
     print("frame at", time)
@@ -282,28 +258,12 @@ auto handle = window.request_animation_frame([](double time) { std::printf("fram
 window.advance(16);
 ```
 
-```c
-static void on_frame(void* user_data, double time)
-{
-    (void)user_data;
-    printf("frame at %f\n", time);
-}
-
-static margen_status example(margen_window* window)
-{
-    uint32_t handle = 0;
-    margen_frame_request_callback callback = { on_frame, NULL, NULL };
-    margen_status status = margen_window_request_animation_frame(window, callback, &handle);
-    if (status != MARGEN_OK)
-        return status;
-    return margen_window_advance(window, 16);
-}
-```
-
 ## cancelAnimationFrame
 
 Cancels a callback requested with `requestAnimationFrame` before it runs. Cancelling a handle that has already run, or
 was never given out, does nothing.
+
+Note: not implemented yet.
 
 ```example
 window.cancelAnimationFrame(handle)
@@ -311,14 +271,14 @@ window.cancelAnimationFrame(handle)
 
 ## advance
 
-Moves the window's clock forward by `ms` milliseconds. CSS animations, transitions and those of `animate` then show what
+Moves the window's clock forward by `milliseconds`. CSS animations, transitions and those of `animate` then show what
 they show at that time, and their events are sent. Time in a window only moves when you call this, so the same steps
 always give the same result.
 
 A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
 time.
 
-Errors: `RangeError` if `ms` is negative or not a finite number.
+Errors: `RangeError` if `milliseconds` is negative or not a finite number.
 
 Engine: Animations
 
@@ -339,6 +299,8 @@ Errors: `NotSupportedError` if the window has no `Layout` engine, since finding 
 geometry.
 
 Engine: Layout
+
+Note: not implemented yet.
 
 ```python
 window.pointer({"type": "down", "x": 120, "y": 40})
@@ -362,27 +324,13 @@ window.pointer({ .type = margen::PointerInputType::Down, .x = 120, .y = 40 });
 window.pointer({ .type = margen::PointerInputType::Up, .x = 120, .y = 40 });
 ```
 
-```c
-static margen_status click(margen_window* window, double x, double y)
-{
-    margen_pointer_input input;
-    margen_pointer_input_default(&input);
-    input.x = x;
-    input.y = y;
-    input.type = MARGEN_POINTER_INPUT_TYPE_DOWN;
-    margen_status status = margen_window_pointer(window, &input);
-    if (status != MARGEN_OK)
-        return status;
-    input.type = MARGEN_POINTER_INPUT_TYPE_UP;
-    return margen_window_pointer(window, &input);
-}
-```
-
 ## key
 
 Delivers one key input to the focused element (or the document body), dispatching `keydown` or `keyup` with the `key`
 and `code` you give, as a browser does for a real keyboard. Typing into an editable element through `key` changes its
 value.
+
+Note: not implemented yet.
 
 ```python
 window.key({"type": "down", "key": "Enter", "code": "Enter"})
@@ -400,18 +348,6 @@ window.key(&KeyInput { type_: KeyInputType::Down, key: "Enter".into(), code: "En
 
 ```cpp
 window.key({ .type = margen::KeyInputType::Down, .key = "Enter", .code = "Enter" });
-```
-
-```c
-static margen_status press_enter(margen_window* window)
-{
-    margen_key_input input;
-    margen_key_input_default(&input);
-    input.type = MARGEN_KEY_INPUT_TYPE_DOWN;
-    input.key = margen_str_from_cstr("Enter");
-    input.code = margen_str_from_cstr("Enter");
-    return margen_window_key(window, &input);
-}
 ```
 
 ## batch

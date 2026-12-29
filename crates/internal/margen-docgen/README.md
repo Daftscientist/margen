@@ -44,10 +44,17 @@ cargo run -p margen-docgen -- site
 | `generated/editor/docs.json` | Every description by C function, for rustdoc comments |
 | `generated/editor/python/margen/*.pyi` | Python stubs with docstrings |
 | `generated/editor/typescript/margen.d.ts` | TypeScript declarations with JSDoc |
-| `generated/editor/c/margen/`, `generated/editor/cpp/margen/` | The C and C++ headers with Doxygen comments |
+| `generated/editor/c/margen/*.doxygen.h` | The functions of the real C headers again, with Doxygen comments |
+| `generated/editor/cpp/margen/margen.hpp` | The C++ classes with Doxygen comments |
 
-They cover the whole designed API, also the parts that are not built, so they can hold more than the site does. The
-bindings do not use them yet ([STUBS.md](../../../docs/STUBS.md#api-documentation)).
+The C files hold only what a C program can link. The others hold the planned parts too, and each says `Not implemented
+yet.` or `Not available in Bun.` in its comment. Nobody writes that by hand: `surface` looks for every member of
+[`margen.idl`](../../../docs/reference/margen.idl) in the sources of each binding. A member that a language writes in a
+form of its own, such as `Engine::Style` in Rust, is a line of `EXCEPTIONS` in [`src/surface.rs`](src/surface.rs), and
+every command stops when such a line is wrong or no longer needed. `check` also compares the `Note: not implemented yet.`
+lines of `docs/reference` with the bindings.
+
+The packages do not use these files yet ([STUBS.md](../../../docs/STUBS.md#api-documentation)).
 
 ## Tests
 
@@ -60,7 +67,7 @@ Most tests run on [tests/fixture/](tests/fixture/README.md). Everything they rea
 on the remote builder (`scripts/margen-build margen-docgen`), which receives nothing else.
 
 - `tests/signatures.rs`: signatures in all five languages.
-- `tests/sources.rs`: that a wrong description, example or guide stops the build.
+- `tests/sources.rs`: that a wrong description, example, guide or `not implemented yet` stops the build.
 - `tests/site.rs`: pages, menus, links, search, and that a page shows only what its language has.
 - `tests/markdown.rs`: the Markdown renderer.
 - `tests/checkout.rs`: the real site: every link leads somewhere, every cookbook has six programs, no page speaks of
@@ -72,7 +79,7 @@ A browser checks the rest: [`docs/site/checks/`](../../../docs/site/checks/READM
 
 | Module | What |
 |---|---|
-| `api`, `lang` | The designed API, from the WebIDL, and how each language writes it |
+| `api`, `lang` | The API, from the WebIDL, and how each language writes it |
 | `surface` | What each language really has, read from the bindings |
 | `reference` | The descriptions in `docs/reference` |
 | `programs`, `results`, `trials` | The programs, what they printed, and the examples of the reference as programs |

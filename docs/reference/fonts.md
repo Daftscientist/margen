@@ -12,7 +12,7 @@ read until the window needs a font.
 Paths are read through the host's file access when the window is made, not by the engine later, and only the files
 you name are read.
 
-Note: designed in docs/DECISIONS.md ("fonts, style sheets and other resources, and scripts"), not implemented yet.
+Note: not implemented yet. A window lays out text with the fonts that Margen brings.
 
 ## file
 

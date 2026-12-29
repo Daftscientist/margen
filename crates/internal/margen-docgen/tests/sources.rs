@@ -143,3 +143,27 @@ fn the_list_of_crates_follows_the_status() {
     // When a crate begins to work on its own, the list on the site must follow.
     assert_eq!(alone(&status.replace("In the whole engine", "Works on its own")), ["domtree", "markdom"]);
 }
+
+/// The problems that `margen-docgen check` finds when the fixture's page of `Window` is written differently.
+fn problems_with(change: impl Fn(&mut margen_docgen::reference::Page)) -> Vec<String> {
+    let mut docs = margen_docgen::read(&common::fixture_inputs()).expect("the fixture is read");
+    change(docs.reference.pages.get_mut("Window").expect("the fixture describes Window"));
+    margen_docgen::check(&docs)
+}
+
+fn notes<'a>(page: &'a mut margen_docgen::reference::Page, member: &str) -> &'a mut Vec<String> {
+    &mut page.members.iter_mut().find(|(name, _)| name == member).expect(member).1.notes
+}
+
+#[test]
+fn a_page_says_not_implemented_exactly_where_it_is_true() {
+    assert_eq!(problems_with(|_| ()), Vec::<String>::new());
+    // `document` works in every language.
+    let wrong = problems_with(|page| notes(page, "document").push("not implemented yet.".into()));
+    assert_eq!(wrong.len(), 1, "{wrong:?}");
+    assert!(wrong[0].contains("Window.document is said to be not implemented, and these languages have it: "), "{wrong:?}");
+    // No language of the fixture has `advance`.
+    let missing = problems_with(|page| notes(page, "advance").clear());
+    assert_eq!(missing.len(), 1, "{missing:?}");
+    assert!(missing[0].contains("no language has Window.advance"), "{missing:?}");
+}

@@ -14,11 +14,11 @@ class DisplayList:
     `rasterize` for pixels, or read it to draw with your own renderer (a GPU, a PDF writer, a test that checks what would
     be painted).
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Needs the Layout engine (and Style) in the window.
 
-    Note: designed in docs/BINDINGS.md ("The public API"), not implemented yet. Reading the items one by one is not designed in detail yet; `length` is the part that is.
+    Note: How a program will read each item is not decided.
 
     Example:
     ```python
@@ -33,7 +33,7 @@ class DisplayList:
     def length(self) -> int:
         """The number of drawing commands in the list.
 
-        Designed, not implemented yet.
+        Not implemented yet.
 
         Needs the Layout engine (and Style) in the window.
 
@@ -55,7 +55,7 @@ def record(target: Window | Element) -> DisplayList:
     covers its border box and everything that overflows it, with the element's own position kept, so the same coordinates
     work for the whole page and for one card.
 
-    Designed, not implemented yet.
+    Not implemented yet.
 
     Needs the Layout engine (and Style) in the window.
 
