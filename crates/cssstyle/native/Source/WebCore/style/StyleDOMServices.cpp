@@ -26,6 +26,7 @@
 
 #include "CSSFontSelector.h"
 #include "CSSSerializationContext.h"
+#include "CSSKeywordValueInlines.h"
 #include "CSSValue.h"
 #include "DeprecatedCSSOMValue.h"
 #include "MutableStyleProperties.h"
@@ -91,8 +92,9 @@ void StyleDOMServices::setComputedValueProvider(StyleComputedValueProvider& prov
 
 // The computed-value operations (getComputedStyle(), computedStyleMap()). In the integrated engine the style composer
 // answers them (see StyleComputedValueProvider), because the resolved value of some properties is a used value that only
-// the render tree knows. Without it, they answer from the computed style alone, as getComputedStyle() answers for an
-// element that has no box: every value is the computed value, read with Style::ComputedStyleSerializer.
+// the render tree knows. Without it, they answer from the computed styles alone, read with Style::ComputedStyleSerializer:
+// a value that depends on layout is the computed value, and the resolved values that styles are enough for are given
+// (RendererFreeValueReader).
 
 namespace {
 
@@ -115,6 +117,109 @@ const Style::ComputedStyle* rendererFreeComputedStyle(const DOMStyleLayer::Compu
     return rendererFreeComputedStyle(target.element, target.pseudoElementIdentifier);
 }
 
+// Whether an automatic minimum size keeps the name `auto` when a script reads it. It does for the items of a flex or grid
+// container and for a box with a preferred aspect ratio; elsewhere, and where there is no box, it is zero.
+// https://drafts.csswg.org/css-sizing-3/#valdef-width-auto
+bool automaticMinimumSizeStaysAuto(Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudoElementIdentifier, const Style::ComputedStyle& style)
+{
+    if (!style.display().doesGenerateBox())
+        return false;
+
+    // The first ancestor with a box is the parent of the element's own box, so the search goes past `display: contents`.
+    // All of them are looked at, because `display: none` takes the box from everything below it.
+    const Style::ComputedStyle* parentBoxStyle = nullptr;
+    auto visitAncestor = [&](Element& ancestor) {
+        auto* ancestorStyle = rendererFreeComputedStyle(ancestor, std::nullopt);
+        if (!ancestorStyle || ancestorStyle->display() == Style::DisplayType::None)
+            return false;
+        if (!parentBoxStyle && ancestorStyle->display() != Style::DisplayType::Contents)
+            parentBoxStyle = ancestorStyle;
+        return true;
+    };
+    if (pseudoElementIdentifier && !visitAncestor(element))
+        return false;
+    for (Ref ancestor : composedTreeAncestors(element)) {
+        if (!visitAncestor(ancestor))
+            return false;
+    }
+
+    if (!style.aspectRatio().isAuto())
+        return true;
+    return parentBoxStyle && parentBoxStyle->display().isFlexibleOrGridFormattingContextBox() && !style.hasOutOfFlowPosition();
+}
+
+// Reads the values of one computed style without a render tree.
+class RendererFreeValueReader {
+public:
+    RendererFreeValueReader(const DOMStyleLayer::ComputedStyleTarget& target, const Style::ComputedStyle& style, DOMStyleLayer::ComputedStyleValueType type)
+        : m_target(target)
+        , m_style(style)
+        , m_type(type)
+    {
+    }
+
+    RefPtr<CSSValue> value(CSSPropertyID propertyID)
+    {
+        propertyID = physicalProperty(propertyID);
+        if (valueTypeOf(propertyID) == DOMStyleLayer::ComputedStyleValueType::Computed)
+            return Style::ComputedStyleSerializer::propertyValue(m_style, propertyID, CSSValuePool::singleton(), m_target.allowVisitedStyle);
+        auto state = resolvedState(propertyID);
+        return Style::ComputedStyleSerializer::propertyValue(state, propertyID);
+    }
+
+    String serialization(CSSPropertyID propertyID, const CSS::SerializationContext& context)
+    {
+        propertyID = physicalProperty(propertyID);
+        if (valueTypeOf(propertyID) == DOMStyleLayer::ComputedStyleValueType::Computed)
+            return Style::ComputedStyleSerializer::propertyValueSerialization(m_style, propertyID, context, CSSValuePool::singleton(), m_target.allowVisitedStyle);
+        auto state = resolvedState(propertyID);
+        return Style::ComputedStyleSerializer::propertyValueSerialization(state, propertyID, context);
+    }
+
+private:
+    CSSPropertyID physicalProperty(CSSPropertyID propertyID) const
+    {
+        return CSSProperty::resolveDirectionAwareProperty(propertyID, m_style.writingMode());
+    }
+
+    // The properties whose resolved value differs from the computed one and follows from styles. `transform` is not among
+    // them: its resolved value is a matrix that needs the size of the box, so it keeps its computed value here.
+    DOMStyleLayer::ComputedStyleValueType valueTypeOf(CSSPropertyID propertyID) const
+    {
+        switch (propertyID) {
+        case CSSPropertyDisplay:
+        case CSSPropertyFont:
+        case CSSPropertyLineHeight:
+        case CSSPropertyMinHeight:
+        case CSSPropertyMinWidth:
+        case CSSPropertyVerticalAlign:
+            return m_type;
+        default:
+            return DOMStyleLayer::ComputedStyleValueType::Computed;
+        }
+    }
+
+    Style::ExtractorState resolvedState(CSSPropertyID propertyID)
+    {
+        bool isAutomaticMinimumSize = (propertyID == CSSPropertyMinWidth && m_style.minWidth().isAuto())
+            || (propertyID == CSSPropertyMinHeight && m_style.minHeight().isAuto());
+        if (isAutomaticMinimumSize && automaticMinimumSizeStaysAuto(m_target.element, m_target.pseudoElementIdentifier, m_style))
+            m_usedValues.set(propertyID, CSSKeywordValue::create(CSSValueAuto));
+        return {
+            .valueType = Style::ExtractorState::PropertyValueType::Resolved,
+            .style = m_style,
+            .usedValues = &m_usedValues,
+            .allowVisitedStyle = m_target.allowVisitedStyle,
+            .pool = CSSValuePool::singleton(),
+        };
+    }
+
+    const DOMStyleLayer::ComputedStyleTarget& m_target;
+    const Style::ComputedStyle& m_style;
+    DOMStyleLayer::ComputedStyleValueType m_type;
+    HashMap<CSSPropertyID, Ref<CSSValue>> m_usedValues;
+};
+
 } // namespace
 
 RefPtr<CSSValue> StyleDOMServices::computedPropertyValue(const ComputedStyleTarget& target, CSSPropertyID propertyID, ComputedStyleLayout layout, ComputedStyleValueType type)
@@ -124,7 +229,7 @@ RefPtr<CSSValue> StyleDOMServices::computedPropertyValue(const ComputedStyleTarg
     auto* style = rendererFreeComputedStyle(target, propertyID);
     if (!style)
         return nullptr;
-    return Style::ComputedStyleSerializer::propertyValue(*style, propertyID, CSSValuePool::singleton(), target.allowVisitedStyle);
+    return RendererFreeValueReader(target, *style, type).value(propertyID);
 }
 
 String StyleDOMServices::computedPropertyValueSerialization(const ComputedStyleTarget& target, CSSPropertyID propertyID, const CSS::SerializationContext& context, ComputedStyleLayout layout, ComputedStyleValueType type)
@@ -134,7 +239,7 @@ String StyleDOMServices::computedPropertyValueSerialization(const ComputedStyleT
     auto* style = rendererFreeComputedStyle(target, propertyID);
     if (!style)
         return emptyString();
-    return Style::ComputedStyleSerializer::propertyValueSerialization(*style, propertyID, context, CSSValuePool::singleton(), target.allowVisitedStyle);
+    return RendererFreeValueReader(target, *style, type).serialization(propertyID, context);
 }
 
 RefPtr<DeprecatedCSSOMValue> StyleDOMServices::computedPropertyDeprecatedCSSOMValue(const ComputedStyleTarget& target, CSSPropertyID propertyID, CSSStyleDeclaration& owner)
@@ -188,11 +293,12 @@ Ref<MutableStyleProperties> StyleDOMServices::computedCopyProperties(const Compu
     if (!style)
         return MutableStyleProperties::create();
     Ref document = target.element.document();
-    // Every exposed longhand with its computed value, as the composer's copy lists them.
+    // Every exposed longhand with the value that getComputedStyle() gives, as the composer's copy lists them.
+    RendererFreeValueReader reader { target, *style, ComputedStyleValueType::Resolved };
     return MutableStyleProperties::create(WTF::compactMap(allLonghandCSSProperties(), [&](auto property) -> std::optional<CSSProperty> {
         if (!isExposed(property, document->settings()))
             return std::nullopt;
-        RefPtr value = Style::ComputedStyleSerializer::propertyValue(*style, property, CSSValuePool::singleton(), target.allowVisitedStyle);
+        RefPtr value = reader.value(property);
         if (!value)
             return std::nullopt;
         return { { property, value.releaseNonNull() } };

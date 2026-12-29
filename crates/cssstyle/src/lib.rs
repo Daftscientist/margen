@@ -321,6 +321,9 @@ fn take(ptr: *mut c_char, len: usize) -> String {
 /// The computed value of `property` for `element`, serialized as `getComputedStyle` serializes it: a longhand
 /// (`margin-left`), a shorthand (`margin`) or a custom property (`--accent`, empty when it has no value).
 ///
+/// A few properties read differently in [`cssom::get_computed_style`], which gives what a script sees: there
+/// `line-height: 2` is a length in pixels and `min-width: auto` is `0px`. Here they are `2` and `auto`.
+///
 /// The element's style, and its ancestors' when they have none yet or it is out of date, is resolved first.
 pub fn computed_value(element: &Node, property: &str) -> Result<String, StyleError> {
     let target = NativePtr::new(element.as_ptr());

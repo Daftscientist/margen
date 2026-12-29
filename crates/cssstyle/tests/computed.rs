@@ -253,3 +253,101 @@ fn images_and_colours_are_named_and_serialized() {
     assert_eq!(computed_typed_value(&p, "list-style-image").unwrap(), Some(TypedValue::Image("url(\"http://example.test/a.png\")".into())));
     assert_eq!(computed_typed_value(&p, "color").unwrap(), Some(TypedValue::Other("rgb(255, 0, 0)".into())));
 }
+
+/// The value of a property of the first element that matches, as `getComputedStyle()` gives it.
+fn resolved(doc: &Document, selector: &str, property: &str) -> String {
+    value(&element(doc, selector), property)
+}
+
+#[test]
+fn a_computed_line_height_is_a_length() {
+    let doc = document(
+        "<!DOCTYPE html><div style='font-size: 40px'><p id=n style='line-height: 2'></p><p id=p style='line-height: 137.5%'></p>\
+         <p id=s style='line-height: 0.5%'></p><p id=k style='line-height: normal'></p><p id=f style='font: 10px/1.5 serif'></p></div>",
+    );
+    assert_eq!(resolved(&doc, "#n", "line-height"), "80px");
+    assert_eq!(resolved(&doc, "#p", "line-height"), "55px");
+    assert_eq!(resolved(&doc, "#s", "line-height"), "0.2px");
+    assert_eq!(resolved(&doc, "#k", "line-height"), "normal");
+    assert_eq!(resolved(&doc, "#f", "font"), "10px / 15px serif");
+    // The computed value itself stays the number: a child multiplies it with its own font size.
+    let n = element(&doc, "#n");
+    assert_eq!(computed_typed_value(&n, "line-height").unwrap(), Some(TypedValue::Unit { value: 2.0, unit: "number".into() }));
+    assert_eq!(cssstyle::computed_value(&n, "line-height").unwrap(), "2");
+}
+
+#[test]
+fn an_automatic_minimum_size_is_zero_except_where_it_has_a_meaning() {
+    let doc = document(
+        "<!DOCTYPE html><style>div::before { content: ''; min-width: auto }</style>
+         <div id=block><i id=inline></i><p id=ratio style='aspect-ratio: 1/1'></p></div>
+         <div id=flex style='display: flex'><p id=item></p><p id=out style='position: absolute'></p>
+           <span style='display: contents'><p id=nested></p></span></div>
+         <div style='display: none'><p id=hiddenratio style='aspect-ratio: 2/1'></p><div style='display: grid'><p id=hiddenitem></p></div></div>
+         <p id=none style='display: none; aspect-ratio: 2/1'></p>",
+    );
+    for id in ["block", "inline", "out", "hiddenratio", "hiddenitem", "none"] {
+        for property in ["min-width", "min-height", "min-inline-size"] {
+            assert_eq!(resolved(&doc, &format!("#{id}"), property), "0px", "{property} of #{id}");
+        }
+    }
+    for id in ["ratio", "item", "nested"] {
+        for property in ["min-width", "min-height", "min-block-size"] {
+            assert_eq!(resolved(&doc, &format!("#{id}"), property), "auto", "{property} of #{id}");
+        }
+    }
+    let before = |id: &str| get_computed_style(&element(&doc, id), "::before").unwrap().property("min-width").unwrap();
+    assert_eq!(before("#flex"), "auto");
+    assert_eq!(before("#block"), "0px");
+}
+
+#[test]
+fn a_computed_mask_leaves_out_its_initial_values() {
+    let doc = document("<!DOCTYPE html><p id=p></p>");
+    let p = element(&doc, "#p");
+    for (written, computed) in [
+        ("none", "none"),
+        ("border-box", "none"),
+        ("none alpha", "alpha"),
+        ("repeat-y", "repeat-y"),
+        ("url(https://example.com/) add", "url(\"https://example.com/\")"),
+        ("url(https://example.com/) 1px 2px / contain", "url(\"https://example.com/\") 1px 2px / contain"),
+        ("url(https://example.com/) 0 0 / contain", "url(\"https://example.com/\") 0px 0px / contain"),
+        ("content-box content-box", "content-box"),
+        ("border-box content-box", "border-box content-box"),
+        ("content-box border-box", "content-box border-box"),
+        ("border-box no-clip", "no-clip"),
+        ("content-box no-clip", "content-box no-clip"),
+        ("intersect no-clip space round 1px 2px / contain, padding-box luminance", "1px 2px / contain space round no-clip intersect, padding-box luminance"),
+        ("none, alpha", "none, alpha"),
+    ] {
+        p.set_attribute("style", &format!("mask: {written}")).unwrap();
+        assert_eq!(value(&p, "mask"), computed, "mask: {written}");
+        // What is written means the same value again.
+        p.set_attribute("style", &format!("mask: {computed}")).unwrap();
+        assert_eq!(value(&p, "mask"), computed, "mask: {computed}");
+    }
+    // A longhand with fewer values than there are images starts again from its first value.
+    p.set_attribute("style", "mask-image: none, none, none; mask-mode: alpha, luminance").unwrap();
+    assert_eq!(value(&p, "mask"), "alpha, luminance, alpha");
+}
+
+#[test]
+fn two_properties_are_read_back_with_another_keyword() {
+    let doc = document(
+        "<!DOCTYPE html><p id=box style='display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3'></p>
+         <p id=inline style='display: -webkit-inline-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3'></p>
+         <p id=horizontal style='display: -webkit-box; -webkit-line-clamp: 3'></p>
+         <p id=unlimited style='display: -webkit-box; -webkit-box-orient: vertical'></p>
+         <i id=zero style='vertical-align: 0'></i><i id=raised style='vertical-align: 2px'></i><i id=percent style='vertical-align: 0%'></i>",
+    );
+    assert_eq!(resolved(&doc, "#box", "display"), "flow-root");
+    assert_eq!(resolved(&doc, "#inline", "display"), "inline-block");
+    assert_eq!(resolved(&doc, "#horizontal", "display"), "-webkit-box");
+    assert_eq!(resolved(&doc, "#unlimited", "display"), "-webkit-box");
+    assert_eq!(resolved(&doc, "#zero", "vertical-align"), "baseline");
+    assert_eq!(resolved(&doc, "#raised", "vertical-align"), "2px");
+    assert_eq!(resolved(&doc, "#percent", "vertical-align"), "0%");
+    // Typed OM has the computed value, which is still the length.
+    assert_eq!(computed_typed_value(&element(&doc, "#zero"), "vertical-align").unwrap(), Some(TypedValue::Unit { value: 0.0, unit: "px".into() }));
+}

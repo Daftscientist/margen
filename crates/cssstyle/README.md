@@ -61,7 +61,7 @@ cargo test -p cssstyle
 
 Fonts come from [`fontcore`](../support/fontcore/README.md): font-size keywords, `larger` and `smaller`, the default size of monospace text, and family lists.
 
-There is no box tree here. Style is resolved on demand, element by element, as `getComputedStyle` resolves it for an element that has no box. You get computed values, not used values that need layout: a `width: 50%` stays `50%`.
+There is no box tree here. Style is resolved on demand, element by element, as `getComputedStyle` resolves it for an element that has no box. You get computed values, not used values that need layout: a `width: 50%` stays `50%`. `get_computed_style` also makes the changes that a script sees in a browser and that need no layout: `line-height: 2` reads as a length, and `min-width: auto` as `0px` where it has no effect.
 
 ## What works today, and what is planned
 

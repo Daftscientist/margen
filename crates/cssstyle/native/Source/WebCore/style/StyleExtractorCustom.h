@@ -1679,31 +1679,12 @@ inline void extractBorderRadiusShorthandSerialization(ExtractorState& state, Str
 
 template<CSSPropertyID property> inline Ref<CSSValue> extractFillLayerPropertyShorthand(ExtractorState& state, const StylePropertyShorthand& propertiesBeforeSlashSeparator, const StylePropertyShorthand& propertiesAfterSlashSeparator, CSSPropertyID lastLayerProperty)
 {
-    static_assert(property == CSSPropertyBackground || property == CSSPropertyMask);
+    static_assert(property == CSSPropertyBackground);
 
-    auto layerCount = [&] -> size_t {
-        auto* style = state.fillLayerStyle.value_or(&state.style);
-        if (!style)
-            return 0;
-
-        const auto& layers = [&] {
-            if constexpr (property == CSSPropertyMask)
-                return style->maskLayers();
-            else
-                return style->backgroundLayers();
-        }();
-
-        if constexpr (property == CSSPropertyMask) {
-            if (layers.usedLength() == 1 && !layers.usedFirst().hasImage())
-                return 0;
-        }
-
-        return layers.usedLength();
-    }();
-    if (!layerCount) {
-        ASSERT(property == CSSPropertyMask);
+    auto* style = state.fillLayerStyle.value_or(&state.style);
+    size_t layerCount = style ? style->backgroundLayers().usedLength() : 0;
+    if (!layerCount)
         return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
-    }
 
     auto lastValue = lastLayerProperty != CSSPropertyInvalid ? ComputedStyleSerializer::propertyValue(state, lastLayerProperty) : nullptr;
     auto before = extractStandardSpaceSeparatedShorthand(state, propertiesBeforeSlashSeparator);
@@ -1744,6 +1725,93 @@ template<CSSPropertyID property> inline void extractFillLayerPropertyShorthandSe
 {
     // FIXME: Do this more efficiently without creating and destroying a CSSValue object.
     builder.append(extractFillLayerPropertyShorthand<property>(state, propertiesBeforeSlashSeparator, propertiesAfterSlashSeparator, lastLayerProperty)->cssText(context));
+}
+
+// The shortest text that means the same `mask`, one group of values for each layer. A value is left out when it is the
+// initial one; a layer with nothing to say is `none`.
+// https://drafts.fxtf.org/css-masking/#the-mask
+inline Ref<CSSValue> extractMaskLayers(ExtractorState& state)
+{
+    auto* style = state.fillLayerStyle.value_or(&state.style);
+    if (!style)
+        return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
+
+    // Each longhand is a list with one value for each layer. A shorter list starts again from its first value.
+    auto longhand = [&](CSSPropertyID property) {
+        return ComputedStyleSerializer::propertyValue(state, property);
+    };
+    auto valueInLayer = [](const RefPtr<CSSValue>& longhandValue, size_t layerIndex) -> Ref<CSSValue> {
+        RefPtr list = dynamicDowncast<CSSValueList>(*longhandValue);
+        if (!list || !list->size())
+            return *longhandValue;
+        return const_cast<CSSValue&>(*list->item(layerIndex % list->size()));
+    };
+
+    auto images = longhand(CSSPropertyMaskImage);
+    auto positions = longhand(CSSPropertyMaskPosition);
+    auto sizes = longhand(CSSPropertyMaskSize);
+    auto repeats = longhand(CSSPropertyMaskRepeat);
+    auto origins = longhand(CSSPropertyMaskOrigin);
+    auto clips = longhand(CSSPropertyMaskClip);
+    auto composites = longhand(CSSPropertyMaskComposite);
+    auto modes = longhand(CSSPropertyMaskMode);
+    Ref initialPosition = createCSSValue(state.pool, state.style, MaskLayer::initialPosition());
+
+    auto layerValue = [&](size_t layerIndex) -> Ref<CSSValue> {
+        CSSValueListBuilder beforeSlash;
+        CSSValueListBuilder afterSlash;
+
+        if (Ref image = valueInLayer(images, layerIndex); !isValueID(image, CSSValueNone))
+            beforeSlash.append(WTF::move(image));
+
+        Ref size = valueInLayer(sizes, layerIndex);
+        bool hasSize = !isValueID(size, CSSValueAuto);
+
+        // A size can only be written after a position.
+        if (Ref position = valueInLayer(positions, layerIndex); hasSize || !position->equals(initialPosition))
+            beforeSlash.append(WTF::move(position));
+
+        auto& rest = hasSize ? afterSlash : beforeSlash;
+        if (hasSize)
+            rest.append(WTF::move(size));
+
+        if (Ref repeat = valueInLayer(repeats, layerIndex); !isValueID(repeat, CSSValueRepeat))
+            rest.append(WTF::move(repeat));
+
+        // One box sets both the origin and the clip. `no-clip` can only be the clip, so the origin may be left out before it.
+        Ref origin = valueInLayer(origins, layerIndex);
+        Ref clip = valueInLayer(clips, layerIndex);
+        bool hasInitialOrigin = isValueID(origin, CSSValueBorderBox);
+        if (origin->equals(clip)) {
+            if (!hasInitialOrigin)
+                rest.append(WTF::move(origin));
+        } else {
+            if (!hasInitialOrigin || !isValueID(clip, CSSValueNoClip))
+                rest.append(WTF::move(origin));
+            rest.append(WTF::move(clip));
+        }
+
+        if (Ref composite = valueInLayer(composites, layerIndex); !isValueID(composite, CSSValueAdd))
+            rest.append(WTF::move(composite));
+
+        if (Ref mode = valueInLayer(modes, layerIndex); !isValueID(mode, CSSValueMatchSource))
+            rest.append(WTF::move(mode));
+
+        if (hasSize)
+            return CSSValueList::createSlashSeparated(CSSValueList::createSpaceSeparated(WTF::move(beforeSlash)), CSSValueList::createSpaceSeparated(WTF::move(afterSlash)));
+        if (beforeSlash.isEmpty())
+            return createCSSValue(state.pool, state.style, CSS::Keyword::None { });
+        return CSSValueList::createSpaceSeparated(WTF::move(beforeSlash));
+    };
+
+    auto layerCount = std::max<size_t>(style->maskLayers().usedLength(), 1);
+    if (layerCount == 1)
+        return layerValue(0);
+
+    CSSValueListBuilder layers;
+    for (size_t i = 0; i < layerCount; ++i)
+        layers.append(layerValue(i));
+    return CSSValueList::createCommaSeparated(WTF::move(layers));
 }
 
 // MARK: - Custom Extractors
@@ -2887,30 +2955,13 @@ inline void ExtractorCustom::extractLineClampShorthandSerialization(ExtractorSta
 
 inline RefPtr<CSSValue> ExtractorCustom::extractMaskShorthand(ExtractorState& state)
 {
-    static constexpr std::array propertiesBeforeSlashSeparator { CSSPropertyMaskImage, CSSPropertyMaskPosition };
-    static constexpr std::array propertiesAfterSlashSeparator { CSSPropertyMaskSize, CSSPropertyMaskRepeat, CSSPropertyMaskOrigin, CSSPropertyMaskClip, CSSPropertyMaskComposite, CSSPropertyMaskMode };
-
-    return extractFillLayerPropertyShorthand<CSSPropertyMask>(
-        state,
-        StylePropertyShorthand(CSSPropertyMask, std::span { propertiesBeforeSlashSeparator }),
-        StylePropertyShorthand(CSSPropertyMask, std::span { propertiesAfterSlashSeparator }),
-        CSSPropertyInvalid
-    );
+    return extractMaskLayers(state);
 }
 
 inline void ExtractorCustom::extractMaskShorthandSerialization(ExtractorState& state, StringBuilder& builder, const CSS::SerializationContext& context)
 {
-    static constexpr std::array propertiesBeforeSlashSeparator { CSSPropertyMaskImage, CSSPropertyMaskPosition };
-    static constexpr std::array propertiesAfterSlashSeparator { CSSPropertyMaskSize, CSSPropertyMaskRepeat, CSSPropertyMaskOrigin, CSSPropertyMaskClip, CSSPropertyMaskComposite, CSSPropertyMaskMode };
-
-    extractFillLayerPropertyShorthandSerialization<CSSPropertyMask>(
-        state,
-        builder,
-        context,
-        StylePropertyShorthand(CSSPropertyMask, std::span { propertiesBeforeSlashSeparator }),
-        StylePropertyShorthand(CSSPropertyMask, std::span { propertiesAfterSlashSeparator }),
-        CSSPropertyInvalid
-    );
+    // FIXME: Do this more efficiently without creating and destroying a CSSValue object.
+    builder.append(extractMaskLayers(state)->cssText(context));
 }
 
 inline RefPtr<CSSValue> ExtractorCustom::extractMaskBorderShorthand(ExtractorState& state)
