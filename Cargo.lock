@@ -960,6 +960,7 @@ name = "rendertree"
 version = "0.0.1"
 dependencies = [
  "animtimeline",
+ "boxlayout",
  "cc",
  "cssparse",
  "cssstyle",
@@ -970,6 +971,7 @@ dependencies = [
  "markdom",
  "resload",
  "svgdom",
+ "textshape",
 ]
 
 [[package]]
