@@ -1,6 +1,7 @@
 /*
- * Documentation of margen/window.h (the Window and its engines) for Doxygen and editors: the functions of the header
- * declared again, after their descriptions. Include it after margen/window.h, or point Doxygen at it.
+ * Documentation of margen/window.h (the Window and its engines) for Doxygen and editors: its documented functions declared
+ * again, after their descriptions. Counting references, default settings and the loading of files are in the header
+ * only. Include it after margen/window.h, or point Doxygen at it.
  *
  * Planned, not implemented yet, and so not declared here:
  *   BoxTree.length, DisplayList.length, Engine.name, Image.width, Image.height, Image.toPNG, Window.engines,

@@ -114,8 +114,10 @@ pub const NOT_YET: &str = "Not implemented yet.";
 /// How a page of `docs/reference` begins a note that says the same; [`crate::check`] compares it with the bindings.
 pub const NOT_YET_NOTE: &str = "not implemented yet.";
 
-/// The words for a type that only such members name.
-const ONLY_PLANNED: &str = "Only for calls that are not implemented yet.";
+/// The words for a type that only such members name, in one language or in all of them.
+fn only_planned(lang: Lang, everywhere: bool) -> String {
+    if everywhere { "Only for calls that are not implemented yet.".to_string() } else { format!("Only for calls that are not available in {}.", lang.title()) }
+}
 
 /// What to say of a part of the Margen-only API that `lang` does not have, given which languages have it.
 fn status(margen_only: bool, built: impl Fn(Lang) -> bool, lang: Lang) -> Option<String> {
@@ -174,8 +176,14 @@ fn plain(lang: Lang, signature: &str, interface: &str) -> String {
     s.trim_end_matches(';').trim_end_matches(" const").to_string()
 }
 
-/// The types of `margen.idl` that only what is not built names: no program can use them yet.
-fn planned_types(docs: &Docs, lang: Lang) -> BTreeSet<String> {
+/// The types that no program can use yet in `lang`, with the words that say so.
+fn planned_types(docs: &Docs, lang: Lang) -> BTreeMap<String, String> {
+    let others: Vec<BTreeSet<String>> = Lang::ALL.into_iter().filter(|l| *l != lang).map(|l| unused_types(docs, l)).collect();
+    unused_types(docs, lang).into_iter().map(|name| { let everywhere = others.iter().all(|o| o.contains(&name)); (name, only_planned(lang, everywhere)) }).collect()
+}
+
+/// The types of `margen.idl` that only what is not built in `lang` names.
+fn unused_types(docs: &Docs, lang: Lang) -> BTreeSet<String> {
     let api = &docs.api;
     let mut used = BTreeSet::new();
     for i in api.interfaces.values() {
@@ -643,7 +651,7 @@ pub fn c_window(docs: &Docs) -> String {
     let margen: Vec<&Interface> = docs.api.interfaces.values().filter(|i| i.margen_only).collect();
     let planned: Vec<String> = margen.iter().flat_map(|i| listed(i).filter(|m| docs.surface.built(Lang::C, &i.name, &m.name).is_none()).map(|m| format!("{}.{}", i.name, m.name))).collect();
     let mut o = format!(
-        "/*\n * Documentation of margen/window.h (the Window and its engines) for Doxygen and editors: the functions of the header\n * declared again, after their descriptions. Include it after margen/window.h, or point Doxygen at it.\n *\n * Planned, not implemented yet, and so not declared here:\n{}\n *\n{C_LICENSE}\n */\n\n#ifndef MARGEN_WINDOW_DOXYGEN_H\n#define MARGEN_WINDOW_DOXYGEN_H\n\n#include <margen/window.h>\n#include <margen/cssom.h>\n#include <margen/dom.h>\n\n#ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n",
+        "/*\n * Documentation of margen/window.h (the Window and its engines) for Doxygen and editors: its documented functions declared\n * again, after their descriptions. Counting references, default settings and the loading of files are in the header\n * only. Include it after margen/window.h, or point Doxygen at it.\n *\n * Planned, not implemented yet, and so not declared here:\n{}\n *\n{C_LICENSE}\n */\n\n#ifndef MARGEN_WINDOW_DOXYGEN_H\n#define MARGEN_WINDOW_DOXYGEN_H\n\n#include <margen/window.h>\n#include <margen/cssom.h>\n#include <margen/dom.h>\n\n#ifdef __cplusplus\nextern \"C\" {{\n#endif\n\n",
         wrap(&planned.join(", "), 112).iter().map(|l| format!(" *   {l}")).collect::<Vec<_>>().join("\n")
     );
     // The engines are numbers in C.
@@ -789,7 +797,7 @@ pub fn cpp_header(docs: &Docs) -> String {
         let _ = writeln!(o, "struct {};", rty(n));
     }
     let planned = planned_types(docs, Lang::Cpp);
-    let later = |name: &str| if planned.contains(name) { format!(" {ONLY_PLANNED}") } else { String::new() };
+    let later = |name: &str| planned.get(name).map(|words| format!(" {words}")).unwrap_or_default();
     let _ = writeln!(o, "\n// Enumerations: one enumerator per WebIDL string value.");
     for (_, n) in used.iter().filter(|(k, _)| *k == "enum") {
         let vals: Vec<String> = api.enum_values(n).iter().map(|v| naming::enum_value_rust(v)).collect();
@@ -928,8 +936,8 @@ pub fn python_stub(docs: &Docs, owners: &Owners, package: &str) -> String {
     // Enumerations and dictionaries this package defines.
     for (k, n) in used.iter().filter(|(k, n)| (*k == "enum" || *k == "dictionary") && owners.of(api, k, n) == package) {
         if *k == "enum" {
-            if planned.contains(n) {
-                let _ = writeln!(body, "# {ONLY_PLANNED}");
+            if let Some(words) = planned.get(n) {
+                let _ = writeln!(body, "# {words}");
             }
             let _ = writeln!(body, "{n} = Literal[{}]\n", api.enum_values(n).iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(", "));
         } else {
@@ -937,7 +945,7 @@ pub fn python_stub(docs: &Docs, owners: &Owners, package: &str) -> String {
             if let Some(p) = &parent {
                 referenced.insert(("dictionary", p.clone()));
             }
-            let _ = writeln!(body, "class {n}({}total=False):\n    \"\"\"The `{n}` dictionary: a dict with these keys; keys left out take their defaults.{}\"\"\"", parent.map(|p| format!("{p}, ")).unwrap_or_else(|| "TypedDict, ".into()), if planned.contains(n) { format!(" {ONLY_PLANNED}") } else { String::new() });
+            let _ = writeln!(body, "class {n}({}total=False):\n    \"\"\"The `{n}` dictionary: a dict with these keys; keys left out take their defaults.{}\"\"\"", parent.map(|p| format!("{p}, ")).unwrap_or_else(|| "TypedDict, ".into()), planned.get(n).map(|words| format!(" {words}")).unwrap_or_default());
             let fields = own_fields(api, n);
             if fields.is_empty() {
                 let _ = writeln!(body, "    pass");
@@ -1053,7 +1061,7 @@ pub fn typescript(docs: &Docs, owners: &Owners) -> String {
     let api = &docs.api;
     let used = used_types(api);
     let planned = planned_types(docs, Lang::Bun);
-    let later = |name: &str| if planned.contains(name) { format!(" {ONLY_PLANNED}") } else { String::new() };
+    let later = |name: &str| planned.get(name).map(|words| format!(" {words}")).unwrap_or_default();
     let mut o = format!(
         "// TypeScript declarations of Margen's packages for Bun, with the descriptions from docs/reference as JSDoc.\n// Generated by margen-docgen; do not edit. The full reference: {SITE}/bun/reference/index.html\n//\n// Names and shapes are the web's, as in lib.dom.d.ts. Web members that Margen does not have are left out, and\n// what is only planned says so.\n"
     );

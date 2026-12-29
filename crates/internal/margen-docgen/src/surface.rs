@@ -507,6 +507,13 @@ impl Surface {
         if let Some((name, signature)) = constructor {
             self.add(lang, "Window", "constructor", Declaration { name: name.into(), signature: signature.into(), home: String::new(), setter: false });
         }
+        // Only the window's own members: another type of the same source may have a `key`, too. C has them all in one header.
+        let text = match lang {
+            Lang::Rust => block(text, &["impl Window {".to_string()], "}"),
+            Lang::C => Some(text),
+            _ => type_body(lang, text, "Window"),
+        }
+        .unwrap_or_default();
         for web in members {
             let snake = naming::snake(web);
             let found = text.lines().map(str::trim).find_map(|line| {
@@ -840,6 +847,21 @@ mod tests {
             assert!(!built(lang, file, name, "paintlist", "record"), "{lang:?}");
         }
         assert!(!built(Lang::Cpp, "margen.hpp", "class Engine {\npublic:\nprivate:\n    std::string name() const;\n};\n", "Engine", "name"), "a private member is not for programs");
+    }
+
+    #[test]
+    fn a_member_of_another_type_is_not_the_windows() {
+        for (lang, text) in [
+            (Lang::Rust, "impl Other {\n    pub fn key(&self) -> bool {\n    }\n}\nimpl Window {\n    pub fn close(&self) {\n    }\n}\n"),
+            (Lang::Cpp, "class Other {\npublic:\n    bool key() const;\n};\nclass Window {\npublic:\n    void close() const;\n};\n"),
+            (Lang::Python, "class Other:\n    def key(self) -> bool:\n        pass\nclass Window:\n    def close(self) -> None:\n        pass\n"),
+            (Lang::Bun, "export class Other {\n  key(): boolean;\n}\nexport class Window {\n  close(): void;\n}\n"),
+        ] {
+            let mut s = Surface::default();
+            s.window(lang, text, &["key", "close"]);
+            assert!(!s.has(lang, "Window", "key"), "{}", lang.title());
+            assert!(s.has(lang, "Window", "close"), "{}", lang.title());
+        }
     }
 
     #[test]

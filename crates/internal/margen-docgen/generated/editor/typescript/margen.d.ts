@@ -9,7 +9,7 @@ declare module "margen" {
     import type { CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMMatrix2DInit, DOMPointInit, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions } from "margen/boxlayout";
     import type { CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, StyleSheet, StyleSheetList } from "margen/cssstyle";
     import type { Selection } from "margen/pagerun";
-    /** The `BatchCallback` callback. Only for calls that are not implemented yet. */
+    /** The `BatchCallback` callback. Only for calls that are not available in Bun. */
     export type BatchCallback = () => void;
 
     /** The `FrameRequestCallback` callback. Only for calls that are not implemented yet. */
