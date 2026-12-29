@@ -14,6 +14,10 @@ Page	Attr	One attribute, as an object.
 Page	DocumentType	The doctype.
 Page	ProcessingInstruction	A `<?...?>` line of XML.
 Page	DOMImplementation	Makes new, empty documents.
+Loading	Load	The engine that asks your code for a page's style sheets, fonts and pictures.
+Loading	Controls	Rules and limits around your hook.
+Loading	Recording	Every answer of a page, kept to load it again.
+Loading	Cache	Answers that several windows share.
 Events	EventTarget	Everything that can hear events.
 Events	EventListener	Your function, ready to be called for an event.
 Events	Event	Something that happened, such as a click.

@@ -1806,69 +1806,60 @@ class HTMLOptionsCollection(HTMLCollection):
         ...
 
 class Load(Engine):
-    """The loading engine. With it in a window's engines, the page's own resources load: style sheets from
-    `<link rel=stylesheet>` and `@import`, web fonts from `@font-face`, images, `<object>` data and SVG references.
-    Without it, nothing is loaded except `data:` URLs and inline style (`<style>` elements and `style` attributes), and
-    every other request fails with an error that says to add `Load`.
+    """The loading engine. With it in a window's engines, the page's own files load: style sheets from `<link rel=stylesheet>`
+    and `@import`, web fonts from `@font-face`, and pictures. Without it nothing is loaded except `data:` URLs and inline
+    style (`<style>` elements and `style` attributes).
 
     The engine does what a browser's loader does: it decides what the page needs, resolves each URL against the
-    document's base URL, builds the request, checks the response against CORS and the page's Content-Security-Policy,
+    document's base URL, builds the request, checks the answer against CORS and the page's Content-Security-Policy,
     and applies what arrives (a style sheet restyles the page, a font lays out the text that uses it again). It never
-    touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a
-    `LoadRequest` to a `LoadResponse`, and it calls the hook once for each resource.
+    touches the network or the disk itself. Getting the bytes is your job: you give it a **hook**, a function from a request
+    to a response, and it is called once for each file.
 
-    That keeps you in control of what a page can reach. A hook can serve files from one directory, call an HTTP client,
-    answer from a recording, or refuse. Ready-made hooks for files and HTTP will come as separate, optional packages; none
-    is part of the engine.
+    That keeps you in control of what a page can reach. A hook can read files from one directory, call an HTTP client,
+    answer from a recording, or refuse. docs/LOADING.md describes requests, answers, limits and recordings in full.
 
     Designed, not implemented yet.
 
-    Note: designed in docs/DECISIONS.md ("no browser layer; the engine's loader asks the host"), not implemented yet.
-
-    See: https://daftscientist.github.io/margen/status.html
-    See: https://github.com/Daftscientist/margen/blob/main/docs/DECISIONS.md#2026-12-21-no-browser-layer-the-engines-loader-asks-the-host-and-browsing-is-hooks-supersedes-the-browser-group-and-browser-layer-entries
+    See: https://daftscientist.github.io/margen/python/reference/Load.html
+    See: https://github.com/Daftscientist/margen/blob/main/docs/LOADING.md
     """
     def __init__(self, hook: Callable[[LoadRequest], LoadResponse], *, cors: bool = True, csp: bool = True) -> None:
-        """Makes the loading engine with your hook, to put in a window's `engines`. The hook is called once per request, on the
-        thread whose call caused the request, with the URL, the kind of resource (`style`, `font`, `image`, ...) and the
-        request headers. It returns the response: a status, a content type, headers and the body; or a response with `error`
-        set to fail the request as a network error would.
+        """Makes the engine from your function, the hook. It gets a request, with the address and the kind of file, and gives back
+        the file with its status and type. It runs while the program waits for the page, on the thread that waits, and never while
+        the engine is busy. So a hook may use the window.
 
-        The options turn the browser's checks off: `cors: false` accepts cross-origin fonts and other resources that a browser
-        would refuse without an `Access-Control-Allow-Origin` header, and `csp: false` ignores the page's
-        Content-Security-Policy. Both are on by default, so a page renders as a browser would render it.
+        An error in a hook fails that one file, and the page goes on without it. A page may use 32 MiB for one answer, 256 MiB in
+        all and 2000 requests. One request may take 30 seconds and the page 120. You can change every limit.
+
+        The checks of a browser are on, for fonts and pictures of other sites (CORS) and for the page's own
+        Content-Security-Policy. You can turn each off.
 
         Designed, not implemented yet.
 
-        Note: the hook answers synchronously for now. Asynchronous hooks (an `async def` in Python, a function returning a promise in Bun, a future in Rust) are planned with the completions of docs/BINDINGS.md section 14, which bring back every promise-shaped member. Call `window.loaded()` to wait until every response has been applied before you read styles, geometry or output.
-
-        Note: in C the hook writes its answer into `out`, which the engine has filled with the defaults. Strings and byte slices you put there only need to stay valid until the hook returns: the engine copies them.
-
-        Note: an exception or panic inside the hook fails that request; it never reaches the engine.
-
-        Returns: a `Load` engine.
+        Returns: the engine, for the window's `engines`.
 
         Example:
         ```python
         from pathlib import Path
+
         from margen import Load, Window
+        from margen.cssstyle import Style
+        from margen.loader import Response
 
-        root = Path("site").resolve()
 
-        def serve_files(request):
-            # Serve only files under ./site, and refuse everything else.
-            if not request["url"].startswith("https://example.com/"):
-                return {"error": "only example.com is served"}
-            path = (root / request["url"].removeprefix("https://example.com/")).resolve()
-            if root not in path.parents or not path.is_file():
-                return {"status": 404}
-            return {"body": path.read_bytes(), "content_type": "text/css" if path.suffix == ".css" else ""}
+        def answer(request):
+            if request.url == "https://example.com/app.css":
+                return Response(200, {"Content-Type": "text/css"}, Path("site/app.css").read_bytes())
+            return Response(404)
 
-        window = Window(html=html, base_url="https://example.com/", engines=[Load(serve_files)])
+
+        html = "<link rel=stylesheet href=app.css><h1>Hello</h1>"
+        window = Window(html=html, base_url="https://example.com/", engines=[Style(), Load(answer)])
         window.loaded()
         ```
 
-        See: https://daftscientist.github.io/margen/status.html
+        See: https://daftscientist.github.io/margen/python/reference/Load.html#constructor
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -2735,7 +2726,7 @@ class Window(EventTarget):
 
     Designed, not implemented yet.
 
-    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because it lists only what the bindings declare.
+    Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet: `requestAnimationFrame`, `pointer` and `key`. The site leaves them out, because it lists only what the bindings declare.
 
     Example:
     ```python
@@ -2759,8 +2750,8 @@ class Window(EventTarget):
     def __init__(self, *, html: str | None = None, url: str | None = None, content_type: str = "text/html", base_url: str | None = None, width: int = 1280, height: int = 720, device_pixel_ratio: float = 1, media_type: MediaType = "screen", color_scheme: ColorScheme = "light", fonts: Sequence[FontSource] | None = None, user_style_sheets: Sequence[str] = (), engines: Sequence[Engine] = ()) -> None:
         """Opens a page: your HTML, the size of the window, and the engines to run on it.
 
-        Every setting has a value when you leave it out, so some HTML is enough. Nothing outside the window is touched: style
-        sheets and pictures named by an address are not fetched, and scripts never run.
+        Every setting has a value when you leave it out, so some HTML is enough. Style sheets, fonts and pictures named by an
+        address are left out unless `engines` has a `Load`, which asks your code for them. Scripts never run.
 
         Designed, not implemented yet.
 
@@ -3022,22 +3013,17 @@ class Window(EventTarget):
         """
         ...
     def loaded(self) -> None:
-        """Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
-        `@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
-        so you see the finished page. A request the page makes later, after a change you make, needs another call.
+        """Loads the page: waits until every style sheet, font and picture it asked for has arrived or failed. Your hook is called
+        meanwhile, on the thread that waits. The page's `load` event has then fired. A file that fails does not stop the others.
+        Call it again after a change that needs another file, such as a picture you added.
 
         Designed, not implemented yet.
 
-        Note: without a `Load` engine there is nothing to wait for, and it returns at once.
+        Note: without a `Load` engine there is nothing to wait for.
 
-        Note: it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes with the promise support of docs/BINDINGS.md section 14.
+        Raises: `margen.InvalidStateError` when a hook calls it, a listener of an event that loading fires, or a batch; `margen.DOMTimeoutError` for a page that never stops asking.
 
-        Example:
-        ```python
-        window.loaded()
-        ```
-
-        See: https://daftscientist.github.io/margen/python/reference/Window.html
+        See: https://daftscientist.github.io/margen/python/reference/Window.html#loaded
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...

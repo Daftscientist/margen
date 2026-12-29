@@ -120,9 +120,17 @@ static inline bool NODELETE pageIsBeingDismissed(Document& document)
     return host && host->pageIsBeingDismissed();
 }
 
+// Images load for a page that is rendered, and for a document whose owner loads it without a host.
+static inline bool loadsImages(const Document& document)
+{
+    return document.hasLivingRenderTree() || document.loadsWithoutHost();
+}
+
 // https://html.spec.whatwg.org/multipage/images.html#updating-the-image-data:list-of-available-images
 static bool canReuseFromListOfAvailableImages(const CachedResourceRequest& request, Document& document)
 {
+    if (!document.host())
+        return false;
     RefPtr resource = MemoryCache::singleton().resourceForRequest(request.resourceRequest(), document.host()->sessionID());
     if (!resource || resource->stillNeedsLoad() || resource->isPreloaded())
         return false;
@@ -203,7 +211,7 @@ void ImageLoader::updateFromElement(RelevantMutation relevantMutation)
     // down the raw HTML parsing case by loading images we don't intend to display.
     Ref element = this->element();
     Ref document = element->document();
-    if (!document->hasLivingRenderTree())
+    if (!loadsImages(document))
         return;
 
     auto attr = element->imageSourceURL();
@@ -501,8 +509,12 @@ void ImageLoader::updatedHasPendingEvent()
             m_protectedElement = element();
     } else {
         ASSERT(!m_derefElementTimer.isActive());
-        m_derefElementTimer.startOneShot(0_s);
-    }   
+        // No run loop fires the timers of a document without a host: its owner lets go of the element.
+        if (document().hasOwnResourceRequester() && m_protectedElement)
+            document().releaseElementAfterLoadEvents(m_protectedElement.releaseNonNull());
+        else
+            m_derefElementTimer.startOneShot(0_s);
+    }
 }
 
 void ImageLoader::timerFired()
@@ -535,7 +547,7 @@ void ImageLoader::dispatchPendingBeforeLoadEvent()
         return;
     if (!m_image)
         return;
-    if (!element().document().hasLivingRenderTree())
+    if (!loadsImages(element().document()))
         return;
     m_hasPendingBeforeLoadEvent = false;
     if (!element().isConnected())
@@ -551,7 +563,7 @@ void ImageLoader::dispatchPendingLoadEvent()
         return;
     m_hasPendingLoadEvent = false;
     Ref protectedElement = element();
-    if (protectedElement->document().hasLivingRenderTree())
+    if (loadsImages(protectedElement->document()))
         dispatchLoadEvent();
 
     // Only consider updating the protection ref-count of the Element immediately before returning
@@ -566,7 +578,7 @@ void ImageLoader::dispatchPendingErrorEvent()
     m_hasPendingErrorEvent = false;
     loadEventSender().cancelEvent(*this, eventNames().errorEvent);
     Ref protectedElement = element();
-    if (protectedElement->document().hasLivingRenderTree())
+    if (loadsImages(protectedElement->document()))
         protectedElement->dispatchEvent(Event::create(eventNames().errorEvent, Event::CanBubble::No, Event::IsCancelable::No));
 
     // Only consider updating the protection ref-count of the Element immediately before returning
@@ -579,10 +591,19 @@ void ImageLoader::dispatchPendingLoadEvents(Page* page)
     loadEventSender().dispatchPendingEvents(page);
 }
 
+bool ImageLoader::dispatchPendingLoadEvents(Document& document)
+{
+    return loadEventSender().dispatchPendingEvents(document);
+}
+
 void ImageLoader::elementDidMoveToNewDocument(Document& oldDocument)
 {
     clearFailedLoadURL();
     clearImage();
+    if (oldDocument.hasOwnResourceRequester() && m_derefElementTimer.isActive() && m_protectedElement) {
+        m_derefElementTimer.stop();
+        oldDocument.releaseElementAfterLoadEvents(m_protectedElement.releaseNonNull());
+    }
     resetLazyImageLoading(oldDocument);
 }
 

@@ -666,6 +666,8 @@ dependencies = [
  "cc",
  "cssstyle",
  "domtree",
+ "imgcodec",
+ "loader",
  "margen-abi",
  "margen-build",
  "margen-platform",

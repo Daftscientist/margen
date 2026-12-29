@@ -5,19 +5,13 @@
 // asked for. The document is an ordinary WebCore document with no host (no page or frame): it is parsed by the markup
 // layer markdom registers, styled by the style layer cssstyle registers, for the environment this file gives it, laid
 // out by the layout engine the crate's Rust side registers (src/layout.rs), and animated by the animation layer animtimeline
-// registers, on the clock this file keeps.
+// registers, on the clock this file keeps. window_loading.cpp has what a window with the Load engine does besides.
 #include "config.h"
 
-// The C functions of cssstyle and animtimeline take the engine's Node as their handle (margen/domtree.h).
-namespace WebCore {
-class Node;
-}
-#define MARGEN_DOMTREE_HANDLE_TYPES
-typedef WebCore::Node margen_dom_node;
-#include <margen/animtimeline.h>
-#include <margen/cssstyle.h>
+#include <margen/window.h>
+#include "window_state.h"
 
-#include <margen/margen.h>
+#include <margen/animtimeline.h>
 
 #include "CSSComputedStyleDeclaration.h"
 #include "Document.h"
@@ -39,20 +33,6 @@ typedef WebCore::Node margen_dom_node;
 using namespace WebCore;
 using margen::glue::fromC;
 using margen::glue::setLastError;
-
-struct margen_window {
-    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(margen_window);
-
-    unsigned references { 1 };
-    Ref<Document> document;
-    bool style { false };
-    bool layout { false };
-    bool animations { false };
-    // The window's clock, in milliseconds. Only margen_window_advance moves it.
-    double time { 0 };
-    bool isAdvancing { false };
-    margen_cssstyle_environment_values environment { };
-};
 
 namespace {
 
@@ -126,6 +106,9 @@ void margen_window_init_default(margen_window_init* out)
     out->width = 1280;
     out->height = 720;
     out->device_pixel_ratio = 1;
+    out->load_cors = true;
+    out->load_csp = true;
+    margen::setDefaultLimits(out->load_limits);
 }
 
 margen_status margen_window_new(const margen_window_init* init, margen_window** result)
@@ -150,6 +133,7 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     bool style = false;
     bool layout = false;
     bool animations = false;
+    bool load = false;
     if (values.engine_count && !values.engines)
         return margen::glue::nullArgument("engines");
     for (size_t i = 0; i < values.engine_count; ++i) {
@@ -163,12 +147,17 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
         case MARGEN_ENGINE_ANIMATIONS:
             animations = true;
             break;
+        case MARGEN_ENGINE_LOAD:
+            load = true;
+            break;
         default:
             return margen::glue::typeError("engines holds a value that is not a margen_engine");
         }
     }
     if (layout && !style)
         return notSupported("Layout needs Style: add MARGEN_ENGINE_STYLE to engines"_s);
+    if (load && !values.load_hook)
+        return margen::glue::typeError("Load needs a hook that answers the page's requests: set margen_window_init.load_hook (margen_load_hook_new)");
 
     if (animations && !style)
         return notSupported("Animations needs Style: add MARGEN_ENGINE_STYLE to engines"_s);
@@ -210,7 +199,12 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     // Parsed as a browser parses a page, with no script engine: <script> elements and event handler attributes stay in
     // the tree, inert, for the program to read, and <template shadowrootmode> makes a shadow tree. Without content the
     // document stays empty, to be built with the DOM.
-    if (values.html.data)
+    std::unique_ptr<margen::WindowLoading> loading;
+    if (load)
+        loading = margen::startLoading(*document, values);
+    if (values.html.data && load)
+        margen::parseLoadingDocument(*document, fromC(values.html));
+    else if (values.html.data)
         document->setMarkupUnsafe(fromC(values.html), DefaultParserContentPolicy);
 
     // Geometry comes from the layout engine margen_init registered, for a window that asked for it. Without it the geometry
@@ -219,11 +213,13 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     if (layout && animations)
         margen_animtimeline_set_keeps_layout(document.get(), 1);
 
-    // The first frame, at time 0: the animations the style sheets ask for start here.
-    if (animations)
+    // The first frame, at time 0: the animations the style sheets ask for start here. A page with sheets on their way has it
+    // when they have arrived (window_loading.cpp): a style without them would be one to make a transition from.
+    bool hasFirstFrame = animations && document->haveStylesheetsLoaded();
+    if (hasFirstFrame)
         margen_animtimeline_update(document.get(), 0);
 
-    *result = new margen_window { .references = 1, .document = document.releaseNonNull(), .style = style, .layout = layout, .animations = animations, .environment = environment };
+    *result = new margen_window { .references = 1, .document = document.releaseNonNull(), .style = style, .layout = layout, .animations = animations, .hasFirstFrame = hasFirstFrame, .environment = environment, .loading = WTF::move(loading) };
     return MARGEN_OK;
 }
 
@@ -246,6 +242,9 @@ void margen_window_release(margen_window* self)
     // call from now on.
     if (self->layout)
         margen_dom_set_document_layout(self->document.ptr(), MARGEN_DOM_LAYOUT_PER_CALL);
+    self->document->setHostlessWindowEventTarget(nullptr);
+    if (self->loading)
+        margen::stopLoading(self->document, std::exchange(self->loading, nullptr));
     delete self;
 }
 
@@ -290,7 +289,17 @@ bool margen_window_has_engine(margen_window* self, margen_engine engine)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_window_has_engine, self, engine);
     MARGEN_ASSERT_DOCUMENT_THREAD();
-    return (engine == MARGEN_ENGINE_STYLE && self->style) || (engine == MARGEN_ENGINE_LAYOUT && self->layout) || (engine == MARGEN_ENGINE_ANIMATIONS && self->animations);
+    switch (engine) {
+    case MARGEN_ENGINE_STYLE:
+        return self->style;
+    case MARGEN_ENGINE_LAYOUT:
+        return self->layout;
+    case MARGEN_ENGINE_ANIMATIONS:
+        return self->animations;
+    case MARGEN_ENGINE_LOAD:
+        return !!self->loading;
+    }
+    return false;
 }
 
 margen_status margen_window_get_computed_style(margen_window* self, margen_element* element, margen_str pseudoElement, margen_css_style_declaration** result)
@@ -337,6 +346,7 @@ margen_status margen_window_advance(margen_window* self, double milliseconds)
     // The listeners the step runs may release the window.
     margen_window_retain(self);
     self->isAdvancing = true;
+    self->hasFirstFrame = true;
     // First a frame at the current time: what the program did since the last one happened then, so the transitions and
     // animations it asked for start there and not at the end of this step.
     margen_animtimeline_update(self->document.ptr(), self->time);
