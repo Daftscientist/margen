@@ -26,6 +26,7 @@
 #include "SVGParserUtilities.h"
 #include <wtf/MathExtras.h>
 #include <wtf/TZoneMallocInlines.h>
+#include <wtf/dtoa.h>
 #include <wtf/text/FastCharacterComparison.h>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringConcatenateNumbers.h>
@@ -123,6 +124,20 @@ template<typename CharacterType> static inline SVGAngleValue::Type NODELETE pars
     return SVGAngleValue::SVG_ANGLETYPE_UNKNOWN;
 }
 
+// parseNumber() refuses a number that is more than a float holds, and by rounding also the largest float as valueAsString()
+// writes it. As an angle such a number is the largest one, as in CSS.
+template<typename CharacterType> static std::optional<float> parseNumberTooLargeForFloat(StringParsingBuffer<CharacterType>& buffer)
+{
+    size_t length = 0;
+    double value = parseDouble(buffer.span(), length);
+    // The largest float has six digits when it is written, so it can come back a little smaller.
+    constexpr double almostLargestFloat = std::numeric_limits<float>::max() * (1 - 1e-5);
+    if (!length || std::abs(value) < almostLargestFloat)
+        return std::nullopt;
+    buffer += length;
+    return finiteAngle(value);
+}
+
 ExceptionOr<void> SVGAngleValue::setValueAsString(const String& value)
 {
     if (value.isEmpty()) {
@@ -131,7 +146,12 @@ ExceptionOr<void> SVGAngleValue::setValueAsString(const String& value)
     }
 
     return readCharactersForParsing(value, [&](auto buffer) -> ExceptionOr<void> {
+        auto start = buffer;
         auto valueInSpecifiedUnits = parseNumber(buffer, SuffixSkippingPolicy::DontSkip);
+        if (!valueInSpecifiedUnits) {
+            buffer = start;
+            valueInSpecifiedUnits = parseNumberTooLargeForFloat(buffer);
+        }
         if (!valueInSpecifiedUnits)
             return Exception { ExceptionCode::SyntaxError };
 

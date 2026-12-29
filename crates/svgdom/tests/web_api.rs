@@ -282,6 +282,14 @@ fn an_angle_stays_finite_and_reads_like_css() {
     assert_eq!(angle.value(), f32::MAX);
     angle.convert_to_specified_units(SvgAngle::SVG_ANGLETYPE_DEG).unwrap();
     assert_eq!(angle.value_in_specified_units(), f32::MAX);
+    // What it writes, it reads.
+    let largest = angle.value_as_string();
+    angle.set_value_as_string("0").unwrap();
+    angle.set_value_as_string(&largest).unwrap();
+    assert_eq!((angle.unit_type(), angle.value_as_string()), (SvgAngle::SVG_ANGLETYPE_DEG, largest));
+    angle.set_value_as_string("-1e99rad").unwrap();
+    assert_eq!(angle.value_in_specified_units(), -f32::MAX);
+    assert_eq!(angle.set_value_as_string("1e99miles").unwrap_err().name, "SyntaxError");
     for (value, text) in [(90.5, "90.5"), (1e-7, "0"), (-0.0, "0")] {
         angle.new_value_specified_units(SvgAngle::SVG_ANGLETYPE_UNSPECIFIED, value).unwrap();
         assert_eq!(angle.value_as_string(), text);

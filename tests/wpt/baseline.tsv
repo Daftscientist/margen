@@ -33022,7 +33022,7 @@ svg/styling/render/transform-box.svg	PASS
 svg/styling/render/transform-origin.svg	PASS
 svg/styling/render/transform.svg	PASS
 svg/styling/stroke-color-inherit-link-visited.svg	PASS
-svg/styling/text-overflow-presentation-attribute-foreignobject.html	FAIL
+svg/styling/text-overflow-presentation-attribute-foreignobject.html	PASS
 svg/styling/use-element-animations.html	PASS
 svg/styling/use-element-non-rendered-has-selector.html	PASS
 svg/styling/use-element-non-rendered-sibling-selector.html	PASS
