@@ -27,7 +27,7 @@ cargo run -p html-to-png -- page.html page.png --width 800 --height 600
 
 | File | What it does |
 |---|---|
-| [src/lib.rs](src/lib.rs) | `render(html, &options)` gives a `Picture`; `display_list` stops before the pixels; `use_fonts_from` was written to pick the font files and changes nothing today (see [Using it](#using-it)) |
+| [src/lib.rs](src/lib.rs) | `render(html, &options)` gives a `Picture`; `display_list` stops before the pixels; `fonts_from(directory)` gives the fonts of a directory, to render with instead of the bundled ones |
 | [src/scene.rs](src/scene.rs) | Walks the document once and fills `boxpaint`'s box tree from the DOM (the tree), `cssstyle` (computed values, as text) and `boxlayout` (boxes and line fragments); keeps the characters and font of each run of text |
 | [src/style.rs](src/style.rs) | Reads computed values: colours in any colour space, lengths, border styles, font family lists |
 | [src/record.rs](src/record.rs) | Makes each of `boxpaint`'s commands a call on a `paintlist` graphics context |
@@ -42,11 +42,11 @@ html-to-png [options] <page.html> <picture.png>
   --width <pixels>     viewport width in CSS pixels (default 800)
   --height <pixels>    viewport height in CSS pixels (default 600)
   --scale <number>     device pixels per CSS pixel (default 1)
-  --fonts <directory>  has no effect today (see below)
+  --fonts <directory>  draw text with the font files in this directory instead of the bundled fonts
   --transparent        leave the pixels the page does not paint transparent (default: white)
 ```
 
-Text is drawn with the [bundled fonts](../../docs/FONTS.md), so a page looks the same on every machine. `--fonts` was made for choosing other font files, but the font backend no longer reads the setting it writes, so it changes nothing yet.
+Text is drawn with the [bundled fonts](../../docs/FONTS.md), so a page looks the same on every machine. With `--fonts` it is drawn with the `.ttf`, `.otf`, `.ttc` and `.otc` files in the directory and its subdirectories, and with nothing else: text in a family that is not there gets one of the fonts that are.
 
 The picture shows the viewport: the top of the page, as wide and as tall as asked. The program reads one file; style sheets must be in the page (`<style>` or `style` attributes), since nothing is fetched. Anything the page uses that is not painted yet is listed on standard error, so a picture that differs from a browser's says why.
 
@@ -56,6 +56,10 @@ As a library:
 let page = "<!DOCTYPE html><h1 style='color: teal'>Hello</h1><p>From HTML to pixels.</p>";
 let picture = html_to_png::render(page, &html_to_png::Options::default())?;
 std::fs::write("hello.png", picture.to_png())?;
+
+// The same with other fonts:
+let fonts = html_to_png::fonts_from("my-fonts".as_ref())?;
+let picture = fonts.run(|| html_to_png::render(page, &html_to_png::Options::default()))?;
 ```
 
 ## What works
@@ -100,9 +104,9 @@ scripts/margen-build html-to-png      # or on GitHub's runners
 | [article](tests/pages/article.html) | A small real page in Poppins: header, floated note, link, quote, footer |
 | [fonts](tests/pages/fonts.html) | Sizes, weights, a fallback family, two fonts on one line |
 
-[tests/cli.rs](tests/cli.rs) runs the program itself: the file it writes for a page decodes to the reference picture, and failures and notes go to standard error.
+[tests/cli.rs](tests/cli.rs) runs the program itself: the file it writes for a page decodes to the reference picture, `--fonts` draws with the fonts of the directory, and failures and notes go to standard error.
 
-When a page test fails it prints the picture it painted, as a PNG file in hexadecimal, because the remote builder only sends logs back; the top of [tests/pages.rs](tests/pages.rs) says how to turn that into a file, to look at it or to keep it as the new reference.
+When a page test fails it prints the picture it painted, as a PNG file in hexadecimal, because a remote build only sends logs back; the top of [tests/pages.rs](tests/pages.rs) says how to turn that into a file, to look at it or to keep it as the new reference.
 
 The pages were also opened in Chrome 400 pixels wide and compared by eye and by pixel when the references were made: every box is in the same place. The differences are where CSS leaves the choice to the engine (the pattern of dashes and dots, the shades of `groove` and `inset` borders) and in the smoothing of glyph edges.
 

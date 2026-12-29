@@ -10,10 +10,10 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 use textshape::{Family, FontCascade, FontDescription};
 
-/// Point fontconfig at a configuration that lists only Ahem, before the first font lookup of the test process (the
-/// font cache reads the configuration once, when it is created).
+/// A cascade in Ahem, which is one of the bundled fonts. The fontconfig configuration written here is from the time when
+/// textshape asked fontconfig for fonts; nothing reads it any more.
 fn ahem(size: f32) -> FontCascade {
-    // The Skia font backend, which finds fonts through fontconfig.
+    // The Skia font backend, on the bundled fonts.
     textshape::install();
     static CONFIG: OnceLock<PathBuf> = OnceLock::new();
     CONFIG.get_or_init(|| {
