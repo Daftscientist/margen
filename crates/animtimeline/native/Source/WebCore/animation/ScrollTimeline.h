@@ -138,7 +138,8 @@ private:
     ProgressResolutionData computeProgressResolutionData() const;
 #endif
     CurrentTimeData computeCurrentTimeData() const;
-    void cacheCurrentTime();
+    // Reads where the source is scrolled to; whether that changed what the ranges of the animations stand for.
+    virtual bool cacheCurrentTime();
 
     WeakStyleable m_source;
     ScrollAxis m_axis { ScrollAxis::Block };

@@ -33,11 +33,12 @@
 namespace WebCore {
 
 struct OptionalEffectTiming {
-    Markable<double> delay;
-    Markable<double> endDelay;
+    // The numbers are not Markable<double>s, whose empty value is NaN: a NaN that was given has to be refused, not to read as "not given".
+    std::optional<double> delay;
+    std::optional<double> endDelay;
     OptionalFillMode fill;
-    Markable<double> iterationStart;
-    std::optional<double> iterations; // This value cannot be a Markable<double> since we need to check for a NaN value.
+    std::optional<double> iterationStart;
+    std::optional<double> iterations;
     std::optional<Variant<double, String>> duration;
     OptionalPlaybackDirection direction;
     String easing;

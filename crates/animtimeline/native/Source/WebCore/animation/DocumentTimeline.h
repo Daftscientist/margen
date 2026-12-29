@@ -91,6 +91,7 @@ public:
     // (AnimationTimelinesController::updateAnimationsAndSendEventsFromHost).
     void scheduleAnimationResolution();
     bool animationResolutionIsScheduled() const { return m_animationResolutionScheduled; }
+    bool hasPendingAnimationEvents() const { return !m_pendingAnimationEvents.isEmpty(); }
 
 private:
     DocumentTimeline(Document&, Seconds);
