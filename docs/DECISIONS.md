@@ -2652,3 +2652,18 @@ Considered for Bun:
 - Claiming `HTMLMetaCharsetParser` for `markdom` and registering it with the decoder. Rejected: the crate would need the text decoder of the loader, for an answer that 300 lines of tested Rust give without it.
 - Returning the engine's rule objects to Rust. Rejected: they belong to the engine thread, and every field would need a call.
 - Adding properties of newer drafts to the parser alone, so that their parsing tests pass. Rejected: a property that parses and does nothing makes `@supports` lie to the page. Each needs its place in the style and a use; [the groups of CSS parsing](plans/gaps/script-css-parsing.md) say which.
+
+## 2026-12-29: What the render tree does not do, and why (rendertree-complete)
+
+**Problem.** `rendertree` was called done, and its README, the list of stubs and its plan still named limits. Every one was looked at ([plans/rendertree-complete.md](plans/rendertree-complete.md)). These are the choices behind the ones that are not repairs.
+
+**Decision.**
+
+- **A renderer is the place of its results.** The lines of a block, the items of a flex box, the size of the scrollable content, the borders a table collapsed and the shape of an SVG element stay in the renderer. Layout makes them, and hit tests, selection, painting and the dump read them there. A second object for each would cost memory for every box and a lookup for every read, and no crate would lose a dependency: `rendertree` links without `boxlayout` as it is.
+- **A tree without a stage answers "none", and a tree that lost its stage stops.** With no layout engine ever installed there are no sizes, scroll positions or lines, so the operations that would update them do nothing. After an engine was installed and taken away, its results are still in the renderers and nobody can keep them right, so a change stops the program with a message. A program that takes its layout engine away drops the tree first.
+- **A tree with no stage tells nobody about its changes.** There is nobody to tell. That is not a limit to remove.
+- **The options of a `<select>` are measured in the tree.** The crate has the fonts for it, and it needs no layout.
+
+**Alternatives.**
+
+- Moving all results into one object of the layout stage. Rejected for the reasons in the first point. It was the plan while the crates did not exist yet, to cut the includes; the crates cut them without it.
