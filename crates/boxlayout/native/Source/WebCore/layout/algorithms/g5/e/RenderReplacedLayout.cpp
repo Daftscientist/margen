@@ -162,6 +162,10 @@ static FloatSize computeIntrinsicSizeForRenderer(const RenderReplaced& replacedR
     }
 
     if (CheckedPtr renderImage = dynamicDowncast<RenderImage>(replacedRenderer)) {
+        if (auto svg = renderImage->dimensionsOfUndrawnSVG()) {
+            svg->size.scale(replacedRenderer.style().usedZoom() * renderImage->imageDevicePixelRatio());
+            return replacedRenderer.isHorizontalWritingMode() ? svg->size : svg->size.transposedSize();
+        }
         auto intrinsicSize = FloatSize { renderImage->intrinsicLogicalWidth(), renderImage->intrinsicLogicalHeight() };
         // Our intrinsicSize is empty if we're rendering generated images with relative width/height. Figure out the right intrinsic size to use.
         if (intrinsicSize.isEmpty() && (renderImage->imageResource().imageHasRelativeWidth() || renderImage->imageResource().imageHasRelativeHeight())) {
@@ -320,9 +324,15 @@ static inline LayoutUnit NODELETE resolveWidthForRatio(LayoutUnit borderAndPaddi
     return LayoutUnit(logicalHeight * aspectRatio);
 }
 
-static inline bool NODELETE hasIntrinsicSize(const RenderReplaced* svgRoot, bool hasIntrinsicWidth, bool hasIntrinsicHeight)
+static bool isUndrawnSVG(const RenderReplaced& renderer)
 {
-    return (hasIntrinsicWidth && hasIntrinsicHeight) || ((hasIntrinsicWidth || hasIntrinsicHeight) && svgRoot);
+    CheckedPtr renderImage = dynamicDowncast<RenderImage>(renderer);
+    return renderImage && renderImage->dimensionsOfUndrawnSVG();
+}
+
+static inline bool hasIntrinsicSize(const RenderReplaced& renderer, const RenderReplaced* svgRoot, bool hasIntrinsicWidth, bool hasIntrinsicHeight)
+{
+    return (hasIntrinsicWidth && hasIntrinsicHeight) || ((hasIntrinsicWidth || hasIntrinsicHeight) && (svgRoot || isUndrawnSVG(renderer)));
 }
 
 LayoutUnit RenderReplaced::computeReplacedLogicalWidthImplementation(IsComputingIntrinsicSize isComputingIntrinsicSize) const
@@ -346,7 +356,7 @@ LayoutUnit RenderReplaced::computeReplacedLogicalWidthImplementation(IsComputing
         // For flex or grid items where the logical height has been overriden then we should use that size to compute the replaced width as long as the flex or
         // grid item has an intrinsic size. It is possible (indeed, common) for an SVG graphic to have an intrinsic aspect ratio but not to have an intrinsic
         // width or height. There are also elements with intrinsic sizes but without intrinsic ratio (like an iframe).
-        if (auto overridingLogicalHeight = (!intrinsicRatio.isEmpty() && (isFlexItem() || isGridItem()) && hasIntrinsicSize(embeddedSVGRoot(), hasIntrinsicWidth, hasIntrinsicHeight) ? this->overridingBorderBoxLogicalHeight() : std::nullopt))
+        if (auto overridingLogicalHeight = (!intrinsicRatio.isEmpty() && (isFlexItem() || isGridItem()) && hasIntrinsicSize(*this, embeddedSVGRoot(), hasIntrinsicWidth, hasIntrinsicHeight) ? this->overridingBorderBoxLogicalHeight() : std::nullopt))
             return computeReplacedLogicalWidthRespectingMinMaxWidth(contentBoxLogicalHeight(*overridingLogicalHeight) * intrinsicRatio.aspectRatioDouble(), isComputingIntrinsicSize);
 
         // If 'height' and 'width' both have computed values of 'auto' and the element also has an intrinsic width, then that intrinsic width is the used value of 'width'.
@@ -439,11 +449,16 @@ LayoutUnit RenderReplaced::computeReplacedLogicalHeightImplementation(std::optio
     bool hasIntrinsicHeight = constrainedSize.height() > 0 || shouldApplySizeContainment();
 
     // See computeReplacedLogicalHeight() for a similar check for heights.
-    if (auto overridinglogicalWidth = (!intrinsicRatio.isEmpty() && (isFlexItem() || isGridItem()) && hasIntrinsicSize(embeddedSVGRoot(), hasIntrinsicWidth, hasIntrinsicHeight) ? overridingBorderBoxLogicalWidth() : std::nullopt))
+    if (auto overridinglogicalWidth = (!intrinsicRatio.isEmpty() && (isFlexItem() || isGridItem()) && hasIntrinsicSize(*this, embeddedSVGRoot(), hasIntrinsicWidth, hasIntrinsicHeight) ? overridingBorderBoxLogicalWidth() : std::nullopt))
         return computeReplacedLogicalHeightRespectingMinMaxHeight(contentBoxLogicalWidth(*overridinglogicalWidth) * intrinsicRatio.transposedSize().aspectRatioDouble());
 
     // If 'height' and 'width' both have computed values of 'auto' and the element also has an intrinsic height, then that intrinsic height is the used value of 'height'.
-    if (widthIsAuto && hasIntrinsicHeight)
+    // Margen: a ratio given with 'aspect-ratio' (without 'auto') wins over the image's own. Its intrinsic width stays, and the height below
+    // follows from it. WebKit kept both intrinsic sizes, unless a minimum or maximum size had already applied the ratio.
+    // An image that did not load keeps the size of its icon and alternative text.
+    CheckedPtr renderImage = dynamicDowncast<RenderImage>(*this);
+    bool heightFollowsFromWidth = style().aspectRatio().isRatio() && hasIntrinsicWidth && !intrinsicRatio.isEmpty() && !(renderImage && renderImage->shouldDisplayBrokenImageIcon());
+    if (widthIsAuto && hasIntrinsicHeight && !heightFollowsFromWidth)
         return computeReplacedLogicalHeightRespectingMinMaxHeight(constrainedSize.height());
 
     // Otherwise, if 'height' has a computed value of 'auto', and the element has an intrinsic ratio then the used value of 'height' is:
