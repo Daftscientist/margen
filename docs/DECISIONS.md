@@ -2757,3 +2757,22 @@ Considered for Bun:
 **What it costs once.** An image is named after the hash of its Dockerfile, and so are the compiler caches of the crates and the bindings. The files changed, so every image is built again and these two caches start empty. The compiler caches of the engine, the sanitizers and the fuzzers are not named after the image and stay.
 
 **What did not change.** The remote build workflow runs the scripts of the commit it builds, so branches that still have `.depot/` build as before.
+
+## 2026-12-29: the system libraries of a release (release-libraries)
+
+**Context.** Since `libmargen` contains layout and text it links nine libraries of Ubuntu 24.04, and those need eight more. The release listed six of the seventeen with a licence, so packing the wheel stopped.
+
+**Decided.**
+
+- **All seventeen stay, as Ubuntu builds them.** The nine that `libmargen` calls are used by the engine. The other eight come in through how Ubuntu builds those nine:
+  - brotli and zlib unpack compressed fonts and images, and libsharpyuv converts the colours of WebP images. Graphite2 places the letters of fonts that carry Graphite rules, which a page can bring as a web font. Dropping one of these would drop something a page can use.
+  - GLib with PCRE2 (through HarfBuzz), bzip2 (through FreeType) and xz (through libxml2) do nothing for a page. No build option of Margen leaves them out, because Margen does not build HarfBuzz, FreeType or libxml2. They are small: together about 2.3 MB of the libraries' 45 MB.
+- **The licence in `release.json` is the one of the code in the library's file**, read from the licence file of the packed version. Tools, tests and build scripts of the same source package do not count. Where the licence gives a choice, the list has the whole choice: FreeType is `FTL OR GPL-2.0-or-later`, Graphite2 is `LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later`. Code without an SPDX name of its own has a `LicenseRef-`, and its text is in the notices.
+- **xz is not `0BSD` here.** That is the licence of version 5.6. Ubuntu 24.04 ships 5.4.5, whose library is in the public domain.
+- **The notices are Ubuntu's copyright files, plus the licence files of ICU and FreeType.** Ubuntu's file for ICU leaves out the licences of the dictionaries and gives another licence for the rest, and its file for FreeType leaves out the choice.
+- **The check before a merge does not build the engine.** It runs the crates' build scripts with a stand-in for the C++ compiler, and links an empty library against what they ask for. The check on the built library runs in the bindings' engine job and in the release.
+
+**Alternatives.**
+
+- Build HarfBuzz, FreeType and libxml2 in the release image without the parts nobody needs. Rejected: the release would then link other libraries than every test of the engine does, and Margen would have to follow their security fixes itself.
+- Link them statically into `libmargen`. Rejected: GLib is under the LGPL and must stay a file that a user can replace.

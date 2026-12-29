@@ -62,9 +62,26 @@ The crates are published after the release page, because building them downloads
 
 `THIRD_PARTY_NOTICES.md` is written by [`distribution/notices.py`](../distribution/notices.py) from Cargo's list of the crates that are compiled into the library and from [licences.tsv](licences.tsv), and a check fails when it is out of date (`python3 distribution/notices.py --check`, in the [Distribution workflow](../.github/workflows/distribution.yml)). The wheel's and the npm package's `license` is the expression that covers the library and what the package bundles.
 
-The wheel and the npm package also bundle the system libraries the engine needs (glib, ICU, libxml2, pcre2, zlib, liblzma), because a machine that installs a package should not have to install them first. Each is given a name of its own (a hash of its contents is added) so that another package's copy of the same library, loaded into the same process, is not mistaken for it. Each carries its notice: the Debian copyright file in the wheel's `licenses/system/`, and the licence in `release.json` under `bundled_libraries`, which the packager refuses to go without. The LGPL libraries among them (glib) are separate files a user can replace. What the LGPL asks of a program that gives Margen to others: [LICENSING.md](LICENSING.md).
+A lawyer has not reviewed any of this ([LICENSING.md](LICENSING.md#open-questions-for-the-legal-review)).
 
-The SDK does not bundle them: it lists them in `share/doc/margen/system-libraries.json` and the README names the Ubuntu packages, since a C or C++ program is built for one system.
+### The system libraries
+
+`libmargen` links libraries of Ubuntu 24.04: FreeType, HarfBuzz, ICU, libxml2, Expat, libpng, libjpeg-turbo, libwebp and Little CMS. These need eight more: brotli, bzip2, GLib, Graphite2, PCRE2, libsharpyuv, xz and zlib. What each is for, and its licence: [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md#system-libraries). Why none is left out: [DECISIONS.md](DECISIONS.md), "2026-12-29: the system libraries of a release".
+
+- **The wheel and the npm package carry all of them**, so that nothing has to be installed first. Each file has a name of its own (a hash of its contents is added), so that another package's copy of the same library, loaded into the same process, is not mistaken for it.
+- **The SDK and the Rust crates carry none.** The user installs them ([INSTALL.md](INSTALL.md#system-libraries)), since a C, C++ or Rust program is built for one system.
+- **Every package that carries or needs them has their notices** in a folder `system/`: the copyright file of each Ubuntu package, the licence files of ICU and FreeType themselves, and the licence texts that those files point to. `system/libraries.json` lists each library with its version, its licence and the address of its source.
+- **They are separate files that a user can replace**, GLib with its LGPL among them: put your own build in the place of the file, under the same name.
+
+The list is `bundled_libraries` in [`release.json`](../distribution/release.json). [`distribution/libraries.py`](../distribution/libraries.py) compares it with what is linked, and stops on a library that is missing from the list, or on the list and no longer linked:
+
+| Where | What it looks at | When |
+|---|---|---|
+| [Distribution workflow](../.github/workflows/distribution.yml) | The libraries that the crates' build scripts ask for. Nothing is compiled, so it takes about a minute | Every push, and pull requests from forks that change a build script |
+| [Bindings workflow](../.github/workflows/bindings.yml) | The `libmargen` it has built | Every pull request |
+| A release or a rehearsal | The `libmargen` it packs, and then the finished packages: every library in them is listed and has its notice | Every run |
+
+When a new library is linked, the check fails and names it. Read the licence file of the version Ubuntu ships, add an entry with the licence of the code that is in the library's file, run `python3 distribution/notices.py --write`, and add its package to [INSTALL.md](INSTALL.md#system-libraries) and [`docker/release.Dockerfile`](../docker/release.Dockerfile) if `libmargen` calls it itself. A test compares those two with the list.
 
 ## Platforms
 
@@ -75,7 +92,7 @@ Linux on x86-64 with glibc 2.38 or newer (the wheel is tagged `manylinux_2_38_x8
 The release workflow ([`.github/workflows/release.yml`](../.github/workflows/release.yml)) runs on a pushed version tag.
 
 1. **Tag.** `vX.Y.Z`, where `X.Y.Z` is the version in the workspace's `Cargo.toml`. The planner refuses a tag that disagrees, so the crates, the wheel and the npm packages can never carry different numbers.
-2. **Build and try.** One job on a GitHub-hosted runner ([`scripts/gha-build/release.sh`](../scripts/gha-build/release.sh)) builds `libmargen`, packs everything, then installs each package in a fresh image ([`docker/release.Dockerfile`](../docker/release.Dockerfile)) that has none of Margen's tools and none of the libraries the engine needs, and runs the conformance suite through it: `pip install` of the wheel and the Python suite, `bun install` of the npm packages and the Bun suite, the SDK with pkg-config and CMake for C and C++, and the crates against a local copy of the release page (a download, a tampered download that must be refused, and a build from source with nothing to download). The job ends by checking that every file a release publishes is there and matches `SHA256SUMS`.
+2. **Build and try.** One job on a GitHub-hosted runner ([`scripts/gha-build/release.sh`](../scripts/gha-build/release.sh)) builds `libmargen`, packs everything, then installs each package in a fresh image ([`docker/release.Dockerfile`](../docker/release.Dockerfile)) that has none of Margen's tools and none of the libraries the engine needs, and runs the conformance suite through it: `pip install` of the wheel and the Python suite, `bun install` of the npm packages and the Bun suite, the SDK with pkg-config and CMake for C and C++, and the crates against a local copy of the release page (a download, a tampered download that must be refused, and a build from source with nothing to download). The job ends by checking that every file a release publishes is there and matches `SHA256SUMS`, and that every library in the packages is listed with its licence and has its notice.
 3. **Publish**, only if a release tag was pushed and the build passed, in an environment named `release` that can require a person's approval: the GitHub release (the archives and `SHA256SUMS`), then PyPI, npm and crates.io.
 
 A tag of the form `test-vX.Y.Z` is a **rehearsal**: steps 1 and 2 and nothing else. So is a manual run of the workflow, which creates no tag, and does not publish even when it is started on a release tag.
@@ -90,7 +107,7 @@ gh workflow run release.yml --ref <branch>
 
 The run's summary has one line per step, and its `release` artifact holds the files a release would publish. The job may read the repository but not write to it, and it logs in to no registry that packages are published to.
 
-The run passes only if every step passed. The checks that need no build run in the [Distribution workflow](../.github/workflows/distribution.yml) on every push: the packaging tool's tests, and the notices file.
+The run passes only if every step passed. The checks that need no build run in the [Distribution workflow](../.github/workflows/distribution.yml) on every push: the packaging tool's tests, the notices file, and [the list of the system libraries](#the-system-libraries).
 
 ## What a release needs
 

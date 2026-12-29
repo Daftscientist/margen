@@ -55,7 +55,10 @@ card = document.create_element("div")
 card.class_list.add("card", "wide")
 assert card.get_attribute("class") == "card wide", card.get_attribute("class")
 assert window.inner_width == 800
-print("python: a window, a parsed page, an element and a class list work")
+page = margen.Window(html="<span>iii</span><span>WWW</span>", engines=[margen.Style(), margen.Layout()])
+narrow, wide = (span.get_bounding_client_rect().width for span in page.document.query_selector_all("span"))
+assert 0 < narrow < wide, (narrow, wide)
+print("python: a window, a parsed page, an element, a class list and the width of a text work")
 """, cwd=work, env={**os.environ, "MARGEN_NATIVE": "1"})   # 1: fail if the wheel's compiled module does not load
         # The suite, with its cases laid out as the test expects them (tests/ next to conformance/), importing the installed package.
         (work / "python/tests").mkdir(parents=True)
@@ -90,7 +93,7 @@ def bun(args):
         # The package finds its library through the platform package, with nothing set.
         env = {k: v for k, v in os.environ.items() if k != "MARGEN_LIBRARY"}
         run("bun", "-e", """
-import { Window, Style } from 'margen';
+import { Window, Style, Layout } from 'margen';
 const window = new Window({ html: '<article class=card><h1>Hello</h1></article>', width: 800, engines: [new Style()] });
 const document = window.document;
 if (document.firstChild.nodeName !== 'HTML') throw new Error(document.firstChild.nodeName);
@@ -98,7 +101,10 @@ const card = document.createElement('div');
 card.classList.add('card', 'wide');
 if (card.getAttribute('class') !== 'card wide') throw new Error(card.getAttribute('class'));
 if (window.innerWidth !== 800) throw new Error('width');
-console.log('bun: a window, a parsed page, an element and a class list work');
+const page = new Window({ html: '<span>iii</span><span>WWW</span>', engines: [new Style(), new Layout()] });
+const [narrow, wide] = [...page.document.querySelectorAll('span')].map((span) => span.getBoundingClientRect().width);
+if (!(0 < narrow && narrow < wide)) throw new Error(`${narrow} ${wide}`);
+console.log('bun: a window, a parsed page, an element, a class list and the width of a text work');
 """, cwd=project, env=env)
         library = next((project / "node_modules/@margen/margen-linux-x64/margen").glob("libmargen.so"))
         print(f"bun: the platform package holds {library}")
