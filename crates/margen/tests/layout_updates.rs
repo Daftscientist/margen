@@ -117,6 +117,58 @@ fn after_any_change_a_window_answers_what_a_new_window_would() {
     }
 }
 
+/// The width of a container that follows from its content is found before a percentage of it means anything. Whether the
+/// window has laid out the page before must not matter.
+#[test]
+fn percentage_padding_does_not_make_a_container_wider_with_each_change() {
+    let containers = [
+        "<div style='float: left'>BOX</div>",
+        "<div style='display: inline-block'>BOX</div>",
+        "<div style='position: absolute'>BOX</div>",
+        "<div style='width: max-content'>BOX</div>",
+        "<div style='float: left'><div>BOX</div></div>",
+        "<div style='display: inline-flex'>BOX</div>",
+        "<div style='display: inline-flex; flex-direction: column'>BOX</div>",
+        "<div style='display: inline-grid'>BOX</div>",
+        "<div style='display: inline-grid; grid-template-columns: auto auto'>BOX</div>",
+        "<div style='display: inline-block; columns: 2'>BOX</div>",
+        "<table><tr><td>BOX<td>x</table>",
+        "<table style='border-collapse: collapse'><caption>BOX</caption><tr><td>x</table>",
+        "<table><caption style='padding: 5%'>caption</caption><tr><td style='padding: 5%'>BOX</table>",
+        "<fieldset style='float: left'><legend style='padding: 5%'>legend</legend>BOX</fieldset>",
+    ];
+    let boxes = [
+        "<img style='padding: 5%; width: 100px; height: 10px'>",
+        "<input style='padding: 5%'>",
+        "<textarea style='padding: 0 5%'></textarea>",
+        "<select style='padding: 5%'><option>one</select>",
+        "<button style='padding: 5%'>push</button>",
+        "<div style='padding: 5%'>some text</div>",
+        "<div style='padding: 5%; box-sizing: border-box; width: 90px'>some text</div>",
+        "<div style='padding: calc(3px + 5%); display: inline-block'><i style='padding: 5%'>some</i> text</div>",
+        "<div style='padding: 5%; display: flex'><div style='padding: 5%'>some</div> text</div>",
+        "<table style='padding: 5%'><tr><td>some text</table>",
+    ];
+    let mut wrong = String::new();
+    for container in containers {
+        for content in boxes {
+            let html = format!("<!doctype html>{}", container.replace("BOX", &format!("{content}<b id=changed>aa</b>")));
+            let kept = window(&html, LAYOUT);
+            geometry(&kept.document());
+            for text in ["a", "aaa", "aa"] {
+                element(&kept.document(), "#changed").set_text_content(Some(text)).unwrap();
+                let new = window(&html, LAYOUT);
+                element(&new.document(), "#changed").set_text_content(Some(text)).unwrap();
+                let (kept, new) = (geometry(&kept.document()), geometry(&new.document()));
+                if kept != new {
+                    wrong += &format!("{html} with {text}\nkept:\n{kept}new:\n{new}\n");
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong}");
+}
+
 /// Pages with one change that is easy to miss: what the change moves or colours is far from it.
 #[rustfmt::skip]
 const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
@@ -345,7 +397,7 @@ fn a_select_on_a_page_that_is_laid_out_takes_many_options() {
         select.append_child(&document.create_element("option", None).unwrap()).unwrap();
     }
     let last = document.create_element("option", None).unwrap();
-    last.set_text_content(Some("a much longer option"));
+    last.set_text_content(Some("a much longer option")).unwrap();
     select.append_child(&last).unwrap();
     assert!(start.elapsed().as_secs() < 5, "{:?}", start.elapsed());
 
