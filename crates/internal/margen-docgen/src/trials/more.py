@@ -640,3 +640,23 @@ def cache_constructor(_):
     show_flag("from_cache", from_cache)
     # [example end]
     show_finished()
+
+
+def svg_path_element_set_path_data(window):
+    path = make_svg_path_element(window)
+    # [example SVGPathElement.setPathData]
+    path.set_path_data([{"type": "M", "values": [0, 0]}, {"type": "L", "values": [10, 5]}])
+    commands = path.get_path_data()
+    show_count("commands", commands)
+    # [example end]
+    show_finished()
+
+
+def svg_path_element_get_path_segment_at_length(window):
+    path = make_svg_path_element(window)
+    # [example SVGPathElement.getPathSegmentAtLength]
+    command = path.get_path_segment_at_length(25)
+    letter = command["type"]
+    show_text("letter", letter)
+    # [example end]
+    show_finished()

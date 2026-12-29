@@ -12,6 +12,7 @@
 #include <margen/common.h>
 #include <margen/dom.h>
 #include <margen/html.h>
+#include <margen/svg.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -30,6 +31,7 @@ typedef struct margen_dom_rect_read_only margen_dom_rect_read_only;
 
 typedef struct margen_caret_position_from_point_options margen_caret_position_from_point_options;
 typedef struct margen_check_visibility_options margen_check_visibility_options;
+typedef struct margen_dom_matrix_2d_init margen_dom_matrix_2d_init;
 typedef struct margen_dom_matrix_init margen_dom_matrix_init;
 typedef struct margen_dom_point_init margen_dom_point_init;
 typedef struct margen_dom_quad_init margen_dom_quad_init;
@@ -87,6 +89,37 @@ struct margen_check_visibility_options {
 };
 /* Sets struct_size and every member to its default. */
 MARGEN_API void margen_check_visibility_options_default(margen_check_visibility_options* out);
+
+/* dictionary DOMMatrix2DInit (section 5). Initialise with margen_dom_matrix_2d_init_default. */
+struct margen_dom_matrix_2d_init {
+    size_t struct_size; /* sizeof(margen_dom_matrix_2d_init) */
+    bool has_a;
+    double a; /* absent unless set */
+    bool has_b;
+    double b; /* absent unless set */
+    bool has_c;
+    double c; /* absent unless set */
+    bool has_d;
+    double d; /* absent unless set */
+    bool has_e;
+    double e; /* absent unless set */
+    bool has_f;
+    double f; /* absent unless set */
+    bool has_m11;
+    double m11; /* absent unless set */
+    bool has_m12;
+    double m12; /* absent unless set */
+    bool has_m21;
+    double m21; /* absent unless set */
+    bool has_m22;
+    double m22; /* absent unless set */
+    bool has_m41;
+    double m41; /* absent unless set */
+    bool has_m42;
+    double m42; /* absent unless set */
+};
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_dom_matrix_2d_init_default(margen_dom_matrix_2d_init* out);
 
 /* dictionary DOMMatrixInit (section 5). Initialise with margen_dom_matrix_init_default. */
 struct margen_dom_matrix_init {
@@ -994,6 +1027,46 @@ MARGEN_API margen_status margen_range_get_client_rects(margen_range* self, marge
 /* Range.DOMRect getBoundingClientRect();
  */
 MARGEN_API margen_status margen_range_get_bounding_client_rect(margen_range* self, margen_dom_rect** result);
+
+/* ---- SVGGeometryElement ---- */
+
+/* SVGGeometryElement.boolean isPointInFill(optional DOMPointInit point = {});
+ */
+MARGEN_API margen_status margen_svg_geometry_element_is_point_in_fill(margen_svg_geometry_element* self, const margen_dom_point_init* point /* optional */, bool* result);
+
+/* SVGGeometryElement.boolean isPointInStroke(optional DOMPointInit point = {});
+ */
+MARGEN_API margen_status margen_svg_geometry_element_is_point_in_stroke(margen_svg_geometry_element* self, const margen_dom_point_init* point /* optional */, bool* result);
+
+/* ---- SVGMatrix ---- */
+
+/* SVGMatrix.SVGMatrix multiply(optional DOMMatrix2DInit other = {});
+ */
+MARGEN_API margen_status margen_svg_matrix_multiply_other(margen_svg_matrix* self, const margen_dom_matrix_2d_init* other /* optional */, margen_svg_matrix** result);
+
+/* ---- SVGSVGElement ---- */
+
+/* SVGSVGElement.SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {});
+ */
+MARGEN_API margen_status margen_svg_svg_element_create_svg_transform_from_matrix(margen_svg_svg_element* self, const margen_dom_matrix_2d_init* matrix /* optional */, margen_svg_transform** result);
+
+/* ---- SVGTextContentElement ---- */
+
+/* SVGTextContentElement.long getCharNumAtPosition(optional DOMPointInit point = {});
+ */
+MARGEN_API margen_status margen_svg_text_content_element_get_char_num_at_position(margen_svg_text_content_element* self, const margen_dom_point_init* point /* optional */, int32_t* result);
+
+/* ---- SVGTransform ---- */
+
+/* SVGTransform.undefined setMatrix(optional DOMMatrix2DInit matrix = {});
+ */
+MARGEN_API margen_status margen_svg_transform_set_matrix(margen_svg_transform* self, const margen_dom_matrix_2d_init* matrix /* optional */);
+
+/* ---- SVGTransformList ---- */
+
+/* SVGTransformList.SVGTransform createSVGTransformFromMatrix(optional DOMMatrix2DInit matrix = {});
+ */
+MARGEN_API margen_status margen_svg_transform_list_create_svg_transform_from_matrix(margen_svg_transform_list* self, const margen_dom_matrix_2d_init* matrix /* optional */, margen_svg_transform** result);
 
 #ifdef __cplusplus
 }
