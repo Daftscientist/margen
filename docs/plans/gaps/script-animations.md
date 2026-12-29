@@ -1,6 +1,6 @@
 # Script tests of animations: why the rest fail
 
-Groups 380 to 395 of the [conformance gap list](../conformance-gaps.md#script-tests-of-animations). Opened by the package `window-animations` on 2026-12-24.
+Groups 380 to 395 of the [conformance gap list](../conformance-gaps.md#script-tests-of-animations). Opened by the package `window-animations` on 2026-12-24; counted again and corrected by `animtimeline-complete` on 2026-12-29.
 
 Before that package a `Window` ran no animations, and 46,241 [script tests](../../TESTING.md#running-a-page-under-bun) failed for it. Now the pages run on the engines `Style`, `Layout` and `Animations`, with a clock that the test layer moves as a browser's frames would. This page sorts what is left: every failure on a page about animations where the engine gave another answer than the test wants, and every other failure that the run puts down to animations.
 
@@ -12,22 +12,22 @@ Before that package a `Window` ran no animations, and 46,241 [script tests](../.
 | Group | What | Whose | Tests failing | Days left |
 |---|---|---|---|---|
 | [380](#380) | `calc-size()` and `interpolate-size` | not in WebKit 2.54.3 | 2,841 | - |
-| [381](#381) | Rules in the gaps of a grid or a flex container | not in WebKit 2.54.3 | 2,394 | - |
-| [382](#382) | Other properties and values that WebKit does not read | not in WebKit 2.54.3 | 1,979 | - |
+| [381](#381) | Rules in the gaps of a grid or a flex container | not in WebKit 2.54.3 | 0 | - |
+| [382](#382) | Other properties and values that WebKit does not read | not in WebKit 2.54.3 | 1,757 | - |
 | [383](#383) | Animation triggers and newer parts of scroll-driven animations | not in WebKit 2.54.3 | 590 | - |
 | [395](#395) | Properties that WebKit reads only with a setting on | switched off in WebKit | 154 | - |
-| [384](#384) | WebKit animates the value in another way than the test asks | not in WebKit 2.54.3 | 989 | - |
-| [385](#385) | Scroll and view timelines: nothing scrolls in a window | layout | 54 | - |
+| [384](#384) | WebKit animates the value in another way than the test asks | not in WebKit 2.54.3 | 988 | - |
+| [385](#385) | Scroll and view timelines: nothing scrolls in a window | layout | 37 | - |
 | [386](#386) | Values that `getComputedStyle()` takes from the layout | layout | 793 | - |
 | [387](#387) | The `Layout` engine cannot lay the page out | layout | 61 | - |
 | [388](#388) | SVG's own animations (`<animate>`, `<set>`) | C interface | 219 | 3 |
-| [389](#389) | CSS Typed OM: times, offsets and values as objects | C interface | 19 | - |
-| [390](#390) | When a style change starts, cancels or keeps a transition | engine | 15 | 4 |
-| [391](#391) | Animations of pseudo-elements | engine | 19 | 3 |
+| [389](#389) | CSS Typed OM: times, offsets and values as objects | C interface | 20 | - |
+| [390](#390) | When a style change starts, cancels or keeps a transition | engine | 14 | 4 |
+| [391](#391) | Animations of pseudo-elements | engine | 9 | 3 |
 | [392](#392) | Keyframes: offsets that are calculated, and clamping | engine | 14 | 1 |
 | [393](#393) | `<dialog>`, frames, the load event, simulated clicks | left out on purpose | 9 | - |
-| [394](#394) | Single defects | engine | 32 | 2 |
-| | **All** | | **10,182** | |
+| [394](#394) | Single defects | engine | 23 | 2 |
+| | **All** | | **7,529** | |
 <!-- script-groups:end -->
 
 "Whose" says who can make the tests pass:
@@ -87,7 +87,7 @@ Each test of these pages checks one property at one moment of an animation, in u
 
 ### 385
 
-**Scroll and view timelines.** Nothing in a window scrolls ([STUBS.md](../../STUBS.md#the-layout-engine-on-the-window-2026-12-22)), so these timelines have no source and no time. An animation on one stays at its start.
+**Scroll and view timelines.** Nothing in a window scrolls ([STUBS.md](../../STUBS.md#the-layout-engine-on-the-window-2026-12-22)), so these timelines have no time, and an animation on one stays at its start. Their source, their axis and their ranges are right since `animtimeline-complete` (2026-12-29), and in the crate they run on the positions that a program gives ([the crate's README](../../../crates/animtimeline/README.md)). The sizes and boxes come with `window-treelayout`, the scrolling with `pagerun`. A few of the tests ask for something else: a keyframe at a place of a timeline (`entry 0%`), which the C interface has no type for, and `body` as a scroll container of its own in quirks mode, which the DOM only finds with a render tree.
 
 ### 386
 
@@ -111,22 +111,28 @@ Each test of these pages checks one property at one moment of an animation, in u
 
 ### 390
 
-**When a style change starts, cancels or keeps a transition.** The largest page, `after-change-style-inherited`, asks that an element whose parent is in a transition inherits the parent's new style at once; WebKit does not do that. WebKit passes the others, and the cause is ours: without a render tree, styles are worked out one element at a time, when they are asked for or at the next `advance()`. What comes out differently:
+**When a style change starts, cancels or keeps a transition.** Since `animtimeline-complete` the first style that is read after a change counts for the whole document, as in a browser. What is left:
 
-- a container query, a font or `revert-layer` inside `@starting-style`;
-- two changes of an element with only a read of another element between them, which count as one change.
+- `after-change-style-inherited`: an element whose parent is in a transition should inherit the parent's new style at once. WebKit does not do that and fails the tests too;
+- `vertical-align` between a keyword and a length, which WebKit fails too;
+- `revert-layer` inside `@starting-style`: a page that is newer than WebKit 2.54.3;
+- a container query of a size inside `@starting-style`, a width that a font decides, a `width` in the units of the parent, and `position-try`: they need the layout.
 
 ### 391
 
-**Animations of pseudo-elements.** Reading `offsetWidth` brings the styles of all elements up to date, but not those of `::before` and `::after`. A page that uses such a read to separate two changes gets one change, and so no transition ([STUBS.md](../../STUBS.md#the-animations-engine-on-the-window-2026-12-24)). WebKit also refuses the names of some pseudo-elements in `getAnimations()` and `effect.pseudoElement`.
+**Animations of pseudo-elements.** The style change events cover pseudo-elements since `animtimeline-complete`. What is left is not in WebKit 2.54.3: `getAnimations({ pseudoElement })`, and `effect.pseudoElement` of an effect that has no target, which WebKit answers with null.
 
 ### 392
 
-**Keyframes: offsets that are calculated, and clamping.** `calc(0.5)` as an offset, and `opacity` between numbers outside 0 to 1, which the newest text of the specification no longer clamps.
+**Keyframes: offsets that are calculated, and clamping.** `calc(0.5)` as an offset, and `opacity` between numbers outside 0 to 1, which the newest text of the specification no longer clamps. WebKit 2.54.3 refuses the first, as its own expected results say. It clamps the second, and the pages that ask for that are newer than it.
 
 ### 394
 
-**Single defects.** Read them with `--list 394`. Three are about frames: the test layer starts an animation in a step of its own before the frame, so a function of `requestAnimationFrame` that a `ready` promise asks for runs one frame later than in a browser.
+**Single defects.** Read them with `--list 394`. No cause is in `animtimeline`:
+
+- WebKit fails them too: the order of cancel events (`event-dispatch`), logical shorthands of different lengths, and a registered property that refers to another animated one.
+- Pages that are newer than WebKit 2.54.3: `text-decoration-inset`, and two style sheets with the same `@keyframes` text (`keyframes-rule-caching`).
+- The test layer: it starts an animation in a step of its own before the frame, so a function of `requestAnimationFrame` that a `ready` promise asks for runs one frame later than in a browser, and its clock starts at 0, so the start time of the first animation is 0 (`update-and-send-events`, `startTime`).
 
 ## Left out on purpose
 

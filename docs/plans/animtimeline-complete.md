@@ -72,13 +72,17 @@ These run in the whole engine and compare pictures or computed values.
 
 ## The script tests
 
-[gaps/script-animations.md](gaps/script-animations.md) sorts the failing script tests of the animation areas into groups 380 to 395. At the start 7,565 failed. The groups in which the engine gave the answer:
+[gaps/script-animations.md](gaps/script-animations.md) sorts the failing script tests of the animation areas into groups 380 to 395. At the start 7,565 failed, at the end 7,529. The groups in which the engine gave the answer:
 
-| Group | At the start | Cause |
-|---|---|---|
-| 390 | 15 | Transitions with pseudo-elements, `@starting-style` and container queries |
-| 391 | 19 | Animations of pseudo-elements, and `getAnimations({ pseudoElement })` |
-| 392 | 14 | Values of an animated property that the newer specification clamps |
-| 393 | 9 | Sorted below |
-| 394 | 32 | Keyframes read back, events, ranges, custom properties |
-| 385 | 54 | Scroll and view timelines that do not need a scroll position |
+| Group | At the start | At the end | What is left, and whose it is |
+|---|---|---|---|
+| 390 | 15 | 14 | When transitions start. WebKit 2.54.3 answers the same or the page is newer: **left out**. Container sizes, font widths and `position-try`: other owner, `window-treelayout` |
+| 391 | 19 | 9 | Pseudo-elements. `getAnimations({ pseudoElement })`, and `pseudoElement` of an effect without a target, are not in WebKit 2.54.3: **left out** |
+| 392 | 14 | 14 | `calc()` as an offset, and values that the newer specification does not clamp. WebKit 2.54.3 does neither: **left out** |
+| 393 | 9 | 9 | Frames, `showModal()` and the load event, which a `Window` does not have: **left out** |
+| 394 | 32 | 23 | Single tests. WebKit 2.54.3 fails them or does not have the page: **left out**. Frames and the clock of the test layer: other owner, the test tools |
+| 385 | 54 | 37 | Scroll and view timelines. A `Window` has no scroll positions: other owner, `window-treelayout` (boxes) and `pagerun` (scrolling) |
+
+In the whole run 260,992 of 324,050 script tests pass, where 260,955 of 324,048 did before: 37 more, and none that passed fails (engine run of 2026-12-29).
+
+The decision to leave out what WebKit 2.54.3 does otherwise is in [DECISIONS.md](../DECISIONS.md), "animtimeline is complete".

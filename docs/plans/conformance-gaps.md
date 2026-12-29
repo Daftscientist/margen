@@ -329,13 +329,13 @@ Groups 380 to 395 do the same for the script tests of animations, transitions an
 <!-- script-groups-animations:begin -->
 | Whose | Groups | Tests failing |
 |---|---|---|
-| Not in WebKit 2.54.3 | 380, 381, 382, 383, 384 | 8,793 |
+| Not in WebKit 2.54.3 | 380, 381, 382, 383, 384 | 6,176 |
 | Switched off in WebKit | 395 | 154 |
-| Layout | 385, 386, 387 | 908 |
-| C interface | 388, 389 | 238 |
-| Engine | 390, 391, 392, 394 | 80 |
+| Layout | 385, 386, 387 | 891 |
+| C interface | 388, 389 | 239 |
+| Engine | 390, 391, 392, 394 | 60 |
 | Left out on purpose | 393 | 9 |
-| **All** | | **10,182** |
+| **All** | | **7,529** |
 <!-- script-groups-animations:end -->
 
 ## By stage
