@@ -14,6 +14,7 @@
 #include <margen/animtimeline.h>
 
 #include "CSSComputedStyleDeclaration.h"
+#include "ContextDestructionObserverInlines.h"
 #include "Document.h"
 #include "Element.h"
 #include "EventLoop.h"
