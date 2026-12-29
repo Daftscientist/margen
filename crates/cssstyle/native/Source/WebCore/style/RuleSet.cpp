@@ -90,12 +90,18 @@ static bool NODELETE hasHostOrScopePseudoClassSubjectInSelectorList(const CSSSel
     if (!selectorList)
         return false;
 
-    for (auto& selector : *selectorList) {
-        if (selector.isHostPseudoClass() || selector.isScopePseudoClass())
-            return true;
+    for (auto& complexSelector : *selectorList) {
+        // The pseudo-class can stand anywhere in the compound that is the subject: ":not(:has(.a):host)".
+        for (auto* selector = &complexSelector; selector; selector = selector->precedingInComplexSelector()) {
+            if (selector->isHostPseudoClass() || selector->isScopePseudoClass())
+                return true;
 
-        if (hasHostOrScopePseudoClassSubjectInSelectorList(selector.selectorList()))
-            return true;
+            if (hasHostOrScopePseudoClassSubjectInSelectorList(selector->selectorList()))
+                return true;
+
+            if (selector->relation() != CSSSelector::Relation::Subselector)
+                break;
+        }
     }
 
     return false;

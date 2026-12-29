@@ -6,7 +6,7 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 |---|---|
 | Tests in this group | 57 (57 WPT reftests); the list is [tests/html-ruby-pairing.txt](tests/html-ruby-pairing.txt) |
 | First goal (stage) | layout |
-| Crates | `htmlparse`, `boxlayout`, `stylecompose` |
+| Crates | `boxlayout`, `stylecompose` |
 | Effort estimate | 5 days |
 | How sure the cause is | checked (tests, rendered pages and engine code read) |
 
@@ -15,6 +15,8 @@ A package brief from the [groups opened when more web-platform-tests were enroll
 Each of these pages must differ from pictures of ruby that is paired wrongly, and looks exactly like one of them. The engine pairs an annotation with the text directly before it. It has no ruby text container (`<rtc>`) and does not treat `<rb>` as a base, so in a ruby that lists its bases first and its annotations after, all the annotations go to the last base.
 
 Examples: `html-ruby-extensions/html-ruby-005.html`, `html-ruby-extensions/html-ruby-312.html`.
+
+**The parser's part is done** (checked 2026-12-25 by `document-crates`). The tree builder closes `<rb>`, `<rt>`, `<rp>` and `<rtc>` as the HTML Standard says, so the document has the right elements in the right place; `htmlparse` and `markdom` have nothing to change. What is left is the boxes and the pairing, in `stylecompose` and `boxlayout`.
 
 ### Brief
 

@@ -40,7 +40,9 @@
 #include "ShorthandSerializer.h"
 #include "StylePropertiesInlines.h"
 #include "StylePropertyShorthand.h"
+#include <algorithm>
 #include <bitset>
+#include <limits>
 #include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 
@@ -198,10 +200,6 @@ static constexpr bool NODELETE canUseShorthandForLonghand(CSSPropertyID shorthan
     ASSERT(isShorthand(shorthandID));
     ASSERT(isLonghand(longhandID));
     switch (shorthandID) {
-    // We are not yet using the CSSPropertyFont shorthand here because our editing code is currently incompatible.
-    case CSSPropertyFont:
-        return false;
-
     // Avoid legacy shorthands according to https://www.w3.org/TR/css-cascade-5/#legacy-shorthand
     case CSSPropertyPageBreakAfter:
     case CSSPropertyPageBreakBefore:
@@ -260,6 +258,37 @@ static constexpr bool NODELETE canUseShorthandForLonghand(CSSPropertyID shorthan
     }
 }
 
+// Whether another declaration stands between the longhands of the shorthand that can override one of them, or be overridden,
+// although it has another name: `margin-left` and `margin-inline-start`. Written as one shorthand, at one place, the block
+// would then mean something else. https://drafts.csswg.org/cssom/#serialize-a-css-declaration-block
+bool StyleProperties::shorthandIsInterruptedByLogicalProperty(CSSPropertyID shorthandID) const
+{
+    auto longhands = shorthandForProperty(shorthandID).properties();
+    if (std::ranges::none_of(longhands, CSSProperty::isInLogicalPropertyGroup))
+        return false;
+
+    int first = std::numeric_limits<int>::max();
+    int last = -1;
+    for (auto longhand : longhands) {
+        int index = findPropertyIndex(longhand);
+        if (index == -1)
+            continue;
+        first = std::min(first, index);
+        last = std::max(last, index);
+    }
+
+    for (int i = first + 1; i < last; ++i) {
+        auto other = propertyAt(i).id();
+        if (std::ranges::find(longhands, other) != longhands.end())
+            continue;
+        for (auto longhand : longhands) {
+            if (CSSProperty::areInSameLogicalPropertyGroupWithDifferentMappingLogic(longhand, other))
+                return true;
+        }
+    }
+    return false;
+}
+
 StringBuilder StyleProperties::asTextInternal(const CSS::SerializationContext& context) const
 {
     StringBuilder result;
@@ -297,6 +326,9 @@ StringBuilder StyleProperties::asTextInternal(const CSS::SerializationContext& c
             if (shorthandPropertyAppeared[shorthandPropertyIndex])
                 continue;
             shorthandPropertyAppeared.set(shorthandPropertyIndex);
+
+            if (shorthandIsInterruptedByLogicalProperty(shorthandPropertyID))
+                continue;
 
             value = serializeShorthandValue(context, shorthandPropertyID);
             if (!value.isNull()) {

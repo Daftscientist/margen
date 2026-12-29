@@ -16,7 +16,7 @@ Before that package a `Window` ran no animations, and 46,241 [script tests](../.
 | [382](#382) | Other properties and values that WebKit does not read | not in WebKit 2.54.3 | 1,757 | - |
 | [383](#383) | Animation triggers and newer parts of scroll-driven animations | not in WebKit 2.54.3 | 590 | - |
 | [395](#395) | Properties that WebKit reads only with a setting on | switched off in WebKit | 154 | - |
-| [384](#384) | WebKit animates the value in another way than the test asks | not in WebKit 2.54.3 | 988 | - |
+| [384](#384) | WebKit animates the value in another way than the test asks | not in WebKit 2.54.3 | 984 | - |
 | [385](#385) | Scroll and view timelines: nothing scrolls in a window | layout | 37 | - |
 | [386](#386) | Values that `getComputedStyle()` takes from the layout | layout | 793 | - |
 | [387](#387) | The `Layout` engine cannot lay the page out | layout | 61 | - |
@@ -27,7 +27,7 @@ Before that package a `Window` ran no animations, and 46,241 [script tests](../.
 | [392](#392) | Keyframes: offsets that are calculated, and clamping | engine | 14 | 1 |
 | [393](#393) | `<dialog>`, frames, the load event, simulated clicks | left out on purpose | 9 | - |
 | [394](#394) | Single defects | engine | 23 | 2 |
-| | **All** | | **7,529** | |
+| | **All** | | **7,525** | |
 <!-- script-groups:end -->
 
 "Whose" says who can make the tests pass:
@@ -58,7 +58,7 @@ Each test of these pages checks one property at one moment of an animation, in u
 
 ### 381
 
-**Rules in the gaps of a grid or a flex container** (`css/css-gaps`): the longhands of `row-rule` and `rule`, lists and `repeat()` in `column-rule`, and the insets. The module is missing ([group 171](css-gap-decorations.md)).
+**Rules in the gaps of a grid or a flex container** (`css/css-gaps`): the longhands of `row-rule` and `rule`, lists and `repeat()` in `column-rule`, and the insets. **Done:** the package `gap-decorations` built the module ([group 171](css-gap-decorations.md)), and none of the tests that were here fails any more.
 
 ### 382
 

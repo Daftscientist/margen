@@ -113,6 +113,7 @@ public:
     static RefPtr<StyleRuleKeyframe> parseKeyframeRule(const String&, const CSSParserContext&);
     static void parseStyleSheet(const String&, const CSSParserContext&, StyleSheetContents&);
     static CSSSelectorList parsePageSelector(CSSParserTokenRange, StyleSheetContents*);
+    static CSSSelectorList parsePageSelector(const String&, StyleSheetContents*);
 
     bool supportsDeclaration(CSSParserTokenRange&);
     const CSSParserContext& context() const LIFETIME_BOUND { return m_context; }

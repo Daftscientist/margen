@@ -48,6 +48,12 @@ typedef struct margen_html_token {
     uint32_t has_public_id;
     uint32_t has_system_id;
     uint32_t reserved;
+    /*
+     * How much of the input the tokenizer had read when it gave this token, in UTF-16 code units. Text directly before the
+     * end tag of a raw text element (script, style, title, ...) is given out after that end tag's name and one more
+     * character were read, because only then is it known to be the end tag; src/lib.rs corrects for it.
+     */
+    size_t end;
     /* The tag or doctype name. */
     const char* name;
     size_t name_len;
