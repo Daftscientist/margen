@@ -769,6 +769,10 @@ fn an_svg_image_with_one_size_of_its_own() {
         ("width='160' viewBox='0 0 16 9'", "height: 45px", [80.0, 45.0]),
         ("", "", [300.0, 150.0]),
         ("viewBox='0 0 16 9'", "aspect-ratio: 2", [320.0, 160.0]),
+        // A height of 0 gives a width of 0 through the ratio, unless the style names a size.
+        ("height='0' viewBox='0 0 16 9'", "", [0.0, 0.0]),
+        ("height='0' viewBox='0 0 16 9'", "height: 45px", [80.0, 45.0]),
+        ("height='0'", "", [300.0, 0.0]),
     ] {
         let window = window(
             &format!("<!doctype html><body style='margin: 0'><div style='width: 320px'><img src=a.svg style='{style}'></div>"),

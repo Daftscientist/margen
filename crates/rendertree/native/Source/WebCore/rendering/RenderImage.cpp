@@ -466,7 +466,12 @@ bool RenderImage::shouldDisplayBrokenImageIcon() const
 bool RenderImage::shouldRespectZeroIntrinsicWidth() const
 {
     RefPtr cachedImage = this->cachedImage();
-    return cachedImage && (cachedImage->imageIsSVG() || dimensionsOfUndrawnSVG()) && cachedImage->imageHasIntrinsicWidth();
+    if (!cachedImage)
+        return false;
+    if (!dimensionsOfUndrawnSVG())
+        return cachedImage->imageIsSVG() && cachedImage->imageHasIntrinsicWidth();
+    // Margen: an SVG image with a height of 0 and a ratio is 0 wide too, although it names no width.
+    return cachedImage->imageHasIntrinsicWidth() || imageResource().imageSize(1.0f).isZero();
 }
 
 std::optional<RenderImage::SVGDimensions> RenderImage::dimensionsOfUndrawnSVG() const
