@@ -221,12 +221,18 @@ static std::optional<String> serializePairAsEntries(const CSSValue& from, const 
     if (fromIsNone && toIsNone)
         return std::nullopt;
 
-    // The images are written as they are; a color image has no bare form here, which is the same value.
+    // A color image is written as the color, the shorter form of the same value.
+    auto imageText = [&](const CSSValue& value) {
+        if (auto* colorImage = dynamicDowncast<CSSColorImageValue>(value))
+            return CSS::serializationForCSS(context, colorImage->color());
+        return value.cssText(context);
+    };
+
     if (toIsNone)
-        return makeString("cross-fade("_s, from.cssText(context), ' ', percentageText(1.0 - *fraction), ')');
+        return makeString("cross-fade("_s, imageText(from), ' ', percentageText(1.0 - *fraction), ')');
     if (fromIsNone)
-        return makeString("cross-fade("_s, to.cssText(context), ' ', percentageText(*fraction), ')');
-    return makeString("cross-fade("_s, from.cssText(context), ' ', percentageText(1.0 - *fraction), ", "_s, to.cssText(context), ' ', percentageText(*fraction), ')');
+        return makeString("cross-fade("_s, imageText(to), ' ', percentageText(*fraction), ')');
+    return makeString("cross-fade("_s, imageText(from), ' ', percentageText(1.0 - *fraction), ", "_s, imageText(to), ' ', percentageText(*fraction), ')');
 }
 
 String CSSCrossfadeValue::customCSSText(const CSS::SerializationContext& context) const

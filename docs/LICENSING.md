@@ -100,7 +100,7 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `boxlayout` (`crates/boxlayout`) | `LGPL-2.0-only AND LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND CC0-1.0 AND FSFAP AND (MIT OR Apache-2.0)` | 934 | 229 | 112 |
 | `boxpaint` (`crates/boxpaint`) | `MIT OR Apache-2.0` | 12 | 0 | 0 |
 | `cssparse` (`crates/cssparse`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 12 | 1025 | 117 |
-| `cssstyle` (`crates/cssstyle`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 16 | 350 | 114 |
+| `cssstyle` (`crates/cssstyle`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 19 | 350 | 114 |
 | `docshot` (`crates/docshot`) | `MIT OR Apache-2.0` | 49 | 0 | 0 |
 | `domtree` (`crates/domtree`) | `LGPL-2.0-or-later AND LGPL-2.1-or-later AND BSD-2-Clause AND BSD-3-Clause AND (MIT OR Apache-2.0)` | 19 | 929 | 395 |
 | `engine-tests` (`crates/internal/engine-tests`) | `MIT OR Apache-2.0` | 7 | 0 | 0 |

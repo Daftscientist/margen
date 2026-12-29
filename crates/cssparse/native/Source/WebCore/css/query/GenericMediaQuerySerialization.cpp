@@ -70,7 +70,9 @@ static void serialize(StringBuilder& builder, const Value& value)
             CSS::serializationForCSS(builder, CSS::defaultSerializationContext(), value);
         },
         [&](const Ref<CSSCustomPropertyValue>& value) {
-            builder.append(protect(value)->cssText(CSS::defaultSerializationContext()));
+            // An empty value is a space of its own, and the space after the colon is written already: `style(--foo: )`.
+            if (auto text = protect(value)->cssText(CSS::defaultSerializationContext()); text != " "_s)
+                builder.append(text);
         }
     );
 }

@@ -2507,25 +2507,26 @@ Considered for Bun:
 - **What a kept tree got wrong is fixed where it is wrong.** The script tests of the web-platform-tests change their pages all the time, and found places where a window answered with what was true before a change. Most of the causes are WebKit's own, but hardly show in a browser, which styles a page in many passes and repaints it all the time. A program often styles the whole page in its first question. `stylecompose` now keeps what it learned about `:has()` when it styles the whole document, and drops a computed style that something asked for in the middle of a style pass. `boxlayout` finds the new containing block of a fixed box when a `transform` goes. `rendertree` does not lay a clipped box out alone when something inside belongs to a containing block around it. `boxlayout` lays the margins around text and the lines before and after a `line-clamp` out again when a box between them changes, and says a page can be laid out as soon as the element it could not lay out is gone. `rendertree` joins the text on both sides of a block that floats or becomes positioned. `stylecompose` remembers the writing mode the rules give `<html>`, which the one of `<body>` replaces for as long as the body has it, and ends the animation of a `::before` that a rule hides. Two more ended the program and no longer do: a form control with `display: ruby`, and a container that has to rest on a scroll snap position in a document without a mouse.
 - **The tests compare with a new document and with a browser.** Updates are compared with a new window of the changed page, element by element. The conformance cases for flexbox, grid, columns, controls and updates hold the values Chrome gives for the same pages, with sizes set where browsers' own defaults differ.
 
-**What it costs.** Measured on GitHub's runners with [window_cost](../crates/margen/examples/window_cost.rs)'s page, main before this change and the branch, calls made inside `Window::batch`, medians of three runs. The branch ran on two machines, one slower than the one main ran on (opening a window takes 5.7 to 6.2 ms on main's), so the first number is the one to compare.
+**What it costs.** Measured on 2026-12-29 with [window_cost](../crates/margen/examples/window_cost.rs), main (81c2834bc, whose windows can load files) and the branch by turns on one of GitHub's runners (Intel Xeon 6975P-C), calls made inside `Window::batch`, medians of five runs. On a slower runner (AMD EPYC 7763) the branch takes about one and a half times as long.
 
 | | main | the branch |
 | --- | --- | --- |
-| `Style` and `Layout`: change a class, read a position | 39 ms | 2.0 to 2.5 ms |
-| `Style` and `Layout`: change a class, read a color | 0.50 ms | 0.002 ms |
-| `Style` and `Layout`: every row's rectangle, nothing changed | 2.0 ms | 1.2 to 1.8 ms |
-| `Style` and `Layout`: open a window, read one position | 43 ms | 111 to 148 ms |
-| `Style` and `Layout`: open a window, read one color | 6 ms | 48 to 62 ms |
-| `Style` and `Layout`: memory | 63 MiB | 66 MiB |
-| `Style` only: open a window, read one color | 6.0 ms | 6.6 to 8.9 ms |
-| `Style` only: open a window, read every paragraph's color | 16 ms | 19 to 23 ms |
-| `Style` only: change a class, read a color | 0.50 ms | 0.23 to 0.27 ms |
-| `Style` only: memory | 36 MiB | 38 MiB |
-| `libmargen.so` | 31.5 MB | 38.8 MB |
+| `Style` and `Layout`: change a class, read a position | 37.6 ms | 2.1 ms |
+| `Style` and `Layout`: change a class, read a color | 0.27 ms | 0.001 ms |
+| `Style` and `Layout`: every row's rectangle, nothing changed | 1.7 ms | 1.0 ms |
+| `Style` and `Layout`: open a window, read one position | 41.9 ms | 80.7 ms |
+| `Style` and `Layout`: open a window, read one color | 6.2 ms | 41.7 ms |
+| `Style` and `Layout`: open a window, read every paragraph's color | 14.5 ms | 42.3 ms |
+| `Style` and `Layout`: memory | 53 MiB | 58 MiB |
+| `Style` only: open a window, read one color | 6.3 ms | 6.2 ms |
+| `Style` only: open a window, read every paragraph's color | 14.5 ms | 14.7 ms |
+| `Style` only: change a class, read a color | 0.27 ms | 0.27 ms |
+| `Style` only: memory | 25 MiB | 28 MiB |
+| `libmargen.so`, not stripped | 34.2 MB | 40.2 MB |
 
-- The first answer of a window with `Layout` is slower, because it styles every element, makes a renderer for each and then lays them out; the old layout made only layout boxes. Every answer after it is cheaper, by about twenty times after a change.
-- A window with `Style` runs the code it ran before. Reading every color takes 2.7 to 3.1 times what opening the window takes, as on main (2.8), so the higher times come from the machines.
-- All windows use about 2 MiB more, and the library is 7.4 MB larger, because the renderers and the composer are now in it. A program that never asks for `Layout` carries them too: every language loads one library.
+- The first answer of a window with `Layout` is slower, because it styles every element, makes a renderer for each and then lays them out; the old layout made only layout boxes, and a color needed the style of one element. Every answer after it is cheaper, by about eighteen times for a position after a change.
+- A window with `Style` runs the code it ran before, and takes the same time.
+- A window with `Style` uses 3 MiB more, one with `Layout` 5 MiB, and the library is 6 MB larger, because the renderers and the composer are now in it. A program that never asks for `Layout` carries them too: every language loads one library.
 - `boxlayout` and `rendertree` stay within the limits that [SIZE.md](SIZE.md) gives them: 8,098,268 and 16,007,308 bytes on the branch.
 
 **Alternatives.**
@@ -2724,3 +2725,32 @@ Considered for Bun:
 - Claiming `HTMLMetaCharsetParser` for `markdom` and registering it with the decoder. Rejected: the crate would need the text decoder of the loader, for an answer that 300 lines of tested Rust give without it.
 - Returning the engine's rule objects to Rust. Rejected: they belong to the engine thread, and every field would need a call.
 - Adding properties of newer drafts to the parser alone, so that their parsing tests pass. Rejected: a property that parses and does nothing makes `@supports` lie to the page. Each needs its place in the style and a use; [the groups of CSS parsing](plans/gaps/script-css-parsing.md) say which.
+
+## 2026-12-28: cssstyle is complete: what it does, and what it leaves out (cssstyle-complete)
+
+**Decided.** Every limit of `cssstyle` was read again; [plans/cssstyle-complete.md](plans/cssstyle-complete.md) has the list. These are the choices behind it.
+
+- **The user's preferences and pointers are fields of `Environment`.** Contrast, reduced motion, forced colours and one or two pointing devices, next to the colour scheme that was there. A new document has no preference and no pointer, as before. This is the Rust API of the crate; the `Window` did not change.
+- **Forced colours change what media queries answer, and nothing else.** Replacing the page's colours with the system's belongs to the program that paints, which knows the system.
+- **A listener of `matchMedia()` stays until it is removed, or the document is gone.** That is what the web does. It used to go with the last handle to its list, which no page expects.
+- **A typed value follows CSS Typed OM level 1.** A value that the specification gives no type is `TypedValue::Other` with its text. A type of our own for colours or lists was rejected: it would be a second value model beside the web's.
+- **Shadow roots are attached with the calls of `domtree`.** `cssstyle` takes a shadow root wherever it takes a document's tree, and has no call of its own to make one.
+
+**Left out.**
+
+- **No bucket for `.foo-*` rules.** The matching is right and a class change restyles; only pages with very many such rules would be faster. The buckets are looked up by one name, so a bucket by prefix means a second lookup for every prefix of every class name of every element, which slows down the pages that do not use the selector.
+- **`sibling-index()` and `sibling-count()` in a rule from an outer tree give 0**, for example in a `::part()` rule. CSS Values 5 says so, because the number would tell the outer page about the inside of the component. One web-platform-test expects the number.
+- **`@property` in the style sheet of a shadow tree is ignored,** as WebKit does and the first text of the specification said. Today's text registers it for the whole document. The registry is built from the document's sheets and cleared when they change, so rules from shadow trees would need an order over all trees and a rebuild whenever a component comes or goes. One web-platform-test covers it (`at-property-shadow.html`); a page can put the rule in the document or call `CSS.registerProperty()`.
+- **Default values that the web-platform-tests take from older specifications** (`variable-presentation-attribute.html`, and one test of `var-reference-registered-properties.html`): Margen follows the current ones.
+- **The exact fraction of a unit in the properties of the font** (20 tests of `font-property-unit-cycles.tentative.html`). The page wants 21.42 where WebKit's fonts keep a weight, a width and a slant in quarters (21.25), and where an `<integer>` and a number in `font-feature-settings` are whole numbers. It also wants a registered length of `1em`, used in `font-size`, to be the parent's font size, while `var-reference-unit-cycles.html` wants the same pair to be invalid because it is a cycle. The specification says that it is a cycle, and so does Margen.
+- **`currentcolor` inside a `color-mix()` that a highlight inherits** (`highlight-cascade-currentcolor-color-mix.html`). A computed style holds its `color` as a finished colour, as every painter expects, so the highlight of a child inherits the mixed colour of its parent. `currentcolor` alone does follow the element.
+- **The test that wants `2ch` to be 16px** (KI-19). It assumes a font whose `0` is half an em wide, as in Times. Margen's default font is Noto Serif, whose `0` is 0.559em wide, and the test names no font.
+- **`:has-slotted()` with a selector in its brackets.** The specification has only `:has-slotted`; four tentative tests use the other form.
+
+**`getComputedStyle()` without a render tree gives the resolved value where styles are enough for it.** CSSOM calls what a script reads the resolved value. For most properties it is the computed value or comes from the layout. For `line-height` (a length), an automatic `min-width` or `min-height` (`0px`, except for a flex or grid item and a box with a ratio), a `-webkit-box` with a limited number of lines (`flow-root`) and `vertical-align: 0` (`baseline`), the styles are enough. The computed value stays as it was for `computed_value`, typed values, inheritance and layout. `transform` keeps its computed form: its matrix needs the size of the box.
+
+**A computed `list-style` leaves out initial values only when one value is left.** CSSOM asks for the shortest text. The web platform tests do not agree with each other: `list-style-computed` wants `square` and `none`, while the tests of `::marker` and of animations want `outside none disc` and `outside url(…) square` in full. One rule passes them all: when exactly one of the three differs from its initial value it is written alone, and otherwise all three are written. Every form means the same when it is read back.
+
+**A computed `mask` is written as its shortest text**, in the crate, the web API and the whole engine alike. The engine's own check (`g4_p5_plumbing.cpp`) asked for every value and follows now.
+
+**A cycle of `revert-rule` and `revert-layer` is `unset`.** With `!important` the two can point at each other: the important declaration of an earlier layer reverts to a normal one of a later layer, which reverts to the earlier layer. The specification does not say what that means. `unset` is what it says for a cycle of custom properties without a value.

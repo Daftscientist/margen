@@ -111,6 +111,8 @@ On 2026-12-29 `htmlparse` grew from about 325,000 to 364,588 bytes and went over
 
 On 2026-12-29 `margen` went over again, from 414,376 to 450,790 bytes. A `Window` now keeps the layout of its document between two questions and brings it up to date after a change, and this crate holds the code that does so. Its limit is 472,713 bytes, just under 5% above.
 
+On 2026-12-29 `cssstyle` grew from 18,455,196 to 18,766,172 bytes and went 6,040 bytes over its limit of 18,760,132. It now has typed values for transforms, images and calculations, style sheets of shadow roots, and the user's preferences and pointers for media queries (#231). Its limit is 19,704,481 bytes, 5% above.
+
 ## Reproduce and review a change
 
 Run from the repository root with Python 3.11 or later, Cargo and the [remote build setup](../CONTRIBUTING.md):

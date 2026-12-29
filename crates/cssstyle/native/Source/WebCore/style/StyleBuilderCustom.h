@@ -43,6 +43,7 @@
 #include "FontSelectionValueInlines.h"
 #include "HTMLElement.h"
 #include "OpenTypeMathData.h"
+#include "PseudoElementIdentifier.h"
 #include "SVGElement.h"
 #include "SVGElementTypeHelpers.h"
 #include "SVGPathElement.h"
@@ -962,20 +963,32 @@ inline void BuilderCustom::applyInitialColor(BuilderState& builderState)
     builderState.style().setHasExplicitlySetColor(builderState.isAuthorOrigin());
 }
 
-// For the color property, "currentcolor" is actually the inherited computed color.
+// For the color property, "currentcolor" is actually the inherited computed color. In a highlight pseudo-element it is the
+// color of the element instead, whatever the highlight of the parent has.
+// https://drafts.csswg.org/css-pseudo-4/#highlight-text
 inline void BuilderCustom::applyValueColor(BuilderState& builderState, CSSValue& value)
 {
+    CheckedPtr currentColorStyle = &builderState.parentStyle();
+    bool isExplicit = builderState.isAuthorOrigin();
+    if (auto identifier = currentColorStyle->pseudoElementIdentifier(); identifier && isHighlightPseudoElement(identifier->type) && builderState.element()) {
+        if (auto* elementStyle = builderState.element()->existingComputedStyle())
+            currentColorStyle = elementStyle;
+        // The highlights below inherit the keyword, so each has the color of its own element.
+        if (toStyleFromCSSValue<Color>(builderState, value, ForVisitedLink::No).isCurrentColor())
+            isExplicit = false;
+    }
+
     if (builderState.applyPropertyToRegularStyle()) {
         auto color = toStyleFromCSSValue<Color>(builderState, value, ForVisitedLink::No);
-        builderState.style().setColor(color.resolveColor(builderState.parentStyle().color()));
+        builderState.style().setColor(color.resolveColor(currentColorStyle->color()));
     }
     if (builderState.applyPropertyToVisitedLinkStyle()) {
         auto color = toStyleFromCSSValue<Color>(builderState, value, ForVisitedLink::Yes);
-        builderState.style().setVisitedLinkColor(color.resolveColor(builderState.parentStyle().visitedLinkColor()));
+        builderState.style().setVisitedLinkColor(color.resolveColor(currentColorStyle->visitedLinkColor()));
     }
 
     builderState.style().setDisallowsFastPathInheritance();
-    builderState.style().setHasExplicitlySetColor(builderState.isAuthorOrigin());
+    builderState.style().setHasExplicitlySetColor(isExplicit);
 }
 
 } // namespace Style

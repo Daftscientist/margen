@@ -666,6 +666,31 @@ inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned
     return selectorMatches;
 }
 
+// Whether one of the limits of an @scope rule is the element or an ancestor of it, up to the scoping root. Asked once per link
+// state: a limit that only a visited link is cuts off the visited style and no other, or script could tell from the unvisited
+// one that the link was visited. Whether a limit matches can change with the children and siblings of the element it matches:
+// `styleRelations` gets what has to be recorded for that.
+static bool isBeyondScopingLimit(const Element& element, const ContainerNode* scopingRoot, const CSSSelectorList& limits, const SelectorChecker::CheckingContext& context, SelectorChecker::LinkMatchPass linkMatchPass, SelectorRelations& styleRelations)
+{
+    SelectorChecker checker(element.document());
+    for (const auto& selector : limits) {
+        auto subContext = context;
+        subContext.scope = scopingRoot;
+        subContext.linkMatchPass = linkMatchPass;
+        auto keepStyleRelations = makeScopeExit([&] {
+            styleRelations.appendVector(subContext.styleRelations);
+        });
+        for (const auto* ancestor = &element; ancestor; ancestor = ancestor->parentOrShadowHostElement()) {
+            if (checker.match(selector, *ancestor, subContext))
+                return true;
+            // The end of the scope can't be an ancestor of the start of the scope.
+            if (ancestor == scopingRoot)
+                break;
+        }
+    }
+    return false;
+}
+
 void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDataVector& rules, const MatchRequest& matchRequest)
 {
     for (auto& ruleData : rules) {
@@ -699,7 +724,21 @@ void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDa
             unsigned specificity;
             unsigned linkMatchType;
             auto distance = scopingRootWithDistance ? scopingRootWithDistance->distance : std::numeric_limits<unsigned>::max();
-            if (ruleMatches(ruleData, specificity, linkMatchType, matchRequest.styleScopeOrdinal, scopingRootWithDistance))
+            if (!ruleMatches(ruleData, specificity, linkMatchType, matchRequest.styleScopeOrdinal, scopingRootWithDistance))
+                return;
+            // What a visited link brings about must not reach the unvisited style, which is the one script reads.
+            if (scopingRootWithDistance && scopingRootWithDistance->matchesVisited)
+                linkMatchType &= SelectorChecker::MatchVisited;
+            if (scopingRootWithDistance && (linkMatchType & SelectorChecker::MatchVisited)) {
+                // scopeRulesMatch() keeps an element that is beyond a limit in the visited style only.
+                auto scopeRules = matchRequest.ruleSet.scopeRulesFor(ruleData);
+                auto& limits = scopeRules.last()->scopeEnd();
+                SelectorChecker::CheckingContext context(m_mode);
+                context.styleScopeOrdinal = matchRequest.styleScopeOrdinal;
+                if (!limits.isEmpty() && isBeyondScopingLimit(element(), scopingRootWithDistance->scopingRoot.get(), limits, context, SelectorChecker::LinkMatchPass::Visited, m_styleRelations))
+                    linkMatchType &= ~static_cast<unsigned>(SelectorChecker::MatchVisited);
+            }
+            if (linkMatchType)
                 addMatchedRule(ruleData, specificity, distance, linkMatchType, matchRequest);
         };
 
@@ -739,6 +778,11 @@ bool ElementRuleCollector::containerQueriesMatch(const RuleData& ruleData, const
     // "Style rules defined on an element inside multiple nested container queries apply when all of the wrapping container queries are true for that element."
     ContainerQueryEvaluator evaluator(element(), selectionMode, matchRequest.styleScopeOrdinal, containerQueryEvaluationState);
     for (auto& containerRule : queries) {
+        // While the element's own style is computed, a rule for its pseudo-element only says that there may be one. Its queries are
+        // evaluated when the style of the pseudo-element is computed.
+        bool isMatchingElementItself = !m_pseudoElementRequest && m_mode == SelectorChecker::Mode::ResolvingStyle;
+        if (isMatchingElementItself && ContainerQueryEvaluator::dependsOnStyleOfOriginatingElement(containerRule->containerQuery(), selectionMode))
+            continue;
         if (!evaluator.evaluate(containerRule->containerQuery()))
             return false;
     }
@@ -786,14 +830,33 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
                         subContext.scopingRootMatchesVisited = false;
                         subContext.isEvaluatingScopingRoot = true;
                         auto match = checker.match(selector, *ancestor, subContext);
+                        auto matchesVisited = subContext.scopingRootMatchesVisited;
+                        if (subContext.linkStateUsedInFunctionalPseudoClass) {
+                            // :link or :visited in :is(), :where() or :not(): match once per link state, as for the
+                            // selector of a rule. A root that only a visited link is limits its rules to the visited style.
+                            subContext.linkMatchPass = SelectorChecker::LinkMatchPass::Unvisited;
+                            match = checker.match(selector, *ancestor, subContext);
+                            matchesVisited = false;
+                            if (!match) {
+                                subContext.linkMatchPass = SelectorChecker::LinkMatchPass::Visited;
+                                match = checker.match(selector, *ancestor, subContext);
+                                matchesVisited = true;
+                            }
+                            subContext.linkMatchPass = SelectorChecker::LinkMatchPass::Unrestricted;
+                            subContext.linkStateUsedInFunctionalPseudoClass = false;
+                        }
                         if (match)
-                            scopingRoots.append({ ancestor, distance, subContext.scopingRootMatchesVisited });
+                            scopingRoots.append({ ancestor, distance, matchesVisited || (previousScopingRoot && previousScopingRoot->matchesVisited) });
                     };
                     if (previousScopingRoots.isEmpty())
                         appendIfMatch();
                     else {
-                        for (const auto& previousScopingRoot : previousScopingRoots)
-                            appendIfMatch(previousScopingRoot);
+                        for (const auto& previousScopingRoot : previousScopingRoots) {
+                            // A scoping root of a nested @scope is itself in the outer scope: not above its root. (It is
+                            // not beyond a scoping limit either, because then the element would be.)
+                            if (distance <= previousScopingRoot.distance)
+                                appendIfMatch(previousScopingRoot);
+                        }
                     }
                 }
                 // Whether a scoping root matches can change with its children and siblings, as for any other element.
@@ -809,37 +872,18 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
             It is not an inclusive descendant of a scoping limit.
         */
         auto isWithinScopingRootsAndScopeEnd = [&](const CSSSelectorList& scopeEnd) {
-            auto match = [&] (const auto* scopingRoot, const auto& selector) {
-                auto subContext = context;
-                subContext.scope = scopingRoot;
-                auto keepStyleRelations = makeScopeExit([&] {
-                    m_styleRelations.appendVector(subContext.styleRelations);
-                });
-                const auto* ancestor = &element();
-                while (ancestor) {
-                    auto match = checker.match(selector, *ancestor, subContext);
-                    if (match)
-                        return true;
-                    if (ancestor == scopingRoot) {
-                        // The end of the scope can't be an ancestor of the start of the scope.
-                        return false;
-                    }
-                    ancestor = ancestor->parentOrShadowHostElement();
-                }
-                return false;
-            };
-
             Vector<ScopingRootWithDistance> scopingRootsWithinScope;
             for (auto& scopingRootWithDistance : scopingRoots) {
-                bool anyScopingLimitMatch = false;
-                for (const auto& selector : scopeEnd) {
-                    if (match(scopingRootWithDistance.scopingRoot.get(), selector)) {
-                        anyScopingLimitMatch = true;
-                        break;
-                    }
+                auto isBeyondLimit = [&](SelectorChecker::LinkMatchPass linkMatchPass) {
+                    return isBeyondScopingLimit(element(), scopingRootWithDistance.scopingRoot.get(), scopeEnd, context, linkMatchPass, m_styleRelations);
+                };
+                auto withinScope = scopingRootWithDistance;
+                if (isBeyondLimit(SelectorChecker::LinkMatchPass::Unvisited)) {
+                    if (isBeyondLimit(SelectorChecker::LinkMatchPass::Visited))
+                        continue;
+                    withinScope.matchesVisited = true;
                 }
-                if (!anyScopingLimitMatch)
-                    scopingRootsWithinScope.append(scopingRootWithDistance);
+                scopingRootsWithinScope.append(WTF::move(withinScope));
             }
             return scopingRootsWithinScope;
         };
@@ -884,13 +928,14 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
                     addScopingRootWithDistance(implicitParentNode);
                 } else {
                     // Constructed stylesheet without owner node.
-                    // Check if it's adopted by shadow roots and use the shadow host as scoping root.
+                    // The scoping root is the root of the tree that adopted it: the root element, or the shadow host.
                     for (const auto& adoptingTreeScope : client->adoptingTreeScopes()) {
                         if (auto* shadowRoot = dynamicDowncast<ShadowRoot>(adoptingTreeScope)) {
                             const auto* shadowHost = shadowRoot->host();
                             if (shadowHost && &shadowHost->document() == &this->element().document())
                                 addScopingRootWithDistance(shadowHost);
-                        }
+                        } else if (RefPtr rootElement = element().document().documentElement(); rootElement && !element().containingShadowRoot())
+                            addScopingRootWithDistance(rootElement.get());
                     }
                 }
             };

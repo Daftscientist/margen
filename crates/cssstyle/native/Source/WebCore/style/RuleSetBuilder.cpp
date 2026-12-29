@@ -134,6 +134,9 @@ void RuleSetBuilder::addChildRule(Ref<StyleRuleBase> rule)
 
     case StyleRuleType::Scope: {
         auto scopeRule = uncheckedDowncast<StyleRuleScope>(WTF::move(rule));
+        // A rule that insertRule() parsed, or one of a copied sheet, does not know the sheet that it is in now.
+        if (m_currentSheet && scopeRule->styleSheetContents().get() != m_currentSheet)
+            scopeRule->setStyleSheetContents(*m_currentSheet);
         auto previousScopeIdentifier = m_currentScopeIdentifier;
         if (m_ruleSet) {
             m_ruleSet->m_scopeRules.append({ scopeRule.copyRef(), previousScopeIdentifier });
@@ -275,6 +278,8 @@ void RuleSetBuilder::addChildRule(Ref<StyleRuleBase> rule)
 
 void RuleSetBuilder::addRulesFromSheetContents(const StyleSheetContents& sheet)
 {
+    SetForScope currentSheetScope(m_currentSheet, &sheet);
+
     for (auto& rule : sheet.layerRulesBeforeImportRules())
         registerLayers(rule->nameList());
 

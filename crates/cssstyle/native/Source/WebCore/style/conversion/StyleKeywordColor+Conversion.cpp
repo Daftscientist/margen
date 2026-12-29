@@ -33,6 +33,7 @@
 #include "StyleColor.h"
 #include "StyleColorResolutionState.h"
 #include "StyleComputedStyle.h"
+#include "ColorLuminance.h"
 #include "StyleCurrentColor.h"
 
 namespace WebCore {
@@ -61,6 +62,19 @@ Color toStyleColor(const CSS::KeywordColor& unresolved, ColorResolutionState& st
         return { defaultStyleTheme().focusRingColor(protectedDocument->styleColorOptions(state.style.ptr())) };
     case CSSValueCurrentcolor:
         return { CurrentColor() };
+    case CSSValueAccentcolor:
+    case CSSValueAccentcolortext: {
+        // These follow the accent-color of the element, which the builder applies before the properties that can use them.
+        // With `accent-color: auto` they are the colors of the theme.
+        auto options = protectedDocument->styleColorOptions(state.style.ptr());
+        auto accentColor = state.style->usedAccentColor(options);
+        if (!accentColor.isValid())
+            return { Style::colorFromKeyword(unresolved.valueID, options) };
+        if (unresolved.valueID == CSSValueAccentcolor)
+            return { WTF::move(accentColor) };
+        bool whiteIsClearer = contrastRatio(accentColor, WebCore::Color::white) > contrastRatio(accentColor, WebCore::Color::black);
+        return { WebCore::Color { whiteIsClearer ? WebCore::Color::white : WebCore::Color::black } };
+    }
     default:
         return { Style::colorFromKeyword(unresolved.valueID, protectedDocument->styleColorOptions(state.style.ptr())) };
     }

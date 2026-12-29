@@ -61,6 +61,10 @@ public:
     RefPtr<CSSValue> substituteAndParseShorthand(const CSSShorthandSubstitutionValue&, CSSPropertyID);
     RefPtr<CSSVariableData> substitute(const CSSSubstitutionValue&);
 
+    // What a value becomes when the if() in it gives nothing. It is always this one object, because it is written as the
+    // empty string, and a custom property that is declared empty is written as a space.
+    static CSSVariableData& emptyIfResult();
+
 private:
     std::optional<Vector<CSSParserToken>> substituteTokenRange(CSSParserTokenRange, const CSSParserContext&);
 
@@ -94,21 +98,26 @@ private:
     std::optional<Vector<IfBranch>> substituteIfArgumentGrammar(CSSParserTokenRange, const CSSParserContext&);
 
     RefPtr<const CustomProperty> propertyValueForVariableName(const AtomString&, CSSValueID);
+    RefPtr<const CustomProperty> parentValueForVariableName(const AtomString&);
+    std::unique_ptr<ComputedStyle> createHypotheticalElementStyle();
     RefPtr<CSSVariableData> trySimpleSubstitution(const CSSSubstitutionValue&);
     bool isBaseAppearance();
-    bool isInURLContext() const { return m_urlContextDepth; }
+    bool isInURLContext() const { return m_urlContextDepth && !m_gradientInURLContextDepth; }
     void updateURLContext(const CSSParserToken&);
     void propagateAttrTaint(IsAttrTainted, std::span<const CSSParserToken>);
 
     Builder& m_styleBuilder;
     const CSSRegisteredCustomProperty* m_registration { nullptr };
     RefPtr<const CSSSubstitutionValue> m_substitutionValue;
-    Vector<String> m_intermediateTokenStrings;
+    Vector<WTF::String> m_intermediateTokenStrings;
     Vector<RefPtr<const CustomProperty>> m_intermediateCustomProperties;
+    // How many blocks deep we are in a function that names URLs, and in a gradient inside it.
     unsigned m_urlContextDepth { 0 };
+    unsigned m_gradientInURLContextDepth { 0 };
     unsigned m_randomItemAutoIndex { 0 };
     bool m_isAttrTainted { false };
     bool m_hasTaintedURL { false };
+    bool m_hasEmptyIf { false };
 };
 
 } // namespace Style

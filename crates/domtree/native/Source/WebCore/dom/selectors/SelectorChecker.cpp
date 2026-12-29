@@ -328,6 +328,35 @@ static SelectorChecker::LocalContext localContextForParent(const SelectorChecker
     return updatedContext;
 }
 
+// ":host::part(foo)": whether the compound that ::part() belongs to has :host, which is the host of the tree that the rule
+// is in, and not an element of that tree.
+static bool isPartOfRuleScopeHost(const CSSSelector& selector)
+{
+    auto* simple = &selector;
+    while (simple && simple->relation() == CSSSelector::Relation::Subselector)
+        simple = simple->precedingInComplexSelector();
+    if (!simple || simple->relation() != CSSSelector::Relation::ShadowPartDescendant)
+        return false;
+    for (simple = simple->precedingInComplexSelector(); simple; simple = simple->precedingInComplexSelector()) {
+        if (simple->isHostPseudoClass())
+            return true;
+        if (simple->relation() != CSSSelector::Relation::Subselector)
+            break;
+    }
+    return false;
+}
+
+// The element whose parts a ::part() rule names: a host in the tree of the rule, or the host of that tree for :host::part().
+static RefPtr<Element> partHostForRule(const Element& element, ScopeOrdinal ruleScope, const CSSSelector& selector)
+{
+    if (ruleScope == ScopeOrdinal::Element)
+        return element.shadowHost();
+    RefPtr host = hostForScopeOrdinal(element, ruleScope);
+    if (host && isPartOfRuleScopeHost(selector))
+        return host->shadowHost();
+    return host;
+}
+
 // Recursive check of selectors and combinators
 // It can return 4 different values:
 // * SelectorMatches          - the selector matches the element e
@@ -542,9 +571,7 @@ SelectorChecker::MatchResult SelectorChecker::matchRecursively(CheckingContext& 
     }
     case CSSSelector::Relation::ShadowPartDescendant: {
         // Continue matching in the scope where this rule came from.
-        RefPtr host = checkingContext.styleScopeOrdinal == ScopeOrdinal::Element
-            ? protect(context.element->shadowHost())
-            : hostForScopeOrdinal(protect(*context.element), checkingContext.styleScopeOrdinal);
+        RefPtr host = partHostForRule(protect(*context.element), checkingContext.styleScopeOrdinal, *context.selector);
         if (!host)
             return MatchResult::fails(Match::SelectorFailsCompletely);
 
@@ -552,7 +579,7 @@ SelectorChecker::MatchResult SelectorChecker::matchRecursively(CheckingContext& 
         nextContext.firstSelectorOfTheFragment = nextContext.selector;
         nextContext.isSubjectOrAdjacentElement = false;
         // ::part rules from the element's own scope can only match if they apply to :host.
-        nextContext.mustMatchHostPseudoClass = checkingContext.styleScopeOrdinal == ScopeOrdinal::Element;
+        nextContext.mustMatchHostPseudoClass = checkingContext.styleScopeOrdinal == ScopeOrdinal::Element || isPartOfRuleScopeHost(*context.selector);
         EnumSet<PseudoElementType> ignoredPseudoElements;
         MatchResult result = matchRecursively(checkingContext, nextContext, ignoredPseudoElements);
 
@@ -1091,18 +1118,22 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
             return matchHasPseudoClass(checkingContext, element, *selector.selectorList(), context.mustMatchHostPseudoClass);
         case CSSSelector::PseudoClass::HasSlotted: {
             // A slot with assigned nodes; with an argument, with an assigned element that matches it. The argument is
-            // matched in the tree of the assigned element, not in the shadow tree of the slot.
+            // matched in the tree of the assigned element, not in the shadow tree of the slot. An assigned slot stands
+            // for its own nodes, so a slot that only has an empty slot has nothing.
             auto* slot = dynamicDowncast<HTMLSlotElement>(element.ptr());
             if (!slot)
                 return false;
             auto* assignedNodes = slot->assignedNodes();
             if (!assignedNodes || assignedNodes->isEmpty())
                 return false;
+            auto flattenedNodes = slot->assignedNodes({ .flatten = true });
+            if (flattenedNodes.isEmpty())
+                return false;
             auto* selectorList = selector.selectorList();
             if (!selectorList)
                 return true;
-            for (auto& weakNode : *assignedNodes) {
-                RefPtr assignedElement = dynamicDowncast<Element>(weakNode.get());
+            for (auto& node : flattenedNodes) {
+                RefPtr assignedElement = dynamicDowncast<Element>(node.get());
                 if (assignedElement && matchSelectorList(checkingContext, context, *assignedElement, *selectorList))
                     return true;
             }
@@ -1481,7 +1512,9 @@ bool SelectorChecker::checkOne(CheckingContext& checkingContext, LocalContext& c
                     return;
                 }
 
-                RefPtr ruleScopeHost = hostForScopeOrdinal(protect(*context.element), checkingContext.styleScopeOrdinal);
+                RefPtr ruleScopeHost = partHostForRule(protect(*context.element), checkingContext.styleScopeOrdinal, selector);
+                if (!ruleScopeHost)
+                    return;
 
                 Vector<AtomString, 1> mappedNames { partName };
                 for (CheckedPtr shadowRoot = element->containingShadowRoot(); shadowRoot; shadowRoot = shadowRoot->host()->containingShadowRoot()) {

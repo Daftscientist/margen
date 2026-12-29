@@ -109,6 +109,9 @@ public:
     void discardRendererFreeComputedStyles();
     // How many times they were dropped: DOMStyleLayer::computedStyleGeneration().
     uint64_t rendererFreeComputedStyleGeneration() const { return m_rendererFreeComputedStyleGeneration; }
+    // Takes the new style of the root element, resolved without a style composer. When its font or its line height changed,
+    // which rem, rlh and the others refer to, the cached results that used them go, and it returns true.
+    bool updateRootElementUnits(const ComputedStyle&);
 
     std::optional<size_t> lastSuccessfulPositionOptionIndexFor(const Styleable&);
     void setLastSuccessfulPositionOptionIndexMap(HashMap<WeakStyleable, size_t>&&);
@@ -133,6 +136,7 @@ private:
     // The tree version the renderer-free computed styles were resolved at.
     std::optional<uint64_t> m_rendererFreeComputedStyleVersion;
     uint64_t m_rendererFreeComputedStyleGeneration { 0 };
+    std::unique_ptr<ComputedStyle> m_rootElementUnitsStyle; // the root's style when updateRootElementUnits() last ran
 
     RefPtr<RuleSet> m_dynamicViewTransitionsStyle;
     Vector<Ref<StyleRuleKeyframes>> m_viewTransitionKeyframes;
