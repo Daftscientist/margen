@@ -157,6 +157,7 @@ protected:
 
 private:
     StringBuilder asTextInternal(const CSS::SerializationContext&) const;
+    bool shorthandIsInterruptedByLogicalProperty(CSSPropertyID) const;
     String serializeLonghandValue(const CSS::SerializationContext&, CSSPropertyID) const;
     String serializeShorthandValue(const CSS::SerializationContext&, CSSPropertyID) const;
 };

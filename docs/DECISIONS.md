@@ -2610,3 +2610,45 @@ Considered for Bun:
 
 - Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
 - Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
+
+## 2026-12-25: What the four document crates do not do, and why (document-crates)
+
+**Problem.** `htmlparse`, `markdom`, `domtree` and `cssparse` were called done, and their READMEs and the list of stubs still named limits. Every one was looked at ([plans/document-crates.md](plans/document-crates.md)). Most were repaired. These are the choices behind the others.
+
+**Decision.**
+
+- **`htmlparse` reports no parse errors.** The HTML Standard names the errors, but a parser may ignore them, and WebKit's tokenizer repairs markup without noting it. Reporting them would add a call at some eighty places of a file that every page goes through, for checkers only. `tokenize_spanned` gives the places in the source that a tool needs to find such markup itself.
+- **`<noscript>` is parsed as where scripts do not run.** Margen's crates never run a page's scripts; the program does, on a document that is already parsed. So the contents of `<noscript>` are elements, as the standard asks when scripting is off.
+- **The encoding of an HTML document is found in Rust, in `markdom`.** The standard's prescan is a small algorithm over bytes, and it is new code with its own tests. WebKit's `HTMLMetaCharsetParser` runs the whole tokenizer for the same answer and is tied to its loader, so it stays in `webkit/`, where the whole engine uses it. Decoding is WebKit's.
+- **A program holds a document by counting handles; `WeakDocument` asks without holding.** The tests of the two leaks needed to know whether a document is gone, and so does a program that keeps many.
+- **A rule is one struct with its text, not an enum with a type for each kind.** There are more than twenty kinds, and WebKit adds some each year. A `prelude`, `declarations` and `rules` inside describe them all, and a value can be taken apart with `parse_component_values`.
+- **The table of CSS property names stays in `cssparse`.** WebKit generates it in one file with what the parser does for each property. Nobody has needed the names without the parser.
+- **Style sheets inserted before the style layer is registered are still not seen.** `domtree` works without style, so it cannot keep candidates for a layer that may never come. The whole engine registers all its layers before the first document, and the documentation of `cssstyle` gives the order for a program that puts the crates together.
+- **`.foo-*` needs a class name with something after the prefix.** It matches `foo-bar`, and neither `foo-` nor `foo--bar`, as the present draft and its tests have it. This replaces "starts with the prefix" in the decision of gap-selectors (2026-12-22).
+- **Numbers are written as short as the engine stores them.** Computed style holds most numbers as floats. 20.7 in a float, read back as a double, was written `20.700001`; now the shortest number that gives the same float is written, `20.7`.
+- **A powerless colour component is missing, and a missing hue counts as 0.** The hue of a grey is `none` after a conversion, as CSS Color 4 asks and the tests check. `hsl()` and `hwb()` with `none` keep their percent signs.
+- **Some ways of writing a value stay as they are, though a few tests want others:**
+  - `scaleX(7)` keeps its capital: the page that wants `scalex(7)` wants `translateX(-4px)`.
+  - `flex: 0` is `0 1 0%`. With a length, such an item has no height in a column without a definite height.
+  - An arc `of 10px 10px` has its shorter form `of 10px`.
+  - A custom property is written from its tokens and not from its source text, which the engine does not keep.
+  - `inline grid-lanes` is `inline-grid-lanes`, the one-word form, as `inline grid` is `inline-grid`.
+  - `margin-inline` is written as one, also where `margin-block` stands between its two sides, because the two set different sides and the order between them changes nothing.
+  - A font family has the name it has in WebKit. There is no `generic(fangsong)`. The parser keeps `system-ui` as a plain name, so with and without quotes it is the same and is written without. `-webkit-body` is computed to the standard font of the settings, which a `Window` leaves empty.
+  - An angle is written with six decimals, as every other number. One test wants fewer after a conversion from radians.
+  - `perspective(1000)` in `transform` is taken as pixels, as WebKit always did. The standard takes a number in `-webkit-transform` only, which is an alias, and the parser sees one property for both.
+- **`text-box-edge: alphabetic` is taken alone, and `text alphabetic` is written that way**, as the present draft of CSS Inline 3 has it. A number in `-webkit-perspective` is kept as pixels, and `calc(1000)` is refused there.
+- **Three details of the DOM stay as they are.**
+  - The placeholder of a required `<select>` is not looked at again when text changes that is deeper inside an option. An option hears of its own children only, and to look for an option above every text that changes would cost every page.
+  - A `popover=hint` does not close with the `auto` popover it was opened over. That part of the standard is newer than WebKit 2.54.3.
+  - A script cannot see a declarative shadow tree half read, because a `Window` parses its HTML at once.
+- **The Tab key does not move the focus.** A `Window` has no keyboard. `focus()`, `blur()` and `document.activeElement` work, and Tab waits for the functions that give a `Window` its input.
+- **Processing instructions have no attributes.** That part of the DOM standard is newer than WebKit 2.54.3.
+- **`DOMParser`, `XMLSerializer` and XPath stay out.** They went with the script engine in November 2026, and no document said so. A program parses HTML, XHTML and XML with a `Window`, or in Rust with `markdom`, writes a tree with `outerHTML`, and searches it with selectors, so the first two would be second names for what is there. XPath would be a language of its own to keep, for 19 tests.
+- **`symbols()` takes strings and no images.** The marker of a list draws text, so an image would be read and then not shown.
+
+**Alternatives.**
+
+- Claiming `HTMLMetaCharsetParser` for `markdom` and registering it with the decoder. Rejected: the crate would need the text decoder of the loader, for an answer that 300 lines of tested Rust give without it.
+- Returning the engine's rule objects to Rust. Rejected: they belong to the engine thread, and every field would need a call.
+- Adding properties of newer drafts to the parser alone, so that their parsing tests pass. Rejected: a property that parses and does nothing makes `@supports` lie to the page. Each needs its place in the style and a use; [the groups of CSS parsing](plans/gaps/script-css-parsing.md) say which.

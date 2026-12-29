@@ -6,8 +6,8 @@ What works today, part by part. The [README](../README.md) has the short version
 
 | Crates | State |
 |---|---|
-| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-17). Parse, query, change and serialize HTML with no style or layout code linked. SVG elements and their attributes; the whole engine draws them (`paintcompose` below) |
-| **2. Style**<br>`cssparse` | **Done.** Style sheets, rules, selectors and values |
+| **1. Document**<br>`htmlparse`, `markdom`, `domtree`, `svgdom` | **Done** (2026-12-25). Parse HTML (from text, or from bytes in any encoding) and XML (from text), and query, change and serialize the document, with shadow trees, with no style or layout code linked. The tokenizer gives the place of every token in the source. SVG elements and their attributes; the whole engine draws them (`paintcompose` below) |
+| **2. Style**<br>`cssparse` | **Done** (2026-12-25). Style sheets with all their nested rules, selectors, and values as text or as a tree to walk. What was open in these crates, and what became of it, is in [one list](plans/document-crates.md) |
 | `cssstyle` | **First part.** Selector matching, the cascade and computed style, measured against the screen you give (viewport, zoom, pixel ratio, dark or print) and kept up to date with CSSOM edits |
 | `animtimeline` | **First part.** CSS animations and transitions, and animations your program makes (`animate()`), stepped by the time your program gives. A `Window` with the `Animations` engine has them in all five languages |
 | `stylecompose` | **Works on its own, without layout** (2026-12-22). WebKit's own restyling: after a change to the document or a style sheet, only what changed is restyled and its boxes rebuilt. The crate builds with only the crates below it, and its Rust `Composer` runs it on a document; tests count the work of each change and compare the updated tree with the tree of a new document. With layout it runs in the whole engine only. The `Window` does not use it yet, so a program that uses the `Window` stays correct after a change but redoes the work. Some trees differ from a new document's after a change, mostly with `::first-letter` ([STUBS.md](STUBS.md), "stylecompose part 2") |
@@ -38,12 +38,12 @@ Every crate runs its engine code on one engine thread, started on first use, so 
 
 ## Web-platform-tests
 
-Two results, measured on 2026-12-25. They test different things on different builds, so they are not added together:
+Two results, measured on 2026-12-28. They test different things on different builds, so they are not added together:
 
 | Tests | Passing | What they say |
 |---|---:|---|
 | Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 33,032 of 35,268 (93.7%) | How well Margen renders and computes styles |
-| Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 260,955 of 324,048 (80.5%) | How much of the web API works for a program today. Of those that do not pass, 29% need layout that a `Window` does not have yet (flexbox, grid, columns, form controls, scrolling); 28% need an interface that is not in the C interface yet; in 25% the engine gave another answer; and 11% are animations with another value than the test wants, most of them values that WebKit does not have ([all groups](TESTING.md#running-a-page-under-bun)) |
+| Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 262,041 of 324,048 (80.9%) | How much of the web API works for a program today. Of those that do not pass, 30% need layout that a `Window` does not have yet (flexbox, grid, columns, form controls, scrolling); 29% need an interface that is not in the C interface yet; in 24% the engine gave another answer; and 11% are animations with another value than the test wants, most of them values that WebKit does not have ([all groups](TESTING.md#running-a-page-under-bun)) |
 
 Together they enroll 32,736 of 41,578 applicable test files (78.7% coverage).
 

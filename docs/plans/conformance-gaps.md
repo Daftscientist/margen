@@ -119,7 +119,6 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 89 | [@keyframes in a tree scope with var() and anchor positioning](gaps/wpt-ref-anchor-positioning.md) | 1 |  | 1 |  | 3 | 0.3 | style | animtimeline, cssstyle | checked |
 | 90 | [line-clamp, max-lines, block-ellipsis and continue: the current draft](gaps/css-line-clamp-current-draft.md) **(done: 38 pass)** (opened 2026-12-22) | 38 | 37 |  | 1 | 2 | 19.0 | style | cssparse, cssstyle, svgdom | checked |
 | 91 | [overflow-clip-margin: negative lengths](gaps/css-overflow-clip-margin-negative.md) **(done: 8 pass)** (opened 2026-12-22) | 8 | 8 |  |  | 0.5 | 16.0 | style | cssparse, svgdom | checked |
-
 | 92 | [text-spacing-trim: normal, space-first, trim-start and trim-both](gaps/css-text-spacing-trim-values.md) **(done: 13 pass)** (opened 2026-12-22) | 13 | 13 |  |  | 1.5 | 8.7 | style | cssparse, cssstyle, textshape | checked |
 | 93 | [font-size-adjust: from-font reads the fallback font in the WPT runner](gaps/wpt-web-font-in-runner.md) **(done: 3 pass)** (opened 2026-12-22) | 3 | 3 |  |  | 1.5 | 2.0 | harness issue | - | checked |
 | 94 | [Grid lanes: how many times an intrinsic auto repeat repeats](gaps/grid-lanes-intrinsic-auto-repeat-count.md) **(done: 12 pass, 2 moved to group 114)** (opened 2026-12-22) | 14 | 14 |  |  | 3 | 4.7 | layout | boxlayout | checked |
@@ -151,7 +150,6 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 122 | [Absolute positioning in an inline box that is split over lines](gaps/css-position-inline-containing-block.md) **(done: 11 pass)** (opened 2026-12-22) | 11 |  | 11 |  | 3 | 3.7 | layout | rendertree | checked |
 | 123 | [Relative positioning of table rows with a percentage](gaps/css-position-relative-table-parts.md) **(done: 3 of 3 pass)** (opened 2026-12-22) | 3 |  | 3 |  | 1 | 3.0 | layout | rendertree | checked |
 | 124 | [Positioning: fractions of a pixel, and sticky boxes in right-to-left scrollers](gaps/css-position-other.md) **(done: 4 of 5 pass, 1 moved)** (opened 2026-12-22) | 5 |  | 5 |  | 3 | 1.7 | layout | rendertree, boxpaint | checked |
-
 | 121 | [Static position in text that runs in the other direction](gaps/css-position-static-position-rtl.md) (opened 2026-12-22) | 19 |  | 19 |  | 3 | 6.3 | layout | boxlayout, rendertree | checked |
 | 123 | [Relative positioning of table rows with a percentage](gaps/css-position-relative-table-parts.md) (opened 2026-12-22) | 3 |  | 3 |  | 1 | 3.0 | layout | rendertree | checked |
 | 124 | [Positioning: fractions of a pixel, and sticky boxes in right-to-left scrollers](gaps/css-position-other.md) (opened 2026-12-22) | 5 |  | 5 |  | 3 | 1.7 | layout | rendertree, boxpaint | checked |
@@ -173,7 +171,6 @@ Revisions: WPT 4f52a077e116ab514602459a21f59a334037bd55, WebKit LayoutTests from
 | 140 | [Pages that differ from their reference by rounding or edge antialiasing](gaps/paint-rounding-differences.md) (opened 2026-12-22) | 17 |  | 17 |  | 4 | 4.2 | paint | pixpaint | checked |
 | 141 | [Painting tests that fail before painting: style, layout and SVG images](gaps/style-and-layout-in-painting-tests.md) (opened 2026-12-22) | 9 |  | 9 |  | 4 | 2.2 | layout | rendertree, cssstyle | probable |
 | 160 | [Upright vertical text: origin, advance and vertical forms](gaps/lt-upright-vertical-origin.md) (opened 2026-12-23; tests from groups 68 and 205) | 4 |  | 2 | 2 | 3 | 1.3 | paint | textshape, fontcore | checked |
-
 | 150 | [Flexbox: an item with a small width counts with its content in the size of its container](gaps/css-flexbox-content-contributions.md) (opened 2026-12-23) | 2 |  | 2 |  | 2 | 1.0 | layout | boxlayout | checked |
 | 151 | [Tests that need scroll bars that take up space](gaps/tests-with-classic-scrollbars.md) (opened 2026-12-23) | 1 |  | 1 |  | 1 | 1.0 | harness issue | - | checked |
 | 152 | [-webkit-box in a vertical writing mode](gaps/css-webkit-box-vertical.md) (opened 2026-12-23) | 1 |  | 1 |  | 3 | 0.3 | style | cssstyle, boxlayout | checked |
@@ -227,7 +224,6 @@ The totals above are those of the first triage. Groups 90 to 95 hold tests of ea
 | 86. Root element: display none on html, and margin collapsing through the root | `gap-block-floats` (2026-12-22) | 1 of 2 passes. The background image of the root element starts at its box now. The other contradicts CSS Backgrounds 3. ([brief](gaps/wpt-ref-root-element.md#result)) |
 | 82. white-space: mixed collapse and preserve in one block | `gap-inline-floats` (2026-12-22) | 2 of 3 pass. One stray pixel of paint, the metrics of group 16, and one conflict with a test of WebKit. ([brief](gaps/wpt-ref-white-space-mixed.md#result)) |
 | 87. Bidirectional text in lines with inline boxes | `gap-inline-floats` (2026-12-22) | 1 of 2 passes. White space did not collapse across bidi control characters; the other test has the right layout. ([brief](gaps/wpt-ref-bidi-lines.md#result)) |
-
 | 17. fit-content(&lt;length-percentage>) and stretch() as sizes | `gap-css-c` (2026-12-22) | Done. 46 of 46 pass. The argument is not used by layout yet: group 100. |
 | 18. CSS Text 4: hyphenate-limit-chars and hyphenate-limit-lines | `gap-css-c` (2026-12-22) | Done. 30 of 30 pass. |
 | 19. font-synthesis: position and oblique-only | `gap-css-c` (2026-12-22) | Done. 29 of 29 pass. |
@@ -277,7 +273,6 @@ Together `gap-text-fonts-g` made 8 more web-platform-tests and 4 more LayoutTest
 | 113. Grid: sizes that depend on each other across the two axes | `gap-layout-f` (2026-12-23) | Partly done. 3 of 9 pass, and 3 moved to group 114. The 3 that are left need another order of sizing for subgrids that a grid lanes container places itself. ([brief](gaps/grid-track-sizing-cycles.md)) |
 | 111. The baselines and heights of multi-column containers | `gap-flex-table-columns` (2026-12-22), `gap-layout-f` (2026-12-23) | Done. 9 of 9 pass. ([brief](gaps/multicol-container-baselines.md)) |
 | 106. columns: the column height in the shorthand | `gap-decorations` (2026-12-24) | Done. 2 of 2 pass. ([brief](gaps/css-multicol-columns-shorthand-height.md)) |
-
 | 22. Unprefixed box-decoration-break | `gap-css-e` (2026-12-22) | Done. 7 of 7 pass. |
 | 24. Unprefixed initial-letter | `gap-css-e` (2026-12-22) | Done. 7 of 7 pass. |
 | 35. Legacy values: margin-trim keyword pairs and line-break: after-white-space | `gap-css-e` (2026-12-22) | Done. 6 of 7 pass. The `line-break` case contradicts LayoutTests of WebKit that pass, and moved to group 101 ([brief](gaps/css-legacy-value-grammar.md)). |
@@ -311,16 +306,18 @@ Together `gap-css-e` made 44 more web-platform-tests pass in the committed state
 The groups above are failures of the engine tests. Groups 300 to 346 are failures of the [script tests](../TESTING.md#running-a-page-under-bun): pages of JavaScript that Bun runs on Margen's window. They sort the largest cause, "The engine gave another answer than the test expects", for `dom/`, `html/syntax/`, `html/dom/`, `html/semantics/`, `domparsing/` and `shadow-dom/` into what has to change. [gaps/script-dom-html.md](gaps/script-dom-html.md) has the counts, the cause of each group and how to count again.
 
 <!-- script-groups:begin -->
-| Whose | Groups | Failed before | Tests failing |
-|---|---|---|---|
-| Engine | 300, 301, 302, 303, 305, 306 | 3,281 | 108 |
-| C interface | 304, 321, 322, 323, 324 | 178 | 170 |
-| Test layer | 310, 311, 312, 333 | 444 | 30 |
-| Left out on purpose | 330, 331, 334, 335, 336 | 2,234 | 2,202 |
-| Layout | 332 | 202 | 203 |
-| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,738 | 1,555 |
-| **All** | | **8,077** | **4,268** |
+| Whose | Groups | Tests failing |
+|---|---|---|
+| Engine | 300, 301, 302, 303, 305, 306 | 9 |
+| C interface | 304, 321, 322, 323, 324 | 192 |
+| Test layer | 310, 311, 312, 333 | 40 |
+| Left out on purpose | 330, 331, 334, 335, 336 | 2,224 |
+| Layout | 332 | 198 |
+| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,537 |
+| **All** | | **4,200** |
 <!-- script-groups:end -->
+
+The tests of `dom/`, `domparsing/`, `html/syntax/` and `html/dom/` that stop before they reach the engine, at a member, a frame or a setting that is not there, are in groups 425 to 431 and some of the groups above: [gaps/script-dom-members.md](gaps/script-dom-members.md).
 
 ## Script tests of animations
 
@@ -329,14 +326,18 @@ Groups 380 to 395 do the same for the script tests of animations, transitions an
 <!-- script-groups-animations:begin -->
 | Whose | Groups | Tests failing |
 |---|---|---|
-| Not in WebKit 2.54.3 | 380, 381, 382, 383, 384 | 8,793 |
+| Not in WebKit 2.54.3 | 380, 381, 382, 383, 384 | 6,172 |
 | Switched off in WebKit | 395 | 154 |
 | Layout | 385, 386, 387 | 908 |
 | C interface | 388, 389 | 238 |
 | Engine | 390, 391, 392, 394 | 80 |
 | Left out on purpose | 393 | 9 |
-| **All** | | **10,182** |
+| **All** | | **7,561** |
 <!-- script-groups-animations:end -->
+
+## Script tests of CSS syntax, the CSSOM and CSS parsing
+
+Groups 410 to 424 are the failing script tests of `css/css-syntax/`, `css/cssom/` and of every `parsing/` directory under `css/`: pages that ask the engine to read a value, a selector or a rule and to write it again. [gaps/script-css-parsing.md](gaps/script-css-parsing.md) has the counts, the cause of each group, whose it is, and how to count again. About two in five of these tests are for properties and values that WebKit 2.54.3 does not have.
 
 ## By stage
 

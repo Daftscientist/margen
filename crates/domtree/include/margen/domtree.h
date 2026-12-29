@@ -43,6 +43,12 @@ typedef struct margen_dom_node margen_dom_node;
 /* An HTML document with its own settings. */
 typedef struct margen_dom_document margen_dom_document;
 
+/* A document that this handle does not keep alive. */
+typedef struct margen_dom_weak_document margen_dom_weak_document;
+
+/* The elements a selector matched. */
+typedef struct margen_dom_node_list margen_dom_node_list;
+
 /* The document laid out by a layout engine: the engine's own object, which only the engine looks into. */
 typedef struct margen_dom_layout margen_dom_layout;
 
@@ -128,14 +134,22 @@ margen_dom_node* margen_dom_document_node(margen_dom_document* document);
 /* A document handle for the document `node` belongs to (for a document node, itself), released like any other. */
 margen_dom_document* margen_dom_document_of(margen_dom_node* node);
 
+/* A handle that does not keep the document alive, released with margen_dom_release_weak_document(). */
+margen_dom_weak_document* margen_dom_document_downgrade(margen_dom_document* document);
+
+/* Whether the document still exists. It does as long as a handle to it, or to one of its nodes, is held. */
+bool margen_dom_weak_document_is_alive(const margen_dom_weak_document* document);
+
+void margen_dom_release_weak_document(margen_dom_weak_document* document);
+
 void margen_dom_release(margen_dom_node* node);
 
 /* Frees a string returned by a margen_dom_* function. */
 void margen_dom_free_string(char* string);
 
 /*
- * Creation: null on an invalid name. An element of the HTML namespace with that (lower-cased) local name: the plain HTMLElement class, so the
- * element classes with form, media and rendering behaviour (the HTML element factory) stay out of the link; the text control below is the one exception.
+ * Creation: null on an invalid name. An element of the HTML namespace with that (lower-cased) local name, of the class the element factory
+ * makes for it (a "p" is an HTMLParagraphElement).
  */
 margen_dom_node* margen_dom_create_element(margen_dom_document* document, const char* name, size_t length);
 
@@ -187,7 +201,32 @@ margen_dom_node* margen_dom_query_selector(margen_dom_node* node, const char* se
 
 unsigned margen_dom_query_selector_all_count(margen_dom_node* node, const char* selectors, size_t length, int* error);
 
+/*
+ * Every match under the node, in document order, as a list released with margen_dom_node_list_free(); null on an error
+ * (*error is set to the exception code). margen_dom_node_list_item() returns a new owning handle, or null behind the end.
+ */
+margen_dom_node_list* margen_dom_query_selector_all(margen_dom_node* node, const char* selectors, size_t length, int* error);
+
+size_t margen_dom_node_list_length(const margen_dom_node_list* list);
+
+margen_dom_node* margen_dom_node_list_item(const margen_dom_node_list* list, size_t index);
+
+void margen_dom_node_list_free(margen_dom_node_list* list);
+
 int margen_dom_matches(margen_dom_node* node, const char* selectors, size_t length, int* error);
+
+/*
+ * Shadow trees: attaches a shadow root to the element (Element.attachShadow) and stores a new owning handle to it in
+ * `shadow_root`. Returns 0 on success; the DOMException code when the element cannot have a shadow root or has one
+ * already.
+ */
+int margen_dom_attach_shadow(margen_dom_node* element, bool open, margen_dom_node** shadow_root);
+
+/*
+ * The element's shadow root, open or closed, as a new owning handle; null when it has none, or only the engine's own (that
+ * of a text control, for example).
+ */
+margen_dom_node* margen_dom_shadow_root(margen_dom_node* element);
 
 /*
  * Serialisation: the markup of the node's descendants (the node itself for a text node), as the HTML fragment serialisation algorithm.

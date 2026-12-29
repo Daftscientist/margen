@@ -18,10 +18,13 @@ extern crate alloc;
 
 use domtree::{DomError, Document, Node};
 use margen_wtf::engine::{Initializer, NativePtr};
-use core::ffi::{c_char, c_int};
+use alloc::string::String;
+use core::ffi::{c_char, c_int, CStr};
 
 extern crate cssparse;
 extern crate htmlparse;
+
+mod encoding;
 
 /// The crate's C functions, generated from `include/margen/markdom.h` (see `margen_build::Ffi`). The safe API is
 /// built on them; they are public for the crates above, whose generated declarations name the types they share.
@@ -73,6 +76,56 @@ pub fn parse_html_document(document: &Document, markup: &str) -> Result<(), DomE
     let node = document.node();
     let target = NativePtr::new(node.as_ptr());
     check(run(move || unsafe { margen_mark_parse_html_document(target.get(), markup.as_ptr() as *const c_char, markup.len()) }))
+}
+
+/// Parse a complete HTML document from bytes, finding out its encoding as a browser does, and return the name of the
+/// encoding (`UTF-8`, `windows-1252`, `Shift_JIS`, ...).
+///
+/// In this order: a byte order mark; `transport_encoding`, the encoding that came with the bytes, such as the `charset` of
+/// an HTTP `Content-Type` header; [`declared_encoding`], what the document says about itself; and windows-1252, which is
+/// what the HTML Standard uses for pages that say nothing. Bytes that are not valid in the encoding become U+FFFD.
+///
+/// ```
+/// use domtree::Document;
+/// let doc = Document::new("http://example.test/");
+/// let encoding = markdom::parse_html_bytes(&doc, b"<meta charset=iso-8859-2><p>\xb1", None).unwrap();
+/// assert_eq!(encoding, "ISO-8859-2");
+/// assert_eq!(doc.node().query_selector("p").unwrap().unwrap().text_content(), "\u{105}");
+/// ```
+pub fn parse_html_bytes(document: &Document, bytes: &[u8], transport_encoding: Option<&str>) -> Result<String, DomError> {
+    let node = document.node();
+    let target = NativePtr::new(node.as_ptr());
+    let encoding = transport_encoding.and_then(encoding_name).or_else(|| declared_encoding(bytes)).unwrap_or_else(|| "windows-1252".into());
+    let (code, used) = run(move || {
+        let mut used = core::ptr::null();
+        // SAFETY: the inputs are valid for their lengths, and the engine copies them.
+        let code = unsafe {
+            margen_mark_parse_html_bytes(target.get(), bytes.as_ptr(), bytes.len(), encoding.as_ptr() as *const c_char, encoding.len(), &mut used)
+        };
+        (code, static_text(used))
+    });
+    check(code).map(|_| used.unwrap_or_default())
+}
+
+/// The encoding an HTML document declares in its first 1024 bytes, with `<meta charset=...>`, `<meta http-equiv=content-type
+/// content="...; charset=...">` or an XML declaration, or `None` when it declares none that exists. This is the HTML
+/// Standard's algorithm "prescan a byte stream to determine its encoding"; no document is made.
+///
+/// As the standard says, a document that calls itself UTF-16 is read as UTF-8: if it were UTF-16, the declaration could not
+/// have been read.
+pub fn declared_encoding(bytes: &[u8]) -> Option<String> {
+    encoding::prescan(&bytes[..bytes.len().min(1024)], encoding_name)
+}
+
+/// The name of the encoding a label stands for: `latin1` is `windows-1252`.
+fn encoding_name(label: &str) -> Option<String> {
+    run(move || static_text(unsafe { margen_mark_encoding_name(label.as_ptr() as *const c_char, label.len()) }))
+}
+
+/// Copies a string of the engine that lives as long as the process.
+fn static_text(text: *const c_char) -> Option<String> {
+    // SAFETY: the engine returns null or a string literal.
+    (!text.is_null()).then(|| unsafe { CStr::from_ptr(text) }.to_string_lossy().into_owned())
 }
 
 /// The HTML fragment parsing algorithm: replace the children of `element` with the nodes `markup` parses to in its context

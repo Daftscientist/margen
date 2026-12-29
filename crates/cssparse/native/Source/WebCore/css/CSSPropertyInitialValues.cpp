@@ -41,6 +41,7 @@
 #include "CSSOffsetRotateValue.h"
 #include "CSSPrimitiveValue.h"
 #include "CSSPropertyNames.h"
+#include "CSSSerializationContext.h"
 #include "CSSUnevaluatedCalc.h"
 #include "CSSUnits.h"
 #include "CSSValueKeywords.h"
@@ -105,6 +106,14 @@ bool isInitialValueForLonghand(CSSPropertyID longhand, const CSSValue& value)
         if (isValueIDPair(value, CSSValueAuto))
             return true;
         break;
+    case CSSPropertyBackgroundPositionX:
+    case CSSPropertyBackgroundPositionY:
+    case CSSPropertyBackgroundRepeat:
+    case CSSPropertyMaskRepeat:
+    case CSSPropertyWebkitMaskPositionX:
+    case CSSPropertyWebkitMaskPositionY:
+        // The parser makes these with value classes of their own, which are compared by what they say.
+        return value.cssText(CSS::defaultSerializationContext()) == initialValueTextForLonghand(longhand);
     case CSSPropertyBorderImageOutset:
         if (auto outsetValue = dynamicDowncast<CSSBorderImageOutsetValue>(value)) {
             if (outsetValue->outsets().values.allOf([](auto& edge) { return edge == 0_css_number; }))

@@ -40,7 +40,12 @@ static RefPtr<CSSValue> consumeTextEdge(CSSParserTokenRange& range)
 {
     // <text-edge> = [ text | cap | ex | ideographic | ideographic-ink ]
     //               [ text | alphabetic | ideographic | ideographic-ink ]?
+    //             | alphabetic
     // https://drafts.csswg.org/css-inline-3/#typedef-text-edge
+
+    // `alphabetic` is an edge below the text only, so alone it means `text alphabetic`, and is the shortest way to write that.
+    if (auto alphabetic = consumeIdent<CSSValueAlphabetic>(range))
+        return alphabetic;
 
     auto firstValue = consumeIdent<CSSValueText, CSSValueCap, CSSValueEx, CSSValueIdeographic, CSSValueIdeographicInk>(range);
     if (!firstValue)
@@ -59,6 +64,8 @@ static RefPtr<CSSValue> consumeTextEdge(CSSParserTokenRange& range)
     }();
     if (!shouldSerializeSecondValue)
         return firstValue;
+    if (firstValue->valueID() == CSSValueText && secondValue->valueID() == CSSValueAlphabetic)
+        return secondValue;
 
     return CSSValuePair::create(firstValue.releaseNonNull(), secondValue.releaseNonNull());
 }
