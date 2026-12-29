@@ -1,6 +1,6 @@
 //! The HTML tree builder and the XML parser on their own, populating a domtree Document.
 use domtree::Document;
-use markdom::{parse_html_document, set_inner_html, XmlDocument};
+use markdom::{declared_encoding, parse_html_bytes, parse_html_document, set_inner_html, XmlDocument};
 
 #[test]
 fn html_document_gets_its_implied_structure() {
@@ -80,4 +80,50 @@ fn inner_html_of_an_element_made_by_create_element_works_for_template() {
         set_inner_html(&element, "<p>x</p><td>y").unwrap();
         let _ = element.serialize_children();
     }
+}
+
+#[test]
+fn bytes_are_decoded_with_the_encoding_a_browser_would_find() {
+    let parse = |bytes: &[u8], transport: Option<&str>| {
+        let doc = Document::new("http://example.test/");
+        let encoding = parse_html_bytes(&doc, bytes, transport).unwrap();
+        (encoding, doc.node().query_selector("body").unwrap().unwrap().text_content())
+    };
+    let case = |encoding: &str, text: &str| (encoding.to_string(), text.to_string());
+    // Nothing says what it is.
+    assert_eq!(parse(b"caf\xe9", None), case("windows-1252", "caf\u{e9}"));
+    // The document says it.
+    assert_eq!(parse(b"<meta charset=utf-8>caf\xc3\xa9", None), case("UTF-8", "caf\u{e9}"));
+    assert_eq!(parse(b"<meta http-equiv=content-type content='text/html; charset=shift_jis'>\x83\x65", None), case("Shift_JIS", "\u{30c6}"));
+    // The transport is stronger than the document, and a label that does not exist says nothing.
+    assert_eq!(parse(b"<meta charset=utf-8>caf\xe9", Some("latin1")), case("windows-1252", "caf\u{e9}"));
+    assert_eq!(parse(b"<meta charset=utf-8>caf\xc3\xa9", Some("no-such-encoding")), case("UTF-8", "caf\u{e9}"));
+    // A byte order mark is stronger than both, and is not text.
+    assert_eq!(parse(b"\xef\xbb\xbfcaf\xc3\xa9", Some("latin1")), case("UTF-8", "caf\u{e9}"));
+    assert_eq!(parse(b"\xff\xfeh\0i\0", None), case("UTF-16LE", "hi"));
+    // Bytes that are wrong in the encoding.
+    assert_eq!(parse(b"a\xffb", Some("utf-8")), case("UTF-8", "a\u{fffd}b"));
+}
+
+#[test]
+fn declared_encoding_reads_the_first_kilobyte() {
+    assert_eq!(declared_encoding(b"<!doctype html><meta charset=' UTF8 '>").as_deref(), Some("UTF-8"));
+    assert_eq!(declared_encoding(b"<p>charset=utf-8"), None);
+    let late = [" ".repeat(1024).as_bytes(), b"<meta charset=utf-8>"].concat();
+    assert_eq!(declared_encoding(&late), None);
+}
+
+/// The document's title is reported later, by a task. The task must not keep the document alive when nothing runs it.
+#[test]
+fn a_document_with_a_title_is_freed() {
+    let doc = Document::new("http://example.test/");
+    parse_html_document(&doc, "<!doctype html><title>One</title><p>Hi").unwrap();
+    let title = doc.node().query_selector("title").unwrap().unwrap();
+    title.set_text_content("Two").unwrap();
+    let weak = doc.downgrade();
+    drop(doc);
+    // A node keeps its document.
+    assert!(weak.is_alive());
+    drop(title);
+    assert!(!weak.is_alive());
 }

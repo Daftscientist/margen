@@ -122,31 +122,16 @@ parsing/vertical-align-valid.html	12/30	-pd517Je6NRTCxGwGPgbNOFNUGw0VqeE_pIZ_peL
 	F	e.style['vertical-align'…operty value~hNia
 	F	e.style['vertical-align'…operty value~v-4I
 text-box-trim/parsing/inheritance.html	4/4	4GLtM9zqmutishFL
-text-box-trim/parsing/text-box-computed.html	34/38	1I8X3QhN3Sxa51U85c8B9NhQCIvYG33OGmalHEn1RC0mRLboSIU_U6FmWP5yYeo4Yy5V_6gIb42Zbc5ccrgncyCkdl-0iVn8k10Cle9ZmgdknTUQoom7qL7SsdQjtIPDtMiPz3TM
-	F	Property text-box value 'text alphabetic'
-	F	Property text-box value … alphabetic'~fAWF
-	F	Property text-box value …c trim-both'~ql77
-	F	Property text-box value …ic trim-end'~e5Ga
-text-box-trim/parsing/text-box-edge-computed.html	25/27	-CQC-KD-1BcO3QgYAZhuDKsDEJ65GHuAHMSZLOsqMMoeTs-r_GxpbxGmd1YOdV2sdx8wfRJviQpYl7NcldRboWYMrPHcuakVyCmY
-	F	Property text-box-edge value 'alphabetic'
-	F	Property text-box-edge v… alphabetic'~6Lg4
+text-box-trim/parsing/text-box-computed.html	38/38	1I8X3QhN3Sxa45Y451U85c8B9NhQCIvYG33OGmalHEn1RC0mRLboSIU_U6FmWP5yYeo4Yy5V_6gIb42Zbc5ccrgncyCkdl-0e5GafAWFiVn8k10Cle9ZmgdknTUQoom7qL7Sql77sdQjtIPDtMiPz3TM
+text-box-trim/parsing/text-box-edge-computed.html	27/27	-CQC-KD-1BcO3QgY6Lg49joHAZhuDKsDEJ65GHuAHMSZLOsqMMoeTs-r_GxpbxGmd1YOdV2sdx8wfRJviQpYl7NcldRboWYMrPHcuakVyCmY
 text-box-trim/parsing/text-box-edge-invalid.html	25/25	2zhx6a7Y8fseBr9HEwGyHnzxIAYqIJxgI_emLAzhNFQoSoDzWWi8d4hZhJgmhQhfi8z8j99ykUMCnlzHocrCqq9-riYFxHV4yiWa
-text-box-trim/parsing/text-box-edge-valid.html	25/27	-kgN1PZJ1Wtb4Evr79qaChfQCvZyGhqEL2aEN8LOSZPQSwUITEc_XJoOZGJkZJjZ_LaPetSIfAUwg_7-gzJJn2dFnrrpsCKIuWlT
-	F	e.style['text-box-edge']…operty value~BCcl
-	F	e.style['text-box-edge']…operty value~C-Hx
+text-box-trim/parsing/text-box-edge-valid.html	27/27	-kgN1PZJ1Wtb4Evr79qaBCclC-HxChfQCvZyGhqEL2aEN8LOSZPQSwUITEc_XJoOZGJkZJjZ_LaPetSIfAUwg_7-gzJJn2dFnrrpsCKIuWlT
 text-box-trim/parsing/text-box-invalid.html	18/18	1Ls-55Mh5ddA6eA9CsmOHiFSP89bPpCkS3-iXz4F_6lYdulGh6dKkdjqn4UkpFVQuPnmxQLx
-text-box-trim/parsing/text-box-shorthand.html	15/18	-7ae-kIRKZNPPdiNR0xGR6twZs8v_05XaJ_keXAcf8URm-1pp4toq4LmqS_Y
-	F	e.style['text-box'] = "t…ed longhands~bKjl
-	F	e.style['text-box'] = "t…ext-box-edge~IJqL
-	F	e.style['text-box'] = "t…ext-box-trim~9Gp3
+text-box-trim/parsing/text-box-shorthand.html	18/18	-7ae-kIR9Gp3IJqLKZNPPdiNR0xGR6twZs8v_05XaJ_kbKjleXAcf8URm-1pp4toq4LmqS_Y
 text-box-trim/parsing/text-box-trim-computed.html	4/4	8AP-Fyh0NuWrg1Zy
 text-box-trim/parsing/text-box-trim-invalid.html	6/6	-_EoG9BKJtt-K67ZTMEabj2n
 text-box-trim/parsing/text-box-trim-valid.html	4/4	D9hSQkTfgvKjumO4
-text-box-trim/parsing/text-box-valid.html	34/38	0V2w8dt39xUnCAu7DO0QDzS_ECnaGVdXJNFoJz_ELzMsPb5iTLSuWTUTYvGLcJsSchQfdbTge7axhoq3i-5Gj4eNkOvukTHBkjNYnUjao2Lep2NTp8kvst_Hu0pCvt0Nxcscz2UN
-	F	e.style['text-box'] = "t…operty value~2qUe
-	F	e.style['text-box'] = "t…operty value~2uZc
-	F	e.style['text-box'] = "t…operty value~EEGq
-	F	e.style['text-box'] = "t…operty value~_a8-
+text-box-trim/parsing/text-box-valid.html	38/38	0V2w2qUe2uZc8dt39xUnCAu7DO0QDzS_ECnaEEGqGVdXJNFoJz_ELzMsPb5iTLSuWTUTYvGL_a8-cJsSchQfdbTge7axhoq3i-5Gj4eNkOvukTHBkjNYnUjao2Lep2NTp8kvst_Hu0pCvt0Nxcscz2UN
 text-box-trim/text-box-on-non-root-inline-box.html	1/4	Bu7Z
 	F	.aqua 1
 	F	.aqua 2

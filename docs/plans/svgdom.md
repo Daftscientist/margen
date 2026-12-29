@@ -13,7 +13,7 @@ SVG draws in the whole-engine build, with WebKit's own SVG code: an `<svg>` in a
 | Web-platform-tests, area "SVG" (1,064 tests, new in the job) | 845 | 911 |
 | All enrolled web-platform-tests (22,820) | 20,829 | 20,895 |
 
-**Not reached:** a program that uses the crates cannot draw SVG. `record` is not on the `margen` crate's `Window`, and neither `rendertree` nor `paintcompose` compiles the renderers or painters in its own build ([plans/paintcompose.md](paintcompose.md), "Order from here"). SVG needs nothing extra for that step: it goes through the same recording as the rest of the page.
+**Not reached:** a program that uses the crates cannot draw SVG. `record` is not on the `margen` crate's `Window`, and `paintcompose` does not compile the painters in its own build (`rendertree` has built the renderers since 2026-12-22; [plans/paintcompose.md](paintcompose.md), "Order from here"). SVG needs nothing extra for that step: it goes through the same recording as the rest of the page.
 
 ### What works
 

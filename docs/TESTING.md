@@ -9,7 +9,7 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 | [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers and replay table match the result files |
 | Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on GitHub Actions ([BUILDING.md](BUILDING.md)) | Each crate builds on its own and passes its Rust tests |
 | [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on GitHub's runners. From a checkout, on GitHub Actions | The whole engine: built, linked and tested end to end, as described below |
-| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on GitHub's runners, as jobs of the [engine workflow](../.github/workflows/engine.yml). From a checkout only [with Depot](BUILDING.md#depot-optional) | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
+| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on GitHub's runners, as jobs of the [engine workflow](../.github/workflows/engine.yml). From a checkout only with the [optional remote builder](BUILDING.md#depot-optional) | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
 | [Examples workflow](../.github/workflows/examples.yml) | Every pull request, every push to `main`, on GitHub's runners | Every example in Rust, C, C++, Python and Bun runs against the engine, and prints what the documents show |
 | [Platforms workflow](../.github/workflows/platforms.yml) | Every pull request (the crates it can affect), every push to `main` (all of them), on GitHub's runners | Every core crate builds and passes its tests on Linux, macOS and Windows, and builds for two targets with no operating system ([PLATFORMS.md](PLATFORMS.md)) |
 | [Size workflow](../.github/workflows/size.yml) | Every pull request (the crates), every push to `main` (the engine too), on GitHub's runners | No library or program is larger than its limit ([SIZE.md](SIZE.md)) |
@@ -38,16 +38,16 @@ The job is fast enough for every pull request: [BUILDING.md](BUILDING.md#times) 
 
 ## Results
 
-The figures of 2026-12-29, measured by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
+The figures of `main` on 2026-12-29, measured by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
 
 | Step | Result |
 |---|---|
 | Build | The whole engine and its 24 programs build and link |
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
-| Web-platform-tests, engine tests | 33,048 of 35,268 pass (93.7%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
-| Web-platform-tests, script tests under Bun | 262,964 of 324,287 pass (81.1%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
-| Web-platform-tests, coverage | 32,741 of 41,578 applicable test files are enrolled (78.7%): 22,934 by the engine tests, and 9,807 more by the script tests |
+| Web-platform-tests, engine tests | 33,032 of 35,268 pass (93.7%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
+| Web-platform-tests, script tests under Bun | 262,041 of 324,048 pass (80.9%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
+| Web-platform-tests, coverage | 32,736 of 41,578 applicable test files are enrolled (78.7%): 22,934 by the engine tests, and 9,802 more by the script tests |
 | LayoutTests reftests | 1,911 of 2,133 tests pass (89.6%) |
 | LayoutTests render tree dumps | 1,981 of 2,070 tests are exact (95.7%). 73 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
 
@@ -133,7 +133,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
 | What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. The pages' window runs the engines `Style`, `Layout` and `Animations` |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 33,048 of 35,268 (93.7%) | 262,964 of 324,287 (81.1%) |
+| Result | 33,032 of 35,268 (93.7%) | 262,041 of 324,048 (80.9%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 
@@ -214,7 +214,7 @@ scripts/verify/wpt-bun/margen-wpt-bun --keep                   # also bring back
 scripts/verify/wpt-bun/margen-wpt-bun --update-baseline        # also bring back new expected results (tests/wpt/README.md)
 ```
 
-That command builds on [Depot](BUILDING.md#depot-optional) only, so it needs an account; without one, open a pull request. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test that passed does not, when a listed test or page is missing, or when a language differs from Bun.
+That command runs only on the [optional remote builder](BUILDING.md#depot-optional); without it, open a pull request. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test that passed does not, when a listed test or page is missing, or when a language differs from Bun.
 
 **On GitHub** the [engine workflow](../.github/workflows/engine.yml) runs the same steps ([`ci.sh`](../scripts/verify/wpt-bun/ci.sh), [`job.sh`](../scripts/verify/wpt-bun/job.sh)) on every pull request to `main` and every push to `main`, on GitHub's own runners and without any secret. A runner has 4 cores, so the work is divided. One job builds the library and the replayers, with the compiler's output kept in the GitHub Actions cache. Six jobs side by side each run and replay every sixth page. A last job, [`combine.py`](../scripts/verify/wpt-bun/combine.py), checks that no part, page or language is missing and compares the whole with the expected results. To run it on a branch that has no pull request: `gh workflow run engine.yml --ref BRANCH`. `MARGEN_BUILDER=gha` does not start it from a checkout, as it does for `margen-build` and `margen-engine`: the command says so and stops.
 
@@ -235,21 +235,21 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 
-In the run of 2026-12-29, 12,122 pages were run and 9,807 enrolled, with 324,287 cases, of which 262,964 pass. Of the other pages, 1,742 came to no result and 573 did not test the engine. The run sorts the 61,323 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
+In the run of 2026-12-29, 12,122 pages were run and 9,802 enrolled, with 324,048 cases, of which 262,041 pass. Of the other pages, 1,747 came to no result and 573 did not test the engine. The run sorts the 62,007 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
 
 | Why cases do not pass | Cases | Share | Pages |
 |---|---:|---:|---:|
-| The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points | 18,612 | 30.4% | 2,243 |
-| The engine gave another answer than the test expects | 15,949 | 26.0% | 1,705 |
-| An interface or member is not in the C interface yet | 15,873 | 25.9% | 1,094 |
-| An animation or a transition gives another answer than the test expects | 6,714 | 10.9% | 300 |
-| Timed out, or never started because an earlier test did not end | 1,994 | 3.3% | 194 |
-| Switched off by a setting of the engine | 1,073 | 1.7% | 82 |
+| The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points | 18,574 | 30.0% | 2,224 |
+| An interface or member is not in the C interface yet | 17,711 | 28.6% | 1,340 |
+| The engine gave another answer than the test expects | 14,979 | 24.2% | 1,657 |
+| An animation or a transition gives another answer than the test expects | 6,710 | 10.8% | 300 |
+| Timed out, or never started because an earlier test did not end | 2,003 | 3.2% | 196 |
+| Switched off by a setting of the engine | 918 | 1.5% | 80 |
 | Needs simulated keys and mouse, or WPT's own server | 748 | 1.2% | 326 |
 | The page itself ended with an error or ran out of time | 289 | 0.5% | 289 |
 | Needs a document in a frame or another window | 71 | 0.1% | 46 |
 
-Until 2026-12-24 the largest row was "Animations and transitions do not run in the window", 46,212 cases: the pages ran without the `Animations` and `Layout` engines. What is left of it is the row "An animation or a transition gives another answer than the test expects", sorted by cause in [plans/gaps/script-animations.md](plans/gaps/script-animations.md): three quarters are values and properties that WebKit does not have. The first row needs the layout of flexbox, grid, columns and form controls in a `Window`, and scrolling ([STUBS.md](STUBS.md#the-layout-engine-on-the-window-2026-12-22)). In the group of missing interfaces, three stop more than a third of the tests: `getSelection()`, `customElements` and `DOMParser`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer. For the DOM and HTML they are sorted by what has to change in [plans/gaps/script-dom-html.md](plans/gaps/script-dom-html.md).
+Until 2026-12-24 the largest row was "Animations and transitions do not run in the window", 46,212 cases: the pages ran without the `Animations` and `Layout` engines. What is left of it is the row "An animation or a transition gives another answer than the test expects", sorted by cause in [plans/gaps/script-animations.md](plans/gaps/script-animations.md): three quarters are values and properties that WebKit does not have. The first row needs the layout of flexbox, grid, columns and form controls in a `Window`, and scrolling ([STUBS.md](STUBS.md#the-layout-engine-on-the-window-2026-12-22)). In the group of missing interfaces, three stop more than a third of the tests: `getSelection()`, `customElements` and `DOMParser`. The groups follow the tests' messages. They do not say which of the missing parts Margen will add and which it leaves out for good, and that is not measured. The tests where the engine gave another answer are the place to look for faults, of the engine and of the test layer. For the DOM and HTML they are sorted by what has to change in [plans/gaps/script-dom-html.md](plans/gaps/script-dom-html.md), for the syntax of CSS and the CSSOM in [plans/gaps/script-css-parsing.md](plans/gaps/script-css-parsing.md). The tests of the DOM that stop earlier, at something that is missing, are in [plans/gaps/script-dom-members.md](plans/gaps/script-dom-members.md).
 
 ### The trace
 
@@ -283,13 +283,13 @@ A step the language's API does not have cannot be made. If it might have changed
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Replayed to the end | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Known differences | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Python | 9,807 | 9,807 | 9,919,632 | 6,594 | 809,522 | 0 | 1,441 | 0 |
-| Rust | 9,807 | 9,807 | 9,919,632 | 6,594 | 809,522 | 0 | 1,686 | 0 |
-| C | 9,807 | 9,807 | 9,919,632 | 6,594 | 809,522 | 0 | 1,419 | 0 |
-| C++ | 9,807 | 9,807 | 9,919,632 | 6,594 | 809,522 | 0 | 1,979 | 0 |
+| Python | 9,802 | 9,802 | 9,886,933 | 6,588 | 801,433 | 0 | 1,464 | 0 |
+| Rust | 9,802 | 9,802 | 9,886,933 | 6,588 | 801,433 | 0 | 1,512 | 0 |
+| C | 9,802 | 9,802 | 9,886,933 | 6,588 | 801,433 | 0 | 1,521 | 0 |
+| C++ | 9,802 | 9,802 | 9,886,933 | 6,588 | 801,433 | 0 | 1,389 | 0 |
 
-Replayed on 2026-12-29 at commit [`b5f972d8`](https://github.com/Daftscientist/margen/commit/b5f972d80d452465e5c8b64ecdb80e33c9a069a2) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,979 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
-Not in the callbacks column: up to 152 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
+Replayed on 2026-12-29 at commit [`f958e828`](https://github.com/Daftscientist/margen/commit/f958e8284) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,521 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Not in the callbacks column: up to 150 deliveries of mutation records per language, where the replay called the function itself, as a host's event loop does.
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:

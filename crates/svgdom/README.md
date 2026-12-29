@@ -49,7 +49,7 @@ cargo test -p svgdom
 - **Filter primitives** (`feBlend`, `feFlood` and the rest) as data: everything a filter effect is built from, with its defaults, as text and as objects. The effects draw, so painting builds them.
 - It also holds shared headers that lower crates need: the style, render-input and animation data headers that [`cssstyle`](../cssstyle/README.md), [`animtimeline`](../animtimeline/README.md) and [`boxlayout`](../boxlayout/README.md) include. This follows the rule that each file lives in the lowest crate that needs it.
 
-**Drawing SVG works in the whole-engine build, not in a program built from the crates.** The whole engine lays out and paints an `<svg>` in a page, SVG documents and SVG images: shapes, text, gradients, patterns, markers, clip paths, masks, filters and `<foreignObject>`. The engine job runs the web-platform-tests of SVG on it, and the README has [how many pass](../../README.md#web-platform-tests-results). The renderers belong to [`rendertree`](../rendertree/README.md) and the painters to [`paintcompose`](../paintcompose/README.md), and neither compiles them in its own build yet. What draws, what does not and what comes next is in [the SVG plan](../../docs/plans/svgdom.md).
+**Drawing SVG works in the whole-engine build, not in a program built from the crates.** The whole engine lays out and paints an `<svg>` in a page, SVG documents and SVG images: shapes, text, gradients, patterns, markers, clip paths, masks, filters and `<foreignObject>`. The engine job runs the web-platform-tests of SVG on it, and the README has [how many pass](../../README.md#web-platform-tests-results). The renderers belong to [`rendertree`](../rendertree/README.md), which builds them, and the painters to [`paintcompose`](../paintcompose/README.md), which does not build on its own yet. What draws, what does not and what comes next is in [the SVG plan](../../docs/plans/svgdom.md).
 
 **Left out by decision** ([docs/DECISIONS.md](../../docs/DECISIONS.md#2026-12-28-the-svg-dom-is-complete-svgdom-complete)):
 
@@ -96,7 +96,7 @@ The crate registers the SVG namespace (the SVG element factory and document exte
 | `svg/` | 123 | The SVG element classes, lengths, transforms, path data |
 | `svg/properties/`, `svg/animation/` | 7 | Animated-attribute plumbing the element classes are built on |
 | `animation/` | 1 | `WebAnimationTime.cpp`, the time type of animations (used by `animtimeline`) |
-| `layout/` | 3 | Helpers of layout that shared headers need |
+| `layout/` | 3 | Shared layout code that lower crates need: queries on layout boxes, inline display lines and simple text measuring |
 | generated | 1 | `SVGElementFactory.cpp` |
 
 Plus [shim/svgdom_ffi.cpp](shim/svgdom_ffi.cpp), the bridge between Rust and C++.

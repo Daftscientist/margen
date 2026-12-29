@@ -2,44 +2,44 @@
 
 Groups 300 to 346 of the [conformance gap list](../conformance-gaps.md#script-tests-of-the-dom-and-html). Opened by the package `script-gaps-dom` on 2026-12-23.
 
-The [script tests](../../TESTING.md#running-a-page-under-bun) are sorted by the message of the failure. The largest cause, "The engine gave another answer than the test expects", does not say what to do. This page does, for `dom/`, `html/syntax/`, `html/dom/`, `html/semantics/`, `domparsing/` and `shadow-dom/`: every such failure is in one group, and each group has one owner.
+The [script tests](../../TESTING.md#running-a-page-under-bun) are sorted by the message of the failure. The largest cause, "The engine gave another answer than the test expects", does not say what to do. This page does, for `dom/`, `html/syntax/`, `html/dom/`, `html/semantics/`, `domparsing/` and `shadow-dom/`: every such failure is in one group, and each group has one owner. The failures with another message, in the first four of these directories and `domparsing/`, are in [script-dom-members.md](script-dom-members.md).
 
 ## The groups
 
-The first number is `main` before the package, the second is after it. "Days left" is a guess at the work to finish the group; "-" means that there is nothing to do here.
+Counted again on 2026-12-25, after the package `document-crates`. "Days left" is a guess at the work to finish the group; "-" means that there is nothing to do here.
 
 <!-- script-groups:begin -->
-| Group | What | Whose | Failed before | Tests failing | Days left |
-|---|---|---|---|---|---|
-| [300](#300) | A window's document did not count as active: focus, popovers, forms | engine | 287 | 18 | 1 |
-| [301](#301) | The window's document has WebCore's bare settings: no date, time, colour, month and week inputs | engine | 708 | 83 | 0.5 |
-| [302](#302) | `popover="hint"` is switched off | engine | 2,100 | 2 | 0.2 |
-| [303](#303) | `<template shadowrootmode>` in a window's HTML makes no shadow tree | engine | 56 | 4 | 0.2 |
-| [304](#304) | Tasks and microtasks of the engine do not run: `toggle`, `slotchange`, transient observers | C interface | 65 | 70 | 2 |
-| [305](#305) | Single defects | engine | 42 | 1 | 2 |
-| [306](#306) | A click activated more than one element of its path | engine | 88 | 0 | - |
-| [310](#310) | Event handlers, the window as an event target, `window.event` | test layer | 48 | 5 | 0.5 |
-| [311](#311) | Names and conversions of JavaScript bindings | test layer | 374 | 3 | 0.5 |
-| [312](#312) | Limits of the layer: lone surrogates, other realms, page variants | test layer | 20 | 20 | - |
-| [321](#321) | `event.composedPath()` | C interface | 24 | 24 | 0.5 |
-| [322](#322) | `document.someName` | C interface | 42 | 42 | 0.5 |
-| [323](#323) | Event classes and `createEvent()` for them | C interface | 19 | 9 | 1 |
-| [324](#324) | `FormData` to read, element reflection of ARIA and other members | C interface | 28 | 25 | 2 |
-| [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,813 | 1,809 | - |
-| [331](#331) | Loading and running: images, style sheets, scripts, cookies, navigation | left out on purpose | 334 | 317 | - |
-| [332](#332) | Needs layout or rendering | layout | 202 | 203 | - |
-| [333](#333) | Needs simulated keys and mouse, or WPT's server | test layer | 2 | 2 | - |
-| [334](#334) | Decoding bytes, and parsing with scripts switched on | left out on purpose | 18 | 18 | - |
-| [335](#335) | Events of devices, messages, storage and touch | left out on purpose | 22 | 22 | - |
-| [336](#336) | `<dialog>` and the Fullscreen API | left out on purpose | 47 | 36 | - |
-| [340](#340) | ARIA attributes reflected as enumerations | not in WebKit 2.54.3 | 1,180 | 1,160 | - |
-| [341](#341) | Customizable `<select>` | not in WebKit 2.54.3 | 101 | 94 | - |
-| [342](#342) | Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups | not in WebKit 2.54.3 | 297 | 148 | - |
-| [343](#343) | Streaming and positional HTML insertion | not in WebKit 2.54.3 | 28 | 28 | - |
-| [344](#344) | Observables | not in WebKit 2.54.3 | 5 | 5 | - |
-| [345](#345) | Smaller features and newer text of the standard | not in WebKit 2.54.3 | 126 | 119 | - |
-| [346](#346) | Attributes of processing instructions | not in WebKit 2.54.3 | 1 | 1 | - |
-| | **All** | | **8,077** | **4,268** | |
+| Group | What | Whose | Tests failing | Days left |
+|---|---|---|---|---|
+| [300](#300) | A window's document did not count as active: focus, popovers, forms | engine | 3 | 1 |
+| [301](#301) | The window's document has WebCore's bare settings: no date, time, colour, month and week inputs | engine | 0 | - |
+| [302](#302) | `popover="hint"` is switched off | engine | 2 | 0.2 |
+| [303](#303) | `<template shadowrootmode>` in a window's HTML makes no shadow tree | engine | 4 | 0.2 |
+| [304](#304) | Tasks and rendering updates of the engine do not run: `toggle`, `slotchange`, transient observers, focus on what is hidden | C interface | 76 | 2 |
+| [305](#305) | Single defects | engine | 0 | - |
+| [306](#306) | A click activated more than one element of its path | engine | 0 | - |
+| [310](#310) | Event handlers, the window as an event target, `window.event` | test layer | 5 | 0.5 |
+| [311](#311) | Names and conversions of JavaScript bindings | test layer | 3 | 0.5 |
+| [312](#312) | Limits of the layer: lone surrogates, other realms, page variants | test layer | 29 | - |
+| [321](#321) | `event.composedPath()` | C interface | 24 | 0.5 |
+| [322](#322) | `document.someName` | C interface | 42 | 0.5 |
+| [323](#323) | Event classes and `createEvent()` for them | C interface | 9 | 1 |
+| [324](#324) | `FormData` to read, element reflection of ARIA, `valueAsDate` and other members | C interface | 41 | 2 |
+| [330](#330) | Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts | left out on purpose | 1,819 | - |
+| [331](#331) | Loading and running: images, style sheets, scripts, cookies, navigation | left out on purpose | 318 | - |
+| [332](#332) | Needs layout or rendering | layout | 198 | - |
+| [333](#333) | Needs simulated keys and mouse, or WPT's server | test layer | 3 | - |
+| [334](#334) | Decoding bytes, HTTP headers, and parsing with scripts switched on | left out on purpose | 29 | - |
+| [335](#335) | Events of devices, messages, storage and touch | left out on purpose | 22 | - |
+| [336](#336) | `<dialog>` and the Fullscreen API | left out on purpose | 36 | - |
+| [340](#340) | ARIA attributes reflected as enumerations | not in WebKit 2.54.3 | 1,160 | - |
+| [341](#341) | Customizable `<select>` | not in WebKit 2.54.3 | 75 | - |
+| [342](#342) | Drafts: reference targets, interest invokers, heading offsets, reading flow, focus groups | not in WebKit 2.54.3 | 148 | - |
+| [343](#343) | Streaming and positional HTML insertion | not in WebKit 2.54.3 | 28 | - |
+| [344](#344) | Observables | not in WebKit 2.54.3 | 5 | - |
+| [345](#345) | Smaller features and newer text of the standard | not in WebKit 2.54.3 | 120 | - |
+| [346](#346) | Attributes of processing instructions | not in WebKit 2.54.3 | 1 | - |
+| | **All** | | **4,200** | |
 <!-- script-groups:end -->
 
 "Whose" says who can make the tests pass:
@@ -66,26 +66,25 @@ Failures with another cause ("Not in the C interface", "Switched off by a settin
 
 **A window's document did not count as active.** It has no browser behind it, and WebKit took that for a page in the background: `focus()`, popovers, `invalid` events and form submission did nothing. `Document::isTopLevelWithoutHost()` now says that it is a page of its own ([DECISIONS.md](../../DECISIONS.md#2026-12-23-a-document-without-a-browser-acts-as-a-top-level-page)). The same work fixed command events, labels, `<select>` reset and validity, and the named items of forms.
 
-What is left, 16 tests:
+Fixed on 2026-12-25: an input that becomes a file input forgets what was typed; `valueAsNumber` takes NaN and refuses infinity as the standard says; an option in a disabled `<optgroup>` is not selected by default; a `<select>` with groups falls back to its first option and not to the one after it; and an image that leaves a form also leaves the form's names.
 
-- 8 are about form controls that change later: the placeholder option of a required `<select>` when the text below it changes, options in a disabled `<optgroup>`, and a text input that becomes a file input and then a text input again, which has to lose its value.
-- 8 are single tests: `invalid` events, the named items of a form for elements that the parser gave it, focus in a radio group and in a `<fieldset>` that is disabled, `submitter` and `source` of events after they were dispatched, and `button-type.html`, which reads a `commandfor` property that no draft has any more.
+What is left, 3 tests: the placeholder option of a required `<select>`, when text changes that is deeper inside the option (`<option><b><i>`). An option hears of changes of its own children only, and to look for an option above every text that changes would cost every page.
 
 ### 301
 
-**The window's document has WebCore's bare settings.** `Settings::create()` leaves date, time, colour, month and week inputs, `<datalist>` and form validation messages off; WebKitGTK turns them on. Such an input behaved as a text input. **Done:** `createWindowSettings()` in `crates/margen/shim/window.cpp` turns them on. Most of the tests that are left use the newer colour syntax of `<input type=color>`.
+**The window's document has WebCore's bare settings.** `Settings::create()` leaves date, time, colour, month and week inputs, `<datalist>` and form validation messages off; WebKitGTK turns them on. Such an input behaved as a text input. **Done:** `createWindowSettings()` in `crates/margen/shim/window.cpp` turns them on, and since 2026-12-25 also `alpha` and `colorspace` of `<input type=color>`.
 
 ### 302
 
-**`popover="hint"` is a setting that WebKit has off.** The feature is complete in WebKit 2.54.3 and in the standard. **Done:** the window turns it on.
+**`popover="hint"` is a setting that WebKit has off.** **Done:** the window turns it on. The 2 tests that are left need the newest part of the standard: a hint belongs to the `auto` popover it was opened over (its "hint stack parent"), and closes with it. WebKit 2.54.3 closes hints by their place in the document only.
 
 ### 303
 
-**`<template shadowrootmode>` in the HTML given to a `Window` stays a template.** The window parsed its HTML without the policy that a page has. **Done:** it makes a shadow tree now. Many tests of shadow trees failed only because their page is written that way.
+**`<template shadowrootmode>` in the HTML given to a `Window` stays a template.** The window parsed its HTML without the policy that a page has. **Done:** it makes a shadow tree now. Many tests of shadow trees failed only because their page is written that way. The 4 tests that are left look at the tree from a script between two pieces of the page; a window parses its HTML at once, and scripts run after it.
 
 ### 305
 
-**Single defects**, each with its own cause. Fixed: white space in `<meta http-equiv=content-language>`, `[id=""]` in selectors, `dir=auto` through slots, `dataset` beside attributes with a namespace, `importNode()` of a doctype, and comments and processing instructions inside a doctype's brackets. One test is left: `dir=auto` on several elements when a slot is removed.
+**Single defects**, each with its own cause. Fixed: white space in `<meta http-equiv=content-language>`, `[id=""]` in selectors, `dir=auto` through slots, `dataset` beside attributes with a namespace, `importNode()` of a doctype, and comments and processing instructions inside a doctype's brackets. The last one, `dir=auto` through several shadow trees when a slot is removed, was fixed on 2026-12-25.
 
 ### 306
 
@@ -103,7 +102,7 @@ What is left, 16 tests:
 
 ### 312
 
-**Limits of the layer.** Strings cross the C interface as UTF-8, which cannot hold half of a surrogate pair. Objects of another realm need a frame. A page with variants (`?mode=closed`) is opened once, without its query.
+**Limits of the layer.** Strings cross the C interface as UTF-8, which cannot hold half of a surrogate pair. Objects of another realm need a frame. A page with variants (`?mode=closed`) is opened once, without its query. Scripts run after the whole page is parsed, so a script cannot see the page half read.
 
 ### 333
 
@@ -115,7 +114,7 @@ These are for the package that completes the C interface.
 
 ### 304
 
-**Tasks and microtasks of the engine do not run.** WebKit queues the `toggle` and `slotchange` events and the delivery of mutation records on its run loop, and `libmargen` has no function that runs it. A call such as `margen_window_run_tasks()` would fix this group, and every program that waits for these events. The layer delivers mutation records itself, with `takeRecords()`.
+**Tasks and rendering updates of the engine do not run.** WebKit queues the `toggle` and `slotchange` events and the delivery of mutation records on its run loop, and `libmargen` has no function that runs it. A call such as `margen_window_run_tasks()` would fix this group, and every program that waits for these events. The layer delivers mutation records itself, with `takeRecords()`. In the same way nothing makes a rendering update, in which the standard takes the focus from an element that was hidden or disabled.
 
 ### 321
 
@@ -131,7 +130,7 @@ These are for the package that completes the C interface.
 
 ### 324
 
-**Single members:** reading the entries of a `FormData`, lists of elements of ARIA attributes, `files` of an input, `relList` and `dataset` of SVG and MathML elements.
+**Single members:** `valueAsDate`, `command` of a button, reading the entries of a `FormData`, lists of elements of ARIA attributes, `files` of an input, `relList` and `dataset` of SVG and MathML elements.
 
 ## Layout
 
@@ -151,7 +150,7 @@ These are for the package that completes the C interface.
 
 ### 334
 
-**Decoding bytes, and `<noscript>`.** A window takes text, so `<meta charset>` changes nothing. The parser reads `<noscript>` as with scripts off.
+**Decoding bytes, and `<noscript>`.** A window takes text, so `<meta charset>` changes nothing, and it has no HTTP headers. A program that has bytes decodes them first; in Rust, `markdom::parse_html_bytes` finds the encoding as the standard says. The parser reads `<noscript>` as with scripts off.
 
 ### 335
 
@@ -193,7 +192,7 @@ These are for the package that completes the C interface.
 
 ## Result
 
-8,077 failures became 4,268. In all script tests 6,158 more pass (206,482 to 212,640), because the fixes also help the pages of `css/`, `svg/` and `pointerevents/`; 74 more pages are enrolled. Four tests went from PASS to FAIL, all of which had passed for the wrong reason ([KI-20, KI-22 and KI-23](../../KNOWN-ISSUES.md)).
+8,077 failures became 4,268, and 4,200 after `document-crates` (2026-12-25), 9 of them with a cause in the engine. In all script tests 6,158 more pass (206,482 to 212,640), because the fixes also help the pages of `css/`, `svg/` and `pointerevents/`; 74 more pages are enrolled. Four tests went from PASS to FAIL, all of which had passed for the wrong reason ([KI-20, KI-22 and KI-23](../../KNOWN-ISSUES.md)).
 
 | Done in | What |
 |---|---|
@@ -202,4 +201,4 @@ These are for the package that completes the C interface.
 | `fontcore` | The crash of KI-21 |
 | The test layer | Groups 310 and 311 |
 
-**Next, by tests per day of work:** a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). Most of what is left, 3,759 tests, is left out on purpose or not in WebKit 2.54.3.
+**Next, by tests per day of work:** a C function that runs the engine's waiting tasks (group 304), which every program needs that listens to `toggle` or `slotchange`; then the single members of the C interface (groups 321 to 324). Most of what is left, 3,761 tests, is left out on purpose or not in WebKit 2.54.3.
