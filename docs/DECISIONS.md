@@ -2739,3 +2739,21 @@ Considered for Bun:
 
 - Moving the effect classes down into `svgdom`. Rejected: they need the image buffers and the drawing library, and the DOM would no longer build without them.
 - Classes for effects without pictures, so that `filterEffect()` is not null in the DOM. Rejected: nothing could use them.
+
+## 2026-12-29: one way to build: the support for Depot is gone (tooling-cleanup)
+
+**Context.** Margen's builds ran on the build service Depot until its trial ended on 2026-12-22. Since then everything has run on GitHub's runners, but the scripts and the engine workflow still tried Depot first, six tools ran nowhere else, and the documents described two ways to build. The repository has no Depot login and will not get one (the owner's decision).
+
+**Decided.**
+
+- **`margen-build` and `margen-engine` build on GitHub's runners, and nowhere else.** `MARGEN_BUILDER` is gone: setting it does nothing. The command lines, the result lines and the exit codes are the same.
+- **The engine workflow has one engine job.** The job that looked for a Depot login and the job that built there are removed. The remaining jobs, their names and what they check did not change.
+- **The tools that ran only on Depot are removed where a workflow runs the same steps:** `margen-bindings`, `margen-sanitize`, `verify/wpt-bun/margen-wpt-bun` and `distribution/dry-run`. [BUILDING.md](BUILDING.md#workflows-you-start-by-hand) has the command that starts each workflow. They read a pushed branch, not uncommitted changes. Letting them build a working tree as `margen-build` does would need a second way into each workflow; nobody has needed it since the trial ended.
+- **`margen-fuzz` keeps two things that need no build:** the list of the targets, which the security workflow uses, and adding what a run found to the corpus.
+- **`margen-vendor --syntax-check` and `syntax-check.sh` are removed without a replacement.** They checked that one engine file compiles. Building the crate that owns the file does that, and `margen-engine --steps build` does it for the files in `webkit/`.
+- **`wpt_script_baseline.py --update` is new.** It takes the expected results of the script tests from a run of the engine workflow, which `margen-wpt-bun --update-baseline` did on Depot. It writes nothing when a test got worse.
+- **The images are in `docker/`,** which was `.depot/`. Only the stages that GitHub's runners use are left. What is installed in them did not change.
+
+**What it costs once.** An image is named after the hash of its Dockerfile, and so are the compiler caches of the crates and the bindings. The files changed, so every image is built again and these two caches start empty. The compiler caches of the engine, the sanitizers and the fuzzers are not named after the image and stay.
+
+**What did not change.** The remote build workflow runs the scripts of the commit it builds, so branches that still have `.depot/` build as before.

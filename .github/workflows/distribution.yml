@@ -11,7 +11,7 @@ on:
       - 'distribution/**'
       - '.github/workflows/release.yml'
       - '.github/workflows/distribution.yml'
-      - '.depot/release.Dockerfile*'
+      - 'docker/release.Dockerfile*'
       - 'scripts/gha-build/release.sh'
       - 'THIRD_PARTY_NOTICES.md'
       - 'Cargo.toml'

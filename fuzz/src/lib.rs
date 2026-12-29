@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 
 /// Inputs longer than this are not interesting to the targets: the parsers are linear in the input except where a
 /// bug is, and long inputs make each run slow. The same cap is in `fuzz/fuzz.options` for OSS-Fuzz and in
-/// `scripts/margen-fuzz`.
+/// `scripts/gha-build/security.sh`.
 pub const MAX_INPUT_LEN: usize = 64 * 1024;
 
 /// The input as text. Invalid UTF-8 becomes U+FFFD.

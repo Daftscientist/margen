@@ -1,7 +1,6 @@
 # syntax=docker/dockerfile:1.10
-# Remote cargo runner: builds and tests each crate in $CRATES on its own (scripts/gha-build/crates.sh).
-# On Depot (scripts/margen-build) the check stage runs, with Depot Cache as the compiler cache (sccache). The GitHub Actions
-# backend (.github/workflows/remote-build.yml) builds only the toolchain stage and runs the same script in it.
+# The toolchain that builds and tests the crates (scripts/margen-build). The remote build workflow
+# (.github/workflows/remote-build.yml) runs scripts/gha-build/crates.sh in it, on a GitHub-hosted runner.
 FROM ubuntu:24.04 AS toolchain
 # libpng, libjpeg-turbo, libwebp (with its demuxer) and lcms2 are the codec and colour libraries imgcodec's decoders link;
 # imgcodec finds them with pkg-config. The last line is what the engine's Skia links besides libpng and libjpeg
@@ -17,21 +16,3 @@ ENV PATH=/root/.cargo/bin:$PATH
 ARG SCCACHE_VERSION=v0.21.0
 RUN curl -fsSL https://github.com/mozilla/sccache/releases/download/${SCCACHE_VERSION}/sccache-${SCCACHE_VERSION}-x86_64-unknown-linux-musl.tar.gz | tar xz -C /tmp \
  && mv /tmp/sccache-*/sccache /usr/local/bin/ && rm -rf /tmp/sccache-*
-
-FROM toolchain AS check
-WORKDIR /src
-COPY . .
-# The build-and-test loop, shared with the GitHub Actions backend; margen-build passes scripts/gha-build as the
-# "steps" build context.
-COPY --from=steps crates.sh /usr/local/bin/margen-crates
-ARG CRATES
-ARG DEPOT_ORG
-ARG JOBS=
-ARG CACHEBUST
-RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
-    --mount=type=cache,target=/root/.cargo/registry \
-    SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG \
-    CRATES="$CRATES" JOBS="$JOBS" OUT=/out margen-crates
-
-FROM scratch
-COPY --from=check /out /

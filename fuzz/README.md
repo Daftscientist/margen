@@ -22,17 +22,7 @@ The engine's C++ is large, so it is compiled and fuzzed on a remote machine. On 
 gh workflow run security.yml --ref <your pushed branch> -f run=fuzzers -f fuzz_seconds=60
 ```
 
-From your working tree, with the [optional remote builder](../docs/BUILDING.md#depot-optional):
-
-```bash
-scripts/margen-fuzz                      # every target for 60 seconds, with AddressSanitizer
-FUZZ_SECONDS=600 scripts/margen-fuzz html_document css_stylesheet
-FUZZ_SANITIZER=undefined scripts/margen-fuzz     # UndefinedBehaviorSanitizer instead
-FUZZ_PROFILE=debug scripts/margen-fuzz           # WebKit's assertions on
-scripts/margen-fuzz --list
-```
-
-Each target first replays `fuzz/corpus/<target>/` and `fuzz/regressions/<target>/`, which must pass, and then fuzzes starting from the corpus. Results are in `.margen-fuzz/` (the header of [`scripts/margen-fuzz`](../scripts/margen-fuzz) lists them).
+Each target first replays `fuzz/corpus/<target>/` and `fuzz/regressions/<target>/`, which must pass, and then fuzzes starting from the corpus.
 
 With a machine that has clang 20, a nightly Rust toolchain and cargo-fuzz you can also run one target by hand, with the flags that [`scripts/gha-build/security.sh`](../scripts/gha-build/security.sh) sets:
 
@@ -54,12 +44,19 @@ cd fuzz && cargo +nightly fuzz run html_document corpus/html_document -- -dict=d
 
 ## When a target finds something
 
-1. The input that did it is in `artifacts/`, and the log in `logs/<target>.log` has the report with the stack: in `.margen-fuzz/` after `scripts/margen-fuzz`, in the run's `fuzz-address` or `fuzz-undefined` artifact on GitHub.
+1. The input that did it is in `artifacts/`, and the log in `logs/<target>.log` has the report with the stack: all in the run's `fuzz-address` or `fuzz-undefined` artifact. To run a target on one input again, put the input in `fuzz/regressions/<target>/` on a branch and start the workflow with `-f fuzz_seconds=1`.
 2. If it is a security bug (memory corruption, or an input that makes a program using Margen run code it should not), report it as [SECURITY.md](../SECURITY.md) says, and do not publish the input before it is fixed.
 3. Fix the bug in the engine. Do not narrow the target, filter inputs or lengthen the timeout to make it pass.
 4. Copy the input to `fuzz/regressions/<target>/<short-name>` (give it a name that says what it was, not its hash) and note the finding in [docs/FUZZING.md](../docs/FUZZING.md).
 
-To grow the seed corpus after a long run, `scripts/margen-fuzz --keep` copies the inputs that reach new code from `.margen-fuzz/merged/` into `corpus/`. Keep the corpus small: it is replayed on every run and every nightly job.
+To grow the seed corpus after a long run, download what the run found and copy the inputs that reach new code into `corpus/`:
+
+```bash
+gh run download <run> -n fuzz-address -D build/fuzz-address
+scripts/margen-fuzz --keep build/fuzz-address
+```
+
+Keep the corpus small: it is replayed on every run and every nightly job.
 
 ## OSS-Fuzz
 

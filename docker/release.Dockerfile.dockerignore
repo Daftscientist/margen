@@ -1,11 +1,6 @@
 *
-!Cargo.toml
-!Cargo.lock
-!.cargo
-!crates
-!examples
 !bindings
-crates/*/target
+!distribution
 bindings/**/build
 bindings/**/node_modules
 bindings/**/.build

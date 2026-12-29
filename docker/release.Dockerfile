@@ -1,20 +1,20 @@
 # syntax=docker/dockerfile:1.10
-# A release, built and tried: builds libmargen from the crates, packs everything a release publishes
-# (scripts/gha-build/release.sh holds the steps, distribution/package.py the packing), then installs each artifact the way a user does, in
-# an image that has nothing of Margen's and none of the libraries the engine needs (one image per language, distribution/smoke.py),
-# and runs the shared conformance suite through it. Nothing is published from here; the files are the output.
+# A release, built and tried. The release workflow (.github/workflows/release.yml, scripts/gha-build/release.sh) uses this file
+# twice, on a GitHub-hosted runner:
 #
-# On Depot, distribution/dry-run builds all of it. The release workflow runs the build stage's steps in a container of the
-# toolchain stage on a GitHub-hosted runner, and builds the smoke stages with its result in place of the build stage.
+# 1. The toolchain stage is the image that libmargen is built in and that everything a release publishes is packed in.
+# 2. The smoke stages install each package the way a user does, in an image that has nothing of Margen's and none of the libraries
+#    the engine needs (one image per language, distribution/smoke.py), and run the shared conformance suite through it. The
+#    packages come from step 1, as the build context named "build". The last stage exports both:
 #
-# Output:  release/     every file a release publishes (SDK archive, wheel, npm tarballs, crates, SHA256SUMS)
-#          crates/      the two crates as they are published, sources and tests
-#          summary.txt  one line per step: name=OK|FAIL and its time
-#          *.log        the log of each step
+#      release/     every file a release publishes (SDK archive, wheel, npm tarballs, crates, SHA256SUMS)
+#      crates/      the two crates as they are published, sources and tests
+#      summary.txt  one line per step of step 1: name=OK|FAIL and its time; smoke-*.txt the same for each package tried
+#      *.log        the log of each step
 #
-# Build arguments: TAG (v0.0.1, or test-v0.0.1 for a rehearsal) and COMMIT (the 40-digit commit the release is made from).
+# Nothing is published from here. Build argument: TAG (v0.0.1, or test-v0.0.1 for a rehearsal).
 FROM ubuntu:24.04 AS toolchain
-# The packages of the cargo runner (.depot/cargo.Dockerfile: the engine's C++ and the libraries it links), and what the packing
+# The packages of the cargo runner (docker/cargo.Dockerfile: the engine's C++ and the libraries it links), and what the packing
 # needs: Python with its headers (the package's compiled module) and auditwheel (the wheel's manylinux tag, and the libraries the wheel must carry), patchelf, cmake.
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
       build-essential clang-20 lld-20 pkg-config libglib2.0-dev libicu-dev libharfbuzz-dev libxml2-dev \
@@ -28,21 +28,6 @@ ENV PATH=/opt/tools/bin:/root/.cargo/bin:/root/.bun/bin:$PATH
 ARG SCCACHE_VERSION=v0.21.0
 RUN curl -fsSL https://github.com/mozilla/sccache/releases/download/${SCCACHE_VERSION}/sccache-${SCCACHE_VERSION}-x86_64-unknown-linux-musl.tar.gz | tar xz -C /tmp \
  && mv /tmp/sccache-*/sccache /usr/local/bin/ && rm -rf /tmp/sccache-*
-
-FROM toolchain AS build
-WORKDIR /src
-COPY . .
-# The steps, shared with the release workflow; distribution/dry-run passes scripts/gha-build as the "steps" build context.
-COPY --from=steps release.sh /usr/local/bin/margen-release
-ARG TAG
-ARG COMMIT
-ARG DEPOT_ORG
-ARG JOBS=
-ARG CACHEBUST
-RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
-    --mount=type=cache,target=/root/.cargo/registry \
-    SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG \
-    TAG="$TAG" COMMIT="$COMMIT" JOBS="$JOBS" OUT=/out margen-release steps
 
 # Each artifact, installed in a machine that has none of Margen's tools and (for the wheel and npm package, which carry theirs) none of the
 # libraries the engine needs. A failing step is recorded, not raised: the summary says which.

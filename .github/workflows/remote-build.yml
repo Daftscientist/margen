@@ -1,20 +1,19 @@
-# The GitHub Actions build backend of scripts/margen-build and scripts/margen-engine (docs/BUILDING.md).
+# Runs the builds of scripts/margen-build and scripts/margen-engine (docs/BUILDING.md).
 #
-# scripts/margen-build and scripts/margen-engine start this workflow when they build on GitHub Actions
-# (MARGEN_BUILDER=gha, or Depot not available): they push the working tree as a throwaway commit, dispatch this workflow
-# on main with that commit and the request, wait for it, download its artifact and delete the commit's ref
-# (scripts/gha-build/client.sh). Other workflows call it too: platforms.yml for the core crates on every system,
-# size.yml for the release sizes, and engine.yml when it has no Depot credentials or Depot gave no result.
+# Those two push the working tree as a throwaway commit, dispatch this workflow on main with that commit and the request,
+# wait for it, download its artifact and delete the commit's ref (scripts/gha-build/client.sh). The steps below only call the
+# scripts of that commit, so a branch builds with its own scripts and its own image, whatever main has. Other workflows call it too: platforms.yml for the core crates on every system,
+# size.yml for the release sizes, and engine.yml for the whole engine.
 #
 # Two modes:
-#   crates   build and test each crate of `crates` on its own: scripts/gha-build/crates.sh, the loop the Depot backend
-#            runs, in the toolchain image of .depot/cargo.Dockerfile, with sccache on the GitHub Actions cache.
+#   crates   build and test each crate of `crates` on its own: scripts/gha-build/crates.sh, in the toolchain image of
+#            docker/cargo.Dockerfile, with sccache on the GitHub Actions cache.
 #            Artifact margen-build: <crate>.build.log, <crate>.test.log, results.txt, sizes.tsv, sccache.txt.
 #            `system` chooses what to build for: linux (the default); macos or windows, where the same loop runs on the
 #            runner itself with the toolchain that scripts/gha-build/system.sh installs; or thumbv7em-none-eabihf or
 #            wasm32-unknown-unknown, targets with no operating system, which the crates are built for and not tested on.
 #   engine   the engine stage of scripts/margen-engine (build, plumbing, features, wpt, layouttests, as `steps` says) in
-#            the toolchain image of .depot/engine.Dockerfile, with its compiler cache (ccache) and the test-suite
+#            the toolchain image of docker/engine.Dockerfile, with its compiler cache (ccache) and the test-suite
 #            checkouts kept in the GitHub Actions cache. Artifact margen-engine (or `artifact`): build/.margen-engine/result.
 #
 # Dispatched runs run on main whichever branch asked, so that they all share one set of caches (a cache written by a run

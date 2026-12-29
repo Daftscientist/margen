@@ -54,7 +54,7 @@ def table(summary, document="README.md"):
         lines.append("| " + " | ".join([name] + [n(value(summary["languages"][key])) for _, value in columns]) + " |")
     commit = summary.get("commit")
     at = (" at commit [`%s`](https://github.com/Daftscientist/margen/commit/%s)" % (commit[:8], commit)) if commit else ""
-    lines += ["", "Replayed on %s%s by [`margen-wpt-bun`](%sscripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, "
+    lines += ["", "Replayed on %s%s by the [engine workflow](%s.github/workflows/engine.yml). A mismatch is a result, "
               "an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to %s "
               "differences per language that are not the binding's fault, [listed with their reasons](%stests/wpt/replay-known.tsv)." % (
                   summary["date"], at, up, n(max(s["known"] for s in summary["languages"].values())), up)]

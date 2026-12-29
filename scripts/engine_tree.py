@@ -5,7 +5,7 @@
 Each engine file lives once: in the native/Source/ directory of the crate that owns it, or, if no crate owns it, in
 webkit/Source/ (docs/ARCHITECTURE.md). Upstream paths such as Source/WebCore/platform/Timer.cpp or
 Source/ThirdParty/skia/include/core/SkCanvas.h therefore name a file in one of several directories.
-scripts/margen-vendor reassembles the single webkit/ tree for the whole-engine build; the scripts that only read source
+scripts/margen-engine reassembles the single webkit/ tree for the whole-engine build; the scripts that only read source
 files use the helpers here instead, so they need no reassembled tree.
 """
 from pathlib import Path
