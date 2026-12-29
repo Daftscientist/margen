@@ -41,7 +41,7 @@ queued meanwhile waits for the next call, so a call always returns.
   `run_tasks()` fails with `InvalidStateError`, and `advance()` and `loaded()` leave the tasks alone.
 - **Each window has a loop of its own.** WebKit gives documents of one site one loop, and one window would then run the tasks of
   another. The window asks for its document's loop before the document has an origin, which gives it its own.
-- **Documents made from the window's document belong to it:** those of `createHTMLDocument()` and `DOMParser`, and the one that
+- **Documents made from the window's document belong to it:** those of `createHTMLDocument()` and `cloneNode()`, and the one that
   holds the contents of `<template>`. Each has its own loop, and the window runs them after its own, in the order of
   their last change.
 - **Closing drops what waits.** A waiting task holds a node, the node its document, and the document the loop. So the window stops

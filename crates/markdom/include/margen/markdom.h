@@ -47,6 +47,20 @@ void margen_mark_register_layer(void);
  */
 int margen_mark_parse_html_document(margen_dom_node* node, const char* markup, size_t length);
 
+/*
+ * The name of the encoding `label` stands for (UTF-8, windows-1252, Shift_JIS, ...), as ASCII that lives as long as the
+ * process, or null when no encoding has that label. The label is compared as the Encoding Standard says: letter case and
+ * white space around it do not matter.
+ */
+const char* margen_mark_encoding_name(const char* label, size_t length);
+
+/*
+ * As margen_mark_parse_html_document, for a document in bytes. A byte order mark decides the encoding; without one it is
+ * the one `label` stands for. The document remembers the encoding (Document.characterSet). `encoding`, when it is not
+ * null, gets the name of the encoding that was used, which lives as long as the process.
+ */
+int margen_mark_parse_html_bytes(margen_dom_node* node, const uint8_t* bytes, size_t length, const char* label, size_t label_length, const char** encoding);
+
 int margen_mark_set_inner_html(margen_dom_node* node, const char* markup, size_t length);
 
 margen_mark_xml_document* margen_mark_new_xml_document(const char* url, size_t length, int xhtml);

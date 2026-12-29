@@ -233,7 +233,11 @@ await engineCheck('the CSS object model', () => {
 await engineCheck('overloads and optional arguments', () => {
   const { document } = page();
   const field = document.querySelector('input');
-  field.value = 'one';   // set, not only written in the page: see docs/STUBS.md, "setRangeText"
+  const written = document.createElement('input');   // a control whose text is only in the markup, and that was never shown
+  written.setAttribute('value', 'one');
+  written.setRangeText('X', 0, 1);
+  assert.equal(written.value, 'Xne');
+  field.value = 'one';
   field.setSelectionRange(0, 0);
   field.setRangeText('two');
   assert.equal(field.value, 'twoone');

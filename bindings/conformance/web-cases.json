@@ -63,7 +63,6 @@
       "id": "query.selector-all-is-a-snapshot",
       "area": "query",
       "summary": "The list of querySelectorAll does not change with the document; one asked for later does.",
-      "leavesBehind": "a simple selector: the engine keeps the document alive (docs/STUBS.md, \"querySelectorAll keeps the page alive\")",
       "steps": [
         {"op": "Document.querySelectorAll", "on": "$document", "args": ["li"], "as": "$before"},
         {"op": "Document.querySelector", "on": "$document", "args": ["ul"], "as": "$ul"},
