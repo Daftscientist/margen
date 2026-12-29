@@ -74,7 +74,9 @@ function load(thunksPath, apiPath) {
     mwt_window_poll_loaded: { args: ['u64', 'ptr'], returns: 'i32' },
     mwt_load_answer: { args: ['ptr'], returns: 'void' },
     mwt_window_get_computed_style: { args: ['ptr', 'ptr'], returns: 'i32' },
+    mwt_window_match_media: { args: ['ptr', 'ptr'], returns: 'i32' },
     mwt_window_advance: { args: ['ptr', 'ptr'], returns: 'i32' },
+    mwt_window_run_tasks: { args: ['ptr', 'ptr'], returns: 'i32' },
     mwt_window_inner_width: { args: ['u64'], returns: 'u64_fast' },
     mwt_window_inner_height: { args: ['u64'], returns: 'u64_fast' },
     mwt_window_device_pixel_ratio: { args: ['u64'], returns: 'f64' },
@@ -250,7 +252,6 @@ function load(thunksPath, apiPath) {
   const callbackHandles = { margen_event_listener: new WeakMap(), margen_node_filter: new WeakMap() };
   const callbackTargets = new Map();   // user data id -> JavaScript function or object
   let nextCallbackId = 1;
-  let lastMutationCallback = 0;        // the id the last MutationObserver constructed gave its callback
 
   function callbackHandle(c, value) {
     const cache = callbackHandles[c];
@@ -346,7 +347,6 @@ function load(thunksPath, apiPath) {
         callbackTargets.set(id, value);
         words.setInt(i, mutationTrampoline.ptr);
         words.setInt(i + 1, id);
-        lastMutationCallback = id;
         return { callback: id };
       }
       default:
@@ -552,8 +552,11 @@ function load(thunksPath, apiPath) {
     }
   }
 
-  /** Reads the result of `kind` (without its `out-` prefix); returns [JavaScript value, traced value]. */
-  function take(kind, pools) {
+  /**
+   * Reads the result of `kind` (without its `out-` prefix); returns [JavaScript value, traced value]. `nullableList`: a list
+   * without an address is null, not empty.
+   */
+  function take(kind, pools, nullableList) {
     const colon = kind.indexOf(':');
     const k = colon < 0 ? kind : kind.slice(0, colon);
     const arg = colon < 0 ? '' : kind.slice(colon + 1);
@@ -577,6 +580,7 @@ function load(thunksPath, apiPath) {
       return [v, arg === 'f64' ? traceNumber(v) : v];
     }
     if (k === 'array') {
+      if (nullableList && !OUT.getU(1)) return [null, null];
       const items = Array.from({ length: OUT.getU(0) }, () => takeAux(arg, pools));
       return [items.map(([v]) => v), items.map(([, t]) => t)];
     }
@@ -679,10 +683,11 @@ function load(thunksPath, apiPath) {
     let value, tracedResult = null;
     if (fn.result) {
       const pools = new Pools();
-      [value, tracedResult] = take(fn.result.startsWith('out-') ? fn.result.slice(4) : fn.result, pools);
+      [value, tracedResult] = take(fn.result.startsWith('out-') ? fn.result.slice(4) : fn.result, pools, fn.nullable_list);
     }
     record({ result: tracedResult, status: 0 });
-    if (fn.kind === 'operation' || fn.kind === 'setter') queueMutationMicrotask();
+    if (name === 'margen_mutation_observer_new' || (fn.member === 'addEventListener' && traced[0] === 'slotchange')) hearsMicrotasks = true;
+    else if (hearsMicrotasks && (fn.kind === 'operation' || fn.kind === 'setter')) queueRunTasks();
     return value;
   }
 
@@ -698,6 +703,7 @@ function load(thunksPath, apiPath) {
   // Callbacks from the engine into JavaScript
   // -------------------------------------------------------------------------------------------------------------------
 
+  let callbackDepth = 0;               // how many callbacks of the engine are running
   let reportException = (e) => { throw e; };
   let aroundListener = (event, currentTarget, run) => run();   // events.js keeps `window.event` here
 
@@ -711,6 +717,7 @@ function load(thunksPath, apiPath) {
 
   /** Starts a callback step; its steps are those taken until leaveCallback. Returns the step, or null untraced. */
   function enterCallback(kind, callback, args) {
+    callbackDepth++;
     if (!tracer) return null;
     const step = { t: 'callback', id: ++seq, in: activeCallback, during: activeCall, kind, callback, args };
     step.outer = activeCallback;
@@ -718,6 +725,7 @@ function load(thunksPath, apiPath) {
     return step;
   }
   function leaveCallback(step) {
+    callbackDepth--;
     if (!step) return;
     activeCallback = step.outer;
     delete step.outer;
@@ -767,7 +775,7 @@ function load(thunksPath, apiPath) {
     }
   }, { args: ['u64_fast', 'u64_fast'], returns: 'u16' });
 
-  // What the engine would call to deliver mutation records. It has no call that does so yet: notifyMutationObservers does it.
+  // The engine calls it to deliver mutation records, when it runs the window's tasks (runTasks).
   const mutationTrampoline = new ffi.JSCallback((userData, items, length, observerPointer) => {
     const target = callbackTargets.get(Number(userData));
     const n = Number(length);
@@ -786,58 +794,7 @@ function load(thunksPath, apiPath) {
   // -------------------------------------------------------------------------------------------------------------------
 
   let currentDocument = null;   // the document constructors run in (the page's)
-  // Every MutationObserver the page made, in the order they were made: { observer, callback (its id in callbackTargets),
-  // records (taken from the engine, not delivered yet) }. The engine queues records but does not deliver them: its C
-  // interface has no microtask checkpoint, the event loop is the host's.
-  const mutationObservers = [];
-  let microtaskQueued = false, notifying = false;
-
-  /** Moves the records the engine queued for each observer to its list here. Returns whether any observer has records. */
-  function collectMutationRecords() {
-    let any = false;
-    for (const entry of mutationObservers) {
-      entry.records.push(...takeRecords.call(entry.observer));
-      if (entry.records.length) any = true;
-    }
-    return any;
-  }
-
-  /**
-   * The event loop's "notify mutation observers": each observer with queued records gets them and its callback runs, in
-   * the order the observers were made, until none has records left. Returns whether any callback ran. The trace has each
-   * delivery as a callback step made during no engine call (`during` is null): a replayer does the same, as its host's
-   * event loop.
-   */
-  function notifyMutationObservers() {
-    let any = false;
-    notifying = true;
-    for (let round = 0; round < 100 && collectMutationRecords(); round++) {
-      for (const entry of mutationObservers) {
-        entry.records.push(...takeRecords.call(entry.observer));   // what the callback before this one caused
-        const records = entry.records.splice(0);
-        if (!records.length) continue;
-        any = true;
-        const { observer, callback } = entry;
-        const handles = tracer && records.map((record) => ({ h: traceId(record[HANDLE]) }));
-        const step = enterCallback('mutation-callback', callback, [handles, { h: traceId(observer[HANDLE]) }]);
-        try { callbackTargets.get(callback).call(observer, records, observer); } catch (e) { reportException(e); } finally { leaveCallback(step); }
-      }
-    }
-    notifying = false;
-    return any;
-  }
-
-  /**
-   * A browser queues a microtask when the first record is queued, so that observers run before the promise reactions
-   * that come later. Here every call that may have changed the tree looks for records, and the first one queues it.
-   */
-  function queueMutationMicrotask() {
-    if (microtaskQueued || notifying || !mutationObservers.length) return;
-    microtaskQueued = true;   // also while the records are collected, which is a call into the engine itself
-    microtaskQueued = collectMutationRecords();
-    if (microtaskQueued) queueMicrotask(() => { microtaskQueued = false; notifyMutationObservers(); });
-  }
-
+  let currentWindow = 0;        // the page's window
   const staticHolders = {};     // static members of WebIDL namespaces with no objects (`CSS.supports`, `CSS.escape`)
   const idlToC = new Map(api.interfaces.map((i) => [i.idl, i.c]));
   const byMember = new Map();   // "C interface|kind|member" -> [function names] (overloads)
@@ -909,7 +866,6 @@ function load(thunksPath, apiPath) {
         if (!ctorNames) throw new TypeError('Illegal constructor');
         super(NO_INIT);
         const object = call(chooseOverload(ctorNames, args), null, args, currentDocument);
-        if (iface.c === 'margen_mutation_observer') mutationObservers.push({ observer: object, callback: lastMutationCallback, records: [] });
         if (new.target !== cls) Object.setPrototypeOf(object, new.target.prototype);   // a class of the page's that extends this one
         return object;
       }
@@ -952,16 +908,6 @@ function load(thunksPath, apiPath) {
       Object.defineProperty(proto, member, { value: withLength(method, names), writable: true, enumerable: true, configurable: true });
     }
   }
-  // Records collected before the microtask (queueMutationMicrotask) are still the observer's: takeRecords() returns them
-  // first, and disconnect() drops them.
-  const observerPrototype = classes.get('margen_mutation_observer').prototype;
-  const { takeRecords, disconnect } = observerPrototype;
-  const undelivered = (observer) => (mutationObservers.find((entry) => entry.observer === observer) || { records: [] }).records;
-  for (const method of [
-    { takeRecords() { const later = takeRecords.call(this); return [...undelivered(this).splice(0), ...later]; } }.takeRecords,
-    { disconnect() { disconnect.call(this); undelivered(this).length = 0; } }.disconnect,
-  ]) Object.defineProperty(observerPrototype, method.name, { value: method, writable: true, enumerable: true, configurable: true });
-
   // [PutForwards]: assigning an attribute whose value is a list or a style sets the text of that object. Any other
   // attribute without a setter stays read-only: assigning it throws in strict mode and does nothing otherwise.
   const FORWARDS = { margen_dom_token_list: 'value', margen_media_list: 'mediaText', margen_css_style_declaration: 'cssText',
@@ -1073,6 +1019,34 @@ function load(thunksPath, apiPath) {
     Object.defineProperty(cls.prototype, 'dataset', d);
   }
 
+  // `input.valueAsDate` is a Date; the C interface has the milliseconds since 1970.
+  {
+    const { prototype } = classes.get('margen_html_input_element');
+    const engine = Object.getOwnPropertyDescriptor(prototype, 'valueAsDate');
+    Object.defineProperty(prototype, 'valueAsDate', { ...engine,
+      get() { const time = engine.get.call(this); return time === null ? null : new Date(time); },
+      set(value) {
+        if (value !== null && value !== undefined && !(value instanceof Date)) throw new TypeError('The valueAsDate attribute is not a Date.');
+        engine.set.call(this, value ? value.getTime() : null);
+      } });
+  }
+
+  // A list of elements that an attribute names (`element.ariaControlsElements`) is one frozen array for as long as it has
+  // the same elements ([FrozenArray]).
+  for (const fn of Object.values(api.functions)) {
+    if (!fn.nullable_list) continue;
+    const { prototype } = classes.get(fn.self);
+    const engine = Object.getOwnPropertyDescriptor(prototype, fn.member);
+    const given = new WeakMap();
+    Object.defineProperty(prototype, fn.member, { ...engine, get() {
+      const list = engine.get.call(this), last = given.get(this);
+      if (list && last && list.length === last.length && list.every((item, i) => item === last[i])) return last;
+      if (!list) { given.delete(this); return list; }
+      given.set(this, Object.freeze(list));
+      return list;
+    } });
+  }
+
   // `walker.filter` is the script's own object. The C interface has no such getter: a program keeps the filter it gave.
   const filterOf = new WeakMap();
   const documentPrototype = classes.get('margen_document').prototype;
@@ -1094,6 +1068,7 @@ function load(thunksPath, apiPath) {
    * over the interface's own members ([LegacyOverrideBuiltIns]).
    */
   const formMembers = hidden('margen_html_form_element', ['item', 'namedItem']);
+  const documentMembers = hidden('margen_html_document', ['namedItem']);
   const NAMED = {
     HTMLCollection: {
       item: (target, name) => target.namedItem(name),
@@ -1131,8 +1106,49 @@ function load(thunksPath, apiPath) {
 
   const isIndex = (key) => typeof key === 'string' && /^(0|[1-9]\d*)$/.test(key) && Number(key) < 4294967295;
 
+  /**
+   * `document.someName`: a form, an image, an object or a frame of that name
+   * (https://html.spec.whatwg.org/multipage/dom.html#dom-document-nameditem). Such a name wins over the document's own members
+   * ([LegacyOverrideBuiltIns]). Asking the engine at every use of a member would slow every page down, so a member is looked up
+   * only if the page's text has its name in a `name` or `id`.
+   */
+  const overriding = new Set();
+  function findOverriding(html) {
+    overriding.clear();
+    const { prototype } = classes.get('margen_document');
+    for (const [, name] of html.matchAll(/\b(?:name|id)\s*=\s*["']?([\w-]+)/gi)) if (name in prototype) overriding.add(name);
+  }
+  function decorateDocument(object) {
+    const NAMED_ELEMENTS = 'embed, form, iframe, img, object';
+    const item = (target, key) => typeof key === 'string' && key !== '' ? documentMembers.namedItem.call(target, key) : null;
+    const overridden = (target, key) => overriding.has(key) ? item(target, key) : null;
+    const lookUp = (target, key) => key in target ? overridden(target, key) : item(target, key);
+    const names = (target) => {
+      const found = new Set();
+      for (const element of classes.get('margen_document').prototype.querySelectorAll.call(target, NAMED_ELEMENTS)) {
+        for (const name of [element.getAttribute('id'), element.getAttribute('name')]) if (name && item(target, name) !== null) found.add(name);
+      }
+      return [...found];
+    };
+    return new Proxy(object, {
+      get(target, key, receiver) { const v = lookUp(target, key); return v !== null ? v : Reflect.get(target, key, receiver); },
+      has(target, key) { return key in target || item(target, key) !== null; },
+      ownKeys(target) {
+        jsStep('enumerate');
+        const own = Reflect.ownKeys(target);
+        return names(target).filter((name) => !own.includes(name)).concat(own);
+      },
+      getOwnPropertyDescriptor(target, key) {
+        const own = Reflect.getOwnPropertyDescriptor(target, key);
+        const v = own ? null : lookUp(target, key);
+        return v !== null ? { value: v, writable: false, enumerable: false, configurable: true } : own;
+      },
+    });
+  }
+
   function decorate(object, c) {
     const chain = idlChain(c);
+    if (chain.includes('HTMLDocument')) return decorateDocument(object);
     if (chain.includes('DOMStringMap')) return decorateDataset(object);
     const isStyle = chain.includes('CSSStyleDeclaration');
     if (!hasIndexed(c) && !isStyle) return object;
@@ -1245,6 +1261,24 @@ function load(thunksPath, apiPath) {
   for (const idl of ['HTMLCollection', 'NamedNodeMap', 'CSSRuleList', 'StyleSheetList', 'MediaList', 'CSSStyleDeclaration',
     'HTMLOptionsCollection', 'HTMLFormControlsCollection']) addIteration(idl, false);
 
+  // The entries of a FormData: the C interface has the list of their names and that of their values. Like the standard's
+  // iterators, these read the entry at their place each time, so they see what a script adds meanwhile.
+  {
+    const { keys, values } = hidden('margen_form_data', ['keys', 'values']);
+    const { prototype } = classes.get('margen_form_data');
+    const iterator = (pick) => function* () {
+      for (let i = 0; ; i++) {
+        const names = keys.call(this);
+        if (i >= names.length) return;
+        yield pick(names[i], values.call(this)[i]);
+      }
+    };
+    const members = { keys: iterator((name) => name), values: iterator((name, value) => value), entries: iterator((name, value) => [name, value]),
+      forEach(callback, thisArg) { for (const [name, value] of this.entries()) callback.call(thisArg, value, name, this); } };
+    for (const [name, value] of Object.entries(members)) Object.defineProperty(prototype, name, { value, writable: true, enumerable: true, configurable: true });
+    Object.defineProperty(prototype, Symbol.iterator, { value: members.entries, writable: true, configurable: true });
+  }
+
   // `instanceof` is answered by JavaScript alone (the prototype chain); it is recorded as a JavaScript-only step.
   for (const cls of classes.values()) {
     Object.defineProperty(cls, Symbol.hasInstance, { value(v) {
@@ -1301,8 +1335,10 @@ function load(thunksPath, apiPath) {
     const status = S.mwt_window_new(IN.bytes, OUT.bytes);
     if (status !== 0) throw exceptionFor(lastError());
     const windowPointer = OUT.getU(0);
+    findOverriding(html);
     const document = wrap(OUT.getU(1), 'margen_document');
     currentDocument = document;
+    currentWindow = windowPointer;
     if (tracer) tracer({ t: 'engine', id: stepId, in: null, fn: 'margen_window_new', args: [html, url, contentType || null, width, height, style, layout, animations], result: { h: traceId(document[HANDLE]) }, status: 0 });
     return { windowPointer, document };
   }
@@ -1333,6 +1369,22 @@ function load(thunksPath, apiPath) {
     return result;
   }
 
+  function matchMedia(...args) { return withArgumentWords((IN) => matchMediaWith(IN, ...args)); }
+
+  function matchMediaWith(IN, windowPointer, query) {
+    IN.setInt(0, windowPointer);
+    const keep = [];
+    const p = put(IN, 1, 'str', query, null, keep);
+    const stepId = tracer ? ++seq : null;
+    const status = S.mwt_window_match_media(IN.bytes, OUT.bytes);
+    const error = status !== 0 ? lastError() : null;
+    const pointer = OUT.getU(0);
+    const id = error ? null : traceId(pointer);
+    if (tracer) tracer({ t: 'engine', id: stepId, in: activeCallback, fn: 'margen_window_match_media', args: [p], result: error ? null : { h: id }, status, ...(error && { error: error.name }) });
+    if (error) throw exceptionFor(error);
+    return wrap(pointer, 'margen_media_query_list');
+  }
+
   /** Moves the window's clock. The engine dispatches the events of animations and transitions during the call. */
   function advance(...args) { return withArgumentWords((IN) => advanceWith(IN, ...args)); }
 
@@ -1349,6 +1401,44 @@ function load(thunksPath, apiPath) {
     if (error) throw exceptionFor(error);
   }
 
+  let aroundTasks = (run) => run();   // animations.js runs promise reactions between the listeners here
+  let hearsMicrotasks = false;        // whether the page made a MutationObserver or listens for slotchange
+  let runTasksQueued = false;
+
+  /**
+   * Has the engine run what waits: it delivers mutation records and dispatches slotchange, toggle and the other events it
+   * queued. Returns whether anything ran. In a callback nothing does: the engine refuses it, as the call that made the
+   * callback is not done. What waits then runs the next time.
+   */
+  function runTasks() {
+    return callbackDepth ? false : aroundTasks(() => withArgumentWords(runTasksWith));
+  }
+
+  function runTasksWith(IN) {
+    IN.setInt(0, currentWindow);
+    const ran = new Words(16);   // the callbacks call the engine, which uses OUT
+    const stepId = tracer ? ++seq : null;
+    const outer = activeCall;
+    activeCall = stepId;
+    let status;
+    try { status = S.mwt_window_run_tasks(IN.bytes, ran.bytes); } finally { activeCall = outer; }
+    const error = status !== 0 ? lastError() : null;
+    const result = ran.getU(0) !== 0;
+    if (tracer) tracer({ t: 'engine', id: stepId, in: activeCallback, fn: 'margen_window_run_tasks', args: [], result: error ? null : result, status, ...(error && { error: error.name }) });
+    if (error) throw exceptionFor(error);
+    return result;
+  }
+
+  /**
+   * A browser delivers mutation records and slotchange in a microtask, before the promise reactions that come later. So
+   * after a call that may have changed the tree, a microtask here runs the window's tasks.
+   */
+  function queueRunTasks() {
+    if (runTasksQueued) return;
+    runTasksQueued = true;
+    queueMicrotask(() => { runTasksQueued = false; runTasks(); });
+  }
+
   return {
     classes,
     staticHolders,
@@ -1356,6 +1446,7 @@ function load(thunksPath, apiPath) {
     loadHook,
     pollLoaded,
     getComputedStyle,
+    matchMedia,
     advance,
     windowNumber(name, windowPointer) { return S['mwt_window_' + name](windowPointer); },
     releaseWindow(windowPointer) { releaseAll(); S.mwt_window_release(windowPointer); },
@@ -1366,7 +1457,8 @@ function load(thunksPath, apiPath) {
     traceMark(fields) { if (tracer) tracer(Object.assign({ t: 'mark', id: ++seq, in: activeCallback }, fields)); },
     setExceptionReporter(fn) { reportException = fn; },
     setAroundListener(fn) { aroundListener = fn; },
-    notifyMutationObservers,
+    setAroundTasks(fn) { aroundTasks = fn; },
+    runTasks,
     isWrapper,
     HANDLE,
   };

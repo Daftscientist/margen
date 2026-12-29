@@ -48,7 +48,7 @@ GROUPS = {
     301: ("The window's document has WebCore's bare settings: no date, time, colour, month and week inputs", ENGINE, 0.5),
     302: ('`popover="hint"` is switched off', ENGINE, 0.2),
     303: ("`<template shadowrootmode>` in a window's HTML makes no shadow tree", ENGINE, 0.2),
-    304: ("Tasks and microtasks of the engine do not run: `toggle`, `slotchange`, transient observers", API, 2),
+    304: ("Tasks and microtasks of the engine: `toggle`, `slotchange`, transient observers", API, 2),
     305: ("Single defects", ENGINE, 2),
     306: ("A click activated more than one element of its path", ENGINE, 1),
     310: ("Event handlers, the window as an event target, `window.event`", LAYER, 0.5),

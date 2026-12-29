@@ -65,11 +65,11 @@ function install({ advance, prototypeOf, DOMException, reportError }) {
   }
   follow(prototypeOf('AnimationEffect'), 'updateTiming', updateAll);   // a new duration can put an animation at its end
 
-  let advancing = false, inListener = false;
+  let engineCalls = false, inListener = false;
 
   /** A listener the engine calls. `run` calls the script. */
   function aroundListener(run) {
-    if (!advancing || inListener) return run();
+    if (!engineCalls || inListener) return run();
     updateAll();
     drainMicrotasks();
     inListener = true;
@@ -84,15 +84,21 @@ function install({ advance, prototypeOf, DOMException, reportError }) {
     return undefined;
   }
 
-  function moveClock(milliseconds) {
-    advancing = true;
-    try { advance(milliseconds); } finally { advancing = false; }
-    updateAll();
+  /** Makes a call in which the engine calls listeners from its own tasks, not from what the script just did. */
+  function whileEngineCalls(call) {
+    engineCalls = true;
+    try { return call(); } finally {
+      engineCalls = false;
+      updateAll();
+    }
   }
+
+  const moveClock = (milliseconds) => whileEngineCalls(() => advance(milliseconds));
 
   return {
     aroundListener,
     moveClock,
+    whileEngineCalls,
     /** Whether a script waits for an animation to become ready, which happens in the frame it was started in. */
     get startsAnimations() { return [...waiting].some((promises) => !promises.ready.settled); },
   };

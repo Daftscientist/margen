@@ -227,7 +227,8 @@ def out_lines(model, kind, var, slot):
         return ["r[%d] = %s.has_value; r[%d] = %s;" % (slot, var, slot + 1, val)]
     if k == "array":
         length, *items = aux_lines(model, kind, var)
-        return ["r[%d] = (uint64_t)%s.len;" % (slot, var)] + items + ["%s(%s);" % (array_free(model, arg), var)]
+        return (["r[%d] = (uint64_t)%s.len; r[%d] = %s.items != NULL;" % (slot, var, slot + 1, var)] + items
+                + ["%s(%s);" % (array_free(model, arg), var)])
     if k == "record":
         return aux_lines(model, kind, var) + ["%s_clear(&%s);" % (arg, var)]
     if k == "union-result":
@@ -403,11 +404,29 @@ MWT_EXPORT int32_t mwt_window_get_computed_style(const uint64_t* a, uint64_t* r)
     mwt_finish(r);
     return s;
 }
+/* window.matchMedia(query): in = window, query (2 words). */
+MWT_EXPORT int32_t mwt_window_match_media(const uint64_t* a, uint64_t* r) {
+    mwt_reset(r);
+    struct margen_media_query_list* list = NULL;
+    margen_status s = margen_window_match_media((margen_window*)(uintptr_t)a[0], mwt_str(a + 1), &list);
+    r[0] = (uint64_t)(uintptr_t)list;
+    mwt_finish(r);
+    return s;
+}
 /* Moves the window's clock: in = window, milliseconds. */
 MWT_EXPORT int32_t mwt_window_advance(const uint64_t* a, uint64_t* r) {
     /* The listeners of the events make calls of their own, which use the pools. */
     margen_status s = margen_window_advance((margen_window*)(uintptr_t)a[0], mwt_f64(a[1]));
     mwt_reset(r);
+    mwt_finish(r);
+    return s;
+}
+/* Runs the window's waiting tasks: in = window; r[0] = whether anything ran. */
+MWT_EXPORT int32_t mwt_window_run_tasks(const uint64_t* a, uint64_t* r) {
+    bool ran = false;
+    margen_status s = margen_window_run_tasks((margen_window*)(uintptr_t)a[0], &ran);
+    mwt_reset(r);
+    r[0] = ran;
     mwt_finish(r);
     return s;
 }
@@ -586,6 +605,7 @@ def describe(model):
         api["functions"][name] = {"kind": fn.kind, "iface": fn.iface, "member": fn.member, "self": fn.self_iface,
                                   "status": fn.returns_status, "inputs": entries, "result": fn.result,
                                   "document_first": fn.document_first,
+                                  "nullable_list": fn.nullable_list,
                                   "words": sum(words(p.kind) for p in inputs) + int(fn.is_member) + int(fn.document_first)}
     for name, fields in model.dicts.items():
         names = [f.name for f in fields]

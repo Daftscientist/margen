@@ -81,6 +81,15 @@ function install({ window, document, prototypeOf, reportError, isWrapper }) {
     if (!state || !state.passive) engine.call(this);
   });
 
+  // The engine's path ends at the document; that of an event of the page's document goes on to the window, except `load`.
+  wrapMethod(EventProto, 'composedPath', (engine) => function composedPath() {
+    const state = atWindow.get(this);
+    if (state && state.target === window) return state.currentTarget ? [window] : [];
+    const path = engine.call(this);
+    if (path.length && path[path.length - 1] === document && this.type !== 'load') path.push(window);
+    return path;
+  });
+
   // -------------------------------------------------------------------------------------------------------------------
   // The window's listeners
   // -------------------------------------------------------------------------------------------------------------------
@@ -307,6 +316,7 @@ function install({ window, document, prototypeOf, reportError, isWrapper }) {
   // HTMLElement.
   defineHandlers(prototypeOf('Element'), GLOBAL_HANDLERS, handlerTarget);
   defineHandlers(prototypeOf('Animation'), ['cancel', 'finish', 'remove'], (owner) => owner);
+  defineHandlers(prototypeOf('MediaQueryList'), ['change'], (owner) => owner);
   defineHandlers(prototypeOf('HTMLBodyElement'), WINDOW_HANDLERS, handlerTarget);
   defineHandlers(prototypeOf('Document'), [...GLOBAL_HANDLERS, 'readystatechange', 'visibilitychange'], (owner) => owner);
   defineHandlers(window, [...GLOBAL_HANDLERS, ...WINDOW_HANDLERS], () => window);

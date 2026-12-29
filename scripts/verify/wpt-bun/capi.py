@@ -106,6 +106,11 @@ class Function:
         return self.kind in ("getter", "setter", "operation")
 
     @property
+    def nullable_list(self):
+        """Whether the result is a list that may be null: it is when the C array has no address."""
+        return self.kind == "getter" and bool(re.search(r"attribute [^;]*>\? \w+;", self.idl))
+
+    @property
     def document_first(self):
         """Whether the first parameter is the document the call runs in, which is no argument of the WebIDL member: of a
         constructor, a static member, or a member that needs it before `self` (Event.timeStamp)."""

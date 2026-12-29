@@ -27,7 +27,7 @@ DOCUMENTS = ["README.md", os.path.join("docs", "TESTING.md")]
 SUMMARY = os.path.join(ROOT, "tests", "wpt", "replay-summary.json")
 BEGIN, END = "<!-- replay-results:begin -->", "<!-- replay-results:end -->"
 LANGUAGES = [("python", "Python"), ("rust", "Rust"), ("c", "C"), ("cpp", "C++")]
-FIELDS = ["traces", "traces_complete", "engine_steps", "translated", "callbacks", "delivered", "js_only", "not_in_api", "not_reached",
+FIELDS = ["traces", "traces_complete", "engine_steps", "translated", "callbacks", "js_only", "not_in_api", "not_reached",
           "known", "mismatches", "traces_with_mismatches"]
 
 
@@ -58,10 +58,6 @@ def table(summary, document="README.md"):
               "an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to %s "
               "differences per language that are not the binding's fault, [listed with their reasons](%stests/wpt/replay-known.tsv)." % (
                   summary["date"], at, up, n(max(s["known"] for s in summary["languages"].values())), up)]
-    if full:
-        lines.append("Not in the callbacks column: up to %s deliveries of mutation records per language, where the replay "
-                     "called the function itself, as a host's event loop does." % (
-                         n(max(s["delivered"] for s in summary["languages"].values()))))
     for key, name in LANGUAGES:
         s = summary["languages"][key]
         if s["traces_complete"] < s["traces"]:
@@ -121,7 +117,7 @@ def write(summary):
 
 def selftest():
     s = {"date": "2026-12-22", "commit": "0" * 40, "languages": {
-        k: {"traces": 2, "engine_steps": 10, "translated": 7, "callbacks": 1, "delivered": 1, "js_only": 3, "not_in_api": 1,
+        k: {"traces": 2, "engine_steps": 10, "translated": 7, "callbacks": 1, "js_only": 3, "not_in_api": 1,
             "not_reached": 2, "known": 4, "mismatches": 0, "traces_with_mismatches": 0, "traces_complete": 1} for k, _ in LANGUAGES}}
     assert not validate(s), validate(s)
     t = table(s)
@@ -129,7 +125,6 @@ def selftest():
     assert "**C++ is only sampled.**" in t and "can make 70.0% of the calls, and 1 of its replays" in t, t
     full = table(s, os.path.join("docs", "TESTING.md"))
     assert "| C++ | 2 | 1 | 7 | 1 | 3 | 3 | 4 | 0 |" in full and "](../tests/wpt/replay-known.tsv)" in full, full
-    assert "up to 1 deliveries of mutation records" in full and "mutation records" not in t, full
     s["languages"]["rust"]["translated"] = 8
     assert validate(s), "a total that does not add up is caught"
     del s["languages"]["c"]
