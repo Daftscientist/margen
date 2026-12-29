@@ -88,7 +88,7 @@ class Archives(unittest.TestCase):
 class Headers(unittest.TestCase):
     def test_the_sdk_ships_every_header_the_entry_headers_include(self):
         found = package.header_closure(package.ENTRY_HEADERS)
-        for name in ("margen/margen.h", "margen/margen.hpp", "margen/abi.h", "margen/common.h", "margen/dom.h", "margen/html.h",
+        for name in ("margen/margen.h", "margen/margen.hpp", "margen/abi.h", "margen/common.h", "margen/dom.h", "margen/html.h", "margen/svg.h",
                      "margen/cssom.h", "margen/cssom_view.h", "margen/web_animations.h", "margen/window.h", "margen/web.hpp", "margen/web_runtime.hpp"):
             self.assertIn(name, found)
         # Nothing the SDK ships includes a header it does not ship.

@@ -2624,8 +2624,10 @@ Considered for Bun:
 - **A value that only the cascade can know reads as 0.** `width="var(--w)"` is a length of unknown type with the text as written (SVG 2). The drawing gets the real value through the style, as before.
 - **The items of a list live as long as the list has a place for them.** When `points` or `transform` changes, the points and transforms that a program holds take the new values, and only those past the new end leave the list (SVG 2). WebKit made new ones, so a held item went dead at the first change.
 - **A negative length that a program writes counts as the same length in the markup.** The attribute keeps `-20`, the value is the initial one.
+- **`overflow: auto` clips an inner `<svg>`,** as it does the outermost one. SVG 1.1 read `auto` as `visible` inside a drawing; the working group has changed that for `<svg>` ([issue 1072](https://github.com/w3c/svgwg/issues/1072)). Markers, patterns and `<foreignObject>` keep the old meaning.
 - **`SVGMatrix.multiply()` takes a matrix or any object with its numbers.** SVG 2 has only the second, which in C would mean copying six numbers out of a matrix you already have. JavaScript and Python have one method for both, C++ and Rust and C two functions.
 - **An `<svg>` in an HTML page has a scale and a translation of its own** (`currentScale`, `currentTranslate`). In a standalone document the scale is the zoom of the page, as in WebKit.
+- **The C function `margen_svg_transform()` of `margen/svgdom.h` is now `margen_svg_transform_attribute()`.** It gives the matrix of an element's `transform` attribute. Its old name is now the type of an `SVGTransform`, by the naming rule of every interface, and C has one space for functions and types.
 - **A dictionary that a function may return as null is a struct of zeros in C.** `getPathSegmentAtLength()` is the first. The other languages give their own null.
 
 **Left out.**
@@ -2635,6 +2637,11 @@ Considered for Bun:
 - **The attributes `transform`, `gradientTransform` and `patternTransform` in the computed style.** They transform the drawing, but `getComputedStyle(g).transform` does not show them, except on an outermost `<svg>`. SVG 2 makes them presentation attributes. Their syntax is not that of the CSS property and the renderer reads the attribute itself, so the change belongs in the renderer and the style together, and only five web-platform-tests ask for it.
 - **The path command `B`.** The specification marks it as at risk and no browser has it. Three web-platform-tests ask for it.
 - **The CSS property `d`** stays off, as WebKit ships it. Switching such features on or off is the job of `crate-settings`.
+- **WebKit's newer SVG engine** (the "layer-based" one), which gives SVG elements `z-index` and a place in 3D space. WebKit has it off, and SVG 2 has put `z-index` off to a later version.
+- **`<use>` of a `<foreignObject>`.** SVG 2 allows it. WebKit leaves the element out, and six of its own tests, which pass, ask for that.
+- **`<altGlyph>` as an unknown element.** SVG 2 removed it, so its text should not show. WebKit draws it as a `<tspan>`, and a passing test of WebKit asks for that.
+- **`href` on `<filter>`.** Filter Effects 1 removed it. One web-platform-test still asks for it.
+- **`width` and `height` in the style of an inner `<svg>`.** Two older web-platform-tests size it by the style, fourteen newer ones in the same folder say that only the attributes count. The newer ones pass.
 - **`<tref>` before its text** and `SVGImageElement.decode()`: see [STUBS.md](STUBS.md#svg-dom-2026-12-28).
 
 **Alternatives.**

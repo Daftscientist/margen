@@ -242,7 +242,7 @@ Path shapeElementPath(const SVGElement& element)
 // The shapes of SVG as the lines and curves that SVG 2 defines them by ("Basic shapes"), in its order. Path keeps a box or an
 // ellipse as one segment, which only a paint backend can take apart and measure; these need none.
 
-static Path outlineOfEllipse(const FloatRect& box)
+Path outlineOfEllipse(const FloatRect& box)
 {
     auto radii = box.size() / 2;
     auto center = box.center();
@@ -297,6 +297,11 @@ static Path outlineOfStyledShape(const Path& path)
         [](const PathRoundedRect& rounded) { return outlineOfRect(rounded.roundedRect.rect(), rounded.roundedRect.radii().topLeft()); },
         [&](const auto&) { return path; }
     );
+}
+
+Path outlineOfShapeElement(const SVGElement& element)
+{
+    return outlineOfStyledShape(shapeElementPath(element));
 }
 
 static Path pathFromCircleAttributes(const SVGCircleElement& element)

@@ -213,6 +213,103 @@ class Range;
 class ResizeObserver;
 class ResizeObserverEntry;
 class ResizeObserverSize;
+class SVGAElement;
+class SVGAngle;
+class SVGAnimateElement;
+class SVGAnimateMotionElement;
+class SVGAnimateTransformElement;
+class SVGAnimatedAngle;
+class SVGAnimatedBoolean;
+class SVGAnimatedEnumeration;
+class SVGAnimatedInteger;
+class SVGAnimatedLength;
+class SVGAnimatedLengthList;
+class SVGAnimatedNumber;
+class SVGAnimatedNumberList;
+class SVGAnimatedPreserveAspectRatio;
+class SVGAnimatedRect;
+class SVGAnimatedString;
+class SVGAnimatedTransformList;
+class SVGAnimationElement;
+class SVGCircleElement;
+class SVGClipPathElement;
+class SVGComponentTransferFunctionElement;
+class SVGDefsElement;
+class SVGDescElement;
+class SVGElement;
+class SVGEllipseElement;
+class SVGFEBlendElement;
+class SVGFEColorMatrixElement;
+class SVGFEComponentTransferElement;
+class SVGFECompositeElement;
+class SVGFEConvolveMatrixElement;
+class SVGFEDiffuseLightingElement;
+class SVGFEDisplacementMapElement;
+class SVGFEDistantLightElement;
+class SVGFEDropShadowElement;
+class SVGFEFloodElement;
+class SVGFEFuncAElement;
+class SVGFEFuncBElement;
+class SVGFEFuncGElement;
+class SVGFEFuncRElement;
+class SVGFEGaussianBlurElement;
+class SVGFEImageElement;
+class SVGFEMergeElement;
+class SVGFEMergeNodeElement;
+class SVGFEMorphologyElement;
+class SVGFEOffsetElement;
+class SVGFEPointLightElement;
+class SVGFESpecularLightingElement;
+class SVGFESpotLightElement;
+class SVGFETileElement;
+class SVGFETurbulenceElement;
+class SVGFilterElement;
+class SVGForeignObjectElement;
+class SVGGElement;
+class SVGGeometryElement;
+class SVGGradientElement;
+class SVGGraphicsElement;
+class SVGImageElement;
+class SVGLength;
+class SVGLengthList;
+class SVGLineElement;
+class SVGLinearGradientElement;
+class SVGMPathElement;
+class SVGMarkerElement;
+class SVGMaskElement;
+class SVGMatrix;
+class SVGMetadataElement;
+class SVGNumber;
+class SVGNumberList;
+class SVGPathElement;
+class SVGPatternElement;
+class SVGPoint;
+class SVGPointList;
+class SVGPolygonElement;
+class SVGPolylineElement;
+class SVGPreserveAspectRatio;
+class SVGRadialGradientElement;
+class SVGRect;
+class SVGRectElement;
+class SVGSVGElement;
+class SVGScriptElement;
+class SVGSetElement;
+class SVGStopElement;
+class SVGStringList;
+class SVGStyleElement;
+class SVGSwitchElement;
+class SVGSymbolElement;
+class SVGTSpanElement;
+class SVGTextContentElement;
+class SVGTextElement;
+class SVGTextPathElement;
+class SVGTextPositioningElement;
+class SVGTitleElement;
+class SVGTransform;
+class SVGTransformList;
+class SVGUnitTypes;
+class SVGUseElement;
+class SVGViewElement;
 class ScrollTimeline;
 class Selection;
 class ShadowRoot;
@@ -286,6 +383,8 @@ struct PointerEventInit;
 struct PointerInput;
 struct RasterizeOptions;
 struct ResizeObserverOptions;
+struct SVGPathDataSettings;
+struct SVGPathSegment;
 struct ScrollIntoViewOptions;
 struct ScrollOptions;
 struct ScrollTimelineOptions;
@@ -624,6 +723,15 @@ struct RasterizeOptions {
 /** `dictionary ResizeObserverOptions`. */
 struct ResizeObserverOptions {
     ResizeObserverBoxOptions box = ResizeObserverBoxOptions::ContentBox;
+};
+/** `dictionary SVGPathDataSettings`. */
+struct SVGPathDataSettings {
+    bool normalize = false;
+};
+/** `dictionary SVGPathSegment`. */
+struct SVGPathSegment {
+    std::string type{};
+    std::vector<double> values{};
 };
 /** `dictionary ScrollOptions`. */
 struct ScrollOptions {
@@ -3747,6 +3855,1629 @@ public:
      * @see https://drafts.csswg.org/resize-observer/#dom-resizeobserversize-blocksize
      */
     double block_size() const;
+};
+
+/**
+ * The `SVGAngle` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html
+ * @see https://dom.spec.whatwg.org/#interface-svgangle
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAngle
+ */
+class SVGAngle {
+public:
+    /**
+     * The `SVG_ANGLETYPE_UNKNOWN` constant of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#SVG_ANGLETYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_unknown
+     */
+    static constexpr std::uint16_t SVG_ANGLETYPE_UNKNOWN = 0;
+    /**
+     * The `SVG_ANGLETYPE_UNSPECIFIED` constant of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#SVG_ANGLETYPE_UNSPECIFIED
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_unspecified
+     */
+    static constexpr std::uint16_t SVG_ANGLETYPE_UNSPECIFIED = 1;
+    /**
+     * The `SVG_ANGLETYPE_DEG` constant of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#SVG_ANGLETYPE_DEG
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_deg
+     */
+    static constexpr std::uint16_t SVG_ANGLETYPE_DEG = 2;
+    /**
+     * The `SVG_ANGLETYPE_RAD` constant of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#SVG_ANGLETYPE_RAD
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_rad
+     */
+    static constexpr std::uint16_t SVG_ANGLETYPE_RAD = 3;
+    /**
+     * The `SVG_ANGLETYPE_GRAD` constant of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#SVG_ANGLETYPE_GRAD
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-svg_angletype_grad
+     */
+    static constexpr std::uint16_t SVG_ANGLETYPE_GRAD = 4;
+    /**
+     * The `unitType` property of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#unitType
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-unittype
+     */
+    std::uint16_t unit_type() const;
+    /**
+     * The `value` property of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#value
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-value
+     */
+    float value() const;
+    /**
+     * The `value` property of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#value
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-value
+     */
+    void set_value(float value);
+    /**
+     * The `valueInSpecifiedUnits` property of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#valueInSpecifiedUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-valueinspecifiedunits
+     */
+    float value_in_specified_units() const;
+    /**
+     * The `valueInSpecifiedUnits` property of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#valueInSpecifiedUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-valueinspecifiedunits
+     */
+    void set_value_in_specified_units(float value);
+    /**
+     * The `valueAsString` property of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#valueAsString
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-valueasstring
+     */
+    std::string value_as_string() const;
+    /**
+     * The `valueAsString` property of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#valueAsString
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-valueasstring
+     */
+    void set_value_as_string(std::string_view value);
+    /**
+     * The `newValueSpecifiedUnits` method of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#newValueSpecifiedUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-newvaluespecifiedunits
+     */
+    void new_value_specified_units(std::uint16_t unit_type, float value_in_specified_units);
+    /**
+     * The `convertToSpecifiedUnits` method of `SVGAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAngle.html#convertToSpecifiedUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgangle-converttospecifiedunits
+     */
+    void convert_to_specified_units(std::uint16_t unit_type);
+};
+
+/**
+ * The `SVGAnimatedAngle` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedAngle.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedangle
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedAngle
+ */
+class SVGAnimatedAngle {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedAngle.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedangle-baseval
+     */
+    SVGAngle base_val() const;
+    /**
+     * The `animVal` property of `SVGAnimatedAngle`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedAngle.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedangle-animval
+     */
+    SVGAngle anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedBoolean` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedBoolean.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedboolean
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedBoolean
+ */
+class SVGAnimatedBoolean {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedBoolean`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedBoolean.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedboolean-baseval
+     */
+    bool base_val() const;
+    /**
+     * The `baseVal` property of `SVGAnimatedBoolean`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedBoolean.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedboolean-baseval
+     */
+    void set_base_val(bool value);
+    /**
+     * The `animVal` property of `SVGAnimatedBoolean`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedBoolean.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedboolean-animval
+     */
+    bool anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedEnumeration` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedEnumeration.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedenumeration
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedEnumeration
+ */
+class SVGAnimatedEnumeration {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedEnumeration`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedEnumeration.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedenumeration-baseval
+     */
+    std::uint16_t base_val() const;
+    /**
+     * The `baseVal` property of `SVGAnimatedEnumeration`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedEnumeration.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedenumeration-baseval
+     */
+    void set_base_val(std::uint16_t value);
+    /**
+     * The `animVal` property of `SVGAnimatedEnumeration`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedEnumeration.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedenumeration-animval
+     */
+    std::uint16_t anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedInteger` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedInteger.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedinteger
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedInteger
+ */
+class SVGAnimatedInteger {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedInteger`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedInteger.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedinteger-baseval
+     */
+    std::int32_t base_val() const;
+    /**
+     * The `baseVal` property of `SVGAnimatedInteger`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedInteger.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedinteger-baseval
+     */
+    void set_base_val(std::int32_t value);
+    /**
+     * The `animVal` property of `SVGAnimatedInteger`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedInteger.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedinteger-animval
+     */
+    std::int32_t anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedLength` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedLength.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedlength
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedLength
+ */
+class SVGAnimatedLength {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedLength.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedlength-baseval
+     */
+    SVGLength base_val() const;
+    /**
+     * The `animVal` property of `SVGAnimatedLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedLength.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedlength-animval
+     */
+    SVGLength anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedLengthList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedLengthList.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedlengthlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedLengthList
+ */
+class SVGAnimatedLengthList {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedLengthList.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedlengthlist-baseval
+     */
+    SVGLengthList base_val() const;
+    /**
+     * The `animVal` property of `SVGAnimatedLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedLengthList.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedlengthlist-animval
+     */
+    SVGLengthList anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedNumber` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedNumber.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatednumber
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedNumber
+ */
+class SVGAnimatedNumber {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedNumber`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedNumber.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatednumber-baseval
+     */
+    float base_val() const;
+    /**
+     * The `baseVal` property of `SVGAnimatedNumber`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedNumber.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatednumber-baseval
+     */
+    void set_base_val(float value);
+    /**
+     * The `animVal` property of `SVGAnimatedNumber`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedNumber.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatednumber-animval
+     */
+    float anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedNumberList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedNumberList.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatednumberlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedNumberList
+ */
+class SVGAnimatedNumberList {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedNumberList.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatednumberlist-baseval
+     */
+    SVGNumberList base_val() const;
+    /**
+     * The `animVal` property of `SVGAnimatedNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedNumberList.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatednumberlist-animval
+     */
+    SVGNumberList anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedPreserveAspectRatio` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedPreserveAspectRatio.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedpreserveaspectratio
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedPreserveAspectRatio
+ */
+class SVGAnimatedPreserveAspectRatio {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedPreserveAspectRatio.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedpreserveaspectratio-baseval
+     */
+    SVGPreserveAspectRatio base_val() const;
+    /**
+     * The `animVal` property of `SVGAnimatedPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedPreserveAspectRatio.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedpreserveaspectratio-animval
+     */
+    SVGPreserveAspectRatio anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedRect` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedRect.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedrect
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedRect
+ */
+class SVGAnimatedRect {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedRect.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedrect-baseval
+     */
+    SVGRect base_val() const;
+    /**
+     * The `animVal` property of `SVGAnimatedRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedRect.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedrect-animval
+     */
+    SVGRect anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedString` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedString.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedstring
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedString
+ */
+class SVGAnimatedString {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedString`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedString.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedstring-baseval
+     */
+    std::string base_val() const;
+    /**
+     * The `baseVal` property of `SVGAnimatedString`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedString.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedstring-baseval
+     */
+    void set_base_val(std::string_view value);
+    /**
+     * The `animVal` property of `SVGAnimatedString`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedString.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedstring-animval
+     */
+    std::string anim_val() const;
+};
+
+/**
+ * The `SVGAnimatedTransformList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedTransformList.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatedtransformlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimatedTransformList
+ */
+class SVGAnimatedTransformList {
+public:
+    /**
+     * The `baseVal` property of `SVGAnimatedTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedTransformList.html#baseVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedtransformlist-baseval
+     */
+    SVGTransformList base_val() const;
+    /**
+     * The `animVal` property of `SVGAnimatedTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimatedTransformList.html#animVal
+     * @see https://dom.spec.whatwg.org/#dom-svganimatedtransformlist-animval
+     */
+    SVGTransformList anim_val() const;
+};
+
+/**
+ * The `SVGLength` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html
+ * @see https://dom.spec.whatwg.org/#interface-svglength
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGLength
+ */
+class SVGLength {
+public:
+    /**
+     * The `SVG_LENGTHTYPE_UNKNOWN` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_unknown
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_UNKNOWN = 0;
+    /**
+     * The `SVG_LENGTHTYPE_NUMBER` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_NUMBER
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_number
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_NUMBER = 1;
+    /**
+     * The `SVG_LENGTHTYPE_PERCENTAGE` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_PERCENTAGE
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_percentage
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_PERCENTAGE = 2;
+    /**
+     * The `SVG_LENGTHTYPE_EMS` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_EMS
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_ems
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_EMS = 3;
+    /**
+     * The `SVG_LENGTHTYPE_EXS` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_EXS
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_exs
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_EXS = 4;
+    /**
+     * The `SVG_LENGTHTYPE_PX` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_PX
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_px
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_PX = 5;
+    /**
+     * The `SVG_LENGTHTYPE_CM` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_CM
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_cm
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_CM = 6;
+    /**
+     * The `SVG_LENGTHTYPE_MM` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_MM
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_mm
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_MM = 7;
+    /**
+     * The `SVG_LENGTHTYPE_IN` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_IN
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_in
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_IN = 8;
+    /**
+     * The `SVG_LENGTHTYPE_PT` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_PT
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_pt
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_PT = 9;
+    /**
+     * The `SVG_LENGTHTYPE_PC` constant of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#SVG_LENGTHTYPE_PC
+     * @see https://dom.spec.whatwg.org/#dom-svglength-svg_lengthtype_pc
+     */
+    static constexpr std::uint16_t SVG_LENGTHTYPE_PC = 10;
+    /**
+     * The `unitType` property of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#unitType
+     * @see https://dom.spec.whatwg.org/#dom-svglength-unittype
+     */
+    std::uint16_t unit_type() const;
+    /**
+     * The `value` property of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#value
+     * @see https://dom.spec.whatwg.org/#dom-svglength-value
+     */
+    float value() const;
+    /**
+     * The `value` property of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#value
+     * @see https://dom.spec.whatwg.org/#dom-svglength-value
+     */
+    void set_value(float value);
+    /**
+     * The `valueInSpecifiedUnits` property of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#valueInSpecifiedUnits
+     * @see https://dom.spec.whatwg.org/#dom-svglength-valueinspecifiedunits
+     */
+    float value_in_specified_units() const;
+    /**
+     * The `valueInSpecifiedUnits` property of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#valueInSpecifiedUnits
+     * @see https://dom.spec.whatwg.org/#dom-svglength-valueinspecifiedunits
+     */
+    void set_value_in_specified_units(float value);
+    /**
+     * The `valueAsString` property of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#valueAsString
+     * @see https://dom.spec.whatwg.org/#dom-svglength-valueasstring
+     */
+    std::string value_as_string() const;
+    /**
+     * The `valueAsString` property of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#valueAsString
+     * @see https://dom.spec.whatwg.org/#dom-svglength-valueasstring
+     */
+    void set_value_as_string(std::string_view value);
+    /**
+     * The `newValueSpecifiedUnits` method of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#newValueSpecifiedUnits
+     * @see https://dom.spec.whatwg.org/#dom-svglength-newvaluespecifiedunits
+     */
+    void new_value_specified_units(std::uint16_t unit_type, float value_in_specified_units);
+    /**
+     * The `convertToSpecifiedUnits` method of `SVGLength`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLength.html#convertToSpecifiedUnits
+     * @see https://dom.spec.whatwg.org/#dom-svglength-converttospecifiedunits
+     */
+    void convert_to_specified_units(std::uint16_t unit_type);
+};
+
+/**
+ * The `SVGLengthList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html
+ * @see https://dom.spec.whatwg.org/#interface-svglengthlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGLengthList
+ */
+class SVGLengthList {
+public:
+    /**
+     * The `length` property of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#length
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-length
+     */
+    std::uint32_t length() const;
+    /**
+     * The `numberOfItems` property of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#numberOfItems
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-numberofitems
+     */
+    std::uint32_t number_of_items() const;
+    /**
+     * The `clear` method of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#clear
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-clear
+     */
+    void clear();
+    /**
+     * The `initialize` method of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#initialize
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-initialize
+     */
+    SVGLength initialize(const SVGLength& new_item);
+    /**
+     * The `getItem` method of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#getItem
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-getitem
+     */
+    SVGLength get_item(std::uint32_t index);
+    /**
+     * The `insertItemBefore` method of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#insertItemBefore
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-insertitembefore
+     */
+    SVGLength insert_item_before(const SVGLength& new_item, std::uint32_t index);
+    /**
+     * The `replaceItem` method of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#replaceItem
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-replaceitem
+     */
+    SVGLength replace_item(const SVGLength& new_item, std::uint32_t index);
+    /**
+     * The `removeItem` method of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#removeItem
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-removeitem
+     */
+    SVGLength remove_item(std::uint32_t index);
+    /**
+     * The `appendItem` method of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#appendItem
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-appenditem
+     */
+    SVGLength append_item(const SVGLength& new_item);
+    /**
+     * The `setItem` method of `SVGLengthList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLengthList.html#setItem
+     * @see https://dom.spec.whatwg.org/#dom-svglengthlist-setitem
+     */
+    void set_item(std::uint32_t index, const SVGLength& new_item);
+};
+
+/**
+ * The `SVGMatrix` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html
+ * @see https://dom.spec.whatwg.org/#interface-svgmatrix
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMatrix
+ */
+class SVGMatrix {
+public:
+    /**
+     * The `a` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#a
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-a
+     */
+    double a() const;
+    /**
+     * The `a` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#a
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-a
+     */
+    void set_a(double value);
+    /**
+     * The `b` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#b
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-b
+     */
+    double b() const;
+    /**
+     * The `b` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#b
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-b
+     */
+    void set_b(double value);
+    /**
+     * The `c` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#c
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-c
+     */
+    double c() const;
+    /**
+     * The `c` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#c
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-c
+     */
+    void set_c(double value);
+    /**
+     * The `d` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#d
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-d
+     */
+    double d() const;
+    /**
+     * The `d` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#d
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-d
+     */
+    void set_d(double value);
+    /**
+     * The `e` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#e
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-e
+     */
+    double e() const;
+    /**
+     * The `e` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#e
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-e
+     */
+    void set_e(double value);
+    /**
+     * The `f` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#f
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-f
+     */
+    double f() const;
+    /**
+     * The `f` property of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#f
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-f
+     */
+    void set_f(double value);
+    /**
+     * The `inverse` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#inverse
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-inverse
+     */
+    SVGMatrix inverse();
+    /**
+     * The `translate` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#translate
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-translate
+     */
+    SVGMatrix translate(float x, float y);
+    /**
+     * The `scale` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#scale
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-scale
+     */
+    SVGMatrix scale(float scale_factor);
+    /**
+     * The `scaleNonUniform` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#scaleNonUniform
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-scalenonuniform
+     */
+    SVGMatrix scale_non_uniform(float scale_factor_x, float scale_factor_y);
+    /**
+     * The `rotate` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#rotate
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-rotate
+     */
+    SVGMatrix rotate(float angle);
+    /**
+     * The `rotateFromVector` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#rotateFromVector
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-rotatefromvector
+     */
+    SVGMatrix rotate_from_vector(float x, float y);
+    /**
+     * The `flipX` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#flipX
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-flipx
+     */
+    SVGMatrix flip_x();
+    /**
+     * The `flipY` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#flipY
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-flipy
+     */
+    SVGMatrix flip_y();
+    /**
+     * The `skewX` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#skewX
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-skewx
+     */
+    SVGMatrix skew_x(float angle);
+    /**
+     * The `skewY` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#skewY
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-skewy
+     */
+    SVGMatrix skew_y(float angle);
+    /**
+     * The `multiply` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#multiply
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-multiply
+     */
+    SVGMatrix multiply(const SVGMatrix& second_matrix);
+    /**
+     * The `multiply` method of `SVGMatrix`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMatrix.html#multiply
+     * @see https://dom.spec.whatwg.org/#dom-svgmatrix-multiply
+     */
+    SVGMatrix multiply(const DOMMatrix2DInit& other = {});
+};
+
+/**
+ * The `SVGNumber` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumber.html
+ * @see https://dom.spec.whatwg.org/#interface-svgnumber
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGNumber
+ */
+class SVGNumber {
+public:
+    /**
+     * The `value` property of `SVGNumber`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumber.html#value
+     * @see https://dom.spec.whatwg.org/#dom-svgnumber-value
+     */
+    float value() const;
+    /**
+     * The `value` property of `SVGNumber`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumber.html#value
+     * @see https://dom.spec.whatwg.org/#dom-svgnumber-value
+     */
+    void set_value(float value);
+};
+
+/**
+ * The `SVGNumberList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html
+ * @see https://dom.spec.whatwg.org/#interface-svgnumberlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGNumberList
+ */
+class SVGNumberList {
+public:
+    /**
+     * The `length` property of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#length
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-length
+     */
+    std::uint32_t length() const;
+    /**
+     * The `numberOfItems` property of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#numberOfItems
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-numberofitems
+     */
+    std::uint32_t number_of_items() const;
+    /**
+     * The `clear` method of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#clear
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-clear
+     */
+    void clear();
+    /**
+     * The `initialize` method of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#initialize
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-initialize
+     */
+    SVGNumber initialize(const SVGNumber& new_item);
+    /**
+     * The `getItem` method of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#getItem
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-getitem
+     */
+    SVGNumber get_item(std::uint32_t index);
+    /**
+     * The `insertItemBefore` method of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#insertItemBefore
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-insertitembefore
+     */
+    SVGNumber insert_item_before(const SVGNumber& new_item, std::uint32_t index);
+    /**
+     * The `replaceItem` method of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#replaceItem
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-replaceitem
+     */
+    SVGNumber replace_item(const SVGNumber& new_item, std::uint32_t index);
+    /**
+     * The `removeItem` method of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#removeItem
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-removeitem
+     */
+    SVGNumber remove_item(std::uint32_t index);
+    /**
+     * The `appendItem` method of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#appendItem
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-appenditem
+     */
+    SVGNumber append_item(const SVGNumber& new_item);
+    /**
+     * The `setItem` method of `SVGNumberList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGNumberList.html#setItem
+     * @see https://dom.spec.whatwg.org/#dom-svgnumberlist-setitem
+     */
+    void set_item(std::uint32_t index, const SVGNumber& new_item);
+};
+
+/**
+ * The `SVGPoint` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGPoint.html
+ * @see https://dom.spec.whatwg.org/#interface-svgpoint
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPoint
+ */
+class SVGPoint {
+public:
+    /**
+     * The `x` property of `SVGPoint`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPoint.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgpoint-x
+     */
+    float x() const;
+    /**
+     * The `x` property of `SVGPoint`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPoint.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgpoint-x
+     */
+    void set_x(float value);
+    /**
+     * The `y` property of `SVGPoint`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPoint.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgpoint-y
+     */
+    float y() const;
+    /**
+     * The `y` property of `SVGPoint`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPoint.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgpoint-y
+     */
+    void set_y(float value);
+    /**
+     * The `matrixTransform` method of `SVGPoint`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPoint.html#matrixTransform
+     * @see https://dom.spec.whatwg.org/#dom-svgpoint-matrixtransform
+     */
+    SVGPoint matrix_transform(const SVGMatrix& matrix);
+};
+
+/**
+ * The `SVGPointList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html
+ * @see https://dom.spec.whatwg.org/#interface-svgpointlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPointList
+ */
+class SVGPointList {
+public:
+    /**
+     * The `length` property of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#length
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-length
+     */
+    std::uint32_t length() const;
+    /**
+     * The `numberOfItems` property of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#numberOfItems
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-numberofitems
+     */
+    std::uint32_t number_of_items() const;
+    /**
+     * The `clear` method of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#clear
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-clear
+     */
+    void clear();
+    /**
+     * The `initialize` method of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#initialize
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-initialize
+     */
+    SVGPoint initialize(const SVGPoint& new_item);
+    /**
+     * The `getItem` method of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#getItem
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-getitem
+     */
+    SVGPoint get_item(std::uint32_t index);
+    /**
+     * The `insertItemBefore` method of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#insertItemBefore
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-insertitembefore
+     */
+    SVGPoint insert_item_before(const SVGPoint& new_item, std::uint32_t index);
+    /**
+     * The `replaceItem` method of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#replaceItem
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-replaceitem
+     */
+    SVGPoint replace_item(const SVGPoint& new_item, std::uint32_t index);
+    /**
+     * The `removeItem` method of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#removeItem
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-removeitem
+     */
+    SVGPoint remove_item(std::uint32_t index);
+    /**
+     * The `appendItem` method of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#appendItem
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-appenditem
+     */
+    SVGPoint append_item(const SVGPoint& new_item);
+    /**
+     * The `setItem` method of `SVGPointList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPointList.html#setItem
+     * @see https://dom.spec.whatwg.org/#dom-svgpointlist-setitem
+     */
+    void set_item(std::uint32_t index, const SVGPoint& new_item);
+};
+
+/**
+ * The `SVGPreserveAspectRatio` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html
+ * @see https://dom.spec.whatwg.org/#interface-svgpreserveaspectratio
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPreserveAspectRatio
+ */
+class SVGPreserveAspectRatio {
+public:
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_UNKNOWN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_unknown
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_UNKNOWN = 0;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_NONE` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_NONE
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_none
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_NONE = 1;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMINYMIN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMINYMIN
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xminymin
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMINYMIN = 2;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMIDYMIN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMIDYMIN
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmidymin
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMIDYMIN = 3;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMAXYMIN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMAXYMIN
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmaxymin
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMAXYMIN = 4;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMINYMID` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMINYMID
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xminymid
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMINYMID = 5;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMIDYMID` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMIDYMID
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmidymid
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMIDYMID = 6;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMAXYMID` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMAXYMID
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmaxymid
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMAXYMID = 7;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMINYMAX` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMINYMAX
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xminymax
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMINYMAX = 8;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMIDYMAX` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMIDYMAX
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmidymax
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMIDYMAX = 9;
+    /**
+     * The `SVG_PRESERVEASPECTRATIO_XMAXYMAX` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_PRESERVEASPECTRATIO_XMAXYMAX
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_preserveaspectratio_xmaxymax
+     */
+    static constexpr std::uint16_t SVG_PRESERVEASPECTRATIO_XMAXYMAX = 10;
+    /**
+     * The `SVG_MEETORSLICE_UNKNOWN` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_MEETORSLICE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_meetorslice_unknown
+     */
+    static constexpr std::uint16_t SVG_MEETORSLICE_UNKNOWN = 0;
+    /**
+     * The `SVG_MEETORSLICE_MEET` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_MEETORSLICE_MEET
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_meetorslice_meet
+     */
+    static constexpr std::uint16_t SVG_MEETORSLICE_MEET = 1;
+    /**
+     * The `SVG_MEETORSLICE_SLICE` constant of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#SVG_MEETORSLICE_SLICE
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-svg_meetorslice_slice
+     */
+    static constexpr std::uint16_t SVG_MEETORSLICE_SLICE = 2;
+    /**
+     * The `align` property of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#align
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-align
+     */
+    std::uint16_t align() const;
+    /**
+     * The `align` property of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#align
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-align
+     */
+    void set_align(std::uint16_t value);
+    /**
+     * The `meetOrSlice` property of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#meetOrSlice
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-meetorslice
+     */
+    std::uint16_t meet_or_slice() const;
+    /**
+     * The `meetOrSlice` property of `SVGPreserveAspectRatio`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPreserveAspectRatio.html#meetOrSlice
+     * @see https://dom.spec.whatwg.org/#dom-svgpreserveaspectratio-meetorslice
+     */
+    void set_meet_or_slice(std::uint16_t value);
+};
+
+/**
+ * The `SVGRect` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html
+ * @see https://dom.spec.whatwg.org/#interface-svgrect
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGRect
+ */
+class SVGRect {
+public:
+    /**
+     * The `x` property of `SVGRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgrect-x
+     */
+    float x() const;
+    /**
+     * The `x` property of `SVGRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgrect-x
+     */
+    void set_x(float value);
+    /**
+     * The `y` property of `SVGRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgrect-y
+     */
+    float y() const;
+    /**
+     * The `y` property of `SVGRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgrect-y
+     */
+    void set_y(float value);
+    /**
+     * The `width` property of `SVGRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgrect-width
+     */
+    float width() const;
+    /**
+     * The `width` property of `SVGRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgrect-width
+     */
+    void set_width(float value);
+    /**
+     * The `height` property of `SVGRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgrect-height
+     */
+    float height() const;
+    /**
+     * The `height` property of `SVGRect`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRect.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgrect-height
+     */
+    void set_height(float value);
+};
+
+/**
+ * The `SVGStringList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html
+ * @see https://dom.spec.whatwg.org/#interface-svgstringlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGStringList
+ */
+class SVGStringList {
+public:
+    /**
+     * The `length` property of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#length
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-length
+     */
+    std::uint32_t length() const;
+    /**
+     * The `numberOfItems` property of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#numberOfItems
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-numberofitems
+     */
+    std::uint32_t number_of_items() const;
+    /**
+     * The `clear` method of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#clear
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-clear
+     */
+    void clear();
+    /**
+     * The `initialize` method of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#initialize
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-initialize
+     */
+    std::string initialize(std::string_view new_item);
+    /**
+     * The `getItem` method of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#getItem
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-getitem
+     */
+    std::string get_item(std::uint32_t index);
+    /**
+     * The `insertItemBefore` method of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#insertItemBefore
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-insertitembefore
+     */
+    std::string insert_item_before(std::string_view new_item, std::uint32_t index);
+    /**
+     * The `replaceItem` method of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#replaceItem
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-replaceitem
+     */
+    std::string replace_item(std::string_view new_item, std::uint32_t index);
+    /**
+     * The `removeItem` method of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#removeItem
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-removeitem
+     */
+    std::string remove_item(std::uint32_t index);
+    /**
+     * The `appendItem` method of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#appendItem
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-appenditem
+     */
+    std::string append_item(std::string_view new_item);
+    /**
+     * The `setItem` method of `SVGStringList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStringList.html#setItem
+     * @see https://dom.spec.whatwg.org/#dom-svgstringlist-setitem
+     */
+    void set_item(std::uint32_t index, std::string_view new_item);
+};
+
+/**
+ * The `SVGTransform` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html
+ * @see https://dom.spec.whatwg.org/#interface-svgtransform
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTransform
+ */
+class SVGTransform {
+public:
+    /**
+     * The `SVG_TRANSFORM_UNKNOWN` constant of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#SVG_TRANSFORM_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_unknown
+     */
+    static constexpr std::uint16_t SVG_TRANSFORM_UNKNOWN = 0;
+    /**
+     * The `SVG_TRANSFORM_MATRIX` constant of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#SVG_TRANSFORM_MATRIX
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_matrix
+     */
+    static constexpr std::uint16_t SVG_TRANSFORM_MATRIX = 1;
+    /**
+     * The `SVG_TRANSFORM_TRANSLATE` constant of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#SVG_TRANSFORM_TRANSLATE
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_translate
+     */
+    static constexpr std::uint16_t SVG_TRANSFORM_TRANSLATE = 2;
+    /**
+     * The `SVG_TRANSFORM_SCALE` constant of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#SVG_TRANSFORM_SCALE
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_scale
+     */
+    static constexpr std::uint16_t SVG_TRANSFORM_SCALE = 3;
+    /**
+     * The `SVG_TRANSFORM_ROTATE` constant of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#SVG_TRANSFORM_ROTATE
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_rotate
+     */
+    static constexpr std::uint16_t SVG_TRANSFORM_ROTATE = 4;
+    /**
+     * The `SVG_TRANSFORM_SKEWX` constant of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#SVG_TRANSFORM_SKEWX
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_skewx
+     */
+    static constexpr std::uint16_t SVG_TRANSFORM_SKEWX = 5;
+    /**
+     * The `SVG_TRANSFORM_SKEWY` constant of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#SVG_TRANSFORM_SKEWY
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-svg_transform_skewy
+     */
+    static constexpr std::uint16_t SVG_TRANSFORM_SKEWY = 6;
+    /**
+     * The `type` property of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-type
+     */
+    std::uint16_t type() const;
+    /**
+     * The `matrix` property of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#matrix
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-matrix
+     */
+    SVGMatrix matrix() const;
+    /**
+     * The `angle` property of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#angle
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-angle
+     */
+    float angle() const;
+    /**
+     * The `setMatrix` method of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#setMatrix
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-setmatrix
+     */
+    void set_matrix(const DOMMatrix2DInit& matrix = {});
+    /**
+     * The `setTranslate` method of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#setTranslate
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-settranslate
+     */
+    void set_translate(float tx, float ty);
+    /**
+     * The `setScale` method of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#setScale
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-setscale
+     */
+    void set_scale(float sx, float sy);
+    /**
+     * The `setRotate` method of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#setRotate
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-setrotate
+     */
+    void set_rotate(float angle, float cx, float cy);
+    /**
+     * The `setSkewX` method of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#setSkewX
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-setskewx
+     */
+    void set_skew_x(float angle);
+    /**
+     * The `setSkewY` method of `SVGTransform`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransform.html#setSkewY
+     * @see https://dom.spec.whatwg.org/#dom-svgtransform-setskewy
+     */
+    void set_skew_y(float angle);
+};
+
+/**
+ * The `SVGTransformList` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html
+ * @see https://dom.spec.whatwg.org/#interface-svgtransformlist
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTransformList
+ */
+class SVGTransformList {
+public:
+    /**
+     * The `length` property of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#length
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-length
+     */
+    std::uint32_t length() const;
+    /**
+     * The `numberOfItems` property of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#numberOfItems
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-numberofitems
+     */
+    std::uint32_t number_of_items() const;
+    /**
+     * The `clear` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#clear
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-clear
+     */
+    void clear();
+    /**
+     * The `initialize` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#initialize
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-initialize
+     */
+    SVGTransform initialize(const SVGTransform& new_item);
+    /**
+     * The `getItem` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#getItem
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-getitem
+     */
+    SVGTransform get_item(std::uint32_t index);
+    /**
+     * The `insertItemBefore` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#insertItemBefore
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-insertitembefore
+     */
+    SVGTransform insert_item_before(const SVGTransform& new_item, std::uint32_t index);
+    /**
+     * The `replaceItem` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#replaceItem
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-replaceitem
+     */
+    SVGTransform replace_item(const SVGTransform& new_item, std::uint32_t index);
+    /**
+     * The `removeItem` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#removeItem
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-removeitem
+     */
+    SVGTransform remove_item(std::uint32_t index);
+    /**
+     * The `appendItem` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#appendItem
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-appenditem
+     */
+    SVGTransform append_item(const SVGTransform& new_item);
+    /**
+     * The `createSVGTransformFromMatrix` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#createSVGTransformFromMatrix
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-createsvgtransformfrommatrix
+     */
+    SVGTransform create_svg_transform_from_matrix(const DOMMatrix2DInit& matrix = {});
+    /**
+     * The `consolidate` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#consolidate
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-consolidate
+     */
+    std::optional<SVGTransform> consolidate();
+    /**
+     * The `setItem` method of `SVGTransformList`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTransformList.html#setItem
+     * @see https://dom.spec.whatwg.org/#dom-svgtransformlist-setitem
+     */
+    void set_item(std::uint32_t index, const SVGTransform& new_item);
+};
+
+/**
+ * The `SVGUnitTypes` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGUnitTypes.html
+ * @see https://dom.spec.whatwg.org/#interface-svgunittypes
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGUnitTypes
+ */
+class SVGUnitTypes {
+public:
+    /**
+     * The `SVG_UNIT_TYPE_UNKNOWN` constant of `SVGUnitTypes`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGUnitTypes.html#SVG_UNIT_TYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgunittypes-svg_unit_type_unknown
+     */
+    static constexpr std::uint16_t SVG_UNIT_TYPE_UNKNOWN = 0;
+    /**
+     * The `SVG_UNIT_TYPE_USERSPACEONUSE` constant of `SVGUnitTypes`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGUnitTypes.html#SVG_UNIT_TYPE_USERSPACEONUSE
+     * @see https://dom.spec.whatwg.org/#dom-svgunittypes-svg_unit_type_userspaceonuse
+     */
+    static constexpr std::uint16_t SVG_UNIT_TYPE_USERSPACEONUSE = 1;
+    /**
+     * The `SVG_UNIT_TYPE_OBJECTBOUNDINGBOX` constant of `SVGUnitTypes`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGUnitTypes.html#SVG_UNIT_TYPE_OBJECTBOUNDINGBOX
+     * @see https://dom.spec.whatwg.org/#dom-svgunittypes-svg_unit_type_objectboundingbox
+     */
+    static constexpr std::uint16_t SVG_UNIT_TYPE_OBJECTBOUNDINGBOX = 2;
 };
 
 /**
@@ -9676,6 +11407,16 @@ public:
      */
     std::optional<Selection> get_selection();
     /**
+     * The `<svg>` that is the root of a file with a drawing.
+     *
+     * @return the element, or null if the page is HTML.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Document.html#rootElement
+     * @see https://dom.spec.whatwg.org/#dom-document-rootelement
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/Document/rootElement
+     */
+    std::optional<SVGSVGElement> root_element() const;
+    /**
      * The document's element children. A document has at most one: the root element.
      *
      * @return a live `HTMLCollection`.
@@ -14805,6 +16546,108 @@ public:
      * @see https://dom.spec.whatwg.org/#dom-processinginstruction-sheet
      */
     std::optional<StyleSheet> sheet() const;
+};
+
+/**
+ * The `SVGElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGElement
+ */
+class SVGElement : public Element {
+public:
+    /**
+     * The `className` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#className
+     * @see https://dom.spec.whatwg.org/#dom-svgelement-classname
+     */
+    SVGAnimatedString class_name() const;
+    /**
+     * The `ownerSVGElement` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#ownerSVGElement
+     * @see https://dom.spec.whatwg.org/#dom-svgelement-ownersvgelement
+     */
+    std::optional<SVGSVGElement> owner_svg_element() const;
+    /**
+     * The `viewportElement` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#viewportElement
+     * @see https://dom.spec.whatwg.org/#dom-svgelement-viewportelement
+     */
+    std::optional<SVGElement> viewport_element() const;
+    /**
+     * The `dataset` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#dataset
+     * @see https://html.spec.whatwg.org/#dom-dataset
+     */
+    DOMStringMap dataset() const;
+    /**
+     * The `nonce` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#nonce
+     * @see https://html.spec.whatwg.org/#dom-nonce
+     */
+    std::string nonce() const;
+    /**
+     * The `nonce` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#nonce
+     * @see https://html.spec.whatwg.org/#dom-nonce
+     */
+    void set_nonce(std::string_view value);
+    /**
+     * The `autofocus` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#autofocus
+     * @see https://html.spec.whatwg.org/#dom-autofocus
+     */
+    bool autofocus() const;
+    /**
+     * The `autofocus` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#autofocus
+     * @see https://html.spec.whatwg.org/#dom-autofocus
+     */
+    void set_autofocus(bool value);
+    /**
+     * The `tabIndex` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#tabIndex
+     * @see https://html.spec.whatwg.org/#dom-tabindex
+     */
+    std::int32_t tab_index() const;
+    /**
+     * The `tabIndex` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#tabIndex
+     * @see https://html.spec.whatwg.org/#dom-tabindex
+     */
+    void set_tab_index(std::int32_t value);
+    /**
+     * The `focus` method of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#focus
+     * @see https://html.spec.whatwg.org/#dom-focus
+     */
+    void focus(const FocusOptions& options = {});
+    /**
+     * The `blur` method of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#blur
+     * @see https://html.spec.whatwg.org/#dom-blur
+     */
+    void blur();
+    /**
+     * The `style` property of `SVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGElement.html#style
+     * @see https://drafts.csswg.org/cssom/#dom-elementcssinlinestyle-style
+     */
+    CSSStyleProperties style() const;
 };
 
 /**
@@ -21165,6 +23008,4367 @@ public:
  * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLUnknownElement
  */
 class HTMLUnknownElement : public HTMLElement {
+public:
+};
+
+/**
+ * The `SVGAnimationElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimationElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimationelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimationElement
+ */
+class SVGAnimationElement : public SVGElement {
+public:
+    /**
+     * The `targetElement` property of `SVGAnimationElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimationElement.html#targetElement
+     * @see https://dom.spec.whatwg.org/#dom-svganimationelement-targetelement
+     */
+    std::optional<SVGElement> target_element() const;
+    /**
+     * The `requiredExtensions` property of `SVGAnimationElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimationElement.html#requiredExtensions
+     * @see https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+     */
+    SVGStringList required_extensions() const;
+    /**
+     * The `systemLanguage` property of `SVGAnimationElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAnimationElement.html#systemLanguage
+     * @see https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+     */
+    SVGStringList system_language() const;
+};
+
+/**
+ * The `SVGClipPathElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGClipPathElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgclippathelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGClipPathElement
+ */
+class SVGClipPathElement : public SVGElement {
+public:
+    /**
+     * The `clipPathUnits` property of `SVGClipPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGClipPathElement.html#clipPathUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgclippathelement-clippathunits
+     */
+    SVGAnimatedEnumeration clip_path_units() const;
+    /**
+     * The `transform` property of `SVGClipPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGClipPathElement.html#transform
+     * @see https://dom.spec.whatwg.org/#dom-svgclippathelement-transform
+     */
+    SVGAnimatedTransformList transform() const;
+};
+
+/**
+ * The `SVGComponentTransferFunctionElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgcomponenttransferfunctionelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGComponentTransferFunctionElement
+ */
+class SVGComponentTransferFunctionElement : public SVGElement {
+public:
+    /**
+     * The `SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_unknown
+     */
+    static constexpr std::uint16_t SVG_FECOMPONENTTRANSFER_TYPE_UNKNOWN = 0;
+    /**
+     * The `SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_identity
+     */
+    static constexpr std::uint16_t SVG_FECOMPONENTTRANSFER_TYPE_IDENTITY = 1;
+    /**
+     * The `SVG_FECOMPONENTTRANSFER_TYPE_TABLE` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_TABLE
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_table
+     */
+    static constexpr std::uint16_t SVG_FECOMPONENTTRANSFER_TYPE_TABLE = 2;
+    /**
+     * The `SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_discrete
+     */
+    static constexpr std::uint16_t SVG_FECOMPONENTTRANSFER_TYPE_DISCRETE = 3;
+    /**
+     * The `SVG_FECOMPONENTTRANSFER_TYPE_LINEAR` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_LINEAR
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_linear
+     */
+    static constexpr std::uint16_t SVG_FECOMPONENTTRANSFER_TYPE_LINEAR = 4;
+    /**
+     * The `SVG_FECOMPONENTTRANSFER_TYPE_GAMMA` constant of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#SVG_FECOMPONENTTRANSFER_TYPE_GAMMA
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-svg_fecomponenttransfer_type_gamma
+     */
+    static constexpr std::uint16_t SVG_FECOMPONENTTRANSFER_TYPE_GAMMA = 5;
+    /**
+     * The `type` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-type
+     */
+    SVGAnimatedEnumeration type() const;
+    /**
+     * The `tableValues` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#tableValues
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-tablevalues
+     */
+    SVGAnimatedNumberList table_values() const;
+    /**
+     * The `slope` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#slope
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-slope
+     */
+    SVGAnimatedNumber slope() const;
+    /**
+     * The `intercept` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#intercept
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-intercept
+     */
+    SVGAnimatedNumber intercept() const;
+    /**
+     * The `amplitude` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#amplitude
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-amplitude
+     */
+    SVGAnimatedNumber amplitude() const;
+    /**
+     * The `exponent` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#exponent
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-exponent
+     */
+    SVGAnimatedNumber exponent() const;
+    /**
+     * The `offset` property of `SVGComponentTransferFunctionElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGComponentTransferFunctionElement.html#offset
+     * @see https://dom.spec.whatwg.org/#dom-svgcomponenttransferfunctionelement-offset
+     */
+    SVGAnimatedNumber offset() const;
+};
+
+/**
+ * The `SVGDescElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgdescelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGDescElement
+ */
+class SVGDescElement : public SVGElement {
+public:
+};
+
+/**
+ * The `SVGFEBlendElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfeblendelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEBlendElement
+ */
+class SVGFEBlendElement : public SVGElement {
+public:
+    /**
+     * The `SVG_FEBLEND_MODE_UNKNOWN` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_unknown
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_UNKNOWN = 0;
+    /**
+     * The `SVG_FEBLEND_MODE_NORMAL` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_NORMAL
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_normal
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_NORMAL = 1;
+    /**
+     * The `SVG_FEBLEND_MODE_MULTIPLY` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_MULTIPLY
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_multiply
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_MULTIPLY = 2;
+    /**
+     * The `SVG_FEBLEND_MODE_SCREEN` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_SCREEN
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_screen
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_SCREEN = 3;
+    /**
+     * The `SVG_FEBLEND_MODE_DARKEN` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_DARKEN
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_darken
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_DARKEN = 4;
+    /**
+     * The `SVG_FEBLEND_MODE_LIGHTEN` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_LIGHTEN
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_lighten
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_LIGHTEN = 5;
+    /**
+     * The `SVG_FEBLEND_MODE_OVERLAY` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_OVERLAY
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_overlay
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_OVERLAY = 6;
+    /**
+     * The `SVG_FEBLEND_MODE_COLOR_DODGE` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_COLOR_DODGE
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_color_dodge
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_COLOR_DODGE = 7;
+    /**
+     * The `SVG_FEBLEND_MODE_COLOR_BURN` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_COLOR_BURN
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_color_burn
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_COLOR_BURN = 8;
+    /**
+     * The `SVG_FEBLEND_MODE_HARD_LIGHT` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_HARD_LIGHT
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_hard_light
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_HARD_LIGHT = 9;
+    /**
+     * The `SVG_FEBLEND_MODE_SOFT_LIGHT` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_SOFT_LIGHT
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_soft_light
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_SOFT_LIGHT = 10;
+    /**
+     * The `SVG_FEBLEND_MODE_DIFFERENCE` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_DIFFERENCE
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_difference
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_DIFFERENCE = 11;
+    /**
+     * The `SVG_FEBLEND_MODE_EXCLUSION` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_EXCLUSION
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_exclusion
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_EXCLUSION = 12;
+    /**
+     * The `SVG_FEBLEND_MODE_HUE` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_HUE
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_hue
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_HUE = 13;
+    /**
+     * The `SVG_FEBLEND_MODE_SATURATION` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_SATURATION
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_saturation
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_SATURATION = 14;
+    /**
+     * The `SVG_FEBLEND_MODE_COLOR` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_COLOR
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_color
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_COLOR = 15;
+    /**
+     * The `SVG_FEBLEND_MODE_LUMINOSITY` constant of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#SVG_FEBLEND_MODE_LUMINOSITY
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-svg_feblend_mode_luminosity
+     */
+    static constexpr std::uint16_t SVG_FEBLEND_MODE_LUMINOSITY = 16;
+    /**
+     * The `in1` property of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `in2` property of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#in2
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-in2
+     */
+    SVGAnimatedString in2() const;
+    /**
+     * The `mode` property of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#mode
+     * @see https://dom.spec.whatwg.org/#dom-svgfeblendelement-mode
+     */
+    SVGAnimatedEnumeration mode() const;
+    /**
+     * The `x` property of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEBlendElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEBlendElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEColorMatrixElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfecolormatrixelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEColorMatrixElement
+ */
+class SVGFEColorMatrixElement : public SVGElement {
+public:
+    /**
+     * The `SVG_FECOLORMATRIX_TYPE_UNKNOWN` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_unknown
+     */
+    static constexpr std::uint16_t SVG_FECOLORMATRIX_TYPE_UNKNOWN = 0;
+    /**
+     * The `SVG_FECOLORMATRIX_TYPE_MATRIX` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_MATRIX
+     * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_matrix
+     */
+    static constexpr std::uint16_t SVG_FECOLORMATRIX_TYPE_MATRIX = 1;
+    /**
+     * The `SVG_FECOLORMATRIX_TYPE_SATURATE` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_SATURATE
+     * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_saturate
+     */
+    static constexpr std::uint16_t SVG_FECOLORMATRIX_TYPE_SATURATE = 2;
+    /**
+     * The `SVG_FECOLORMATRIX_TYPE_HUEROTATE` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_HUEROTATE
+     * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_huerotate
+     */
+    static constexpr std::uint16_t SVG_FECOLORMATRIX_TYPE_HUEROTATE = 3;
+    /**
+     * The `SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA` constant of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA
+     * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-svg_fecolormatrix_type_luminancetoalpha
+     */
+    static constexpr std::uint16_t SVG_FECOLORMATRIX_TYPE_LUMINANCETOALPHA = 4;
+    /**
+     * The `in1` property of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `type` property of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-type
+     */
+    SVGAnimatedEnumeration type() const;
+    /**
+     * The `values` property of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#values
+     * @see https://dom.spec.whatwg.org/#dom-svgfecolormatrixelement-values
+     */
+    SVGAnimatedNumberList values() const;
+    /**
+     * The `x` property of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEColorMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEColorMatrixElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEComponentTransferElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEComponentTransferElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfecomponenttransferelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEComponentTransferElement
+ */
+class SVGFEComponentTransferElement : public SVGElement {
+public:
+    /**
+     * The `in1` property of `SVGFEComponentTransferElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEComponentTransferElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfecomponenttransferelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `x` property of `SVGFEComponentTransferElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEComponentTransferElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEComponentTransferElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEComponentTransferElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEComponentTransferElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEComponentTransferElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEComponentTransferElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEComponentTransferElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEComponentTransferElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEComponentTransferElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFECompositeElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfecompositeelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFECompositeElement
+ */
+class SVGFECompositeElement : public SVGElement {
+public:
+    /**
+     * The `SVG_FECOMPOSITE_OPERATOR_UNKNOWN` constant of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_unknown
+     */
+    static constexpr std::uint16_t SVG_FECOMPOSITE_OPERATOR_UNKNOWN = 0;
+    /**
+     * The `SVG_FECOMPOSITE_OPERATOR_OVER` constant of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_OVER
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_over
+     */
+    static constexpr std::uint16_t SVG_FECOMPOSITE_OPERATOR_OVER = 1;
+    /**
+     * The `SVG_FECOMPOSITE_OPERATOR_IN` constant of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_IN
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_in
+     */
+    static constexpr std::uint16_t SVG_FECOMPOSITE_OPERATOR_IN = 2;
+    /**
+     * The `SVG_FECOMPOSITE_OPERATOR_OUT` constant of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_OUT
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_out
+     */
+    static constexpr std::uint16_t SVG_FECOMPOSITE_OPERATOR_OUT = 3;
+    /**
+     * The `SVG_FECOMPOSITE_OPERATOR_ATOP` constant of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_ATOP
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_atop
+     */
+    static constexpr std::uint16_t SVG_FECOMPOSITE_OPERATOR_ATOP = 4;
+    /**
+     * The `SVG_FECOMPOSITE_OPERATOR_XOR` constant of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_XOR
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_xor
+     */
+    static constexpr std::uint16_t SVG_FECOMPOSITE_OPERATOR_XOR = 5;
+    /**
+     * The `SVG_FECOMPOSITE_OPERATOR_ARITHMETIC` constant of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_ARITHMETIC
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_arithmetic
+     */
+    static constexpr std::uint16_t SVG_FECOMPOSITE_OPERATOR_ARITHMETIC = 6;
+    /**
+     * The `SVG_FECOMPOSITE_OPERATOR_LIGHTER` constant of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#SVG_FECOMPOSITE_OPERATOR_LIGHTER
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-svg_fecomposite_operator_lighter
+     */
+    static constexpr std::uint16_t SVG_FECOMPOSITE_OPERATOR_LIGHTER = 7;
+    /**
+     * The `in1` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `in2` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#in2
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-in2
+     */
+    SVGAnimatedString in2() const;
+    /**
+     * The `operator` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#operator
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-operator
+     */
+    SVGAnimatedEnumeration operator_() const;
+    /**
+     * The `k1` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#k1
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k1
+     */
+    SVGAnimatedNumber k1() const;
+    /**
+     * The `k2` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#k2
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k2
+     */
+    SVGAnimatedNumber k2() const;
+    /**
+     * The `k3` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#k3
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k3
+     */
+    SVGAnimatedNumber k3() const;
+    /**
+     * The `k4` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#k4
+     * @see https://dom.spec.whatwg.org/#dom-svgfecompositeelement-k4
+     */
+    SVGAnimatedNumber k4() const;
+    /**
+     * The `x` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFECompositeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFECompositeElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEConvolveMatrixElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfeconvolvematrixelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEConvolveMatrixElement
+ */
+class SVGFEConvolveMatrixElement : public SVGElement {
+public:
+    /**
+     * The `SVG_EDGEMODE_UNKNOWN` constant of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#SVG_EDGEMODE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-svg_edgemode_unknown
+     */
+    static constexpr std::uint16_t SVG_EDGEMODE_UNKNOWN = 0;
+    /**
+     * The `SVG_EDGEMODE_DUPLICATE` constant of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#SVG_EDGEMODE_DUPLICATE
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-svg_edgemode_duplicate
+     */
+    static constexpr std::uint16_t SVG_EDGEMODE_DUPLICATE = 1;
+    /**
+     * The `SVG_EDGEMODE_WRAP` constant of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#SVG_EDGEMODE_WRAP
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-svg_edgemode_wrap
+     */
+    static constexpr std::uint16_t SVG_EDGEMODE_WRAP = 2;
+    /**
+     * The `SVG_EDGEMODE_NONE` constant of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#SVG_EDGEMODE_NONE
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-svg_edgemode_none
+     */
+    static constexpr std::uint16_t SVG_EDGEMODE_NONE = 3;
+    /**
+     * The `in1` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `orderX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#orderX
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-orderx
+     */
+    SVGAnimatedInteger order_x() const;
+    /**
+     * The `orderY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#orderY
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-ordery
+     */
+    SVGAnimatedInteger order_y() const;
+    /**
+     * The `kernelMatrix` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#kernelMatrix
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelmatrix
+     */
+    SVGAnimatedNumberList kernel_matrix() const;
+    /**
+     * The `divisor` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#divisor
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-divisor
+     */
+    SVGAnimatedNumber divisor() const;
+    /**
+     * The `bias` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#bias
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-bias
+     */
+    SVGAnimatedNumber bias() const;
+    /**
+     * The `targetX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#targetX
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-targetx
+     */
+    SVGAnimatedInteger target_x() const;
+    /**
+     * The `targetY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#targetY
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-targety
+     */
+    SVGAnimatedInteger target_y() const;
+    /**
+     * The `edgeMode` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#edgeMode
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-edgemode
+     */
+    SVGAnimatedEnumeration edge_mode() const;
+    /**
+     * The `kernelUnitLengthX` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#kernelUnitLengthX
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelunitlengthx
+     */
+    SVGAnimatedNumber kernel_unit_length_x() const;
+    /**
+     * The `kernelUnitLengthY` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#kernelUnitLengthY
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-kernelunitlengthy
+     */
+    SVGAnimatedNumber kernel_unit_length_y() const;
+    /**
+     * The `preserveAlpha` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#preserveAlpha
+     * @see https://dom.spec.whatwg.org/#dom-svgfeconvolvematrixelement-preservealpha
+     */
+    SVGAnimatedBoolean preserve_alpha() const;
+    /**
+     * The `x` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEConvolveMatrixElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEConvolveMatrixElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEDiffuseLightingElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfediffuselightingelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDiffuseLightingElement
+ */
+class SVGFEDiffuseLightingElement : public SVGElement {
+public:
+    /**
+     * The `in1` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `surfaceScale` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#surfaceScale
+     * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-surfacescale
+     */
+    SVGAnimatedNumber surface_scale() const;
+    /**
+     * The `diffuseConstant` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#diffuseConstant
+     * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-diffuseconstant
+     */
+    SVGAnimatedNumber diffuse_constant() const;
+    /**
+     * The `kernelUnitLengthX` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#kernelUnitLengthX
+     * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-kernelunitlengthx
+     */
+    SVGAnimatedNumber kernel_unit_length_x() const;
+    /**
+     * The `kernelUnitLengthY` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#kernelUnitLengthY
+     * @see https://dom.spec.whatwg.org/#dom-svgfediffuselightingelement-kernelunitlengthy
+     */
+    SVGAnimatedNumber kernel_unit_length_y() const;
+    /**
+     * The `x` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEDiffuseLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDiffuseLightingElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEDisplacementMapElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfedisplacementmapelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDisplacementMapElement
+ */
+class SVGFEDisplacementMapElement : public SVGElement {
+public:
+    /**
+     * The `SVG_CHANNEL_UNKNOWN` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_unknown
+     */
+    static constexpr std::uint16_t SVG_CHANNEL_UNKNOWN = 0;
+    /**
+     * The `SVG_CHANNEL_R` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_R
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_r
+     */
+    static constexpr std::uint16_t SVG_CHANNEL_R = 1;
+    /**
+     * The `SVG_CHANNEL_G` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_G
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_g
+     */
+    static constexpr std::uint16_t SVG_CHANNEL_G = 2;
+    /**
+     * The `SVG_CHANNEL_B` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_B
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_b
+     */
+    static constexpr std::uint16_t SVG_CHANNEL_B = 3;
+    /**
+     * The `SVG_CHANNEL_A` constant of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#SVG_CHANNEL_A
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-svg_channel_a
+     */
+    static constexpr std::uint16_t SVG_CHANNEL_A = 4;
+    /**
+     * The `in1` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `in2` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#in2
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-in2
+     */
+    SVGAnimatedString in2() const;
+    /**
+     * The `scale` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#scale
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-scale
+     */
+    SVGAnimatedNumber scale() const;
+    /**
+     * The `xChannelSelector` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#xChannelSelector
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-xchannelselector
+     */
+    SVGAnimatedEnumeration x_channel_selector() const;
+    /**
+     * The `yChannelSelector` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#yChannelSelector
+     * @see https://dom.spec.whatwg.org/#dom-svgfedisplacementmapelement-ychannelselector
+     */
+    SVGAnimatedEnumeration y_channel_selector() const;
+    /**
+     * The `x` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEDisplacementMapElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDisplacementMapElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEDistantLightElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDistantLightElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfedistantlightelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDistantLightElement
+ */
+class SVGFEDistantLightElement : public SVGElement {
+public:
+    /**
+     * The `azimuth` property of `SVGFEDistantLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDistantLightElement.html#azimuth
+     * @see https://dom.spec.whatwg.org/#dom-svgfedistantlightelement-azimuth
+     */
+    SVGAnimatedNumber azimuth() const;
+    /**
+     * The `elevation` property of `SVGFEDistantLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDistantLightElement.html#elevation
+     * @see https://dom.spec.whatwg.org/#dom-svgfedistantlightelement-elevation
+     */
+    SVGAnimatedNumber elevation() const;
+};
+
+/**
+ * The `SVGFEDropShadowElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfedropshadowelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEDropShadowElement
+ */
+class SVGFEDropShadowElement : public SVGElement {
+public:
+    /**
+     * The `in1` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `dx` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#dx
+     * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-dx
+     */
+    SVGAnimatedNumber dx() const;
+    /**
+     * The `dy` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#dy
+     * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-dy
+     */
+    SVGAnimatedNumber dy() const;
+    /**
+     * The `stdDeviationX` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#stdDeviationX
+     * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-stddeviationx
+     */
+    SVGAnimatedNumber std_deviation_x() const;
+    /**
+     * The `stdDeviationY` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#stdDeviationY
+     * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-stddeviationy
+     */
+    SVGAnimatedNumber std_deviation_y() const;
+    /**
+     * The `setStdDeviation` method of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#setStdDeviation
+     * @see https://dom.spec.whatwg.org/#dom-svgfedropshadowelement-setstddeviation
+     */
+    void set_std_deviation(float std_deviation_x, float std_deviation_y);
+    /**
+     * The `x` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEDropShadowElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEDropShadowElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEFloodElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEFloodElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfefloodelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFloodElement
+ */
+class SVGFEFloodElement : public SVGElement {
+public:
+    /**
+     * The `x` property of `SVGFEFloodElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEFloodElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEFloodElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEFloodElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEFloodElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEFloodElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEFloodElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEFloodElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEFloodElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEFloodElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEGaussianBlurElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfegaussianblurelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEGaussianBlurElement
+ */
+class SVGFEGaussianBlurElement : public SVGElement {
+public:
+    /**
+     * The `SVG_EDGEMODE_UNKNOWN` constant of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#SVG_EDGEMODE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-svg_edgemode_unknown
+     */
+    static constexpr std::uint16_t SVG_EDGEMODE_UNKNOWN = 0;
+    /**
+     * The `SVG_EDGEMODE_DUPLICATE` constant of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#SVG_EDGEMODE_DUPLICATE
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-svg_edgemode_duplicate
+     */
+    static constexpr std::uint16_t SVG_EDGEMODE_DUPLICATE = 1;
+    /**
+     * The `SVG_EDGEMODE_WRAP` constant of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#SVG_EDGEMODE_WRAP
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-svg_edgemode_wrap
+     */
+    static constexpr std::uint16_t SVG_EDGEMODE_WRAP = 2;
+    /**
+     * The `SVG_EDGEMODE_NONE` constant of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#SVG_EDGEMODE_NONE
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-svg_edgemode_none
+     */
+    static constexpr std::uint16_t SVG_EDGEMODE_NONE = 3;
+    /**
+     * The `in1` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `stdDeviationX` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#stdDeviationX
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-stddeviationx
+     */
+    SVGAnimatedNumber std_deviation_x() const;
+    /**
+     * The `stdDeviationY` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#stdDeviationY
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-stddeviationy
+     */
+    SVGAnimatedNumber std_deviation_y() const;
+    /**
+     * The `edgeMode` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#edgeMode
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-edgemode
+     */
+    SVGAnimatedEnumeration edge_mode() const;
+    /**
+     * The `setStdDeviation` method of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#setStdDeviation
+     * @see https://dom.spec.whatwg.org/#dom-svgfegaussianblurelement-setstddeviation
+     */
+    void set_std_deviation(float std_deviation_x, float std_deviation_y);
+    /**
+     * The `x` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEGaussianBlurElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEGaussianBlurElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEImageElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEImageElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfeimageelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEImageElement
+ */
+class SVGFEImageElement : public SVGElement {
+public:
+    /**
+     * The `preserveAspectRatio` property of `SVGFEImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEImageElement.html#preserveAspectRatio
+     * @see https://dom.spec.whatwg.org/#dom-svgfeimageelement-preserveaspectratio
+     */
+    SVGAnimatedPreserveAspectRatio preserve_aspect_ratio() const;
+    /**
+     * The `x` property of `SVGFEImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEImageElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEImageElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEImageElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEImageElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEImageElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+    /**
+     * The `href` property of `SVGFEImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEImageElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGFEMergeElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMergeElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfemergeelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMergeElement
+ */
+class SVGFEMergeElement : public SVGElement {
+public:
+    /**
+     * The `x` property of `SVGFEMergeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMergeElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEMergeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMergeElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEMergeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMergeElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEMergeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMergeElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEMergeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMergeElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEMergeNodeElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMergeNodeElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfemergenodeelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMergeNodeElement
+ */
+class SVGFEMergeNodeElement : public SVGElement {
+public:
+    /**
+     * The `in1` property of `SVGFEMergeNodeElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMergeNodeElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfemergenodeelement-in1
+     */
+    SVGAnimatedString in1() const;
+};
+
+/**
+ * The `SVGFEMorphologyElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfemorphologyelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEMorphologyElement
+ */
+class SVGFEMorphologyElement : public SVGElement {
+public:
+    /**
+     * The `SVG_MORPHOLOGY_OPERATOR_UNKNOWN` constant of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#SVG_MORPHOLOGY_OPERATOR_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-svg_morphology_operator_unknown
+     */
+    static constexpr std::uint16_t SVG_MORPHOLOGY_OPERATOR_UNKNOWN = 0;
+    /**
+     * The `SVG_MORPHOLOGY_OPERATOR_ERODE` constant of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#SVG_MORPHOLOGY_OPERATOR_ERODE
+     * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-svg_morphology_operator_erode
+     */
+    static constexpr std::uint16_t SVG_MORPHOLOGY_OPERATOR_ERODE = 1;
+    /**
+     * The `SVG_MORPHOLOGY_OPERATOR_DILATE` constant of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#SVG_MORPHOLOGY_OPERATOR_DILATE
+     * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-svg_morphology_operator_dilate
+     */
+    static constexpr std::uint16_t SVG_MORPHOLOGY_OPERATOR_DILATE = 2;
+    /**
+     * The `in1` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `operator` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#operator
+     * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-operator
+     */
+    SVGAnimatedEnumeration operator_() const;
+    /**
+     * The `radiusX` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#radiusX
+     * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-radiusx
+     */
+    SVGAnimatedNumber radius_x() const;
+    /**
+     * The `radiusY` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#radiusY
+     * @see https://dom.spec.whatwg.org/#dom-svgfemorphologyelement-radiusy
+     */
+    SVGAnimatedNumber radius_y() const;
+    /**
+     * The `x` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEMorphologyElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEMorphologyElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEOffsetElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfeoffsetelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEOffsetElement
+ */
+class SVGFEOffsetElement : public SVGElement {
+public:
+    /**
+     * The `in1` property of `SVGFEOffsetElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `dx` property of `SVGFEOffsetElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html#dx
+     * @see https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-dx
+     */
+    SVGAnimatedNumber dx() const;
+    /**
+     * The `dy` property of `SVGFEOffsetElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html#dy
+     * @see https://dom.spec.whatwg.org/#dom-svgfeoffsetelement-dy
+     */
+    SVGAnimatedNumber dy() const;
+    /**
+     * The `x` property of `SVGFEOffsetElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFEOffsetElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFEOffsetElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFEOffsetElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFEOffsetElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEOffsetElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFEPointLightElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEPointLightElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfepointlightelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEPointLightElement
+ */
+class SVGFEPointLightElement : public SVGElement {
+public:
+    /**
+     * The `x` property of `SVGFEPointLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEPointLightElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfepointlightelement-x
+     */
+    SVGAnimatedNumber x() const;
+    /**
+     * The `y` property of `SVGFEPointLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEPointLightElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfepointlightelement-y
+     */
+    SVGAnimatedNumber y() const;
+    /**
+     * The `z` property of `SVGFEPointLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFEPointLightElement.html#z
+     * @see https://dom.spec.whatwg.org/#dom-svgfepointlightelement-z
+     */
+    SVGAnimatedNumber z() const;
+};
+
+/**
+ * The `SVGFESpecularLightingElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfespecularlightingelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFESpecularLightingElement
+ */
+class SVGFESpecularLightingElement : public SVGElement {
+public:
+    /**
+     * The `in1` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `surfaceScale` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#surfaceScale
+     * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-surfacescale
+     */
+    SVGAnimatedNumber surface_scale() const;
+    /**
+     * The `specularConstant` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#specularConstant
+     * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-specularconstant
+     */
+    SVGAnimatedNumber specular_constant() const;
+    /**
+     * The `specularExponent` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#specularExponent
+     * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-specularexponent
+     */
+    SVGAnimatedNumber specular_exponent() const;
+    /**
+     * The `kernelUnitLengthX` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#kernelUnitLengthX
+     * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-kernelunitlengthx
+     */
+    SVGAnimatedNumber kernel_unit_length_x() const;
+    /**
+     * The `kernelUnitLengthY` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#kernelUnitLengthY
+     * @see https://dom.spec.whatwg.org/#dom-svgfespecularlightingelement-kernelunitlengthy
+     */
+    SVGAnimatedNumber kernel_unit_length_y() const;
+    /**
+     * The `x` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFESpecularLightingElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpecularLightingElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFESpotLightElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfespotlightelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFESpotLightElement
+ */
+class SVGFESpotLightElement : public SVGElement {
+public:
+    /**
+     * The `x` property of `SVGFESpotLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-x
+     */
+    SVGAnimatedNumber x() const;
+    /**
+     * The `y` property of `SVGFESpotLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-y
+     */
+    SVGAnimatedNumber y() const;
+    /**
+     * The `z` property of `SVGFESpotLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html#z
+     * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-z
+     */
+    SVGAnimatedNumber z() const;
+    /**
+     * The `pointsAtX` property of `SVGFESpotLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html#pointsAtX
+     * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsatx
+     */
+    SVGAnimatedNumber points_at_x() const;
+    /**
+     * The `pointsAtY` property of `SVGFESpotLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html#pointsAtY
+     * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsaty
+     */
+    SVGAnimatedNumber points_at_y() const;
+    /**
+     * The `pointsAtZ` property of `SVGFESpotLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html#pointsAtZ
+     * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-pointsatz
+     */
+    SVGAnimatedNumber points_at_z() const;
+    /**
+     * The `specularExponent` property of `SVGFESpotLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html#specularExponent
+     * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-specularexponent
+     */
+    SVGAnimatedNumber specular_exponent() const;
+    /**
+     * The `limitingConeAngle` property of `SVGFESpotLightElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFESpotLightElement.html#limitingConeAngle
+     * @see https://dom.spec.whatwg.org/#dom-svgfespotlightelement-limitingconeangle
+     */
+    SVGAnimatedNumber limiting_cone_angle() const;
+};
+
+/**
+ * The `SVGFETileElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETileElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfetileelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFETileElement
+ */
+class SVGFETileElement : public SVGElement {
+public:
+    /**
+     * The `in1` property of `SVGFETileElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETileElement.html#in1
+     * @see https://dom.spec.whatwg.org/#dom-svgfetileelement-in1
+     */
+    SVGAnimatedString in1() const;
+    /**
+     * The `x` property of `SVGFETileElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETileElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFETileElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETileElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFETileElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETileElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFETileElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETileElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFETileElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETileElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFETurbulenceElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfeturbulenceelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFETurbulenceElement
+ */
+class SVGFETurbulenceElement : public SVGElement {
+public:
+    /**
+     * The `SVG_TURBULENCE_TYPE_UNKNOWN` constant of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#SVG_TURBULENCE_TYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_turbulence_type_unknown
+     */
+    static constexpr std::uint16_t SVG_TURBULENCE_TYPE_UNKNOWN = 0;
+    /**
+     * The `SVG_TURBULENCE_TYPE_FRACTALNOISE` constant of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#SVG_TURBULENCE_TYPE_FRACTALNOISE
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_turbulence_type_fractalnoise
+     */
+    static constexpr std::uint16_t SVG_TURBULENCE_TYPE_FRACTALNOISE = 1;
+    /**
+     * The `SVG_TURBULENCE_TYPE_TURBULENCE` constant of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#SVG_TURBULENCE_TYPE_TURBULENCE
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_turbulence_type_turbulence
+     */
+    static constexpr std::uint16_t SVG_TURBULENCE_TYPE_TURBULENCE = 2;
+    /**
+     * The `SVG_STITCHTYPE_UNKNOWN` constant of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#SVG_STITCHTYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_stitchtype_unknown
+     */
+    static constexpr std::uint16_t SVG_STITCHTYPE_UNKNOWN = 0;
+    /**
+     * The `SVG_STITCHTYPE_STITCH` constant of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#SVG_STITCHTYPE_STITCH
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_stitchtype_stitch
+     */
+    static constexpr std::uint16_t SVG_STITCHTYPE_STITCH = 1;
+    /**
+     * The `SVG_STITCHTYPE_NOSTITCH` constant of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#SVG_STITCHTYPE_NOSTITCH
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-svg_stitchtype_nostitch
+     */
+    static constexpr std::uint16_t SVG_STITCHTYPE_NOSTITCH = 2;
+    /**
+     * The `baseFrequencyX` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#baseFrequencyX
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-basefrequencyx
+     */
+    SVGAnimatedNumber base_frequency_x() const;
+    /**
+     * The `baseFrequencyY` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#baseFrequencyY
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-basefrequencyy
+     */
+    SVGAnimatedNumber base_frequency_y() const;
+    /**
+     * The `numOctaves` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#numOctaves
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-numoctaves
+     */
+    SVGAnimatedInteger num_octaves() const;
+    /**
+     * The `seed` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#seed
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-seed
+     */
+    SVGAnimatedNumber seed() const;
+    /**
+     * The `stitchTiles` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#stitchTiles
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-stitchtiles
+     */
+    SVGAnimatedEnumeration stitch_tiles() const;
+    /**
+     * The `type` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgfeturbulenceelement-type
+     */
+    SVGAnimatedEnumeration type() const;
+    /**
+     * The `x` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `result` property of `SVGFETurbulenceElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFETurbulenceElement.html#result
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterprimitivestandardattributes-result
+     */
+    SVGAnimatedString result() const;
+};
+
+/**
+ * The `SVGFilterElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGFilterElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfilterelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFilterElement
+ */
+class SVGFilterElement : public SVGElement {
+public:
+    /**
+     * The `filterUnits` property of `SVGFilterElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFilterElement.html#filterUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-filterunits
+     */
+    SVGAnimatedEnumeration filter_units() const;
+    /**
+     * The `primitiveUnits` property of `SVGFilterElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFilterElement.html#primitiveUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-primitiveunits
+     */
+    SVGAnimatedEnumeration primitive_units() const;
+    /**
+     * The `x` property of `SVGFilterElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFilterElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGFilterElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFilterElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGFilterElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFilterElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGFilterElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFilterElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgfilterelement-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `href` property of `SVGFilterElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGFilterElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGGradientElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svggradientelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGradientElement
+ */
+class SVGGradientElement : public SVGElement {
+public:
+    /**
+     * The `SVG_SPREADMETHOD_UNKNOWN` constant of `SVGGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html#SVG_SPREADMETHOD_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svggradientelement-svg_spreadmethod_unknown
+     */
+    static constexpr std::uint16_t SVG_SPREADMETHOD_UNKNOWN = 0;
+    /**
+     * The `SVG_SPREADMETHOD_PAD` constant of `SVGGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html#SVG_SPREADMETHOD_PAD
+     * @see https://dom.spec.whatwg.org/#dom-svggradientelement-svg_spreadmethod_pad
+     */
+    static constexpr std::uint16_t SVG_SPREADMETHOD_PAD = 1;
+    /**
+     * The `SVG_SPREADMETHOD_REFLECT` constant of `SVGGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html#SVG_SPREADMETHOD_REFLECT
+     * @see https://dom.spec.whatwg.org/#dom-svggradientelement-svg_spreadmethod_reflect
+     */
+    static constexpr std::uint16_t SVG_SPREADMETHOD_REFLECT = 2;
+    /**
+     * The `SVG_SPREADMETHOD_REPEAT` constant of `SVGGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html#SVG_SPREADMETHOD_REPEAT
+     * @see https://dom.spec.whatwg.org/#dom-svggradientelement-svg_spreadmethod_repeat
+     */
+    static constexpr std::uint16_t SVG_SPREADMETHOD_REPEAT = 3;
+    /**
+     * The `gradientUnits` property of `SVGGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html#gradientUnits
+     * @see https://dom.spec.whatwg.org/#dom-svggradientelement-gradientunits
+     */
+    SVGAnimatedEnumeration gradient_units() const;
+    /**
+     * The `gradientTransform` property of `SVGGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html#gradientTransform
+     * @see https://dom.spec.whatwg.org/#dom-svggradientelement-gradienttransform
+     */
+    SVGAnimatedTransformList gradient_transform() const;
+    /**
+     * The `spreadMethod` property of `SVGGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html#spreadMethod
+     * @see https://dom.spec.whatwg.org/#dom-svggradientelement-spreadmethod
+     */
+    SVGAnimatedEnumeration spread_method() const;
+    /**
+     * The `href` property of `SVGGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGradientElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * Anything in a drawing that can be drawn: shapes, text, pictures and groups.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGGraphicsElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svggraphicselement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement
+ */
+class SVGGraphicsElement : public SVGElement {
+public:
+    /**
+     * The `transform` property of `SVGGraphicsElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGraphicsElement.html#transform
+     * @see https://dom.spec.whatwg.org/#dom-svggraphicselement-transform
+     */
+    SVGAnimatedTransformList transform() const;
+    /**
+     * The box around what it draws, in the units of the drawing.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGraphicsElement.html#getBBox
+     * @see https://dom.spec.whatwg.org/#dom-svggraphicselement-getbbox
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getBBox
+     */
+    SVGRect get_bbox();
+    /**
+     * The transform from its own units to those of its `<svg>`, or null.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGraphicsElement.html#getCTM
+     * @see https://dom.spec.whatwg.org/#dom-svggraphicselement-getctm
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getCTM
+     */
+    std::optional<SVGMatrix> get_ctm();
+    /**
+     * The transform from its own units to those of the window, or null.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGraphicsElement.html#getScreenCTM
+     * @see https://dom.spec.whatwg.org/#dom-svggraphicselement-getscreenctm
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGraphicsElement/getScreenCTM
+     */
+    std::optional<SVGMatrix> get_screen_ctm();
+    /**
+     * The `requiredExtensions` property of `SVGGraphicsElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGraphicsElement.html#requiredExtensions
+     * @see https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+     */
+    SVGStringList required_extensions() const;
+    /**
+     * The `systemLanguage` property of `SVGGraphicsElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGraphicsElement.html#systemLanguage
+     * @see https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+     */
+    SVGStringList system_language() const;
+};
+
+/**
+ * The `SVGMPathElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGMPathElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgmpathelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMPathElement
+ */
+class SVGMPathElement : public SVGElement {
+public:
+    /**
+     * The `href` property of `SVGMPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMPathElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGMarkerElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgmarkerelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMarkerElement
+ */
+class SVGMarkerElement : public SVGElement {
+public:
+    /**
+     * The `SVG_MARKERUNITS_UNKNOWN` constant of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#SVG_MARKERUNITS_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_markerunits_unknown
+     */
+    static constexpr std::uint16_t SVG_MARKERUNITS_UNKNOWN = 0;
+    /**
+     * The `SVG_MARKERUNITS_USERSPACEONUSE` constant of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#SVG_MARKERUNITS_USERSPACEONUSE
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_markerunits_userspaceonuse
+     */
+    static constexpr std::uint16_t SVG_MARKERUNITS_USERSPACEONUSE = 1;
+    /**
+     * The `SVG_MARKERUNITS_STROKEWIDTH` constant of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#SVG_MARKERUNITS_STROKEWIDTH
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_markerunits_strokewidth
+     */
+    static constexpr std::uint16_t SVG_MARKERUNITS_STROKEWIDTH = 2;
+    /**
+     * The `SVG_MARKER_ORIENT_UNKNOWN` constant of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#SVG_MARKER_ORIENT_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_marker_orient_unknown
+     */
+    static constexpr std::uint16_t SVG_MARKER_ORIENT_UNKNOWN = 0;
+    /**
+     * The `SVG_MARKER_ORIENT_AUTO` constant of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#SVG_MARKER_ORIENT_AUTO
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_marker_orient_auto
+     */
+    static constexpr std::uint16_t SVG_MARKER_ORIENT_AUTO = 1;
+    /**
+     * The `SVG_MARKER_ORIENT_ANGLE` constant of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#SVG_MARKER_ORIENT_ANGLE
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_marker_orient_angle
+     */
+    static constexpr std::uint16_t SVG_MARKER_ORIENT_ANGLE = 2;
+    /**
+     * The `SVG_MARKER_ORIENT_AUTO_START_REVERSE` constant of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#SVG_MARKER_ORIENT_AUTO_START_REVERSE
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-svg_marker_orient_auto_start_reverse
+     */
+    static constexpr std::uint16_t SVG_MARKER_ORIENT_AUTO_START_REVERSE = 3;
+    /**
+     * The `refX` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#refX
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-refx
+     */
+    SVGAnimatedLength ref_x() const;
+    /**
+     * The `refY` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#refY
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-refy
+     */
+    SVGAnimatedLength ref_y() const;
+    /**
+     * The `markerUnits` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#markerUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerunits
+     */
+    SVGAnimatedEnumeration marker_units() const;
+    /**
+     * The `markerWidth` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#markerWidth
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerwidth
+     */
+    SVGAnimatedLength marker_width() const;
+    /**
+     * The `markerHeight` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#markerHeight
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-markerheight
+     */
+    SVGAnimatedLength marker_height() const;
+    /**
+     * The `orientType` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#orientType
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-orienttype
+     */
+    SVGAnimatedEnumeration orient_type() const;
+    /**
+     * The `orientAngle` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#orientAngle
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-orientangle
+     */
+    SVGAnimatedAngle orient_angle() const;
+    /**
+     * The `orient` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#orient
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-orient
+     */
+    std::string orient() const;
+    /**
+     * The `orient` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#orient
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-orient
+     */
+    void set_orient(std::string_view value);
+    /**
+     * The `setOrientToAuto` method of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#setOrientToAuto
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-setorienttoauto
+     */
+    void set_orient_to_auto();
+    /**
+     * The `setOrientToAngle` method of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#setOrientToAngle
+     * @see https://dom.spec.whatwg.org/#dom-svgmarkerelement-setorienttoangle
+     */
+    void set_orient_to_angle(const SVGAngle& angle);
+    /**
+     * The `viewBox` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#viewBox
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+     */
+    SVGAnimatedRect view_box() const;
+    /**
+     * The `preserveAspectRatio` property of `SVGMarkerElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMarkerElement.html#preserveAspectRatio
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+     */
+    SVGAnimatedPreserveAspectRatio preserve_aspect_ratio() const;
+};
+
+/**
+ * The `SVGMaskElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgmaskelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMaskElement
+ */
+class SVGMaskElement : public SVGElement {
+public:
+    /**
+     * The `maskUnits` property of `SVGMaskElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html#maskUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-maskunits
+     */
+    SVGAnimatedEnumeration mask_units() const;
+    /**
+     * The `maskContentUnits` property of `SVGMaskElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html#maskContentUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-maskcontentunits
+     */
+    SVGAnimatedEnumeration mask_content_units() const;
+    /**
+     * The `x` property of `SVGMaskElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGMaskElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGMaskElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGMaskElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgmaskelement-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `requiredExtensions` property of `SVGMaskElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html#requiredExtensions
+     * @see https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+     */
+    SVGStringList required_extensions() const;
+    /**
+     * The `systemLanguage` property of `SVGMaskElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGMaskElement.html#systemLanguage
+     * @see https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+     */
+    SVGStringList system_language() const;
+};
+
+/**
+ * The `SVGMetadataElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgmetadataelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGMetadataElement
+ */
+class SVGMetadataElement : public SVGElement {
+public:
+};
+
+/**
+ * The `SVGPatternElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgpatternelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPatternElement
+ */
+class SVGPatternElement : public SVGElement {
+public:
+    /**
+     * The `patternUnits` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#patternUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-patternunits
+     */
+    SVGAnimatedEnumeration pattern_units() const;
+    /**
+     * The `patternContentUnits` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#patternContentUnits
+     * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-patterncontentunits
+     */
+    SVGAnimatedEnumeration pattern_content_units() const;
+    /**
+     * The `patternTransform` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#patternTransform
+     * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-patterntransform
+     */
+    SVGAnimatedTransformList pattern_transform() const;
+    /**
+     * The `x` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgpatternelement-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `viewBox` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#viewBox
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+     */
+    SVGAnimatedRect view_box() const;
+    /**
+     * The `preserveAspectRatio` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#preserveAspectRatio
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+     */
+    SVGAnimatedPreserveAspectRatio preserve_aspect_ratio() const;
+    /**
+     * The `requiredExtensions` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#requiredExtensions
+     * @see https://dom.spec.whatwg.org/#dom-svgtests-requiredextensions
+     */
+    SVGStringList required_extensions() const;
+    /**
+     * The `systemLanguage` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#systemLanguage
+     * @see https://dom.spec.whatwg.org/#dom-svgtests-systemlanguage
+     */
+    SVGStringList system_language() const;
+    /**
+     * The `href` property of `SVGPatternElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPatternElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGScriptElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgscriptelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGScriptElement
+ */
+class SVGScriptElement : public SVGElement {
+public:
+    /**
+     * The `type` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-type
+     */
+    std::string type() const;
+    /**
+     * The `type` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-type
+     */
+    void set_type(std::string_view value);
+    /**
+     * The `crossOrigin` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#crossOrigin
+     * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-crossorigin
+     */
+    std::optional<std::string> cross_origin() const;
+    /**
+     * The `crossOrigin` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#crossOrigin
+     * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-crossorigin
+     */
+    void set_cross_origin(std::optional<std::string_view> value);
+    /**
+     * The `referrerPolicy` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#referrerPolicy
+     * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-referrerpolicy
+     */
+    std::string referrer_policy() const;
+    /**
+     * The `referrerPolicy` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#referrerPolicy
+     * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-referrerpolicy
+     */
+    void set_referrer_policy(std::string_view value);
+    /**
+     * The `fetchPriority` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#fetchPriority
+     * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-fetchpriority
+     */
+    std::string fetch_priority() const;
+    /**
+     * The `fetchPriority` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#fetchPriority
+     * @see https://dom.spec.whatwg.org/#dom-svgscriptelement-fetchpriority
+     */
+    void set_fetch_priority(std::string_view value);
+    /**
+     * The `href` property of `SVGScriptElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGScriptElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGStopElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGStopElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgstopelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGStopElement
+ */
+class SVGStopElement : public SVGElement {
+public:
+    /**
+     * The `offset` property of `SVGStopElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStopElement.html#offset
+     * @see https://dom.spec.whatwg.org/#dom-svgstopelement-offset
+     */
+    SVGAnimatedNumber offset() const;
+};
+
+/**
+ * The `SVGStyleElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgstyleelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGStyleElement
+ */
+class SVGStyleElement : public SVGElement {
+public:
+    /**
+     * The `disabled` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#disabled
+     * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-disabled
+     */
+    bool disabled() const;
+    /**
+     * The `disabled` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#disabled
+     * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-disabled
+     */
+    void set_disabled(bool value);
+    /**
+     * The `type` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-type
+     */
+    std::string type() const;
+    /**
+     * The `type` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-type
+     */
+    void set_type(std::string_view value);
+    /**
+     * The `media` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#media
+     * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-media
+     */
+    std::string media() const;
+    /**
+     * The `media` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#media
+     * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-media
+     */
+    void set_media(std::string_view value);
+    /**
+     * The `title` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#title
+     * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-title
+     */
+    std::string title() const;
+    /**
+     * The `title` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#title
+     * @see https://dom.spec.whatwg.org/#dom-svgstyleelement-title
+     */
+    void set_title(std::string_view value);
+    /**
+     * The `sheet` property of `SVGStyleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGStyleElement.html#sheet
+     * @see https://drafts.csswg.org/cssom/#dom-linkstyle-sheet
+     */
+    std::optional<CSSStyleSheet> sheet() const;
+};
+
+/**
+ * The `SVGTitleElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgtitleelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTitleElement
+ */
+class SVGTitleElement : public SVGElement {
+public:
+};
+
+/**
+ * The `SVGViewElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGViewElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgviewelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGViewElement
+ */
+class SVGViewElement : public SVGElement {
+public:
+    /**
+     * The `viewBox` property of `SVGViewElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGViewElement.html#viewBox
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+     */
+    SVGAnimatedRect view_box() const;
+    /**
+     * The `preserveAspectRatio` property of `SVGViewElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGViewElement.html#preserveAspectRatio
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+     */
+    SVGAnimatedPreserveAspectRatio preserve_aspect_ratio() const;
+    /**
+     * The `SVG_ZOOMANDPAN_UNKNOWN` constant of `SVGViewElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGViewElement.html#SVG_ZOOMANDPAN_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_unknown
+     */
+    static constexpr std::uint16_t SVG_ZOOMANDPAN_UNKNOWN = 0;
+    /**
+     * The `SVG_ZOOMANDPAN_DISABLE` constant of `SVGViewElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGViewElement.html#SVG_ZOOMANDPAN_DISABLE
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_disable
+     */
+    static constexpr std::uint16_t SVG_ZOOMANDPAN_DISABLE = 1;
+    /**
+     * The `SVG_ZOOMANDPAN_MAGNIFY` constant of `SVGViewElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGViewElement.html#SVG_ZOOMANDPAN_MAGNIFY
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_magnify
+     */
+    static constexpr std::uint16_t SVG_ZOOMANDPAN_MAGNIFY = 2;
+    /**
+     * The `zoomAndPan` property of `SVGViewElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGViewElement.html#zoomAndPan
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-zoomandpan
+     */
+    std::uint16_t zoom_and_pan() const;
+    /**
+     * The `zoomAndPan` property of `SVGViewElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGViewElement.html#zoomAndPan
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-zoomandpan
+     */
+    void set_zoom_and_pan(std::uint16_t value);
+};
+
+/**
+ * The `SVGAElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgaelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAElement
+ */
+class SVGAElement : public SVGGraphicsElement {
+public:
+    /**
+     * The `target` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#target
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-target
+     */
+    SVGAnimatedString target() const;
+    /**
+     * The `hreflang` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#hreflang
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-hreflang
+     */
+    std::string hreflang() const;
+    /**
+     * The `hreflang` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#hreflang
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-hreflang
+     */
+    void set_hreflang(std::string_view value);
+    /**
+     * The `rel` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#rel
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-rel
+     */
+    std::string rel() const;
+    /**
+     * The `rel` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#rel
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-rel
+     */
+    void set_rel(std::string_view value);
+    /**
+     * The `relList` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#relList
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-rellist
+     */
+    DOMTokenList rel_list() const;
+    /**
+     * The `type` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-type
+     */
+    std::string type() const;
+    /**
+     * The `type` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#type
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-type
+     */
+    void set_type(std::string_view value);
+    /**
+     * The `download` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#download
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-download
+     */
+    std::string download() const;
+    /**
+     * The `download` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#download
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-download
+     */
+    void set_download(std::string_view value);
+    /**
+     * The `ping` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#ping
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-ping
+     */
+    std::string ping() const;
+    /**
+     * The `ping` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#ping
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-ping
+     */
+    void set_ping(std::string_view value);
+    /**
+     * The `referrerPolicy` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#referrerPolicy
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-referrerpolicy
+     */
+    std::string referrer_policy() const;
+    /**
+     * The `referrerPolicy` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#referrerPolicy
+     * @see https://dom.spec.whatwg.org/#dom-svgaelement-referrerpolicy
+     */
+    void set_referrer_policy(std::string_view value);
+    /**
+     * The `origin` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#origin
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-origin
+     */
+    std::string origin() const;
+    /**
+     * The `protocol` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#protocol
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-protocol
+     */
+    std::string protocol() const;
+    /**
+     * The `protocol` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#protocol
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-protocol
+     */
+    void set_protocol(std::string_view value);
+    /**
+     * The `username` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#username
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-username
+     */
+    std::string username() const;
+    /**
+     * The `username` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#username
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-username
+     */
+    void set_username(std::string_view value);
+    /**
+     * The `password` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#password
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-password
+     */
+    std::string password() const;
+    /**
+     * The `password` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#password
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-password
+     */
+    void set_password(std::string_view value);
+    /**
+     * The `host` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#host
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-host
+     */
+    std::string host() const;
+    /**
+     * The `host` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#host
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-host
+     */
+    void set_host(std::string_view value);
+    /**
+     * The `hostname` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#hostname
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hostname
+     */
+    std::string hostname() const;
+    /**
+     * The `hostname` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#hostname
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hostname
+     */
+    void set_hostname(std::string_view value);
+    /**
+     * The `port` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#port
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-port
+     */
+    std::string port() const;
+    /**
+     * The `port` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#port
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-port
+     */
+    void set_port(std::string_view value);
+    /**
+     * The `pathname` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#pathname
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-pathname
+     */
+    std::string pathname() const;
+    /**
+     * The `pathname` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#pathname
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-pathname
+     */
+    void set_pathname(std::string_view value);
+    /**
+     * The `search` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#search
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-search
+     */
+    std::string search() const;
+    /**
+     * The `search` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#search
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-search
+     */
+    void set_search(std::string_view value);
+    /**
+     * The `hash` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#hash
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hash
+     */
+    std::string hash() const;
+    /**
+     * The `hash` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#hash
+     * @see https://html.spec.whatwg.org/#dom-hyperlinkelementutils-hash
+     */
+    void set_hash(std::string_view value);
+    /**
+     * The `href` property of `SVGAElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGAElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGAnimateElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimateelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateElement
+ */
+class SVGAnimateElement : public SVGAnimationElement {
+public:
+};
+
+/**
+ * The `SVGAnimateMotionElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatemotionelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateMotionElement
+ */
+class SVGAnimateMotionElement : public SVGAnimationElement {
+public:
+};
+
+/**
+ * The `SVGAnimateTransformElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svganimatetransformelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGAnimateTransformElement
+ */
+class SVGAnimateTransformElement : public SVGAnimationElement {
+public:
+};
+
+/**
+ * The `SVGDefsElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgdefselement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGDefsElement
+ */
+class SVGDefsElement : public SVGGraphicsElement {
+public:
+};
+
+/**
+ * The `SVGFEFuncAElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfefuncaelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncAElement
+ */
+class SVGFEFuncAElement : public SVGComponentTransferFunctionElement {
+public:
+};
+
+/**
+ * The `SVGFEFuncBElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfefuncbelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncBElement
+ */
+class SVGFEFuncBElement : public SVGComponentTransferFunctionElement {
+public:
+};
+
+/**
+ * The `SVGFEFuncGElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfefuncgelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncGElement
+ */
+class SVGFEFuncGElement : public SVGComponentTransferFunctionElement {
+public:
+};
+
+/**
+ * The `SVGFEFuncRElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgfefuncrelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGFEFuncRElement
+ */
+class SVGFEFuncRElement : public SVGComponentTransferFunctionElement {
+public:
+};
+
+/**
+ * The `SVGForeignObjectElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGForeignObjectElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgforeignobjectelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGForeignObjectElement
+ */
+class SVGForeignObjectElement : public SVGGraphicsElement {
+public:
+    /**
+     * The `x` property of `SVGForeignObjectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGForeignObjectElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGForeignObjectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGForeignObjectElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGForeignObjectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGForeignObjectElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGForeignObjectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGForeignObjectElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgforeignobjectelement-height
+     */
+    SVGAnimatedLength height() const;
+};
+
+/**
+ * The `SVGGElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svggelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGElement
+ */
+class SVGGElement : public SVGGraphicsElement {
+public:
+};
+
+/**
+ * A shape of a drawing. It knows how long its line is, also when nothing draws it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGGeometryElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svggeometryelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement
+ */
+class SVGGeometryElement : public SVGGraphicsElement {
+public:
+    /**
+     * The `pathLength` property of `SVGGeometryElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGeometryElement.html#pathLength
+     * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-pathlength
+     */
+    SVGAnimatedNumber path_length() const;
+    /**
+     * Whether a point is inside the shape.
+     *
+     * Not finished: it answers without the layout, also in a window with the Layout engine.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: only the code that paints knows this.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGeometryElement.html#isPointInFill
+     * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-ispointinfill
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/isPointInFill
+     */
+    bool is_point_in_fill(const DOMPointInit& point = {});
+    /**
+     * Whether a point is on the line, as wide as it is drawn.
+     *
+     * Not finished: it answers without the layout, also in a window with the Layout engine.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: only the code that paints knows this.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGeometryElement.html#isPointInStroke
+     * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-ispointinstroke
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGGeometryElement/isPointInStroke
+     */
+    bool is_point_in_stroke(const DOMPointInit& point = {});
+    /**
+     * The `getTotalLength` method of `SVGGeometryElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGeometryElement.html#getTotalLength
+     * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-gettotallength
+     */
+    float get_total_length();
+    /**
+     * The `getPointAtLength` method of `SVGGeometryElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGGeometryElement.html#getPointAtLength
+     * @see https://dom.spec.whatwg.org/#dom-svggeometryelement-getpointatlength
+     */
+    SVGPoint get_point_at_length(float distance);
+};
+
+/**
+ * The `SVGImageElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgimageelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGImageElement
+ */
+class SVGImageElement : public SVGGraphicsElement {
+public:
+    /**
+     * The `x` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `preserveAspectRatio` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#preserveAspectRatio
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-preserveaspectratio
+     */
+    SVGAnimatedPreserveAspectRatio preserve_aspect_ratio() const;
+    /**
+     * The `crossOrigin` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#crossOrigin
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-crossorigin
+     */
+    std::optional<std::string> cross_origin() const;
+    /**
+     * The `crossOrigin` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#crossOrigin
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-crossorigin
+     */
+    void set_cross_origin(std::optional<std::string_view> value);
+    /**
+     * The `referrerPolicy` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#referrerPolicy
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-referrerpolicy
+     */
+    std::string referrer_policy() const;
+    /**
+     * The `referrerPolicy` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#referrerPolicy
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-referrerpolicy
+     */
+    void set_referrer_policy(std::string_view value);
+    /**
+     * The `fetchPriority` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#fetchPriority
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-fetchpriority
+     */
+    std::string fetch_priority() const;
+    /**
+     * The `fetchPriority` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#fetchPriority
+     * @see https://dom.spec.whatwg.org/#dom-svgimageelement-fetchpriority
+     */
+    void set_fetch_priority(std::string_view value);
+    /**
+     * The `href` property of `SVGImageElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGImageElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGLinearGradientElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGLinearGradientElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svglineargradientelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGLinearGradientElement
+ */
+class SVGLinearGradientElement : public SVGGradientElement {
+public:
+    /**
+     * The `x1` property of `SVGLinearGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLinearGradientElement.html#x1
+     * @see https://dom.spec.whatwg.org/#dom-svglineargradientelement-x1
+     */
+    SVGAnimatedLength x1() const;
+    /**
+     * The `y1` property of `SVGLinearGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLinearGradientElement.html#y1
+     * @see https://dom.spec.whatwg.org/#dom-svglineargradientelement-y1
+     */
+    SVGAnimatedLength y1() const;
+    /**
+     * The `x2` property of `SVGLinearGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLinearGradientElement.html#x2
+     * @see https://dom.spec.whatwg.org/#dom-svglineargradientelement-x2
+     */
+    SVGAnimatedLength x2() const;
+    /**
+     * The `y2` property of `SVGLinearGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLinearGradientElement.html#y2
+     * @see https://dom.spec.whatwg.org/#dom-svglineargradientelement-y2
+     */
+    SVGAnimatedLength y2() const;
+};
+
+/**
+ * The `SVGRadialGradientElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGRadialGradientElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgradialgradientelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGRadialGradientElement
+ */
+class SVGRadialGradientElement : public SVGGradientElement {
+public:
+    /**
+     * The `cx` property of `SVGRadialGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRadialGradientElement.html#cx
+     * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-cx
+     */
+    SVGAnimatedLength cx() const;
+    /**
+     * The `cy` property of `SVGRadialGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRadialGradientElement.html#cy
+     * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-cy
+     */
+    SVGAnimatedLength cy() const;
+    /**
+     * The `r` property of `SVGRadialGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRadialGradientElement.html#r
+     * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-r
+     */
+    SVGAnimatedLength r() const;
+    /**
+     * The `fx` property of `SVGRadialGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRadialGradientElement.html#fx
+     * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fx
+     */
+    SVGAnimatedLength fx() const;
+    /**
+     * The `fy` property of `SVGRadialGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRadialGradientElement.html#fy
+     * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fy
+     */
+    SVGAnimatedLength fy() const;
+    /**
+     * The `fr` property of `SVGRadialGradientElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRadialGradientElement.html#fr
+     * @see https://dom.spec.whatwg.org/#dom-svgradialgradientelement-fr
+     */
+    SVGAnimatedLength fr() const;
+};
+
+/**
+ * An `<svg>` in the page, or the root of a file with a drawing.
+ *
+ * @par Example
+ * ```cpp
+ * auto drawing = document.query_selector("svg");
+ * ```
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgsvgelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement
+ */
+class SVGSVGElement : public SVGGraphicsElement {
+public:
+    /**
+     * The `x` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `currentScale` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#currentScale
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-currentscale
+     */
+    float current_scale() const;
+    /**
+     * The `currentScale` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#currentScale
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-currentscale
+     */
+    void set_current_scale(float value);
+    /**
+     * The `currentTranslate` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#currentTranslate
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-currenttranslate
+     */
+    SVGPoint current_translate() const;
+    /**
+     * The elements that touch a rectangle.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto found = drawing.get_intersection_list(rect, nullptr);
+     * auto count = found.length();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#getIntersectionList
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-getintersectionlist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/getIntersectionList
+     */
+    NodeList get_intersection_list(const SVGRect& rect, const SVGElement* reference_element);
+    /**
+     * The elements that lie inside a rectangle.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto found = drawing.get_enclosure_list(rect, nullptr);
+     * auto count = found.length();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#getEnclosureList
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-getenclosurelist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/getEnclosureList
+     */
+    NodeList get_enclosure_list(const SVGRect& rect, const SVGElement* reference_element);
+    /**
+     * Whether an element touches a rectangle.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto yes = drawing.check_intersection(element, rect);
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#checkIntersection
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-checkintersection
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/checkIntersection
+     */
+    bool check_intersection(const SVGElement& element, const SVGRect& rect);
+    /**
+     * Whether an element lies inside a rectangle.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto yes = drawing.check_enclosure(element, rect);
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#checkEnclosure
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-checkenclosure
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSVGElement/checkEnclosure
+     */
+    bool check_enclosure(const SVGElement& element, const SVGRect& rect);
+    /**
+     * The `deselectAll` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#deselectAll
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-deselectall
+     */
+    void deselect_all();
+    /**
+     * The `createSVGNumber` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#createSVGNumber
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgnumber
+     */
+    SVGNumber create_svg_number();
+    /**
+     * The `createSVGLength` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#createSVGLength
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvglength
+     */
+    SVGLength create_svg_length();
+    /**
+     * The `createSVGAngle` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#createSVGAngle
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgangle
+     */
+    SVGAngle create_svg_angle();
+    /**
+     * The `createSVGPoint` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#createSVGPoint
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgpoint
+     */
+    SVGPoint create_svg_point();
+    /**
+     * The `createSVGMatrix` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#createSVGMatrix
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgmatrix
+     */
+    SVGMatrix create_svg_matrix();
+    /**
+     * The `createSVGRect` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#createSVGRect
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgrect
+     */
+    SVGRect create_svg_rect();
+    /**
+     * The `createSVGTransform` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#createSVGTransform
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgtransform
+     */
+    SVGTransform create_svg_transform();
+    /**
+     * The `createSVGTransformFromMatrix` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#createSVGTransformFromMatrix
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-createsvgtransformfrommatrix
+     */
+    SVGTransform create_svg_transform_from_matrix(const DOMMatrix2DInit& matrix = {});
+    /**
+     * The `getElementById` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#getElementById
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-getelementbyid
+     */
+    std::optional<Element> get_element_by_id(std::string_view element_id);
+    /**
+     * The `suspendRedraw` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#suspendRedraw
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-suspendredraw
+     */
+    std::uint32_t suspend_redraw(std::uint32_t max_wait_milliseconds);
+    /**
+     * The `unsuspendRedraw` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#unsuspendRedraw
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-unsuspendredraw
+     */
+    void unsuspend_redraw(std::uint32_t suspend_handle_id);
+    /**
+     * The `unsuspendRedrawAll` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#unsuspendRedrawAll
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-unsuspendredrawall
+     */
+    void unsuspend_redraw_all();
+    /**
+     * The `forceRedraw` method of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#forceRedraw
+     * @see https://dom.spec.whatwg.org/#dom-svgsvgelement-forceredraw
+     */
+    void force_redraw();
+    /**
+     * The `viewBox` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#viewBox
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+     */
+    SVGAnimatedRect view_box() const;
+    /**
+     * The `preserveAspectRatio` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#preserveAspectRatio
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+     */
+    SVGAnimatedPreserveAspectRatio preserve_aspect_ratio() const;
+    /**
+     * The `SVG_ZOOMANDPAN_UNKNOWN` constant of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#SVG_ZOOMANDPAN_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_unknown
+     */
+    static constexpr std::uint16_t SVG_ZOOMANDPAN_UNKNOWN = 0;
+    /**
+     * The `SVG_ZOOMANDPAN_DISABLE` constant of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#SVG_ZOOMANDPAN_DISABLE
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_disable
+     */
+    static constexpr std::uint16_t SVG_ZOOMANDPAN_DISABLE = 1;
+    /**
+     * The `SVG_ZOOMANDPAN_MAGNIFY` constant of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#SVG_ZOOMANDPAN_MAGNIFY
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-svg_zoomandpan_magnify
+     */
+    static constexpr std::uint16_t SVG_ZOOMANDPAN_MAGNIFY = 2;
+    /**
+     * The `zoomAndPan` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#zoomAndPan
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-zoomandpan
+     */
+    std::uint16_t zoom_and_pan() const;
+    /**
+     * The `zoomAndPan` property of `SVGSVGElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSVGElement.html#zoomAndPan
+     * @see https://dom.spec.whatwg.org/#dom-svgzoomandpan-zoomandpan
+     */
+    void set_zoom_and_pan(std::uint16_t value);
+};
+
+/**
+ * The `SVGSetElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgsetelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSetElement
+ */
+class SVGSetElement : public SVGAnimationElement {
+public:
+};
+
+/**
+ * The `SVGSwitchElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgswitchelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSwitchElement
+ */
+class SVGSwitchElement : public SVGGraphicsElement {
+public:
+};
+
+/**
+ * The `SVGSymbolElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGSymbolElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgsymbolelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGSymbolElement
+ */
+class SVGSymbolElement : public SVGGraphicsElement {
+public:
+    /**
+     * The `viewBox` property of `SVGSymbolElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSymbolElement.html#viewBox
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-viewbox
+     */
+    SVGAnimatedRect view_box() const;
+    /**
+     * The `preserveAspectRatio` property of `SVGSymbolElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGSymbolElement.html#preserveAspectRatio
+     * @see https://dom.spec.whatwg.org/#dom-svgfittoviewbox-preserveaspectratio
+     */
+    SVGAnimatedPreserveAspectRatio preserve_aspect_ratio() const;
+};
+
+/**
+ * Text of a drawing. Its letters have a place only when the drawing is laid out.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgtextcontentelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement
+ */
+class SVGTextContentElement : public SVGGraphicsElement {
+public:
+    /**
+     * The `LENGTHADJUST_UNKNOWN` constant of `SVGTextContentElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#LENGTHADJUST_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust_unknown
+     */
+    static constexpr std::uint16_t LENGTHADJUST_UNKNOWN = 0;
+    /**
+     * The `LENGTHADJUST_SPACING` constant of `SVGTextContentElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#LENGTHADJUST_SPACING
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust_spacing
+     */
+    static constexpr std::uint16_t LENGTHADJUST_SPACING = 1;
+    /**
+     * The `LENGTHADJUST_SPACINGANDGLYPHS` constant of `SVGTextContentElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#LENGTHADJUST_SPACINGANDGLYPHS
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust_spacingandglyphs
+     */
+    static constexpr std::uint16_t LENGTHADJUST_SPACINGANDGLYPHS = 2;
+    /**
+     * The `textLength` property of `SVGTextContentElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#textLength
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-textlength
+     */
+    SVGAnimatedLength text_length() const;
+    /**
+     * The `lengthAdjust` property of `SVGTextContentElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#lengthAdjust
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-lengthadjust
+     */
+    SVGAnimatedEnumeration length_adjust() const;
+    /**
+     * How many letters are drawn.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#getNumberOfChars
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getnumberofchars
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getNumberOfChars
+     */
+    std::int32_t get_number_of_chars();
+    /**
+     * How long the text is.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#getComputedTextLength
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getcomputedtextlength
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getComputedTextLength
+     */
+    float get_computed_text_length();
+    /**
+     * How long a part of the text is.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto length = text.get_sub_string_length(0, 2);
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#getSubStringLength
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getsubstringlength
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getSubStringLength
+     */
+    float get_sub_string_length(std::uint32_t charnum, std::uint32_t nchars);
+    /**
+     * Where a letter starts.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto point = text.get_start_position_of_char(0);
+     * auto x = point.x();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#getStartPositionOfChar
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getstartpositionofchar
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getStartPositionOfChar
+     */
+    SVGPoint get_start_position_of_char(std::uint32_t charnum);
+    /**
+     * Where a letter ends.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto point = text.get_end_position_of_char(0);
+     * auto x = point.x();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#getEndPositionOfChar
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getendpositionofchar
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getEndPositionOfChar
+     */
+    SVGPoint get_end_position_of_char(std::uint32_t charnum);
+    /**
+     * The box around a letter.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto box = text.get_extent_of_char(0);
+     * auto width = box.width();
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#getExtentOfChar
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getextentofchar
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getExtentOfChar
+     */
+    SVGRect get_extent_of_char(std::uint32_t charnum);
+    /**
+     * How far a letter is turned, in degrees.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * auto angle = text.get_rotation_of_char(0);
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#getRotationOfChar
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getrotationofchar
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getRotationOfChar
+     */
+    float get_rotation_of_char(std::uint32_t charnum);
+    /**
+     * The position of the letter at a point, or -1.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#getCharNumAtPosition
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-getcharnumatposition
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/getCharNumAtPosition
+     */
+    std::int32_t get_char_num_at_position(const DOMPointInit& point = {});
+    /**
+     * Selects a part of the text.
+     *
+     * Needs the Layout engine (and Style) in the window.
+     *
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` as long as the Layout engine does not lay out drawings.
+     *
+     * @par Example
+     * ```cpp
+     * text.select_sub_string(0, 2);
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextContentElement.html#selectSubString
+     * @see https://dom.spec.whatwg.org/#dom-svgtextcontentelement-selectsubstring
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextContentElement/selectSubString
+     */
+    void select_sub_string(std::uint32_t charnum, std::uint32_t nchars);
+};
+
+/**
+ * The `SVGUseElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGUseElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svguseelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGUseElement
+ */
+class SVGUseElement : public SVGGraphicsElement {
+public:
+    /**
+     * The `x` property of `SVGUseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGUseElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svguseelement-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGUseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGUseElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svguseelement-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGUseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGUseElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svguseelement-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGUseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGUseElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svguseelement-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `href` property of `SVGUseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGUseElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGCircleElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGCircleElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgcircleelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGCircleElement
+ */
+class SVGCircleElement : public SVGGeometryElement {
+public:
+    /**
+     * The `cx` property of `SVGCircleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGCircleElement.html#cx
+     * @see https://dom.spec.whatwg.org/#dom-svgcircleelement-cx
+     */
+    SVGAnimatedLength cx() const;
+    /**
+     * The `cy` property of `SVGCircleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGCircleElement.html#cy
+     * @see https://dom.spec.whatwg.org/#dom-svgcircleelement-cy
+     */
+    SVGAnimatedLength cy() const;
+    /**
+     * The `r` property of `SVGCircleElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGCircleElement.html#r
+     * @see https://dom.spec.whatwg.org/#dom-svgcircleelement-r
+     */
+    SVGAnimatedLength r() const;
+};
+
+/**
+ * The `SVGEllipseElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGEllipseElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgellipseelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGEllipseElement
+ */
+class SVGEllipseElement : public SVGGeometryElement {
+public:
+    /**
+     * The `cx` property of `SVGEllipseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGEllipseElement.html#cx
+     * @see https://dom.spec.whatwg.org/#dom-svgellipseelement-cx
+     */
+    SVGAnimatedLength cx() const;
+    /**
+     * The `cy` property of `SVGEllipseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGEllipseElement.html#cy
+     * @see https://dom.spec.whatwg.org/#dom-svgellipseelement-cy
+     */
+    SVGAnimatedLength cy() const;
+    /**
+     * The `rx` property of `SVGEllipseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGEllipseElement.html#rx
+     * @see https://dom.spec.whatwg.org/#dom-svgellipseelement-rx
+     */
+    SVGAnimatedLength rx() const;
+    /**
+     * The `ry` property of `SVGEllipseElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGEllipseElement.html#ry
+     * @see https://dom.spec.whatwg.org/#dom-svgellipseelement-ry
+     */
+    SVGAnimatedLength ry() const;
+};
+
+/**
+ * The `SVGLineElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGLineElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svglineelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGLineElement
+ */
+class SVGLineElement : public SVGGeometryElement {
+public:
+    /**
+     * The `x1` property of `SVGLineElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLineElement.html#x1
+     * @see https://dom.spec.whatwg.org/#dom-svglineelement-x1
+     */
+    SVGAnimatedLength x1() const;
+    /**
+     * The `y1` property of `SVGLineElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLineElement.html#y1
+     * @see https://dom.spec.whatwg.org/#dom-svglineelement-y1
+     */
+    SVGAnimatedLength y1() const;
+    /**
+     * The `x2` property of `SVGLineElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLineElement.html#x2
+     * @see https://dom.spec.whatwg.org/#dom-svglineelement-x2
+     */
+    SVGAnimatedLength x2() const;
+    /**
+     * The `y2` property of `SVGLineElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGLineElement.html#y2
+     * @see https://dom.spec.whatwg.org/#dom-svglineelement-y2
+     */
+    SVGAnimatedLength y2() const;
+};
+
+/**
+ * A `<path>`: a line of any form.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGPathElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgpathelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement
+ */
+class SVGPathElement : public SVGGeometryElement {
+public:
+    /**
+     * The commands of the path, each with its letter and its numbers.
+     *
+     * They are as the `d` attribute has them. With `normalize` set there are only `M`, `L`, `C` and `Z`: other curves and
+     * arcs become `C`, and the numbers count from the corner of the drawing. If the attribute has a mistake, you get what
+     * comes before it.
+     *
+     * @return the commands, in order.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPathElement.html#getPathData
+     * @see https://dom.spec.whatwg.org/#dom-svgpathelement-getpathdata
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/getPathData
+     */
+    std::vector<SVGPathSegment> get_path_data(const SVGPathDataSettings& settings = {});
+    /**
+     * Writes the path from commands.
+     *
+     * An unknown letter, or a command with too few or too many numbers, ends the path there. An empty path removes the `d`
+     * attribute.
+     *
+     * @par Example
+     * ```cpp
+     * void draw_line(margen::SVGPathElement& path)
+     * {
+     *     std::vector<margen::SVGPathSegment> line = { { "M", { { 0, 0 } } }, { "L", { { 10, 5 } } } };
+     *     path.set_path_data(line);
+     * }
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPathElement.html#setPathData
+     * @see https://dom.spec.whatwg.org/#dom-svgpathelement-setpathdata
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/setPathData
+     */
+    void set_path_data(std::span<const SVGPathSegment> path_data);
+    /**
+     * The command that draws the point at a distance from the start of the path.
+     *
+     * @return the command, or null for an empty path.
+     *
+     * @par Example
+     * ```cpp
+     * void print_command_at(margen::SVGPathElement& path, float distance)
+     * {
+     *     if (auto command = path.get_path_segment_at_length(distance))
+     *         std::cout << command->type << "\n";
+     * }
+     * ```
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPathElement.html#getPathSegmentAtLength
+     * @see https://dom.spec.whatwg.org/#dom-svgpathelement-getpathsegmentatlength
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPathElement/getPathSegmentAtLength
+     */
+    std::optional<SVGPathSegment> get_path_segment_at_length(float distance);
+};
+
+/**
+ * The `SVGPolygonElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGPolygonElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgpolygonelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPolygonElement
+ */
+class SVGPolygonElement : public SVGGeometryElement {
+public:
+    /**
+     * The `points` property of `SVGPolygonElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPolygonElement.html#points
+     * @see https://dom.spec.whatwg.org/#dom-svgpolygonelement-points
+     */
+    SVGPointList points() const;
+    /**
+     * The `animatedPoints` property of `SVGPolygonElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPolygonElement.html#animatedPoints
+     * @see https://dom.spec.whatwg.org/#dom-svgpolygonelement-animatedpoints
+     */
+    SVGPointList animated_points() const;
+};
+
+/**
+ * The `SVGPolylineElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGPolylineElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgpolylineelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGPolylineElement
+ */
+class SVGPolylineElement : public SVGGeometryElement {
+public:
+    /**
+     * The `points` property of `SVGPolylineElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPolylineElement.html#points
+     * @see https://dom.spec.whatwg.org/#dom-svgpolylineelement-points
+     */
+    SVGPointList points() const;
+    /**
+     * The `animatedPoints` property of `SVGPolylineElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGPolylineElement.html#animatedPoints
+     * @see https://dom.spec.whatwg.org/#dom-svgpolylineelement-animatedpoints
+     */
+    SVGPointList animated_points() const;
+};
+
+/**
+ * The `SVGRectElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGRectElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgrectelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGRectElement
+ */
+class SVGRectElement : public SVGGeometryElement {
+public:
+    /**
+     * The `x` property of `SVGRectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRectElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgrectelement-x
+     */
+    SVGAnimatedLength x() const;
+    /**
+     * The `y` property of `SVGRectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRectElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgrectelement-y
+     */
+    SVGAnimatedLength y() const;
+    /**
+     * The `width` property of `SVGRectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRectElement.html#width
+     * @see https://dom.spec.whatwg.org/#dom-svgrectelement-width
+     */
+    SVGAnimatedLength width() const;
+    /**
+     * The `height` property of `SVGRectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRectElement.html#height
+     * @see https://dom.spec.whatwg.org/#dom-svgrectelement-height
+     */
+    SVGAnimatedLength height() const;
+    /**
+     * The `rx` property of `SVGRectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRectElement.html#rx
+     * @see https://dom.spec.whatwg.org/#dom-svgrectelement-rx
+     */
+    SVGAnimatedLength rx() const;
+    /**
+     * The `ry` property of `SVGRectElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGRectElement.html#ry
+     * @see https://dom.spec.whatwg.org/#dom-svgrectelement-ry
+     */
+    SVGAnimatedLength ry() const;
+};
+
+/**
+ * The `SVGTextPathElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgtextpathelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextPathElement
+ */
+class SVGTextPathElement : public SVGTextContentElement {
+public:
+    /**
+     * The `TEXTPATH_METHODTYPE_UNKNOWN` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_METHODTYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_methodtype_unknown
+     */
+    static constexpr std::uint16_t TEXTPATH_METHODTYPE_UNKNOWN = 0;
+    /**
+     * The `TEXTPATH_METHODTYPE_ALIGN` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_METHODTYPE_ALIGN
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_methodtype_align
+     */
+    static constexpr std::uint16_t TEXTPATH_METHODTYPE_ALIGN = 1;
+    /**
+     * The `TEXTPATH_METHODTYPE_STRETCH` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_METHODTYPE_STRETCH
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_methodtype_stretch
+     */
+    static constexpr std::uint16_t TEXTPATH_METHODTYPE_STRETCH = 2;
+    /**
+     * The `TEXTPATH_SPACINGTYPE_UNKNOWN` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_SPACINGTYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_spacingtype_unknown
+     */
+    static constexpr std::uint16_t TEXTPATH_SPACINGTYPE_UNKNOWN = 0;
+    /**
+     * The `TEXTPATH_SPACINGTYPE_AUTO` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_SPACINGTYPE_AUTO
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_spacingtype_auto
+     */
+    static constexpr std::uint16_t TEXTPATH_SPACINGTYPE_AUTO = 1;
+    /**
+     * The `TEXTPATH_SPACINGTYPE_EXACT` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_SPACINGTYPE_EXACT
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_spacingtype_exact
+     */
+    static constexpr std::uint16_t TEXTPATH_SPACINGTYPE_EXACT = 2;
+    /**
+     * The `startOffset` property of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#startOffset
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-startoffset
+     */
+    SVGAnimatedLength start_offset() const;
+    /**
+     * The `method` property of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#method
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-method
+     */
+    SVGAnimatedEnumeration method() const;
+    /**
+     * The `spacing` property of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#spacing
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-spacing
+     */
+    SVGAnimatedEnumeration spacing() const;
+    /**
+     * The `TEXTPATH_SIDETYPE_UNKNOWN` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_SIDETYPE_UNKNOWN
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_sidetype_unknown
+     */
+    static constexpr std::uint16_t TEXTPATH_SIDETYPE_UNKNOWN = 0;
+    /**
+     * The `TEXTPATH_SIDETYPE_LEFT` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_SIDETYPE_LEFT
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_sidetype_left
+     */
+    static constexpr std::uint16_t TEXTPATH_SIDETYPE_LEFT = 1;
+    /**
+     * The `TEXTPATH_SIDETYPE_RIGHT` constant of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#TEXTPATH_SIDETYPE_RIGHT
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-textpath_sidetype_right
+     */
+    static constexpr std::uint16_t TEXTPATH_SIDETYPE_RIGHT = 2;
+    /**
+     * The `side` property of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#side
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpathelement-side
+     */
+    SVGAnimatedEnumeration side() const;
+    /**
+     * The `href` property of `SVGTextPathElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPathElement.html#href
+     * @see https://dom.spec.whatwg.org/#dom-svgurireference-href
+     */
+    SVGAnimatedString href() const;
+};
+
+/**
+ * The `SVGTextPositioningElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPositioningElement.html
+ * @see https://dom.spec.whatwg.org/#interface-svgtextpositioningelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextPositioningElement
+ */
+class SVGTextPositioningElement : public SVGTextContentElement {
+public:
+    /**
+     * The `x` property of `SVGTextPositioningElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPositioningElement.html#x
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-x
+     */
+    SVGAnimatedLengthList x() const;
+    /**
+     * The `y` property of `SVGTextPositioningElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPositioningElement.html#y
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-y
+     */
+    SVGAnimatedLengthList y() const;
+    /**
+     * The `dx` property of `SVGTextPositioningElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPositioningElement.html#dx
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-dx
+     */
+    SVGAnimatedLengthList dx() const;
+    /**
+     * The `dy` property of `SVGTextPositioningElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPositioningElement.html#dy
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-dy
+     */
+    SVGAnimatedLengthList dy() const;
+    /**
+     * The `rotate` property of `SVGTextPositioningElement`, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/SVGTextPositioningElement.html#rotate
+     * @see https://dom.spec.whatwg.org/#dom-svgtextpositioningelement-rotate
+     */
+    SVGAnimatedNumberList rotate() const;
+};
+
+/**
+ * The `SVGTSpanElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgtspanelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTSpanElement
+ */
+class SVGTSpanElement : public SVGTextPositioningElement {
+public:
+};
+
+/**
+ * The `SVGTextElement` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/status.html
+ * @see https://dom.spec.whatwg.org/#interface-svgtextelement
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/SVGTextElement
+ */
+class SVGTextElement : public SVGTextPositioningElement {
 public:
 };
 

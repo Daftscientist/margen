@@ -4,6 +4,7 @@
 
 namespace WebCore {
 
+class FloatRect;
 class Path;
 class SVGElement;
 
@@ -20,6 +21,11 @@ Path shapeElementPath(const SVGElement&);
 
 // The path of a circle, ellipse or rect element with the geometry properties of `style` (cx, r, width, ...); empty for any other element.
 Path styledShapeElementPath(const SVGElement&, const Style::ComputedStyle&);
+
+// The same path made of lines and curves only, for what is measured along it: text, dashes, motion. A paint backend measures the
+// ellipse that Path keeps as one segment in another way than curves, and then a circle does not agree with the same arcs of a <path>.
+Path outlineOfShapeElement(const SVGElement&);
+Path outlineOfEllipse(const FloatRect&);
 
 // The path of a shape element that has no renderer: it is not displayed, or the program has no render layer. A circle, ellipse and rect
 // take their geometry from the element's computed style, or from its attributes where there is no style either.
