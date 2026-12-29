@@ -6,7 +6,7 @@ Where Margen is, what is being worked on, and what comes next. Updated as work l
 
 ## Where we are
 
-The stripped engine (HTML and CSS only) is finished and is split into crates, bottom-up. The crates put back together as one CMake build are checked by the engine job ([TESTING.md](TESTING.md)): the plumbing programs, the feature tests, the engine tests of web-platform-tests (33,063 of 35,268 passing, 93.8%) and WebKit reference tests (1,911 of 2,133), measured on 2026-12-29. The script tests of web-platform-tests are a second result, measured beside it under Bun on `libmargen` (290,614 of 335,316 passing, 86.7%). The older reference tests of the end of Phase 1 (2026-11-25, commit a4f3408a) are still the target the crates must match.
+The stripped engine (HTML and CSS only) is finished and is split into crates, bottom-up. The crates put back together as one CMake build are checked by the engine job ([TESTING.md](TESTING.md)): the plumbing programs, the feature tests, the engine tests of web-platform-tests (33,079 of 35,268 passing, 93.8%) and WebKit reference tests (1,911 of 2,133), measured on 2026-12-29. The script tests of web-platform-tests are a second result, measured beside it under Bun on `libmargen` (290,614 of 335,316 passing, 86.7%). The older reference tests of the end of Phase 1 (2026-11-25, commit a4f3408a) are still the target the crates must match.
 
 | Crate | State |
 |---|---|
