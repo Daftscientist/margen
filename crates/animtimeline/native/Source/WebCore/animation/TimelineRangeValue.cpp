@@ -96,7 +96,7 @@ template<typename Edge> static String edgeToText(const Edge& edge, Style::ZoomFa
         offset = toCSSCalculation(*calculation)->cssText(CSS::defaultSerializationContext());
     else
         offset = toCSSNumericValue(edge.offset(), zoom)->toString();
-    if (name.isEmpty())
+    if (edge.name() == Style::SingleAnimationRangeName::Omitted)
         return offset;
     return makeString(name, ' ', offset);
 }
