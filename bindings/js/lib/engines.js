@@ -7,6 +7,9 @@
 
 class Engine {
   static _value = 0;
+
+  /** What the engine puts into `margen_window_init`: `put(member, kind, value)`, for an engine with settings of its own. */
+  _fill(put) {}
 }
 
 /** Computed styles (the cascade, media queries, viewport units), from the cssstyle crate. */
@@ -33,7 +36,7 @@ class Animations extends Engine {
 /** The numbers the C ABI has for a list of engines (margen/window.h). */
 function engineValues(engines) {
   return [...(engines ?? [])].map((engine) => {
-    if (!(engine instanceof Engine)) throw new TypeError('engines takes new margen.Style(), new margen.Layout() and new margen.Animations()');
+    if (!(engine instanceof Engine)) throw new TypeError('engines takes new margen.Style(), new margen.Layout(), new margen.Animations() and new margen.Load(hook)');
     return engine.constructor._value;
   });
 }

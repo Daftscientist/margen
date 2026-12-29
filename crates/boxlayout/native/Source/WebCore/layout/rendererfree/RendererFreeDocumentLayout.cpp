@@ -5,6 +5,7 @@
 #include "RendererFreeDocumentLayout.h"
 
 #include "BlockFormattingState.h"
+#include "CachedImage.h"
 #include "DOMLayerRegistry.h"
 #include "DOMStyleLayer.h"
 #include "Document.h"
@@ -39,6 +40,7 @@
 #include "StyleComputedStyle+SettersInlines.h"
 #include "StyleContainmentCheckerInlines.h"
 #include "StyleEnvironment.h"
+#include "StyleImageOrientation.h"
 #include "StyleStandaloneViewport.h"
 #include "Text.h"
 #include "TextRun.h"
@@ -386,6 +388,95 @@ private:
         children.append(WTF::move(box));
     }
 
+    static bool bothSizesAreGiven(const Style::ComputedStyle& style)
+    {
+        return style.logicalWidth().tryFixed() && style.logicalHeight().tryFixed();
+    }
+
+    // The natural size of an image in a document that was given a requester for its images, as RenderImage reads
+    // it from the image resource. An image that is still loading, that failed or that names no file takes no room. Null for
+    // an SVG image that has only a ratio: its size is then its container's, which the layout core does not work out.
+    struct NaturalImageSize {
+        LayoutSize size;
+        // An SVG image without a viewBox may have a size and no ratio.
+        bool hasRatio { false };
+    };
+    static std::optional<NaturalImageSize> naturalImageSize(HTMLImageElement& image, const Style::ComputedStyle& style)
+    {
+        RefPtr resource = image.cachedImage();
+        if (!resource || resource->isLoading() || resource->errorOccurred())
+            return NaturalImageSize { };
+        float intrinsicWidth = 0;
+        float intrinsicHeight = 0;
+        FloatSize ratio;
+        resource->computeIntrinsicDimensions(intrinsicWidth, intrinsicHeight, ratio);
+        if (!intrinsicWidth && !intrinsicHeight && !ratio.isEmpty())
+            return std::nullopt;
+        LayoutSize size = resource->unclampedImageSize({ Style::toPlatform(style.imageOrientation()) }, style.usedZoom(), CachedImage::IntrinsicSize, image.imageDevicePixelRatio());
+        return NaturalImageSize { size, !size.isEmpty() && !ratio.isEmpty() };
+    }
+
+    // The ratio of a natural size, for a box that keeps it. A layout unit holds 1/64 at the least, so that is the ratio of anything
+    // narrower; the layout core works from the size itself (FormattingGeometry::usedReplacedContentSize).
+    static std::optional<LayoutUnit> ratioOf(LayoutSize size)
+    {
+        if (size.isEmpty())
+            return std::nullopt;
+        return std::max(size.width() / size.height(), LayoutUnit { LayoutUnit::epsilon() });
+    }
+
+    // Whether the layout core resolves percentages of the height of the element's containing block as CSS 2 10.5 asks: against a
+    // height that is given, or as auto when the height follows from the content.
+    static bool percentageHeightsAreKnown(const Element& element, const Style::ComputedStyle& style)
+    {
+        if (style.hasOutOfFlowPosition())
+            return true; // The containing block is laid out before the box.
+        if (element.document().inQuirksMode())
+            return false; // They look for a height further up the tree.
+        for (RefPtr ancestor = element.parentElement(); ancestor; ancestor = ancestor->parentElement()) {
+            auto* ancestorStyle = resolvedStyle(*ancestor);
+            if (!ancestorStyle)
+                return false;
+            Style::DisplayType display = ancestorStyle->display().value;
+            if (display == Style::DisplayType::Contents || display == Style::DisplayType::InlineFlow)
+                continue;
+            if (isInternalTableDisplay(display) || display == Style::DisplayType::BlockTable || display == Style::DisplayType::InlineTable)
+                return false;
+            auto& height = ancestorStyle->logicalHeight();
+            if (height.isAuto())
+                return !ancestorStyle->hasOutOfFlowPosition() || ancestorStyle->logicalTop().isAuto() || ancestorStyle->logicalBottom().isAuto();
+            return height.isFixed() && ancestorStyle->boxSizing() == BoxSizing::ContentBox && ancestorStyle->logicalMinHeight().isAuto() && ancestorStyle->logicalMaxHeight().isNone();
+        }
+        return false;
+    }
+
+    // Why the layout core cannot work out the size of an image that has a natural size and whose style does not give both sizes; null
+    // when it can.
+    static ASCIILiteral reasonImageCannotBeSized(const Element& element, const Style::ComputedStyle& style)
+    {
+        if (!style.writingMode().isHorizontal())
+            return "an image in vertical text is laid out without the render tree only when both its width and height are given"_s;
+        if (style.usedContain().containsAny({ Style::ContainValue::Size, Style::ContainValue::InlineSize }))
+            return "an image with size containment is laid out without the render tree only when both its width and height are given"_s;
+        auto isSupported = [](const auto& size) {
+            return size.isAuto() || size.isSpecified() || size.isIntrinsic();
+        };
+        auto isSupportedMinimum = [](const auto& size) {
+            return size.isAuto() || size.isSpecified();
+        };
+        auto isSupportedMaximum = [](const auto& size) {
+            return size.isNone() || size.isSpecified();
+        };
+        if (!isSupported(style.logicalWidth()) || !isSupported(style.logicalHeight())
+            || !isSupportedMinimum(style.logicalMinWidth()) || !isSupportedMinimum(style.logicalMinHeight())
+            || !isSupportedMaximum(style.logicalMaxWidth()) || !isSupportedMaximum(style.logicalMaxHeight()))
+            return "an image with a keyword such as stretch, or min-content as a minimum or maximum, for a size is not laid out without the render tree yet"_s;
+        if ((style.logicalHeight().isPercentOrCalculated() || style.logicalMinHeight().isPercentOrCalculated() || style.logicalMaxHeight().isPercentOrCalculated())
+            && !percentageHeightsAreKnown(element, style))
+            return "an image with a percentage height is laid out without the render tree only in a block whose height is auto or a plain length"_s;
+        return { };
+    }
+
     // The checks every element that makes a box goes through, table parts included. Reports the element and returns
     // true when this layout cannot lay it out.
     bool reportIfUnsupported(Element& element, const Style::ComputedStyle& style)
@@ -398,11 +489,25 @@ private:
             fail(element, "form controls, media, embedded content and elements with a special renderer are not laid out without the render tree yet"_s);
             return true;
         }
-        if (is<HTMLImageElement>(element) && !(style.logicalWidth().tryFixed() && style.logicalHeight().tryFixed())) {
-            // Without the render tree nothing loads the image, so its natural size is unknown; it is known not to
-            // matter only when both the width and the height are given.
-            fail(element, "an image is laid out without the render tree only when both its width and height are given"_s);
-            return true;
+        if (RefPtr image = dynamicDowncast<HTMLImageElement>(element); image && !bothSizesAreGiven(style)) {
+            if (!element.document().hasOwnResourceRequester()) {
+                fail(element, "an image is laid out without the render tree only when both its width and height are given, or in a window that loads images (the Load engine)"_s);
+                return true;
+            }
+            RefPtr resource = image->cachedImage();
+            bool isLoading = resource && resource->isLoading();
+            if (!isLoading && (!resource || resource->errorOccurred()) && !image->altText().isEmpty()) {
+                fail(element, "the alternative text of an image that did not load is not laid out without the render tree yet"_s);
+                return true;
+            }
+            if (naturalImageSize(*image, style) == std::nullopt) {
+                fail(element, "an SVG image that has a ratio but neither a width nor a height is not laid out without the render tree yet"_s);
+                return true;
+            }
+            if (auto reason = reasonImageCannotBeSized(element, style); !reason.isNull()) {
+                fail(element, reason);
+                return true;
+            }
         }
         // A sticky box is offset against the scrollport of its nearest scrolling ancestor, which the layout core does not
         // know about (the render tree's layers do). Fixed boxes need no scrolling: nothing here is ever scrolled, so the
@@ -426,8 +531,7 @@ private:
         return false;
     }
 
-    // The replaced elements this layout sizes without the render tree: those whose natural size needs no loaded
-    // resource (see reportIfUnsupported for images).
+    // The replaced elements this layout sizes without the render tree (see reportIfUnsupported for images).
     static bool isReplaced(const Element& element)
     {
         return element.hasTagName(HTMLNames::imgTag) || element.hasTagName(HTMLNames::canvasTag) || element.hasTagName(HTMLNames::iframeTag);
@@ -452,8 +556,7 @@ private:
                     return value ? static_cast<int>(*value) : fallback;
                 };
                 auto size = LayoutSize { dimension(HTMLNames::widthAttr, 300), dimension(HTMLNames::heightAttr, 150) };
-                auto ratio = size.height() ? std::optional<LayoutUnit> { size.width() / size.height() } : std::nullopt;
-                return { Box::NodeType::ReplacedElement, { size, ratio } };
+                return { Box::NodeType::ReplacedElement, { size, ratioOf(size) } };
             }
             if (element.hasTagName(HTMLNames::iframeTag)) {
                 // An iframe has no natural size or ratio; CSS 2 10.3.2 and 10.6.2 then give it 300 by 150, which is this
@@ -461,7 +564,15 @@ private:
                 // sizes the iframe; here it is a plain replaced box.)
                 return { Box::NodeType::ReplacedElement, { LayoutSize { 300, 150 }, std::nullopt } };
             }
-            // An image with both sizes given (reportIfUnsupported): its natural size is never read.
+            if (!bothSizesAreGiven(style)) {
+                // reportIfUnsupported has asked: it has one.
+                auto natural = naturalImageSize(downcast<HTMLImageElement>(element), style).value_or(NaturalImageSize { });
+                // The layout core takes the proportions of an Image box's size for its ratio, so an image without one is another box.
+                if (!natural.hasRatio)
+                    return { Box::NodeType::ReplacedElement, { natural.size, std::nullopt } };
+                return { Box::NodeType::Image, { natural.size, ratioOf(natural.size) } };
+            }
+            // An image with both sizes given: its natural size is never read.
             auto width = LayoutUnit { style.logicalWidth().tryFixed()->resolveZoom(style.usedZoomForLength()) };
             auto height = LayoutUnit { style.logicalHeight().tryFixed()->resolveZoom(style.usedZoomForLength()) };
             return { Box::NodeType::Image, { LayoutSize { width, height }, std::nullopt } };

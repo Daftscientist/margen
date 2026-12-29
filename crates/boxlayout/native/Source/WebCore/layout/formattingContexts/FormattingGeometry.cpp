@@ -896,111 +896,198 @@ ContentWidthAndMargin FormattingGeometry::floatingContentWidthAndMargin(const Bo
     return floatingReplacedContentWidthAndMargin(downcast<ElementBox>(layoutBox), horizontalConstraints, overriddenHorizontalValues);
 }
 
+// The proportions a replaced box keeps when only one of its sizes is known.
+struct ProportionsOfReplacedBox {
+    double width { 0 };
+    double height { 0 };
+    // From the aspect-ratio property, so the natural height does not have them.
+    bool areFromStyle { false };
+    // A plain <ratio> is one of the box that box-sizing names. Every other ratio is one of the content box.
+    bool areOfContentBox { true };
+};
+
+// Nothing for a box without a ratio (an iframe, an image that has not loaded).
+static std::optional<ProportionsOfReplacedBox> proportionsOfReplacedBox(const ElementBox& replacedBox)
+{
+    auto& aspectRatio = replacedBox.style().aspectRatio();
+    auto hasPositiveRatio = aspectRatio.hasRatio() && aspectRatio.width().value > 0 && aspectRatio.height().value > 0;
+    if (hasPositiveRatio && aspectRatio.isRatio())
+        return ProportionsOfReplacedBox { aspectRatio.width().value, aspectRatio.height().value, true, false };
+    if (replacedBox.hasIntrinsicRatio()) {
+        if (auto naturalSize = LayoutSize { replacedBox.intrinsicWidth(), replacedBox.intrinsicHeight() }; !naturalSize.isEmpty())
+            return ProportionsOfReplacedBox { naturalSize.width().toDouble(), naturalSize.height().toDouble() };
+    }
+    // aspect-ratio: auto <ratio>, which the width and height attributes of an <img> set, is for a box without a natural ratio.
+    if (hasPositiveRatio)
+        return ProportionsOfReplacedBox { aspectRatio.width().value, aspectRatio.height().value, true, true };
+    return { };
+}
+
+// value * numerator / denominator without rounding in between: a ratio kept in a layout unit is off by up to 1/64, and is zero
+// for a tall image.
+static LayoutUnit scaled(LayoutUnit value, double numerator, double denominator)
+{
+    ASSERT(denominator > 0);
+    return LayoutUnit::fromRawValue(clampTo<int>(value.rawValue() * numerator / denominator));
+}
+
+LayoutSize FormattingGeometry::replacedContentSize(const ElementBox& replacedBox, std::optional<LayoutUnit> containingBlockWidth, std::optional<LayoutUnit> containingBlockHeight) const
+{
+    // 10.3.2 Inline, replaced elements, 10.6.2 Inline replaced elements [...], and 10.4 and 10.7, minimum and maximum sizes:
+    // the two sizes depend on each other through the natural ratio, so they are worked out together.
+    CheckedRef style = replacedBox.style();
+
+    auto border = computedBorder(replacedBox);
+    auto padding = computedPadding(replacedBox, containingBlockWidth.value_or(0_lu));
+    auto isBorderBox = style->boxSizing() == BoxSizing::BorderBox;
+    auto horizontalInsets = isBorderBox ? border.horizontal.start + border.horizontal.end + padding.horizontal.start + padding.horizontal.end : 0_lu;
+    auto verticalInsets = isBorderBox ? border.vertical.before + border.vertical.after + padding.vertical.before + padding.vertical.after : 0_lu;
+
+    // Nothing for auto and none. A keyword such as min-content is the natural width too, for a box without content to measure.
+    auto contentWidth = [&](const auto& width) -> std::optional<LayoutUnit> {
+        if (!width.isSpecified() || (!containingBlockWidth && width.isPercentOrCalculated()))
+            return { };
+        return std::max(0_lu, *computedValue(width, containingBlockWidth.value_or(0_lu), style->usedZoomForLength()) - horizontalInsets);
+    };
+    // Nothing as well for a percentage of a height that depends on the content.
+    auto contentHeight = [&](std::optional<LayoutUnit> height) -> std::optional<LayoutUnit> {
+        if (!height)
+            return { };
+        return std::max(0_lu, *height - verticalInsets);
+    };
+
+    auto width = contentWidth(style->logicalWidth());
+    auto minimumWidth = contentWidth(style->logicalMinWidth()).value_or(0_lu);
+    auto maximumWidth = std::max(minimumWidth, contentWidth(style->logicalMaxWidth()).value_or(LayoutUnit::max()));
+    auto height = contentHeight(computedHeightValue<HeightType::Normal>(replacedBox, containingBlockHeight));
+    auto minimumHeight = contentHeight(computedHeightValue<HeightType::Min>(replacedBox, containingBlockHeight)).value_or(0_lu);
+    auto maximumHeight = std::max(minimumHeight, contentHeight(computedHeightValue<HeightType::Max>(replacedBox, containingBlockHeight)).value_or(LayoutUnit::max()));
+
+    auto constrainedWidth = [&](LayoutUnit width) {
+        return std::clamp(width, minimumWidth, maximumWidth);
+    };
+    auto constrainedHeight = [&](LayoutUnit height) {
+        return std::clamp(height, minimumHeight, maximumHeight);
+    };
+
+    if (width && height)
+        return { constrainedWidth(*width), constrainedHeight(*height) };
+
+    // A box without a natural size is 300 by 150.
+    auto naturalWidth = replacedBox.hasIntrinsicWidth() ? replacedBox.intrinsicWidth() : LayoutUnit { 300 };
+    auto naturalHeight = replacedBox.hasIntrinsicHeight() ? replacedBox.intrinsicHeight() : LayoutUnit { 150 };
+    auto proportions = proportionsOfReplacedBox(replacedBox);
+    if (!proportions)
+        return { constrainedWidth(width.value_or(naturalWidth)), constrainedHeight(height.value_or(naturalHeight)) };
+
+    // The insets are zero unless box-sizing is border-box.
+    auto horizontalInsetsOfRatio = proportions->areOfContentBox ? 0_lu : horizontalInsets;
+    auto verticalInsetsOfRatio = proportions->areOfContentBox ? 0_lu : verticalInsets;
+    auto widthForHeight = [&](LayoutUnit height) {
+        return std::max(0_lu, scaled(height + verticalInsetsOfRatio, proportions->width, proportions->height) - horizontalInsetsOfRatio);
+    };
+    auto heightForWidth = [&](LayoutUnit width) {
+        return std::max(0_lu, scaled(width + horizontalInsetsOfRatio, proportions->height, proportions->width) - verticalInsetsOfRatio);
+    };
+    if (proportions->areFromStyle)
+        naturalHeight = heightForWidth(naturalWidth);
+
+    if (width) {
+        auto usedWidth = constrainedWidth(*width);
+        return { usedWidth, constrainedHeight(heightForWidth(usedWidth)) };
+    }
+    if (height) {
+        auto usedHeight = constrainedHeight(*height);
+        return { constrainedWidth(widthForHeight(usedHeight)), usedHeight };
+    }
+
+    // Both are auto: the table of 10.4 keeps the ratio as far as the constraints allow.
+    auto isTooWide = naturalWidth > maximumWidth;
+    auto isTooNarrow = naturalWidth < minimumWidth;
+    auto isTooTall = naturalHeight > maximumHeight;
+    auto isTooShort = naturalHeight < minimumHeight;
+    if (isTooWide && isTooShort)
+        return { maximumWidth, minimumHeight };
+    if (isTooNarrow && isTooTall)
+        return { minimumWidth, maximumHeight };
+    // Of two maximums (or minimums) the stricter one decides, and the other size follows from it.
+    auto widthDecides = [&] {
+        if (isTooWide && isTooTall)
+            return heightForWidth(maximumWidth) <= maximumHeight;
+        if (isTooNarrow && isTooShort)
+            return heightForWidth(minimumWidth) >= minimumHeight;
+        return isTooWide || isTooNarrow;
+    }();
+    if (widthDecides) {
+        auto usedWidth = constrainedWidth(naturalWidth);
+        return { usedWidth, constrainedHeight(heightForWidth(usedWidth)) };
+    }
+    if (isTooTall || isTooShort) {
+        auto usedHeight = constrainedHeight(naturalHeight);
+        return { constrainedWidth(widthForHeight(usedHeight)), usedHeight };
+    }
+    return { naturalWidth, naturalHeight };
+}
+
+LayoutSize FormattingGeometry::usedReplacedContentSize(const ElementBox& replacedBox, LayoutUnit containingBlockWidth, std::optional<LayoutUnit> containingBlockHeight) const
+{
+    return replacedContentSize(replacedBox, containingBlockWidth, containingBlockHeight);
+}
+
+IntrinsicWidthConstraints FormattingGeometry::replacedContentIntrinsicWidthConstraints(const ElementBox& replacedBox) const
+{
+    auto width = replacedContentSize(replacedBox, { }, { }).width();
+    // CSS Sizing 3, 5.2.2 "Compressible Replaced Elements": a replaced box whose width or maximum width is a percentage can become as
+    // narrow as its container, down to its own minimum width.
+    CheckedRef style = replacedBox.style();
+    if (!style->logicalWidth().isPercentOrCalculated() && !style->logicalMaxWidth().isPercentOrCalculated())
+        return { width, width };
+    auto minimumWidth = 0_lu;
+    if (auto fixedMinimumWidth = fixedValue(style->logicalMinWidth(), style->usedZoomForLength())) {
+        minimumWidth = *fixedMinimumWidth;
+        if (style->boxSizing() == BoxSizing::BorderBox) {
+            auto border = computedBorder(replacedBox);
+            auto padding = computedPadding(replacedBox, 0_lu);
+            minimumWidth -= border.horizontal.start + border.horizontal.end + padding.horizontal.start + padding.horizontal.end;
+        }
+    }
+    return { std::clamp(minimumWidth, 0_lu, width), width };
+}
+
 ContentHeightAndMargin FormattingGeometry::inlineReplacedContentHeightAndMargin(const ElementBox& replacedBox, const HorizontalConstraints& horizontalConstraints, std::optional<VerticalConstraints> verticalConstraints, const OverriddenVerticalValues& overriddenVerticalValues) const
 {
     // 10.6.2 Inline replaced elements, block-level replaced elements in normal flow, 'inline-block' replaced elements in normal flow and floating replaced elements
     //
     // 1. If 'margin-top', or 'margin-bottom' are 'auto', their used value is 0.
-    // 2. If 'height' and 'width' both have computed values of 'auto' and the element also has an intrinsic height, then that intrinsic height is the used value of 'height'.
-    // 3. Otherwise, if 'height' has a computed value of 'auto', and the element has an intrinsic ratio then the used value of 'height' is:
-    //    (used width) / (intrinsic ratio)
-    // 4. Otherwise, if 'height' has a computed value of 'auto', and the element has an intrinsic height, then that intrinsic height is the used value of 'height'.
-    // 5. Otherwise, if 'height' has a computed value of 'auto', but none of the conditions above are met, then the used value of 'height' must be set to
-    //    the height of the largest rectangle that has a 2:1 ratio, has a height not greater than 150px, and has a width not greater than the device width.
-
-    // #1
-    auto& formattingContext = this->formattingContext();
+    // 2. The used height: see replacedContentSize.
     auto computedVerticalMargin = FormattingGeometry::computedVerticalMargin(replacedBox, horizontalConstraints);
     auto usedVerticalMargin = UsedVerticalMargin::NonCollapsedValues { computedVerticalMargin.before.value_or(0), computedVerticalMargin.after.value_or(0) };
-    CheckedRef style = replacedBox.style();
 
-    auto height = overriddenVerticalValues.height ? overriddenVerticalValues.height.value() : computedHeight(replacedBox, verticalConstraints ? std::optional<LayoutUnit>(verticalConstraints->logicalHeight) : std::nullopt);
-    auto heightIsAuto = !overriddenVerticalValues.height && isHeightAuto(replacedBox);
-    auto widthIsAuto = style->logicalWidth().isAuto();
+    auto height = overriddenVerticalValues.height ? *overriddenVerticalValues.height
+        : usedReplacedContentSize(replacedBox, horizontalConstraints.logicalWidth, verticalConstraints ? std::optional { verticalConstraints->logicalHeight } : std::nullopt).height();
 
-    if (heightIsAuto && widthIsAuto && replacedBox.hasIntrinsicHeight()) {
-        // #2
-        height = replacedBox.intrinsicHeight();
-    } else if (heightIsAuto && replacedBox.hasIntrinsicRatio()) {
-        // #3
-        auto usedWidth = formattingContext.geometryForBox(replacedBox).contentBoxWidth();
-        height = usedWidth / replacedBox.intrinsicRatio();
-    } else if (heightIsAuto && replacedBox.hasIntrinsicHeight()) {
-        // #4
-        height = replacedBox.intrinsicHeight();
-    } else if (heightIsAuto) {
-        // #5
-        height = { 150 };
-    }
-
-    ASSERT(height);
-
-    LOG_WITH_STREAM(FormattingContextLayout, stream << "[Height][Margin] -> inflow replaced -> height(" << *height << "px) margin(" << usedVerticalMargin.before << "px, " << usedVerticalMargin.after << "px) -> layoutBox(" << &replacedBox << ")");
-    return { *height, usedVerticalMargin };
+    LOG_WITH_STREAM(FormattingContextLayout, stream << "[Height][Margin] -> inflow replaced -> height(" << height << "px) margin(" << usedVerticalMargin.before << "px, " << usedVerticalMargin.after << "px) -> layoutBox(" << &replacedBox << ")");
+    return { height, usedVerticalMargin };
 }
 
 ContentWidthAndMargin FormattingGeometry::inlineReplacedContentWidthAndMargin(const ElementBox& replacedBox, const HorizontalConstraints& horizontalConstraints, std::optional<VerticalConstraints> verticalConstraints, const OverriddenHorizontalValues& overriddenHorizontalValues) const
 {
     // 10.3.2 Inline, replaced elements
     //
-    // A computed value of 'auto' for 'margin-left' or 'margin-right' becomes a used value of '0'.
-    //
-    // 1. If 'height' and 'width' both have computed values of 'auto' and the element also has an intrinsic width, then that intrinsic width is the used value of 'width'.
-    //
-    // 2. If 'height' and 'width' both have computed values of 'auto' and the element has no intrinsic width, but does have an intrinsic height and intrinsic ratio;
-    //    or if 'width' has a computed value of 'auto', 'height' has some other computed value, and the element does have an intrinsic ratio;
-    //    then the used value of 'width' is: (used height) * (intrinsic ratio)
-    //
-    // 3. If 'height' and 'width' both have computed values of 'auto' and the element has an intrinsic ratio but no intrinsic height or width,
-    //    then the used value of 'width' is undefined in CSS 2.2. However, it is suggested that, if the containing block's width does not itself depend on the replaced
-    //    element's width, then the used value of 'width' is calculated from the constraint equation used for block-level, non-replaced elements in normal flow.
-    //
-    // 4. Otherwise, if 'width' has a computed value of 'auto', and the element has an intrinsic width, then that intrinsic width is the used value of 'width'.
-    //
-    // 5. Otherwise, if 'width' has a computed value of 'auto', but none of the conditions above are met, then the used value of 'width' becomes 300px.
-    //    If 300px is too wide to fit the device, UAs should use the width of the largest rectangle that has a 2:1 ratio and fits the device instead.
-
-    auto computedHorizontalMargin = FormattingGeometry::computedHorizontalMargin(replacedBox, horizontalConstraints);
-
-    auto usedMarginStart = [&] {
+    // 1. A computed value of 'auto' for 'margin-left' or 'margin-right' becomes a used value of '0'.
+    // 2. The used width: see replacedContentSize.
+    auto usedMargin = [&]() -> UsedHorizontalMargin {
         if (overriddenHorizontalValues.margin)
-            return overriddenHorizontalValues.margin->start;
-        return computedHorizontalMargin.start.value_or(0_lu);
-    };
+            return *overriddenHorizontalValues.margin;
+        auto computedHorizontalMargin = FormattingGeometry::computedHorizontalMargin(replacedBox, horizontalConstraints);
+        return { computedHorizontalMargin.start.value_or(0_lu), computedHorizontalMargin.end.value_or(0_lu) };
+    }();
 
-    auto usedMarginEnd = [&] {
-        if (overriddenHorizontalValues.margin)
-            return overriddenHorizontalValues.margin->end;
-        return computedHorizontalMargin.end.value_or(0_lu);
-    };
+    auto width = overriddenHorizontalValues.width ? *overriddenHorizontalValues.width
+        : usedReplacedContentSize(replacedBox, horizontalConstraints.logicalWidth, verticalConstraints ? std::optional { verticalConstraints->logicalHeight } : std::nullopt).width();
 
-    auto width = overriddenHorizontalValues.width ? overriddenHorizontalValues.width : computedWidth(replacedBox, horizontalConstraints.logicalWidth);
-    auto heightIsAuto = isHeightAuto(replacedBox);
-    auto height = computedHeight(replacedBox, verticalConstraints ? std::optional<LayoutUnit>(verticalConstraints->logicalHeight) : std::nullopt);
-
-    if (!width && heightIsAuto && replacedBox.hasIntrinsicWidth()) {
-        // #1
-        width = replacedBox.intrinsicWidth();
-    } else if ((!width && heightIsAuto && !replacedBox.hasIntrinsicWidth() && replacedBox.hasIntrinsicHeight() && replacedBox.hasIntrinsicRatio())
-        || (!width && height && replacedBox.hasIntrinsicRatio())) {
-        // #2
-        width = height.value_or(replacedBox.hasIntrinsicHeight()) * replacedBox.intrinsicRatio();
-    } else if (!width && heightIsAuto && replacedBox.hasIntrinsicRatio() && !replacedBox.hasIntrinsicWidth() && !replacedBox.hasIntrinsicHeight()) {
-        // #3
-        // FIXME: undefined but surely doable.
-        ASSERT_NOT_IMPLEMENTED_YET();
-    } else if (!width && replacedBox.hasIntrinsicWidth()) {
-        // #4
-        width = replacedBox.intrinsicWidth();
-    } else if (!width) {
-        // #5
-        width = { 300 };
-    }
-
-    ASSERT(width);
-
-    LOG_WITH_STREAM(FormattingContextLayout, stream << "[Width][Margin] -> inflow replaced -> width(" << *width << "px) margin(" << usedMarginStart() << "px, " << usedMarginEnd() << "px) -> layoutBox(" << &replacedBox << ")");
-    return { *width, { usedMarginStart(), usedMarginEnd() } };
+    LOG_WITH_STREAM(FormattingContextLayout, stream << "[Width][Margin] -> inflow replaced -> width(" << width << "px) margin(" << usedMargin.start << "px, " << usedMargin.end << "px) -> layoutBox(" << &replacedBox << ")");
+    return { width, usedMargin };
 }
 
 LayoutSize FormattingGeometry::inFlowPositionedPositionOffset(const Box& layoutBox, const HorizontalConstraints& horizontalConstraints) const

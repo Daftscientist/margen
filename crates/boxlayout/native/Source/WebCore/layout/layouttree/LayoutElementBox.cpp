@@ -195,9 +195,10 @@ bool ElementBox::hasIntrinsicHeight() const
 
 bool ElementBox::hasIntrinsicRatio() const
 {
-    if (!hasAspectRatio())
+    if (!hasAspectRatio() || !m_replacedData)
         return false;
-    return m_replacedData && (m_replacedData->intrinsicSize || m_replacedData->intrinsicRatio);
+    // An image that has not loaded, or that is empty, has no proportions to keep.
+    return m_replacedData->intrinsicRatio || (m_replacedData->intrinsicSize && !m_replacedData->intrinsicSize->isEmpty());
 }
 
 LayoutUnit ElementBox::intrinsicWidth() const
@@ -223,11 +224,16 @@ LayoutUnit ElementBox::intrinsicHeight() const
 LayoutUnit ElementBox::intrinsicRatio() const
 {
     ASSERT(hasIntrinsicRatio() || (hasIntrinsicWidth() && hasIntrinsicHeight()));
+    // A layout unit cannot hold the ratio of a box more than 64 times as tall as it is wide, and callers divide by it: it is
+    // never zero. FormattingGeometry::usedReplacedContentSize works with the natural width and height instead.
+    auto positive = [](LayoutUnit ratio) {
+        return std::max(ratio, LayoutUnit { LayoutUnit::epsilon() });
+    };
     if (m_replacedData) {
         if (m_replacedData->intrinsicRatio)
-            return *m_replacedData->intrinsicRatio;
-        if (m_replacedData->intrinsicSize->height())
-            return m_replacedData->intrinsicSize->width() / m_replacedData->intrinsicSize->height();
+            return positive(*m_replacedData->intrinsicRatio);
+        if (m_replacedData->intrinsicSize && !m_replacedData->intrinsicSize->isEmpty())
+            return positive(m_replacedData->intrinsicSize->width() / m_replacedData->intrinsicSize->height());
     }
     return 1;
 }

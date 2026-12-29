@@ -14,7 +14,7 @@ or laid out. Add `Style` for computed styles, `Layout` with it for the place and
 for what moves.
 
 Note: this page also describes the parts of the design in docs/BINDINGS.md ("The public API") that no binding has yet:
-`requestAnimationFrame`, `pointer`, `key` and `loaded`. The site leaves them out, because
+`requestAnimationFrame`, `pointer` and `key`. The site leaves them out, because
 it lists only what the bindings declare.
 
 ```python
@@ -128,8 +128,8 @@ done:
 
 Opens a page: your HTML, the size of the window, and the engines to run on it.
 
-Every setting has a value when you leave it out, so some HTML is enough. Nothing outside the window is touched: style
-sheets and pictures named by an address are not fetched, and scripts never run.
+Every setting has a value when you leave it out, so some HTML is enough. Style sheets, fonts and pictures named by an
+address are left out unless `engines` has a `Load`, which asks your code for them. Scripts never run.
 
 Returns: the new window, with its document parsed.
 
@@ -470,15 +470,11 @@ static bool example(margen_window* window)
 
 ## loaded
 
-Waits until every resource the page has asked for so far has arrived (or failed) and been applied: style sheets,
-`@import`, web fonts, images. Call it before reading computed styles, geometry or output if the page loads anything,
-so you see the finished page. A request the page makes later, after a change you make, needs another call.
+Loads the page: waits until every style sheet, font and picture it asked for has arrived or failed. Your hook is called
+meanwhile, on the thread that waits. The page's `load` event has then fired. A file that fails does not stop the others.
+Call it again after a change that needs another file, such as a picture you added.
 
-Note: without a `Load` engine there is nothing to wait for, and it returns at once.
+Errors: `InvalidStateError` when a hook calls it, a listener of an event that loading fires, or a batch; `TimeoutError` for a page
+that never stops asking.
 
-Note: it blocks for now, in every language. An awaitable version (`await window.loaded()` in Python and Bun) comes
-with the promise support of docs/BINDINGS.md section 14.
-
-```example
-window.loaded()
-```
+Note: without a `Load` engine there is nothing to wait for.
