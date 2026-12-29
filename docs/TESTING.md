@@ -46,7 +46,7 @@ The figures of `main` on 2026-12-25, measured by the engine job, except the scri
 | Plumbing | 18 of 18 programs pass |
 | Feature tests | 29 of 29 pass |
 | Web-platform-tests, engine tests | 33,034 of 35,268 pass (93.7%). It was 96.2% before 12,448 harder tests joined on 2026-12-23 ([why](#which-engine-tests-are-enrolled)) |
-| Web-platform-tests, script tests under Bun | 285,356 of 333,697 pass (85.5%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
+| Web-platform-tests, script tests under Bun | 285,357 of 333,697 pass (85.5%). A result of its own, [not added to the other](#web-platform-tests-conformance-and-coverage) |
 | Web-platform-tests, coverage | 32,733 of 41,488 applicable test files are enrolled (78.9%): 22,934 by the engine tests, and 9,799 more by the script tests |
 | LayoutTests reftests | 1,911 of 2,133 tests pass (89.6%) |
 | LayoutTests render tree dumps | 1,981 of 2,070 tests are exact (95.7%). 73 more have the same tree with a different position, size or line of text, which is not a pass, and 16 fail |
@@ -133,7 +133,7 @@ Two are results. An *enrolled* test is one Margen runs and has an expected resul
 | What they are | Reftests, and testharness.js tests of parsing, computed values, selectors and timing whose data is read without running a script | Every other testharness.js page of the scope that runs in Margen's window, as written, under Bun |
 | What they run on | The whole engine, with layout and painting | `libmargen`, through the C interface that all languages use. The pages' window runs the engines `Style`, `Layout` and `Animations` |
 | What the result says | How much of the CSS, HTML and SVG that Margen implements renders and computes as the tests expect | How much of the web API works for a program that uses Margen today |
-| Result | 33,034 of 35,268 (93.7%) | 285,356 of 333,697 (85.5%) |
+| Result | 33,034 of 35,268 (93.7%) | 285,357 of 333,697 (85.5%) |
 | Expected results | [`tests/wpt/baseline.tsv`](../tests/wpt/baseline.tsv) | [`tests/wpt/script/`](../tests/wpt/script) |
 | Run by | [The engine job](#the-engine-job) | [Jobs of their own](#one-test-suite-five-languages) |
 
@@ -235,12 +235,12 @@ The engine job has no Bun. It says that it does not check the script tests, and 
 
 Such a page counts neither as passing, nor as failing, nor as covered. The run lists those pages, with the reason for each, in `wpt/bun-not-run.tsv`.
 
-In the run of 2026-12-28, 12,037 pages were run and 9,799 enrolled, with 333,697 cases, of which 285,356 pass. Of the other pages, 1,636 came to no result and 602 did not test the engine. The run sorts the 48,341 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
+In the run of 2026-12-29, 12,037 pages were run and 9,799 enrolled, with 333,697 cases, of which 285,357 pass. Of the other pages, 1,636 came to no result and 602 did not test the engine. The run sorts the 48,340 cases that do not pass by their messages, into groups that say what is missing (`wpt/bun-causes.tsv`, kept in [`tests/wpt/script-causes.tsv`](../tests/wpt/script-causes.tsv)):
 
 | Why cases do not pass | Cases | Share | Pages |
 |---|---:|---:|---:|
 | An interface or member is not in the C interface yet | 18,540 | 38.4% | 1,640 |
-| The engine gave another answer than the test expects | 12,482 | 25.8% | 1,420 |
+| The engine gave another answer than the test expects | 12,481 | 25.8% | 1,419 |
 | The Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points | 7,007 | 14.5% | 863 |
 | An animation or a transition gives another answer than the test expects | 5,912 | 12.2% | 278 |
 | Timed out, or never started because an earlier test did not end | 2,020 | 4.2% | 179 |

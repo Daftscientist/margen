@@ -43,7 +43,7 @@ Two results, measured on 2026-12-25. They test different things on different bui
 | Tests | Passing | What they say |
 |---|---:|---|
 | Engine tests: reftests, and tests whose data is read without running a script, on the whole engine | 33,034 of 35,268 (93.7%) | How well Margen renders and computes styles |
-| Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 285,356 of 333,697 (85.5%) | How much of the web API works for a program today. Of those that do not pass, 38% need an interface that is not in the C interface yet; in 26% the engine gave another answer; 14% are about geometry (they scroll, need a file that these runs do not load, or get another number); and 12% are animations with another value than the test wants, most of them values that WebKit does not have ([all groups](TESTING.md#running-a-page-under-bun)) |
+| Script tests: pages of JavaScript, run as written under Bun on `libmargen` | 285,357 of 333,697 (85.5%) | How much of the web API works for a program today. Of those that do not pass, 38% need an interface that is not in the C interface yet; in 26% the engine gave another answer; 14% are about geometry (they scroll, need a file that these runs do not load, or get another number); and 12% are animations with another value than the test wants, most of them values that WebKit does not have ([all groups](TESTING.md#running-a-page-under-bun)) |
 
 Together they enroll 32,733 of 41,488 applicable test files (78.9% coverage).
 
