@@ -951,7 +951,7 @@ fn stubs(s: &Scope) -> String {
             let _ = writeln!(o, "    def __len__(self) -> int: ...\n    @overload{ignore}\n    def __getitem__(self, position: int) -> {t}: ...\n    @overload\n    def __getitem__(self, position: slice) -> builtins.list[{t}]: ...\n    def __iter__(self) -> Iterator[{t}]: ...");
         }
         if crate::plan::has_pairs(&name) {
-            o.push_str("    def entries(self) -> builtins.list[tuple[str, str]]:\n        \"\"\"The entries: a name and its value each.\"\"\"\n    def __iter__(self) -> Iterator[tuple[str, str]]: ...\n");
+            o.push_str("    def entries(self) -> builtins.list[tuple[str, str]]:\n        \"\"\"The entries: a name and its value each.\"\"\"\n    async def entries_async(self) -> builtins.list[tuple[str, str]]: ...\n    def __iter__(self) -> Iterator[tuple[str, str]]: ...\n");
         }
         if name == "DOMStringMap" {
             o.push_str("    def __getitem__(self, name: str) -> str: ...\n    def __setitem__(self, name: str, value: str) -> None: ...\n    def __delitem__(self, name: str) -> None: ...\n");
