@@ -25,12 +25,13 @@ const CHANGING = ['cancel', 'finish', 'play', 'pause', 'reverse', 'updatePlaybac
  */
 function install({ advance, prototypeOf, DOMException, reportError }) {
   const known = new WeakMap();   // animation -> its Promises, once a script read one
-  const waiting = new Set();     // the Promises with one that is not settled
+  let waiting = [];              // the Promises with one that is not settled (no Set: a page may break Set.prototype)
   const canceled = () => new DOMException('The operation was aborted.', 'AbortError');
 
   function update(promises, options) {
     promises.update(options);
-    if (promises.waiting) waiting.add(promises); else waiting.delete(promises);
+    if (!promises.waiting) waiting = waiting.filter((one) => one !== promises);
+    else if (!waiting.includes(promises)) waiting.push(promises);
   }
   function updateAll() {
     for (const promises of [...waiting]) update(promises);

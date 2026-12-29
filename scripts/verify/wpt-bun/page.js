@@ -22,8 +22,8 @@
  *  2. `DOMContentLoaded` is dispatched on the document, then `load` on the window. Event handlers (`onclick`), the
  *     window as an event target and `window.event` are JavaScript's, not the engine's: events.js has them.
  *  3. What the engine queues (mutation records, `slotchange`, `toggle`) runs when nothing else is left to run at a moment,
- *     with `margen_window_run_tasks`. On a page with mutation observers or a `slotchange` listener it also runs in a
- *     microtask after a change, as in a browser.
+ *     with `margen_window_run_tasks`, but not before the page's scripts have run. On a page with mutation observers or a
+ *     `slotchange` listener it also runs in a microtask after a change, as in a browser.
  *  4. Timers, `requestAnimationFrame` and `performance.now()` run on a virtual clock that only moves when nothing else
  *     is left to run, so promise tests and timeouts finish at once and in the same order every time. Only a script that
  *     reads `performance.now()` in a loop, to wait, sees it move meanwhile; the frames of that time are left out. Frames
@@ -320,10 +320,13 @@ async function main() {
       reportError(e);
     }
     runningScript = null;
-    await settle();
+    // The page was parsed at once, so what it left waiting (the toggle event of a `<details open>`) may be meant for a
+    // handler that a later script sets. It waits for all of them.
+    await runReactions();
   }
 
   eventLayer.bodyParsed();
+  await settle();
 
   // ---- Loading ends ----------------------------------------------------------------------------------------------
   try {
@@ -420,11 +423,15 @@ async function main() {
    * until neither has anything left.
    */
   async function settle() {
-    reads = 0;
     for (let round = 0; round < 100; round++) {
-      await new Promise((resolve) => realSetImmediate(resolve));
+      await runReactions();
       if (!rt.runTasks()) break;
     }
+  }
+
+  async function runReactions() {
+    reads = 0;
+    await new Promise((resolve) => realSetImmediate(resolve));
   }
 }
 

@@ -48,7 +48,7 @@ GROUPS = {
     301: ("The window's document has WebCore's bare settings: no date, time, colour, month and week inputs", ENGINE, 0.5),
     302: ('`popover="hint"` is switched off', ENGINE, 0.2),
     303: ("`<template shadowrootmode>` in a window's HTML makes no shadow tree", ENGINE, 0.2),
-    304: ("Tasks and rendering updates of the engine: `toggle`, `slotchange`, transient observers, focus on what is hidden", API, 2),
+    304: ("Tasks and rendering updates of the engine: `toggle`, `slotchange`, transient observers, focus on what is hidden", API, 1),
     305: ("Single defects", ENGINE, 2),
     306: ("A click activated more than one element of its path", ENGINE, 1),
     310: ("Event handlers, the window as an event target, `window.event`", LAYER, 0.5),
@@ -56,8 +56,8 @@ GROUPS = {
     312: ("Limits of the layer: lone surrogates, other realms, page variants", LAYER, None),
     321: ("`event.composedPath()`", API, 0.5),
     322: ("`document.someName`", API, 0.5),
-    323: ("Event classes and `createEvent()` for them", API, 1),
-    324: ("`FormData` to read, element reflection of ARIA, `valueAsDate` and other members", API, 2),
+    323: ("Event classes and `createEvent()` for them: `view` and `TouchEvent` are left out", PURPOSE, None),
+    324: ("Single members: `relList` of SVG and MathML elements and `files` of an input are left out", PURPOSE, None),
     330: ("Elements Margen leaves out: media, frames, plug-ins, `<canvas>`, `<marquee>`; the source of scripts", PURPOSE, None),
     331: ("Loading and running: images, style sheets, scripts, cookies, navigation", PURPOSE, None),
     332: ("Needs layout or rendering", LAYOUT, None),
@@ -84,7 +84,18 @@ RULES = [
     (304, r"popover-shadowhost-focus|the-fieldset-element/disabled-003|toggleevent-source", r""),
     (312, r"form-named-items-non-descendant", r"after a lookup => .*property 0"),   # a script that runs while the page is parsed
     (312, r"selection-not-application", r"input\[type=\]"),   # the page with the types in its address
-    (324, r"valueasdate|button-type", r""),
+    (331, r"the-link-element/|document-lastModified", r""),   # when style sheets load, and the address and age of the page
+    (345, r"innerhtml-01", r""),              # refuses to write a tree that is not well-formed XML
+    (345, r"button-type", r""),               # a button with a command has the type "button"
+    (345, r"commandfor-shadow-host", r""),    # a command event stays in its shadow tree
+    (345, r"popover-remove-attribute|popover-events", r""),   # popovers closed while they open: one toggle event each
+    (305, r"event-post-dispatch-listenerless|imperative-slot-api-(cross|disconnected)", r""),
+    (306, r"button-click-submits", r""),
+    (312, r"MutationObserver-xml|parsed-document-origin|Event-constructors", r""),
+    (332, r"mouse-event-retarget|wrapping-transformation|popover-attribute-all", r""),
+    (324, r"valueasdate", r""),
+    (330, r"nameditem", r"(?i)iframe|embed|object|named-property collection|tree order"),   # with <object> elements
+    (330, r"DOMTokenList-coverage", r"^iframe"),
     (330, r"canvas-descendants-focusability", r""),
     (332, r"col-span-limits", r""),
     (334, r"the-input-byte-stream|the-lang-attribute-(003|011)", r""),

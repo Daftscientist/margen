@@ -659,6 +659,7 @@ function load(thunksPath, apiPath) {
       traced.push(put(IN, w, input.kind, value, input.idl, keep));
       w += wordsOf(input.kind);
     }
+    const mayQueue = (observed.length || hearsSlots) && (fn.kind === 'operation' || fn.kind === 'setter') && mayQueueRecords(self, args);
     if (step) { step.id = ++seq; activeCall = step.id; }
     const status = rawCall(name, IN);
     keep.length = 0;
@@ -686,8 +687,9 @@ function load(thunksPath, apiPath) {
       [value, tracedResult] = take(fn.result.startsWith('out-') ? fn.result.slice(4) : fn.result, pools, fn.nullable_list);
     }
     record({ result: tracedResult, status: 0 });
-    if (name === 'margen_mutation_observer_new' || (fn.member === 'addEventListener' && traced[0] === 'slotchange')) hearsMicrotasks = true;
-    else if (hearsMicrotasks && (fn.kind === 'operation' || fn.kind === 'setter')) queueRunTasks();
+    if (name === 'margen_mutation_observer_observe') observed.push(args[0]);
+    else if (fn.member === 'addEventListener' && traced[0] === 'slotchange') hearsSlots = true;
+    if (mayQueue) queueRunTasks();
     return value;
   }
 
@@ -1069,6 +1071,7 @@ function load(thunksPath, apiPath) {
    */
   const formMembers = hidden('margen_html_form_element', ['item', 'namedItem']);
   const documentMembers = hidden('margen_html_document', ['namedItem']);
+  const nodeMembers = { contains: classes.get('margen_node').prototype.contains };   // a page may replace the member
   const NAMED = {
     HTMLCollection: {
       item: (target, name) => target.namedItem(name),
@@ -1108,21 +1111,15 @@ function load(thunksPath, apiPath) {
 
   /**
    * `document.someName`: a form, an image, an object or a frame of that name
-   * (https://html.spec.whatwg.org/multipage/dom.html#dom-document-nameditem). Such a name wins over the document's own members
-   * ([LegacyOverrideBuiltIns]). Asking the engine at every use of a member would slow every page down, so a member is looked up
-   * only if the page's text has its name in a `name` or `id`.
+   * (https://html.spec.whatwg.org/multipage/dom.html#dom-document-nameditem). The document's own members win over such a name.
+   * The standard and WebKit still have it the other way round ([LegacyOverrideBuiltIns]), and the test that is there
+   * (nameditem-no-shadowing.tentative.html) asks for this. It also keeps the engine from being asked at every use of a member.
+   * That is a matter of JavaScript only: a program in another language calls `namedItem()`.
    */
-  const overriding = new Set();
-  function findOverriding(html) {
-    overriding.clear();
-    const { prototype } = classes.get('margen_document');
-    for (const [, name] of html.matchAll(/\b(?:name|id)\s*=\s*["']?([\w-]+)/gi)) if (name in prototype) overriding.add(name);
-  }
   function decorateDocument(object) {
     const NAMED_ELEMENTS = 'embed, form, iframe, img, object';
     const item = (target, key) => typeof key === 'string' && key !== '' ? documentMembers.namedItem.call(target, key) : null;
-    const overridden = (target, key) => overriding.has(key) ? item(target, key) : null;
-    const lookUp = (target, key) => key in target ? overridden(target, key) : item(target, key);
+    const lookUp = (target, key) => key in target ? null : item(target, key);
     const names = (target) => {
       const found = new Set();
       for (const element of classes.get('margen_document').prototype.querySelectorAll.call(target, NAMED_ELEMENTS)) {
@@ -1335,7 +1332,6 @@ function load(thunksPath, apiPath) {
     const status = S.mwt_window_new(IN.bytes, OUT.bytes);
     if (status !== 0) throw exceptionFor(lastError());
     const windowPointer = OUT.getU(0);
-    findOverriding(html);
     const document = wrap(OUT.getU(1), 'margen_document');
     currentDocument = document;
     currentWindow = windowPointer;
@@ -1402,7 +1398,9 @@ function load(thunksPath, apiPath) {
   }
 
   let aroundTasks = (run) => run();   // animations.js runs promise reactions between the listeners here
-  let hearsMicrotasks = false;        // whether the page made a MutationObserver or listens for slotchange
+  const observed = [];                // the nodes the page gave to a MutationObserver
+  let hearsSlots = false;             // whether the page listens for slotchange
+  let askingContains = false;
   let runTasksQueued = false;
 
   /**
@@ -1430,8 +1428,29 @@ function load(thunksPath, apiPath) {
   }
 
   /**
+   * Whether a call on `self` with `args` may give an observer a record: one of them is in an observed tree, or `self` is not a
+   * node (a Range, a class list) and may change any. Asked before the call, which may take the node out of the tree. It says
+   * yes too often, for example for a call that only reads. That does no harm: then nothing waits in the engine.
+   */
+  function mayQueueRecords(self, args) {
+    if (askingContains || isA(self, 'margen_mutation_observer')) return false;
+    if (hearsSlots) return true;
+    const nodes = [self, ...args].filter((value) => isWrapper(value) && isA(value, 'margen_node'));
+    if (!nodes.includes(self)) return true;
+    const outer = tracer;
+    askingContains = true;
+    tracer = null;   // the page did not make these calls
+    try {
+      return observed.some((target) => nodes.some((node) => nodeMembers.contains.call(target, node)));
+    } finally {
+      askingContains = false;
+      tracer = outer;
+    }
+  }
+
+  /**
    * A browser delivers mutation records and slotchange in a microtask, before the promise reactions that come later. So
-   * after a call that may have changed the tree, a microtask here runs the window's tasks.
+   * after a call that may have queued one, a microtask here runs the window's tasks.
    */
   function queueRunTasks() {
     if (runTasksQueued) return;
