@@ -121,7 +121,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 
 | Part | Today |
 |---|---|
-| Document | Works on its own: parse, search, change and write HTML |
+| Document | Done: parse, search, change and write HTML, on its own |
 | Style | Works: selectors, the cascade, computed styles, and animations on a clock your program holds |
 | Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid and columns. A `Window` does not lay out the last three yet, and [some pages stop the program](docs/KNOWN-ISSUES.md) (KI-72) |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
