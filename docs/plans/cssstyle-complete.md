@@ -11,34 +11,35 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 
 ## The Rust API
 
-| Limit | Where it was named | Result |
-|---|---|---|
-| A shadow root cannot be attached, so its style sheets were never tested | README, STUBS "cssstyle: the CSSOM" | **Fixed.** `Element::attach_shadow` of `domtree`'s web API attaches one, and `cssom::style_sheets`, `adopted_style_sheets` and `set_adopted_style_sheets` take it. Tests: `tests/shadow.rs`. The same call on `Node` comes with package `document-crates` |
-| Forced colours, contrast, reduced motion, pointer and hover cannot be set | README, STUBS "cssstyle" | **Fixed.** Fields of `Environment`. Tests: `tests/environment.rs`. The colours of a page in forced colours are replaced by the program that paints ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete") |
-| The listeners of a `MediaQueryList` go when its last handle is dropped | README, STUBS "cssstyle: the CSSOM" | **Fixed.** A listener stays until it is removed or the document is gone. Tests: `tests/conditional.rs` |
-| `computed_typed_value` gives keywords and numbers with a unit; everything else is text | README, STUBS "cssstyle: the CSSOM" and "First pixels" | **Fixed.** Every type of CSS Typed OM level 1: keywords, numbers with a unit, calculations, transforms, images and unparsed values. What stays text (colours, lists, shadows, strings) has no type in the specification: it is a plain `CSSStyleValue`. Tests: `tests/computed.rs` |
-| `matchMedia()` is not a method of the `Window` | STUBS "cssstyle: the CSSOM" | Other owner: `margen-bindgen` and `margen`, which make the window's calls in all five languages |
-| `getComputedStyle()` gives computed values, not used ones (`width: 50%`) | README, STUBS | Other owner: the layout package after `window-treelayout` |
-| Container size queries, anchor positioning, `position-try` | README, STUBS | Other owner: the same layout package |
-| `@import`, `<link>` | README, STUBS | Works since 2026-12-29 in a `Window` with the `Load` engine ([LOADING.md](../LOADING.md)), made by package `loader-2` |
-| `CSSStyleSheet.replace()` | README, STUBS | Other owner: `margen-bindgen`: it returns a promise. `replace_sync` works |
-| Files that style asks for: fonts, background images | README, STUBS | Works since 2026-12-29 in a `Window` with the `Load` engine, made by package `loader-2` |
-| `:hover`, `:active` and the other states of a pointer | README, STUBS | Other owner: `pagerun`, which will have the events |
-| Animations and transitions | README, STUBS | Works since 2026-12-24 through [`animtimeline`](../../crates/animtimeline/README.md); the README said "planned" |
-| Methods on a `Window` and a `Document` | README | Left out: the crate offers free functions, and [`margen`](../../crates/margen/README.md) has the methods ([DECISIONS.md](../DECISIONS.md), "cssstyle: the live CSSOM without a render tree") |
-| Page boxes and pagination when printing | STUBS "cssstyle" | Other owner: `boxlayout` |
-| Style sheets inserted before the style layer is registered are not seen | STUBS "cssstyle" | Left out: `domtree` works without style, and the order is documented at `STYLE_LAYER` |
-| Conversions from style values to paint objects do not link | STUBS "cssstyle" | Other owner: `paintcompose`. Nothing in the crate's API reaches them |
-| An edit makes every element compute its style again | STUBS "cssstyle", "stylecompose" | Other owner: `stylecompose`, whose composer restyles only what changed |
+| Limit | Where it was named | Cause | Result |
+|---|---|---|---|
+| A shadow root cannot be attached, so its style sheets were never tested | README, STUBS "cssstyle: the CSSOM" | The Rust API had no call that attaches one | **Fixed.** `Element::attach_shadow` of `domtree`'s web API attaches one, and `cssom::style_sheets`, `adopted_style_sheets` and `set_adopted_style_sheets` take it. Tests: `tests/shadow.rs`. The same call on `Node` comes with package `document-crates` |
+| Forced colours, contrast, reduced motion, pointer and hover cannot be set | README, STUBS "cssstyle" | The environment without a window answered with fixed values | **Fixed.** Fields of `Environment`. Tests: `tests/environment.rs`. The colours of a page in forced colours are replaced by the program that paints ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete") |
+| The listeners of a `MediaQueryList` go when its last handle is dropped | README, STUBS "cssstyle: the CSSOM" | The document did not hold on to a list that had a listener | **Fixed.** A listener stays until it is removed or the document is gone. Tests: `tests/conditional.rs` |
+| `computed_typed_value` gives keywords and numbers with a unit; everything else is text | README, STUBS "cssstyle: the CSSOM" and "First pixels" | The C interface passed on two of the types | **Fixed.** Every type of CSS Typed OM level 1: keywords, numbers with a unit, calculations, transforms, images and unparsed values. What stays text (colours, lists, shadows, strings) has no type in the specification: it is a plain `CSSStyleValue`. Tests: `tests/computed.rs` |
+| `matchMedia()` is not a method of the `Window` | STUBS "cssstyle: the CSSOM" | The `Window` of the web API does not have the call yet | Other owner: `margen-bindgen` and `margen`, which make the window's calls in all five languages |
+| `getComputedStyle()` gives computed values, not used ones (`width: 50%`) | README, STUBS | A used value comes from the size of a box | Other owner: the layout package after `window-treelayout` |
+| Container size queries, anchor positioning, `position-try` | README, STUBS | They ask for the size and place of a box | Other owner: the same layout package |
+| `@import`, `<link>` | README, STUBS | The crate has no loader of its own | Works since 2026-12-29 in a `Window` with the `Load` engine ([LOADING.md](../LOADING.md)), made by package `loader-2` |
+| `CSSStyleSheet.replace()` | README, STUBS | It returns a promise, which the web API does not have yet | Other owner: `margen-bindgen`. `replace_sync` works |
+| Files that style asks for: fonts, background images | README, STUBS | The crate has no loader of its own | Works since 2026-12-29 in a `Window` with the `Load` engine, made by package `loader-2` |
+| `:hover`, `:active` and the other states of a pointer | README, STUBS | Nothing sends pointer events to the document | Other owner: `pagerun`, which will have the events |
+| Animations and transitions | README, STUBS | They are driven by a clock, which this crate does not have | Works since 2026-12-24 through [`animtimeline`](../../crates/animtimeline/README.md); the README said "planned" |
+| Methods on a `Window` and a `Document` | README | A method belongs to the crate that defines the type, and that is another one | Left out: the crate offers free functions, and [`margen`](../../crates/margen/README.md) has the methods ([DECISIONS.md](../DECISIONS.md), "cssstyle: the live CSSOM without a render tree") |
+| Page boxes and pagination when printing | STUBS "cssstyle" | Pages are made by the layout | Other owner: `boxlayout` |
+| Style sheets inserted before the style layer is registered are not seen | STUBS "cssstyle" | A sheet is handed to style when it is inserted, and before that there is none | Left out: `domtree` works without style, and the order is documented at `STYLE_LAYER` |
+| Conversions from style values to paint objects do not link | STUBS "cssstyle" | They need the painting types, which are in a crate above this one | Other owner: `paintcompose`. Nothing in the crate's API reaches them |
+| An edit makes every element compute its style again | STUBS "cssstyle", "stylecompose" | Without a render tree the driver drops all its styles when the document changes | Other owner: `stylecompose`, whose composer restyles only what changed |
 
 ## The engine code
 
-| Limit | Where it was named | Result |
-|---|---|---|
-| `.foo-*` rules are checked for every element | STUBS "Selectors" | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): it is only about speed, and the bucket would cost every other page |
-| `:has-slotted()` does not restyle | STUBS "Selectors" | **Fixed**: it does; there was no test. Tests: `tests/shadow.rs`. That a slot with only an empty slot matches is `domtree`'s (`SelectorChecker.cpp`), package `document-crates` |
-| `:visited` inside `:is()` in the prelude of `@scope` never matches | STUBS "Selectors" | **Fixed.** Tests: `tests/style.rs` |
-| A script test about `2ch`, one about invalid registered values, and the font unit cycles | KNOWN-ISSUES KI-19, KI-22, KI-24 | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): KI-19 wants a font that is not among the test fonts, KI-22 an older specification, and KI-24 fractions that a font does not keep |
+| Limit | Where it was named | Cause | Result |
+|---|---|---|---|
+| `.foo-*` rules are checked for every element | STUBS "Selectors" | The lists of rules are looked up by one whole name, and a prefix matches many | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): it is only about speed, and the bucket would cost every other page |
+| `:has-slotted()` does not restyle | STUBS "Selectors" | A note that was no longer true | **Fixed**: it does; there was no test. Tests: `tests/shadow.rs`. That a slot with only an empty slot matches is `domtree`'s (`SelectorChecker.cpp`), package `document-crates` |
+| `:visited` inside `:is()` in the prelude of `@scope` never matches | STUBS "Selectors" | The start of a scope was matched for one state of the link only | **Fixed.** Tests: `tests/style.rs` |
+| `background-position-x` and `-y` with only `x-start`, `x-end`, `y-start` or `y-end` compute to 0% or 100% | STUBS "cssstyle: overflow: clip next to a scrolling axis" | The keyword becomes a side of the box when the style is computed | **Left out** ([DECISIONS.md](../DECISIONS.md), 2026-12-22 "overflow: clip stays clip next to a scrolling axis"): four tests want the keyword kept when it is alone, and the same file wants it resolved in a list |
+| A script test about `2ch`, one about invalid registered values, and the font unit cycles | KNOWN-ISSUES KI-19, KI-22, KI-24 | A missing font, tests of an older specification, and rounding in fonts | **Left out** ([DECISIONS.md](../DECISIONS.md), "cssstyle is complete"): KI-19 wants a font that is not among the test fonts, KI-22 an older specification, and KI-24 fractions that a font does not keep |
 
 ## The script tests
 
@@ -47,10 +48,10 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | | Before | Now |
 |---|---|---|
 | Failing tests of the style directories | 6,998 | 6,740 |
-| Passing script tests of the expected results, of 324,048 | 260,955 | 261,270 |
+| Passing script tests, of 324,048 (Engine run) | 260,955 | 261,270 |
 | Passing engine tests, of 35,268 | 33,033 | 33,045 |
 
-"Before" is main without this package: c5fb2eeaa for the first row and 355b0d3bb for the others. 315 script tests and 12 engine tests were gained, and none was lost (Engine run 52455703464). The other checks of the run passed too: 18 plumbing programs, 29 feature tests, and the LayoutTests without a regression. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface, frames, or a test runner that loads the files of these pages; 43 tests are left out by decision (group 454).
+"Before" is main without this package: c5fb2eeaa for the first row and 355b0d3bb for the others. 315 script tests and 12 engine tests were gained, and none was lost (Engine run 52455703464). `tests/wpt/baseline.tsv` has the 12. The expected results in `tests/wpt/script/` and the badge in the README still say 260,955: they are taken over from the run together with `tests/wpt/script-causes.tsv` when this is merged. The other checks of the run passed too: 18 plumbing programs, 29 feature tests, and the LayoutTests without a regression. The groups that `cssstyle` alone could fix (440 to 442, 445, 448, 450 and 453) have no failing test left. What remains needs the layout, the parser, the C interface, frames, or a test runner that loads the files of these pages; 43 tests are left out by decision (group 454).
 
 The tests in the `parsing/` directories and in `cssom` are sorted by package `document-crates`, in `gaps/script-css-parsing.md`. Its group 421 is about computed values:
 
@@ -88,4 +89,5 @@ The reference tests compare two pictures. In "CSS cascade, values and syntax" 62
 | `css-color/deprecated-sameas-002` | `ActiveCaption` is the text colour, as WebKit has it, and a check of the engine holds it there | Other owner: the engine's checks (`webkit/Source/Margen`) |
 | `list-style-computed` (4), `animation-range-shorthand` (1), and `text-decoration` in `web-animations/` (7), of [group 20](gaps/css-serialization-details.md) | Computed shorthands with their initial values, `normal` after a named range, and `currentcolor` that an animation turned into a colour | **Fixed**. Tests: `tests/computed.rs` |
 | `mask` in `web-animations/` (7), same group | The whole engine writes every value of a computed `mask` | Other owner: the engine's checks (`webkit/Source/Margen/g4_p5_plumbing.cpp`), which ask for the long text. The crate writes the short one |
+| `filter: hue-rotate()` from `deg` to `rad` (1), same group | An interpolated angle is written with too many digits | Other owner: `cssparse`, which writes numbers as text |
 | The rest: `ch` and `ic` units, scroll bars, SVG images | Fonts, layout and images | Other owner: `textshape`, `boxlayout`, `svgdom` |
