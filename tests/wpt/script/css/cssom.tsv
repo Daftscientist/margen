@@ -515,8 +515,7 @@ style-global-variable.html	1/1	BQiK
 style-set-cssText.html	3/3	7KuxSPEmdCyJ
 style-set-custom-property-priority.html	3/3	ADREaxsbdl9M
 style-set-custom-property.html	1/1	bXHP
-style-set-property.html	20/21	0e402UN_3RnN5T_I6bZABk4cCjlUNg9CNh6GYw1Jbe4Xc4vEe84MfZPlnUscoW18pLGdpeHqwztuzqIh
-	F	set toString() returning…tom property~MwyN
+style-set-property.html	21/21	0e402UN_3RnN5T_I6bZABk4cCjlUMwyNNg9CNh6GYw1Jbe4Xc4vEe84MfZPlnUscoW18pLGdpeHqwztuzqIh
 style-sheet-interfaces-001.html	5/7	1N4dH2f7RI5EjY0TuX3C
 	F	StyleSheet_property_values
 	F	sheet_property
@@ -526,8 +525,7 @@ stylesheet-title.html	2/2	_cqDc_R3
 stylesheets-in-non-rendered-document.html	2/3	-MZ10sxp
 	F	A DOMParser document exp… parsed with~Lb28
 system-color-inherit.html	2/2	YffGfPvF
-system-color-lowercase.html	3/4	CG0LgCiTz0r8
-	F	Sanity check
+system-color-lowercase.html	4/4	CG0LaxsbgCiTz0r8
 ttwf-cssom-doc-ext-load-count.html	0/4	47DE9J5UIKOUp0zb
 ttwf-cssom-doc-ext-load-tree-order.html	1/6	ZM2e
 	F	styleSheets item 0 title must be alpha

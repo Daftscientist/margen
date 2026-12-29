@@ -1290,35 +1290,11 @@ parsing/clip-valid.html	3/3	FrdWjsm-nZJb
 parsing/mask-composite-computed.html	4/4	5DUY61p87tsEuz6u
 parsing/mask-composite-invalid.html	14/14	1jTJ6zYn9gm-BRKrCgUCKo6rPNNnTL5jY9C4aQaTcLfQjoXJk7PFn-Um
 parsing/mask-composite-valid.html	5/5	9fD8LQWcSID4lDiMr2OQ
-parsing/mask-computed.html	3/32	GDAfTfLml0P-
-	F	Property mask value 'alpha'
-	F	Property mask value 'border-box no-clip'
-	F	Property mask value 'bor…content-box'~J7y7
-	F	Property mask value 'content-box'
-	F	Property mask value 'con…content-box'~sTOg
-	F	Property mask value 'con…g * 4 / 5))'~RsyL
-	F	Property mask value 'con…turn, white'~zaGI
+parsing/mask-computed.html	27/32	1Vj51j8O2trM4Ofe97tGCg0QCicLGDAfHLHrIiuKJ7y7LwosPTo7RsyLS12wSbGXTcr9TfLmWd-wbKrphb39l0P-omNJpyVqsTOgwfDdzaGI
 	F	Property mask value 'int…) luminance'~sy3U
 	F	Property mask value 'int…) luminance'~uO2U
-	F	Property mask value 'lin… red, blue)'~CicL
 	F	Property mask value 'lin… stroke-box'~iBJh
-	F	Property mask value 'lin…(0, 0, 255)'~S12w
-	F	Property mask value 'lin…) luminance'~4Ofe
-	F	Property mask value 'lin…padding-box'~Lwos
-	F	Property mask value 'lin…ue) 1px 2px'~bKrp
-	F	Property mask value 'lin…ue) exclude'~1j8O
-	F	Property mask value 'no-clip'
-	F	Property mask value 'none alpha'
-	F	Property mask value 'rad…0, 0, 255))'~IiuK
-	F	Property mask value 'rad…0, 0, 255))'~PTo7
-	F	Property mask value 'repeat-y'
-	F	Property mask value 'subtract'
 	F	Property mask value 'url…") fill-box'~gg0z
-	F	Property mask value 'url…) intersect'~hb39
-	F	Property mask value 'url….com/") add'~SbGX
-	F	Property mask value 'url…mple.com/")'~pyVq
-	F	Property mask value 'url…om/") alpha'~Wd-w
-	F	Property mask value 'url…x / contain'~1Vj5
 	F	Property mask value 'view-box'
 parsing/mask-image-computed.html	47/47	-Sn-0bM358YL5UgF5sKD69ST7aLC96Su9l7j9zNOBXO2CISjEChCImt8KPovLYg4MPRwMvr-N0pkNMXhNounOfp4P_tqR6IURjOwS415UJwBWBGMXmmkZPQuauA-c1ssc5PrcZmUdakghGTkhKBbjOgil-ixlEOfoM6mp8M3sRc6txl6usS1w-_5xu9r
 parsing/mask-invalid.html	45/45	1Vwh3MHo3eUE3qc_4PAZ4Rr05F7y5sJCAKnuCNLgCsU8ECelEN4dEt25FBgDHG92HRQpITwLLz3rNt5gPWitPdvyQihjU33AVROUWTg1WuRoaf1LbAlScnx-eLI2f6e2fX14gI9chhzliX2Fk6XBkWnglMYyq24ku5DAwDuIyTiFygqGzo0m

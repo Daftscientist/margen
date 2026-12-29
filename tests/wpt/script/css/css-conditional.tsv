@@ -307,11 +307,7 @@ container-queries/query-evaluation-style.html	91/91
 	+	yMBqke5
 	+	zOIMROr
 container-queries/query-evaluation.html	38/38	0aCQ35dW4Fux4rOY5KpA5Ku16_zr7Esw7LOaAwLMBWSjCPoXGsDQIFzsJKgpK1fgN09QPPTLPtmMShXwUwmmYPKJcO44dJothG_cj-d5mFdwntL_p5l-ptbGqUPnr4AUrM2UwHwNwX4ownevymbwzmx3
-container-queries/query-style-color-powerless.html	5/9	Cl2MJuYcOCZFRZFHrHQH
-	F	lch() hues are powerless…on of 0.0015~0q12
-	F	lch() hues are powerless…on of 0.0015~mnUx
-	F	oklch() hues are powerle… of 0.000004~vqT_
-	F	oklch() hues are powerle…roma is zero~Luga
+container-queries/query-style-color-powerless.html	9/9	0q12Cl2MJuYcLugaOCZFRZFHmnUxrHQHvqT_
 container-queries/reattach-container-with-dirty-child.html	2/2	2yGyvFB2
 container-queries/registered-color-style-queries.html	2/2	GDKldnu0
 container-queries/scroll-state/container-type-scroll-state-computed.html	0/3	0QOB3zWupMyw
@@ -354,22 +350,14 @@ container-queries/style-query-guaranteed-invalid.tentative.html	1/1	CmXr
 container-queries/style-query-no-cycle.html	1/1	ZnD7
 container-queries/style-query-registered-custom-em-change.html	2/2	-p5vrlnl
 container-queries/style-query-registered-custom-invalid.tentative.html	1/1	eMQq
-container-queries/style-query-registered-custom-rem-change.html	1/2	saAO
-	F	Changing the :root font-…ate to 100px~bFaa
+container-queries/style-query-registered-custom-rem-change.html	2/2	bFaasaAO
 container-queries/style-query-registered-custom-removed-initial.html	2/2	57nz5tbD
-container-queries/style-query-registered-custom-root-relative-units-change.html	2/4	ClfZjYuF
-	F	rem in container style q… size change~V5TR
-	F	rlh in container style q…eight change~Fx8I
+container-queries/style-query-registered-custom-root-relative-units-change.html	4/4	ClfZFx8IV5TRjYuF
 container-queries/style-query-unset-on-root.html	1/1	HtxF
 container-queries/style-query-with-container-name-custom-change.html	3/3	M65lSi0y_cVX
 container-queries/style-query-with-unknown-width.html	1/1	ROnW
-container-queries/style-range-dynamic.html	1/7	ywMs
+container-queries/style-range-dynamic.html	6/7	CO0xD4nrKLkJMeqLht7OywMs
 	F	After changing container…llLineHeight~D9NZ
-	F	After increasing container line-height
-	F	After increasing contain…-size for em~CO0x
-	F	After increasing contain…size for lh1~MeqL
-	F	After increasing root font-size
-	F	After increasing root line-height
 container-queries/style-range-var-in-function-change.html	3/3	8kFlqY_pwYgK
 container-queries/svg-foreignobject-child-container.html	1/1	HgSe
 container-queries/svg-root-size-container.html	2/2	5mOyQE8q

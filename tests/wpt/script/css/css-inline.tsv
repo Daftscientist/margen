@@ -140,14 +140,10 @@ parsing/dominant-baseline-invalid.html	4/4	nDU0uLmZwpBSyshv
 parsing/dominant-baseline-valid.html	7/9	2vWAEhuVQ_xBYruTgcTOhNG3wfXt
 	F	e.style['dominant-baseli…operty value~fVyZ
 	F	e.style['dominant-baseli…operty value~n8g_
-parsing/line-height-computed.html	13/15	Nb7-R3mHVRKM_izO_lC7fT_Ej4bGl3BZnA9Lp4JyqvaHrW9FxM6r
-	F	Property line-height value '0.5%'
-	F	Property line-height value '137.5%'
+parsing/line-height-computed.html	15/15	1Sg7Nb7-R3mHRViDVRKM_izO_lC7fT_Ej4bGl3BZnA9Lp4JyqvaHrW9FxM6r
 parsing/line-height-invalid.html	8/8	6065EJKEJ9uOJvP-UnzVdGoFlaqSnoXD
 parsing/line-height-valid.html	8/8	3inHGo0hKJRaNezYS3mVYCQYf4lBhaGF
-parsing/vertical-align-computed.html	12/23	AJy9FSdQLniPMq6yVhQrXYErcLufi04joD94srPEufYaxM2g
-	F	Property vertical-align value '0'
-	F	Property vertical-align value '0px'
+parsing/vertical-align-computed.html	14/23	1b1XAJy9FSdQLniPMq6yVhQrXYErcLufhHMDi04joD94srPEufYaxM2g
 	F	Property vertical-align value 'alphabetic'
 	F	Property vertical-align value 'baseline 0'
 	F	Property vertical-align value 'center'

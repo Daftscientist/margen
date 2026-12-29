@@ -245,7 +245,7 @@ presentational-hints-rollback.html	4/16	arPIaukMbdcFbkkQ
 revert-layer-008.html	1/1	csiq
 revert-rule-basic.html	4/4	4Bv_8nhQRKj9uUDt
 revert-rule-custom-property.html	1/1	l8Ez
-revert-rule-cycle.tentative.html	0/2	EF43Re5U
+revert-rule-cycle.tentative.html	2/2	EF43Re5U
 revert-rule-important.html	3/3	56ildR5cqFLi
 revert-rule-layer.html	2/2	chZogJ8V
 revert-rule-revert-layer.html	5/5	Fmc3OhHbSIXrdKyfs5QL
@@ -263,9 +263,7 @@ scope-container.html	1/1	p4Yr
 scope-cssom.html	13/13	5jDC7KMk984sHporMWMjMnhjMocINeA3QkUBbxCodhLrlQwnvBro
 scope-declarations.html	5/5	0WKg1Nsa1kMRZ5VeZMvS
 scope-deep.html	1/1	h3JD
-scope-evaluation.html	24/26	3ugm6YyaBV3rDJnSEmTlGgEHH3E4NT9lOIh1P98WQHfAWG6nYgHUf2E8fYWfh8AelKG8lQsIm1M4mfafp58qqj5TuluQx3dB
-	F	Nested scopes, :has(:sco…rom-selector~fLZw
-	F	Nested scopes, inner sco… outer scope~GHd7
+scope-evaluation.html	26/26	3ugm6YyaBV3rDJnSEmTlGHd7GgEHH3E4NT9lOIh1P98WQHfAWG6nYgHUf2E8fLZwfYWfh8AelKG8lQsIm1M4mfafp58qqj5TuluQx3dB
 scope-focus.html	0/4	1dNb6_EjBXdZncUi
 scope-hover.html	0/4	0QITLzrIZ-K7orh6
 scope-implicit-constructed-document.html	2/14	NicRcGQf
@@ -296,10 +294,7 @@ scope-import-scope-end.html	1/2	TkyL
 scope-import-scope-pseudo.html	0/1	2iLc
 scope-import-scope-start.html	1/2	pJUQ
 	F	Scope-imported rule applies within scope
-scope-insert-rule.html	2/5	7tognlu9
-	F	Inserted implicit @scope…d be removed~wZQ-
-	F	Inserting an implicit @s…e owner node~3Q5k
-	F	Inserting an implicit @s…rouping rule~5FAc
+scope-insert-rule.html	5/5	3Q5k5FAc7tognlu9wZQ-
 scope-invalidation.html	31/31	0KmL0bML1nk17hMd9qesAWDMDFMkGz8mHwMMKFCGLIJvOx3QQRxPRPB6RzDTSrsXStKFYgHU_KeMdjl8ezaqf06GgTfPnSTcp2DFqpRrsRiPvLtXwr_mx7NUxGpr
 scope-layer.html	1/1	31O3
 scope-media.html	1/1	F1i8
@@ -315,6 +310,5 @@ scope-starting-style.html	1/1	IK2p
 scope-style-sharing-001.html	13/13	2cj_2jpn88AtMvkXN3pmRA7aS5iicmw9evOCnNsZrR3Ny63WzL-7
 scope-style-sharing-002.html	17/17	-sZY00gp4oRc94soBsSAIJ_oLmdCOHEuSAJgUCatX3-bbVAtbiMle0VGgTv6t1GZxmnl
 scope-supports.html	1/1	D4UL
-scope-visited-cssom.html	15/16	-Yat-mTF9M_WAMJYBPZ7DrJBIj6PPwyZSC8fVA1IZIV7ZofvbuLDeFDvxy9v
-	F	:visited as scoping limit
+scope-visited-cssom.html	16/16	-Yat-mTF9BZC9M_WAMJYBPZ7DrJBIj6PPwyZSC8fVA1IZIV7ZofvbuLDeFDvxy9v
 unset-value-storage.html	1/1	KNJb

@@ -96,15 +96,7 @@ parsing/getComputedStyle-scroll-button.html	1/5	U1dR
 	F	inline-start and left ma…rizontal LTR~tTcB
 parsing/scroll-buttons-invalid.html	8/8	AG7lHrf9L6ujTkU8syedtmFotq0Ex9TH
 parsing/scroll-buttons-valid.html	0/37	-N4H-aGE25Xm2hO236QV3ti35WQ89iciAu6DB2RQCFZtCgwQE8zROqLbOruWP1rNR-UhS7UHSUzPT73uT7DlT7d6YVIJZOBZbb9ucccUegcgi64Bkr2tmKZnpcz0qTBDsFjmuNGQy3OVya6Jz484
-parsing/webkit-box-computed.html	22/30	1fOj5YPB5bnhBhe2FaWTIsPXKZc1N-ZmNEVOObyYQ4a_QK0PSUM9UE78ZwxR_y8Hi_Y9pIYQqrNpriJzrxVky6nW
-	F	display: -webkit-box; -w…clamp: auto;~QJmR
-	F	display: -webkit-box; -w…ne-clamp: 2;~9znF
-	F	display: -webkit-box; -w…ne-clamp: 3;~jwC6
-	F	display: -webkit-box; -w…ue: discard;~Z9Du
-	F	display: -webkit-inline-…clamp: auto;~OQbX
-	F	display: -webkit-inline-…ne-clamp: 2;~vo6E
-	F	display: -webkit-inline-…ne-clamp: 3;~P7n2
-	F	display: -webkit-inline-…ue: discard;~Wa6I
+parsing/webkit-box-computed.html	30/30	1fOj5YPB5bnh9znFBhe2FaWTIsPXKZc1N-ZmNEVOOQbXObyYP7n2Q4a_QJmRQK0PSUM9UE78Wa6IZ9DuZwxR_y8Hi_Y9jwC6pIYQqrNpriJzrxVkvo6Ey6nW
 resizer-no-size-change.tentative.html	0/1	v09p
 resizer-transform.tentative.html	0/1	mcHe
 scroll-axis-lock-dynamic-change.html	0/2	-NV8JC9L

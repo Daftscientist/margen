@@ -12,13 +12,49 @@ chrome-486467574.html	1/1	jjyI
 events-on-after-before-marker.tentative.html	0/4	B_H_DNGzDRTZRyC5
 events-on-pseudo-element-shadow-dom.html	0/6	7reP8fVEIGcEL19BkTMupyJ5
 file-selector-button-inherit.html	1/1	SIYW
-first-letter-allowed-properties.html	42/45	1Bx_1YbU2RGx2z3B32X44ne-5U1b9vBIC--tCJoRGT01Gh0GH81vHycRLbfOM40aMIesMOurP2coQ_aYRjebUDbmWm9FXDe2XiEWaiTUdykEhdWvjMmijphcmd1wnpXOnpwkovRupb7ypdMqqZvcuuIIxa82xo6Iz73Kze7r
-	F	position should not be a…do elements.~NpGk
-	F	transition should not be…do elements.~-Pyi
-	F	wordBreak should not be …do elements.~Aqrd
+first-letter-allowed-properties.html	45/45	-Pyi1Bx_1YbU2RGx2z3B32X44ne-5U1b9vBIAqrdC--tCJoRGT01Gh0GH81vHycRLbfOM40aMIesMOurNpGkP2coQ_aYRjebUDbmWm9FXDe2XiEWaiTUdykEhdWvjMmijphcmd1wnpXOnpwkovRupb7ypdMqqZvcuuIIxa82xo6Iz73Kze7r
 first-letter-animate.html	3/3	2IL-enECjs3s
 first-letter-punctuation-and-space.html	43/43	-mMW-qtp0CAT1MM85SEH6MV88R758gQ68sLH9GrmAxmYBSj_DKCaDd7BEMpwFkMkHWxdMKxCRKI_SS8MVXhvVr0saO90alv7bZytc-mCdJVAgcCKhAMphU3ikedpkgdmlfNHltRMmIAYnZpiovxHsLTytaO7w4THxfoRzGhdzrt0
-first-line-allowed-properties.html	57/139	1GYe2elo6ZRf70WR8p6b90k3BBjtCRqXDBLZDdbmJr9IJtmLJubdKPfhKTJRO-adOehmOnPjP47lSX1KSyw6VCoAXavSXmwHYb_oZ2tp_grNaS8janwlbKHfc0kIciDxdxXye8cFjJx7lgK4lj-0lm1Ym4bRm5mwmXthmaKBnHTvncRTno7ApavZqOCuqg56qnBrtew5tg7SuVKVvzW3xl3SyIxLyTIqyo4H
+first-line-allowed-properties.html	65/139	
+	+	1GYe
+	+	2elo
+	+	6ZRf
+	+	70WR
+	+	8p6b
+	+	9-h30k3
+	+	BBjt
+	+	CRqX
+	+	DBLZdbm
+	+	HfTX
+	+	JIa5r9ItmLubd
+	+	KPfhTJR
+	+	O-adehmnPj
+	+	P47l
+	+	SX1Kyw6
+	+	VCoA
+	+	X7TKavSh16mwH
+	+	Yb_o
+	+	Z2tp
+	+	_grN
+	+	aS8jnwl
+	+	bKHf
+	+	c0kIiDx
+	+	dxXy
+	+	e8cF
+	+	jJx7
+	+	lgK4j-0m1Y
+	+	m4bR5mwXthaKB
+	+	nHTvcRTo7A
+	+	oiDW
+	+	pavZ
+	+	qOCug56nBr
+	+	tew5g7S
+	+	uVKV
+	+	vzW3
+	+	wrZk
+	+	xl3S
+	+	yIxLTIqo4H
+	+	zOc-
 	F	animationComposition sho…isplay:flex)~v0pe
 	F	animationComposition sho…play:inline)~2ZqD
 	F	animationDelay should be…isplay:flex)~f3ev
@@ -55,9 +91,6 @@ first-line-allowed-properties.html	57/139	1GYe2elo6ZRf70WR8p6b90k3BBjtCRqXDBLZDd
 	F	backgroundRepeat should …play:inline)~n5H2
 	F	backgroundSize should be…isplay:flex)~qOGG
 	F	backgroundSize should be…play:inline)~d16m
-	F	border should not be app…splay:block)~zOc-
-	F	borderImage should not b…splay:block)~wrZk
-	F	borderRadius should not …splay:block)~HfTX
 	F	color should be applied …isplay:flex)~fA9y
 	F	color should be applied …play:inline)~Y98d
 	F	fontFamily should be app…isplay:flex)~_5a6
@@ -80,11 +113,8 @@ first-line-allowed-properties.html	57/139	1GYe2elo6ZRf70WR8p6b90k3BBjtCRqXDBLZDd
 	F	fontWeight should be app…play:inline)~AC1X
 	F	letterSpacing should be …isplay:flex)~bQec
 	F	letterSpacing should be …play:inline)~LMGL
-	F	margin should not be app…splay:block)~Xh16
 	F	opacity should be applie…isplay:flex)~ZyQ5
 	F	opacity should be applie…play:inline)~hEJT
-	F	padding should not be ap…splay:block)~JIa5
-	F	position should not be a…splay:block)~X7TK
 	F	textDecoration should be…isplay:flex)~krwp
 	F	textDecoration should be…play:inline)~KuZR
 	F	textJustify should be ap…isplay:flex)~4nPk
@@ -95,10 +125,8 @@ first-line-allowed-properties.html	57/139	1GYe2elo6ZRf70WR8p6b90k3BBjtCRqXDBLZDd
 	F	textTransform should be …play:inline)~HvtL
 	F	textUnderlinePosition sh…isplay:flex)~Fstu
 	F	textUnderlinePosition sh…play:inline)~0Sv3
-	F	transition should not be…splay:block)~9-h3
 	F	verticalAlign should be …isplay:flex)~p9zm
 	F	verticalAlign should be …play:inline)~WmZ_
-	F	wordBreak should not be …splay:block)~oiDW
 	F	wordSpacing should be ap…isplay:flex)~6rYJ
 	F	wordSpacing should be ap…play:inline)~H9V2
 first-line-animate.html	3/3	2IL-enECjs3s
@@ -106,9 +134,10 @@ first-line-first-letter-insert-crash.html	1/1	aRcR
 highlight-cascade/highlight-cascade-010.html	1/1	DRjK
 highlight-cascade/highlight-cascade-currentcolor-color-mix.html	1/2	eeBQ
 	F	currentcolor in a color-…'s own color~bSg4
-highlight-cascade/highlight-cascade-parent-style-change.html	0/1	xfaO
-highlight-cascade/highlight-cascade-shadow-boundary.html	0/2	dH-At9I7
-highlight-cascade/highlight-currentcolor-computed-inheritance.html	0/6	K2-FL3vILUi7jcAvjnjXwKqq
+highlight-cascade/highlight-cascade-parent-style-change.html	1/1	xfaO
+highlight-cascade/highlight-cascade-shadow-boundary.html	2/2	dH-At9I7
+highlight-cascade/highlight-currentcolor-computed-inheritance.html	5/6	K2-FL3vILUi7jcAvwKqq
+	F	getComputedStyle() for ::search-text
 highlight-cascade/highlight-currentcolor-computed-visited.html	10/12	5pb2DVsoGlUOLvJ4UDxqaPSpl02usZM6x-XEzl0n
 	F	getComputedStyle() for :… at #target1~UND8
 	F	getComputedStyle() for :… at #target2~BoiT
@@ -118,7 +147,9 @@ highlight-cascade/highlight-currentcolor-computed.html	10/12	5pb2DVsoGlUOLvJ4UDx
 highlight-cascade/highlight-pseudos-computed-search-text.tentative.html	7/8	3lHg8CsfCUA4KVrToN0JusOdz4a0
 	F	getComputedStyle() for ::search-text
 highlight-cascade/highlight-pseudos-computed.html	41/41	-EOx-pY_1cEG3nPs48Hf6eRg7x1y9Im29zDqASx9ArF4EHiJFmEbGDH7I2EOIwwaJ8DKK2-FL3vILUi7MMgGNApFNLGhOqZxPwpAUW4jVZxVYMbKaA5HblpAeJSnfnZFhFW6hbzGjcAvlRBRlXRcmZuLq9a9vAJmwKqq
-highlight-cascade/highlight-pseudos-inheritance-computed-001.html	0/12	0lNfDW6XHyDrJvrmMjzVRg6_UT6aitUejVvrkL2PtPEYz38p
+highlight-cascade/highlight-pseudos-inheritance-computed-001.html	10/12	0lNfHyDrJvrmRg6_UT6aitUejVvrkL2PtPEYz38p
+	F	getComputedStyle() for :…t at #child1~MjzV
+	F	getComputedStyle() for :…t at #child2~DW6X
 highlight-cascade/highlight-pseudos-visited-computed-001.html	10/12	5pb2DVsoGlUOLvJ4UDxqaPSpl02usZM6x-XEzl0n
 	F	getComputedStyle() for :… at #target1~UND8
 	F	getComputedStyle() for :… at #target2~BoiT
