@@ -220,8 +220,9 @@ static EvaluationResult evaluateDynamicRange(const Feature& feature, const Featu
 
 static EvaluationResult evaluateForcedColors(const Feature& feature, const FeatureEvaluationContext& context)
 {
-    auto valueFunction = [](auto&) {
-        return MatchingIdentifiers { CSSValueNone };
+    auto valueFunction = [](auto& context) {
+        auto* viewport = Style::standaloneViewportOf(context.document.get());
+        return MatchingIdentifiers { viewport && viewport->forcedColors ? CSSValueActive : CSSValueNone };
     };
     auto valueIDs = valueFunction(context);
     for (auto valueID : valueIDs) {
@@ -361,6 +362,20 @@ static EvaluationResult evaluatePointer(const Feature& feature, const FeatureEva
 static EvaluationResult evaluatePrefersContrast(const Feature& feature, const FeatureEvaluationContext& context)
 {
     auto valueFunction = [](auto& context) {
+        // A document without a host has its own answer. Forced colours without a wish for more or less contrast are
+        // `custom` (Media Queries 5, `prefers-contrast`).
+        if (auto* viewport = Style::standaloneViewportOf(context.document.get())) {
+            switch (viewport->contrast) {
+            case Style::StandaloneContrast::NoPreference:
+                return MatchingIdentifiers { viewport->forcedColors ? CSSValueCustom : CSSValueNoPreference };
+            case Style::StandaloneContrast::More:
+                return MatchingIdentifiers { CSSValueMore };
+            case Style::StandaloneContrast::Less:
+                return MatchingIdentifiers { CSSValueLess };
+            }
+            RELEASE_ASSERT_NOT_REACHED();
+        }
+
         InterfaceContrastPreference userPreferredContrast = [&] {
             switch (context.document->settings().forcedPrefersContrastAccessibilityValue()) {
             case ForcedAccessibilityValue::On:
@@ -412,6 +427,8 @@ static EvaluationResult evaluatePrefersReducedMotion(const Feature& feature, con
 {
     auto valueFunction = [](auto& context) {
         bool userPrefersReducedMotion = [&] {
+            if (auto* viewport = Style::standaloneViewportOf(context.document.get()))
+                return viewport->prefersReducedMotion;
             switch (context.document->settings().forcedPrefersReducedMotionAccessibilityValue()) {
             case ForcedAccessibilityValue::On:
                 return true;

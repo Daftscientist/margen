@@ -112,6 +112,25 @@ fn adopted_sheets_cascade_in_the_order_given() {
 }
 
 #[test]
+fn layers_of_adopted_sheets_follow_the_sheets() {
+    let doc = document("<!DOCTYPE html><p id=p>text</p>");
+    let p = element(&doc, "#p");
+    // The layer statement of the first text does not outlive it.
+    let sheet = constructed(&doc, "@layer second, first; @layer second { p { color: green } } @layer first { p { color: red } }");
+    set_adopted_style_sheets(&doc.node(), &[sheet.clone()]).unwrap();
+    assert_eq!(value(&p, "color"), RED);
+    sheet.replace_sync("@layer first { p { color: red } } @layer second { p { color: green } }").unwrap();
+    assert_eq!(value(&p, "color"), GREEN);
+
+    // A sheet that is adopted twice counts where it is last.
+    let (a, b) = (constructed(&doc, "@layer { p { color: green } }"), constructed(&doc, "@layer { p { color: red } }"));
+    set_adopted_style_sheets(&doc.node(), &[a.clone(), b.clone()]).unwrap();
+    assert_eq!(value(&p, "color"), RED);
+    set_adopted_style_sheets(&doc.node(), &[a.clone(), b, a]).unwrap();
+    assert_eq!(value(&p, "color"), GREEN);
+}
+
+#[test]
 fn constructed_sheet_options_are_honoured() {
     let doc = document("<!DOCTYPE html><p id=p>text</p>");
     let p = element(&doc, "#p");

@@ -94,7 +94,8 @@ ComputedStyleHandle RendererFreeDocumentUpdateDriver::styleForElementIgnoringPen
     auto elementStyle = customStyle ? WTF::move(*customStyle) : resolver->styleForElement(element, resolutionContext);
     if (pseudoElementIdentifier) {
         auto type = pseudoElementIdentifier->type;
-        if ((type == PseudoElementType::FirstLetter || type == PseudoElementType::FirstLine) && elementStyle.style && !Style::supportsFirstLineAndLetterPseudoElement(*elementStyle.style))
+        // ::first-line has no box to depend on: its computed style is there also where the element has no first line.
+        if (type == PseudoElementType::FirstLetter && elementStyle.style && !Style::supportsFirstLineAndLetterPseudoElement(*elementStyle.style))
             return { };
 
         auto style = resolver->styleForPseudoElement(element, { *pseudoElementIdentifier }, resolutionContext);

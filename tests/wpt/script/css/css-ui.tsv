@@ -1,11 +1,23 @@
 # Expected results of the script tests in css/css-ui/ (scripts/verify/wpt_script_baseline.py has the format).
 accent-color-computed.html	7/7	8kqJAvuzEMSDKYECKxa4Opf1Rvbr
-accent-color-keyword-animation.html	0/12	0rTR7I1dDRMqERszEU2jGP1JIlllMCyqNhZBRGUxh70xuNM2
-accent-color-keyword-cyclic.html	0/4	-CgRJFVrmySOu073
-accent-color-keyword-resolution.html	0/6	-KyVGG0iQBF-gFXpkALMrI_Y
+accent-color-keyword-animation.html	1/12	Illl
+	F	Animated AccentColor upd…olor changes~ERsz
+	F	Animated AccentColorText…olor changes~7I1d
+	F	Animated alpha(from Acce…olor changes~h70x
+	F	Animated boxShadow with …olor changes~EU2j
+	F	Animated boxShadow with …olor changes~GP1J
+	F	Animated color-mix(in sr…olor changes~0rTR
+	F	Animated contrast-color(…olor changes~MCyq
+	F	Animated filter with Acc…olor changes~RGUx
+	F	Animated filter with lig…olor changes~uNM2
+	F	Animated light-dark(Acce…olor changes~DRMq
+	F	Animated rgb(from Accent…olor changes~NhZB
+accent-color-keyword-cyclic.html	4/4	-CgRJFVrmySOu073
+accent-color-keyword-resolution.html	4/6	GG0iQBF-gFXpkALM
+	F	Canvas AccentColor mirro…accent-color~rI_Y
+	F	Canvas color functions r…accent-color~-KyV
 accent-color-parsing.html	10/10	8iVMAXbVKFYoP-2yPTiMQC0ffGGSsGGcs_0guqf3
-accent-color-text-keyword-resolution.html	2/3	46xAkK34
-	F	AccentColorText is white…accent-color~gTMH
+accent-color-text-keyword-resolution.html	3/3	46xAgTMHkK34
 animation/accent-color-interpolation.html	204/204	
 	+	-3XaO1IU4yuCZ
 	+	0FI6QKt

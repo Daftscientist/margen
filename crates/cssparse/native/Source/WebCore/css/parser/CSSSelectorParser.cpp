@@ -1035,6 +1035,8 @@ std::unique_ptr<MutableCSSSelector> CSSSelectorParser::consumePseudo(CSSParserTo
                 return nullptr;
             SetForScope resistDefaultNamespace(m_resistDefaultNamespace, true);
             SetForScope disallowNestedHas(m_disallowHasPseudoClass, true);
+            // The argument is about other elements, so ":host(:has(.a .b))" is valid although :host() takes a compound.
+            SetForScope allowComplexSelectors(m_restrictToCompoundSelectors, false);
             auto selectorList = consumeRelativeSelectorList(block);
             if (selectorList.isEmpty() || !block.atEnd())
                 return nullptr;

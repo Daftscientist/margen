@@ -91,6 +91,8 @@ private:
     HashMap<CascadeLayerName, RuleSet::CascadeLayerIdentifier> m_cascadeLayerIdentifierMap;
     RuleSet::CascadeLayerIdentifier m_currentCascadeLayerIdentifier { 0 };
     Vector<const CSSSelectorList*> m_selectorListStack;
+    // The style sheet whose rules are being added.
+    const StyleSheetContents* m_currentSheet { nullptr };
     Vector<CSSParserEnum::NestedContextType> m_ancestorStack;
 
     RuleSet::ContainerQueryIdentifier m_currentContainerQueryIdentifier { 0 };
