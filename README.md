@@ -142,7 +142,7 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 Two results, which test different things and are not added together:
 
 - **Engine tests: 33,032 of 35,268 pass (93.7%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
-- **Script tests: 262,041 of 324,048 pass (80.9%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 63,093 that do not pass, grouped by their messages: the Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points (29%); an interface or member is not in the C interface yet (28%); the engine gave another answer than the test expects (25%); an animation or a transition gives another answer than the test expects (11%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
+- **Script tests: 262,041 of 324,048 pass (80.9%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 62,007 that do not pass, grouped by their messages: the Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points (30%); an interface or member is not in the C interface yet (29%); the engine gave another answer than the test expects (24%); an animation or a transition gives another answer than the test expects (11%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
 
 **Coverage** is one figure for both: the share of the applicable test files that are enrolled in either. The applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)). All three are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
 
@@ -186,12 +186,12 @@ Measured on 2026-12-28 at commit [`de274cf8`](https://github.com/Daftscientist/m
 <!-- replay-results:begin -->
 | Language | Test pages replayed | Calls translated | Callbacks checked | JavaScript-only steps, skipped | Calls beyond its API | Mismatches |
 |---|---:|---:|---:|---:|---:|---:|
-| Python | 9,802 | 9,895,562 | 6,588 | 809,838 | 0 | 0 |
-| Rust | 9,802 | 9,895,562 | 6,588 | 809,838 | 0 | 0 |
-| C | 9,802 | 9,895,562 | 6,588 | 809,838 | 0 | 0 |
-| C++ | 9,802 | 9,895,562 | 6,588 | 809,838 | 0 | 0 |
+| Python | 9,802 | 9,886,933 | 6,588 | 801,433 | 0 | 0 |
+| Rust | 9,802 | 9,886,933 | 6,588 | 801,433 | 0 | 0 |
+| C | 9,802 | 9,886,933 | 6,588 | 801,433 | 0 | 0 |
+| C++ | 9,802 | 9,886,933 | 6,588 | 801,433 | 0 | 0 |
 
-Replayed on 2026-12-25 at commit [`5371092d`](https://github.com/Daftscientist/margen/commit/5371092daf216ac66add38a73f315b62eee57eb2) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,736 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`f958e828`](https://github.com/Daftscientist/margen/commit/f958e8284) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,521 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).
@@ -200,7 +200,7 @@ Replayed on 2026-12-25 at commit [`5371092d`](https://github.com/Daftscientist/m
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
   <img alt="1,260 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C260-536F0A?labelColor=181B17">
-  <img alt="1,328,304 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C328%2C304-536F0A?labelColor=181B17">
+  <img alt="1,311,554 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C311%2C554-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
