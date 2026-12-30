@@ -187,7 +187,8 @@ public:
     RefPtr<CachedImageContent> createContent(ImageObserver& observer) final { return SizedImage::create(observer); }
     Image& nullImage() final { RELEASE_ASSERT_NOT_REACHED(); }
     std::pair<Image*, float> brokenImage(float) final { return { nullptr, 1 }; }
-    FloatSize brokenImageSize(float) final { return { }; }
+    // The size of WebKit's icon for an image that did not load (missingImage.png), at any resolution: layout leaves room for it.
+    FloatSize brokenImageSize(float) final { return { 16, 16 }; }
     bool systemAllowsAnimationControls() const final { return false; }
 };
 

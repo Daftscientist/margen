@@ -158,11 +158,50 @@ edits/the-del-element/del_effect.html	1/1	YVnL
 edits/the-ins-element/ins_effect.html	1/1	5kGO
 embedded-content/image-maps/image-map-processing-model/hash-name-reference-dynamic.html	0/8	6-3F9BAX9fJJPyPJT-IqW-1OaqyBgEoP
 embedded-content/image-maps/image-map-processing-model/hash-name-reference-id-update.html	1/1	0l36
-embedded-content/the-area-element/area-coords.html	0/32	-anm4K2h9LneAM9zAMOTCnMADlOSE2lyHGKhJd7yL62SL87HTBfxUV4FV5w1Vft5WrEZ_Ccc_tKbcEZVcZiOfH_7gd63izHWjZmAmb9wng4SohZYpun7qk0ptkPBu7iy
+embedded-content/the-area-element/area-coords.html	10/32	4K2hAMOTCnMAE2lyHGKhJd7yUV4FV5w1cEZVizHW
+	F	CARRIGAGE RETURN: "2\r2\r10\r10" (rect)
+	F	COLON between numbers: "…0,10" (rect)~gd63
+	F	COMMA: "2,2,10,10" (rect)
+	F	CSS units: "2in,2in,10cm,10cm" (rect)
+	F	FORM FEED: "2\f2\f10\f10" (rect)
+	F	LINE FEED: "2\n2\n10\n10" (rect)
+	F	PERCENT: "2%,2%,10%,10%" (rect)
+	F	SEMICOLON: "2;2;10;10" (rect)
+	F	SPACE: "2 2 10 10" (rect)
+	F	TAB: "2\t2\t10\t10" (rect)
+	F	U+0000 between numbers: …0,10" (rect)~fH_7
+	F	abc between numbers: "2a…0,10" (rect)~ng4S
+	F	float: "1.4,1.4,10,10" (rect)
+	F	leading COMMA: ",2,2,10,10" (rect)
+	F	leading SEMICOLON: ";2,2,10,10" (rect)
+	F	leading SPACE: " 2,2,10,10" (rect)
+	F	leading/trailing garbage…10' " (rect)~-anm
+	F	non-ascii garbage: "“2,2,10,10\"" (rect)
+	F	number starting with PER…0,10" (rect)~WrEZ
+	F	one too many numbers, tr…300," (poly)~u7iy
+	F	sci-not: "2,2,1e1,1e1" (rect)
+	F	several consecutive sepa…10;;" (rect)~Vft5
 embedded-content/the-area-element/area-image-cursor.html	0/1	JjkY
 embedded-content/the-area-element/area-offsets.html	3/3	U1uRYkz6beLV
-embedded-content/the-area-element/area-processing.html	0/14	COsBQa3gQkUYSfMVWtpKXMgxXlEhY53EYoCklFFYo-V4v8rTvIDSwNVs
-embedded-content/the-area-element/area-shape.html	0/17	2zDz3nYd4Aj98b6SAHaZDWtsPFzVTuNo_Vm5aU6zjsuNpHHxrl25sxhiue5jxoyOzjwD
+embedded-content/the-area-element/area-processing.html	8/14	Qa3gXlEhY53EYoCko-V4v8rTvIDSwNVs
+	F	even-odd rule: "100,100,…,200" (poly)~XMgx
+	F	first > third, second > …,2,2" (rect)~QkUY
+	F	first > third: "10,2,2,10" (rect)
+	F	negative: "-10,-10,10,10" (rect)
+	F	one too many numbers: "1…,300" (poly)~lFFY
+	F	second > fourth: "2,10,10,2" (rect)
+embedded-content/the-area-element/area-shape.html	6/17	2zDz3nYd4Aj9AHaZDWts_Vm5
+	F	invalid value default: "2,2,10,10" ()
+	F	invalid value default: "…bar invalid)~jsuN
+	F	missing value default: "2,2,10,10" (null)
+	F	simple: "100,100,120,100,100,120" (poly)
+	F	simple: "100,100,120,100…0" (polygon)~sxhi
+	F	simple: "2,2,10,10" (rect)
+	F	simple: "2,2,10,10" (rectangle)
+	F	simple: "20,40,10" (CIRC)
+	F	simple: "20,40,10" (CIRCLE)
+	F	simple: "20,40,10" (circ)
+	F	simple: "20,40,10" (circle)
 embedded-content/the-area-element/area-stringifier.html	11/11	-gAO3HYLIs4EMnZLPgYUV-kEaskyj3OWtJynvVLtvi8P
 embedded-content/the-canvas-element/2d-getcontext-options.html	0/1	XYBZ
 embedded-content/the-canvas-element/canvas-descendants-focusability-001.html	9/9	9A_N9DxWLTPvSGQ9cj2Wf4Eans14u9OtvSqW
@@ -185,18 +224,8 @@ embedded-content/the-img-element/already-loaded-image-sync-width.html	1/1	jzfE
 embedded-content/the-img-element/attr-img-fetchpriority.html	2/2	QVj3aIjl
 embedded-content/the-img-element/available-images-onload.html	0/1	ufUg
 embedded-content/the-img-element/below-viewport-image-loading-lazy-load-event.html	0/1	C46h
-embedded-content/the-img-element/current-pixel-density/basic.html	4/14	2pHTPkCtwKa3xbnl
-	F	<img srcset="/images/gre…-expect="0">~pAjJ
-	F	<img srcset="/images/gre…-expect="0">~v10O
-	F	<img srcset="/images/gre…-expect="1">~s7m2
-	F	<img srcset="/images/gre…xpect="128">~kLMt
-	F	<img srcset="/images/gre…xpect="128">~xWZC
-	F	<img srcset="/images/gre…xpect="160">~5GfY
-	F	<img srcset="/images/gre…xpect="512">~keum
-	F	<img srcset="data:image/…expect="10">~3qOo
-	F	<img srcset="data:image/…expect="10">~3qsd
-	F	<img srcset="data:image/…expect="10">~8KvH
-embedded-content/the-img-element/current-pixel-density/error.html	0/7	0s3K49uNKNY3Pk0zXXHKb6vkuvvH
+embedded-content/the-img-element/current-pixel-density/basic.html	14/14	2pHT3qOo3qsd5GfY8KvHPkCtkLMtkeumpAjJs7m2v10OwKa3xWZCxbnl
+embedded-content/the-img-element/current-pixel-density/error.html	7/7	0s3K49uNKNY3Pk0zXXHKb6vkuvvH
 embedded-content/the-img-element/currentSrc-blob-cache.html	0/1	IRtU
 embedded-content/the-img-element/data-url.html	0/1	SvOz
 embedded-content/the-img-element/decode/image-decode-iframe.html	0/3	0bEY6AFQEzx0
@@ -212,7 +241,7 @@ embedded-content/the-img-element/delay-load-event-detached.html	2/3	4k27h4mm
 embedded-content/the-img-element/delay-load-event-until-move-to-empty-source.html	1/1	0C4W
 embedded-content/the-img-element/delay-load-event.html	2/3	1REth4mm
 	F	Image element delays window's load event
-embedded-content/the-img-element/dimension-getter-transform.html	0/2	SPQpsm3q
+embedded-content/the-img-element/dimension-getter-transform.html	2/2	SPQpsm3q
 embedded-content/the-img-element/disconnected-image-loading-lazy.html	0/3	b1GSce8QyTW8
 embedded-content/the-img-element/empty-src-no-current-request.html	0/2	AY_RqXAR
 embedded-content/the-img-element/historical-progress-event.window.js	1/2	xV_0
@@ -261,231 +290,134 @@ embedded-content/the-img-element/invisible-image.html	1/1	p3TU
 embedded-content/the-img-element/list-of-available-images-does-not-coalesce-in-flight-requests.sub.tentative.html	0/1	-OfI
 embedded-content/the-img-element/move-element-and-scroll.html	1/1	RJ2f
 embedded-content/the-img-element/natural-size-orientation.html	3/3	6vxFKojRh5qf
-embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	80/258	
-	+	-ZNVwPM
-	+	0DrULoO
+embedded-content/the-img-element/naturalWidth-naturalHeight-width-height.html	192/258	
+	+	-UaiZNVwPM
+	+	0CHtDrULoO
 	+	19K3T8w_gDiIl
-	+	2Yimgkh
+	+	2YimbXzgkhu9X
 	+	36If
-	+	6S81
-	+	7QPg
-	+	8j3f
-	+	9qCi
-	+	BL5LeS8
-	+	C1WnqRQ
-	+	Ddst
-	+	EOLE
-	+	G7ydProo-Z
-	+	IARdz5r
-	+	JlmSnvCpH7
-	+	K2QSUXM
+	+	5WUp
+	+	6OyuS81
+	+	7QPgwEA
+	+	8j3fjk7
+	+	9_vjqCi
+	+	A3FR
+	+	BL5LM8geS8gNYlDy
+	+	C1WnXRtqRQ
+	+	D5T1dstz9N
+	+	E-Ht0mY1xHOLE
+	+	FUNz
+	+	G5dS7yd8OpP8oProbQPbrPo-Zria
+	+	H62nautbCnwIB
+	+	IARdeEyz5r
+	+	J2pwdDWlmSnvCpH7
+	+	K2QSUXMX4do73qDP
+	+	LN7qa_8
 	+	M50MuUE
 	+	NHKRJ7Tk_x
 	+	ORNUxB5
-	+	Poi5
-	+	QcIg
-	+	RSz2ybc
+	+	PLx2oi5uce
+	+	QGIdc0wcIgjXTuaF
+	+	RSz2bruybc
 	+	SJe8
-	+	TAc5TlY
-	+	U0R8czwhFi
-	+	aBMg
-	+	ckFQ
-	+	fQui
-	+	hYDa
-	+	ip3Q
-	+	j67AAickNa
-	+	krms
+	+	T9G7Ac5TlY_s7
+	+	U0R8CFTbrZczwhFisJax-x
+	+	V8Mf
+	+	XQ_p
+	+	Yp-CxSR
+	+	Z0cLiKR
+	+	_LgIczUyQ7
+	+	aBMgWPzdBtyyC
+	+	be9poSQs8T
+	+	c7OIA-sdqwkFQ
+	+	dmnN
+	+	e1rnkVK
+	+	f8sCQuivgNzx2
+	+	g5AiNLxm88
+	+	hYDaf_L
+	+	icpZmLXp3Q
+	+	j67AAicRS3kNa
+	+	kK6irms
 	+	lqcJ
-	+	mWqdo4n
-	+	nPvjjj4
-	+	oYqjdkY
-	+	p_Iw
-	+	q2hNws5
-	+	sak8
-	+	tG2g
-	+	vqdC
-	+	w3RqChY
-	+	xAPNfKsndI
-	+	y9MG
-	+	z7VCRJgeQNrY-
+	+	mLNNWqdo4n
+	+	nPvjf1Ejj4uaa
+	+	o1WcBiiYqjdkYjell8DnCI
+	+	pQHZ_Iw
+	+	q2hNGo-nJkws5
+	+	sG3zak8
+	+	t-BZG2gSugfgM
+	+	ujwzmbj
+	+	v1w9FmGGoSY1fqFcqdC
+	+	w3RqBFNChYb_pkNS
+	+	xAPNVROfKsndI
+	+	y9MGAhKc3r
+	+	z7O57VCRJgeQNrY-
 	F	SVG image with height at…h srcset/2x)~JPrf
-	F	SVG image with height at…ot rendered)~Ux-x
-	F	SVG image with height at…ot rendered)~gNLx
 	F	SVG image with height at…ot rendered)~xUFJ
 	F	SVG image with width att…h srcset/2x)~I6rq
-	F	SVG image with width att…ot rendered)~QuaF
-	F	SVG image with width att…ot rendered)~boSQ
 	F	SVG image with width att…ot rendered)~jPxP
 	F	SVG image with width/hei…h srcset/2x)~0ju3
-	F	SVG image with width/hei…ot rendered)~T_s7
-	F	SVG image with width/hei…ot rendered)~kK6i
 	F	SVG image with width/hei…ot rendered)~ns7Y
-	F	SVG image, negative perc…from viewBox~G8Op
-	F	SVG image, negative perc…h srcset/1x)~cdqw
 	F	SVG image, negative perc…h srcset/2x)~Aq9H
 	F	SVG image, negative perc…h srcset/2x)~sNiV
-	F	SVG image, negative perc…ot rendered)~5WUp
-	F	SVG image, negative perc…ot rendered)~FUNz
 	F	SVG image, negative perc…ot rendered)~VuJ5
 	F	SVG image, negative perc…ot rendered)~abdy
-	F	SVG image, negative perc…ot rendered)~t-BZ
-	F	SVG image, negative perc…ot rendered)~vGoS
-	F	SVG image, no natural di…from viewBox~-Uai
-	F	SVG image, no natural di…h srcset/1x)~E1xH
 	F	SVG image, no natural di…h srcset/2x)~SLki
 	F	SVG image, no natural di…h srcset/2x)~X--s
 	F	SVG image, no natural di…h srcset/2x)~hRLx
 	F	SVG image, no natural di…h srcset/2x)~j9Vu
 	F	SVG image, no natural di…h srcset/2x)~oUHJ
-	F	SVG image, no natural di…ot rendered)~2bXz
-	F	SVG image, no natural di…ot rendered)~BM8g
-	F	SVG image, no natural di…ot rendered)~H62n
 	F	SVG image, no natural di…ot rendered)~JOtu
-	F	SVG image, no natural di…ot rendered)~JdDW
-	F	SVG image, no natural di…ot rendered)~KqDP
 	F	SVG image, no natural di…ot rendered)~M52h
 	F	SVG image, no natural di…ot rendered)~OlGi
-	F	SVG image, no natural di…ot rendered)~Puce
-	F	SVG image, no natural di…ot rendered)~_yQ7
 	F	SVG image, no natural di…ot rendered)~aP7f
-	F	SVG image, no natural di…ot rendered)~c7OI
-	F	SVG image, no natural di…ot rendered)~e1rn
-	F	SVG image, no natural di…ot rendered)~ekVK
 	F	SVG image, no natural di…ot rendered)~oDGj
-	F	SVG image, percengage na…from viewBox~wkNS
-	F	SVG image, percengage na…h srcset/1x)~bs8T
 	F	SVG image, percengage na…h srcset/2x)~I9Xe
 	F	SVG image, percengage na…h srcset/2x)~MUty
 	F	SVG image, percengage na…ot rendered)~0hnT
-	F	SVG image, percengage na…ot rendered)~8jk7
-	F	SVG image, percengage na…ot rendered)~IeEy
-	F	SVG image, percengage na…ot rendered)~PLx2
-	F	SVG image, percengage na…ot rendered)~V8Mf
 	F	SVG image, percengage na…ot rendered)~b8FU
-	F	SVG image, with natural …from viewBox~_LgI
-	F	SVG image, with natural …from viewBox~v1w9
-	F	SVG image, with natural …from viewBox~vFmG
-	F	SVG image, with natural …h srcset/1x)~Haut
-	F	SVG image, with natural …h srcset/1x)~sG3z
-	F	SVG image, with natural …h srcset/1x)~yAhK
 	F	SVG image, with natural …h srcset/2x)~0X8u
 	F	SVG image, with natural …h srcset/2x)~46hM
-	F	SVG image, with natural …h srcset/2x)~A3FR
 	F	SVG image, with natural …h srcset/2x)~DNMU
 	F	SVG image, with natural …h srcset/2x)~EC3u
 	F	SVG image, with natural …h srcset/2x)~GScT
 	F	SVG image, with natural …h srcset/2x)~G_sy
 	F	SVG image, with natural …h srcset/2x)~HrMx
-	F	SVG image, with natural …h srcset/2x)~QGId
 	F	SVG image, with natural …h srcset/2x)~SuIQ
 	F	SVG image, with natural …h srcset/2x)~TNNa
-	F	SVG image, with natural …h srcset/2x)~UbrZ
 	F	SVG image, with natural …h srcset/2x)~VDZ1
 	F	SVG image, with natural …h srcset/2x)~Yz28
 	F	SVG image, with natural …h srcset/2x)~ZCbN
 	F	SVG image, with natural …h srcset/2x)~fB_D
-	F	SVG image, with natural …h srcset/2x)~jRS3
 	F	SVG image, with natural …h srcset/2x)~mCyN
-	F	SVG image, with natural …h srcset/2x)~pQHZ
 	F	SVG image, with natural …h srcset/2x)~qzOU
 	F	SVG image, with natural …h srcset/2x)~siPm
 	F	SVG image, with natural …h srcset/2x)~tY71
-	F	SVG image, with natural …h srcset/2x)~tfgM
-	F	SVG image, with natural …h srcset/2x)~yc3r
-	F	SVG image, with natural …ot rendered)~0CHt
-	F	SVG image, with natural …ot rendered)~2u9X
-	F	SVG image, with natural …ot rendered)~6Oyu
-	F	SVG image, with natural …ot rendered)~7wEA
 	F	SVG image, with natural …ot rendered)~94Mr
 	F	SVG image, with natural …ot rendered)~9BiN
-	F	SVG image, with natural …ot rendered)~9_vj
 	F	SVG image, with natural …ot rendered)~BN_C
-	F	SVG image, with natural …ot rendered)~BgNY
-	F	SVG image, with natural …ot rendered)~BlDy
-	F	SVG image, with natural …ot rendered)~D5T1
-	F	SVG image, with natural …ot rendered)~E-Ht
-	F	SVG image, with natural …ot rendered)~E0mY
-	F	SVG image, with natural …ot rendered)~GP8o
-	F	SVG image, with natural …ot rendered)~GbrP
-	F	SVG image, with natural …ot rendered)~HbCn
-	F	SVG image, with natural …ot rendered)~HwIB
-	F	SVG image, with natural …ot rendered)~KX4d
-	F	SVG image, with natural …ot rendered)~Ko73
-	F	SVG image, with natural …ot rendered)~LN7q
 	F	SVG image, with natural …ot rendered)~LYYt
-	F	SVG image, with natural …ot rendered)~La_8
 	F	SVG image, with natural …ot rendered)~NvC5
 	F	SVG image, with natural …ot rendered)~Ox-C
-	F	SVG image, with natural …ot rendered)~Qc0w
-	F	SVG image, with natural …ot rendered)~QjXT
-	F	SVG image, with natural …ot rendered)~Rbru
-	F	SVG image, with natural …ot rendered)~T9G7
 	F	SVG image, with natural …ot rendered)~TdSY
-	F	SVG image, with natural …ot rendered)~UCFT
 	F	SVG image, with natural …ot rendered)~ULcS
-	F	SVG image, with natural …ot rendered)~UsJa
 	F	SVG image, with natural …ot rendered)~XK8W
-	F	SVG image, with natural …ot rendered)~XQ_p
 	F	SVG image, with natural …ot rendered)~Xv_g
-	F	SVG image, with natural …ot rendered)~Yp-C
-	F	SVG image, with natural …ot rendered)~YxSR
-	F	SVG image, with natural …ot rendered)~Z0cL
 	F	SVG image, with natural …ot rendered)~ZX7J
-	F	SVG image, with natural …ot rendered)~_czU
 	F	SVG image, with natural …ot rendered)~_xxv
 	F	SVG image, with natural …ot rendered)~aAk3
-	F	SVG image, with natural …ot rendered)~aWPz
-	F	SVG image, with natural …ot rendered)~adBt
-	F	SVG image, with natural …ot rendered)~ayyC
-	F	SVG image, with natural …ot rendered)~be9p
-	F	SVG image, with natural …ot rendered)~cA-s
 	F	SVG image, with natural …ot rendered)~cyae
-	F	SVG image, with natural …ot rendered)~dmnN
 	F	SVG image, with natural …ot rendered)~eHi6
-	F	SVG image, with natural …ot rendered)~f8sC
-	F	SVG image, with natural …ot rendered)~g5Ai
-	F	SVG image, with natural …ot rendered)~gm88
 	F	SVG image, with natural …ot rendered)~hQTk
-	F	SVG image, with natural …ot rendered)~hf_L
 	F	SVG image, with natural …ot rendered)~iDuN
-	F	SVG image, with natural …ot rendered)~icpZ
-	F	SVG image, with natural …ot rendered)~imLX
 	F	SVG image, with natural …ot rendered)~kFXC
 	F	SVG image, with natural …ot rendered)~l-3e
 	F	SVG image, with natural …ot rendered)~m4xz
 	F	SVG image, with natural …ot rendered)~muiZ
-	F	SVG image, with natural …ot rendered)~nf1E
-	F	SVG image, with natural …ot rendered)~nuaa
-	F	SVG image, with natural …ot rendered)~o1Wc
-	F	SVG image, with natural …ot rendered)~oBii
-	F	SVG image, with natural …ot rendered)~ojel
-	F	SVG image, with natural …ot rendered)~ol8D
-	F	SVG image, with natural …ot rendered)~qGo-
-	F	SVG image, with natural …ot rendered)~qnJk
 	F	SVG image, with natural …ot rendered)~rM32
 	F	SVG image, with natural …ot rendered)~sVvU
-	F	SVG image, with natural …ot rendered)~tSug
-	F	SVG image, with natural …ot rendered)~ujwz
-	F	SVG image, with natural …ot rendered)~umbj
-	F	SVG image, with natural …ot rendered)~vY1f
-	F	SVG image, with natural …ot rendered)~wBFN
-	F	SVG image, with natural …ot rendered)~wb_p
 	F	SVG image, with natural …ot rendered)~wja2
-	F	SVG image, with natural …ot rendered)~xVRO
-	F	SVG image, with natural …ot rendered)~z7O5
-	F	non existent image with …ot rendered)~GbQP
-	F	non existent image with …ot rendered)~ZiKR
-	F	non existent image with …ot rendered)~fzx2
-	F	non existent image, no n…ot rendered)~Dz9N
-	F	non existent image, no n…ot rendered)~J2pw
-	F	non existent image, no n…ot rendered)~vqFc
-	F	raster image (when not rendered)
-	F	raster image (with srcset/2x)
 	F	raster image (with srcse…ot rendered)~24nY
-	F	raster image (with srcse…ot rendered)~CXRt
-	F	raster image with width/…ot rendered)~fvgN
-	F	raster image with width/…ot rendered)~mLNN
-	F	raster image with width/…ot rendered)~onCI
 embedded-content/the-img-element/non-active-document.html	2/3	Kq1EdcLL
 	F	DOMParser
 embedded-content/the-img-element/nonexistent-image.html	1/1	FJSH
@@ -553,7 +485,7 @@ embedded-content/the-img-element/relevant-mutations.html	113/113
 	+	zkIM
 embedded-content/the-img-element/remove-attribute-src.html	1/1	qNTU
 embedded-content/the-img-element/reuse-img.html	1/1	9_6W
-embedded-content/the-img-element/sizes/implicit-sizes-ignores-width.html	0/2	47DEm0QE
+embedded-content/the-img-element/sizes/implicit-sizes-ignores-width.html	1/1	m0QE
 embedded-content/the-img-element/sizes/sizes-2d.tentative.html	37/109	-KUD0xTp5moY6L0SBFGKBPACG2DqH5ilHKuVLNEeN_1FOvUIQF3GQYXxVTD1XCFqYDcZYInT_YW7cFeaci5GdL8QdZ9Tfw1QgeR2h7JHiz2bjBUojuEdjvlQl9XWmocboQyDo_btuiP9v9yivRAK
 	T	
 	F	<img sizes="(max-width: …10 51w 51h">~Glgo
@@ -752,7 +684,7 @@ embedded-content/the-img-element/svg-image-subpixel-size-loads.html	2/2	12eiSbH9
 embedded-content/the-img-element/svg-img-density-vs-zoom.html	7/9	BmgqDGfNSV5DeqaIohvKs2htxikp
 	F	SVG, intrinsic width onl…t height not~UtDL
 	F	SVG, no intrinsic dims +…s not scaled~IqYn
-embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	0/2	QI4drk8H
+embedded-content/the-img-element/svg-img-zero-height-with-viewbox.html	2/2	QI4drk8H
 embedded-content/the-img-element/update-media.html	1/1	UJuE
 embedded-content/the-img-element/update-src-complete.html	1/1	4p03
 embedded-content/the-img-element/update-the-image-data/current-request-microtask-002.html	0/1	oCgU
@@ -809,7 +741,8 @@ embedded-content/the-img-element/update-the-source-set.html	89/89
 	+	wR8whsP
 	+	yB5-zGS
 	+	zXUI
-embedded-content/the-img-element/usemap-casing.html	0/8	7l9qA9fyEsKpTLBbUTCyh84nxmnzz7Zd
+embedded-content/the-img-element/usemap-casing.html	7/8	7l9qA9fyEsKpTLBbUTCyh84nxmnz
+	F	Image with usemap of #sa… sanityCheck~z7Zd
 embedded-content/the-img-element/width-height-attribute-parsing.html	16/17	3aMv5_gK7dGV7ksx8gpm9U_bBxHCI-jLNhNmPB92RntOY6lKiUGKnYTfs3HEvL2K
 	F	unparseable width attrib…atural width~xjGg
 forms/attributes-common-to-form-controls/disabled-elements-01.html	16/16	8guXCVbAFQqXIJ2RJE3XJq0XQZZDQjl0SE51Ve1jaJUNm2OIoy5Rs5G4vqbEwpm5
@@ -1271,10 +1204,7 @@ forms/textfieldselection/selection-start-end.html	27/46	8k-79-_09ey09xbQCVnTCs6M
 	N	onselect should fire whe…s changed on~BVbN
 	N	onselect should fire whe…s changed on~rzoE
 forms/textfieldselection/selection-value-interactions.html	14/14	2gkc4nXv702t93JvI27NKgNrbkxmcYFwchB4dS02lPgTqiIhwMk0xNLW
-forms/textfieldselection/selection.html	14/18	3aOx6ZjC6rd0AM3zCRI3M2p7X9Upb6oMe9hIi7NYjKB1o3nBq4txve8l
-	F	test container.scrollTop for input
-	F	test container.scrollTop for textarea
-	F	test scrollLeft for input
+forms/textfieldselection/selection.html	17/18	3aOx6ZjC6rd0AM3zCRI3FcvcIdTDM2p7X9Upb6oMe9hIi7NYjKB1o3nBq4txqWNsve8l
 	F	test scrollLeft preservation for input
 forms/textfieldselection/setSelectionRange.html	1/1	J52Q
 forms/textfieldselection/textarea-selection-while-parsing.xhtml	1/1	1ysI
@@ -1376,7 +1306,7 @@ forms/the-fieldset-element/disabled-002.xhtml	1/1	VIkS
 forms/the-fieldset-element/disabled-003.html	0/2	MZa_fR-v
 forms/the-fieldset-element/disabled-nested-legend.html	4/4	gvX8hZjMncfjpWJn
 forms/the-fieldset-element/fieldset-checkvalidity.html	1/1	hYRR
-forms/the-fieldset-element/fieldset-intrinsic-size.html	0/6	4ih6K0UifyHAjG5Hl9j_oyzN
+forms/the-fieldset-element/fieldset-intrinsic-size.html	6/6	4ih6K0UifyHAjG5Hl9j_oyzN
 forms/the-fieldset-element/fieldset-setcustomvalidity.html	1/1	AghP
 forms/the-fieldset-element/fieldset-validationmessage.html	1/1	hYRR
 forms/the-fieldset-element/fieldset-validity.html	1/1	hYRR
@@ -1651,8 +1581,7 @@ forms/the-input-element/input-stepdown-02.html	6/6	9ghMK-_IONxmqisJsvkBwpXE
 forms/the-input-element/input-stepdown-weekmonth.html	2/2	0iLcrvDr
 forms/the-input-element/input-stepdown.html	5/5	4_VWLunQZ9XihYRRrGN9
 forms/the-input-element/input-stepup.html	53/53	0owT2xtc3z4U5rjJ6qwy80axCNnwF951GF5yIXHCKE9wKasVKrtIM-SsMRBGOU13PjrHReRJTWhaTsxaVeUNVtZwWYZEX4QOXXTaYSORYSPnZ7wo_LSo_U3o_ZMl_flUalQdcUAGeZGYk9L4pblut96Vtp_huQJmukrlvF3avFFWw3UMwG_CwjPox2ivxsOGygVrzD3ezGZKzMHczwML
-forms/the-input-element/input-type-button.html	4/5	HHF3O_RvPeP7jJmB
-	F	label value
+forms/the-input-element/input-type-button.html	5/5	GqOaHHF3O_RvPeP7jJmB
 forms/the-input-element/input-type-change-value.html	2/2	R4Rau1nX
 forms/the-input-element/input-type-checkbox-switch-activation.window.js	0/9	6wrpByC2GajxW02YX6ZubM3zdBs5i0Siv6Og
 forms/the-input-element/input-type-checkbox-switch-drag.optional.window.js	0/11	3zwE5QhxC9aoDiedI16AP9NsV3CJXoC2aHcObp10t1dK
@@ -1758,7 +1687,7 @@ forms/the-input-element/time-2.html	17/17	9-I49fXUBQfiB_XWGs9ONH_LPlSVQD9fT90uTH
 forms/the-input-element/time-datalist-crash.html	1/1	4914
 forms/the-input-element/time-focus-dynamic-value-change.html	1/1	ymtc
 forms/the-input-element/time.html	32/32	1BUT1bV-AKBKAUQBE0AOFdmHK7ECKZbCKavqM_r6OTJYQLR5RfSbTZbHYsEI_cKzbSJod-MLfG-XiMCqjgVvjgXoo8x5ob2toziKpn4iqdDAsENYuB_twgGHxd4nxua1
-forms/the-input-element/type-change-file-to-text-crash.html	0/1	w9nx
+forms/the-input-element/type-change-file-to-text-crash.html	1/1	w9nx
 forms/the-input-element/type-change-in-keypress-listener.html	0/1	Xv1p
 forms/the-input-element/type-change-state-weekmonth.html	82/82	
 	+	1Y6Q
@@ -1924,7 +1853,17 @@ forms/the-select-element/common-HTMLOptionsCollection-namedItem.html	6/6	M4u5av-
 forms/the-select-element/common-HTMLOptionsCollection.html	8/8	0m2e6zJL7LmFWTKy_PQic9G6hKD6weZk
 forms/the-select-element/customizable-select-listbox/customizable-select-listbox-keyboard-behavior.optional.html	0/4	Cs8qTHgNoqfVx779
 forms/the-select-element/customizable-select-listbox/customizable-select-listbox-mouse-behavior.html	0/4	-P5U8oCpKzjQjoYv
-forms/the-select-element/customizable-select-listbox/select-listbox-option-optgroup-client-rects.html	0/12	EF7_HeywJ994N0-zN2quSAAtV3VGZwK0aQYerNOEyJhPyVCP
+forms/the-select-element/customizable-select-listbox/select-listbox-home-end-pagedown-pageup.optional.html	0/2	aOuZycJF
+forms/the-select-element/customizable-select-listbox/select-listbox-option-optgroup-client-rects.html	3/12	N0-zZwK0aQYe
+	F	<select multiple size=10…oup finds it~SAAt
+	F	<select multiple size=10…s have a box~yJhP
+	F	<select multiple size=10…the list box~N2qu
+	F	<select size=10>: hit te…oup finds it~Heyw
+	F	<select size=10>: option…s have a box~J994
+	F	<select size=10>: option…the list box~V3VG
+	F	Option and optgroup boxe… box scrolls~EF7_
+	F	Option and optgroup boxe…option grows~rNOE
+	F	Option and optgroup boxe…st box moves~yVCP
 forms/the-select-element/customizable-select-listbox/select-listbox-typeahead.optional.html	0/2	1hAPmlKC
 forms/the-select-element/customizable-select-listbox/selectedcontent-listbox.html	0/1	AmlZ
 forms/the-select-element/customizable-select-multiple-popup/select-multiple-popup-keyboard-behavior.tentative.html	0/1	j38U
@@ -2005,7 +1944,14 @@ forms/the-select-element/customizable-select/select-picker-hover-after-picking.h
 forms/the-select-element/customizable-select/select-picker-interactive-element-focus.optional.html	0/1	6nEH
 forms/the-select-element/customizable-select/select-picker-option-animation-reopens.html	0/1	p-np
 forms/the-select-element/customizable-select/select-picker-option-hover-while-dragging.optional.html	0/2	BuXPKyDT
-forms/the-select-element/customizable-select/select-picker-option-optgroup-client-rects.html	0/8	DWoSM3jFMunkXi87_6DQpRPws-26yhG6
+forms/the-select-element/customizable-select/select-picker-option-optgroup-client-rects.html	1/8	_6DQ
+	F	Hit testing in the box o…ker finds it~Munk
+	F	Option and optgroup boxe…cker is open~yhG6
+	F	Option and optgroup boxe…n the picker~M3jF
+	F	Option and optgroup boxe…picker grows~s-26
+	F	Option and optgroup boxe…picker opens~DWoS
+	F	Options and optgroups ha…cker is open~pRPw
+	F	Options and optgroups ha…icker closes~Xi87
 forms/the-select-element/customizable-select/select-picker-popover-open-invalid.tentative.html	2/2	RCsJWoOl
 forms/the-select-element/customizable-select/select-picker-pseudo-box-type.html	1/3	PwL5
 	F	A select rendering as a …ker(select).~FJYR
@@ -2092,7 +2038,7 @@ forms/the-select-element/select-ask-for-reset.html	4/4	MxatQAPMe8S5wZ8v
 forms/the-select-element/select-attribute-change-reset.html	8/8	9pFVT6os_B7jbPhjelTlk1Z4lH1-rlia
 forms/the-select-element/select-clear-reappend.tentative.html	1/1	z3Bx
 forms/the-select-element/select-click-does-not-open-picker.html	0/1	MUXO
-forms/the-select-element/select-csp-style-src-attr.html	0/1	OgpF
+forms/the-select-element/select-csp-style-src-attr.html	1/1	OgpF
 forms/the-select-element/select-defineProperty.html	1/1	1Sg5
 forms/the-select-element/select-insertion-inherited-style.html	3/3	S1FQT2EElSWR
 forms/the-select-element/select-label-click.tentative.html	0/10	47DEOh1NWw-UXdnWfhcSfiNysxTrvGluwIMWy5w-
@@ -2101,8 +2047,7 @@ forms/the-select-element/select-many-options.tentative.html	0/1	fuEd
 forms/the-select-element/select-multiple-resize-does-not-autoscroll.html	0/1	nFXb
 forms/the-select-element/select-multiple.html	3/3	0Hcc9OFFLZAN
 forms/the-select-element/select-named-getter.html	4/4	87GioMA8uZaFwzjf
-forms/the-select-element/select-option-display-inherit.tentative.html	2/3	eaZqi_9d
-	F	option in closed single … client rect~CVhS
+forms/the-select-element/select-option-display-inherit.tentative.html	3/3	CVhSeaZqi_9d
 forms/the-select-element/select-option-focusable.tentative.html	0/1	i0aR
 forms/the-select-element/select-popover-position-with-zoom.tentative.html	0/4	EHheTzUWaARPfuEd
 forms/the-select-element/select-remove.html	4/4	1ffP40PL5rduNFO3
@@ -2123,8 +2068,7 @@ forms/the-select-element/select-validity.tentative.html	2/2	V9rQqT6b
 forms/the-select-element/select-value-option.tentative.html	1/1	B8su
 forms/the-select-element/select-value.html	4/4	6VqjHJ8qp5Orr8gX
 forms/the-select-element/select-willvalidate-readonly-attribute.html	1/1	YVK0
-forms/the-select-element/selected-index.html	13/14	25Wz4vi77fnBFyhBL5_WOSx8PQCQV3X0Z5Oab9QQh3tysCqlvaoP
-	F	reset to display:none
+forms/the-select-element/selected-index.html	14/14	25Wz4vi77fnBFyhBL5_WNRiVOSx8PQCQV3X0Z5Oab9QQh3tysCqlvaoP
 forms/the-select-element/show-picker-being-cv-hidden.html	0/1	JqDV
 forms/the-select-element/show-picker-being-rendered.html	0/1	5JQj
 forms/the-select-element/show-picker-disabled.html	0/1	Y1_L
@@ -2135,8 +2079,7 @@ forms/the-textarea-element/cloning-steps.html	2/2	UO8ZWcya
 forms/the-textarea-element/selection-after-whitespace-change.html	0/1	lBVW
 forms/the-textarea-element/textarea-maxlength.html	5/5	6jCgVGguWIh9_4BymUS_
 forms/the-textarea-element/textarea-minlength.html	5/5	3zz9DCAzRKQtRqEQmUS_
-forms/the-textarea-element/textarea-placeholder-lineheight.html	1/2	-vDO
-	F	Bounding rect height for… line-height~X8y1
+forms/the-textarea-element/textarea-placeholder-lineheight.html	2/2	-vDOX8y1
 forms/the-textarea-element/textarea-setcustomvalidity.html	1/1	mIgH
 forms/the-textarea-element/textarea-textLength.html	1/1	KUER
 forms/the-textarea-element/textarea-type.html	1/1	9FCh
@@ -2163,7 +2106,7 @@ interactive-elements/commands/option/option-accesskey-dirtiness.html	0/2	CKCuUOr
 interactive-elements/commands/option/option-accesskey.html	0/3	Sp_JkKK9kvE2
 interactive-elements/contextmenu-historical.html	11/11	9gQg9z_gBa2SCdEjIGqGKwUhQR6_Z2HRdIgZfOYrvWDD
 interactive-elements/the-details-element/auto-expand-details-element-fragment.html	0/1	cAvV
-interactive-elements/the-details-element/closed-details-layout-apis.tentative.html	0/1	1hdH
+interactive-elements/the-details-element/closed-details-layout-apis.tentative.html	1/1	1hdH
 interactive-elements/the-details-element/details-keyboard-activation.html	0/1	B90D
 interactive-elements/the-details-element/details-name-exclusivity-fragment-insertion.html	1/1	CWJB
 interactive-elements/the-details-element/details-toggle-source-commandfor.tentative.html	0/1	tBDf
@@ -2689,265 +2632,92 @@ popovers/light-dismiss-event-ordering.tentative.html	0/11	-GYf-VGW3mGo8ToCbhzChI
 popovers/light-dismiss-remove-target.html	0/1	fL0a
 popovers/popover-active-document.html	1/1	8OT7
 popovers/popover-anchor-display-none.tentative.html	1/1	kHqx
-popovers/popover-anchor-multicol-display.html	0/2	-FuYjw5c
+popovers/popover-anchor-multicol-display.html	2/2	-FuYjw5c
 popovers/popover-anchor-transition.tentative.tentative.html	1/1	GK4V
-popovers/popover-attribute-all-elements.html	922/1101	
-	+	-89mBStIpoK9kP1aPJSRMBV8cV8gWa9WguYyra5jeuuiNwlXStoqzRj
-	+	03RD5OvBtVLooS4JSgg_TYfxSrN5
-	+	1-a40LT0RC1b63fHLsjPdsPxTRrLTKUTXPU8eYxUZS9anzbAHbQvdIUxhEzLO
-	+	20Kx2Uw5Ef6u-Kv5KzyNQWTbCTsJUi5YnElbkuVIzfF
-	+	360G7SN7fbAqRBbBEPD_jMhwzltU
-	+	4-wW92KNBSXv8kfBrNbvO_vY_
-	+	5-434Xt6WW7fACHCETdLv8PdvQbIXLog7ijQljoxlUmlWlr6DsafxED
-	+	66JzAEvC06QNYVWAelEiujsHh
-	+	70hK3GB4oLCyaL5XRzzSMrU2roRorl2t7S
-	+	83eM9iKBn1CSPE4wEDxFCPPB8PTGStjTPJWSaXYncIwmQ0r7KuT0xi2
-	+	93qU8bHC6UEZVEuaFR1OXPPUuQVVYXgajZgaVghdn-xowOpA-vhzvxOyTUz9w
+popovers/popover-attribute-all-elements.html	1097/1101	
+	+	-89mBStGsNIpoK9kP1aPJSRMBV8cV8gWa9WguYyra5jcg4euuiNwlXStoqzRj
+	+	00p23RD5OvBtVLooS4JSgg_TYfxShywqYPrN5zVN
+	+	1-2D-a40LT0RC1b63fH9wOKZzLsjPdsPxTRrLTKUTXPU8eYxUZS9anzbAHbQvdIUxhEzLO
+	+	20Kx2Uw5Ef6u-8dMKv5KzyNQWTbCTsJUi5YnElbkuVIzfF
+	+	360G7SN7fbAqRBHqBbBEPDFIsVm3_jMdHahwzltU
+	+	4-wW92KJkLNBSXv8kfBrNbvO_vY_
+	+	5-431oU4Xt6WW7fACHCETdL-xLv8PdvQbIXLofPzg7iitmjQljoxjq1lUmlWlr6DsafxED
+	+	66JzAEvC06QNYVWAelEfJbiujo8ysHh
+	+	70hK3GB4oLCyaDoGL5XRizRzzSMrU2rdBloRorl2t7S
+	+	83eM8qq9iKBn1CSPE4wEDxFCPIpKPB8PTGStjTPJWSaXYncIwmQ0r7KuT0xi2
+	+	93qU5xU8bHC6UEZVEuaFR1OXPPUuQVVYXgajZgaVghdn-xowOpA-vhzvxOx25xt9yTUz9w
 	+	AANFEZRTTQTv-V4mVxAncpsnetGnvob
-	+	B4GNBuQHb8MeDSJQToxecnopOwTTxpH
-	+	C49059CAmxDG7EK6HbcQ9kRCyU1nYHohPwxBoyTx
+	+	B4GNBuQHb8MeDPhISJQToxecnopOwTTxpH
+	+	C49059C7WkAmxDG7EK6GLAHbcQ9kRCyU1nYHohPwkXjxBoyTx
 	+	D77CG3gJqBLaPNHoZ-2_5ZgRNi2ekY5neYnkFsI4u7FwSty-F
-	+	E6cZAncD8FQyfS_EWq6YbnZLTd4WeJJkWqrg0sC8sY1wjGx8R
-	+	FC4qCFmH3BJyELGcMXDSgtVHTYGY_U7dUNfDhj6Dp7sqsSr26tdnttj
-	+	G2g66ai8EgAEPBF5ELfJ0MP0bUp7qbdrsX
-	+	H4SI6wf9WHBpVClRDPlFlxFmPOG0bFzjKWpw2t6q
-	+	I6A_9P6DCUV9tkDgwiBzF2
-	+	J19c4Jw6BB80J9rzAE0Bi-H6-PqLQ6SQ7MQtyX41aXkbq1dKgge7l8eos0qtxynvzFL
-	+	K6tQ72MIuEOBLSDqWlncYGeEUmAvpU9rMQt5kw4DwFv
-	+	L1yo3AI3cD6TOLspOBmUULWORYU2_pLdE4fLFlEPlpDmlbqoGrnbwdN
-	+	MGCPJfKL3AMysXr0fVKgWUhHzmesu9XuE5wfe
+	+	E6cZAncD8FKpMOJkQyfS_EWq6YbnZLTd4WeJJkWqo4hrg0sC8sY1wjGx8R
+	+	FC4qCFmH3BJyELGcMXDR_XSgtVHTYGY_U7dUNfDhj6Dp7sqsSr26tdnttj
+	+	G2g66ai8EgAEPBF5ELfHelJ0MP0bTMVU6oUp7YSaqbdrsX
+	+	H4SI6wf9WHBpVClRDPlFlxFmPOG0U13bFzjKWpw2t6q
+	+	I-Rt0Nu6A_9P6DCUV9tkDgwiBzF2
+	+	J19c4Jw6BB80J9rzAE0Bi-H6-PqLQ6SQ7MQtyRGXX41aXkbq1dKgge7kEsl8elQeos0p1mqtxwH_ynvzFL
+	+	K5x86tQ72MIuEOBLSDqWlncYGeEUmAvpU9rMQt5kw4DwFv
+	+	L1yo3AI3cD6TOLspM9jOBmUULWORYU2_pLdE4fLFlEPlpDmlbqoGrnbwdN
+	+	MGCPJfKL3AMysXr0fVKgWUhHzkeAmesna2u9XuE5wfe
 	+	N0oN5TT8g-GatGj_JdOP6APMeV5Sl1g
-	+	OGQlIEyIXMQppY0rhS4iHekR9xL2
-	+	P1Au24m5Ms5zABYNBkRDZbOZ3eQsi4KkpeoequyYziZ
-	+	Q0dg1N_28C3n7E6DOdEPdIVMaZz9fVUgnLiS3kcplISmvusQcuFzzGA
-	+	R-yN-zR72wCEzDDNQ9FRT7f9cfhJ
-	+	S-fR6RzEKgI2lJFkPh0QqUR_Rd39eVApy2
-	+	T1rx3OU4Mf6krKjHNrzNvUiy2jUSlrVojwqjCtiOuMe
-	+	U6mRBCkEoEFDmHWpO87PhgPrq_Qud9Gdwdez5fnKnsorbTwZ_
-	+	VAt8K38TxEX0mYdTd68fZwg56jGFmIhqiSwBnyoi
-	+	WA1WFy5JdrNtlT6FT7GTGNUWpX-V_zmwRF
-	+	X-SG6I0BN4Fu4IElIJRJgfVClWBSWsxa4vettj_Qjt9uytvlXvwm
-	+	Y3HB4xx54Y72a9z7BMLD4NF6BHQeIQZN-LSzKUAlXRoXksYFT_9lePPthf
-	+	Z0Mb6KZA2OC0pNMIR4rW5HXFlYgRbP4ihYpwJs6ysiVw1k
-	+	_2RN9qRBSMGi1H4JK8lOuOOz-RfPRouTgUVChXQ0XiWcoAd0vdiNeLKkx5m5fpasqnHwTixSI
-	+	a0pg1I_45PBeYCk1LeiNp8Pc-SGNZ-SeF-fIrhFHjEym8wo3kw43yLB
-	+	b-o86I37TGMHMNIoRtyWn1bCxfh4fkRrfruWVvBTx-Dydm
-	+	c2CQ2eE5glBf7G6sIJSMdUO-_PEwPcbRRRc4scqkhuQiBzlg0vm8yTU
-	+	d4ot9irD41GRoMu4OKLOdHVLVdw7oHbq1nrZDyu5
-	+	e705BqtJzrNoASTSbV9cmPmoEnrQsP0wtI
-	+	f3rKB-LFWSGseHlGN6CN7EQv7R7sRXSSVKX60XNHYPDixtm_bpBJz_0
-	+	g-uI3k73zs4pTBkKCb8CjfETRKgULjKOC1_y5aBCasYckLgRdq-gtsL
-	+	h-vw23O38r5C29lEEWZMksTOdTfeXB2dLEeD7fuDga_oJ8p6SsDrvZdxz8
-	+	iEFIHf5IPoNJaO-ESGZUciUgsVI1Wn7Xv2Y33Zf4czI
-	+	j2xB44W8LtAoeB6MGgqLKeaqceXBhRWwHv
-	+	k0kK9aNFlRGnJOpDSCsZk-cDZk0MmKtmlZnoHteAu0p
-	+	l-YtBhUFh1N80NYRTAZTqyWaCXjn_wjawbic6j4CjlcljSpi5tfOyLLzwJ
-	+	m4SA4vZ9lRC7uGGUNZjRWHRmWTqXWtK_FWbbDf5zjAukcWqvZsAMxBp
-	+	nDADL3cNaXO7LPtDXV3Y9ijGPlYJlpLmyksJwvY3wx_
-	+	o4yf6vUGWhJeuTdFUlc_Jqbtobxjjesk_wnCU
-	+	p1TH1W73_14iX61h6mv9JwDZ6IHOLoNPTqPeeRFFWqSZb2bWsevsizal11movrCAw3G
-	+	q6wgAtHG-zV5AbEPjRkol0rh_
+	+	O3s3GQlIEyIXMQppY0rZH0b1whS4iHekR9xBlxL2
+	+	P1Au24m5Ms5zABYNBkRC9dDZbNTMOZ3ZIjeQsi4KkpeoequyYziZ
+	+	Q0dg1N_28C3n76WKE6DOdEPdIVMaZz9fVUgnLiS3kcplISmvusQcuFzzGA
+	+	R-yN-zR72wCEzDDNQ9FQnKRT7V7Wf9cfhJ
+	+	S-fR6RzEKgI2lJFkPh0QqURUMR_RStEd39eVAfwZpy2
+	+	T1rx3OU4Mf6krAFKAz-CmYKjHL73NrzNvUUgagj0huwiy2jUSlrVm4ZojwqjCtiOuMe
+	+	U6mRBCkEoEFDmHWpO87PhgPrqRm1W7MZIK_Qud9Gdwdez5fnKnsorbTwMAwZ_zGMzYjzvP
+	+	VAt8K38N36TxEX0mYdTd68fZwg56jGFmIhndWqiSwBnwj8yoi
+	+	WA1WFy5JdrNtlT6FT7GTGNUAxUWpX-V_zmvsRwRFxGs
+	+	X-SG6I0BN4Fu4Hl-IElIJRJgfO7wVClWBSWsxXOxa4vettiVPj_Qjt9uytvlXvwm
+	+	Y2bm3HB4xx54Y72a9z7BMLD4NF6BHI9HQeIQZN-LNrqSzKUAlXRoXksYFT_9lePPte9thf
+	+	Z0Mb4if6KZA2OC0pNMIR4rW5HWhDXFlYgRbP4ihYpwJrIss6ysiVw1k
+	+	_2RN9qRBMBBSMGi1H4JK8lOuOOz-RfPRouTgUVChXQ0XiW_mIcoAd0vdiNeLKkx5m5fpasqnHwTixSI
+	+	a0pg1I_45PBeYCk1LeiNp8Pc-SGNZ-SeF-fIrhFHjEylJym8wo3kw43yLB
+	+	b-o86I37TGDjYE5BMHMMV-NIoQpwRtyWn1XkybCxfh4fkRrfruWVvBTx-Dydm
+	+	c2CQ2eE5glABMBf7G6sIJSMdUO-_PEwPcbRRRc4scqkhuQiBzlg0mdVqUXvm8yTU
+	+	d3p54ot5859irD41GRoMu4OKLOdHVLVcnzdw7oHbq1nrZDyu5zkx
+	+	e705BqtJzrMzxNoASTSbV9cmPdTBdVzmoEnrQsP0wtI
+	+	f3rK9meB-LFWSGseHlGMAkN6CN7EQv7R7sRXSSVKX60XNHYPDg-4ixtm_bpBJwP0z_0
+	+	g-uI3k73zs4pT5dxBkKCb8CjfCwsETRKgULjKOC1_y5aBCasYckLgRdoxpq-gtsLwJK
+	+	h-vw23O38r5C29lECC4EWZJC_MksTOdTfeXB2YzVdLEeD7fuDga_hsLoJ8p6SsDrvZdxz8
+	+	i-eQ8c9CsvEFIHf5IPoJOwNJaO-ESGZUciUgsVI1Wn7Xv2Y33Zf4czItLT
+	+	j2xB44W8LtAoeB6MGgqLKeaqcdyWeXBhRWrrFtalwHv
+	+	k0kK9aNFlRGnJOpDSCsZk-_O9agJcDZk0MljKmKtmlZnoHteAu0p
+	+	l-YtBhUFh1N80NYRTAZTqyWaCXjn_wjawbic6j4CjlcljSmSOpi5tfOyLLzwJ
+	+	m4SA4vZ6l09lRC7uE7ZGGUGbdNZjRWHRmWTqXUdRWtK_FWbbDf5zjAukcWqvZsAMxBp
+	+	n3hyDADL3cNaXO7LPtDXV3Y9ijGPkLfko4lYJlpLmyksJwvY3wx_
+	+	o4yf6vUGWhJVfJeuLIBTdFUlc_JqbtobxjjQUjesk_wnCUu-z
+	+	p0jp1TH1W73_14iX61h6mv9JwDZ6IHOLoNPTqPeeRFFWqSZb2bWsevsii8izal11movrCAw3G
+	+	q2oA6wgAtHG-zV5AVG_Y_1bEPjRkol0rh_
 	+	rC_fGb5GtCIoGJ5CKu-UEj_SYpA0
-	+	s2Z94Qa5b0A5bGQBJIPOGMXkYbYvbZbinxlajtHStgOuZWy5A
-	+	tD4pEBgIKmJ4-SIb_-jexKhnfnAtsAKuLw
-	+	u9rJC2oIfnREnVpcXpbY4zb2eclFd5SeOyiN-ja8qkruEGxVf
-	+	vAWPDkWGdbM0oP2wPaHWRUWuS_fwbjMbregoL
-	+	w36g4P84mn5AP7c6AyOFqSHqFM05MW7NYETycX0xZ_OaZOjZOjcenvGsa7unxvJuziI
+	+	s2Z94Qa5b0A5bGQBJIPOGMT1HXkYbYvbZbinxlKDlajtHStgOuZWy5AyqV
+	+	t-EaD4pEBgIKmJ4-SIb_-jdvvexKhnfnAtsAKuLwvED
+	+	u9rJC2oIfnREnVpcXpbY4zb2eclFd5SeOyiN-ja8qkruEGxVfzFO
+	+	vAWPDkWGdbM0oP2wPaHWRUWuS_fwbjMbregoLkYMpbH
+	+	w36g4P84mn5AP7c6AyOFqSHqFM05MW7NYETycX0xZ_OaZOeyAjZOjcenvGsa7unxvJuziIznt
 	+	xAA_ISmKC0NuUTv-YFMZ27b2of2ZfvxhPFkRyspuuY8yAu
-	+	y3BFBFOG8WQC1S8m_LGeyRiE6lbCn4vrVGwUo
-	+	z4_g5VS79EC9TKCPLwLN47RhrWopc3yeqxmlIqvmvTx
-	F	A <button popover> shoul…s a popover.~iCsv
-	F	A <button popover> with … not assert.~TL73
-	F	A <button popover> with … not assert.~Thuw
-	F	A <button popover> with … not assert.~Vwj8
-	F	A <button popover> with … not assert.~XHl-
-	F	A <button popover> with … not assert.~bXky
-	F	A <button popover> with … not assert.~dzkx
-	F	A <button popover> with … not assert.~eMzx
-	F	A <button popover> with … not assert.~mGbd
-	F	A <button popover> with … not assert.~oJVf
-	F	A <button popover> with … not assert.~oLIB
-	F	A <button> element witho…s a popover.~OxBl
-	F	A <caption> element with…s a popover.~cqUX
-	F	A <col> element without …s a popover.~gCws
-	F	A <colgroup> element wit…s a popover.~UwMA
-	F	A <details popover> shou…s a popover.~7dBl
-	F	A <details popover> with… not assert.~-GsN
-	F	A <details popover> with… not assert.~I-Rt
-	F	A <details popover> with… not assert.~Q6WK
-	F	A <details popover> with… not assert.~UW7M
-	F	A <details popover> with… not assert.~WxGs
-	F	A <details popover> with… not assert.~Z4if
-	F	A <details popover> with… not assert.~hYzV
-	F	A <details popover> with… not assert.~itLT
-	F	A <details popover> with… not assert.~k_O9
-	F	A <details popover> with… not assert.~kagJ
-	F	A <details> element with…s a popover.~6o8y
-	F	A <fieldset popover> sho…s a popover.~Jp1m
-	F	A <fieldset popover> wit… not assert.~Tgj0
-	F	A <fieldset popover> wit… not assert.~UZIK
-	F	A <fieldset popover> wit… not assert.~XXOx
-	F	A <fieldset popover> wit… not assert.~bDjY
-	F	A <fieldset popover> wit… not assert.~jdyW
-	F	A <fieldset popover> wit… not assert.~lmSO
-	F	A <fieldset popover> wit… not assert.~nko4
-	F	A <fieldset popover> wit… not assert.~qY_1
-	F	A <fieldset popover> wit… not assert.~syqV
-	F	A <fieldset popover> wit… not assert.~wznt
-	F	A <fieldset> element wit…s a popover.~EKpM
+	+	y3BFBFOF15G8WQC1S8m_LGeyRiE6lbCn4vrVGwUo
+	+	z4_g5VS79EBL_C9TKCPKLRLwLN47RhrWopc3ycqFdBUeqxmlIoPsqvmvTxxwU
 	F	A <iframe popover> shoul…s a popover.~3XLH
 	F	A <iframe> element witho…s a popover.~DKuP
-	F	A <img popover> should b…s a popover.~YHI9
-	F	A <img popover> with dir… not assert.~0hyw
-	F	A <img popover> with dir… not assert.~1-2D
-	F	A <img popover> with dir… not assert.~OZH0
-	F	A <img popover> with dir… not assert.~PNTM
-	F	A <img popover> with dir… not assert.~UzGM
-	F	A <img popover> with dir… not assert.~bQpw
-	F	A <img popover> with dir… not assert.~jtal
-	F	A <img popover> with dir… not assert.~n3hy
-	F	A <img popover> with dir… not assert.~nkLf
-	F	A <img popover> with dir… not assert.~uzFO
-	F	A <img> element without …s a popover.~tvED
-	F	A <input popover> should…s a popover.~zcqF
-	F	A <input popover> with d… not assert.~0zVN
-	F	A <input popover> with d… not assert.~3dHa
-	F	A <input popover> with d… not assert.~5L-x
-	F	A <input popover> with d… not assert.~5jq1
-	F	A <input popover> with d… not assert.~C7Wk
-	F	A <input popover> with d… not assert.~CGLA
-	F	A <input popover> with d… not assert.~EOJk
-	F	A <input popover> with d… not assert.~bE5B
-	F	A <input popover> with d… not assert.~cABM
-	F	A <input popover> with d… not assert.~fg-4
-	F	A <input> element withou…s a popover.~edTB
-	F	A <legend popover> shoul…s a popover.~UzYj
-	F	A <legend popover> with … not assert.~6fJb
-	F	A <legend popover> with … not assert.~LM9j
-	F	A <legend popover> with … not assert.~PC9d
-	F	A <legend popover> with … not assert.~TCmY
-	F	A <legend popover> with … not assert.~WvsR
-	F	A <legend popover> with … not assert.~goxp
-	F	A <legend popover> with … not assert.~hCC4
-	F	A <legend popover> with … not assert.~i8c9
-	F	A <legend popover> with … not assert.~jrrF
-	F	A <legend popover> with … not assert.~yF15
-	F	A <legend> element witho…s a popover.~-cg4
-	F	A <meter popover> should…s a popover.~iJOw
-	F	A <meter popover> with d… not assert.~00p2
-	F	A <meter popover> with d… not assert.~95xU
-	F	A <meter popover> with d… not assert.~GTMV
-	F	A <meter popover> with d… not assert.~Ob1w
-	F	A <meter popover> with d… not assert.~SRUM
-	F	A <meter popover> with d… not assert.~SfwZ
-	F	A <meter popover> with d… not assert.~URm1
-	F	A <meter popover> with d… not assert.~YNrq
-	F	A <meter popover> with d… not assert.~Yte9
-	F	A <meter popover> with d… not assert.~ou-z
-	F	A <meter> element withou…s a popover.~zoPs
-	F	A <object popover> shoul…s a popover.~ZrIs
-	F	A <object popover> with … not assert.~5fPz
-	F	A <object popover> with … not assert.~JRGX
-	F	A <object popover> with … not assert.~JlQe
-	F	A <object popover> with … not assert.~O3s3
-	F	A <object popover> with … not assert.~RV7W
-	F	A <object popover> with … not assert.~fwP0
-	F	A <object popover> with … not assert.~gwJK
-	F	A <object popover> with … not assert.~hhsL
-	F	A <object popover> with … not assert.~tdvv
-	F	A <object popover> with … not assert.~zdBU
-	F	A <object> element witho…s a popover.~1KZz
-	F	A <progress popover> sho…s a popover.~vpbH
-	F	A <progress popover> wit… not assert.~19wO
-	F	A <progress popover> wit… not assert.~3Vm3
-	F	A <progress popover> wit… not assert.~88qq
-	F	A <progress popover> wit… not assert.~JwH_
-	F	A <progress popover> wit… not assert.~TAz-
-	F	A <progress popover> wit… not assert.~TUga
-	F	A <progress popover> wit… not assert.~WUAx
-	F	A <progress popover> wit… not assert.~_BMB
-	F	A <progress popover> wit… not assert.~kljK
-	F	A <progress popover> wit… not assert.~m6l0
-	F	A <progress> element wit…s a popover.~edVz
-	F	A <ruby popover> should …s a popover.~ojQU
-	F	A <ruby popover> with di… not assert.~0qYP
-	F	A <ruby popover> with di… not assert.~9xt9
-	F	A <ruby popover> with di… not assert.~BPhI
-	F	A <ruby popover> with di… not assert.~Eo4h
-	F	A <ruby popover> with di… not assert.~GYSa
-	F	A <ruby popover> with di… not assert.~MkeA
-	F	A <ruby popover> with di… not assert.~XO7w
-	F	A <ruby popover> with di… not assert.~p0jp
-	F	A <ruby popover> with di… not assert.~pii8
-	F	A <ruby popover> with di… not assert.~vkYM
-	F	A <ruby> element without…s a popover.~7DoG
-	F	A <select popover> shoul…s a popover.~t-Ea
-	F	A <select popover> with … not assert.~3FIs
-	F	A <select popover> with … not assert.~FR_X
-	F	A <select popover> with … not assert.~Mna2
-	F	A <select popover> with … not assert.~PZIj
-	F	A <select popover> with … not assert.~SStE
-	F	A <select popover> with … not assert.~Tm4Z
-	F	A <select popover> with … not assert.~VndW
-	F	A <select popover> with … not assert.~ZWhD
-	F	A <select popover> with … not assert.~fMAk
-	F	A <select popover> with … not assert.~zxwU
-	F	A <select> element witho…s a popover.~I0Nu
-	F	A <summary popover> shou…s a popover.~d3p5
-	F	A <summary popover> with… not assert.~3BHq
-	F	A <summary popover> with… not assert.~51oU
-	F	A <summary popover> with… not assert.~8IpK
-	F	A <summary popover> with… not assert.~GU6o
-	F	A <summary popover> with… not assert.~JkEs
-	F	A <summary popover> with… not assert.~__mI
-	F	A <summary popover> with… not assert.~alJy
-	F	A <summary popover> with… not assert.~d585
-	F	A <summary popover> with… not assert.~f9me
-	F	A <summary popover> with… not assert.~mE7Z
-	F	A <summary> element with…s a popover.~q2oA
-	F	A <tbody> element withou…s a popover.~K5x8
-	F	A <textarea popover> sho…s a popover.~28dM
-	F	A <textarea popover> wit… not assert.~5itm
-	F	A <textarea popover> wit… not assert.~9x25
-	F	A <textarea popover> wit… not assert.~HU13
-	F	A <textarea popover> wit… not assert.~RQnK
-	F	A <textarea popover> wit… not assert.~Y2bm
-	F	A <textarea popover> wit… not assert.~cmdV
-	F	A <textarea popover> wit… not assert.~dcnz
-	F	A <textarea popover> wit… not assert.~hJC_
-	F	A <textarea popover> wit… not assert.~mUdR
-	F	A <textarea popover> wit… not assert.~zBL_
-	F	A <textarea> element wit…s a popover.~slKD
-	F	A <tfoot> element withou…s a popover.~qVG_
-	F	A <thead> element withou…s a popover.~4JkL
-	F	A <tr> element without p…s a popover.~g5dx
 	F	A <track popover> should…s a popover.~eVvG
 	F	A <track> element withou…s a popover.~OCLV
-	F	A <video popover> should…s a popover.~GHel
-	F	A <video popover> with d… not assert.~CkXj
-	F	A <video popover> with d… not assert.~TAFK
-	F	A <video popover> with d… not assert.~UzvP
-	F	A <video popover> with d… not assert.~VN36
-	F	A <video popover> with d… not assert.~XiVP
-	F	A <video popover> with d… not assert.~bMV-
-	F	A <video popover> with d… not assert.~i-eQ
-	F	A <video popover> with d… not assert.~sT1H
-	F	A <video popover> with d… not assert.~weyA
-	F	A <video popover> with d… not assert.~zKLR
-	F	A <video> element withou…s a popover.~7Riz
-popovers/popover-attribute-basic.html	118/249	
+popovers/popover-attribute-basic.html	128/249	
 	+	-RrU__isk-
 	+	04ML
 	+	1sB3
-	+	2TcbXKm
+	+	2AOqTcbXKm
+	+	3JUb
 	+	4y_y
 	+	5ch-yJp
 	+	6On5e8UuIk
 	+	7DvzfokmBVr6H
+	+	8HdW
 	+	91vVJ9T
 	+	Cfet
 	+	D7HJcG7
-	+	E3VZ_QufqJkJxl6n
+	+	E3VZPTb_QufqJkJxl6nxg_
 	+	F0kA11T22v
 	+	G9koDwrVlAvo0
 	+	HKpa
@@ -2958,12 +2728,14 @@ popovers/popover-attribute-basic.html	118/249
 	+	P7Nz
 	+	Q2YGLbV
 	+	R4uVCyMGC5
+	+	SWOt
 	+	Tdd7rTw
 	+	UCLUG_jKP4N7Scr8lw8plL
 	+	VHXbtZb
 	+	WF2D
 	+	X6FUp39
 	+	YdCmpc-
+	+	ZPNH
 	+	_aG_suK
 	+	a814Mj5OA5Xdt
 	+	bAuuPaK
@@ -2977,15 +2749,16 @@ popovers/popover-attribute-basic.html	118/249
 	+	j2dHG5g
 	+	kDt3EN5
 	+	laq2
-	+	mKN2bVU
+	+	mKN2bVUzQh
 	+	nANjBt1
+	+	olct
 	+	p1tsCwwhyz
 	+	qGMU
 	+	rE9H
 	+	sL-dtYP
 	+	tL6KcYK
 	+	uCEYgj0
-	+	v1JCCRBUz_ZqRgRU
+	+	v1JCCRBUz_ZqR_q6gRU
 	+	w7ksKQfmFewRR
 	+	yFat
 	F	Changing a popover from …oggle' works~-fQx
@@ -3109,16 +2882,6 @@ popovers/popover-attribute-basic.html	118/249
 	F	Changing a popover from …oggle' works~xDzz
 	F	Changing a popover from …oggle' works~xa-T
 	F	Changing a popover from …oggle' works~yyUp
-	F	Changing attribute value… should work~ZPNH
-	F	Popover attribute value … insensitive~v_q6
-	F	The element <dialog open…s a popover.~3JUb
-	F	The element <dialog popo…s a popover.~EPTb
-	F	The element <dialog popo…s a popover.~mzQh
-	F	The element <div popover…s a popover.~2AOq
-	F	The element <div popover…s a popover.~8HdW
-	F	The element <div popover…s a popover.~SWOt
-	F	The element <div>Not a p…s a popover.~Exg_
-	F	The element <input type=…s a popover.~olct
 popovers/popover-beforetoggle-opening-event.html	1/1	GYiB
 popovers/popover-change-type.html	0/1	qs46
 popovers/popover-close-request.html	0/1	wDDc
@@ -3389,7 +3152,7 @@ popovers/popover-remove-attribute-during-focusing-steps.html	0/1	nv-b
 popovers/popover-self-invoke.html	1/3	rmxz
 	F	mouse on a popover butto…uld open it.~NVND
 	F	touch on a popover butto…uld open it.~27o9
-popovers/popover-shadow-dom.html	0/3	NdSnOlGlzVAq
+popovers/popover-shadow-dom.html	3/3	NdSnOlGlzVAq
 popovers/popover-shadowhost-focus.html	2/4	HbgAstjo
 	F	autofocus=false, delegatesfocus=false
 	F	autofocus=false, delegatesfocus=true
@@ -3523,9 +3286,7 @@ selectors/pseudo-classes/valid-invalid-fieldset-disconnected.html	2/2	rVKxuiE-
 selectors/pseudo-classes/valid-invalid.html	30/30	-CLl30p25Hli75We9D_bBTqBCprDDMypJkJEKpOkLJfeO9lwOd8rP2j7Pn1tQqfmSCBuUMjFXhkfauspeW7tel6xfBc8gfY-gyc4hp70iUxjjyIgmIOzzGJQ
 tabular-data/attributes-common-to-td-and-th-elements/cellIndex.html	6/6	3kpJB-6pIRgKOQUFW9OauykC
 tabular-data/historical.html	5/5	16-tMs2PNA0BV3oXzez6
-tabular-data/processing-model-1/col-span-limits.html	3/5	ed80hzbLsoyD
-	F	col span of 1000 must work
-	F	col span of 1001 must be treated as 1000
+tabular-data/processing-model-1/col-span-limits.html	5/5	Wjuxed80hzbLo4BRsoyD
 tabular-data/processing-model-1/rowspan-0-quirks.html	2/2	GdYgejct
 tabular-data/processing-model-1/rowspan-0.html	2/2	GdYgejct
 tabular-data/processing-model-1/span-limits.html	6/6	C9j8MzWeS4giZqF2hXoxrinM
@@ -3673,8 +3434,7 @@ the-button-element/command-and-commandfor/on-dialog-behavior.html	0/105
 the-button-element/command-and-commandfor/on-dialog-disconnect.html	0/1	XlMQ
 the-button-element/command-and-commandfor/on-dialog-invalid-behavior.html	0/41	003p1elZ2fFM36cD3CaC3PMy47DE6Fi_6pyv6zcS78TB8l8u8r5W9eTjCJ-PD_W9FSk2HFf2K0rCLD4FNOemT_tPVMgNVNnkWgKgXD5LYLbFZ5yTZS2_dyhMfruBkojVnJkjoe0YpTCpq8wyqnIYrwWMuDNzwwQRzTWP
 the-button-element/command-and-commandfor/on-input-number.tentative.html	0/6	E7rVGAVbMFmrYZk4obnDpXCN
-the-button-element/command-and-commandfor/on-popover-behavior.html	27/28	19051lmN25Ho5-a95jzUBIMECponDxMTFzEQHpEzI2fdJ-B1KGDsR4aRUe2kUg4EXGTEYjjn_TD0bpp4iHNwmHktopC0usSwwHhZwKQowLF_
-	F	invoking (as show-popove…positioning.~aiiK
+the-button-element/command-and-commandfor/on-popover-behavior.html	28/28	19051lmN25Ho5-a95jzUBIMECponDxMTFzEQHpEzI2fdJ-B1KGDsR4aRUe2kUg4EXGTEYjjn_TD0aiiKbpp4iHNwmHktopC0usSwwHhZwKQowLF_
 the-button-element/command-and-commandfor/on-popover-disconnect.html	1/1	sFiw
 the-button-element/command-and-commandfor/on-popover-invalid-behavior.html	16/16	6O6x6YFP75HH7PZA88_s9od3C2Y7Di72EBrOJxB5OrY-Ryj2W5ZJYotclpsAnkPq
 the-button-element/command-and-commandfor/on-scroll-behavior.tentative.html	0/36	-SSj-gRL1DyT1qrB2rbF3-yA47DE4a954v4f7R8pBPL1Dm4JGw08HMJeJXglMqnQPRpzQGbgSw97TCN8UAIjYEaaZE4rZiA4_Ci1_fL2aAfjd25seMC0gZK_hwbFkZ4Zlss-mbNkn4VfsLFd

@@ -189,7 +189,10 @@ elements.
 Returns: the rendered text. For an element that is not rendered (it has `display: none`, or is not in the document),
 the same as `textContent`.
 
-Engine: Layout, later
+Engine: Layout
+
+Note: in a window without the layout engine nothing is rendered, so this is the text of the whole
+element, hidden or not.
 
 Note: `textContent` gives every text node, whatever the styling, and needs no engine. Use `innerText` when you want
 what a reader would see.
@@ -256,7 +259,10 @@ text.
 
 Returns: the rendered text, as `innerText`.
 
-Engine: Layout, later
+Engine: Layout
+
+Note: in a window without the layout engine nothing is rendered, so this is the text of the whole
+element, hidden or not.
 
 Errors: setting it raises `NoModificationAllowedError` if the element has no parent.
 
@@ -284,7 +290,7 @@ table or `<body>`.
 
 Returns: that element, or null for an element with no box, for `<body>` and `<html>`, and for fixed-position elements.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -299,7 +305,7 @@ to a whole number.
 
 Returns: a whole number of CSS pixels; 0 for an element with no box.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -316,7 +322,7 @@ rounded to a whole number.
 
 Returns: a whole number of CSS pixels; 0 for an element with no box.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -331,7 +337,7 @@ Transforms are ignored.
 
 Returns: a whole number of CSS pixels; 0 for an element with no box.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -346,7 +352,7 @@ Transforms are ignored.
 
 Returns: a whole number of CSS pixels; 0 for an element with no box.
 
-Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with flex or grid.
+Errors: `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
 
 Engine: Layout
 

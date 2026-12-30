@@ -1,7 +1,7 @@
 # Expected results of the script tests in inert/ (scripts/verify/wpt_script_baseline.py has the format).
 dynamic-inert-on-focused-element.html	0/6	6X4f8NGDBoIKL2LqcNu9eU0K
 inert-canvas-fallback-content.html	12/12	63BR6A4D6qbb7QDSCC8nULOrcoH9eEJCnoGopHCyrooxuqsJ
-inert-computed-style.html	0/1	gECY
+inert-computed-style.html	1/1	gECY
 inert-does-not-match-disabled-selector.html	1/1	Ffid
 inert-form-control.html	0/1	m5oA
 inert-in-shadow-dom.html	1/1	rrhB

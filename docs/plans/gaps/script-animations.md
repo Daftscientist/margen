@@ -87,7 +87,7 @@ Each test of these pages checks one property at one moment of an animation, in u
 
 ### 385
 
-**Scroll and view timelines.** Nothing in a window scrolls ([STUBS.md](../../STUBS.md#the-layout-engine-on-the-window-2026-12-22)), so these timelines have no time, and an animation on one stays at its start. Their source, their axis and their ranges are right since `animtimeline-complete` (2026-12-29), and in the crate they run on the positions that a program gives ([the crate's README](../../../crates/animtimeline/README.md)). The sizes and boxes come with `window-treelayout`, the scrolling with `pagerun`. A few of the tests ask for something else: a keyframe at a place of a timeline (`entry 0%`), which the C interface has no type for, and `body` as a scroll container of its own in quirks mode, which the DOM only finds with a render tree.
+**Scroll and view timelines.** Nothing in a window scrolls ([STUBS.md](../../STUBS.md#the-layout-engine-on-the-window-2026-12-22)), so an animation on one of these timelines stays where the scroll position 0 puts it. Their source, their axis and their ranges are right since `animtimeline-complete` (2026-12-29), and in the crate they run on the positions that a program gives ([the crate's README](../../../crates/animtimeline/README.md)). The sizes and boxes are those of the window's layout since `window-treelayout`; the scrolling comes with `pagerun`. A few of the tests ask for something else: a keyframe at a place of a timeline (`entry 0%`), which the C interface has no type for, and `body` as a scroll container of its own in quirks mode, which the DOM only finds with a render tree.
 
 ### 386
 

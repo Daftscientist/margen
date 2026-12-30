@@ -23,6 +23,7 @@
 #include "config.h"
 #include "RenderDeprecatedFlexibleBox.h"
 
+#include "ContentWidthMeasurement.h"
 #include "RenderBoxInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderElementStyleInlines.h"
@@ -100,6 +101,7 @@ void RenderDeprecatedFlexibleBox::layoutBlock(RelayoutChildren relayoutChildren,
 
 std::pair<LayoutUnit, LayoutUnit> RenderDeprecatedFlexibleBox::computeIntrinsicLogicalWidths() const
 {
+    ContentWidthMeasurement measurement { *this };
     return renderDeprecatedFlexibleBoxLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 

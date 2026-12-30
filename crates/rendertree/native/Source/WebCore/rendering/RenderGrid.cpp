@@ -27,6 +27,7 @@
 #include "config.h"
 #include "RenderGrid.h"
 
+#include "ContentWidthMeasurement.h"
 #include "GridArea.h"
 #include "GridLayoutFunctions.h"
 #include "HitTestLocation.h"
@@ -139,6 +140,7 @@ void RenderGrid::layoutBlock(RelayoutChildren relayoutChildren, LayoutUnit pageL
 
 std::pair<LayoutUnit, LayoutUnit> RenderGrid::computeIntrinsicLogicalWidths() const
 {
+    ContentWidthMeasurement measurement { *this };
     return renderGridLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 

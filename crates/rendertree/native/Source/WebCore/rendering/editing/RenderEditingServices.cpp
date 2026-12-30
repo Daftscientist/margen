@@ -116,6 +116,11 @@ public:
     }
 };
 
+EditingLayoutQueries& renderEditingServices()
+{
+    return RenderEditingServices::singleton();
+}
+
 void installRenderEditingServices()
 {
     RenderDOMServices::setEditingLayout(RenderEditingServices::singleton());

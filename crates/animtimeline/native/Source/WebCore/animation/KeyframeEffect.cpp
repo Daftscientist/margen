@@ -1977,8 +1977,9 @@ const Style::ComputedStyle& KeyframeEffect::currentStyle() const
     if (auto target = targetStyleable()) {
         if (auto* boxStyle = AnimationRenderServices::singleton().boxStyle(*target))
             return *boxStyle;
-        // Without the style composer the style of the target is its computed style, when it has been resolved.
-        if (isRendererFree(target->element.document())) {
+        // Without the style composer, and in a program made from the crates, where nothing looks at boxes for animations, the style
+        // of the target is its computed style, when it has been resolved.
+        if (Ref document = target->element.document(); isRendererFree(document) || !document->windowServices()) {
             if (auto* style = target->element.existingComputedStyle()) {
                 if (!target->pseudoElementIdentifier)
                     return *style;
@@ -2917,6 +2918,10 @@ ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vecto
     // The blending keyframes are made from the parsed ones at the next style resolution of the target.
     clearBlendingKeyframes();
     invalidate();
+    // The new keyframes may set other properties than the old ones, and an "!important" declaration wins over them: the whole
+    // style of the target has to be made again, not only what the animation adds to it.
+    if (auto target = targetStyleable())
+        protect(target->element)->invalidateStyle();
     return { };
 }
 

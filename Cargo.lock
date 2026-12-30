@@ -94,6 +94,7 @@ dependencies = [
  "markdom",
  "rendertree",
  "resload",
+ "stylecompose",
  "svgdom",
  "textshape",
 ]

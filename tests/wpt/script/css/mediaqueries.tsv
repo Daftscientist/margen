@@ -1,10 +1,7 @@
 # Expected results of the script tests in css/mediaqueries/ (scripts/verify/wpt_script_baseline.py has the format).
-aspect-ratio-calc-negative.html	2/18	FYh7vIlm
+aspect-ratio-calc-negative.html	5/18	FYh7YEuYYGRjregzvIlm
 	F	@container (aspect-ratio > calc(-1))
-	F	@container (aspect-ratio > calc(1))
-	F	@container (min-aspect-ratio: calc(-1)/2)
 	F	@container not (aspect-ratio < calc(-1))
-	F	@container not (max-aspe… calc(-1)/2)~regz
 	F	@media (aspect-ratio < calc(-1))
 	F	@media (aspect-ratio > -1)
 	F	@media (aspect-ratio > 0)

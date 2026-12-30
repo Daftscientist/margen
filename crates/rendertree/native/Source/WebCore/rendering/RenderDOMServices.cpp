@@ -260,9 +260,10 @@ static bool layoutOverflowRectContainsAllDescendants(const RenderBox& renderBox)
     return false;
 }
 
+// A document without a page has no host, but it does have a view and a style environment, and they are all this needs.
 static std::optional<LayoutPoint> absolutePointIfNotClipped(Document& document, const LayoutPoint& clientPoint)
 {
-    if (!document.host() || !document.frameView())
+    if (!document.styleEnvironment() || !document.frameView())
         return std::nullopt;
 
     const auto& settings = document.settings();
@@ -278,9 +279,9 @@ static std::optional<LayoutPoint> absolutePointIfNotClipped(Document& document, 
         return LayoutPoint(view->host().layoutViewportToAbsolutePoint(layoutViewportPoint));
     }
 
-    RefPtr host = document.host();
     CheckedPtr view = document.frameView();
-    float scaleFactor = host->styleEnvironment().pageZoomFactor() * host->styleEnvironment().frameScaleFactor();
+    auto* environment = document.styleEnvironment();
+    float scaleFactor = environment->pageZoomFactor() * environment->frameScaleFactor();
 
     LayoutPoint absolutePoint = clientPoint;
     absolutePoint.scale(scaleFactor);
@@ -316,8 +317,13 @@ void RenderDOMServices::resumeWidgetHierarchyUpdates()
     WidgetHierarchyUpdatesSuspensionScope::resume();
 }
 
-DocumentLayoutQueries& RenderDOMServices::layoutQueries(Document&)
+DocumentLayoutQueries& RenderDOMServices::layoutQueries(Document& document)
 {
+    // This layer answers from renderers. A document without a render tree and without a view to give it one is no concern of
+    // it: such a document may be laid out in another way (DOMLayerRegistry::registerLayoutQueries()), and it keeps the answers
+    // it had before a program that uses both kinds of document registered this layer.
+    if (m_layerBefore && !document.frameView() && !renderViewOf(document))
+        return m_layerBefore->layoutQueries(document);
     return *this;
 }
 
@@ -1294,7 +1300,10 @@ FloatPoint RenderDOMServices::localToAbsolute(const Node& node, const FloatPoint
 // driver is the style composer's: it registers it itself (StyleCompose::registerUpdateDriver(), from the composition root).
 void registerRenderLayer()
 {
-    DOMLayerRegistry::registerRenderLayer(RenderDOMServices::singleton());
+    auto& services = RenderDOMServices::singleton();
+    if (auto& layer = DOMLayerRegistry::render(); &layer != &services)
+        services.m_layerBefore = &layer;
+    DOMLayerRegistry::registerRenderLayer(services);
 }
 
 

@@ -70,6 +70,7 @@
 #include "MediaQueryMatcher.h"
 #include "NodeDocument.h"
 #include "PseudoElementUtilities.h"
+#include "RendererFreeDocumentUpdateDriver.h"
 #include "ShadowRoot.h"
 #include "StylePropertyMapReadOnly.h"
 #include "StyleRuleType.h"
@@ -141,11 +142,14 @@ char* copyOut(const String& string, size_t* length)
 }
 
 // The computed style of a connected element, resolved (with its ancestors) when missing or out of date, as
-// Element::computedStyle() and getComputedStyle() resolve it for an element without a renderer.
+// Element::computedStyle() and getComputedStyle() resolve it for an element without a renderer. In a document with a style
+// composer the document's style update comes first: only it applies the animations and starts the transitions that are due.
 const Style::ComputedStyle* resolvedStyle(Element& element)
 {
     if (!element.isConnected())
         return nullptr;
+    if (Ref document = element.document(); !isRendererFree(document))
+        document->updateStyleIfNeeded();
     return DOMLayerRegistry::style().resolveComputedStyle(element, ResolveComputedStyleMode::Normal);
 }
 

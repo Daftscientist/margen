@@ -28,6 +28,7 @@
 #include "RenderTable.h"
 
 #include "CollapsedBorderValue.h"
+#include "ContentWidthMeasurement.h"
 #include "Document.h"
 #include "HitTestResult.h"
 #include "HTMLNames.h"
@@ -171,11 +172,13 @@ void RenderTable::addOverflowFromInFlowChildren(OptionSet<ComputeOverflowOptions
 
 std::pair<LayoutUnit, LayoutUnit> RenderTable::computeIntrinsicLogicalWidths() const
 {
+    ContentWidthMeasurement measurement { *this };
     return renderTableLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 
 std::pair<LayoutUnit, LayoutUnit> RenderTable::computeIntrinsicKeywordLogicalWidths() const
 {
+    ContentWidthMeasurement measurement { *this };
     return renderTableLayoutClient(*this).computeIntrinsicKeywordLogicalWidths(*this);
 }
 
