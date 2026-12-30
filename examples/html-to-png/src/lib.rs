@@ -34,10 +34,14 @@ pub mod style;
 
 use boxpaint::PaintOptions;
 use domtree::Document;
+use margen_host_std::fonts::SystemFonts;
 use paintlist::{DisplayList, GraphicsContext, Recorder};
 use pixpaint::Surface;
 use scene::Scene;
 use std::path::Path;
+use textshape::FontList;
+
+pub use textshape::FontSet;
 
 /// How a page is rendered.
 #[derive(Clone, Debug, PartialEq)]
@@ -142,8 +146,8 @@ pub fn display_list(html: &str, options: &Options) -> Result<(DisplayList, Vec<S
     // paintlist needs a paint backend in the process; pixpaint's is the Skia one. Naming it here makes sure the
     // linker keeps it in a program that only records and never makes a surface (see `pixpaint::install`).
     pixpaint::install();
-    // The fonts layout measures text in come from a font backend; textshape's is the Skia one, on the machine's
-    // fonts through fontconfig. Without one every font would be empty and text would have no width.
+    // The fonts layout measures text in come from a font backend; textshape's is the Skia one, on the bundled fonts or
+    // on those of a `FontSet` (see `fonts_from`). Without one every font would be empty and text would have no width.
     textshape::install();
 
     // domtree + markdom: an empty document, then the markup parsed into it. The viewport comes first: style sheets
@@ -178,22 +182,27 @@ pub fn display_list(html: &str, options: &Options) -> Result<(DisplayList, Vec<S
     Ok((recorder.take(), not_painted))
 }
 
-/// Makes the font files in `directory` the fonts pages are rendered with, instead of the fonts installed on the
-/// machine. The same page then looks the same everywhere, which tests need.
+/// The font files in `directory` and its subdirectories, as the fonts to render pages with instead of the bundled ones. An
+/// error when there is no font file in it that can be read.
 ///
-/// Fonts are found through fontconfig, which reads its configuration once, when the first font is looked up. So this
-/// must be called before the first page is rendered; it writes a small configuration file into the system's
-/// temporary directory and points fontconfig at it (the `FONTCONFIG_FILE` environment variable).
-pub fn use_fonts_from(directory: &Path) -> std::io::Result<()> {
-    let state = std::env::temp_dir().join(format!("html-to-png-fonts-{}", std::process::id()));
-    std::fs::create_dir_all(&state)?;
-    let config = state.join("fonts.conf");
-    let text = format!(
-        "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n  <dir>{}</dir>\n  <cachedir>{}</cachedir>\n</fontconfig>\n",
-        directory.display(),
-        state.join("cache").display()
-    );
-    std::fs::write(&config, text)?;
-    std::env::set_var("FONTCONFIG_FILE", &config);
-    Ok(())
+/// Pages are rendered with these fonts inside [`FontSet::run`]; elsewhere in the process the fonts stay as they were:
+///
+/// ```no_run
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let fonts = html_to_png::fonts_from("my-fonts".as_ref())?;
+/// let picture = fonts.run(|| html_to_png::render("<h1>Hello</h1>", &html_to_png::Options::default()))?;
+/// # Ok(()) }
+/// ```
+///
+/// Text in a family that the directory does not have, `serif` for example, is drawn with one of its fonts too.
+pub fn fonts_from(directory: &Path) -> std::io::Result<FontSet> {
+    // Reading a directory that is not there gives the reason; the font service only finds no fonts in it.
+    std::fs::read_dir(directory)?;
+    // margen-host-std lists the faces of the files, and textshape opens them.
+    textshape::install();
+    let mut fonts = FontList::empty();
+    if fonts.add_from(&SystemFonts::with_directories(vec![directory.to_path_buf()]), |_| true) == 0 {
+        return Err(std::io::Error::new(std::io::ErrorKind::NotFound, "no font files (.ttf, .otf, .ttc or .otc) in this directory"));
+    }
+    Ok(FontSet::new(&fonts))
 }

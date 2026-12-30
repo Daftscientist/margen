@@ -29,6 +29,7 @@
 #include "FontKeywordSizeInlines.h"
 #include "StyleUsedValueExtractorCustom.h"
 
+#include "AnimationTimelinesController.h"
 #include "CSSProperty.h"
 #include "CSSRegisteredCustomProperty.h"
 #include "CSSSerializationContext.h"
@@ -36,6 +37,7 @@
 #include "ComposedTreeAncestorIterator.h"
 #include "ContainerNodeInlines.h"
 #include "DeprecatedCSSOMValue.h"
+#include "DocumentAnimationExtension.h"
 #include "FontCascade.h"
 #include "HTMLFrameOwnerElement.h"
 #include "KeyframeEffectStack.h"
@@ -44,14 +46,20 @@
 #include "RenderBoxInlines.h"
 #include "RenderElementInlines.h"
 #include "RenderObjectInlines.h"
+#include "RenderStageServices.h"
+#include "RenderView.h"
+#include "RenderViewOf.h"
+#include "RendererFreeDocumentUpdateDriver.h"
 #include "SVGElement.h"
 #include "ShorthandSerializer.h"
 #include "StyleAnimationCoordinator.h"
 #include "StyleCustomProperty.h"
 #include "StyleCustomPropertyRegistry.h"
+#include "StyleDOMServices.h"
 #include "StyleDocumentScope.h"
 #include "StyleExtractorGenerated.h"
 #include "StyleInterpolation.h"
+#include "StylePipeline.h"
 #include "StylePrimitiveNumericTypes+Conversions.h"
 #include "StylePropertyShorthand.h"
 #include "StyleResolver.h"
@@ -187,9 +195,32 @@ static inline bool hasValidStyleForProperty(Element& element, CSSPropertyID prop
     return true;
 }
 
+// Whether nothing lays the document out, so that no box has a size: a document that is not composed, in a program that composes
+// others, or one composed without a layout engine. It gets the answers of the style layer
+// (StyleDOMServices::computedPropertyValue()): computed values.
+static bool hasNoUsedValues(const Document& document)
+{
+    if (isRendererFree(document))
+        return true;
+    CheckedPtr view = renderViewOf(document);
+    return view && layoutServiceNeverInstalled(*view);
+}
+
+// Resolves the computed style of an element of such a document, if it is missing or out of date.
+static void updateComputedStyle(Element& element)
+{
+    if (element.isConnected())
+        StyleDOMServices::singleton().resolveComputedStyle(element, ResolveComputedStyleMode::Normal);
+}
+
 bool StyleUsedValueExtractor::updateStyleIfNeededForProperty(Element& element, CSSPropertyID propertyID)
 {
     Ref document = element.document();
+
+    if (hasNoUsedValues(document)) {
+        updateComputedStyle(element);
+        return true;
+    }
 
     Style::documentScope(document.get()).flushPendingUpdate();
 
@@ -205,7 +236,14 @@ bool StyleUsedValueExtractor::updateStyleIfNeededForProperty(Element& element, C
         return hasValidStyleForProperty(element, propertyID);
     }();
 
-    if (hasValidStyle)
+    // Where a program moves the time of the animations, the first style read after a change is a style change event for the whole
+    // document, also when the style that is read did not change: the transitions of other elements start now (docs/DECISIONS.md,
+    // "animtimeline: what it reads, and what it leaves to others"). A page has its events when it is rendered.
+    auto readIsStyleChangeEvent = [&] {
+        CheckedPtr controller = DocumentAnimationExtension::timelinesController(document);
+        return controller && controller->isDrivenByHost();
+    };
+    if (hasValidStyle && !readIsStyleChangeEvent())
         return false;
 
     document->updateStyleIfNeeded();
@@ -414,6 +452,11 @@ const Style::ComputedStyle* StyleUsedValueExtractor::computeStyle(CSSPropertyID 
         return nullptr;
     }
 
+    if (hasNoUsedValues(protect(element->document()))) {
+        updateComputedStyle(*element);
+        return element->computedStyle(m_pseudoElementIdentifier);
+    }
+
     const Style::ComputedStyle* style = nullptr;
     auto forcedLayout = ForcedLayout::No;
 
@@ -472,6 +515,9 @@ RefPtr<CSSValue> StyleUsedValueExtractor::propertyValue(CSSPropertyID propertyID
     if (!style)
         return nullptr;
 
+    if (hasNoUsedValues(protect(m_element->document())))
+        return ComputedStyleSerializer::propertyValue(*style, propertyID, CSSValuePool::singleton(), m_allowVisitedStyle);
+
     return propertyValueInStyle(
         *style,
         propertyID,
@@ -495,6 +541,9 @@ WTF::String StyleUsedValueExtractor::propertyValueSerialization(CSSPropertyID pr
     auto style = computeStyle(propertyID, updateLayout, ownedStyle);
     if (!style)
         return emptyString();
+
+    if (hasNoUsedValues(protect(m_element->document())))
+        return ComputedStyleSerializer::propertyValueSerialization(*style, propertyID, serializationContext, CSSValuePool::singleton(), m_allowVisitedStyle);
 
     auto canUseShorthandSerializerForPropertyValue = [&]() {
         switch (propertyID) {
@@ -578,8 +627,14 @@ static RefPtr<CSSValue> usedValue(UsedValueState& state, CSSPropertyID property)
     }
 }
 
-template<typename F> static decltype(auto) withUsedValues(const ComputedStyle& style, CSSPropertyID property, CSSValuePool& pool, const RenderElement* renderer, ExtractorState::PropertyValueType valueType, Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudo, bool allowVisited, F&& consume)
+template<typename F> static decltype(auto) withUsedValues(const ComputedStyle& usedStyle, CSSPropertyID property, CSSValuePool& pool, const RenderElement* renderer, ExtractorState::PropertyValueType valueType, Element& element, const std::optional<Style::PseudoElementIdentifier>& pseudo, bool allowVisited, F&& consume)
 {
+    // The root's style has the writing mode of the page, which can be the body's.
+    std::unique_ptr<ComputedStyle> documentElementStyle;
+    if (property == CSSPropertyWritingMode && !pseudo && &element == element.document().documentElement())
+        documentElementStyle = StylePipeline::computedDocumentElementStyle(protect(element.document()), usedStyle);
+    auto& style = documentElementStyle ? *documentElementStyle : usedStyle;
+
     HashMap<CSSPropertyID, Ref<CSSValue>> values;
     ExtractorState lower { .valueType = valueType, .style = style, .usedValues = &values, .isDocumentElement = &element == element.document().documentElement(), .allowVisitedStyle = allowVisited, .pool = pool };
     UsedValueState state { lower, renderer, element };

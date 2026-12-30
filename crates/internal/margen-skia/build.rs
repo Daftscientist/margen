@@ -4,7 +4,7 @@
 //! explains each choice.
 //!
 //! Every translation unit is compiled through the C++ compiler cache the build environment provides (cc uses sccache
-//! when it is Cargo's RUSTC_WRAPPER, as on the Depot builders), so a rebuild with unchanged sources compiles nothing.
+//! when it is Cargo's RUSTC_WRAPPER, as in the builds on GitHub's runners), so a rebuild with unchanged sources compiles nothing.
 
 use std::collections::BTreeSet;
 use std::fs;

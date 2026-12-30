@@ -28,6 +28,7 @@
 
 #include "AXNotificationSink.h"
 #include "ContainerNodeInlines.h"
+#include "ContentWidthMeasurement.h"
 #include "DocumentEditing.h"
 #include "Element.h"
 #include "ElementInlines.h"
@@ -396,6 +397,7 @@ bool RenderBlock::willStretchItem(const RenderBox& item, LogicalBoxAxis containi
 
 std::pair<LayoutUnit, LayoutUnit> RenderBlock::computeIntrinsicLogicalWidths() const
 {
+    ContentWidthMeasurement measurement { *this };
     return renderBlockLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 

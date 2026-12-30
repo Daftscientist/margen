@@ -134,7 +134,7 @@ void RenderTreeBuilder::Ruby::normalizeBasesAround(RenderObject& renderer)
         child = child->parent();
     joinAnonymousRubiesAround(*child);
     CheckedPtr ruby = dynamicDowncast<RenderInline>(isAnonymousRuby(*child) ? child : child->parent());
-    if (!ruby || ruby->style().display() != Style::DisplayType::InlineRuby)
+    if (!ruby || !isContainer(*ruby))
         return;
 
     for (child = ruby->firstChild(); child;) {
@@ -155,11 +155,26 @@ void RenderTreeBuilder::Ruby::normalizeBasesAround(RenderObject& renderer)
     }
 }
 
+bool RenderTreeBuilder::Ruby::isContainer(const RenderElement& renderer)
+{
+    auto display = renderer.style().display();
+    if (display == Style::DisplayType::InlineRuby)
+        return is<RenderInline>(renderer) && !renderer.isRenderSVGInline();
+    return display == Style::DisplayType::BlockRuby && renderer.type() == RenderObject::Type::BlockFlow && !renderer.isFieldset();
+}
+
+// "display: ruby-base" can also be on a box that is not an inline box, such as an <svg>. That one goes into an anonymous base.
+static bool isRubyBase(const RenderObject& renderer)
+{
+    return is<RenderInline>(renderer) && renderer.style().display() == Style::DisplayType::RubyBase;
+}
+
 CheckedRef<RenderElement> RenderTreeBuilder::Ruby::findOrCreateParentForStyleBasedRubyChild(RenderElement& parent, const RenderObject& child, RenderObject*& beforeChild)
 {
     CheckedRef<RenderElement> beforeChildAncestor = parent;
 
-    if (!child.isRenderText() && child.style().display() == Style::DisplayType::InlineRuby && beforeChildAncestor->style().display() == Style::DisplayType::BlockRuby)
+    CheckedPtr childElement = dynamicDowncast<RenderElement>(child);
+    if (childElement && childElement->style().display() == Style::DisplayType::InlineRuby && isContainer(*childElement) && beforeChildAncestor->style().display() == Style::DisplayType::BlockRuby)
         return beforeChildAncestor;
 
     if (beforeChildAncestor->style().display() == Style::DisplayType::BlockRuby) {
@@ -186,14 +201,14 @@ CheckedRef<RenderElement> RenderTreeBuilder::Ruby::findOrCreateParentForStyleBas
         return *newParent;
     }
 
-    if (!child.isRenderText() && (child.style().display() == Style::DisplayType::RubyBase || child.style().display() == Style::DisplayType::RubyText))
+    if (isRubyBase(child) || (childElement && childElement->style().display() == Style::DisplayType::RubyText))
         return beforeChildAncestor;
 
-    if (beforeChild && beforeChild->parent()->style().display() == Style::DisplayType::RubyBase)
+    if (beforeChild && isRubyBase(*beforeChild->parent()))
         return *beforeChild->parent();
 
     auto* previous = beforeChild ? beforeChild->previousSibling() : beforeChildAncestor->lastChild();
-    if (previous && previous->style().display() == Style::DisplayType::RubyBase) {
+    if (previous && isRubyBase(*previous)) {
         beforeChild = nullptr;
         return downcast<RenderElement>(*previous);
     }
@@ -255,7 +270,7 @@ void RenderTreeBuilder::Ruby::attachForStyleBasedRuby(RenderElement& parent, Ren
     if (child->style().display() == Style::DisplayType::RubyText) {
         // Create an empty anonymous base if it is missing.
         WeakPtr previous = beforeChild ? beforeChild->previousSibling() : parent.lastChild();
-        if (!previous || previous->style().display() != Style::DisplayType::RubyBase) {
+        if (!previous || !isRubyBase(*previous)) {
             auto rubyBase = createAnonymousRendererForRuby(parent, Style::DisplayType::RubyBase);
             m_builder.attachToRenderElementInternal(parent, WTF::move(rubyBase), beforeChild);
         }

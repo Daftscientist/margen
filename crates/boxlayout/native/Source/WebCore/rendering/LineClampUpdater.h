@@ -65,11 +65,23 @@ private:
     bool m_hasOwnLineClamp { false };
 };
 
+// In a multicol container 'continue: collapse' does what 'auto' does, so 'line-clamp' has no effect there.
+// https://drafts.csswg.org/css-overflow-4/#continue
+inline bool ignoresLineClampForColumns(const RenderBlock& blockContainer)
+{
+    if (blockContainer.style().overflowContinue() != OverflowContinue::Collapse)
+        return false;
+    CheckedPtr blockFlow = dynamicDowncast<RenderBlockFlow>(blockContainer);
+    return blockFlow && blockFlow->multiColumnFlow();
+}
+
 // The number of lines after which the block container itself clamps.
 inline std::optional<size_t> maximumLinesOfBlockContainer(const RenderBlock& blockContainer)
 {
     // '-webkit-line-clamp' sets 'continue: -webkit-legacy', which has an effect on a '-webkit-box' only. RenderDeprecatedFlexibleBox looks after that.
     if (blockContainer.style().overflowContinue() == OverflowContinue::WebkitLegacy)
+        return { };
+    if (ignoresLineClampForColumns(blockContainer))
         return { };
     if (auto maximumLines = blockContainer.style().maxLines().tryValue())
         return static_cast<size_t>(maximumLines->value);
@@ -81,7 +93,8 @@ inline std::optional<size_t> maximumLinesOfBlockContainer(const RenderBlock& blo
 inline bool clampsAtLogicalHeight(const RenderBlock& blockContainer)
 {
     auto overflowContinue = blockContainer.style().overflowContinue();
-    return (overflowContinue == OverflowContinue::Collapse || overflowContinue == OverflowContinue::Discard) && !blockContainer.style().maxLines().tryValue();
+    return (overflowContinue == OverflowContinue::Collapse || overflowContinue == OverflowContinue::Discard) && !blockContainer.style().maxLines().tryValue()
+        && !ignoresLineClampForColumns(blockContainer);
 }
 
 inline LineClampUpdater::LineClampUpdater(const RenderBlock& blockContainer, std::optional<size_t> maximumLinesForHeight)

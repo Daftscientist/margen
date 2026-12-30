@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Copyright (c) 2026 Margen contributors
 
-//! Documents that `boxlayout::TreeLayout` laid out. They have a render tree, and still no style composer that brings their styles
-//! up to date, so the style change events are this crate's work as in a document without one. The geometry that scroll and view
-//! timelines and percentages in a transform need comes from the layout. The program says here how far
-//! something is scrolled; `crates/rendertree/tests/scrolling.rs` scrolls the boxes of the layout themselves.
+//! Documents that `boxlayout::TreeLayout` laid out. They have a render tree and a style composer that keeps it up to date, and the
+//! program moves the time of their animations as in a document without a layout. The geometry that scroll and view timelines and
+//! percentages in a transform need comes from the layout. The program says here how far something is scrolled;
+//! `crates/rendertree/tests/scrolling.rs` scrolls the boxes of the layout themselves.
 
 mod common;
 

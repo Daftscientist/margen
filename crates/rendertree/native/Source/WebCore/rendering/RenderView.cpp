@@ -327,6 +327,11 @@ void RenderView::repaintRootContents()
         }
     }
 
+    // Margen: a window asks for its boxes only when something needs them. Until then the view has no style and no layer, and nothing
+    // was shown that would have to be painted again.
+    if (!layer())
+        return;
+
     if (layer()->isComposited()) {
         layer()->setBackingNeedsRepaint(GraphicsLayerShouldClipToLayer::DoNotClip);
         return;
@@ -449,7 +454,9 @@ void RenderView::repaintViewAndCompositedLayers()
 {
     repaintRootContents();
 
-    paintState().repaintCompositedLayersIfCompositing();
+    // Margen: a document laid out by a program that does not paint has no composited layers.
+    if (auto* paintState = paintStateIfAvailable())
+        paintState->repaintCompositedLayersIfCompositing();
 }
 
 auto RenderView::computeVisibleRectsInContainer(const RepaintRects& rects, const RenderLayerModelObject* container, VisibleRectContext context) const -> std::optional<RepaintRects>

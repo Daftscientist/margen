@@ -1,0 +1,9 @@
+*
+!bindings
+!distribution
+bindings/**/build
+bindings/**/node_modules
+bindings/**/.build
+bindings/**/bin
+bindings/**/obj
+bindings/**/__pycache__

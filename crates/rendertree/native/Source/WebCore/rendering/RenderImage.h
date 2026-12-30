@@ -87,6 +87,15 @@ public:
 
     FloatSize preferredAspectRatioAsSize() const final;
 
+    // Margen: a window that does not paint keeps only the dimensions of an SVG image, and has no document with an SVG root to ask
+    // for them. A dimension that the image does not have is zero. Null for an image that has both a width and a height, for one
+    // that has not arrived, and wherever SVG images can be drawn.
+    struct SVGDimensions {
+        FloatSize size;
+        FloatSize ratio;
+    };
+    std::optional<SVGDimensions> dimensionsOfUndrawnSVG() const;
+
 protected:
     RenderImage(Type, Element&, Style::ComputedStyle&&, OptionSet<ReplacedFlag>, Style::Image* = nullptr, const float imageDevicePixelRatio = 1.0f);
     void willBeDestroyed() override;

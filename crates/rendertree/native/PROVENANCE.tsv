@@ -278,6 +278,8 @@ native/Source/WebCore/rendering/CaretRectComputation.cpp	webkit/Source/WebCore/r
 native/Source/WebCore/rendering/CaretRectComputation.h	webkit/Source/WebCore/rendering/CaretRectComputation.h	identical	-	-
 native/Source/WebCore/rendering/ClipRect.cpp	webkit/Source/WebCore/rendering/ClipRect.cpp	identical	-	-
 native/Source/WebCore/rendering/ClipRect.h	webkit/Source/WebCore/rendering/ClipRect.h	identical	-	-
+native/Source/WebCore/rendering/ContentWidthMeasurement.cpp	-	added	-	-
+native/Source/WebCore/rendering/ContentWidthMeasurement.h	-	added	-	-
 native/Source/WebCore/rendering/CounterNode.cpp	webkit/Source/WebCore/rendering/CounterNode.cpp	modified	webkit/Source/WebCore/rendering/CounterNode.cpp	ccf3a654 G5 I1: RenderText and the inline renderers split into tree, layout and paint halves (#123)
 native/Source/WebCore/rendering/CounterNode.h	webkit/Source/WebCore/rendering/CounterNode.h	identical	-	-
 native/Source/WebCore/rendering/DebugOverlayRegions.h	webkit/Source/WebCore/rendering/DebugOverlayRegions.h	added	-	e91eca1b Z-A-manifest: move page/DebugOverlayRegions.h to rendering/

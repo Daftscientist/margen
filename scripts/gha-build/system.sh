@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-# The toolchain of a runner that builds the crates for something other than Linux: what .depot/cargo.Dockerfile is for
+# The toolchain of a runner that builds the crates for something other than Linux: what docker/cargo.Dockerfile is for
 # Linux. macOS and Windows have no container image to run the build in, so the `system` job of
 # .github/workflows/remote-build.yml installs the same things on the runner itself, and then runs the same loop
 # (scripts/gha-build/crates.sh). The builds for targets with no operating system run the same way, on an Ubuntu runner.
@@ -75,7 +75,7 @@ setup_no_os() {
     libc++-20-dev picolibc-arm-none-eabi pkg-config libicu-dev libharfbuzz-dev libxml2-dev libpng-dev \
     libjpeg-turbo8-dev libwebp-dev liblcms2-dev libfontconfig-dev libfreetype-dev libexpat1-dev zlib1g-dev
   # The same sccache as the Linux image's.
-  version=$(sed -n 's/^ARG SCCACHE_VERSION=//p' .depot/cargo.Dockerfile)
+  version=$(sed -n 's/^ARG SCCACHE_VERSION=//p' docker/cargo.Dockerfile)
   sccache=sccache-$version-x86_64-unknown-linux-musl
   mkdir -p "$RUNNER_TEMP/sccache-download"
   curl -fsSL "https://github.com/mozilla/sccache/releases/download/$version/$sccache.tar.gz" | tar xz -C "$RUNNER_TEMP/sccache-download"

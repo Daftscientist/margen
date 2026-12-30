@@ -1,9 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-# The language bindings against the real engine: the steps of scripts/margen-bindings, inside the toolchain image of
-# .depot/bindings.Dockerfile. On Depot the Dockerfile's check stage runs it; on GitHub the engine job of
-# .github/workflows/bindings.yml runs it in a container of that image (scripts/gha-build/runner.sh bindings).
+# The language bindings against the real engine. The engine job of .github/workflows/bindings.yml runs these steps in a container
+# of the toolchain image of docker/bindings.Dockerfile (scripts/gha-build/runner.sh bindings).
 #
 #   build       libmargen, from the margen crate
 #   rust        the margen crate's tests (the Window, the library's exports, the threads and semantics tests, Rust's
@@ -43,7 +42,7 @@ under_asan() {
 rust_tests() {
   MARGEN_CONFORMANCE_REPORT="$OUT/reports/rust.txt" cargo test --release -j "$jobs" -p margen \
     && echo "== again, the C++ under AddressSanitizer" \
-    && under_asan -p margen --test semantics --test threads --test conformance --test window --test geometry --test animations --test web_animations --test loading --test loading_frees \
+    && under_asan -p margen --test semantics --test threads --test conformance --test window --test geometry --test layout_updates --test animations --test web_animations --test loading --test loading_frees \
     && under_asan -p margen-abi --test hand_over
 }
 

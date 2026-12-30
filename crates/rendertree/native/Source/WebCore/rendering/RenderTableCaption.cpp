@@ -20,6 +20,7 @@
 #include "config.h"
 #include "RenderTableCaption.h"
 
+#include "ContentWidthMeasurement.h"
 #include "RenderBoxInlines.h"
 #include "RenderBoxModelObjectInlines.h"
 #include "RenderTable.h"
@@ -56,6 +57,8 @@ RenderTable* NODELETE RenderTableCaption::table() const
 
 LayoutUnit RenderTableCaption::containingBlockLogicalWidthForContent() const
 {
+    if (ContentWidthMeasurement::isAnswering(*this))
+        return { };
     if (auto* containingBlock = this->containingBlock())
         return containingBlock->logicalWidth();
     return { };

@@ -94,6 +94,7 @@ dependencies = [
  "markdom",
  "rendertree",
  "resload",
+ "stylecompose",
  "svgdom",
  "textshape",
 ]
@@ -373,6 +374,7 @@ dependencies = [
  "domtree",
  "gfxtypes",
  "imgcodec",
+ "margen-host-std",
  "markdom",
  "paintlist",
  "pixpaint",

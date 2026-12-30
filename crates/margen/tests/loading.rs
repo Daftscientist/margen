@@ -698,6 +698,7 @@ fn an_image_takes_the_aspect_ratio_of_its_style() {
         ("<img id=i src=16x9.png style='height: 100px; aspect-ratio: 2'>", [200.0, 100.0]),
         // The natural width stays, and the height follows from it.
         ("<img id=i src=1600x900.png style='aspect-ratio: 4'>", [1600.0, 400.0]),
+        ("<div style='display: flex; align-items: start'><img id=i src=160x90.png style='aspect-ratio: 4'></div>", [160.0, 40.0]),
         ("<img id=i src=1600x900.png style='aspect-ratio: 4; max-width: 100%'>", [800.0, 200.0]),
         ("<img id=i src=1600x900.png style='aspect-ratio: 4; max-height: 100px'>", [400.0, 100.0]),
         // With auto, the image's own ratio wins once it has one.
@@ -729,7 +730,8 @@ fn an_image_is_sized_the_same_wherever_it_stands() {
         ("<div id=d style='float: left'><img src=16x9.png style='max-width: 100%; display: block'></div>", [16.0, 9.0]),
         // An image that did not load has the ratio of its attributes.
         ("<img id=i src=missing width=1600 height=900 style='max-width: 100%; height: auto'>", [800.0, 450.0]),
-        ("<img id=i src=missing style='width: 100px'>", [100.0, 0.0]),
+        // The icon of an image that did not load is a square.
+        ("<img id=i src=missing style='width: 100px'>", [100.0, 100.0]),
     ]);
 }
 
@@ -745,33 +747,95 @@ fn an_svg_image_without_a_ratio_is_not_given_one() {
     }
 }
 
-/// Such an image is as wide as its container, which the layout does not work out.
+/// Such an image is as wide as its container.
 #[test]
-fn an_svg_image_with_only_a_ratio_is_an_error_not_a_wrong_size() {
+fn an_svg_image_with_only_a_ratio_is_as_wide_as_its_container() {
     let window = window(
-        "<!doctype html><img src=a.svg>",
+        "<!doctype html><body style='margin: 0'><div style='width: 320px'><img src=a.svg></div>",
         from_fn(|_| Ok(Response::ok("image/svg+xml", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 9'/>"))),
     );
     window.loaded().unwrap();
-    let error = element(&window.document(), "img").get_bounding_client_rect().err().expect("the image was laid out");
-    assert_eq!(error.name, "NotSupportedError");
+    assert_eq!(rect(&window, "img")[2..], [320.0, 180.0]);
+}
+
+/// An SVG image may have a width and no height: the other size comes from the viewBox, or else is a browser's default.
+#[test]
+fn an_svg_image_with_one_size_of_its_own() {
+    for (svg, style, size) in [
+        ("width='100'", "", [100.0, 150.0]),
+        ("height='50'", "", [300.0, 50.0]),
+        ("width='160' viewBox='0 0 16 9'", "", [160.0, 90.0]),
+        ("height='90' viewBox='0 0 16 9'", "", [160.0, 90.0]),
+        ("width='160' viewBox='0 0 16 9'", "height: 45px", [80.0, 45.0]),
+        ("", "", [300.0, 150.0]),
+        ("viewBox='0 0 16 9'", "aspect-ratio: 2", [320.0, 160.0]),
+        // A height of 0 gives a width of 0 through the ratio, unless the style names a size.
+        ("height='0' viewBox='0 0 16 9'", "", [0.0, 0.0]),
+        ("height='0' viewBox='0 0 16 9'", "height: 45px", [80.0, 45.0]),
+        ("height='0'", "", [300.0, 0.0]),
+    ] {
+        let window = window(
+            &format!("<!doctype html><body style='margin: 0'><div style='width: 320px'><img src=a.svg style='{style}'></div>"),
+            from_fn(move |_| Ok(Response::ok("image/svg+xml", format!("<svg xmlns='http://www.w3.org/2000/svg' {svg}/>")))),
+        );
+        window.loaded().unwrap();
+        assert_eq!(rect(&window, "img")[2..], size, "{svg} with {style}");
+    }
 }
 
 #[test]
-fn an_image_that_cannot_be_sized_is_an_error_not_a_wrong_size() {
-    for html in [
-        "<img src=16x9.png style='max-width: min-content'>",
-        "<img src=16x9.png style='width: 100px; height: stretch'>",
-        "<img src=16x9.png style='contain: size'>",
-        "<img src=16x9.png style='writing-mode: vertical-rl'>",
-        "<div style='height: 100px'><div style='height: 50%'><img src=16x9.png style='height: 100%'></div></div>",
-        "<div style='height: 100px; box-sizing: border-box; padding: 10px'><img src=16x9.png style='height: 100%'></div>",
+fn an_image_is_sized_by_keywords_containment_and_percentages() {
+    assert_sizes(&[
+        ("<img id=i src=16x9.png style='max-width: min-content'>", [16.0, 9.0]),
+        // Nothing to stretch to: the height of the body follows from its content.
+        ("<img id=i src=1600x900.png style='width: 160px; height: stretch'>", [160.0, 90.0]),
+        ("<img id=i src=16x9.png style='contain: size'>", [0.0, 0.0]),
+        ("<img id=i src=16x9.png style='writing-mode: vertical-rl'>", [16.0, 9.0]),
+        ("<div style='height: 180px'><div style='height: 50%'><img id=i src=16x9.png style='height: 100%'></div></div>", [160.0, 90.0]),
+        ("<div style='height: 110px; box-sizing: border-box; padding: 10px'><img id=i src=16x9.png style='height: 100%'></div>", [160.0, 90.0]),
+    ]);
+}
+
+/// The boxes exist before the images arrive, in every kind of container.
+#[test]
+fn a_page_that_was_laid_out_follows_the_images_that_arrive() {
+    for (container, item) in [
+        ("display: flex; align-items: flex-start", ""),
+        ("display: grid; justify-items: start; align-items: start", ""),
+        ("float: left", "display: block"),
+        ("display: table-cell", "display: block"),
+        ("columns: 1", "display: block"),
+        ("position: absolute", "display: block"),
+        ("font-size: 0; line-height: 0", ""),
     ] {
-        let window = window(&format!("<!doctype html>{html}"), images_of_any_size());
+        let html = format!("<!doctype html><body style='margin: 0'><div id=c style='{container}'><img style='{item}' src=160x90.png></div>");
+        let window = window(&html, images_of_any_size());
+        assert_eq!(rect(&window, "img")[2..], [0.0, 0.0], "{container}, before");
         window.loaded().unwrap();
-        let error = element(&window.document(), "img").get_bounding_client_rect().err().unwrap_or_else(|| panic!("{html} was laid out"));
-        assert_eq!(error.name, "NotSupportedError", "{html}");
+        assert_eq!(rect(&window, "img")[2..], [160.0, 90.0], "{container}, after");
+        assert_eq!(rect(&window, "#c")[3], 90.0, "{container}, the container");
     }
+}
+
+/// An image that did not load leaves room for the icon browsers show, and for its alternative text.
+#[test]
+fn an_image_that_did_not_load_is_as_large_as_in_a_browser() {
+    // WebKit's icon has 16 pixels a side, and two pixels around it.
+    assert_sizes(&[("<img id=i src=missing style='display: block'>", [20.0, 20.0])]);
+    let window = window("<!doctype html><img src=missing alt='A picture of nothing in particular'>", images_of_any_size());
+    window.loaded().unwrap();
+    assert!(width(&window, "img") > 100.0, "{}", width(&window, "img"));
+}
+
+/// Images in an SVG drawing and in generated content tell their boxes too when they arrive.
+#[test]
+fn images_outside_img_elements_load_into_a_page_that_is_laid_out() {
+    let html = "<!doctype html><body style='margin: 0'><style>#g::before { content: url(30x20.png); display: block; height: 20px }</style>\
+                <svg width=50 height=50 style='display: block'><image href=20x10.png></image></svg><div id=g style='width: max-content'></div>";
+    let window = window(html, images_of_any_size());
+    rect(&window, "#g");
+    window.loaded().unwrap();
+    assert_eq!(rect(&window, "#g"), [0.0, 50.0, 30.0, 20.0]);
 }
 
 // ---- After the page has loaded, and windows that do not load ----------------------------------------------------

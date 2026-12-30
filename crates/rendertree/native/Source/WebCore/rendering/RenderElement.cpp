@@ -26,6 +26,7 @@
 #include "StyleImageRenderer.h"
 
 #include "RenderElement.h"
+#include <WebCore/G4AnchorScrollSnapshots.h>
 #include <WebCore/RenderElementStageClients.h>
 #include <wtf/ZippedRange.h>
 
@@ -387,10 +388,14 @@ RenderPtr<RenderElement> RenderElement::createFor(Element& element, Style::Compu
             return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTF::move(style));
         return createRenderer<RenderDeprecatedFlexibleBox>(element, WTF::move(style));
     case Style::DisplayType::RubyBase:
+        if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::Inline))
+            return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTF::move(style));
         return createRenderer<RenderInline>(RenderObject::Type::Inline, element, WTF::move(style));
     case Style::DisplayType::RubyText:
         return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTF::move(style));
     case Style::DisplayType::InlineRuby:
+        if (rendererTypeOverride.contains(ConstructBlockLevelRendererFor::Inline))
+            return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTF::move(style));
         return createRenderer<RenderInline>(RenderObject::Type::Inline, element, WTF::move(style));
     case Style::DisplayType::BlockRuby:
         return createRenderer<RenderBlockFlow>(RenderObject::Type::BlockFlow, element, WTF::move(style));
@@ -1026,6 +1031,11 @@ void RenderElement::propagateStyleToAnonymousChildren(StylePropagationType propa
     // FIXME: We could save this call when the change only affected non-inherited properties.
     for (CheckedRef elementChild : childrenOfType<RenderElement>(*this)) {
         if (!elementChild->isAnonymous() || elementChild->style().pseudoElementType() || elementChild->isViewTransitionContainingBlock())
+            continue;
+
+        // The box around text in an element with "display: contents" has the style of that element, which RenderTreeUpdater gives it.
+        // (A ::first-letter goes before the text.)
+        if (CheckedPtr text = dynamicDowncast<RenderText>(elementChild->lastChild()); text && text->inlineWrapperForDisplayContents() == elementChild.ptr())
             continue;
 
         bool isBlockOrRuby = is<RenderBlock>(elementChild.get()) || elementChild->style().display() == Style::DisplayType::InlineRuby;
@@ -1808,7 +1818,7 @@ std::unique_ptr<Style::ComputedStyle> RenderElement::resolvePseudoElementStyle(c
     if (auto* client = elementStyleClientIfAvailable())
         resolvedStyle = client->resolvePseudoElementStyle(element, pseudoElementRequest, *parentStyle);
     else {
-        // A tree without the stage that styles pseudo-elements for painting asks the document's own resolver.
+        // A document without a page installs no such client. The answer is the same: that of the element's own resolver.
         if (auto resolved = element->styleResolver().styleForPseudoElement(element, pseudoElementRequest, { parentStyle }))
             resolvedStyle = WTF::move(resolved->style);
     }
@@ -2499,9 +2509,10 @@ void RenderElement::layoutIfNeeded()
     }
     layout();
     if (Style::AnchorPositionEvaluator::isAnchorPositioned(style())) {
-        // Without the style composer nothing resolved the anchors of this box, so there is nothing to follow when they scroll.
         if (auto* client = elementStyleClientIfAvailable())
             client->captureAnchorScrollSnapshots(downcast<RenderBox>(*this));
+        else
+            G4AnchorScrollSnapshots::captureScrollSnapshots(downcast<RenderBox>(*this));
     }
 }
 
