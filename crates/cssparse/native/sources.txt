@@ -9,6 +9,7 @@ native/generated/WebCore/DerivedSources/SelectorPseudoClassAndCompatibilityEleme
 native/generated/WebCore/DerivedSources/SelectorPseudoElementMap.cpp
 native/generated/WebCore/DerivedSources/StylePropertyShorthandFunctions.cpp
 native/generated/WebCore/DerivedSources/UserAgentParts.cpp
+native/generated/WebCore/DerivedSources/Settings.cpp
 native/Source/WebCore/css/CSSAppleColorFilterValue.cpp
 native/Source/WebCore/css/CSSAttrValue.cpp
 native/Source/WebCore/css/CSSBackgroundRepeatValue.cpp
@@ -264,6 +265,8 @@ native/Source/WebCore/css/values/shapes/path-data/SVGPathParser.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathStringBuilder.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathStringViewSource.cpp
 native/Source/WebCore/css/values/shapes/path-data/SVGPathUtilities.cpp
+native/Source/WebCore/dom/SettingsBase.cpp
+native/Source/WebCore/dom/SettingsProfile.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree+Copy.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree+Evaluation.cpp
 native/Source/WebCore/style/calc/StyleCalculationTree.cpp

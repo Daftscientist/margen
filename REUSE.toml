@@ -11295,7 +11295,6 @@ path = [
     "crates/internal/margen-docgen/src/programs.rs",
     "scripts/crate-licence.py",
     "scripts/gen-feature-images.py",
-    "scripts/gen-webkit-defaults.py",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Margen contributors"

@@ -294,6 +294,19 @@
       ]
     },
     {
+      "id": "attributes.members-that-webkit-ships-switched-off",
+      "area": "attributes",
+      "summary": "download and enterKeyHint follow their attributes.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": ["a"], "as": "$a"},
+        {"op": "downcast", "on": "$a", "args": ["HTMLAnchorElement"], "as": "$link"},
+        {"op": "HTMLAnchorElement.download", "on": "$link", "set": "ada.html"},
+        {"op": "Element.getAttribute", "on": "$a", "args": ["download"], "is": "ada.html"},
+        {"op": "HTMLElement.enterKeyHint", "on": "$link", "set": "search"},
+        {"op": "Element.getAttribute", "on": "$a", "args": ["enterkeyhint"], "is": "search"}
+      ]
+    },
+    {
       "id": "style.the-style-attribute",
       "area": "style",
       "summary": "element.style reads and writes the style attribute.",
@@ -344,6 +357,26 @@
         {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$inner", "args": ["color"], "is": "rgb(255, 0, 0)"},
         {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$inner", "args": ["font-weight"], "is": "900"},
         {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$inner", "args": ["--accent"], "is": "gold"}
+      ]
+    },
+    {
+      "id": "computed.features-of-newer-css",
+      "area": "computed",
+      "summary": "CSS that many browsers do not have yet: line-clamp, corner-shape, text-spacing-trim, overflow-clip-margin and the ruby display types.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.setAttribute", "on": "$card", "args": ["style", "line-clamp: 2; corner-shape: scoop; text-spacing-trim: trim-all; overflow-clip-margin: 5px; display: block ruby"]},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", null], "as": "$computed"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["max-lines"], "is": "2"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["corner-top-left-shape"], "is": "superellipse(-1)"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["text-spacing-trim"], "is": "trim-all"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["overflow-clip-margin"], "is": "5px"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["display"], "is": "block ruby"},
+        {"op": "Element.setAttribute", "on": "$card", "args": ["style", "display: ruby-text"]},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$computed", "args": ["display"], "is": "ruby-text"},
+        {"op": "CSS.supports", "args": ["$document", "line-clamp", "2"], "is": true},
+        {"op": "CSS.supports", "args": ["$document", "corner-shape", "scoop"], "is": true},
+        {"op": "CSS.supports", "args": ["$document", "corner-shape", "no-such-shape"], "is": false}
       ]
     },
     {

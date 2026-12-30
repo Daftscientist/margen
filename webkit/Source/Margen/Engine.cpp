@@ -14,7 +14,6 @@
 #include "MargenLoaderStrategy.h"
 #include "MargenPlatformStrategies.h"
 #include "MargenResources.h"
-#include "WebKitDefaults.h"
 #include "snapshot/SnapshotCapture.h"
 #include "snapshot/SnapshotModel.h"
 #include <WebCore/CachedResourceLoader.h>
@@ -94,37 +93,6 @@ using namespace WebCore;
 
 namespace {
 Engine::Impl* liveEngine = nullptr;
-
-// CSS properties WebKit ships behind a Settings flag that defaults to off. Margen turns a flag on when the
-// parser and the computed style are done for what the property accepts, even if layout or painting of it
-// is not (docs/DECISIONS.md, "CSS feature flags"). What each one still lacks is listed in docs/STUBS.md.
-// Set here, after the WebKit defaults, so every host page and every test page gets the same profile.
-void enableCompleteCSSFeatures(Settings& settings)
-{
-    // block-step-size, -insert, -align, -round and the block-step shorthand.
-    settings.setCSSRhythmicSizingEnabled(true);
-    settings.setCSSOverflowClipMarginEnabled(true);
-    // line-clamp, max-lines, block-ellipsis and continue, with the grammar of the current CSS Overflow 4 draft.
-    settings.setCSSLineClampEnabled(true);
-    // font-synthesis-style: oblique-only, and word-break: auto-phrase (ICU finds no phrase boundaries, so it breaks between words as normal does).
-    settings.setCSSFontSynthesisStyleObliqueOnlyEnabled(true);
-    settings.setCSSWordBreakAutoPhraseEnabled(true);
-    settings.setCSSTextSpacingTrimEnabled(true);
-    settings.setCSSTextGroupAlignEnabled(true);
-    // WebKit's default for this one is a runtime expression, so applyWebKitDefaults leaves it alone.
-    settings.setCSSScrollbarColorEnabled(true);
-    settings.setCSSTextJustifyEnabled(true);
-    // display: ruby, ruby-base, ruby-text (and the two-keyword forms) in author style sheets.
-    settings.setCSSRubyDisplayTypesInAuthorStylesEnabled(true);
-    // Filters, paint servers, markers and clip paths in another SVG file or a data: address.
-    settings.setSVGExternalResourcesEnabled(true);
-    // corner-shape and its longhands (CSS Borders 4).
-    settings.setCSSCornerShapeEnabled(true);
-    // A child of a preserve-3d element with backface-visibility: hidden has its own plane (CSS Transforms 2).
-    settings.setCSS3DTransformBackfaceVisibilityInteroperabilityEnabled(true);
-    // ascent-override, descent-override and line-gap-override in @font-face rules (CSS Fonts 4).
-    settings.setCSSFontFaceMetricOverrideDescriptorsEnabled(true);
-}
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------
@@ -181,23 +149,26 @@ bool Page::Impl::createWebCorePage(std::string& error)
     if (overlayScrollbarsHidden)
         page->lockAllOverlayScrollbarsToHidden(true);
 
-    // Start from WebKit's real defaults (WebCore's own are conservative; for example images do not load),
-    // then apply Margen's overrides.
-    applyWebKitDefaults(page->settings());
-    page->settings().setScriptEnabled(false);
-    // CPU rendering only for now (GPU compositing and accelerated drawing arrive with Phase 3).
-    page->settings().setAcceleratedCompositingEnabled(false);
-    page->settings().setAcceleratedDrawingEnabled(false);
-    page->settings().setCanvasUsesAcceleratedDrawing(false);
+    // Which features of HTML and CSS are on is the same here as in a Window and in every crate: a Settings object starts with
+    // that profile (SettingsProfile.cpp in the cssparse crate). Below is only what depends on this host.
+    auto& settings = page->settings();
+    // CPU rendering only for now (GPU compositing arrives with Phase 3).
+    settings.setAcceleratedCompositingEnabled(false);
     // Decode images synchronously so a render is complete when it returns.
-    page->settings().setLargeImageAsyncDecodingEnabled(false);
-    page->settings().setAnimatedImageAsyncDecodingEnabled(false);
-    // Scrolling is deterministic: a wheel step or scrollTo lands at once (no smooth-scroll animation).
-    page->settings().setScrollAnimatorEnabled(false);
-    // Trusted profile (PROJECT.md 4.10): one origin, no cross-origin restrictions on bundled resources.
-    page->settings().setAllowUniversalAccessFromFileURLs(true);
-    page->settings().setAllowFileAccessFromFileURLs(true);
-    enableCompleteCSSFeatures(page->settings());
+    settings.setLargeImageAsyncDecodingEnabled(false);
+    settings.setAnimatedImageAsyncDecodingEnabled(false);
+    // What WebKit's browsers turn on for a page that is shown in a window: scrolling on the compositor, window.visualViewport
+    // that follows the scroll position, animations that rest while the page is hidden, and editing commands that may paste.
+    settings.setAsyncFrameScrollingEnabled(true);
+    settings.setAsyncOverflowScrollingEnabled(true);
+    settings.setVisualViewportAPIEnabled(true);
+    settings.setHiddenPageCSSAnimationSuspensionEnabled(true);
+    settings.setDOMPasteAccessRequestsEnabled(true);
+    // What only a page that loads from the network can use: headers of a response, and connections made ahead of a request.
+    settings.setCrossOriginOpenerPolicyEnabled(true);
+    settings.setCrossOriginEmbedderPolicyEnabled(true);
+    settings.setClearSiteDataHTTPHeaderEnabled(true);
+    settings.setLinkPreconnectEnabled(true);
 
     page->setDeviceScaleFactor(dpr);
     RefPtr localFrame = page->localMainFrame();

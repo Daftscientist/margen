@@ -997,6 +997,10 @@ static std::optional<CSS::DynamicRangeLimit> consumeUnresolvedDynamicRangeLimitM
     if (resultBuilder.size() < 2)
         return { };
 
+    // The function is invalid when its percentages add up to 0%.
+    if (std::ranges::all_of(resultBuilder, [](auto& component) { return get<1>(component).isKnownZero(); }))
+        return { };
+
     range = rangeCopy;
     return CSS::DynamicRangeLimit {
         CSS::DynamicRangeLimitMixFunction {

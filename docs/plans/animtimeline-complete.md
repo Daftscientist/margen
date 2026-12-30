@@ -35,7 +35,7 @@ It has every limit that the crate's README, [STUBS.md](../STUBS.md) and [KNOWN-I
 | Keyframes are a list, not the web's object of arrays | STUBS "animtimeline (2026-12-21)" | Rust has no such object; Python and Bun convert it | **Left out**: a list says the same, and Python and Bun convert the web's object |
 | Promises, `onfinish` and `oncancel` | STUBS "animtimeline (2026-12-21)" and "The Animations engine on the Window" | The C interface has neither completions nor handler attributes | Other owner: the C interface ([BINDINGS.md](../BINDINGS.md#14-promise-returning-members)). In the crate `play_state()`, `pending()` and `EventRecorder` say the same |
 | Times that are a percentage, `ViewTimeline.startOffset` and `endOffset` | STUBS "The Animations engine on the Window" | They are CSS Typed OM objects, which the C interface does not have | **Fixed** for the crate: `TimelineTime::Percent` and `Timeline::offsets` (`tests/timelines.rs`). Other owner for the `Window`: the C interface |
-| The settings cannot be changed from Rust | STUBS "animtimeline (2026-12-18)" | A document of the crates has fixed settings | Other owner: `crate-settings` |
+| The settings cannot be changed from Rust | STUBS "animtimeline (2026-12-18)" | A document of the crates has fixed settings | Settled by `crate-settings`: they are those of the whole engine |
 | `ComputedEffectTiming.startTime` is not in the IDL | STUBS "HTML parser and animation gaps" | The member is commented out | **Left out**: a change of the public API in every language. It is always 0 |
 
 ## With boxes

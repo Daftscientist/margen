@@ -32,7 +32,7 @@
 // the DOM can create and read settings on its own. What reacts to a change of setting (setters with an onChange
 // handler, Settings::create(Page*)) is generated into SettingsPageRuntime.cpp, which belongs to the page runtime.
 
-#include "DeprecatedGlobalSettings.h"
+#include "SettingsProfile.h"
 #include <wtf/CrossThreadCopier.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -78,6 +78,7 @@ Ref<Settings> Settings::create()
 Settings::Settings()
 {
     m_values.initialize();
+    applySettingsProfile(m_values); // Margen's own values, for every document (SettingsProfile.cpp).
     initializeDefaultFontFamilies(); // With no page attached yet, as before: the page is not fully initialized at this point.
 }
 

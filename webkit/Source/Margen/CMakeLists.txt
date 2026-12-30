@@ -53,7 +53,6 @@ set(margen_COMMON_SOURCES
     MargenLoaderStrategy.cpp
     MargenPlatformStrategies.cpp
     RenderPage.cpp
-    WebKitDefaults.cpp
     snapshot/SnapshotCapture.cpp
     snapshot/SnapshotSerialize.cpp
 )

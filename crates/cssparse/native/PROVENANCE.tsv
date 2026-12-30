@@ -632,7 +632,10 @@ native/Source/WebCore/dom/EditableLinkBehavior.h	webkit/Source/WebCore/dom/Edita
 native/Source/WebCore/dom/FontLoadTimingOverride.h	webkit/Source/WebCore/dom/FontLoadTimingOverride.h	moved	webkit/Source/WebCore/css/FontLoadTimingOverride.h	b1a15436 R4a-manifest: font runtime to style/fonts/ (G2 R step 4, D1)
 native/Source/WebCore/dom/ForcedAccessibilityValue.h	webkit/Source/WebCore/dom/ForcedAccessibilityValue.h	moved	webkit/Source/WebCore/accessibility/ForcedAccessibilityValue.h	fa6bd67d Z-D-manifest: DOM models, Settings enums, security-policy models and DOM interfaces to dom/ (Z9 group b)
 native/Source/WebCore/dom/HTMLParserScriptingFlagPolicy.h	webkit/Source/WebCore/dom/HTMLParserScriptingFlagPolicy.h	moved	webkit/Source/WebCore/html/parser/HTMLParserScriptingFlagPolicy.h	05634412 P0b: Z wiring: headers dom needs leave html/parser
+native/Source/WebCore/dom/SettingsBase.cpp	webkit/Source/WebCore/dom/SettingsBase.cpp	added	-	e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02)
 native/Source/WebCore/dom/SettingsBase.h	webkit/Source/WebCore/dom/SettingsBase.h	moved-modified	webkit/Source/WebCore/page/SettingsBase.h	e1b14199 M7 WIP: mechanical pass (ScriptWrappable base, dead includes); b9b0546e M7 WIP: loader/platform/history fixes; e8de54da R6: the 19 page/ value entries of the layer include allowlist move to dom/, platform/ and rendering/ (lead assignment 2026-12-02)
+native/Source/WebCore/dom/SettingsProfile.cpp	-	added	-	-
+native/Source/WebCore/dom/SettingsProfile.h	-	added	-	-
 native/Source/WebCore/dom/StorageBlockingPolicy.h	webkit/Source/WebCore/dom/StorageBlockingPolicy.h	moved	webkit/Source/WebCore/page/StorageBlockingPolicy.h	fa6bd67d Z-D-manifest: DOM models, Settings enums, security-policy models and DOM interfaces to dom/ (Z9 group b)
 native/Source/WebCore/dom/TaskSource.h	webkit/Source/WebCore/dom/TaskSource.h	identical	-	-
 native/Source/WebCore/dom/TextDirectionSubmenuInclusionBehavior.h	webkit/Source/WebCore/dom/TextDirectionSubmenuInclusionBehavior.h	moved	webkit/Source/WebCore/page/TextDirectionSubmenuInclusionBehavior.h	fa6bd67d Z-D-manifest: DOM models, Settings enums, security-policy models and DOM interfaces to dom/ (Z9 group b)
@@ -1135,6 +1138,7 @@ native/generated/WebCore/DerivedSources/CSSValueKeywords.h	build:WebCore/Derived
 native/generated/WebCore/DerivedSources/ColorData.cpp	build:WebCore/DerivedSources/ColorData.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/SelectorPseudoClassAndCompatibilityElementMap.cpp	build:WebCore/DerivedSources/SelectorPseudoClassAndCompatibilityElementMap.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/SelectorPseudoElementMap.cpp	build:WebCore/DerivedSources/SelectorPseudoElementMap.cpp	generated	-	-
+native/generated/WebCore/DerivedSources/Settings.cpp	build:WebCore/DerivedSources/Settings.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/Settings.h	build:WebCore/DerivedSources/Settings.h	generated	-	-
 native/generated/WebCore/DerivedSources/StylePropertyShorthandFunctions.cpp	build:WebCore/DerivedSources/StylePropertyShorthandFunctions.cpp	generated	-	-
 native/generated/WebCore/DerivedSources/StylePropertyShorthandFunctions.h	build:WebCore/DerivedSources/StylePropertyShorthandFunctions.h	generated	-	-

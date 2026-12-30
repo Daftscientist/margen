@@ -1268,6 +1268,7 @@ dom/editing/VisibleSelection.cpp
 dom/editing/markup.cpp @header:RenderStyleGetters
 page/ScrollBehavior.cpp @header:RenderStyleGetters @cost:4
 dom/SettingsBase.cpp @header:RenderStyleGetters @cost:6
+dom/SettingsProfile.cpp
 page/SettingsBasePageRuntime.cpp @header:RenderStyleGetters @cost:6
 page/SpatialNavigation.cpp @header:RenderStyleGetters @cost:6
 page/TextIndicatorCreation.cpp @header:RenderStyleGetters

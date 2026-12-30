@@ -1,5 +1,6 @@
 # Operating-system use left in the core crates: scripts/check-core-portable.py. Lower only, with --update.
 path	kind	count
+crates/cssparse/native/generated/WebCore/DerivedSources/Settings.cpp	os-cfg	127
 crates/cssparse/native/generated/WebCore/DerivedSources/Settings.h	os-cfg	26
 crates/cssstyle/native/Source/WebCore/platform/adwaita/ThemeAdwaita.cpp	os-cfg	3
 crates/cssstyle/native/Source/WebCore/platform/adwaita/ThemeAdwaita.h	os-cfg	1
@@ -23,7 +24,6 @@ crates/domtree/native/Source/WebCore/platform/PlatformKeyboardEvent.cpp	os-cfg	1
 crates/domtree/native/Source/WebCore/platform/PlatformKeyboardEvent.h	os-cfg	6
 crates/domtree/native/Source/WebCore/platform/PlatformMouseEvent.h	os-cfg	2
 crates/domtree/native/Source/WebCore/platform/network/DNS.h	os-header	1
-crates/domtree/native/generated/WebCore/DerivedSources/Settings.cpp	os-cfg	127
 crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontCascadeDescription.cpp	os-cfg	3
 crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontCascadeDescription.h	os-cfg	2
 crates/internal/fontvalues/native/Source/WebCore/platform/graphics/FontDescription.cpp	os-cfg	1

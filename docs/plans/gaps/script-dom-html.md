@@ -72,7 +72,7 @@ What is left, 3 tests: the placeholder option of a required `<select>`, when tex
 
 ### 301
 
-**The window's document has WebCore's bare settings.** `Settings::create()` leaves date, time, colour, month and week inputs, `<datalist>` and form validation messages off; WebKitGTK turns them on. Such an input behaved as a text input. **Done:** `createWindowSettings()` in `crates/margen/shim/window.cpp` turns them on, and since 2026-12-25 also `alpha` and `colorspace` of `<input type=color>`.
+**The window's document has WebCore's bare settings.** `Settings::create()` leaves date, time, colour, month and week inputs, `<datalist>` and form validation messages off; WebKitGTK turns them on. Such an input behaved as a text input. **Done:** since 2026-12-30 every document has the settings of the whole engine ([DECISIONS.md](../../DECISIONS.md), "One settings profile").
 
 ### 302
 

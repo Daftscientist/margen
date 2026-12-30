@@ -53,6 +53,8 @@ BUILD_DIR="${BUILD_DIR:-build/htmlcss}" scripts/g3-gate.sh | grep -E "^G3 (domtr
 echo "== one owner per file (fail-closed self-test, then the tree)"
 python3 -I scripts/check-one-owner.py --selftest | tail -1
 python3 -I scripts/check-one-owner.py
+echo "== one list of settings, and a reason for each that is off"
+python3 -I scripts/check-settings-profile.py
 echo "== assertion-enabled LayoutDisallowedScope state (lower layer only)"
 scripts/check-assertion-state.sh
 

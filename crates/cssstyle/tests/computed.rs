@@ -376,3 +376,32 @@ fn computed_shorthands_leave_out_what_is_implied() {
         assert_eq!(value(&p, property), computed, "{property}: {written}");
     }
 }
+
+#[test]
+fn a_document_has_the_css_that_webkit_ships_switched_off() {
+    // The settings of every document are in SettingsProfile.cpp of the cssparse crate.
+    let doc = document(
+        "<!DOCTYPE html><style>#a { line-clamp: 2; corner-shape: scoop bevel; text-spacing-trim: trim-all; overflow: clip; \
+           overflow-clip-margin: content-box 5px; text-justify: inter-word; word-break: auto-phrase; block-step-size: 10px }\
+         #b { display: ruby } #c { display: block ruby } #d { display: ruby-base } #e { display: ruby-text }</style>\
+         <p id=a>text</p><p id=b><i id=d>a</i><i id=e>b</i></p><p id=c>c</p>",
+    );
+    let value = |selector: &str, property: &str| get_computed_style(&element(&doc, selector), "").unwrap().property(property).unwrap();
+    for (property, expected) in [
+        ("max-lines", "2"),
+        ("block-ellipsis", "ellipsis"),
+        ("continue", "collapse"),
+        ("corner-top-left-shape", "superellipse(-1)"),
+        ("corner-top-right-shape", "superellipse(0)"),
+        ("text-spacing-trim", "trim-all"),
+        ("overflow-clip-margin", "content-box 5px"),
+        ("text-justify", "inter-word"),
+        ("word-break", "auto-phrase"),
+        ("block-step-size", "10px"),
+    ] {
+        assert_eq!(value("#a", property), expected, "{property}");
+    }
+    for (selector, expected) in [("#b", "ruby"), ("#c", "block ruby"), ("#d", "ruby-base"), ("#e", "ruby-text")] {
+        assert_eq!(value(selector, "display"), expected, "{selector}");
+    }
+}

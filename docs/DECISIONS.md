@@ -2830,3 +2830,63 @@ Considered for Bun:
 **What it costs once.** An image is named after the hash of its Dockerfile, and so are the compiler caches of the crates and the bindings. The files changed, so every image is built again and these two caches start empty. The compiler caches of the engine, the sanitizers and the fuzzers are not named after the image and stay.
 
 **What did not change.** The remote build workflow runs the scripts of the commit it builds, so branches that still have `.depot/` build as before.
+
+## 2026-12-30: One settings profile (crate-settings)
+
+**Problem.** WebCore has about 500 settings, and many features of CSS and HTML are off until a browser turns them on. Margen had four answers to which ones are on. The whole engine applied WebKit's list and then its own. A `Window` had a second, shorter list. A document of `domtree` or `markdom` had WebCore's bare defaults, and the CSS parser alone had fewer still. So `line-clamp: 2` worked in a `Window` and was an unknown property in `boxlayout`.
+
+**Decided.**
+
+- **There is one list, [`SettingsProfile.cpp`](../crates/cssparse/native/Source/WebCore/dom/SettingsProfile.cpp) in `cssparse`**, the lowest crate that knows the class `Settings`. Every `Settings` object starts with it, because the constructor applies it. No caller has a list, so none can be forgotten or get old.
+- **CSS that belongs to no document reads the same settings.** A `CSSParserContext` made from a parser mode alone starts from them too. `Settings.cpp`, `SettingsBase.cpp` and `makeCSSParserContext(const Settings&)` moved from `domtree` to `cssparse` for that.
+- **HTML, DOM and SVG features are on when they are in the standard.** A proposal is off until the standard has it.
+- **CSS features are on when a draft of the CSS Working Group has them, and their parser and computed value are complete** for what they accept, even if layout or painting still lacks something. That is the rule of 2026-12-22 ("CSS feature flags"), now for every crate. What is lacking is in [STUBS.md](STUBS.md#css-feature-flags-2026-12-22).
+- **What needs a script engine, the network or a browser's window is off in the profile.** A host that has it turns it on for its pages. The whole engine does so in `Engine.cpp`, and that is all that is left there.
+- **WebKit's rules for single web sites are off everywhere** (`needsSiteSpecificQuirks`). A page must not change when its address does. The whole engine had them on.
+- **`<base href="data:...">` and `<base href="javascript:...">` are ignored everywhere**, as the HTML standard says (`shouldRestrictBaseURLSchemes` is on). The whole engine followed WebKit, which allows them.
+- **`scripts/check-settings-profile.py` guards this.** It fails when a setting that some code reads is off without a reason below, and when a crate's shim changes a setting.
+
+**The settings that are off, and why.** A setting that no code in Margen reads is not in the table; `scripts/check-settings-profile.py --list` prints those that are read.
+
+| Setting | Why it is off |
+|---|---|
+| `shadowRootReferenceTargetEnabled` `shadowRootReferenceTargetEnabledForAriaOwns` | `ShadowRoot.referenceTarget` is a proposal and not in the HTML or DOM standard. 481 script tests ask for it. |
+| `moveBeforeEnabled` | `moveBefore()` is in the DOM standard, but WebKit's is unfinished: it leaves slots, live ranges, the table of ids and image maps as they were before the move. With it on, two pages of the web-platform-tests crashed and two never ended. It comes on when `domtree` has the missing steps. 134 script tests ask for it, and 73 passed with it on. |
+| `cssRandomItemFunctionEnabled` | `random-item()` is unfinished in WebKit: it is accepted in style queries, where CSS Values 5 forbids it, and can share its random number with a `random()` beside it. `random()` is on. |
+| `animationTriggersEnabled` | `animation-trigger` and `timeline-trigger` are read with the grammar of an older draft, which takes values that are invalid now, and no code runs a trigger. |
+| `switchControlEnabled` | `<input type=checkbox switch>` is a proposal that only Safari has. 72 script tests ask for it. |
+| `scopedCustomElementRegistryEnabled` `cssPaintingAPIEnabled` | Custom elements and paint worklets are written in script, and there is no script engine. |
+| `mutationEventsEnabled` | The DOM standard and the browsers removed mutation events. |
+| `isARIANotifyEnabled` `aRIAActionsSupportEnabled` | They speak to a running screen reader. The first is a draft of ARIA 1.3, the second a proposal. |
+| `enumeratedARIAAttributeReflectionEnabled` | WebKit's trial of reading an ARIA attribute as one of a fixed list. The ARIA specification reflects the text of the attribute. |
+| `privateClickMeasurementFraudPreventionEnabled` | Measures advertisements over the network. |
+| `searchInputResultsAttributeEnabled` `webkitImageReadyEventEnabled` | Old additions of Safari that no standard has. |
+| `allowMultiElementImplicitSubmission` `usePreHTML5ParserQuirks` `htmlEnhancedSelectParsingQuirkEnabled` `treatsAnyTextCSSLinkAsStylesheet` | For applications that rely on how old versions of WebKit behaved. The HTML standard says otherwise. |
+| `canvasColorTypeEnabled` | Floating point canvases. There is no canvas context without script. |
+| `langAttributeAwareFormControlUIEnabled` | Date and time inputs in the language of the `lang` attribute. Browsers use the language of the user. |
+| `metaViewportInteractiveWidgetEnabled` `disabledAdaptationsMetaTagEnabled` | About the on-screen keyboard and the video player of a phone's browser. |
+| `coreMathMLDeprecateLegacyMathvariant` | Drops `mathvariant` values that pages still use. |
+| `cssAppearanceBaseEnabled` `cssInternalAutoBaseParsingEnabled` | `appearance: base` of CSS Forms. WebKit has the base style of a few controls only; for the others the value would remove the look and give nothing. |
+| `springTimingFunctionEnabled` `colorFilterEnabled` | `spring()` and `-apple-color-filter` are Apple's own and in no CSS draft. |
+| `layerBasedSVGEngineEnabled` `layerBasedSVGEngineForceLayerCreationEnabled` `useIFCForSVGText` | WebKit's unfinished second SVG engine (2026-12-22, "drawing SVG"). |
+| `legacyLineLayoutVisualCoverageEnabled` `anonymousBlockGenerationDisabled` `showDebugBorders` `showFrameProcessBorders` `showRepaintCounter` `incompleteImageBorderEnabled` `scrollingPerformanceTestingEnabled` `diagnosticLoggingEnabled` `webAPIStatisticsEnabled` `developerExtrasEnabled` `iPAddressAndLocalhostMixedContentUpgradeTestingEnabled` | Tools and trials for the developers of WebKit. |
+| `needsSiteSpecificQuirks` `consistentQueryParameterFilteringInternalQuirkEnabled` `facebookLiveRecordingQuirkEnabled` `rtcEncodedStreamsQuirkEnabled` `appleMailPaginationQuirkEnabled` `shouldDispatchSyntheticMouseEventsWhenModifyingSelection` `shouldDispatchSyntheticMouseOutAfterSyntheticClick` | Workarounds for single sites and applications. |
+| `asyncFrameScrollingEnabled` `asyncOverflowScrollingEnabled` `visualViewportAPIEnabled` `hiddenPageCSSAnimationSuspensionEnabled` `domPasteAccessRequestsEnabled` | Need a browser's window: scrolling, pinching, hiding the page, pasting. The whole engine turns them on. |
+| `crossOriginOpenerPolicyEnabled` `crossOriginEmbedderPolicyEnabled` `clearSiteDataHTTPHeaderEnabled` `linkPreconnectEnabled` | Need the network. The whole engine turns them on. |
+| `linkPrefetchEnabled` `mediaPreloadingEnabled` `httpsByDefault` `contentDispositionAttachmentSandboxEnabled` `ignoreIframeEmbeddingProtectionsEnabled` `allowContentSecurityPolicySourceStarToMatchAnyProtocol` `allowTopNavigationToDataURLs` `allowPrivacySensitiveOperationsInNonPersistentDataStores` `treatIPAddressAsDomain` | Rules for loading and for security that a browser chooses. WebKit has them off too. |
+| `siteIsolationEnabled` `multiProcessBackForwardCacheEnabled` `useUIProcessForBackForwardItemLoading` `useImageDocumentForSubframePDF` `wantsBalancedSetDefersLoadingBehavior` `shouldSuppressTextInputFromEditingDuringProvisionalNavigation` `suppressesIncrementalRendering` `respondToThermalPressureAggressively` | About a browser that runs pages in several processes and moves between them. |
+| `isPerActivityStateCPUUsageMeasurementEnabled` `isPostBackgroundingCPUUsageMeasurementEnabled` `isPostBackgroundingMemoryUsageMeasurementEnabled` `isPostLoadCPUUsageMeasurementEnabled` `isPostLoadMemoryUsageMeasurementEnabled` | Measure a browser's use of the machine. |
+| `acceleratedDrawingEnabled` `acceleratedCompositingForFixedPositionEnabled` `aggressiveTileRetentionEnabled` `forceCompositingMode` `useGiantTiles` `useSkiaForComposition` `supportHDRCompositorTonemappingEnabled` `scrollAnimatorEnabled` `scrollingCoordinatorEnabled` `scrollingTreeIncludesFrames` `eventHandlerDrivenSmoothKeyboardScrollingEnabled` `autoscrollForDragAndDropEnabled` | Drawing and scrolling on the graphics card or over time. Margen draws on the processor and each picture is complete. |
+| `backgroundShouldExtendBeyondPage` `contentInsetBackgroundFillEnabled` `topContentInsetBackgroundCanChangeAfterScrolling` `fixedBackgroundsPaintRelativeToDocument` `fixedElementsLayoutRelativeToFrame` `clientCoordinatesRelativeToLayoutViewport` `shouldPrintBackgrounds` `punchOutWhiteBackgroundsInDarkMode` `imageSubsamplingEnabled` `fontFallbackPrefersPictographs` `shouldIgnoreFontLoadCompletions` `useSystemAppearance` | How one application shows a page. The host that wants it says so. |
+| `caretBrowsingEnabled` `spatialNavigationEnabled` `showsToolTipOverTruncatedText` `showsURLsInToolTips` `preventKeyboardDOMEventDispatch` `allowAnimationControlsOverride` `telephoneNumberParsingEnabled` `usesEncodingDetector` | A choice of the user in a browser. |
+| `asynchronousSpellCheckingEnabled` `unifiedTextCheckerEnabled` `smartListsAvailable` `bidiContentAwarePasteEnabled` `shouldConvertPositionStyleOnCopy` `preferMIMETypeForImages` `passwordEchoEnabled` `domPasteAllowed` `javaScriptCanAccessClipboard` | Editing and the clipboard, which belong to the host. |
+| `mediaUserGestureInheritsFromDocument` `requiresUserGestureForAudioPlayback` `requiresUserGestureForVideoPlayback` | Restrictions on playing sound and film. Nothing is restricted. |
+
+SMIL has no setting here. It is off by the owner's decision ([PROJECT.md](PROJECT.md), 2026-12-22 "drawing SVG").
+
+**Alternatives.**
+
+- A function that every caller calls after `Settings::create()`. Rejected: four callers had already come to four results.
+- Changing the defaults in `UnifiedWebPreferences.yaml`. Rejected: that file is WebKit's and changes with every update, and Margen's choices would be spread over 9,000 lines.
+- Keeping the generated list of all of WebKit's defaults. Rejected: of its 412 settings about 60 differed from WebCore's own defaults. A list of the differences can be read.
+- Turning on everything that has tests. Rejected: 549 script tests ask for two proposals that no standard has, and a page written for them would work nowhere else.
