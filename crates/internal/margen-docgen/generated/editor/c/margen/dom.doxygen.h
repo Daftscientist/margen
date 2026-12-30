@@ -991,8 +991,8 @@ margen_status margen_dom_token_list_set_value(margen_dom_token_list* self, marge
  *
  * Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
  * make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
- * Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
- * everything else works on a DOM-only window.
+ * Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) need a window with the
+ * `Layout` engine; everything else works on a DOM-only window.
  *
  * A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
  * are not fetched or executed, and `currentScript` is always null. Your own program is the script: it uses the same
@@ -2237,7 +2237,7 @@ margen_status margen_document_set_xml_standalone(margen_document* self, bool val
  * The text position under a point in the viewport, as a collapsed `Range`: where a caret would go if the user clicked
  * there. The point is in CSS pixels from the top left of the viewport.
  *
- * Not finished: it answers without the layout, also in a window with the Layout engine.
+ * Needs the Layout engine (and Style) in the window.
  *
  * @note `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
  *
@@ -2248,6 +2248,9 @@ margen_status margen_document_set_xml_standalone(margen_document* self, bool val
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
  * @return a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
+ *
+ * @par Errors
+ * for a point in the viewport, `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -2783,7 +2786,7 @@ margen_element* margen_document_active_element(margen_document* self);
  * @return the element, or null if the point is outside the viewport.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` for a point in the viewport: the layout engine does not find what is there yet.
+ * for a point in the viewport, `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -2822,7 +2825,7 @@ margen_status margen_document_element_from_point(margen_document* self, double x
  * @return a list of elements; empty if the point is outside the viewport.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` for a point in the viewport: the layout engine does not find what is there yet.
+ * for a point in the viewport, `MARGEN_NOT_SUPPORTED_ERR` without the layout engine, and for a page it cannot lay out, such as one with `content-visibility: auto`.
  *
  * @par Example
  * ```c
@@ -12091,7 +12094,9 @@ margen_status margen_range_intersects_node(margen_range* self, margen_node* node
 /**
  * Grows the range to whole words, sentences or blocks. Where a word or a line ends depends on how the text is laid out.
  *
- * Not finished: it answers without the layout, also in a window with the Layout engine.
+ * Needs the Layout engine (and Style) in the window.
+ *
+ * @note in a window without the layout engine there are no words and lines to find, and this fails with a `TypeError`.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
  *

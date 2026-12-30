@@ -1,58 +1,62 @@
 {
- "commit": "d422698a8f87fcdafef6986f72231bb0c98df3f7",
+ "commit": "6f6334303",
  "date": "2026-12-29",
  "languages": {
   "c": {
-   "callbacks": 7972,
-   "engine_steps": 10442231,
-   "js_only": 797291,
-   "known": 1741,
+   "callbacks": 6721,
+   "delivered": 152,
+   "engine_steps": 10665575,
+   "js_only": 805088,
+   "known": 1554,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9899,
-   "traces_complete": 9899,
+   "traces": 9968,
+   "traces_complete": 9968,
    "traces_with_mismatches": 0,
-   "translated": 10442231
+   "translated": 10665575
   },
   "cpp": {
-   "callbacks": 7972,
-   "engine_steps": 10442231,
-   "js_only": 797291,
-   "known": 1749,
+   "callbacks": 6721,
+   "delivered": 152,
+   "engine_steps": 10665575,
+   "js_only": 805088,
+   "known": 1713,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9899,
-   "traces_complete": 9899,
+   "traces": 9968,
+   "traces_complete": 9968,
    "traces_with_mismatches": 0,
-   "translated": 10442231
+   "translated": 10665575
   },
   "python": {
-   "callbacks": 7972,
-   "engine_steps": 10442231,
-   "js_only": 797291,
-   "known": 1342,
+   "callbacks": 6721,
+   "delivered": 152,
+   "engine_steps": 10665575,
+   "js_only": 805088,
+   "known": 1752,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9899,
-   "traces_complete": 9899,
+   "traces": 9968,
+   "traces_complete": 9968,
    "traces_with_mismatches": 0,
-   "translated": 10442231
+   "translated": 10665575
   },
   "rust": {
-   "callbacks": 7972,
-   "engine_steps": 10442231,
-   "js_only": 797291,
-   "known": 1648,
+   "callbacks": 6721,
+   "delivered": 152,
+   "engine_steps": 10665575,
+   "js_only": 805088,
+   "known": 1506,
    "mismatches": 0,
    "not_in_api": 0,
    "not_reached": 0,
-   "traces": 9899,
-   "traces_complete": 9899,
+   "traces": 9968,
+   "traces_complete": 9968,
    "traces_with_mismatches": 0,
-   "translated": 10442231
+   "translated": 10665575
   }
  }
 }

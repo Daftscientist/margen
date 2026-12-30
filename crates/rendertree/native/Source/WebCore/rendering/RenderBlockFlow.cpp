@@ -26,6 +26,7 @@
 #include "RenderBlockFlow.h"
 
 #include "AXNotificationSink.h"
+#include "ContentWidthMeasurement.h"
 #include "DocumentEditing.h"
 #include "ElementInlines.h"
 #include "FloatingObjects.h"
@@ -193,6 +194,7 @@ bool RenderBlockFlow::childrenPreventSelfCollapsing() const
 
 std::pair<LayoutUnit, LayoutUnit> RenderBlockFlow::computeIntrinsicLogicalWidths() const
 {
+    ContentWidthMeasurement measurement { *this };
     return renderBlockFlowLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 

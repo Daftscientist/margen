@@ -2135,6 +2135,9 @@ MARGEN_API margen_status margen_document_caret_range_from_point(margen_document*
     auto& impl = fromHandle<margen_document>(self);
     auto v_1 = x;
     auto v_2 = y;
+    LayoutForCall layout(impl, "Document.caretRangeFromPoint"_s, x, y);
+    if (auto s = layout.status())
+        return s;
     if (!result)
         return nullArgument("result");
     return callResult<margen_range*>([&]() -> decltype(auto) { return impl.caretRangeFromPoint(v_1, v_2); }, result);
@@ -2305,7 +2308,8 @@ MARGEN_API margen_status margen_document_element_from_point(margen_document* sel
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
-    if (auto s = needsHitTest(impl, "Document.elementFromPoint"_s, x, y))
+    LayoutForCall layout(impl, "Document.elementFromPoint"_s, x, y);
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
@@ -2321,7 +2325,8 @@ MARGEN_API margen_status margen_document_elements_from_point(margen_document* se
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
-    if (auto s = needsHitTest(impl, "Document.elementsFromPoint"_s, x, y))
+    LayoutForCall layout(impl, "Document.elementsFromPoint"_s, x, y);
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
@@ -5538,7 +5543,8 @@ MARGEN_API margen_status margen_shadow_root_element_from_point(margen_shadow_roo
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
-    if (auto s = needsHitTest(impl.document(), "ShadowRoot.elementFromPoint"_s, x, y))
+    LayoutForCall layout(impl.document(), "ShadowRoot.elementFromPoint"_s, x, y);
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");
@@ -5554,7 +5560,8 @@ MARGEN_API margen_status margen_shadow_root_elements_from_point(margen_shadow_ro
     if (!std::isfinite(v_1)) return typeError("x is not a finite number");
     auto v_2 = y;
     if (!std::isfinite(v_2)) return typeError("y is not a finite number");
-    if (auto s = needsHitTest(impl.document(), "ShadowRoot.elementsFromPoint"_s, x, y))
+    LayoutForCall layout(impl.document(), "ShadowRoot.elementsFromPoint"_s, x, y);
+    if (auto s = layout.status())
         return s;
     if (!result)
         return nullArgument("result");

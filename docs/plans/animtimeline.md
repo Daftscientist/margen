@@ -39,7 +39,7 @@ The "Animations and transitions" area of the WPT subset (`css/css-animations`, `
 
 ## Status 2026-12-29: a `Window` with a layout is what is left
 
-Every limit but one (geometry in a `Window`, which waits for `window-treelayout`) has a result: fixed, left out by a decision, or another owner, one line each in [animtimeline-complete.md](animtimeline-complete.md). New in the crate: the style change event of the whole document, timelines, ranges, `next_update`, and the geometry that a layout or the program gives.
+Every limit has a result: fixed, left out by a decision, or another owner, one line each in [animtimeline-complete.md](animtimeline-complete.md). New in the crate: the style change event of the whole document, timelines, ranges, `next_update`, and the geometry that a layout or the program gives.
 
 ## Purpose
 

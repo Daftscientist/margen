@@ -129,26 +129,27 @@ animation/padding-left-composition.html	40/40	1WWw2DKI2jgU2pdK6yiP8v7u8ynj9K-i9m
 animation/padding-right-composition.html	40/40	0eAT1W6G4Tfo5M_Z6Rug6ml18TJ4BlLDBv5XCI2rCZ1SCkAMGqziH3ArHHvvKJVJM_OIQ5YHSlceT3vtTRPkTp_OYazBZbF7a1reewEVgQSTlM-JlQ6iolLMpOmwqrDLr9VKrWz7sBxAsKdRug9jwDzGxaGPzNJj
 animation/padding-top-composition.html	40/40	-YJ10D1d0_AO0k740yv91hYL1j1Y3BL13ZTk5xec7KdH7Ker7bSM9tcmA8ToAef4CD6_Dz9REPX_FNf4JhvNM3KZPFMfS8AJXFEAXGw8XbgBaYlVe7bdjDsnk1hdluR5mAkynGdKntRXphfGv5BqwvnJyOlwzkL2
 inheritance.html	24/24	-dhb5DygA2fZCH7oK_htL-VfMaeANXTsRVN_Va3pWZn6Wwd_Y74iYERDbttfbupigmQlhfiuikZVozaNppQsqGYdsTs1tloi
-margin-trim/block-container-block-end-propagation-boundaries.html	0/10	-80j-P4s3j4gHZrcL8U_gE8RnpqUq3mQw2J9ylHY
-margin-trim/block-container-block-end-self-collapsing-children-nested-at-bottom.html	0/7	IMnCL61CLfTdhJcokn2kp2GQwocY
-margin-trim/block-container-block-end-self-collapsing-children-nested-margin-trim.html	0/1	IMnC
-margin-trim/block-container-block-end-self-collapsing-children-offsets-nested-multiple-times.html	0/1	IMnC
-margin-trim/block-container-block-end-self-collapsing-children-offsets-nested-once.html	1/3	ub08
-	F	container > item 2
-	F	container > item 3
-margin-trim/block-container-block-end-self-collapsing-children-offsets-vert-lr.html	1/3	ub08
-	F	container > item 2
-	F	container > item 3
-margin-trim/block-container-block-end-self-collapsing-children-offsets.html	1/3	ub08
-	F	container > item 2
-	F	container > item 3
-margin-trim/computed-margin-values/block-container-style-change-triggers-layout-block.html	2/4	DNNOvu2Y
-	F	Adding margin-trim: bloc…ning margins~PiGV
-	F	Narrowing margin-trim to…start margin~NEmi
-margin-trim/margin-trim-computed-value.html	2/9	QBy8eIZM
+margin-trim/block-container-block-end-last-child-with-border.html	2/2	IMnCwocY
+margin-trim/block-container-block-end-nested-last-child-with-border.html	3/3	IMnCL61CwocY
+margin-trim/block-container-block-end-propagation-boundaries.html	4/10	-80j3j4gq3mQw2J9
+	F	Block-end trimming through a auto wrapper
+	F	Block-end trimming throu…imum wrapper~HZrc
+	F	Block-end trimming throu…imum wrapper~L8U_
+	F	Block-end trimming throu…imum wrapper~npqU
+	F	Block-end trimming throu…imum wrapper~ylHY
+	F	Block-end trimming updat…dary changes~gE8R
+margin-trim/block-container-block-end-self-collapsing-children-nested-at-bottom.html	7/7	IMnCL61CLfTdhJcokn2kp2GQwocY
+margin-trim/block-container-block-end-self-collapsing-children-nested-margin-trim.html	1/1	IMnC
+margin-trim/block-container-block-end-self-collapsing-children-offsets-nested-multiple-times.html	1/1	IMnC
+margin-trim/block-container-block-end-self-collapsing-children-offsets-nested-once.html	3/3	OxvDptt2ub08
+margin-trim/block-container-block-end-self-collapsing-children-offsets-vert-lr.html	3/3	OxvDptt2ub08
+margin-trim/block-container-block-end-self-collapsing-children-offsets.html	3/3	OxvDptt2ub08
+margin-trim/computed-margin-values/block-container-style-change-triggers-layout-block.html	4/4	DNNONEmiPiGVvu2Y
+margin-trim/margin-trim-computed-value.html	1/9	eIZM
 	F	block-end margin of a tr…e used value~cY_F
 	F	block-end margin that co…e used value~lPBf
 	F	block-start margin of a …e used value~0Mh4
+	F	block-start margin of a …e used value~QBy8
 	F	block-start margin that …e used value~-9AC
 	F	both margins of a trimme… used values~GOId
 	F	percentage block-start m…aining block~zQ1H

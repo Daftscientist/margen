@@ -15,10 +15,12 @@ fn main() {
     // crates it builds documents with.
     // The init struct borrows its strings, so its Rust type carries their lifetime, which bindgen cannot write.
     let ffi = margen_build::Ffi::new("window")
+        .header("window_layout.h")
         .header("window_loading.h")
-        .callback_structs(&["margen_window_loading_functions"])
+        .callback_structs(&["margen_window_layout", "margen_window_loading_functions"])
         .dep("margen_abi", "margen_abi::sys")
         .dep("margen_cssstyle", "cssstyle::sys")
+        .dep("margen_domtree", "domtree::sys")
         .dep("margen_animtimeline", "animtimeline::sys")
         .replace("margen_window_init", WINDOW_INIT);
     let mut build = cc::Build::new();

@@ -32,6 +32,7 @@
 #include "config.h"
 #include "RenderFlexibleBox.h"
 
+#include "ContentWidthMeasurement.h"
 #include "HitTestResult.h"
 #include "LayoutUnit.h"
 #include "RenderBlockInlines.h"
@@ -178,6 +179,7 @@ bool RenderFlexibleBox::willStretchItem(const RenderBox& item, LogicalBoxAxis co
 
 std::pair<LayoutUnit, LayoutUnit> RenderFlexibleBox::computeIntrinsicLogicalWidths() const
 {
+    ContentWidthMeasurement measurement { *this };
     return renderFlexibleBoxLayoutClient(*this).computeIntrinsicLogicalWidths(*this);
 }
 

@@ -15,6 +15,7 @@ animation-trigger/animation-trigger-removed-during-snapshot.tentative.html	0/3	F
 animation-trigger/animation-trigger-repeat.tentative.html	0/3	769chj_3jMpk
 animation-trigger/animation-trigger-replay.tentative.html	0/3	47DEl2Mhnchi
 animation-trigger/animation-trigger-state.tentative.html	0/3	0rwe3ZDvsEPn
+animation-trigger/animation-trigger-timeline-subject-removed.tentative.html	0/1	bVUl
 animation-trigger/animation-trigger-untriggered-animations-exposed.tentative.html	1/1	qhC4
 animation-trigger/parsing/animation-trigger-parsing.tentative.html	32/58	07Zg1yvr4r8f6C-i7Vxp99d0DcHJFC4lIA92JZ6XJbFiKUObMs-oMsEMOQ9iRk2CWelBWwpxXjRf_kGZjQGKju8gk2pLkkgQkm77l2manI07nSdSoUbZpspGr6VPvSU5
 	F	Property animation-trigger value 'none'
@@ -564,6 +565,7 @@ animation-trigger/parsing/trigger-scope.tentative.html	6/25	7ieUFBl6GigMTYiBVMI4
 	F	e.style['trigger-scope']…operty value~wjLl
 animation-trigger/timeline-trigger-none-auto.tentative.html	0/1	TwMD
 animation-trigger/timeline-trigger-source-starts-in-trigger-range.tentative.html	1/1	lhIt
+animation-trigger/timeline-trigger-toggle.tentative.html	0/1	qGUT
 animation-trigger/trigger-scope-add.tentative.html	0/3	47DEHKEBwnxD
 animation-trigger/trigger-scope-in-scope-source.tentative.html	0/1	kVCy
 animation-trigger/trigger-scope-named.tentative.html	0/1	2jzd
@@ -571,10 +573,10 @@ animation-trigger/trigger-scope-oof.tentative.html	0/1	Et4l
 animation-trigger/trigger-scope-out-of-scope-source.tentative.html	0/1	Kv5y
 animation-trigger/trigger-scope-scoped-tree-order.tentative.html	0/1	on8A
 animation-trigger/trigger-scope-unscoped-tree-order.tentative.html	0/1	YijK
-css/animation-duration-auto.tentative.html	4/5	0upA3quS8wb1pXXZ
-	F	A value of auto can be s…ion-duration~cjQ1
+css/animation-duration-auto.tentative.html	5/5	0upA3quS8wb1cjQ1pXXZ
 css/animation-events.html	0/1	hrWp
-css/animation-range-scroll-timeline.html	0/5	28e847DE9IqlTR9AjUw5
+css/animation-range-normal-matches-cover.html	0/1	5wmg
+css/animation-range-scroll-timeline.html	0/4	28e89IqlTR9AjUw5
 css/animation-shorthand.html	27/27	5abi6NyE71v67m0w9hQpCZLIDLhBErssGPOHGlgWH7pbHVx0KFlwMClFgJF7hHHVhT3nhdg1iqrdnmHuo4zbp4A6pdgNr4fStYXJxT0_znZy
 css/animation-timeline-computed.html	44/44	-i7_0N2t2_Ks4hWp5nb_B-i_CNO1FMs-GT5WHRKQJB-lJNhAKo8iLkZIQfy0SSU2ShrDT7pZTF3fVlePXWik_-0t_n6C_y-6aADYaSeEfZvfhHWfi3XQjZ_3lGBolTACmNZin4MWnSmjotUdqvk3rtq_sKc8tZFauV0_vatHvqcvxj_j
 css/animation-timeline-deferred.html	3/3	M4W-Mx3GNZH_
@@ -627,18 +629,21 @@ css/animation-timeline-parsing.html	69/69
 css/animation-timeline-scroll-functional-notation.tentative.html	0/7	D0UIK-74QBZrRH3enoy-ojSCpACp
 css/animation-timeline-shared-name-removal.html	0/2	6coyLXY8
 css/animation-timeline-view-functional-notation.tentative.html	0/18	C_w5F6iCQ6fLRHm_TrX6WSsGWhTBXycxesyUf08EhQHskl20nROSqAcsrABrsUS3sb6LvMUN
-css/get-animations-inactive-timeline.html	1/1	B9U8
+css/chrome-40925697.html	0/1	OCxF
+css/get-animations-inactive-timeline.html	0/1	B9U8
+css/merge-timeline-offset-keyframes.html	0/2	i-reic2_
 css/named-range-keyframes-with-document-timeline.tentative.html	1/1	m7Ke
 css/progress-based-animation-animation-longhand-properties.tentative.html	0/12	1P_i9LLLAfc3GP0cGQR3Sl8oVcVMalyhe63QeTj0sBfszs3R
-css/pseudo-on-scroller-named-timeline.html	0/1	IYui
-css/pseudo-on-scroller.html	0/1	_0PD
+css/pseudo-on-scroller-named-timeline.html	1/1	IYui
+css/pseudo-on-scroller.html	1/1	_0PD
+css/scroll-timeline-anonymous-reuse.html	8/8	49y28ModEUVZNBVEYyaZmNoamqyhuwak
 css/scroll-timeline-anonymous-source-quirks-mode.html	3/3	2NtGM1YOlO8D
 css/scroll-timeline-anonymous-source-scrollable-body-quirks-mode.html	3/3	M1YOhTIElO8D
 css/scroll-timeline-anonymous-source-scrollable-body.html	3/3	4JVn8EtJaA4Z
 css/scroll-timeline-anonymous-source.html	3/3	3ZaK4JVn8EtJ
 css/scroll-timeline-axis-computed.html	14/14	9DeCIEmVIebjJI4WNasnOVbGPZeARRamTJe3V4GIb0Dnezq6s7zqzOwA
 css/scroll-timeline-axis-parsing.html	18/18	1t3CDDaqFsJaIlU3K2Q-KPPpUOrTVHoUb4mEbROBdzuala5ynXZhnuOGpcD8phFnq2eVzIXt
-css/scroll-timeline-document-scroller-quirks.html	0/1	tWqy
+css/scroll-timeline-document-scroller-quirks.html	1/1	tWqy
 css/scroll-timeline-in-container-query.html	0/1	oKGX
 css/scroll-timeline-inactive.html	1/3	tmGi
 	E	
@@ -646,27 +651,36 @@ css/scroll-timeline-inactive.html	1/3	tmGi
 css/scroll-timeline-multi-pass.tentative.html	0/1	yxgl
 css/scroll-timeline-name-computed.html	13/13	2H2w8CxkEq6mGbUkJN3ZKxM5OP-NVVvIf85sqD9yqpP0zgkizpLV
 css/scroll-timeline-name-parsing.html	20/20	48-r4afLEjdhGAz9GOmZHcDqHpmmQzGxRS0qX7SVYwhqa0j7aE5rbDQUczJrhXIfiKU3mOorrPf9uCU7
-css/scroll-timeline-name-shadow.html	0/4	BZVQ_knGcDKOiPLA
-css/scroll-timeline-nearest-dirty.html	0/1	VwVI
+css/scroll-timeline-name-shadow.html	2/4	_knGcDKO
+	F	Outer animation can not …by ::slotted~BZVQ
+	F	Outer animation can not …ned by :host~iPLA
+css/scroll-timeline-nearest-dirty.html	1/1	VwVI
 css/scroll-timeline-nearest-with-absolute-positioned-element.html	0/1	zTw1
 css/scroll-timeline-on-pseudo-like-part.html	0/1	nvsD
 css/scroll-timeline-on-pseudo.html	1/1	LQSC
+css/scroll-timeline-paused-animations.html	0/3	47DEC05ATtwh
+css/scroll-timeline-range-animation.html	0/8	1dZRDTaKHlsrJonJNCnsXL2Yv4i_xl0A
 css/scroll-timeline-responsiveness-from-endpoint.html	0/1	XPDU
-css/scroll-timeline-root-dirty.html	0/1	X4p6
+css/scroll-timeline-root-dirty.html	1/1	X4p6
 css/scroll-timeline-sampling.html	0/1	t9P7
 css/scroll-timeline-shorthand.html	51/51	-OSy-VB2-VU3-qaX1bZ21maA2LNQ6R3x7G338AN_B5qbDCOuEOXBGyuaHdGjHqISIUNDIiU1JfdMKENkKmYAL5v2LO8gMWDNU5W2WdFdWfz1_vvpac0TbB0EbZOqdX0hgMXPgp7zgqRbgspbhA_siGAZkUMjksGCmb10mbcZnqaDnwwNof0wqLJOqrrqsEEQuKbluc0LxQgm
+css/scroll-timeline-source-removal.html	0/2	hbIxxeK_
+css/scroll-timeline-with-percent-delay.tentative.html	0/1	YODv
 css/siblings-with-anonymous-timelines.html	2/2	AsZwpauL
 css/timeline-name-conflict-same-element-outside-hierarchy.html	0/2	RhdKzyAo
 css/timeline-names-ident-function.html	0/12	6LnsCgAiEhYGJkBWOiYSReNxVShEcFaZdUX9gzpkjiOaxBqW
 css/timeline-offset-in-keyframe-change-timeline.tentative.html	0/1	lX5q
+css/timeline-offset-keyframes-hidden-subject.html	0/1	GX6f
 css/timeline-offset-keyframes-with-document-timeline.html	0/1	Fpbj
+css/timeline-offset-keyframes-with-scroll-timeline.html	0/1	Jfaw
+css/timeline-offset-keyframes-zero-length-attachment-range.html	0/2	0KU2YR3X
 css/timeline-range-name-offset-in-keyframes.tentative.html	0/1	9BI-
 css/timeline-scope-all.html	0/3	HPXldNhmfXyz
 css/timeline-scope-computed.html	12/12	4HXE9KtCAr7BHC6AKK3DQjPbRBXXU55_anlncArdfU6xsnzS
 css/timeline-scope-nested-self-declared.html	0/2	xgS9y97J
 css/timeline-scope-on-pseudo.html	0/3	4n1Z54PpYL8m
 css/timeline-scope-parsing.html	25/25	2-n739ny3dQz5KjO7k8Y9bkdDx-_GSRoGi2ZPsjLQBfSRH6cS82iUR0nUmzqWgheZIkBcXfhcaxmdJcLefA3fOZ9ipJonkyEys5q
-css/timeline-scope.html	0/13	47DE9J5B9JhM9ltSAJm-BO__E-_5KD73gS0-myp9ojIEvbNuybDg
+css/timeline-scope.html	0/12	9J5B9JhM9ltSAJm-BO__E-_5KD73gS0-myp9ojIEvbNuybDg
 css/view-timeline-animation-range-update.tentative.html	0/1	lXbb
 css/view-timeline-animation.html	0/3	0ePFbCgstr2o
 css/view-timeline-axis-computed.html	14/14	430P4R_j9BgsAiELDe-GHiMwLKkfSJ_Haq_4ljSSome9s5z8w1Q-y7NR
@@ -675,18 +689,17 @@ css/view-timeline-dynamic.html	0/4	NULWTsECan6bskkf
 css/view-timeline-inset-animation.html	0/25	-oPj0Q-m3VGU4jpa7VX4AKEfAR_sI5zmIfYGLZdFMlNLNyWaRUaUVzncXz1XbBaNl-IJnAFGnXT6s7V-sZWntBTYv5RUvynmy458
 css/view-timeline-inset-computed.html	17/17	4kMz5Ayp9C2C9miyLEpXP6wfR7aXRq3ERrjJTT7CVIvvVO0vVx0rXgywjtaNlL8vwQAF
 css/view-timeline-inset-parsing.html	26/26	-wCm04V10hE01TrtGEKLHEtBIhn5M5PXN1onRLOWZSJp_XaNanIVasxsb8NxbJHnbqRoby6dccQFczGShGQYiclTkbOxmkbgmlIhnoMK
-css/view-timeline-lookup.html	1/7	NNrj
-	F	timeline-scope on ancestor sibling
-	F	timeline-scope on ancest…n tree order~vLsE
-	F	timeline-scope on preceding sibling
-	F	view-timeline on ancestor
-	F	view-timeline on ancesto…same element~SoTv
-	F	view-timeline on self
+css/view-timeline-keyframe-boundary-interpolation.html	0/1	G3lx
+css/view-timeline-lookup.html	7/7	NNrjSoTvSxYgkY5Vp5JwpEAevLsE
 css/view-timeline-name-computed.html	13/13	0Gar2TGW7zX2BSyIMJd_WtPU_41Pa1mQe0P7rF_drVHJx6bsyUcK
 css/view-timeline-name-parsing.html	20/20	0eQt3lo443pp9kYjBeBBEImXJjHEKw8mLeS1MU2hPcsdS3a4T62ra3jZl6g3lecvpuQ8qHgesnk0tWQl
-css/view-timeline-name-shadow.html	0/4	A3pyPYW9ax2lxhxh
+css/view-timeline-name-shadow.html	2/4	A3pyPYW9
+	F	Outer animation can not …by ::slotted~xhxh
+	F	Outer animation can not …ned by :host~ax2l
 css/view-timeline-on-pseudo.html	1/1	uOUx
-css/view-timeline-pseudo-on-scroller.html	0/1	6kvO
+css/view-timeline-paused-animations.html	0/1	GOKD
+css/view-timeline-pseudo-on-scroller.html	1/1	6kvO
+css/view-timeline-range-animation.html	0/17	0yQo8RchDTaKHWTuHsdANzLjhIkCj8RPjXflj_e5mjkXon4RrLIhrM-8tM2Lwd10yViq
 css/view-timeline-scroll-range-source-content-resize.html	0/1	cq4k
 css/view-timeline-shorthand.html	84/84	
 	+	-Hh5Xbp
@@ -732,68 +745,49 @@ css/view-timeline-shorthand.html	84/84
 	+	wESsUOjiJz
 	+	yUcW
 	+	z2ZM_lh
+css/view-timeline-subject-in-shadow-root-with-timeline-scope.html	1/1	Kib6
 css/view-timeline-unresolved-current-time-at-effect-end.html	0/1	DLIR
 css/view-timeline-used-values.html	0/2	5UM99L9i
-scroll-timelines/cancel-animation.html	2/11	fcCvmiLU
-	T	
-	T	A pause-pending ready pr… is canceled~9qy4
-	N	Canceling an animation s…aned element~_MUp
-	N	Canceling an animation w…e unresolved~MLNH
-	N	The cancel event should …already idle~4UhB
-	N	The finished promise sho…already idle~sxgi
-	N	The ready promise should… is canceled~lDCF
-	N	When an animation is can…lved Promise~ZGLT
-	N	oncancel event is fired …is inactive.~k1TH
+css/view-timeline-with-delay-and-range.tentative.html	0/1	N1Vx
+css/view-timeline-with-transform-on-subject.html	0/1	vsKf
+scroll-timelines/cancel-animation.html	10/10	4UhB9qy4MLNHZGLT_MUpfcCvk1THlDCFmiLUsxgi
 scroll-timelines/constructor-no-document.html	1/1	cO0B
 scroll-timelines/constructor.html	10/10	8PDUEPngMzG1Rju9WEI6XzvGfDJIu1hYx3MIydU6
 scroll-timelines/current-time-nan.html	4/4	0L-y2TqZaMG1rowN
 scroll-timelines/current-time-root-scroller.html	0/1	Dnj3
 scroll-timelines/current-time-writing-modes.html	0/5	BDlYIRdIen1SnAGCs0HY
 scroll-timelines/duration.html	0/1	Ub4S
-scroll-timelines/effect-updateTiming.html	30/68	-88H0iv916iF3fWJ3y-E7Trs8whp93qSAtvMBfkICGHbEZzYFkTzHfbBIFqfJ3BWLAjRPcucQcJrU5U-UR4iV5p5YFSqdEVqjSQajma-pL_ftotvu5ncxq3-
-	T	
-	N	Allows setting the delay… be finished~kRXA
+scroll-timelines/effect-updateTiming.html	41/67	-88H0iv916iF3fWJ3y-E7Trs8whp93qSAtvMBfkICGHbEZzYFkTzHfbBIFqfJ3BWLAjRPcucQcJrQctiU5U-UR4iV5p5VzWYYFSqZmArb0EbdEVqg4VAj19yjSQajma-kRXAl5X4muoEpL_ftotvtqtwu5ncuposxq3-
 	F	Allows setting the delay…ative number~qnWZ
-	T	Allows setting the delay…er in-effect~b0Eb
-	N	Allows setting the delay…ive interval~j19y
-	N	Allows setting the direc… 'alternate'~9Yt5
-	N	Allows setting the direc…ate-reverse'~A2jN
-	N	Allows setting the direc…ive interval~muoE
-	N	Allows setting the direc…ng backwards~Qcti
-	N	Allows setting the direc…to 'reverse'~R8HF
+	F	Allows setting the direc… 'alternate'~9Yt5
+	F	Allows setting the direc…ate-reverse'~A2jN
+	F	Allows setting the direc…to 'reverse'~R8HF
 	F	Allows setting the duration to 123.45
 	F	Allows setting the duration to Infinity
 	F	Allows setting the duration to auto
-	N	Allows setting the durat…o not change~_riu
-	N	Allows setting the easin… in progress~OuN4
-	N	Allows setting the easin… less than 1~MNRy
-	N	Allows setting the easin…(1) function~FGXN
-	N	Allows setting the easin…-in function~V2Xq
-	N	Allows setting the easin…art function~ThPZ
-	N	Allows setting the easin…ase function~KiJ2
-	N	Allows setting the easin…ear function~W0CM
-	N	Allows setting the easin…eater than 1~yeKj
-	N	Allows setting the easin…end function~WDEi
-	N	Allows setting the easin…nd) function~q7Rv
-	N	Allows setting the easin…nd) function~qOE-
-	N	Allows setting the easin…out function~gfob
-	N	Allows setting the easin…out function~x3Gp
-	N	Allows setting the easin…rt) function~L09O
-	N	Allows setting the easin…rt) function~bM4A
-	N	Allows setting the endDe…ative number~tqtw
-	N	Allows setting the endDe…itive number~g4VA
+	F	Allows setting the durat…o not change~_riu
+	F	Allows setting the easin… in progress~OuN4
+	F	Allows setting the easin… less than 1~MNRy
+	F	Allows setting the easin…(1) function~FGXN
+	F	Allows setting the easin…-in function~V2Xq
+	F	Allows setting the easin…art function~ThPZ
+	F	Allows setting the easin…ase function~KiJ2
+	F	Allows setting the easin…ear function~W0CM
+	F	Allows setting the easin…eater than 1~yeKj
+	F	Allows setting the easin…end function~WDEi
+	F	Allows setting the easin…nd) function~q7Rv
+	F	Allows setting the easin…nd) function~qOE-
+	F	Allows setting the easin…out function~gfob
+	F	Allows setting the easin…out function~x3Gp
+	F	Allows setting the easin…rt) function~L09O
+	F	Allows setting the easin…rt) function~bM4A
 	F	Allows setting the itera… in progress~nS73
-	N	Allows setting the itera…active phase~ZmAr
-	N	Allows setting the itera…ards-filling~1t7r
-	N	Allows setting the itera…ards-filling~upos
+	F	Allows setting the itera…ards-filling~1t7r
 	F	Allows setting the itera…ation "auto"~_pWl
-	N	Throws when setting the … to infinity~l5X4
-	N	Throws when setting the …ive infinity~VzWY
 scroll-timelines/effect-updateTiming.tentative.html	0/1	9qJh
-scroll-timelines/finish-animation.html	1/22	2Qcs
+scroll-timelines/finish-animation.html	3/22	2QcsP1vdmgPt
 	T	
 	N	A pending playback rate … is finished~jLM2
-	N	A pending ready promise … is finished~mgPt
 	N	An exception should be t…rate is zero~o7d3
 	N	Finishing a canceled ani… start times~QfNS
 	N	Finishing a pause-pendin… immediately~FySC
@@ -803,8 +797,7 @@ scroll-timelines/finish-animation.html	1/22	2Qcs
 	F	Finishing a reversed ani…to zero time~de-a
 	F	Finishing an animation a…pending task~53Jj
 	N	Finishing an animation d… immediately~RCG9
-	N	Finishing an animation f…aned element~qqn9
-	T	Finishing an animation r…ynchronously~P1vd
+	T	Finishing an animation f…aned element~qqn9
 	F	Finishing an animation s…the end time~kOLj
 	F	Finishing an animation w… immediately~9jyg
 	F	Finishing an animation w…k to the end~G_BO
@@ -813,42 +806,99 @@ scroll-timelines/finish-animation.html	1/22	2Qcs
 	N	Finishing running animat…e animation.~1fEp
 	N	Finishing running animat…inish event.~NTsf
 scroll-timelines/intrinsic-iteration-duration.tentative.html	0/6	CepTLbo4RZkClOm0lrWzxpd5
-scroll-timelines/null-scroll-source-crash.html	0/1	xlAX
-scroll-timelines/reverse-animation.html	0/12	47DE58vZ7DLq7LRZAcuYF3YXVyZviZ51lRgtlwslnmC2vnxa
-scroll-timelines/scroll-animation-effect-fill-modes.tentative.html	1/27	IqU_
-	T	
-	N	Applied effect value aft…h fill: auto~fjLx
-	N	Applied effect value aft…h fill: both~ofzc
-	N	Applied effect value aft…h fill: none~gz29
-	N	Applied effect value aft…l: backwards~l4gz
-	N	Applied effect value aft…ll: forwards~TVEI
-	N	Applied effect value at …h fill: auto~_34E
-	N	Applied effect value at …h fill: auto~fQvA
-	N	Applied effect value at …h fill: both~7AsT
-	N	Applied effect value at …h fill: both~D_QC
-	N	Applied effect value at …h fill: none~JN4_
-	N	Applied effect value at …h fill: none~Yn03
-	N	Applied effect value at …h fill: none~eyNB
-	N	Applied effect value at …l: backwards~dfrS
-	N	Applied effect value at …l: backwards~fWe7
-	N	Applied effect value at …l: backwards~m9tw
-	N	Applied effect value at …ll: forwards~_e68
-	N	Applied effect value at …ll: forwards~xOEx
-	N	Applied effect value bef…h fill: auto~c_ce
-	N	Applied effect value bef…h fill: both~EK3b
-	T	Applied effect value bef…h fill: none~FIIe
-	N	Applied effect value bef…l: backwards~UxFU
-	N	Applied effect value bef…ll: forwards~k9cK
-	N	Applied effect value in …h fill: auto~B9jw
-	N	Applied effect value in …h fill: both~QYFw
-	N	Applied effect value in …ll: forwards~Vsjs
-scroll-timelines/scroll-animation-inactive-timeline.html	1/5	LFd1
-	T	
-	N	Animation current time i…ctive again.~HgA-
-	N	Animation start and curr… start time.~g-h9
-	T	Animation start and curr…n.play call.~J3zE
+scroll-timelines/null-scroll-source-crash.html	1/1	xlAX
+scroll-timelines/pause-animation.html	2/7	RoWBcBw1
+	F	A pause-pending animatio…layback rate~yAAl
+	F	Animation start and curr….pause call.~9MBM
+	F	Pausing a canceled anima…current time~_tCs
+	F	Pausing clears the start time
+	F	The animation's current …fter pausing~8YBE
+scroll-timelines/play-animation.html	3/16	Ne7-VlbqilD0
+	F	A pending playback rate …ge alignment~oyvc
+	F	Current time set while p…s preserved.~orub
+	F	Playing a canceled anima…e start time~ZtQj
+	F	Playing a canceled anima…e start time~lN6w
+	F	Playing a finished and r…d at the end~7VZp
+	F	Playing a finished anima…at the start~a50n
+	F	Playing a finished anima…e start time~tSpi
+	F	Playing a pause-pending …oll position~yZxH
+	F	Playing a running animat…y start time~YSyw
+	F	Playing an animations al…active range~ZCnP
+	F	Playing an animations wi…active range~-mJm
+	F	Resuming an animation fr…ll position.~JotD
+	F	Start time set while pla…s preserved.~ZNQi
+scroll-timelines/play-state-unresolved-timeline.tentative.html	0/4	8ANBDYPMVkQOlAKq
+scroll-timelines/reverse-animation.html	4/11	7DLq7LRZlwslnmC2
+	F	Reversing an animation i…layback rate~58vZ
+	F	Reversing an animation p…ng animation~AcuY
+	F	Reversing an animation r… start time.~lRgt
+	F	Reversing an animation w…rd direction~vnxa
+	F	Reversing an idle animat…End boundary~VyZv
+	F	Reversing when when play…layback rate~iZ51
+	F	Setting current time whi… currentTime~F3YX
+scroll-timelines/scroll-animation-effect-fill-modes.tentative.html	1/26	IqU_
+	F	Applied effect value aft…h fill: auto~fjLx
+	F	Applied effect value aft…h fill: both~ofzc
+	F	Applied effect value aft…h fill: none~gz29
+	F	Applied effect value aft…l: backwards~l4gz
+	F	Applied effect value aft…ll: forwards~TVEI
+	F	Applied effect value at …h fill: auto~_34E
+	F	Applied effect value at …h fill: auto~fQvA
+	F	Applied effect value at …h fill: both~7AsT
+	F	Applied effect value at …h fill: both~D_QC
+	F	Applied effect value at …h fill: none~JN4_
+	F	Applied effect value at …h fill: none~Yn03
+	F	Applied effect value at …h fill: none~eyNB
+	F	Applied effect value at …l: backwards~dfrS
+	F	Applied effect value at …l: backwards~fWe7
+	F	Applied effect value at …l: backwards~m9tw
+	F	Applied effect value at …ll: forwards~_e68
+	F	Applied effect value at …ll: forwards~xOEx
+	F	Applied effect value bef…h fill: auto~c_ce
+	F	Applied effect value bef…h fill: both~EK3b
+	F	Applied effect value bef…h fill: none~FIIe
+	F	Applied effect value bef…l: backwards~UxFU
+	F	Applied effect value bef…ll: forwards~k9cK
+	F	Applied effect value in …h fill: auto~B9jw
+	F	Applied effect value in …h fill: both~QYFw
+	F	Applied effect value in …ll: forwards~Vsjs
+scroll-timelines/scroll-animation-effect-phases.tentative.html	1/30	C83H
+	F	Animation effect is stil…ne inactive.~1d6y
+	F	Current times and effect…dDelay = 0 |~750k
+	F	Current times and effect…dDelay = 0 |~9CZX
+	F	Current times and effect…dDelay = 0 |~E8dn
+	F	Current times and effect…dDelay = 0 |~OZEz
+	F	Current times and effect…dDelay = 0 |~SBHa
+	F	Current times and effect…dDelay = 0 |~kmei
+	F	Current times and effect…dDelay = 0 |~sAwX
+	F	Current times and effect…dDelay = 0 |~sDKk
+	F	Current times and effect…elay = 250 |~Bxwb
+	F	Current times and effect…elay = 250 |~K-B-
+	F	Current times and effect…elay = 250 |~Ktog
+	F	Current times and effect…elay = 250 |~ZAYp
+	F	Current times and effect…elay = 250 |~kMNO
+	F	Current times and effect…elay = 250 |~np4c
+	F	Current times and effect…elay = 250 |~pFMS
+	F	Current times and effect…elay = 500 |~4zRk
+	F	Current times and effect…elay = 500 |~WleL
+	F	Current times and effect…elay = 500 |~fPv5
+	F	Current times and effect…elay = 500 |~hzHX
+	F	Current times and effect…elay = 500 |~sBxh
+	F	Current times and effect…lay = -125 |~Hbay
+	F	Current times and effect…lay = -125 |~kAY3
+	F	Current times and effect…lay = -125 |~s9Dr
+	F	Make scroller inactive, …n range time~tGL-
+	F	Pause in before phase, s…before phase~Xakc
+	F	Pause in before phase, s…e no effect.~tj91
+	F	Playback rate affects wh…s inclusive.~bOQa
+	F	Verify that (play -> pau…se/progress.~2ttl
+scroll-timelines/scroll-animation-inactive-timeline.html	1/4	LFd1
+	F	Animation current time i…ctive again.~HgA-
+	F	Animation start and curr… start time.~g-h9
+	F	Animation start and curr…n.play call.~J3zE
+scroll-timelines/scroll-animation.html	0/4	23fo3cMKaRC9tc2e
 scroll-timelines/scroll-timeline-invalidation-002.html	0/6	7wJGDOcRG1Swq_hnskfxz-sC
-scroll-timelines/scroll-timeline-invalidation.html	0/4	47DEN2mmSs8dT8gM
+scroll-timelines/scroll-timeline-invalidation.html	0/3	N2mmSs8dT8gM
 scroll-timelines/scroll-timeline-range-with-zoom.html	0/1	WIIl
 scroll-timelines/scroll-timeline-source-single-axis-inactive.html	1/3	p5X9
 	F	CSS anonymous ScrollTime…hes the axis~pYdI
@@ -857,17 +907,51 @@ scroll-timelines/scroll-timeline-source-single-axis-inner.html	1/1	m2C-
 scroll-timelines/scroll-timeline-source-single-axis-outer.html	0/1	PbIA
 scroll-timelines/scroll-timeline-source-single-axis-progress.html	0/3	47DEjunrp81T
 scroll-timelines/scroll-timeline-source-single-axis-viewport-writing-mode.html	0/1	-FEZ
-scroll-timelines/setting-current-time.html	0/12	01X52Vh047DE4vwu55TB8Idv8J6JFCnOOIsyjClFljWwwWG2
+scroll-timelines/setting-current-time.html	0/11	01X52Vh04vwu55TB8Idv8J6JFCnOOIsyjClFljWwwWG2
 scroll-timelines/setting-effect.html	0/1	ujlG
 scroll-timelines/setting-playback-rate.html	0/15	47DE4VCP6Q0BC1rOK8LnMXoQQuH0Szqf_1a5dymLeIDtkV_WlrwppBXsvy23
 scroll-timelines/setting-start-time.html	0/15	3_ye47DE675f9eYOG-ZHJXohLiclRF0nWvcKXRfAfflrmVpuqiiqsy6IuLoW
-scroll-timelines/source-quirks-mode.html	0/1	ppdT
-scroll-timelines/updating-the-finished-state.html	0/26	0NIu1qjT47DE5lyX8k-jLR8pPvaOQ3K1QyotSe57UPqNY-h7_WY2_ho5air_dqzhdvZxgoruj0-dlbP8oQpzrbiOsMwxtcoqvXh2xMIv
+scroll-timelines/source-quirks-mode.html	1/1	ppdT
+scroll-timelines/update-playback-rate.html	4/9	_Pw3bhiRcpoIzQ9Q
+	F	Updating the playback ra…current time~8cHP
+	F	Updating the playback ra…current time~WWo1
+	F	Updating the playback ra…current time~g3Am
+	F	Updating the playback ra…current time~l-tK
+	F	Updating the playback ra…current time~qK8S
+scroll-timelines/updating-the-finished-state.html	1/26	5lyX
+	E	
+	F	Animation finish event i…ack to start~_WY2
+	F	Animation finish event i…g from start~_ho5
+	F	Animation finished promi…ack to start~oQpz
+	F	Animation finished promi…g from start~Y-h7
+	F	Finish notification step… past finish~1qjT
+	F	Finish notification step…en seek away~PvaO
+	F	Finish notification step…s back again~xMIv
+	F	Finish notification step…tes normally~Q3K1
+	F	Finish notification step…tes normally~Qyot
+	F	Updating the finished st… seek = true~goru
+	F	Updating the finished st…actly to end~LR8p
+	F	Updating the finished st…actly to end~lbP8
+	F	Updating the finished st…ctly to zero~j0-d
+	F	Updating the finished st…ctly to zero~tcoq
+	F	Updating the finished st…ess than end~0NIu
+	F	Updating the finished st…g before end~dqzh
+	F	Updating the finished st…ing past end~rbiO
+	F	Updating the finished st…n before end~Se57
+	F	Updating the finished st…on past zero~dvZx
+	F	Updating the finished st…se past zero~sMwx
+	F	Updating the finished st…ss than zero~8k-j
+	F	Updating the finished st…ter than end~vXh2
+	T	finish event is fired af… has expired~air_
+	T	finish event is not fire… not expired~UPqN
 view-timelines/animation-events.html	0/1	mH_j
 view-timelines/block-view-timeline-current-time-vertical-rl.tentative.html	0/1	V7kF
 view-timelines/block-view-timeline-current-time.tentative.html	0/4	-GYf47DE7z57HUVr
 view-timelines/block-view-timeline-nested-subject.tentative.html	0/1	psHq
+view-timelines/change-animation-range-updates-play-state.html	0/1	5wmg
+view-timelines/contain-alignment.html	1/1	uWbC
 view-timelines/duration.html	0/1	zTGS
+view-timelines/fieldset-source.html	0/1	llba
 view-timelines/intermediate-transform.html	0/1	tbII
 view-timelines/sticky/view-timeline-sticky-offscreen-7.html	0/1	X4rQ
 view-timelines/sticky/view-timeline-sticky-zero-size-subject.tentative.html	0/1	GoxQ
@@ -886,9 +970,11 @@ view-timelines/view-timeline-inset.html	1/5	0U2K
 view-timelines/view-timeline-on-display-none-element.html	0/1	0d4s
 view-timelines/view-timeline-range.html	0/7	9bl_Bp5vS0SxUKUc_MYTePUveh6e
 view-timelines/view-timeline-relative-subject.html	0/2	oaUKuMcY
+view-timelines/view-timeline-root-source.html	0/1	gTee
 view-timelines/view-timeline-snapport.html	0/1	LYkB
 view-timelines/view-timeline-source-single-axis-inner.html	1/1	OQ5B
 view-timelines/view-timeline-source-single-axis-outer.html	0/1	Z8Ti
 view-timelines/view-timeline-source.tentative.html	3/3	IhG2OCTkrZF5
 view-timelines/view-timeline-sticky-inline-ancestor.html	0/3	7GJaDO8cS9NC
 view-timelines/view-timeline-sticky-subpixel-adjustment.html	0/2	Mx5aV3YV
+view-timelines/zero-intrinsic-iteration-duration.tentative.html	0/1	DeC5

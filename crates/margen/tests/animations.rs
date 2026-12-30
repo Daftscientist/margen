@@ -110,6 +110,110 @@ fn an_animated_size_moves_the_layout() {
     }
 }
 
+/// With the Layout engine the document has a render tree, and its styles are made with it.
+#[test]
+fn animations_run_in_a_window_with_layout() {
+    let all = &[Engine::Style, Engine::Layout, Engine::Animations];
+    // A page with sizes from every side: a transition, a transform, a flex container and a pseudo-element.
+    let html = "<!doctype html><style>body { margin: 0 } .row { display: flex } #a { width: 100px; height: 10px; transition: width 1s linear } \
+        #a.wide { width: 200px } #b { width: 10px; height: 10px } @keyframes go { to { transform: translateX(100px) } } #c { width: 10px; \
+        animation: go 1s linear } #d::before { content: ''; display: block; height: 0px; transition: height 1s linear } #d.tall::before { height: 40px }\
+        </style><div class=row><div id=a></div><div id=b></div></div><div id=c>c</div><div id=d></div>";
+    // What is read, and when, changes nothing.
+    for read in [false, true] {
+        let w = window(html, all);
+        let (a, b, c, d) = (element(&w, "#a"), element(&w, "#b"), element(&w, "#c"), element(&w, "#d"));
+        let measure = || {
+            let (a, b, c, d) = (a.get_bounding_client_rect(), b.get_bounding_client_rect(), c.get_bounding_client_rect(), d.get_bounding_client_rect());
+            (a.unwrap().width(), b.unwrap().x(), c.unwrap().x(), d.unwrap().height())
+        };
+        if read {
+            assert_eq!(measure(), (100.0, 100.0, 0.0, 0.0));
+        }
+        a.set_class_name("wide").unwrap();
+        d.set_class_name("tall").unwrap();
+        if read {
+            assert_eq!(measure(), (100.0, 100.0, 0.0, 0.0), "the transitions start where the values were");
+        }
+        w.advance(250.0).unwrap();
+        assert_eq!(measure(), (125.0, 125.0, 25.0, 10.0), "read before the step: {read}");
+        w.advance(250.0).unwrap();
+        assert_eq!(measure(), (150.0, 150.0, 50.0, 20.0));
+        assert_eq!(value(&w, "#a", "width"), "150px");
+        w.advance(1000.0).unwrap();
+        assert_eq!(measure(), (200.0, 200.0, 0.0, 40.0));
+    }
+}
+
+/// The first style read after a change is a style change event for the whole document, whichever element is read.
+#[test]
+fn a_style_read_starts_the_transitions_of_other_elements() {
+    let page = "<style>#a { margin-left: 0px } #a.ready { margin-left: 100px } #a.go { margin-left: 200px; transition: margin-left 1s linear }</style>\
+        <div id=a></div><p id=b></p>";
+    for engines in [RUNNING, &[Engine::Style, Engine::Layout, Engine::Animations]] {
+        let w = window(page, engines);
+        w.advance(0.0).unwrap();
+        let a = element(&w, "#a");
+        a.set_attribute("class", "ready").unwrap();
+        value(&w, "#b", "color");
+        a.set_attribute("class", "go").unwrap();
+        value(&w, "#b", "color");
+        w.advance(0.0).unwrap();
+        w.advance(500.0).unwrap();
+        // Without the first read it would go from 0px, and without the second it would start with the step.
+        assert_eq!(value(&w, "#a", "margin-left"), "150px");
+    }
+}
+
+/// What an animation takes from the layout: the size of the box for a transform in percent that is blended as a matrix, and the
+/// boxes for scroll and view timelines. Nothing scrolls in a window, so a timeline is where it is with a scroll position of 0.
+#[test]
+fn animations_use_the_boxes_of_the_layout() {
+    let page = "<!doctype html><style>
+        @keyframes go { from { transform: translateX(50%) } to { transform: scale(1) translateX(100%) } }
+        @keyframes grow { from { width: 100px } to { width: 200px } }
+        #a { width: 200px; height: 10px; animation: go 1s linear }
+        #box { overflow: hidden; height: 100px } #box div { height: 100px } #before { height: 50px }
+        #scrolled { animation: grow 1s linear; animation-timeline: scroll() }
+        #viewed { animation: grow 1s linear; animation-timeline: view() }</style>
+        <div id=a></div><div id=box><p id=before style='margin: 0'></p><div id=viewed></div><div id=scrolled></div></div>";
+    let w = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    w.advance(0.0).unwrap();
+    w.advance(500.0).unwrap();
+    assert_eq!(value(&w, "#a", "transform"), "matrix(1, 0, 0, 1, 150, 0)");
+    assert_eq!(value(&w, "#scrolled", "width"), "100px");
+    // The box is in view while the scroll position is between -50px (its top at the bottom of #box) and 150px (its bottom at the top).
+    assert_eq!(value(&w, "#viewed", "width"), "125px");
+    assert_eq!(element(&w, "#viewed").get_bounding_client_rect().unwrap().width(), 125.0);
+}
+
+#[test]
+fn an_animation_can_take_an_element_away_and_bring_it_back() {
+    let all = &[Engine::Style, Engine::Layout, Engine::Animations];
+    let w = window("<!doctype html><style>@keyframes come { from { display: none } to { display: flex } } #a { animation: come 1s linear }</style><div id=a>x</div>", all);
+    let boxes = || element(&w, "#a").get_client_rects().unwrap().length();
+    assert_eq!((value(&w, "#a", "display").as_str(), boxes()), ("none", 0));
+    w.advance(500.0).unwrap();
+    assert_eq!((value(&w, "#a", "display").as_str(), boxes()), ("flex", 1));
+    w.advance(500.0).unwrap();
+    assert_eq!((value(&w, "#a", "display").as_str(), boxes()), ("block", 1));
+}
+
+/// The animation layer is part of the library, and must not hold a value back in a window that has no clock.
+#[test]
+fn a_window_with_layout_alone_changes_at_once() {
+    let w = window(
+        "<!doctype html><style>@keyframes grow { from { height: 100px } } #a { height: 10px; transition: height 1s } #a.tall { height: 90px } \
+         #b { height: 20px; animation: grow 1s }</style><div id=a></div><div id=b></div>",
+        &[Engine::Style, Engine::Layout],
+    );
+    let (a, b) = (element(&w, "#a"), element(&w, "#b"));
+    let heights = || (a.get_bounding_client_rect().unwrap().height(), b.get_bounding_client_rect().unwrap().height());
+    assert_eq!(heights(), (10.0, 20.0));
+    a.set_class_name("tall").unwrap();
+    assert_eq!(heights(), (90.0, 20.0));
+}
+
 #[test]
 fn events_are_dispatched_by_the_step_that_reaches_them() {
     let w = window(&format!("{FADE}<style>#b {{ animation: fade 100ms 3 }}</style><div id=b></div>"), RUNNING);

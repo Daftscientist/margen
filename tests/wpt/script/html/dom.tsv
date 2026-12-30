@@ -1489,218 +1489,96 @@ elements/name-content-attribute-and-property.html	136/141
 	F	iframe element's name pr…nt attribute~MW2j
 	F	object element's name pr…nt attribute~x_So
 	F	param element's name pro…nt attribute~20Xw
-elements/the-innertext-and-outertext-properties/dynamic-getter.html	5/9	BEQ-IDZvNTf0jUihlY2q
-	F	display: none applied to…child'>def")~OYOZ
-	F	insert node into sub-tre…arget'>abc")~W27Z
-	F	text-transform applied t…arget'>abc")~acZh
-	F	text-transform applied t…child'>abc")~Ij-7
+elements/the-innertext-and-outertext-properties/dynamic-getter.html	9/9	BEQ-IDZvIj-7NTf0OYOZW27ZacZhjUihlY2q
 elements/the-innertext-and-outertext-properties/getter-first-letter-marker-multicol.html	1/1	zGpn
-elements/the-innertext-and-outertext-properties/getter.html	128/276	
-	+	-HZZ
-	+	0rnD
-	+	1C0w
+elements/the-innertext-and-outertext-properties/getter.html	252/276	
+	+	-HZZ_zNjn5
+	+	08KiSeqWF4rnD
+	+	1613C0wMJXPDVQX9
 	+	2BlDhlN
-	+	3k0b
-	+	5fkpgsW
-	+	66MIDiwjetjoE
-	+	78ID
-	+	8LVFXXr
-	+	9EG8s4s
-	+	AJ98p7lrcf
+	+	3k0bkPg
+	+	4ZXK
+	+	5925gsW
+	+	66MIDiwT41_t2gdCjetjoE
+	+	78IDHwgMdc
+	+	8LVFXXrteu
+	+	99jFDUwJF8czns4s
+	+	AJ98otTp7lrcf
 	+	BthP
-	+	CGm4
-	+	E0lWLU-mwg
-	+	FF9wHCa
-	+	GPP1U1q_ZN
-	+	HKaI
-	+	I5p9C_uOufPww
-	+	J-fWG1cM-8kppz5K
+	+	C0StGesGm4
+	+	DS3Sx7J
+	+	E0lW3ZZLU-O11WMCmwg
+	+	FBBaF9wHCaO9bVI0
+	+	G0DB7CEPP1U1q_ZNuIS
+	+	HKaIusD
+	+	I5p9AlIC_uOufPwwXRx
+	+	J-fWE-jG1cM-8SqPkpptsCvHTz5K
 	+	KBecBrYSjxzjk
-	+	LEfLRggiD_xvh
-	+	NQ_WjVo
-	+	O3CyBGQ
-	+	PhMWxlm
-	+	QC5scCN
-	+	RZdV
-	+	S26GJgAKTBvt_
-	+	TLGNMeBm1ko8ToVf
-	+	UgIYht7
-	+	V8BFU07_YS
-	+	W823b0flJh
-	+	Y57J5_8
-	+	Z8RmbZzclR
-	+	_KkPdMO
-	+	aIsnOoTRG6b2_
-	+	befi
-	+	chyb
-	+	eZyBc20erSpGa
+	+	L1W3AhBEfLRggiD_kr9xvh
+	+	MZyH
+	+	NQ_WXyMbhqjVo
+	+	O3CyBGQbNBfXFoRC
+	+	PhMWqCpxlm
+	+	QC5sOOicCN
+	+	RFyNPl3ZdV
+	+	S26G2X3JgAKTBZsyd8zvt_
+	+	TLGNLn0MeBm1km_-o8ToVfrYZ
+	+	U4a3ajMgIYht7
+	+	V8BFSkEU07_YSeRzmOg
+	+	W823l9rlJh
+	+	XJbjWB6oum
+	+	Y57J5_88oBKJmaYt
+	+	Z8RmJfQbZzclRfxkohtvooydf
+	+	_KkP
+	+	aHZZIsnOoTRG6VpLb2_sjq
+	+	bURqefi
+	+	chybk8-kPE
+	+	dOdE
+	+	ePyCc20erSpGa
 	+	frSt
-	+	gun6
-	+	hYlMvzj
-	+	iIjzNOF
-	+	jlcq
-	+	lQ4GxSMyQu
-	+	mZtx
-	+	nQYk_GqfFQ
-	+	o0T68ZVq9h
-	+	p6QKDnPm0e
-	+	rQS4piF
-	+	s14NOuvi41y9U
-	+	u4Ep_Fh
+	+	gW75mNyun6vJj
+	+	hPxwRHkYlMlrQvzjxlf
+	+	iD5VIjzNOFmMu
+	+	jOZjYOMlcq
+	+	lQ4GRJeUWnxSMyQu
+	+	mZtxwWv
+	+	nPchQYk_GqfFQ
+	+	o0T68ZVltGq9hukj
+	+	p6QKDnPQAEiQem0e
+	+	qRCNVzqryz
+	+	rav-kaKpiF
+	+	s14N4kFOuvXjti41y9U
+	+	u-FR4Ep6-e992G-aQC3VzY_Fhs1K
 	+	v0K5
-	+	wGPBO4RvC1
-	+	xeqGhM4
-	+	yVwJp6T
-	+	zRKo
-	F	("<table><tfoot><tr><td>…y></table>")~SZsy
-	F	2 blank lines around <p>…block'>abc")~RFyN
-	F	2 blank lines around <p>…block'>abc")~Xoum
-	F	::first-letter styles ap…0'>abc def")~1PDV
-	F	::first-line styles appl…0'>abc def")~TLn0
-	F	::first-line styles appl…rcase'>abc")~JtsC
+	+	wGPBO4RVq1vC1
+	+	xH8sVlHeqGhM4jPRq10xF4zUi
+	+	yHrUp6T
+	+	zRKoZInmQawfE
 	F	<audio> contents ignored…<audio>abc")~aDHz
 	F	<audio> contents ignored…block'>abc")~Wpua
-	F	<br> ("<br>")
-	F	<br> returned as newline…</x></div>")~8teu
-	F	<br> returned as newline…itty</div>")~FBBa
-	F	<br> returned as newline…itty</div>")~wVq1
 	F	<canvas> contents ignored ("<canvas>abc")
 	F	<canvas> contents ignore…canvas>abc")~mZ1t
+	F	<canvas> should not coll…anvas> abc")~yVwJ
 	F	<div> in <option> ("<sel…3</select>")~mkgy
-	F	<hr> induces line break …abc<hr>def")~6gdC
-	F	<hr><hr> induces just on…hr><hr>def")~Nbhq
-	F	<hr><hr><hr> induces jus…hr><hr>def")~qRCN
 	F	<iframe> contents ignored ("<iframe>abc")
 	F	<iframe> contents ignore…arget'>abc")~kEhg
-	F	<iframe> contents ignore…iframe>abc")~9DUw
-	F	<img> contents ignored (…ss='poke'>")~ObNB
 	F	<object> contents ignore…object>abc")~RAP6
-	F	<optgroup> containing <o…></select>")~08Ki
-	F	<optgroup> in <div> ("<d…ptgroup>bc")~oltG
-	F	<option> in <div> ("<div…/option>bc")~VSkE
-	F	<pre> trailing newlines …pre><p>def")~FO9b
-	F	<rp> ("<div><ruby>abc<rp…rp></ruby>")~qryz
-	F	<rp> in a <select> ("<di…></select>")~iD5V
-	F	<select size='1'> conten…option>def")~-_zN
-	F	<select size='1'> conten…option>def")~UajM
-	F	<select size='2'> conten…option>def")~0WF4
-	F	<select size='2'> conten…option>def")~xH8s
-	F	<select> containing text…></select>")~1613
-	F	<svg> non-rendered text …svg></div>")~JvHT
 	F	<svg><defs> text content…svg></div>")~2RDb
-	F	<textarea> contents igno…xtarea>abc")~4ZXK
-	F	<textarea> contents igno…xtarea>abc")~99jF
 	F	<video> contents ignored ("<video>abc")
 	F	<video> contents ignored…<video>abc")~beEv
-	F	Blank line after <p> ("<…abc</p>def")~IXRx
-	F	Blank line before <p> ("<div>abc<p>def")
-	F	Blank line between conse…/p> <p>def")~Y8oB
-	F	Blank line between conse…>abc<p>def")~rkaK
-	F	Blank line between conse…div><p>def")~AotT
-	F	Blank lines around <p> e…abc</p>def")~6T41
-	F	Blank lines around a <p>…></div>def")~YKJm
-	F	Blank lines between <p>s…div><p>def")~zZIn
-	F	CSS 'order' property ign…div></div>")~7Mdc
-	F	CSS 'order' property ign…div></div>")~xjPR
-	F	Consecutive empty blocks…></div>def")~9czn
-	F	Empty block induces sing…></div>def")~1MJX
-	F	Flex items blockified ("…pan></div>")~sXjt
-	F	Grid items blockified ("…pan></div>")~hPxw
-	F	Ignoring non-rendered ta…  </table>")~DS3S
-	F	Internal whitespace coll…'>abc  def")~G7CE
-	F	Internal whitespace comp…v>abc  def")~gmNy
-	F	Leading whitespace after…bc<br> def")~LAhB
-	F	Leading whitespace removed ("<div> abc")
-	F	Leading whitespace remov…line'> abc")~Zoht
-	F	Leading/trailing space r…</span>def")~JE-j
-	F	Leading/trailing space r…</span>def")~MZyH
-	F	Leading/trailing space r…</span>def")~lRJe
-	F	Lone <rp> ("<div><rp>abc</rp>")
-	F	Newline at block boundar…c</div>def")~E3ZZ
-	F	Newline at display:block…</span>def")~oukj
-	F	Newline between cells an…n></table>")~U4a3
-	F	Newline-separated table …ef</table>")~mwWv
-	F	Newlines around table ("…/table>ghi")~ck8-
-	F	Newlines around table ("…></div>ghi")~QOOi
-	F	No blank lines around <d…n:2em'>def")~imMu
-	F	No blank lines around <h…bc</h1>def")~uG-a
-	F	No blank lines around <h…bc</h2>def")~ePyC
-	F	No blank lines around <h…bc</h3>def")~CGes
-	F	No blank lines around <h…bc</h4>def")~Sd8z
-	F	No blank lines around <h…bc</h5>def")~s4kF
-	F	No blank lines around <h…bc</h6>def")~EWMC
-	F	No blank lines around <p…<p>abc</p>")~u992
-	F	No blank lines around <p…p>abc</p> ")~VmOg
-	F	No newline on table-row …</td></tr>")~pQAE
-	F	One blank line between <…</p><p>def")~uQC3
-	F	Remove leading/trailing …> abc def ")~XJbj
-	F	Replaced element <canvas…anvas> def")~Tm_-
-	F	Replaced element <img> w…lock'> def")~Zfxk
-	F	Soft breaks ignored, tex…itty</div>")~Zvoo
-	F	Tab-separated table cell…d></table>")~jYOM
-	F	Tab-separated table cell…ef</table>")~C0St
-	F	Tab-separated table cell…ef</table>")~us1K
-	F	Tab-separated table cell…ef</table>")~xzUi
-	F	Tab-separated table cell…pan></div>")~9JF8
+	F	Newline-separated table …pan></div>")~eZyB
+	F	No newlines around inlin…></div>ghi")~_dMO
+	F	Single newline in two-ro…></div>ghi")~5fkp
 	F	Tab-separated table cell…pan></div>")~NKHX
-	F	Trailing space at end of…/span> ghi")~Wl9r
-	F	Trailing space at end of…/span> ghi")~asjq
-	F	Trailing space at end of…/span> ghi")~zwfE
-	F	Trailing whitespace befo…bc <br>def")~Zydf
-	F	Trailing whitespace removed ("<div>abc ")
-	F	Trailing whitespace remo…line'>abc ")~aHZZ
-	F	Two <pre> siblings ("<di…>def</pre>")~hlrQ
-	F	Whitespace around empty …b></b> def")~gW75
-	F	Whitespace around empty …i></b> def")~xVlH
-	F	Whitespace between <inpu…>abc</div>")~rav-
-	F	Whitespace between inlin…>abc</div>")~5925
-	F	Whitespace between inlin…>abc</div>")~S2X3
-	F	Whitespace between inlin…>abc</div>")~hxlf
-	F	Whitespace collapses acr…/span> def")~XWB6
-	F	Whitespace collapses acr…/span> def")~nPch
-	F	Whitespace collapses acr…/span> def")~zmQa
-	F	Whitespace collapses acr…</x></div>")~gvJj
-	F	Whitespace collapses acr…</x></div>")~hRHk
-	F	Whitespace collapses acr…</x></div>")~jOZj
-	F	Whitespace collapses acr…</x></div>")~qVzq
-	F	Whitespace compression i…'>abc  def")~OoRC
-	F	\n converted to space ("<div>abc\ndef")
-	F	\r converted to space ("<div>abc\rdef")
-	F	\t converted to space ("<div>abc\tdef")
-	F	\t converted to space ("…'>abc\tdef")~-jn5
-	F	block-in-inline doesn't …</span>def")~PqCp
 	F	display:block <noscript>…block'>abc")~LaI7
-	F	display:block <rp> ("<di…bc</rp>def")~L1W3
-	F	display:block <rp> with …c </rp>def")~OfXF
-	F	display:contents not pro…tents'>   ")~0Seq
-	F	display:contents not pro…tents'>   ")~3kPg
-	F	display:none child not r…:none'>abc")~u6-e
-	F	display:none p child not…:none'>abc")~u-FR
-	F	empty <optgroup> in <div…ptgroup>bc")~YaYt
-	F	empty <optgroup> in <sel…/select>bc")~ZJfQ
-	F	empty <option> in <div> …/option>bc")~xq10
-	F	empty <option> in <selec…/select>bc")~TrYZ
 	F	floats induce a block bo…3</div>def")~F0nQ
 	F	floats induce a block bo…</span>def")~JewN
-	F	opened <details> content…ummary>123")~dOdE
+	F	overflow:hidden ignored …idden'>abc")~9EG8
+	F	overflow:hidden ignored …idden'>abc")~Wb0f
 	F	position:absolute induce…3</div>def")~dmbj
 	F	position:absolute induce…</span>def")~z9Md
-	F	position:relative has no…3</div>def")~JSqP
-	F	text-transform handles T…rcase'>i ı")~EO11
-	F	text-transform handles e…rcase'>Maß")~GuIS
-	F	text-transform is applie…rcase'>abc")~VeRz
-	F	undefined ("<select><opt…><span>two")~1QX9
-	F	unopened <details> ignor…ummary>123")~G0DB
-	F	visibility:collapse cell…lapse'>abc")~NXyM
-	F	visibility:collapse hono…pan></div>")~FVI0
-	F	visibility:collapse hono…pan></div>")~aVpL
-	F	visibility:collapse row …e'><td>abc")~uVzY
-	F	visibility:collapse row-…tr><td>abc")~Dx7J
-	F	visibility:hidden <rp> (…'>abc</rp>")~ckPE
-	F	visibility:hidden child …idden'>abc")~lUWn
-	F	visibility:hidden contai…idden'>abc")~IAlI
-	F	visibility:visible child…sible'>abc")~Lkr9
-elements/the-innertext-and-outertext-properties/innertext-setter.html	122/126	
+	F	text-overflow:ellipsis i…ipsis'>abc")~rQS4
+elements/the-innertext-and-outertext-properties/innertext-setter.html	126/126	
 	+	0wKCzVt
 	+	11SEET3XzVtPs
 	+	3n9-
@@ -1720,16 +1598,16 @@ elements/the-innertext-and-outertext-properties/innertext-setter.html	122/126
 	+	I8zf
 	+	J36KKdHLGHtJa
 	+	K8GbJ8ratKoGu
-	+	LV_Rcbx
+	+	LHkIV_Rcbx
 	+	M7kD8ybVwtyPq
 	+	N96Up5Jq_6
 	+	OWmq
 	+	P-Zp9AeX_7
-	+	RHXm
+	+	R3rkHXm
 	+	S7Bamuj
 	+	Tapb
 	+	UVzt
-	+	VwU7
+	+	Vn9bwU7
 	+	XCiqWY1oW2
 	+	Y7hiEbi_vUaDal8s
 	+	aiEFun9
@@ -1749,47 +1627,55 @@ elements/the-innertext-and-outertext-properties/innertext-setter.html	122/126
 	+	ppvT
 	+	roLM
 	+	tWzrsxn
-	+	u05JaQCpTl
+	+	u05JC3ZaQCpTl
 	+	v3rr
 	+	x9C3BcIe_I
 	+	zCycPqsyDQ
-	F	Newlines convert to <br>…rea> element~LHkI
-	F	innerText on <img> element
-	F	innerText on <input> element
-	F	innerText on <tr> element
 elements/the-innertext-and-outertext-properties/innertext-whitespace-pre-line.html	1/2	Vr2B
 	F	innerText has collapsed …ith pre-line~-epg
-elements/the-innertext-and-outertext-properties/innertext-with-white-spaces.html	49/79	009i0l6V8ZHj8y4I9-gZDMppDnqIE1fLEunCFz31ICMNINo3IbzuJ3nuJ6ztMDaMO6-dP2PIS5KWSMBJTSYpTt6mUwmtV0BLVQSgWaP8bAyrcqaxdci8dp-4eFCEf8TifxKLiSkmieXol1-ZlFuulWIfliGjnEO6otN7qN1au2cBualCvN21wQz2x8t3zYFpzZlU
-	F	CR after <div> should be… collapsible~lKLU
-	F	CR after <hr> should be … collapsible~CtfM
-	F	CR before <div> should b… collapsible~hREf
-	F	CR before <hr> should be… collapsible~vxdc
-	F	CR between <div>s should… collapsible~56wD
-	F	CR between <hr>s should … collapsible~LbkM
-	F	linefeed after <div> sho… collapsible~5K5K
-	F	linefeed after <hr> shou… collapsible~LWB8
-	F	linefeed before <div> sh… collapsible~ugzd
-	F	linefeed before <hr> sho… collapsible~gwz6
-	F	linefeed between <div>s … collapsible~Jdtl
-	F	linefeed between <hr>s s… collapsible~XoEg
-	F	tab after <div> should b… collapsible~zMIe
-	F	tab after <hr> should be… collapsible~YseD
-	F	tab before <div> should … collapsible~fz0M
-	F	tab before <hr> should b… collapsible~K_x1
-	F	tab between <div>s shoul… collapsible~xhvv
-	F	tab between <hr>s should… collapsible~mGwu
-	F	white-space after <div> … collapsible~iZ7b
-	F	white-space after <hr> s… collapsible~U7VO
-	F	white-space before <div>… collapsible~FXmb
-	F	white-space before <hr> … collapsible~JM1U
-	F	white-space between <div… collapsible~lCRm
-	F	white-space between <hr>… collapsible~mJl_
-	F	white-spaces after <div>… collapsible~RHUB
-	F	white-spaces after <hr> … collapsible~-a2P
-	F	white-spaces before <div… collapsible~-CMP
-	F	white-spaces before <hr>… collapsible~RZwB
-	F	white-spaces between <di… collapsible~FU9d
-	F	white-spaces between <hr… collapsible~08pP
+elements/the-innertext-and-outertext-properties/innertext-with-white-spaces.html	0/79	
+	+	-CMPa2P
+	+	009i8pPl6V
+	+	56wDK5K
+	+	8ZHjy4I
+	+	9-gZ
+	+	CtfM
+	+	DMppnqI
+	+	E1fLunC
+	+	FU9dXmbz31
+	+	ICMNNo3bzu
+	+	J3nu6ztM1Udtl
+	+	K_x1
+	+	LWB8bkM
+	+	MDaM
+	+	O6-d
+	+	P2PI
+	+	RHUBZwB
+	+	S5KWMBJ
+	+	TSYpt6m
+	+	U7VOwmt
+	+	V0BLQSg
+	+	WaP8
+	+	XoEg
+	+	YseD
+	+	bAyr
+	+	cqax
+	+	dci8p-4
+	+	eFCE
+	+	f8TixKLz0M
+	+	gwz6
+	+	hREf
+	+	iSkmZ7beXo
+	+	l1-ZCRmFuuKLUWIfiGj
+	+	mGwuJl_
+	+	nEO6
+	+	otN7
+	+	qN1a
+	+	u2cBalCgzd
+	+	vN21xdc
+	+	wQz2
+	+	x8t3hvv
+	+	zMIeYFpZlU
 elements/the-innertext-and-outertext-properties/multiple-text-nodes.window.js	1/1	CUOw
 elements/the-innertext-and-outertext-properties/outertext-setter.html	43/43	-uW51ET33n9-4H7Y5coT61aW82wv8aPpA5pSB067BDpaEoOyGYZ4HgyrHlKRKJ8rLHkIM7kDMVwtNq_6OWmqP9AeXoW2YEbiY_vUYmpzaiEFaun9bA_ibrx_c2QmkWRqkuU2lR-YmAd6myR0ph4VppvTroLMswdHu05JzCyczPqs
 historical.html	11/13	980VJR2qMf7KMvoWQlXhaYu-bYEufwwLm4pkxC5pzJRL

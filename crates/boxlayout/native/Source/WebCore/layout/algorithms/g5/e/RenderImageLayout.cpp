@@ -140,8 +140,10 @@ FloatSize RenderImage::preferredAspectRatioAsSizeImplementation() const
         return { 1.0, 1.0 };
     }
 
-    if (CheckedPtr svgRoot = embeddedSVGRoot()) {
-        auto ratio = svgRoot->preferredAspectRatioAsSize();
+    CheckedPtr svgRoot = embeddedSVGRoot();
+    auto undrawnSVG = svgRoot ? std::nullopt : dimensionsOfUndrawnSVG();
+    if (svgRoot || undrawnSVG) {
+        auto ratio = svgRoot ? svgRoot->preferredAspectRatioAsSize() : undrawnSVG->ratio;
         if (!isHorizontalWritingMode() && !ratio.isEmpty())
             ratio = ratio.transposedSize();
 

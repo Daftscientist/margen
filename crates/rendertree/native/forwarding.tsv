@@ -6,6 +6,7 @@ WebCore/CSSValueKey.h	Source/WebCore/rendering/CSSValueKey.h
 WebCore/CachedImageRendererInputs.h	Source/WebCore/rendering/CachedImageRendererInputs.h
 WebCore/CaretRectComputation.h	Source/WebCore/rendering/CaretRectComputation.h
 WebCore/ClipRect.h	Source/WebCore/rendering/ClipRect.h
+WebCore/ContentWidthMeasurement.h	Source/WebCore/rendering/ContentWidthMeasurement.h
 WebCore/ControlStageState.h	Source/WebCore/rendering/stage/c/ControlStageState.h
 WebCore/CounterNode.h	Source/WebCore/rendering/CounterNode.h
 WebCore/DebugOverlayRegions.h	Source/WebCore/rendering/DebugOverlayRegions.h

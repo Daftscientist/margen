@@ -16,7 +16,7 @@ A page is not styled once. A class is added, an attribute changes, text is typed
 
 The next read of geometry, such as `getBoundingClientRect()`, then lays out what became dirty and nothing else. This is what makes a `Window` live.
 
-> **Works on its own since 2026-12-22, for style and boxes.** `cargo build -p stylecompose` compiles all of its C++, and [`Composer`](#rust-api) keeps the styles and the render tree of a document up to date from Rust. It does not lay out: the renderers have styles, not sizes. The `Window` of the [`margen`](../margen/README.md) crate does not use it yet. In the whole engine it runs with layout.
+> **Works on its own since 2026-12-22, for style and boxes.** `cargo build -p stylecompose` compiles all of its C++, and [`Composer`](#rust-api) keeps the styles and the render tree of a document up to date from Rust. It does not lay out: the renderers have styles, not sizes. With [`boxlayout`](../boxlayout/README.md) they get them: its `TreeLayout` keeps a `Composer`, and a [`Window`](../margen/README.md) with the `Layout` engine keeps a `TreeLayout`. The whole engine runs it with layout too.
 
 ## What it takes and gives
 
@@ -52,7 +52,7 @@ The next read of geometry, such as `getBoundingClientRect()`, then lays out what
 |---|---|
 | Only what a change touches is redone. On a list of 200 items, one changed class resolves one style and makes no renderer; a class no rule reads does nothing; `display: none` and back rebuilds one item; a descendant selector restyles its matches; an inherited property restyles every descendant in place; changed text resolves no style; a new `<style>` element restyles what its rules match; a new viewport, or a rule added to an existing style sheet, restyles the whole document, in place. Running transitions and animations reach the renderers as the host moves the document's time | [tests/update.rs](tests/update.rs), which counts styles resolved and renderers made |
 | An updated tree is the tree a new document gets: 30 changes of one attribute (generated content, counters, quotes, `details`, form controls, lists, tables, `display: contents`, SVG `use`, `:has()`, columns) | [tests/parity.rs](tests/parity.rs) |
-| The same after random edits, compared after every step. 91 of 93 of WebKit's own test pages stay the same as a new document for 12 steps. Of long series of 40 steps, 88 of 99 do with blocks and inlines, 84 of 100 with lists, tables, columns and controls, and 69 of 100 with `::first-letter` too. The others are listed one by one in the test, which fails when the list changes; their causes are in [docs/STUBS.md](../../docs/STUBS.md) | [tests/parity.rs](tests/parity.rs) |
+| The same after random edits, compared after every step. 92 of 93 of WebKit's own test pages stay the same as a new document for 12 steps. Of long series of 40 steps, 93 of 99 do with blocks and inlines, 85 of 100 with lists, tables, columns and controls, and 70 of 100 with `::first-letter` too. The others are listed one by one in the test, which fails when the list changes; their causes are in [docs/STUBS.md](../../docs/STUBS.md) | [tests/parity.rs](tests/parity.rs) |
 | The boundary: every file is recorded once, no crate below the composer includes or names it, and it includes only its own headers and headers of the crates it depends on | [tests/boundary.rs](tests/boundary.rs) |
 
 The random edits compare what shows ([tests/shown/mod.rs](tests/shown/mod.rs)). An update can leave traces of an earlier state in the tree that change nothing on the page. These are left out of the comparison, and nothing else is:
@@ -62,11 +62,10 @@ The random edits compare what shows ([tests/shown/mod.rs](tests/shown/mod.rs)). 
 - collapsible white space at the start or end of a line. White space between two texts, inline boxes, images, controls or inline blocks is compared, and so is white space that `white-space` preserves;
 - whether a text is a text fragment. What the text says is compared.
 
-**Not in this crate alone**, because each needs layout: size container queries (`@container (width > 1px)` never matches) and anchor positioning. `getComputedStyle()` gives computed values from `cssstyle`, not used values such as the pixel width of a `width: 50%` box.
+**Not in this crate alone**, because each needs layout: size container queries (`@container (width > 1px)` never matches) and anchor positioning. `getComputedStyle()` gives computed values from `cssstyle`, not used values such as the pixel width of a `width: 50%` box. All three work once the document has a layout engine: [`boxlayout`](../boxlayout/README.md)'s tests check them.
 
 **Planned:**
 
-- **Reached through the `Window`.** The composer is not an engine of its own in a window's `engines` list. A window that runs `Layout` needs a render tree kept in step with its document, so the [`margen`](../margen/README.md) crate, which is above every layer, will depend on this one and attach the composer to that document; a window with `Style` only keeps `cssstyle`'s renderer-free driver. A change made through the web's API is then recorded, and the next `get_bounding_client_rect()` restyles, rebuilds and lays out only what it touched. This comes when the window's `Layout` engine, which lays out without a render tree today, moves to the render tree ([docs/plans/boxlayout.md](../../docs/plans/boxlayout.md)).
 - **Splitting the update driver.** `DocumentUpdateDriver.cpp` still holds view work next to the composing (hit testing, the caret from a point, event regions, scroll animations, page boxes). That half belongs to the planned `pagerun`.
 - **Script tests of restyling.** The web-platform-tests and WebKit's own tests of restyling after a change are written in JavaScript, which Margen does not run; until a script engine can be plugged in, `margen_stylecompose_plumbing` and this crate's Rust tests cover that ground.
 
@@ -98,6 +97,7 @@ assert!(composer.outline().contains("p::before"));
 | Call | What it does |
 |---|---|
 | `Composer::attach(&document)` | Resolves every style and builds the tree. The document needs a viewport (`cssstyle::set_viewport`) and must not have a render tree. Dropping the composer destroys the tree; the document stays |
+| `Composer::attach_for_layout(&document)` | The same for a layout engine: the first update builds the tree, and CSS transitions and animations do nothing (a property changes at once), since nothing moves their clock |
 | `update()` | Brings styles and tree up to date and returns the `Work` it took: passes, styles resolved, renderers made. All zero when nothing had changed |
 | `initial_work()` | The work of building the tree, to compare an update with |
 | `root()`, `renderer(&node)`, `outline()` | The tree, as [`rendertree`](../rendertree/README.md)'s `Renderer` handles or as text |

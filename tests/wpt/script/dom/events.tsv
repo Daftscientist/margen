@@ -38,7 +38,11 @@ Event-dispatch-order-at-target.html	1/1	m-2y
 Event-dispatch-order.html	1/1	FY4D
 Event-dispatch-other-document.html	1/1	PiVs
 Event-dispatch-propagation-stopped.html	1/1	DKT0
-Event-dispatch-redispatch.html	0/4	2tb747DEPRIbZGDx
+Event-dispatch-redispatch.html	1/5	xQap
+	E	
+	F	Redispatching DOMContent…g dispatched~PRIb
+	T	Redispatching event whic…g dispatched~ZGDx
+	N	Redispatching mouseup ev… click event~2tb7
 Event-dispatch-reenter.html	1/1	HxM8
 Event-dispatch-single-activation-behavior.html	110/133	
 	+	-jIB
@@ -343,7 +347,7 @@ scrolling/scrollend-event-for-user-scroll.html	2/5	JIHTKtnu
 	F	Tests that the target_di…l scrolling.~hGOj
 scrolling/scrollend-event-handler-content-attributes.html	0/4	ANryBvY5Iy7xtcl6
 scrolling/scrollend-event-not-fired-after-removing-scroller.tentative.html	0/3	DzxXimT-wycC
-scrolling/scrollend-event-not-fired-on-no-scroll.html	0/5	2mpP47DE8HmPGMwSIaw9
+scrolling/scrollend-event-not-fired-on-no-scroll.html	0/4	2mpP8HmPGMwSIaw9
 scrolling/scrollend-fires-to-text-input.html	0/6	2K6K3rRw47DE5EjUXG1NXifV
 scrolling/scrollend-with-snap-on-fractional-offset.html	0/1	CBAB
 scrolling/visibility-hidden-scrolls.html	0/2	1De3Z-6G

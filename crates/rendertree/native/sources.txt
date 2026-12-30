@@ -38,6 +38,7 @@ native/Source/WebCore/rendering/BorderEdge.cpp
 native/Source/WebCore/rendering/BorderShape.cpp
 native/Source/WebCore/rendering/CaretRectComputation.cpp
 native/Source/WebCore/rendering/ClipRect.cpp
+native/Source/WebCore/rendering/ContentWidthMeasurement.cpp
 native/Source/WebCore/rendering/CounterNode.cpp
 native/Source/WebCore/rendering/EventRegion.cpp
 native/Source/WebCore/rendering/FilterPainter.cpp

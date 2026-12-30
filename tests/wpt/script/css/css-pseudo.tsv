@@ -15,7 +15,7 @@ events-on-view-transition-pseudos.tentative.html	0/2	8Af5UaCO
 file-selector-button-inherit.html	1/1	SIYW
 first-letter-allowed-properties.html	45/45	-Pyi1Bx_1YbU2RGx2z3B32X44ne-5U1b9vBIAqrdC--tCJoRGT01Gh0GH81vHycRLbfOM40aMIesMOurNpGkP2coQ_aYRjebUDbmWm9FXDe2XiEWaiTUdykEhdWvjMmijphcmd1wnpXOnpwkovRupb7ypdMqqZvcuuIIxa82xo6Iz73Kze7r
 first-letter-animate.html	3/3	2IL-enECjs3s
-first-letter-punctuation-and-space.html	0/43	-mMW-qtp0CAT1MM85SEH6MV88R758gQ68sLH9GrmAxmYBSj_DKCaDd7BEMpwFkMkHWxdMKxCRKI_SS8MVXhvVr0saO90alv7bZytc-mCdJVAgcCKhAMphU3ikedpkgdmlfNHltRMmIAYnZpiovxHsLTytaO7w4THxfoRzGhdzrt0
+first-letter-punctuation-and-space.html	43/43	-mMW-qtp0CAT1MM85SEH6MV88R758gQ68sLH9GrmAxmYBSj_DKCaDd7BEMpwFkMkHWxdMKxCRKI_SS8MVXhvVr0saO90alv7bZytc-mCdJVAgcCKhAMphU3ikedpkgdmlfNHltRMmIAYnZpiovxHsLTytaO7w4THxfoRzGhdzrt0
 first-line-allowed-properties.html	139/139	
 	+	-BMf
 	+	0Sv3xl3
@@ -105,24 +105,16 @@ input-element-pseudo-open-click.optional.html	0/7	-g500RSBMKr7RpDAU2Arn5B5uAND
 input-element-pseudo-open.optional.html	0/7	-g500RSBMKr7RpDAU2Arn5B5uAND
 marker-animate.html	3/3	enECmGlrnMOZ
 marker-computed-content.html	10/10	1B0i5JR4771MEbC9LmMqYvukZo4gi0WMlyXbwBx1
-marker-computed-size.html	2/8	-ugrbpeT
+marker-computed-size.html	6/8	-ugrK4Z0SFMcXd1mbpeTvapZ
 	F	::marker with custom image contents
-	F	::marker with custom string contents
 	F	::marker with custom str…age contents~QNAr
-	F	Decimal ::marker
-	F	Decimal ::marker with custom value
-	F	String ::marker
 marker-default-styles.html	32/32	0GN12-J65nMw69kl7tCp8sZpB4QKB5YhE6QFFdfQP-YWQ--hQMAVQPuESOUuTLokUv40WcpXZZjy_Ye6aMpxdiiqhpLPiH6Qm7XtnTHAo9eWvGtrvRT1vqsDy8KFzpLv
 marker-display-computed.html	4/8	0bYg2jDDIFlKPppP
 	F	Computed 'display' for o…ariant color~AEuE
 	F	Computed 'display' for o…iant content~nz2n
 	F	Computed 'display' for o…iant default~RQcM
 	F	Computed 'display' for o…riant string~5c59
-marker-intrinsic-contribution-001.html	4/8	YmeQhklXsSvxyYGm
-	F	Intrinsic contribution o…cimal marker~s3hG
-	F	Intrinsic contribution o…ntent marker~_bFm
-	F	Intrinsic contribution o…tring marker~LJ5b
-	F	Intrinsic contribution o…ymbol marker~wvIJ
+marker-intrinsic-contribution-001.html	8/8	LJ5bYmeQ_bFmhklXs3hGsSvxwvIJyYGm
 marker-reverted-styles.html	8/8	E5msG3IhO0kcZj7Lc3MdnQn3qOIHzBBY
 marker-variable-computed-style.html	2/2	6mHVdzlX
 parsing/highlight-pseudos-search-text.tentative.html	27/39	1Lqc24kf2kGX5nCA7OBuAHOJAwQ-Fr7VGYVZK2SWLwgTMaOMNKV-NikKPag4T4GUZZZ8aj7xcyxhdiu5iQ6Njjx1mUU1oXQzsd4cuxYMy9mM
@@ -244,9 +236,23 @@ parsing/tree-abiding-pseudo-elements.html	39/41	1P_Q2mm05IP86Wpn6xX27Plq7uBf8MMN
 	F	"::before::marker" shoul…lid selector~wRBK
 placeholder-inherit.html	1/1	3w17
 pseudo-element-removal.html	0/1	6lNW
-pseudo-replaced-elements.html	22/25	8zrQFvwOJN3ZJWffVKIjXqnkYj5OZbL5aU8miRE-it6fjB5Ll9Zfot1lqVBOr7OorlNDrqM1rwtJuhwKvM9vvxte
+pseudo-replaced-elements.html	8/25	aU8mjB5Ll9Zfr7OorlNDrqM1rwtJvM9v
 	E	
+	F	INPUT  checkbox
+	F	INPUT  color
+	F	INPUT  date
+	F	INPUT  datetime-local
+	F	INPUT  file
+	F	INPUT  radio
+	F	INPUT  time
 	F	INPUT appearance: none; checkbox
+	F	INPUT appearance: none; color
+	F	INPUT appearance: none; date
+	F	INPUT appearance: none; datetime-local
+	F	INPUT appearance: none; file
 	F	INPUT appearance: none; radio
+	F	INPUT appearance: none; time
+	F	VIDEO
+	F	VIDEO (2)
 scroll-button-pseudo-element-click.html	0/1	PHJd
 selection-universal-shadow-dom.html	1/1	8NHV

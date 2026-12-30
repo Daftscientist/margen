@@ -24,7 +24,6 @@ contenteditable/modify-around-inline-element-boundary.tentative.html	0/36	0NtL2D
 contenteditable/modify-around-non-editable-span.html	0/16	5JCb9MieBsCrIlONJ1SUN0D-NPVMOtDvUFpZbf5Uh3-4k1hbpHHqtw9iuT1jzORw
 contenteditable/selection-outside-focused-editing-host.tentative.html	0/1	ghFW
 document-selectionchange.html	0/5	-rFiEjRFR8Kie5OOoP0o
-drag-disabled-textarea-shadow-dom.html	0/1	6ufv
 drag-out-of-floated-content.html	0/2	47DEHxF5
 drag-selection-contenteditable-to-out-of-flow-user-select-none.html	0/2	47DEmKRn
 drag-selection-extend-to-user-select-none.html	0/5	47DEXe4PlgaBq2tKqH69

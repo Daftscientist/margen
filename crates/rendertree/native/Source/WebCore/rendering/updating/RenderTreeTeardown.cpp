@@ -141,6 +141,12 @@ void RenderTreeTeardown::tearDownRenderersAfterSlotChange(Element& host)
     if (!host.renderer() && !host.hasDisplayContents())
         return;
 
+    // Margen: nothing below the host is rendered, as after an earlier change of its slots that was not followed by an update.
+    // Without this, adding the options of a <select> one by one walks all options for each of them. Elements in the top layer
+    // have their renderers elsewhere.
+    if (host.renderer() && !host.renderer()->firstChild() && !host.document().hasTopLayerElement())
+        return;
+
     RenderTreeBuilder builder(*view);
 
     tearDownDescendantRenderers(host, TeardownType::RendererUpdate, builder);
