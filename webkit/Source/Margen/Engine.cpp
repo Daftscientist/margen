@@ -22,6 +22,7 @@
 #include <WebCore/AXObjectCache.h>
 #include <WebCore/AXObjectCacheDocument.h>
 #include <WebCore/AXTreeDump.h>
+#include <WebCore/AnimationTimeline.h>
 #include <WebCore/AnimationTimelinesController.h>
 #include <WebCore/AccessibilityObject.h>
 #include <WebCore/Color.h>
@@ -306,6 +307,11 @@ void Page::Impl::settleAndLayout()
     // the animations that moved with one more layout (https://drafts.csswg.org/scroll-animations-1/#event-loop).
     if (CheckedPtr timelines = document ? document->timelinesController() : nullptr; timelines && timelines->hasProgressBasedTimeline()) {
         timelines->updateAllScrollTimelines();
+        // An animation starts when its timeline has a time. Those on the clock are left alone: the page's time does not run.
+        for (Ref animation : document->getAnimations()) {
+            if (RefPtr timeline = animation->timeline(); timeline && timeline->isProgressBased())
+                animation->tick();
+        }
         document->updateLayoutIgnorePendingStylesheets();
         view->updateLayoutAndStyleIfNeededRecursive();
     }
