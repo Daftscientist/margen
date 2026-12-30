@@ -622,10 +622,27 @@ void RenderTreeUpdater::createTextRenderer(Text& textNode, const Style::TextUpda
     textNode.setRenderer(textRenderer.get());
     StyleCompose::StylePipeline::didCreateRenderer();
 
-    if (textUpdate && textUpdate->inheritedDisplayContentsStyle && *textUpdate->inheritedDisplayContentsStyle) {
+    auto wrapperStyle = [&]() -> std::unique_ptr<Style::ComputedStyle> {
+        if (textUpdate && textUpdate->inheritedDisplayContentsStyle) {
+            auto& style = *textUpdate->inheritedDisplayContentsStyle;
+            return style ? makeUnique<Style::ComputedStyle>(Style::ComputedStyle::clone(*style)) : nullptr;
+        }
+        // Text that is made again with the box around it has no update of its own.
+        RefPtr parentElement = textNode.parentElementInComposedTree();
+        if (!parentElement || !parentElement->hasDisplayContents())
+            return nullptr;
+        auto* parentStyle = parentElement->existingComputedStyle();
+        if (!parentStyle || renderTreePosition.parent().style().inheritedEqual(*parentStyle))
+            return nullptr;
+        auto style = Style::ComputedStyle::createPtr();
+        style->inheritFrom(*parentStyle);
+        return style;
+    }();
+
+    if (wrapperStyle) {
         // Wrap text renderer into anonymous inline so we can give it a style.
         // This is to support "<div style='display:contents;color:green'>text</div>" type cases
-        auto newDisplayContentsAnonymousWrapper = WebCore::createRenderer<RenderInline>(RenderObject::Type::Inline, protect(textNode.document()), Style::ComputedStyle::clone(**textUpdate->inheritedDisplayContentsStyle));
+        auto newDisplayContentsAnonymousWrapper = WebCore::createRenderer<RenderInline>(RenderObject::Type::Inline, protect(textNode.document()), WTF::move(*wrapperStyle));
         newDisplayContentsAnonymousWrapper->initializeStyle();
         auto& displayContentsAnonymousWrapper = *newDisplayContentsAnonymousWrapper;
         m_builder.attach(renderTreePosition.parent(), WTF::move(newDisplayContentsAnonymousWrapper), renderTreePosition.nextSibling());

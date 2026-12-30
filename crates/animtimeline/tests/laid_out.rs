@@ -3,8 +3,8 @@
 
 //! Documents that `boxlayout::TreeLayout` laid out. They have a render tree, and still no style composer that brings their styles
 //! up to date, so the style change events are this crate's work as in a document without one. The geometry that scroll and view
-//! timelines and percentages in a transform need comes from the layout. Nothing scrolls in such a layout, so the program says how far
-//! something is scrolled.
+//! timelines and percentages in a transform need comes from the layout. The program says here how far
+//! something is scrolled; `crates/rendertree/tests/scrolling.rs` scrolls the boxes of the layout themselves.
 
 mod common;
 

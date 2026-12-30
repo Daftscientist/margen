@@ -72,10 +72,10 @@ Three things to know before you start one:
 | 189 | [letter-spacing, tab-size and text-autospace details](gaps/css-text-spacing-values.md) | 46 | 4 | 11.5 | layout | boxlayout, fontcore, cssstyle | unconfirmed |
 | 190 | [Ruby: rb, rtc and pairing by position](gaps/html-ruby-pairing.md) | 57 | 5 | 11.4 | layout | htmlparse, boxlayout, stylecompose | checked |
 | 191 | [shape-outside: shape(), path(), and boxes with margins](gaps/css-shapes.md) | 17 | 2 | 8.5 | layout | cssstyle, boxlayout | probable |
-| 192 | [Ruby: boxes, breaks inside bases, white space and alignment](gaps/css-ruby-structure.md) | 55 | 5 | 11.0 | layout | boxlayout, stylecompose, cssparse | unconfirmed |
+| 192 | [Ruby: boxes, breaks inside bases, white space and alignment](gaps/css-ruby-structure.md) | 54 | 5 | 11.0 | layout | boxlayout, stylecompose, cssparse | unconfirmed |
 | 193 | [overflow-clip-margin and overflow: clip in painting](gaps/css-overflow-clip-painting.md) **(partly done: 25 pass, 5 moved to group 240)** | 32 | 3 | 10.7 | paint | paintcompose, rendertree, cssparse | checked |
 | 194 | [initial-letter: size, sinking, and the lines around it](gaps/css-initial-letter-layout.md) | 63 | 6 | 10.5 | layout | cssparse, cssstyle, boxlayout, rendertree | checked |
-| 195 | [CSS 2: first-letter with quotes, table captions with overflow, and small differences](gaps/css2-other.md) | 40 | 4 | 10.0 | layout | rendertree, boxlayout, stylecompose | unconfirmed |
+| 195 | [CSS 2: first-letter with quotes, table captions with overflow, and small differences](gaps/css2-other.md) | 39 | 4 | 10.0 | layout | rendertree, boxlayout, stylecompose | unconfirmed |
 | 196 | [Columns: borders, backgrounds and clone on a box that is split](gaps/css-break-decoration-clone.md) | 47 | 5 | 9.4 | layout | rendertree, boxpaint | probable |
 | 197 | [Outlines: large negative offsets, SVG elements, and inline boxes](gaps/css-outlines.md) **(partly done: 12 pass)** | 14 | 1.5 | 9.3 | paint | boxpaint, paintcompose | checked |
 | 198 | [Columns: grid lanes that break between columns](gaps/css-break-grid-lanes.md) **(partly done: 13 pass)** | 53 | 6 | 8.8 | layout | rendertree, boxlayout | probable |

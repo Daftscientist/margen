@@ -680,18 +680,20 @@ fn counters_follow_style_containment() {
     ]);
 }
 
-/// The text of an element without a box of its own keeps the style it inherits when an element beside it changes. The composer
-/// does not do this yet (docs/STUBS.md, "stylecompose part 2").
+/// The text of an element without a box of its own keeps the style it inherits when an element beside it changes.
 #[test]
 fn text_without_a_box_of_its_own_keeps_its_style() {
     for style in ["", "li{color:green}"] {
         for beside in ["<ol id=o>w</ol>", "<div id=o>w</div>"] {
             let html = format!("<style>{style}</style><div>a<span>b{beside}<li id=l style='display:contents'>w</li></span></div>");
             assert_text_keeps_its_style::<RenderTree>(&html, &|doc| set_style(doc, "#o", "display:contents"));
+            assert_text_keeps_its_style::<Composer>(&html, &|doc| set_style(doc, "#o", "display:contents"));
             assert_text_keeps_its_style::<RenderTree>(&html, &|doc| remove(doc, "#o"));
+            assert_text_keeps_its_style::<Composer>(&html, &|doc| remove(doc, "#o"));
         }
         let html = format!("<style>{style}</style><div>a<span>b<ol id=o>w</ol><li id=l>w</li></span></div>");
         assert_text_keeps_its_style::<RenderTree>(&html, &|doc| set_style(doc, "#l", "display:contents"));
+        assert_text_keeps_its_style::<Composer>(&html, &|doc| set_style(doc, "#l", "display:contents"));
     }
 }
 
@@ -1096,12 +1098,6 @@ fn random_changes_with_reversed_counters() {
         ..Default::default()
     };
     assert_no_seed_differs::<RenderTree>(COUNTER_PAGE, 9100..9150, 10400..10500, 40, &choices);
-    // With `display: contents` the composer can lose the style of a text, which has nothing to do with counters (docs/STUBS.md,
-    // "stylecompose part 2").
-    let choices = Choices {
-        styles: &["", "display:block", "display:inline", "display:none", "display:list-item", "float:left", "contain:style", "counter-increment:list-item -2"],
-        ..choices
-    };
     assert_no_seed_differs::<Composer>(COUNTER_PAGE, 9000..9100, 10000..10400, 40, &choices);
 }
 

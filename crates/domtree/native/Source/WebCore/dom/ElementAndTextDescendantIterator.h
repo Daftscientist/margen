@@ -128,9 +128,10 @@ inline ElementAndTextDescendantIterator::ElementAndTextDescendantIterator(const 
     }
 
     m_ancestorSiblingStack.append({ nullptr, 0 });
+    // The last ancestor in the stack is the child of the root, at depth 1.
     for (unsigned i = ancestorStack.size(); i; --i) {
         if (RefPtr sibling = nextSibling(*ancestorStack[i - 1]))
-            m_ancestorSiblingStack.append({ sibling.get(), i });
+            m_ancestorSiblingStack.append({ sibling.get(), static_cast<unsigned>(ancestorStack.size()) - i + 1 });
     }
 
     m_depth = ancestorStack.size() + 1;

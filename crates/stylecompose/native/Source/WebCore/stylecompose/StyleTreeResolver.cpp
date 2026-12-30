@@ -1418,7 +1418,8 @@ void TreeResolver::resolveComposedTree()
         if (!m_didSeePendingStylesheet)
             m_didSeePendingStylesheet = hasLoadingStylesheet(Style::documentScope(m_document.get()), element.get(), !shouldIterateChildren);
 
-        if (!parent.resolvedFirstLineAndLetterChild && style && style->display().doesGenerateBox() && supportsFirstLineAndLetterPseudoElement(*style))
+        if (!parent.resolvedFirstLineAndLetterChild && style && style->display().doesGenerateBox() && supportsFirstLineAndLetterPseudoElement(*style)
+            && style->floating() == Float::None && !style->hasOutOfFlowPosition())
             parent.resolvedFirstLineAndLetterChild = true;
 
         if (!shouldIterateChildren) {
