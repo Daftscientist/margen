@@ -2770,7 +2770,7 @@ Considered for Bun:
 - **The licence in `release.json` is the one of the code in the library's file**, read from the licence file of the packed version. Tools, tests and build scripts of the same source package do not count. Where the licence gives a choice, the list has the whole choice: FreeType is `FTL OR GPL-2.0-or-later`, Graphite2 is `LGPL-2.1-or-later OR MPL-1.1 OR GPL-2.0-or-later`. Code without an SPDX name of its own has a `LicenseRef-`, and its text is in the notices.
 - **xz is not `0BSD` here.** That is the licence of version 5.6. Ubuntu 24.04 ships 5.4.5, whose library is in the public domain.
 - **The notices are Ubuntu's copyright files, plus the licence files of ICU and FreeType.** Ubuntu's file for ICU leaves out the licences of the dictionaries and gives another licence for the rest, and its file for FreeType leaves out the choice.
-- **The check before a merge does not build the engine.** It runs the crates' build scripts with a stand-in for the C++ compiler, and links an empty library against what they ask for. The check on the built library runs in the bindings' engine job and in the release.
+- **The check before a merge does not build the engine.** It runs the crates' build scripts with a stand-in for the C++ compiler, and links an empty library against what they ask for. The same run gives the declarations that the two published crates need, so it compiles those too: they had stopped compiling when `margen` came to use `animtimeline`. The check on the built library runs in the bindings' engine job and in the release.
 
 **Alternatives.**
 

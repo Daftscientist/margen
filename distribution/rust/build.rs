@@ -33,7 +33,7 @@ use std::process::Command;
 
 const REPOSITORY: &str = "@REPOSITORY@";
 const DOWNLOAD_BASE: &str = "@DOWNLOAD_BASE@";
-/// An SDK archive is about 25 MB. Anything larger than this is not one.
+/// An SDK archive is about 12 MB. Anything larger than this is not one.
 const MAX_ARCHIVE_BYTES: u64 = 256 * 1024 * 1024;
 /// The release's tag, its commit and the SHA-256 of every SDK archive, written when the crate is published.
 const RELEASE: &str = include_str!("release.txt");

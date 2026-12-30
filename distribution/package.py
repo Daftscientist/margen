@@ -683,6 +683,10 @@ def stage_loader(source):
         shutil.copy2(HERE / f"rust/{name}.rs", source / f"{name}.rs")
 
 
+# An import that margen-build writes at the top of a crate's generated declarations, for each crate below it.
+ENGINE_IMPORT = re.compile(r"^#\[allow\(unused_imports\)\]\nuse (?!margen_abi::)\w+::sys::\*;\n", re.MULTILINE)
+
+
 def stage_margen(destination, version, ffi):
     source = ROOT / "crates/margen"
     (destination / "src/web").mkdir(parents=True)
@@ -723,8 +727,11 @@ mod native {
     text = replace_once(text, "\n// The Window's C++ calls the SVG classes through the style engine, and the image decoders; naming the crates keeps their\n// libraries in the link.\nextern crate imgcodec;\nextern crate svgdom;\n", "\n", "margen lib.rs engine crates")
     (destination / "src/lib.rs").write_text(text)
     stage_loader(destination / "src")
-    # The generated declarations import the crate that owns the CSS types; none of the window's functions uses them.
-    sys_text = replace_once(ffi.read_text(), "#[allow(unused_imports)]\nuse cssstyle::sys::*;\n", "", "margen window_sys.rs")
+    # The generated declarations import those of the crates that own the CSS and animation types. None of the window's
+    # functions uses them, and the published crate has no such crates. Only margen-abi is published too.
+    sys_text, imports = ENGINE_IMPORT.subn("", ffi.read_text())
+    if not imports:
+        die("cannot stage margen window_sys.rs: no import of an engine crate's declarations in it: update package.py to the new source")
     (destination / "src/window_sys.rs").write_text(sys_text)
     (destination / "Cargo.toml").write_text(f"""[package]
 name = "margen"

@@ -25,7 +25,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-# MARGEN_ROOT: the checkout, for a copy of these tools that lies elsewhere (scripts/gha-build/libraries.sh makes one).
+# MARGEN_ROOT: the checkout, for a copy of these tools that lies elsewhere (scripts/gha-build/distribution.sh makes one).
 ROOT = Path(os.environ.get("MARGEN_ROOT", Path(__file__).resolve().parent.parent))
 CONFIG = json.loads((Path(__file__).resolve().parent / "release.json").read_text())
 LIBRARIES = CONFIG["bundled_libraries"]

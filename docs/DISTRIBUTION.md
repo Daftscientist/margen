@@ -2,7 +2,7 @@
 
 Margen's engine is WebKit's C++. Compiling it takes a long time and a large toolchain, so nobody should have to do that to use it. This document is how a release is made and why it is made that way. How to install what it makes: [INSTALL.md](INSTALL.md).
 
-**Status (2026-12-22).** The tooling is written and rehearsed: one command builds the library, packs every package, and installs each one in a clean machine where it runs the conformance suite ([how to rehearse](#rehearsing-a-release)). **No release has been published yet.** The first needs the registry accounts listed at the [end](#what-a-release-needs). Linux on x86-64 is the only platform.
+**Status (2026-12-30).** The tooling is written and rehearsed: one command builds the library, packs every package, and installs each one in a clean machine where it runs the conformance suite ([how to rehearse](#rehearsing-a-release)). **No release has been published yet.** The first needs the registry accounts listed at the [end](#what-a-release-needs). Linux on x86-64 is the only platform.
 
 ## The shape
 
@@ -45,7 +45,7 @@ The published `margen` crate is the same Rust as the workspace's, with the engin
   3. When nothing can be downloaded (no network, no archive for the target) or `MARGEN_BUILD_FROM_SOURCE=1`, the engine is **built from source**: the repository is cloned at the commit the release was made from, and `cargo build --release -p margen` makes the library. This is the slow path and needs git, Python 3, clang and the engine's system libraries.
 - `margen` keeps the `Window` and the generated web API and links the library `margen-abi` found.
 
-Sizes. crates.io accepts crates under 10 MB; the packager fails the release if either crate is that large. The two crates are 82 KB and 166 KB. The download is about 6.5 MB, the Python wheel and the npm package about 22 MB.
+Sizes. crates.io accepts crates under 10 MB; the packager fails the release if either crate is that large. The two crates are 85 KB (`margen-abi`) and 301 KB (`margen`). The SDK, which they download, is 12 MB. The Python wheel is 31 MB and the npm package with the library 30 MB, because both also carry [the system libraries](#the-system-libraries). The npm package with the JavaScript is 230 KB.
 
 The crates are published after the release page, because building them downloads from it. The crate embeds the digests of the archives of every target, so a crate for a version can only ever use that version's library.
 
@@ -77,7 +77,7 @@ The list is `bundled_libraries` in [`release.json`](../distribution/release.json
 
 | Where | What it looks at | When |
 |---|---|---|
-| [Distribution workflow](../.github/workflows/distribution.yml) | The libraries that the crates' build scripts ask for. Nothing is compiled, so it takes about a minute | Every push, and pull requests from forks that change a build script |
+| [Distribution workflow](../.github/workflows/distribution.yml) | The libraries that the crates' build scripts ask for. Nothing is compiled, so it takes about a minute | Every push, and pull requests from forks that change a crate or the release |
 | [Bindings workflow](../.github/workflows/bindings.yml) | The `libmargen` it has built | Every pull request |
 | A release or a rehearsal | The `libmargen` it packs, and then the finished packages: every library in them is listed and has its notice | Every run |
 
@@ -107,7 +107,7 @@ gh workflow run release.yml --ref <branch>
 
 The run's summary has one line per step, and its `release` artifact holds the files a release would publish. The job may read the repository but not write to it, and it logs in to no registry that packages are published to.
 
-The run passes only if every step passed. The checks that need no build run in the [Distribution workflow](../.github/workflows/distribution.yml) on every push: the packaging tool's tests, the notices file, and [the list of the system libraries](#the-system-libraries).
+The run passes only if every step passed. The checks that need no build run in the [Distribution workflow](../.github/workflows/distribution.yml) on every push: the packaging tool's tests, the notices file, [the list of the system libraries](#the-system-libraries), and that the two published crates compile.
 
 ## What a release needs
 
