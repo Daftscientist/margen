@@ -71,6 +71,7 @@ public:
 private:
     RendererFreeDocumentLayout(Document&, LayoutSize viewportSize);
 
+    String whyLayoutIsIncomplete() const;
     LayoutPoint absoluteBorderBoxTopLeft(const Box&) const;
     const ElementBox* inlineFormattingContextRoot(const Box&) const;
     std::optional<LayoutRect> absoluteBorderBox(const Box&) const;

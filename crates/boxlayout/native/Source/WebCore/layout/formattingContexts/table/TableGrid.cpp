@@ -82,48 +82,42 @@ TableGrid::Slot* TableGrid::slot(SlotPosition position)
     return m_slotMap.get(position);
 }
 
+void TableGrid::appendRow(const ElementBox& rowBox)
+{
+    // A row has its place in the grid also when it has no cells of its own, because cells of the rows above span all of it.
+    m_rows.addRow(rowBox);
+}
+
 void TableGrid::appendCell(const ElementBox& cellBox)
 {
+    ASSERT(m_rows.size());
     auto rowSpan = cellBox.rowSpan();
     auto columnSpan = cellBox.columnSpan();
-    auto isInNewRow = !cellBox.previousSibling();
-    auto initialSlotPosition = SlotPosition { };
-
+    auto position = SlotPosition { 0, m_rows.size() - 1 };
     if (!m_cells.isEmpty()) {
-        auto& lastCell = m_cells.last();
-        auto lastSlotPosition = lastCell->position();
-        // First table cell in this row?
-        if (isInNewRow)
-            initialSlotPosition = SlotPosition { 0, lastSlotPosition.row + 1 };
-        else
-            initialSlotPosition = SlotPosition { lastSlotPosition.column + 1, lastSlotPosition.row };
-
-        // Pick the next available slot by avoiding row and column spanners.
-        while (true) {
-            if (!m_slotMap.contains(initialSlotPosition))
-                break;
-            ++initialSlotPosition.column;
-        }
+        if (auto& lastCell = m_cells.last(); lastCell->startRow() == position.row)
+            position.column = lastCell->startColumn() + 1;
     }
-    auto cell = makeUnique<TableGridCell>(cellBox, initialSlotPosition, CellSpan { columnSpan, rowSpan });
+    // Pick the next available slot by avoiding row and column spanners.
+    while (m_slotMap.contains(position))
+        ++position.column;
+
+    auto cell = makeUnique<TableGridCell>(cellBox, position, CellSpan { columnSpan, rowSpan });
     // Row and column spanners create additional slots.
     for (size_t row = 0; row < rowSpan; ++row) {
         for (auto column = cell->startColumn(); column < cell->endColumn(); ++column) {
-            auto position = SlotPosition { column, cell->startRow() + row };
-            ASSERT(!m_slotMap.contains(position));
             // This slot is spanned by a cell at the initial slow position.
             auto isColumnSpanned = column != cell->startColumn();
             auto isRowSpanned = !!row;
-            m_slotMap.add(position, makeUnique<Slot>(*cell, isColumnSpanned, isRowSpanned));
+            // Cells may overlap: a cell that spans columns can run into one that spans rows from above. That one keeps the slot.
+            m_slotMap.ensure(SlotPosition { column, cell->startRow() + row }, [&] {
+                return makeUnique<Slot>(*cell, isColumnSpanned, isRowSpanned);
+            });
         }
     }
-    // Initialize columns/rows if needed.
-    auto missingNumberOfColumns = std::max<int>(0, initialSlotPosition.column + columnSpan - m_columns.size());
-    for (auto column = 0; column < missingNumberOfColumns; ++column)
+    // Initialize columns if needed.
+    while (m_columns.size() < cell->endColumn())
         m_columns.addAnonymousColumn();
-
-    if (isInNewRow)
-        m_rows.addRow(cellBox.parent());
 
     m_cells.add(WTF::move(cell));
 }

@@ -102,6 +102,11 @@ void TableWrapperBlockFormattingContext::computeBorderAndPaddingForTableBox(cons
     // maximum collapsed top border. The bottom border width is computed by examining all cells whose bottom borders collapse
     // with the bottom of the table. The bottom border width is equal to half of the maximum collapsed bottom border.
     auto& grid = layoutState().formattingStateForTableFormattingContext(tableBox).tableGrid();
+    if (grid.isEmpty()) {
+        // Columns alone: there is no cell whose borders could collapse.
+        BlockFormattingContext::computeBorderAndPadding(tableBox, horizontalConstraints);
+        return;
+    }
     auto tableBorder = formattingGeometry().computedBorder(tableBox);
 
     CheckedRef firstColumnFirstRowBox = grid.slot({ 0 , 0 })->cell().box();

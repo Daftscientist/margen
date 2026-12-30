@@ -4,6 +4,7 @@
 #include "config.h"
 #include "InlineFormattingContextAdapter.h"
 
+#include "BlockFormattingContext.h"
 #include "BlockFormattingState.h"
 #include "BlockLayoutState.h"
 #include "FormattingGeometry.h"
@@ -20,6 +21,7 @@
 #include "LayoutState.h"
 #include "PlacedFloats.h"
 #include "StyleComputedStyle+GettersInlines.h"
+#include "TableWrapperBlockFormattingContext.h"
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/StringView.h>
 
@@ -122,6 +124,13 @@ IntrinsicWidthConstraints InlineFormattingContextAdapter::computedIntrinsicWidth
 {
     auto& root = this->root();
     auto& layoutState = this->layoutState();
+    // Measuring measures every atomic inline-level box and float inside twice, so without this the time would double with each
+    // inline-block inside another.
+    auto* blockFormattingState = root.establishesBlockFormattingContext() ? &layoutState.ensureBlockFormattingState(root) : nullptr;
+    if (blockFormattingState) {
+        if (auto constraints = blockFormattingState->intrinsicWidthConstraints())
+            return *constraints;
+    }
     auto noFloats = PlacedFloats { root };
     auto parentBlockLayoutState = BlockLayoutState { noFloats, { } };
 
@@ -136,7 +145,10 @@ IntrinsicWidthConstraints InlineFormattingContextAdapter::computedIntrinsicWidth
     auto minimum = measure(GeometryMode::MinimumContent);
     auto maximum = measure(GeometryMode::MaximumContent);
     layoutState.inlineContentCache(root).resetMinimumMaximumContentSizes();
-    return { minimum, std::max(minimum, maximum) };
+    auto constraints = IntrinsicWidthConstraints { minimum, std::max(minimum, maximum) };
+    if (blockFormattingState)
+        blockFormattingState->setIntrinsicWidthConstraints(constraints);
+    return constraints;
 }
 
 static const InlineDisplay::Line* lastLineWithInFlowContent(const InlineDisplay::Lines& lines)
@@ -248,8 +260,13 @@ void InlineFormattingContextAdapter::layoutBoxWithOwnFormattingContext(const Ele
     boxGeometry.setContentBoxWidth(contentWidth);
     boxGeometry.setHorizontalMargin({ contentWidthAndMargin.usedMargin.start, contentWidthAndMargin.usedMargin.end });
 
-    if (box.hasInFlowOrFloatingChild()) {
+    if (box.hasInFlowOrFloatingChild() && layoutState.canLayOutContentOf(box)) {
+        // The line builder may ask for the same box again (a line that is built once more after a float took room beside it).
+        if (box.establishesBlockFormattingContext())
+            layoutState.ensureBlockFormattingState(box).placedFloats().clear();
         auto formattingContext = LayoutContext::createFormattingContext(box, layoutState);
+        if (box.isTableWrapperBox())
+            downcast<TableWrapperBlockFormattingContext>(*formattingContext).setHorizontalConstraintsIgnoringFloats(horizontalConstraints);
         formattingContext->layoutInFlowContent(geometry.constraintsForInFlowContent(box));
     }
 
@@ -268,6 +285,11 @@ void InlineFormattingContextAdapter::layoutBoxWithOwnFormattingContext(const Ele
     }
     boxGeometry.setContentBoxHeight(contentHeight);
     boxGeometry.setVerticalMargin({ contentHeightAndMargin.nonCollapsedMargin.before, contentHeightAndMargin.nonCollapsedMargin.after });
+
+    // Now that the size of the box is known, the out-of-flow descendants it is the block formatting context root of are placed, as
+    // BlockFormattingContext does for the roots in its own flow.
+    if (box.hasChild() && box.establishesBlockFormattingContext() && layoutState.canLayOutContentOf(box))
+        BlockFormattingContext { box, layoutState.ensureBlockFormattingState(box) }.layoutOutOfFlowContent(geometry.constraintsForOutOfFlowContent(box));
 }
 
 void InlineFormattingContextAdapter::updateInlineLevelBoxGeometries(LayoutUnit availableWidth, GeometryMode mode)
@@ -330,7 +352,7 @@ void InlineFormattingContextAdapter::updateInlineLevelBoxGeometries(LayoutUnit a
                 auto constraints = IntrinsicWidthConstraints { };
                 if (isReplacedBox)
                     constraints = geometry.replacedContentIntrinsicWidthConstraints(*elementBox);
-                else if (elementBox->hasInFlowOrFloatingChild())
+                else if (elementBox->hasInFlowOrFloatingChild() && layoutState.canLayOutContentOf(*elementBox))
                     constraints = LayoutContext::createFormattingContext(*elementBox, layoutState)->computedIntrinsicWidthConstraints();
                 contentWidth = mode == GeometryMode::MinimumContent ? constraints.minimum : constraints.maximum;
             }

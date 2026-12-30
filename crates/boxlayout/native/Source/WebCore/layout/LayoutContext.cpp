@@ -123,7 +123,8 @@ std::unique_ptr<FormattingContext> LayoutContext::createFormattingContext(const 
     }
 
     // Flex and grid formatting contexts are laid out through the render tree integration only (see docs/STUBS.md, "boxlayout").
-    CRASH();
+    RELEASE_ASSERT(layoutState.reportUnsupportedBox(formattingContextRoot, "its kind of layout needs the render tree"_s));
+    return makeUnique<BlockFormattingContext>(formattingContextRoot, layoutState.ensureBlockFormattingState(formattingContextRoot));
 }
 
 }

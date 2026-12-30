@@ -177,23 +177,24 @@ static Vector<LayoutUnit> distributeAvailableSpace(const TableGrid& grid, Layout
         for (auto spanningCell : spanningCells) {
             auto& cell = grid.slot(spanningCell.position)->cell();
             auto unresolvedSpanningSpace = spanningCell.unresolvedSpace;
-            if (!resolvedItems[SpanType::startSpan(cell)] || !resolvedItems[SpanType::endSpan(cell) - 1]) {
+            unsigned unresolvedCount = 0;
+            for (auto spanIndex = SpanType::startSpan(cell); spanIndex < SpanType::endSpan(cell); ++spanIndex) {
+                if (!resolvedItems[spanIndex])
+                    ++unresolvedCount;
+            }
+            if (unresolvedCount) {
                 // <td colspan=4>#a</td><td>#b</td>
                 // <td colspan=2>#c</td><td colspan=3>#d</td>
                 // Unresolved columns are: 1 2 3 4
                 // 1. Take colspan=2 (shortest span) and resolve column 1 and 2
                 // 2. Take colspan=3 and resolve column 3 and 4 (5 is resolved because it already has a non-spanning cell).
                 // 3. colspan=4 needs no resolving because all the spanned columns (1 2 3 4) have already been resolved.
-                auto unresolvedColumnCount = cell.columnSpan();
                 for (auto spanIndex = SpanType::startSpan(cell); spanIndex < SpanType::endSpan(cell); ++spanIndex) {
                     if (!resolvedItems[spanIndex])
                         continue;
-                    ASSERT(unresolvedColumnCount);
-                    --unresolvedColumnCount;
                     unresolvedSpanningSpace -= *resolvedItems[spanIndex];
                 }
-                ASSERT(unresolvedColumnCount);
-                auto equalSpaceForSpannedColumns = unresolvedSpanningSpace / unresolvedColumnCount;
+                auto equalSpaceForSpannedColumns = unresolvedSpanningSpace / unresolvedCount;
                 for (auto spanIndex = SpanType::startSpan(cell); spanIndex < SpanType::endSpan(cell); ++spanIndex) {
                     if (resolvedItems[spanIndex])
                         continue;
@@ -213,7 +214,12 @@ static Vector<LayoutUnit> distributeAvailableSpace(const TableGrid& grid, Layout
                 }
                 auto spacing = SpanType::spacing(grid) * (SpanType::spanCount(cell) - 1);
                 auto spaceToDistribute = unresolvedSpanningSpace - GridSpace { { }, spacing, spacing } - resolvedSpanningSpace;
-                if (!spaceToDistribute.isEmpty()) {
+                if (!spaceToDistribute.isEmpty() && !resolvedSpanningSpace.flexBase) {
+                    // The spanned columns/rows are all empty, so they have no proportions: each gets the same.
+                    auto equalSpace = spaceToDistribute / static_cast<unsigned>(SpanType::spanCount(cell));
+                    for (auto spanIndex = SpanType::startSpan(cell); spanIndex < SpanType::endSpan(cell); ++spanIndex)
+                        *resolvedItems[spanIndex] += equalSpace;
+                } else if (!spaceToDistribute.isEmpty()) {
                     auto columnsFlexBase = spaceToDistribute.flexBase / resolvedSpanningSpace.flexBase;
                     for (auto spanIndex = SpanType::startSpan(cell); spanIndex < SpanType::endSpan(cell); ++spanIndex)
                         *resolvedItems[spanIndex] += GridSpace { resolvedItems[spanIndex]->type, resolvedItems[spanIndex]->preferredSize * columnsFlexBase, resolvedItems[spanIndex]->flexBase * columnsFlexBase };

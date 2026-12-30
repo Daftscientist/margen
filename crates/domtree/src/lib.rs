@@ -53,9 +53,12 @@ pub mod web {
 }
 
 /// What the native DOM needs on the [engine thread](margen_wtf::engine) before its first call: the name tables
-/// (`webnames`), which element and attribute names are atoms of. Every operation here runs after it; the crates built
-/// on the tree (`markdom`, `svgdom`) ensure it from their own initializers, which register their DOM layers.
-pub static DOM: Initializer = Initializer::new("domtree: the DOM", || webnames::NAME_TABLES.ensure());
+/// (`webnames`), which element and attribute names are atoms of, and the store of the blobs that a form's values can
+/// hold. Every operation here runs after it; the crates built on the tree (`markdom`, `svgdom`) ensure it from their own initializers, which register their DOM layers.
+pub static DOM: Initializer = Initializer::new("domtree: the DOM", || {
+    webnames::NAME_TABLES.ensure();
+    unsafe { margen_dom_install_blob_store() };
+});
 
 /// Runs `job` on the engine thread, after the [`DOM`] initializer.
 fn run<T: Send>(job: impl FnOnce() -> T + Send) -> T {

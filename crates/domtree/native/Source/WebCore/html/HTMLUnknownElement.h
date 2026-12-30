@@ -33,6 +33,9 @@
 
 namespace WebCore {
 
+// An element whose name the engine has no class for. Some of those names mean something: a <canvas>, <iframe>, <video>, <embed> and
+// <object> have no behaviour here (no drawing, no other document, no media, no plug-in), but they take the room in the page that they
+// take in a browser, so this class gives them the size their attributes ask for.
 class HTMLUnknownElement final : public HTMLElement {
     WTF_MAKE_TZONE_ALLOCATED(HTMLUnknownElement);
     WTF_OVERRIDE_DELETE_FOR_CHECKED_PTR(HTMLUnknownElement);
@@ -49,6 +52,12 @@ private:
         : HTMLElement(tagName, document, TypeFlag::IsUnknownElement)
     {
     }
+
+    bool isReplaced(const Style::ComputedStyle* = nullptr) const final;
+    bool rendererIsNeeded(const Style::ComputedStyle&) final;
+    void attributeChanged(const QualifiedName&, const AtomString& oldValue, const AtomString& newValue, AttributeModificationReason) final;
+    bool hasPresentationalHintsForAttribute(const QualifiedName&) const final;
+    void collectPresentationalHintsForAttribute(const QualifiedName&, const AtomString&, MutableStyleProperties&) final;
 };
 
 } // namespace WebCore

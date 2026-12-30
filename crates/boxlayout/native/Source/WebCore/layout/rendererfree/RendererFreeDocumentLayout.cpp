@@ -14,6 +14,7 @@
 #include "FontCascade.h"
 #include "FontCascadeInlines.h"
 #include "FormattingContext.h"
+#include "FormattingGeometry.h"
 #include "HTMLElement.h"
 #include "HTMLImageElement.h"
 #include "HTMLNames.h"
@@ -34,6 +35,7 @@
 #include "LayoutIntegrationFormattingContextLayout.h"
 #include "LayoutPhase.h"
 #include "LayoutState.h"
+#include "NodeTraversal.h"
 #include "OtherSpaceSeparators.h"
 #include "ShadowRoot.h"
 #include "StyleComputedStyle+GettersInlines.h"
@@ -45,6 +47,8 @@
 #include "Text.h"
 #include "TextRun.h"
 #include "TextUtil.h"
+#include <algorithm>
+#include <wtf/StackCheck.h>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/text/MakeString.h>
 
@@ -156,27 +160,21 @@ private:
     // The nodes that make boxes as children of `parent`, in order: elements and text. An element with display: contents
     // makes no box and its children take its place; an element with display: none (or no style) makes none.
     using Items = Vector<Ref<Node>>;
-    static void collectItems(const ContainerNode& parent, Items& items)
-    {
-        for (RefPtr child = parent.firstChild(); child; child = child->nextSibling()) {
-            if (RefPtr element = dynamicDowncast<Element>(*child)) {
-                auto* style = resolvedStyle(*element);
-                if (!style || style->display() == Style::DisplayType::None)
-                    continue;
-                if (style->display() == Style::DisplayType::Contents) {
-                    collectItems(*element, items);
-                    continue;
-                }
-                items.append(*element);
-            } else if (is<Text>(*child))
-                items.append(*child);
-        }
-    }
-
     static Items itemsOf(const ContainerNode& parent)
     {
         Items items;
-        collectItems(parent, items);
+        for (RefPtr<Node> node = parent.firstChild(); node;) {
+            auto isContents = false;
+            if (RefPtr element = dynamicDowncast<Element>(*node)) {
+                auto* style = resolvedStyle(*element);
+                isContents = style && style->display() == Style::DisplayType::Contents;
+                // An <embed> without src and type is one that has a display and no box.
+                if (style && !isContents && element->rendererIsNeeded(*style))
+                    items.append(*element);
+            } else if (is<Text>(*node))
+                items.append(*node);
+            node = isContents ? NodeTraversal::next(*node, &parent) : NodeTraversal::nextSkippingChildren(*node, &parent);
+        }
         return items;
     }
 
@@ -335,6 +333,9 @@ private:
 
     void appendElement(Element& element, const ElementBox& parentBox, bool parentIsInlineBox, Children& children)
     {
+        // The building nests as deep as the document, which can be any depth.
+        if (!m_stackCheck.isSafeToRecurse())
+            return fail(element, "too many elements are inside each other"_s);
         auto* style = resolvedStyle(element);
         if (!style)
             return;
@@ -485,7 +486,7 @@ private:
             fail(element, "elements with a shadow tree are not laid out without the render tree yet"_s);
             return true;
         }
-        if (needsSpecialRenderer(element)) {
+        if (needsSpecialRenderer(element) && !isUndrawnContent(element)) {
             fail(element, "form controls, media, embedded content and elements with a special renderer are not laid out without the render tree yet"_s);
             return true;
         }
@@ -534,7 +535,14 @@ private:
     // The replaced elements this layout sizes without the render tree (see reportIfUnsupported for images).
     static bool isReplaced(const Element& element)
     {
-        return element.hasTagName(HTMLNames::imgTag) || element.hasTagName(HTMLNames::canvasTag) || element.hasTagName(HTMLNames::iframeTag);
+        return element.hasTagName(HTMLNames::imgTag) || element.hasTagName(HTMLNames::canvasTag) || element.hasTagName(HTMLNames::iframeTag) || isUndrawnContent(element);
+    }
+
+    // A <video>, or an <embed> or <object> with something to show. Its content is not drawn, so it is sized as the render tree sizes it
+    // (RenderUndrawnContent).
+    static bool isUndrawnContent(const Element& element)
+    {
+        return element.isHTMLUnknownElement() && element.isReplaced();
     }
 
     // A replaced element: one box, sized by the layout core from its natural size (CSS 2 10.3.2 and 10.6.2), with no
@@ -558,7 +566,12 @@ private:
                 auto size = LayoutSize { dimension(HTMLNames::widthAttr, 300), dimension(HTMLNames::heightAttr, 150) };
                 return { Box::NodeType::ReplacedElement, { size, ratioOf(size) } };
             }
-            if (element.hasTagName(HTMLNames::iframeTag)) {
+            if (element.hasTagName(HTMLNames::videoTag)) {
+                // A video that is not loaded: 300 by 150, in the proportions its attributes give, if they do.
+                auto size = LayoutSize { 300, 150 };
+                return { Box::NodeType::ReplacedElement, { size, style.aspectRatio().hasRatio() ? std::nullopt : ratioOf(size) } };
+            }
+            if (element.hasTagName(HTMLNames::iframeTag) || isUndrawnContent(element)) {
                 // An iframe has no natural size or ratio; CSS 2 10.3.2 and 10.6.2 then give it 300 by 150, which is this
                 // size without a ratio. (The layout core's IFrame node type is for the integration, where the render tree
                 // sizes the iframe; here it is a plain replaced box.)
@@ -852,14 +865,17 @@ private:
         for (auto& [cell, span] : parts.requestedRowSpans)
             requestedRowSpan.add(cell, span);
 
+        // The places of the grid the cells take, for each row of each row group, as TableGrid::appendCell places them: a cell
+        // starts in the first free place of its row, and may run into a cell that spans rows from above.
         size_t columnCount = 0;
-        Vector<Vector<size_t>> occupiedSlotsPerRow;
+        Vector<Vector<Vector<bool>>> takenSlotsPerSection;
         for (auto& section : parts.sections) {
             Vector<ElementBox*> rows;
             for (auto* row = section->firstChild(); row; row = row->nextSibling())
                 rows.append(const_cast<ElementBox*>(&downcast<ElementBox>(*row)));
-            Vector<size_t> occupied(FillWith { }, rows.size(), 0u);
+            Vector<Vector<bool>> takenSlots(rows.size());
             for (size_t rowIndex = 0; rowIndex < rows.size(); ++rowIndex) {
+                size_t column = 0;
                 for (auto* cell = rows[rowIndex]->firstChild(); cell; cell = cell->nextSibling()) {
                     auto& cellBox = const_cast<Box&>(*cell);
                     auto rowsLeft = rows.size() - rowIndex;
@@ -867,12 +883,24 @@ private:
                     auto usedSpan = !span ? rowsLeft : std::min<size_t>(span, rowsLeft);
                     if (usedSpan > 1)
                         cellBox.setRowSpan(usedSpan);
-                    for (size_t spanned = 0; spanned < usedSpan; ++spanned)
-                        occupied[rowIndex + spanned] += cellBox.columnSpan();
+                    auto isTaken = [&] {
+                        return column < takenSlots[rowIndex].size() && takenSlots[rowIndex][column];
+                    };
+                    while (isTaken())
+                        ++column;
+                    auto endColumn = column + cellBox.columnSpan();
+                    for (size_t spanned = 0; spanned < usedSpan; ++spanned) {
+                        auto& taken = takenSlots[rowIndex + spanned];
+                        while (taken.size() < endColumn)
+                            taken.append(false);
+                        for (auto spannedColumn = column; spannedColumn < endColumn; ++spannedColumn)
+                            taken[spannedColumn] = true;
+                    }
+                    columnCount = std::max(columnCount, endColumn);
+                    ++column;
                 }
-                columnCount = std::max(columnCount, occupied[rowIndex]);
             }
-            occupiedSlotsPerRow.append(WTF::move(occupied));
+            takenSlotsPerSection.append(WTF::move(takenSlots));
         }
 
         if (!columnCount) {
@@ -884,7 +912,8 @@ private:
             size_t rowIndex = 0;
             for (auto* row = parts.sections[sectionIndex]->firstChild(); row; row = row->nextSibling(), ++rowIndex) {
                 auto& rowBox = const_cast<ElementBox&>(downcast<ElementBox>(*row));
-                for (auto missing = columnCount - occupiedSlotsPerRow[sectionIndex][rowIndex]; missing; --missing)
+                size_t takenSlotCount = std::ranges::count(takenSlotsPerSection[sectionIndex][rowIndex], true);
+                for (auto missing = columnCount - takenSlotCount; missing; --missing)
                     rowBox.appendChild(makeUniqueRef<ElementBox>(Box::ElementAttributes { Box::NodeType::GenericElement, Box::IsAnonymous::Yes }, Style::ComputedStyle::createAnonymousStyleWithDisplay(rowBox.style(), Style::DisplayType::TableCell)));
             }
         }
@@ -930,6 +959,7 @@ private:
     HashMap<const Node*, CheckedPtr<const Box>>& m_boxForNode;
     Vector<Ref<Node>>& m_nodes;
     String m_unsupported;
+    StackCheck m_stackCheck;
 };
 
 // The layout core asks its integration to lay out the boxes that the line builder places as a whole (floats and atomic
@@ -1019,28 +1049,44 @@ std::unique_ptr<RendererFreeDocumentLayout> RendererFreeDocumentLayout::layout(D
     documentLayout->m_layoutState = makeUnique<LayoutState>(document.securityOrigin(), quirksMode, BoxLayoutSettings { }, *documentLayout->m_initialContainingBlock,
         LayoutState::Type::Primary, layoutWithFormattingContextForBox, WTF::move(logicalWidth), WTF::move(logicalHeight), WTF::move(layoutBlockInInline));
 
+    documentLayout->m_layoutState->setReportsUnsupportedBoxes();
     LayoutContext { *documentLayout->m_layoutState }.layout(viewportSize);
+    detail = documentLayout->whyLayoutIsIncomplete();
+    if (!detail.isNull()) {
+        status = Status::Unsupported;
+        return nullptr;
+    }
     status = Status::Ok;
     return documentLayout;
 }
 
-// The box whose border box a box's position is relative to. That is its containing block, except inside a table: the
-// table formatting context places row groups in the table box, rows in their row group, and cells in their row group too
-// (the grid is one flow of rows, but each row group starts again from zero), while the containing block of a row, a row
-// group and a cell is the table box.
-static const ElementBox& positionParent(const Box& box)
+// Null when every box has its geometry. Otherwise the element whose box layout could not do, and why, as BoxTreeBuilder::fail() says it.
+String RendererFreeDocumentLayout::whyLayoutIsIncomplete() const
 {
-    if (box.isTableCell())
-        return box.parent().parent();
-    if (box.isTableRow() || box.isTableBody() || box.isTableHeader() || box.isTableFooter())
-        return box.parent();
-    return FormattingContext::containingBlock(box);
+    auto describe = [&](const Box& unsupportedBox, ASCIILiteral reason) {
+        // An anonymous box has the name of the element it is in.
+        for (const Box* box = &unsupportedBox; !is<InitialContainingBlock>(*box); box = &box->parent()) {
+            for (auto& node : m_nodes) {
+                if (RefPtr element = dynamicDowncast<Element>(node.get()); element && m_boxForNode.get(element.get()) == box)
+                    return makeString('<', element->localName(), ">: "_s, reason);
+            }
+        }
+        return makeString("the document: "_s, reason);
+    };
+    if (auto& unsupportedBox = m_layoutState->unsupportedBox())
+        return describe(unsupportedBox->box, unsupportedBox->reason);
+    for (auto& node : m_nodes) {
+        CheckedPtr box = m_boxForNode.get(node.ptr());
+        if (box && is<ElementBox>(*box) && !m_layoutState->hasBoxGeometry(*box))
+            return describe(*box, "its box was not laid out"_s);
+    }
+    return { };
 }
 
 LayoutPoint RendererFreeDocumentLayout::absoluteBorderBoxTopLeft(const Box& box) const
 {
     auto topLeft = LayoutPoint { };
-    for (const Box* current = &box; !is<InitialContainingBlock>(*current); current = &positionParent(*current))
+    for (const Box* current = &box; !is<InitialContainingBlock>(*current); current = &FormattingGeometry::boxPositionIsRelativeTo(*current))
         topLeft.moveBy(Layout::BoxGeometry::borderBoxTopLeft(m_layoutState->geometryForBox(*current)));
     return topLeft;
 }

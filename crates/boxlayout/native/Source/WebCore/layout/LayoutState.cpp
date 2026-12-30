@@ -82,6 +82,38 @@ BoxGeometry& LayoutState::ensureGeometryForBoxSlow(const Box& layoutBox)
     }).iterator->value;
 }
 
+const BoxGeometry& LayoutState::geometryOfBoxWithoutOne(const Box& layoutBox) const
+{
+    RELEASE_ASSERT(reportUnsupportedBox(layoutBox, "the layout of another box needs its geometry before it has one"_s));
+    return const_cast<LayoutState&>(*this).ensureGeometryForBox(layoutBox);
+}
+
+// The deepest frames of a layout are those of the text shaper below the line builder.
+static constexpr size_t stackKeptForContent = 256 * KB;
+
+void LayoutState::setReportsUnsupportedBoxes()
+{
+    m_stackCheck.emplace(Thread::currentSingleton().stack(), stackKeptForContent);
+}
+
+bool LayoutState::reportUnsupportedBox(const Box& layoutBox, ASCIILiteral reason) const
+{
+    if (!m_stackCheck)
+        return false;
+    if (!m_unsupportedBox)
+        m_unsupportedBox = UnsupportedBox { layoutBox, reason };
+    return true;
+}
+
+bool LayoutState::canLayOutContentOf(const Box& layoutBox) const
+{
+    if (!m_stackCheck)
+        return true;
+    if (!m_unsupportedBox && !m_stackCheck->isSafeToRecurse())
+        reportUnsupportedBox(layoutBox, "too many boxes are inside each other"_s);
+    return !m_unsupportedBox;
+}
+
 bool LayoutState::hasFormattingState(const ElementBox& formattingContextRoot) const
 {
     ASSERT(formattingContextRoot.establishesFormattingContext());
@@ -104,13 +136,19 @@ FormattingState& LayoutState::formattingStateForFormattingContext(const ElementB
 BlockFormattingState& LayoutState::formattingStateForBlockFormattingContext(const ElementBox& blockFormattingContextRoot) const
 {
     ASSERT(blockFormattingContextRoot.establishesBlockFormattingContext());
-    return *m_blockFormattingStates.get(blockFormattingContextRoot);
+    if (auto* formattingState = m_blockFormattingStates.get(blockFormattingContextRoot)) [[likely]]
+        return *formattingState;
+    RELEASE_ASSERT(reportUnsupportedBox(blockFormattingContextRoot, "the layout of another box needs its content before it is laid out"_s));
+    return const_cast<LayoutState&>(*this).ensureBlockFormattingState(blockFormattingContextRoot);
 }
 
 TableFormattingState& LayoutState::formattingStateForTableFormattingContext(const ElementBox& tableFormattingContextRoot) const
 {
     ASSERT(tableFormattingContextRoot.establishesTableFormattingContext());
-    return *m_tableFormattingStates.get(tableFormattingContextRoot);
+    if (auto* formattingState = m_tableFormattingStates.get(tableFormattingContextRoot)) [[likely]]
+        return *formattingState;
+    RELEASE_ASSERT(reportUnsupportedBox(tableFormattingContextRoot, "the layout of another box needs its content before it is laid out"_s));
+    return const_cast<LayoutState&>(*this).ensureTableFormattingState(tableFormattingContextRoot);
 }
 
 InlineContentCache& LayoutState::inlineContentCache(const ElementBox& formattingContextRoot)

@@ -52,7 +52,7 @@ static inline bool isHeightAuto(const Box& layoutBox)
     // and this element is not absolutely positioned, the used height is calculated as if 'auto' was specified.
 
     auto height = layoutBox.style().logicalHeight();
-    if (height.isAuto())
+    if (height.isAuto() || height.isIntrinsic())
         return true;
 
     if (height.isPercent()) {
@@ -151,10 +151,20 @@ template<FormattingGeometry::WidthType widthType> std::optional<LayoutUnit> Form
             return { };
         // FIXME: Consider splitting up computedIntrinsicWidthConstraints so that we could computed the min and max values separately.
         auto intrinsicWidthConstraints = [&] {
-            if (!elementBox->hasInFlowOrFloatingChild())
-                return IntrinsicWidthConstraints { 0_lu, containingBlockWidth };
-            ASSERT(elementBox->establishesFormattingContext());
+            // A box without content, or with size containment, has the intrinsic widths of an empty box.
+            if (!elementBox->hasInFlowOrFloatingChild() || elementBox->isSizeContainmentBox())
+                return IntrinsicWidthConstraints { };
             CheckedRef layoutState = this->layoutState();
+            if (!layoutState->canLayOutContentOf(*elementBox))
+                return IntrinsicWidthConstraints { };
+            if (!elementBox->establishesFormattingContext()) {
+                // A block in the flow of its block formatting context: that context measures the content.
+                for (CheckedRef root : containingBlockChain(*elementBox)) {
+                    if (root->establishesBlockFormattingContext())
+                        return BlockFormattingContext { root, const_cast<LayoutState&>(layoutState.get()).ensureBlockFormattingState(root) }.intrinsicWidthConstraintsForContentOf(*elementBox);
+                }
+                RELEASE_ASSERT_NOT_REACHED();
+            }
             if (layoutState->hasFormattingState(*elementBox)) {
                 if (auto intrinsicWidthConstraints = layoutState->formattingStateForFormattingContext(*elementBox).intrinsicWidthConstraints())
                     return *intrinsicWidthConstraints;
@@ -224,6 +234,38 @@ std::optional<LayoutUnit> FormattingGeometry::computedMaxWidth(const Box& layout
     return computedWidthValue<WidthType::Max>(layoutBox, containingBlockWidth);
 }
 
+// The box whose border box the position of a box is relative to. That is its containing block, except inside a table: the
+// table formatting context places row groups in the table box, rows in their row group, and cells in their row group too
+// (the grid is one flow of rows, but each row group starts again from zero), while the containing block of a row, a row
+// group and a cell is the table box.
+const ElementBox& FormattingGeometry::boxPositionIsRelativeTo(const Box& layoutBox)
+{
+    if (layoutBox.isTableCell())
+        return layoutBox.parent().parent();
+    if (layoutBox.isTableRow() || layoutBox.isTableBody() || layoutBox.isTableHeader() || layoutBox.isTableFooter())
+        return layoutBox.parent();
+    return FormattingContext::containingBlock(layoutBox);
+}
+
+// Where the border box of `ancestor` is, relative to the border box of `containingBlock`, the containing block of an out-of-flow box
+// inside `ancestor`. The boxes `ancestor` is placed in may go past the containing block, when that is an inline box: those of a
+// block container inside it are the lines' block container and up. Then both are measured from the initial containing block.
+LayoutSize FormattingGeometry::offsetFromContainingBlock(const ElementBox& ancestor, const ElementBox& containingBlock) const
+{
+    auto borderBoxOffset = [&](const ElementBox& box) {
+        return toLayoutSize(BoxGeometry::borderBoxTopLeft(formattingContext().geometryForBox(box, FormattingContext::EscapeReason::OutOfFlowBoxNeedsInFlowGeometry)));
+    };
+    auto offset = LayoutSize { };
+    CheckedPtr current = &ancestor;
+    for (; current != &containingBlock && !is<InitialContainingBlock>(*current); current = &boxPositionIsRelativeTo(*current))
+        offset += borderBoxOffset(*current);
+    if (current != &containingBlock) {
+        for (current = &containingBlock; !is<InitialContainingBlock>(*current); current = &boxPositionIsRelativeTo(*current))
+            offset -= borderBoxOffset(*current);
+    }
+    return offset;
+}
+
 LayoutUnit FormattingGeometry::staticVerticalPositionForOutOfFlowPositioned(const Box& layoutBox, const VerticalConstraints& verticalConstraints) const
 {
     ASSERT(layoutBox.isOutOfFlowPositioned());
@@ -247,15 +289,8 @@ LayoutUnit FormattingGeometry::staticVerticalPositionForOutOfFlowPositioned(cons
     } else
         top = formattingContext.geometryForBox(layoutBox.parent(), FormattingContext::EscapeReason::OutOfFlowBoxNeedsInFlowGeometry).contentBoxTop();
 
-    // Resolve top all the way up to the containing block.
-    auto& containingBlock = FormattingContext::containingBlock(layoutBox);
-    // Start with the parent since we pretend that this box is normal flow.
-    for (auto* ancestor = &layoutBox.parent(); ancestor != &containingBlock; ancestor = &FormattingContext::containingBlock(*ancestor)) {
-        auto& boxGeometry = formattingContext.geometryForBox(*ancestor, FormattingContext::EscapeReason::OutOfFlowBoxNeedsInFlowGeometry);
-        // BoxGeometry::top is the border box top position in its containing block's coordinate system.
-        top += BoxGeometry::borderBoxTop(boxGeometry);
-        ASSERT(!ancestor->isPositioned() || layoutBox.isFixedPositioned());
-    }
+    // Resolve top all the way up to the containing block. Start with the parent since we pretend that this box is normal flow.
+    top += offsetFromContainingBlock(layoutBox.parent(), FormattingContext::containingBlock(layoutBox)).height();
     // Move the static position relative to the padding box. This is very specific to abolutely positioned boxes.
     return top - verticalConstraints.logicalTop;
 }
@@ -269,15 +304,8 @@ LayoutUnit FormattingGeometry::staticHorizontalPositionForOutOfFlowPositioned(co
     auto& formattingContext = this->formattingContext();
     auto left = formattingContext.geometryForBox(layoutBox.parent(), FormattingContext::EscapeReason::OutOfFlowBoxNeedsInFlowGeometry).contentBoxLeft();
 
-    // Resolve left all the way up to the containing block.
-    auto& containingBlock = FormattingContext::containingBlock(layoutBox);
-    // Start with the parent since we pretend that this box is normal flow.
-    for (auto* ancestor = &layoutBox.parent(); ancestor != &containingBlock; ancestor = &FormattingContext::containingBlock(*ancestor)) {
-        auto& boxGeometry = formattingContext.geometryForBox(*ancestor, FormattingContext::EscapeReason::OutOfFlowBoxNeedsInFlowGeometry);
-        // BoxGeometry::left is the border box left position in its containing block's coordinate system.
-        left += BoxGeometry::borderBoxLeft(boxGeometry);
-        ASSERT(!ancestor->isPositioned() || layoutBox.isFixedPositioned());
-    }
+    // Resolve left all the way up to the containing block. Start with the parent since we pretend that this box is normal flow.
+    left += offsetFromContainingBlock(layoutBox.parent(), FormattingContext::containingBlock(layoutBox)).width();
     // Move the static position relative to the padding box. This is very specific to abolutely positioned boxes.
     return left - horizontalConstraints.logicalLeft;
 }
@@ -298,7 +326,7 @@ LayoutUnit FormattingGeometry::shrinkToFitWidth(const Box& formattingContextRoot
     auto hasContent = root && root->hasInFlowOrFloatingChild();
     // The used width of the containment box is determined as if performing a normal layout of the box, except that it is treated as having no content.
     auto shouldIgnoreContent = formattingContextRoot.isSizeContainmentBox();
-    if (!hasContent || shouldIgnoreContent)
+    if (!hasContent || shouldIgnoreContent || !layoutState().canLayOutContentOf(formattingContextRoot))
         return { };
 
     auto computedIntrinsicWidthConstraints = [&] {
@@ -349,6 +377,9 @@ VerticalGeometry FormattingGeometry::outOfFlowNonReplacedVerticalGeometry(const 
     auto top = computedValue(style->logicalTop(), containingBlockHeight, style->usedZoomForLength());
     auto bottom = computedValue(style->logicalBottom(), containingBlockHeight, style->usedZoomForLength());
     auto height = overriddenVerticalValues.height ? overriddenVerticalValues.height.value() : computedHeight(layoutBox, containingBlockHeight);
+    // The height of the content, also where 'top' and 'bottom' would stretch an 'auto' height.
+    if (!height && style->logicalHeight().isIntrinsic())
+        height = contentHeightForFormattingContextRoot(layoutBox);
     auto computedVerticalMargin = FormattingGeometry::computedVerticalMargin(layoutBox, horizontalConstraints);
     UsedVerticalMargin::NonCollapsedValues usedVerticalMargin; 
     auto paddingTop = boxGeometry.paddingBefore();
@@ -609,10 +640,10 @@ VerticalGeometry FormattingGeometry::outOfFlowReplacedVerticalGeometry(const Ele
         top = staticVerticalPositionForOutOfFlowPositioned(replacedBox, verticalConstraints);
     }
 
-    if (!bottom) {
-        // #2
+    if (!top || !bottom) {
+        // #2 There is no space to share between the margins when 'top' or 'bottom' follows from the rest.
         usedMarginBefore = computedVerticalMargin.before.value_or(0);
-        usedMarginAfter = usedMarginBefore;
+        usedMarginAfter = computedVerticalMargin.after.value_or(0);
     }
 
     if (!usedMarginBefore && !usedMarginAfter) {
@@ -784,8 +815,13 @@ ContentHeightAndMargin FormattingGeometry::complicatedCases(const Box& layoutBox
         if (!elementBox || !elementBox->hasInFlowOrFloatingChild())
             height = 0_lu;
         else if (layoutBox.isDocumentBox() && !layoutBox.establishesFormattingContext()) {
-            auto top = BoxGeometry::marginBoxRect(formattingContext().geometryForBox(*elementBox->firstInFlowChild())).top();
-            auto bottom = BoxGeometry::marginBoxRect(formattingContext().geometryForBox(*elementBox->lastInFlowChild())).bottom();
+            // A document box with floats alone has no content of its own.
+            auto top = formattingContext().geometryForBox(layoutBox).contentBoxTop();
+            auto bottom = top;
+            if (elementBox->hasInFlowChild()) {
+                top = BoxGeometry::marginBoxRect(formattingContext().geometryForBox(*elementBox->firstInFlowChild())).top();
+                bottom = BoxGeometry::marginBoxRect(formattingContext().geometryForBox(*elementBox->lastInFlowChild())).bottom();
+            }
             // This is a special (quirk?) behavior since the document box is not a formatting context root and
             // all the float boxes end up at the ICB level.
             auto& initialContainingBlock = FormattingContext::initialContainingBlock(*elementBox);

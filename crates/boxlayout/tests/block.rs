@@ -192,7 +192,7 @@ fn boxes_this_layout_does_not_build_yet_are_reported() {
         ("<div style='position: sticky'></div>", "<div>"),
         ("<img src=x.png>", "<img>"),
         ("<img src=x.png width=10>", "<img>"),
-        ("<video></video>", "<video>"),
+        ("<audio></audio>", "<audio>"),
         ("<input>", "<input>"),
         ("<span>a<div>block in inline</div></span>", "<div>"),
     ] {

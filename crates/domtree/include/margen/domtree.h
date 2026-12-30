@@ -275,6 +275,16 @@ void margen_dom_set_document_layout(margen_dom_node* document, margen_dom_layout
 int margen_dom_geometry(margen_dom_node* element, margen_dom_element_geometry* out, char** detail, size_t* detail_length);
 
 /*
+ * Installs the store behind the engine's Blob and File objects, which the values of a form with a file input hold. It keeps
+ * their sizes and types, not their bytes: nothing outside a browser can load one. A host that keeps the bytes installs a
+ * store of its own afterwards. The DOM's initializer calls this once.
+ */
+void margen_dom_install_blob_store(void);
+
+/* How many blobs that store holds now. For tests that check that none is left behind. */
+size_t margen_dom_blob_count(void);
+
+/*
  * The web API (margen/dom.h, generated in webapi/): the same node as a handle of the web API's Node interface, a new
  * reference that is released with margen_node_release. It lets a program built on this crate's functions call the
  * generated web API on its nodes. Only the type is named here: margen/dom.h defines it.

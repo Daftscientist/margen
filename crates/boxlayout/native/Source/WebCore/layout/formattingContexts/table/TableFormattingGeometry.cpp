@@ -123,9 +123,9 @@ std::optional<LayoutUnit> TableFormattingGeometry::computedColumnWidth(const Ele
 IntrinsicWidthConstraints TableFormattingGeometry::intrinsicWidthConstraintsForCellContent(const TableGridCell& cell) const
 {
     CheckedRef cellBox = cell.box();
-    if (!cellBox->hasInFlowOrFloatingChild())
-        return { };
     CheckedRef layoutState = this->layoutState();
+    if (!cellBox->hasInFlowOrFloatingChild() || !layoutState->canLayOutContentOf(cellBox))
+        return { };
     return LayoutContext::createFormattingContext(cellBox, const_cast<LayoutState&>(layoutState.get()))->computedIntrinsicWidthConstraints();
 }
 

@@ -3,7 +3,7 @@ namespace WebCore {
 extern const std::array<const char, 19131> counterStylesUserAgentStyleSheet;
 extern const std::array<const char, 0> fullscreenUserAgentStyleSheet;
 extern const std::array<const char, 135> horizontalFormControlsUserAgentStyleSheet;
-extern const std::array<const char, 30916> htmlUserAgentStyleSheet;
+extern const std::array<const char, 30931> htmlUserAgentStyleSheet;
 extern const std::array<const char, 112> htmlSwitchControlUserAgentStyleSheet;
 extern const std::array<const char, 541> popoverUserAgentStyleSheet;
 extern const std::array<const char, 677> quirksUserAgentStyleSheet;

@@ -35,7 +35,7 @@ param, rp, script, style, template, title {
 }
 
 /* Margen: elements of dropped features are not rendered (docs/M7-SPEC.md decision 11) */
-bgsound, embed, frame, frameset, iframe, keygen, track, dialog:not([open]) {
+bgsound, frame, frameset, keygen, track, dialog:not([open]) {
     display: none;
 }
 
@@ -1475,6 +1475,10 @@ details[open] > summary:first-of-type {
 }
 
 /* other elements */
+
+iframe {
+    border: 2px inset;
+}
 
 hr, bdi, legend, output {
     unicode-bidi: isolate;

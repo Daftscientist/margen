@@ -61,6 +61,8 @@ class ComputedStyle;
 RenderPtr<RenderElement> createRendererForElement(Element&, Style::ComputedStyle&&, const RenderTreePosition&);
 
 RenderPtr<RenderElement> createRendererForGenericElement(Element&, Style::ComputedStyle&&, const RenderTreePosition&);
+// For an element of the generic kind that Element::isReplaced() says is replaced: a <canvas>, <iframe>, <video>, <embed> or <object>.
+RenderPtr<RenderElement> createRendererForUndrawnContent(Element&, Style::ComputedStyle&&);
 RenderPtr<RenderElement> createRendererForHTMLBRElement(HTMLBRElement&, Style::ComputedStyle&&, const RenderTreePosition&);
 RenderPtr<RenderElement> createRendererForHTMLButtonElement(HTMLButtonElement&, Style::ComputedStyle&&, const RenderTreePosition&);
 RenderPtr<RenderElement> createRendererForHTMLFieldSetElement(HTMLFieldSetElement&, Style::ComputedStyle&&, const RenderTreePosition&);

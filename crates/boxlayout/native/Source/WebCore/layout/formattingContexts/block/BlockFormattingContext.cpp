@@ -117,7 +117,7 @@ void BlockFormattingContext::layoutInFlowContent(const ConstraintsForInFlowConte
             computePositionToAvoidFloats(floatingContext, layoutBox, { constraints, containingBlockConstraints });
 
             if (layoutBox->establishesFormattingContext()) {
-                if (layoutBox->hasInFlowOrFloatingChild()) {
+                if (layoutBox->hasInFlowOrFloatingChild() && layoutState().canLayOutContentOf(layoutBox)) {
                     if (layoutBox->establishesInlineFormattingContext()) {
                         // IFCs inherit floats from parent FCs. We need final vertical position to find intruding floats.
                         precomputeVerticalPositionForBoxAndAncestors(layoutBox, { constraints, containingBlockConstraints });
@@ -157,7 +157,7 @@ void BlockFormattingContext::layoutInFlowContent(const ConstraintsForInFlowConte
                 // Now that we computed the box's height, we can layout the out-of-flow descendants.
                 // (A root with inline content has an inline formatting context for its lines; its out-of-flow
                 // descendants still belong to its block formatting context.)
-                if (layoutBox->hasChild())
+                if (layoutBox->hasChild() && layoutState().canLayOutContentOf(layoutBox))
                     BlockFormattingContext { layoutBox, layoutState().ensureBlockFormattingState(layoutBox) }.layoutOutOfFlowContent(formattingGeometry().constraintsForOutOfFlowContent(layoutBox));
             }
             if (!layoutBox->establishesFormattingContext())
@@ -191,8 +191,10 @@ void BlockFormattingContext::layoutOutOfFlowContent(const ConstraintsForOutOfFlo
 
         computeOutOfFlowHorizontalGeometry(outOfFlowBox, containingBlockConstraints);
         CheckedPtr elementBox = dynamicDowncast<ElementBox>(outOfFlowBox.get());
-        if (elementBox && elementBox->hasChild()) {
+        if (elementBox && elementBox->hasChild() && layoutState().canLayOutContentOf(*elementBox)) {
             auto formattingContext = LayoutContext::createFormattingContext(*elementBox, layoutState());
+            if (elementBox->isTableWrapperBox())
+                downcast<TableWrapperBlockFormattingContext>(*formattingContext).setHorizontalConstraintsIgnoringFloats(containingBlockConstraints.horizontal);
             if (elementBox->hasInFlowOrFloatingChild())
                 formattingContext->layoutInFlowContent(formattingGeometry().constraintsForInFlowContent(*elementBox));
             computeOutOfFlowVerticalGeometry(*elementBox, containingBlockConstraints);
@@ -273,9 +275,9 @@ void BlockFormattingContext::collectOutOfFlowDescendantsIfNeeded()
     auto& root = this->root();
     if (!root.hasChild())
         return;
-    if (!root.isPositioned() && !is<InitialContainingBlock>(root))
-        return;
     // Collect the out-of-flow descendants at the formatting root level (as opposed to at the containing block level, though they might be the same).
+    // The root itself does not have to be positioned: a containing block of out-of-flow boxes is also a box with, for example, paint
+    // containment, or a positioned box in the flow of a root that is not.
     // FIXME: Turn this into a register-self as boxes are being inserted.
     for (CheckedRef descendant : descendantsOfType<Box>(root)) {
         if (!descendant->isOutOfFlowPositioned())
@@ -317,6 +319,8 @@ LayoutUnit BlockFormattingContext::usedContentHeight() const
         auto floatBottom = *floatingContext.placedFloats().lowestPositionOnBlockAxis();
         bottom = std::max(floatBottom, bottom.value_or(floatBottom));
     }
+    if (!top || !bottom)
+        return { };
     return *bottom - *top;
 }
 
@@ -392,6 +396,23 @@ void BlockFormattingContext::computeStaticHorizontalPosition(const ElementBox& l
     formattingState().boxGeometry(layoutBox).setLeft(formattingGeometry().staticHorizontalPosition(layoutBox, horizontalConstraints));
 }
 
+// The margins of a box collapse with those of its first in-flow child, and that child's with its own first child. They may be percentages of
+// the width of a box that is not laid out yet, so that width is worked out here. Layout sets it again when it gets there.
+void BlockFormattingContext::precomputeGeometryForMarginCollapsingDescendants(const ElementBox& layoutBox)
+{
+    CheckedPtr parent = &layoutBox;
+    while (marginCollapse().marginBeforeCollapsesWithFirstInFlowChildMarginBefore(*parent)) {
+        CheckedRef child = downcast<ElementBox>(*parent->firstInFlowChild());
+        if (!layoutState().hasBoxGeometry(child)) {
+            auto horizontalConstraints = formattingGeometry().constraintsForInFlowContent(*parent).horizontal();
+            computeBorderAndPadding(child, horizontalConstraints);
+            auto contentWidthAndMargin = formattingGeometry().computedContentWidthAndMargin(child, horizontalConstraints, { });
+            formattingState().boxGeometry(child).setContentBoxWidth(contentWidthAndMargin.contentWidth);
+        }
+        parent = child.ptr();
+    }
+}
+
 void BlockFormattingContext::precomputeVerticalPositionForBoxAndAncestors(const ElementBox& layoutBox, const ConstraintsPair& constraintsPair)
 {
     // In order to figure out whether a box should avoid a float, we need to know the final positions of both (ignore relative positioning for now).
@@ -413,6 +434,7 @@ void BlockFormattingContext::precomputeVerticalPositionForBoxAndAncestors(const 
 
         auto computedVerticalMargin = formattingGeometry.computedVerticalMargin(*ancestor, constraintsForAncestor.horizontal());
         auto usedNonCollapsedMargin = UsedVerticalMargin::NonCollapsedValues { computedVerticalMargin.before.value_or(0), computedVerticalMargin.after.value_or(0) };
+        precomputeGeometryForMarginCollapsingDescendants(*ancestor);
         auto precomputedMarginBefore = marginCollapse().precomputedMarginBefore(*ancestor, usedNonCollapsedMargin, formattingGeometry);
 
         auto& boxGeometry = formattingState().boxGeometry(*ancestor);
@@ -549,16 +571,23 @@ void BlockFormattingContext::computeHeightAndMargin(const ElementBox& layoutBox,
 
 IntrinsicWidthConstraints BlockFormattingContext::computedIntrinsicWidthConstraints()
 {
+    ASSERT(!formattingState().intrinsicWidthConstraints());
+    auto constraints = intrinsicWidthConstraintsForContentOf(root());
+    formattingState().setIntrinsicWidthConstraints(constraints);
+    return constraints;
+}
+
+IntrinsicWidthConstraints BlockFormattingContext::intrinsicWidthConstraintsForContentOf(const ElementBox& container)
+{
     auto& formattingState = this->formattingState();
-    ASSERT(!formattingState.intrinsicWidthConstraints());
     // Visit the in-flow descendants and compute their min/max intrinsic width if needed.
     // 1. Go all the way down to the leaf node
     // 2. Check if actually need to visit all the boxes as we traverse down (already computed, container's min/max does not depend on descendants etc)
     // 3. As we climb back on the tree, compute min/max intrinsic width
     // (Any subtrees with new formatting contexts need to layout synchronously)
     Vector<CheckedRef<const ElementBox>> queue;
-    if (root().hasInFlowOrFloatingChild())
-        queue.append(*downcast<ElementBox>(root().firstInFlowOrFloatingChild()));
+    if (container.hasInFlowOrFloatingChild())
+        queue.append(*downcast<ElementBox>(container.firstInFlowOrFloatingChild()));
 
     IntrinsicWidthConstraints constraints;
     auto maximumHorizontalStackingWidth = LayoutUnit { };
@@ -617,7 +646,6 @@ IntrinsicWidthConstraints BlockFormattingContext::computedIntrinsicWidthConstrai
     }
     maximumHorizontalStackingWidth = std::max(currentHorizontalStackingWidth, maximumHorizontalStackingWidth);
     constraints.maximum = std::max(constraints.maximum, maximumHorizontalStackingWidth);
-    formattingState.setIntrinsicWidthConstraints(constraints);
     return constraints;
 }
 

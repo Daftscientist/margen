@@ -1,29 +1,28 @@
-//! Replaced elements whose natural size needs no loaded resource: canvases, iframes, and images whose width and height
-//! are both given. The layout core sizes them (CSS 2 10.3.2 and 10.6.2) and places them on lines or as blocks.
+//! Replaced elements whose natural size needs no loaded resource: canvases, iframes, videos, embeds, objects with data, and
+//! images whose width and height are both given. The layout core sizes them (CSS 2 10.3.2 and 10.6.2) and places them on lines or as blocks.
 //!
-//! The render tree is Margen's, which has no canvases and no frames (docs/M7-SPEC.md): there both are unknown elements that show
-//! their fallback content.
+//! None of them is drawn, and the render tree gives them the same sizes (docs/STUBS.md, "Embedded content").
 
 mod common;
 
-use common::{border_box, element, laid_out, laid_out_render_tree, laid_out_without_render_tree, rect};
+use common::{border_box, element, laid_out};
 
 #[test]
 fn a_canvas_takes_its_size_from_its_attributes() {
-    let (doc, layout) = laid_out_without_render_tree("<canvas id=c width=120 height=40></canvas>");
+    let (doc, layout) = laid_out("<canvas id=c width=120 height=40></canvas>");
     // An inline-level box on a line: the line is as tall as the canvas, which sits on the baseline.
     assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 0.0, 120.0, 40.0));
 }
 
 #[test]
 fn a_canvas_without_attributes_is_300_by_150() {
-    let (doc, layout) = laid_out_without_render_tree("<canvas id=c style='display: block'>fallback text</canvas>");
+    let (doc, layout) = laid_out("<canvas id=c style='display: block'>fallback text</canvas>");
     assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 0.0, 300.0, 150.0));
 }
 
 #[test]
 fn a_canvas_keeps_its_ratio_when_one_size_is_given() {
-    let (doc, layout) = laid_out_without_render_tree("<canvas id=c width=100 height=50 style='display: block; width: 300px'></canvas>");
+    let (doc, layout) = laid_out("<canvas id=c width=100 height=50 style='display: block; width: 300px'></canvas>");
     assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 0.0, 300.0, 150.0));
 }
 
@@ -37,7 +36,7 @@ fn a_very_tall_or_wide_canvas_keeps_its_ratio() {
         ("width=1600 height=900 style='width: 900px'", (900.0, 506.25)),
         ("width=0 height=100 style='width: 10px'", (10.0, 100.0)),
     ] {
-        let (doc, layout) = laid_out_without_render_tree(&format!("<canvas id=c {canvas}></canvas>"));
+        let (doc, layout) = laid_out(&format!("<canvas id=c {canvas}></canvas>"));
         let (_, _, width, height) = border_box(&doc, &layout, "#c");
         assert_eq!((width, height), size, "{canvas}");
     }
@@ -45,7 +44,7 @@ fn a_very_tall_or_wide_canvas_keeps_its_ratio() {
 
 #[test]
 fn minimum_and_maximum_sizes_keep_the_ratio_of_a_canvas() {
-    let (doc, layout) = laid_out_without_render_tree(
+    let (doc, layout) = laid_out(
         "<canvas id=a width=1600 height=900 style='display: block; max-width: 100%'></canvas>\
          <div id=b style='float: left'><canvas width=1600 height=900 style='display: block; height: 90px'></canvas></div>",
     );
@@ -74,7 +73,7 @@ fn a_canvas_takes_the_aspect_ratio_of_its_style() {
         ("max-width: 20px; min-height: 25px", (20.0, 25.0)),
         ("max-width: 20px; max-height: 5px", (10.0, 5.0)),
     ] {
-        let (doc, layout) = laid_out_without_render_tree(&format!("<canvas id=c width=15 height=15 style='aspect-ratio: 2; {style}'></canvas>"));
+        let (doc, layout) = laid_out(&format!("<canvas id=c width=15 height=15 style='aspect-ratio: 2; {style}'></canvas>"));
         let (_, _, width, height) = border_box(&doc, &layout, "#c");
         assert_eq!((width, height), size, "{style}");
     }
@@ -83,7 +82,7 @@ fn a_canvas_takes_the_aspect_ratio_of_its_style() {
 #[test]
 fn an_iframe_takes_the_aspect_ratio_of_its_style() {
     for (style, size) in [("aspect-ratio: 1", (300.0, 300.0)), ("aspect-ratio: auto 1", (300.0, 300.0)), ("aspect-ratio: 2; width: 600px", (600.0, 300.0))] {
-        let (doc, layout) = laid_out_without_render_tree(&format!("<iframe id=f style='display: block; border: 0; {style}'></iframe>"));
+        let (doc, layout) = laid_out(&format!("<iframe id=f style='display: block; border: 0; {style}'></iframe>"));
         let (_, _, width, height) = border_box(&doc, &layout, "#f");
         assert_eq!((width, height), size, "{style}");
     }
@@ -91,14 +90,15 @@ fn an_iframe_takes_the_aspect_ratio_of_its_style() {
 
 #[test]
 fn an_iframe_is_300_by_150() {
-    let (doc, layout) = laid_out_without_render_tree("<iframe id=f style='display: block'>not rendered</iframe><div id=after style='height: 5px'></div>");
-    assert_eq!(border_box(&doc, &layout, "#f"), (0.0, 0.0, 300.0, 150.0));
-    assert_eq!(border_box(&doc, &layout, "#after").1, 150.0);
+    let (doc, layout) = laid_out("<iframe id=f style='display: block'>not rendered</iframe><div id=after style='height: 5px'></div>");
+    // Inside the border of the user agent's style sheet, 2px.
+    assert_eq!(border_box(&doc, &layout, "#f"), (0.0, 0.0, 304.0, 154.0));
+    assert_eq!(border_box(&doc, &layout, "#after").1, 154.0);
 }
 
 #[test]
 fn an_iframe_has_no_ratio() {
-    let (doc, layout) = laid_out_without_render_tree("<iframe id=f style='display: block; border: 0; width: 600px'></iframe>");
+    let (doc, layout) = laid_out("<iframe id=f style='display: block; border: 0; width: 600px'></iframe>");
     assert_eq!(border_box(&doc, &layout, "#f"), (0.0, 0.0, 600.0, 150.0));
 }
 
@@ -113,13 +113,32 @@ fn an_image_with_both_sizes_is_laid_out_without_loading_it() {
 }
 
 #[test]
-fn in_the_render_tree_canvases_and_iframes_show_their_fallback_content() {
-    let (doc, layout) = laid_out_render_tree(
-        "<canvas id=c width=100 height=50 style='display: block'>canvas</canvas><iframe id=f style='display: block; border: 0'></iframe>",
+fn a_video_is_300_by_150_in_the_ratio_of_its_attributes() {
+    for (video, size) in [
+        ("", (300.0, 150.0)),
+        ("style='width: 100px'", (100.0, 50.0)),
+        ("width=160 height=90", (160.0, 90.0)),
+        ("width=160 height=90 style='width: 320px; height: auto'", (320.0, 180.0)),
+        ("width=160 height=90 style='width: auto; height: auto'", (300.0, 168.75)),
+        ("style='aspect-ratio: 1; height: 40px'", (40.0, 40.0)),
+        ("style='aspect-ratio: auto 1; height: 40px'", (40.0, 40.0)),
+    ] {
+        let (doc, layout) = laid_out(&format!("<video id=v {video}></video>"));
+        let (_, _, width, height) = border_box(&doc, &layout, "#v");
+        assert_eq!((width, height), size, "{video}");
+    }
+}
+
+#[test]
+fn an_embed_and_an_object_have_a_box_when_they_have_something_to_show() {
+    let (doc, layout) = laid_out(
+        "<embed id=e src=x width=50 height=20><embed id=none width=50 height=20><object id=o data=x style='display: block'><p id=hidden>x</p></object>\
+         <object id=fallback data='' style='display: block'><div id=shown>x</div></object>",
     );
-    let border_box = |id: &str| rect(layout.box_geometry(&element(&doc, id)).unwrap().border_box);
-    assert_eq!(border_box("#c"), (0.0, 0.0, 800.0, 10.0));
-    let text = layout.fragments(&element(&doc, "#c").first_child().unwrap());
-    assert_eq!(rect(text[0].rect), (0.0, 0.0, 60.0, 10.0));
-    assert_eq!(border_box("#f").3, 0.0);
+    assert_eq!(border_box(&doc, &layout, "#e"), (0.0, 0.0, 50.0, 20.0));
+    assert_eq!(border_box(&doc, &layout, "#o"), (0.0, 22.0, 300.0, 150.0));
+    assert_eq!(border_box(&doc, &layout, "#shown"), (0.0, 172.0, 800.0, 10.0));
+    for without in ["#none", "#hidden"] {
+        assert!(layout.box_geometry(&element(&doc, without)).is_none(), "{without}");
+    }
 }

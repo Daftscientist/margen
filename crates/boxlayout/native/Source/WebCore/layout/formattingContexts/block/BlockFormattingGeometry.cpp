@@ -360,6 +360,8 @@ IntrinsicWidthConstraints BlockFormattingGeometry::intrinsicWidthConstraints(con
 
         CheckedRef layoutState = this->layoutState();
         if (layoutBox.establishesFormattingContext()) {
+            if (!layoutState->canLayOutContentOf(layoutBox))
+                return { };
             auto intrinsicWidthConstraints = LayoutContext::createFormattingContext(layoutBox, const_cast<LayoutState&>(layoutState.get()))->computedIntrinsicWidthConstraints();
             if (logicalWidth.isMinContent())
                 return { intrinsicWidthConstraints.minimum, intrinsicWidthConstraints.minimum };
@@ -375,6 +377,8 @@ IntrinsicWidthConstraints BlockFormattingGeometry::intrinsicWidthConstraints(con
                 continue;
             auto childIntrinsicWidthConstraints = formattingState.intrinsicWidthConstraintsForBox(child);
             ASSERT(childIntrinsicWidthConstraints);
+            if (!childIntrinsicWidthConstraints)
+                continue;
 
             intrinsicWidthConstraints.minimum = std::max(intrinsicWidthConstraints.minimum, childIntrinsicWidthConstraints->minimum);
             intrinsicWidthConstraints.maximum = std::max(intrinsicWidthConstraints.maximum, childIntrinsicWidthConstraints->maximum);

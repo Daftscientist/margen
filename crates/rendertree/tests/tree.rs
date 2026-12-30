@@ -254,7 +254,7 @@ fn a_document_outlives_its_tree_and_a_handle_its_renderer() {
 }
 
 /// Documents with one feature each that has renderer, style or stage code of its own.
-const CONTENT: [&str; 53] = [
+const CONTENT: [&str; 55] = [
     "<div style='overflow:scroll;height:10px'><p>x</p></div>",
     "<div style='columns:2'>a<h2 style='column-span: all'>b</h2>c</div>",
     "<div style='filter: blur(2px); opacity:.5'>f</div>",
@@ -280,7 +280,9 @@ const CONTENT: [&str; 53] = [
     "<fieldset><legend>l</legend>f</fieldset>",
     "<canvas></canvas>",
     "<iframe></iframe>",
+    "<video>f</video>",
     "<object>f</object><embed>",
+    "<object data=a.svg>f</object><embed src=a.svg>",
     "<img src=a.png alt=x width=3>",
     "<ruby>r<rt>t</rt></ruby>",
     "<div style='-webkit-box-reflect:below'>f</div>",
@@ -309,6 +311,24 @@ const CONTENT: [&str; 53] = [
     "<div style='display:inline-flex'>x<b>y</b></div><div style='display:inline-table'>x</div>",
     "<style>p::first-letter{color:red;float:left}p::first-line{color:blue}</style><p>word</p>",
 ];
+
+#[test]
+fn embedded_content_is_one_box_without_its_children() {
+    // An <embed> without a source has no box, and an <object> without data shows its children.
+    check(
+        "<canvas>f</canvas><iframe>f</iframe><video>f</video><embed src=a.svg><object data=a.svg>f</object><embed><object><i>f</i></object>",
+        &[
+            "HTMLCanvas canvas",
+            "IFrame iframe",
+            "Video video",
+            "EmbeddedObject embed",
+            "EmbeddedObject object",
+            "Inline object",
+            "  Inline i",
+            "    Text \"f\"",
+        ],
+    );
+}
 
 #[test]
 fn every_kind_of_content_can_be_built_updated_and_torn_down_without_layout() {

@@ -136,10 +136,11 @@ static bool isVideoWithDefaultObjectSize(const RenderReplaced* maybeVideo)
 #if ENABLE(VIDEO)
     if (auto* video = dynamicDowncast<RenderVideo>(maybeVideo))
         return video->hasDefaultObjectSize();
-#else
-    UNUSED_PARAM(maybeVideo);
-#endif
     return false;
+#else
+    // Without media support no video ever says its size.
+    return maybeVideo->isRenderVideo() && !maybeVideo->shouldApplySizeContainment();
+#endif
 }
 
 static FloatSize computeIntrinsicSizeForRenderer(const RenderReplaced& replacedRenderer)

@@ -41,7 +41,8 @@
 //! (without captions), `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`.
 //! A document that needs anything else (flex, grid, multi-column, ruby, table captions and inline tables, other
 //! replaced elements and form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an
-//! inline box) is reported as [`LayoutError::Unsupported`] instead of being laid out wrongly.
+//! inline box) is reported as [`LayoutError::Unsupported`] instead of being laid out wrongly. So is a document whose elements
+//! are nested too deep for the stack.
 //!
 //! [`Layout::client_rects`] and [`Layout::element_metrics`] give the geometry elements report to script (CSSOM View).
 //!

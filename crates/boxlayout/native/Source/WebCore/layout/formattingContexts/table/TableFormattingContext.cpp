@@ -27,6 +27,7 @@
 #include "config.h"
 #include "TableFormattingContext.h"
 
+#include "BlockFormattingContext.h"
 #include "BlockFormattingState.h"
 #include "InlineDisplayContent.h"
 #include "InlineFormattingContext.h"
@@ -121,12 +122,8 @@ void TableFormattingContext::setUsedGeometryForCells(LayoutUnit availableHorizon
         cellBoxGeometry.setLeft(columnList[cell->startColumn()].usedLogicalLeft());
         cellBoxGeometry.setContentBoxWidth(formattingGeometry.horizontalSpaceForCellContent(*cell));
 
-        if (cellBox->hasInFlowOrFloatingChild()) {
-            // FIXME: This should probably be part of the invalidation state to indicate when we re-layout the cell multiple times as part of the multi-pass table algorithm.
-            auto& placedFloatsForCellContent = layoutState().ensureBlockFormattingState(cellBox).placedFloats();
-            placedFloatsForCellContent.clear();
-            LayoutContext::createFormattingContext(cellBox, layoutState())->layoutInFlowContent(formattingGeometry.constraintsForInFlowContent(cellBox));
-        }
+        // The content is laid out already (computeAndDistributeExtraSpace), at the same width: the columns have not changed since. To lay
+        // it out again would double the time with each table inside another.
         cellBoxGeometry.setContentBoxHeight(formattingGeometry.verticalSpaceForCellContent(*cell, availableVerticalSpace));
 
         auto computeIntrinsicVerticalPaddingForCell = [&] {
@@ -201,6 +198,10 @@ void TableFormattingContext::setUsedGeometryForCells(LayoutUnit availableHorizon
             cellBoxGeometry.setVerticalPadding(BoxGeometry::VerticalEdges { paddingTop + intrinsicPaddingTop, paddingBottom + intrinsicPaddingBottom });
         };
         computeIntrinsicVerticalPaddingForCell();
+
+        // A cell is the block formatting context root of its out-of-flow descendants, which are placed once its size is known.
+        if (cellBox->hasChild() && layoutState().canLayOutContentOf(cellBox))
+            BlockFormattingContext { cellBox, layoutState().ensureBlockFormattingState(cellBox) }.layoutOutOfFlowContent(formattingGeometry.constraintsForOutOfFlowContent(cellBox));
     }
 }
 
@@ -545,7 +546,8 @@ void TableFormattingContext::computeAndDistributeExtraSpace(LayoutUnit available
     for (size_t rowIndex = 0; rowIndex < rows.size(); ++rowIndex) {
         for (size_t columnIndex = 0; columnIndex < columns.size(); ++columnIndex) {
             auto& slot = *grid.slot({ columnIndex, rowIndex });
-            if (slot.isRowSpanned())
+            // A cell is laid out once, from its first place in the grid.
+            if (slot.isRowSpanned() || slot.isColumnSpanned())
                 continue;
             auto layoutCellContent = [&](auto& cell) {
                 auto& cellBox = cell.box();
@@ -554,8 +556,10 @@ void TableFormattingContext::computeAndDistributeExtraSpace(LayoutUnit available
                 cellBoxGeometry.setPadding(formattingGeometry.computedPadding(cellBox, availableHorizontalSpace));
                 cellBoxGeometry.setContentBoxWidth(formattingGeometry.horizontalSpaceForCellContent(cell));
 
-                if (cellBox.hasInFlowOrFloatingChild())
+                if (cellBox.hasInFlowOrFloatingChild() && layoutState().canLayOutContentOf(cellBox)) {
+                    layoutState().ensureBlockFormattingState(cellBox).placedFloats().clear();
                     LayoutContext::createFormattingContext(cellBox, layoutState())->layoutInFlowContent(formattingGeometry.constraintsForInFlowContent(cellBox));
+                }
                 cellBoxGeometry.setContentBoxHeight(formattingGeometry.verticalSpaceForCellContent(cell, availableVerticalSpace));
             };
             layoutCellContent(slot.cell());

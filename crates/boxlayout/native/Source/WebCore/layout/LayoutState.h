@@ -29,6 +29,7 @@
 #include <WebCore/SecurityOrigin.h>
 #include <wtf/HashMap.h>
 #include <wtf/HashSet.h>
+#include <wtf/StackCheck.h>
 #include <wtf/WeakPtr.h>
 
 namespace WebCore {
@@ -101,8 +102,8 @@ public:
     BlockFormattingState& ensureBlockFormattingState(const ElementBox& formattingContextRoot) LIFETIME_BOUND;
     TableFormattingState& ensureTableFormattingState(const ElementBox& formattingContextRoot) LIFETIME_BOUND;
 
-    BlockFormattingState& NODELETE formattingStateForBlockFormattingContext(const ElementBox& blockFormattingContextRoot) const LIFETIME_BOUND;
-    TableFormattingState& NODELETE formattingStateForTableFormattingContext(const ElementBox& tableFormattingContextRoot) const LIFETIME_BOUND;
+    BlockFormattingState& formattingStateForBlockFormattingContext(const ElementBox& blockFormattingContextRoot) const LIFETIME_BOUND;
+    TableFormattingState& formattingStateForTableFormattingContext(const ElementBox& tableFormattingContextRoot) const LIFETIME_BOUND;
 
     FormattingState& formattingStateForFormattingContext(const ElementBox& formattingRoot) const LIFETIME_BOUND;
 
@@ -120,6 +121,22 @@ public:
     const BoxGeometry& geometryForBox(const Box&) const LIFETIME_BOUND;
 
     bool hasBoxGeometry(const Box&) const;
+
+    // The layout core is not complete on its own: the engine lays some boxes out through the render tree. A program that lays out
+    // a document without one must get an error for such a document and not end on it, so with this set the state keeps the
+    // first box that cannot be laid out, and layout goes on with an empty geometry. The caller asks for unsupportedBox()
+    // afterwards and drops the layout when there is one. Without it (in the engine) such a box is a bug, and stops the program.
+    void setReportsUnsupportedBoxes();
+    struct UnsupportedBox {
+        CheckedRef<const Box> box;
+        ASCIILiteral reason;
+    };
+    const std::optional<UnsupportedBox>& unsupportedBox() const LIFETIME_BOUND { return m_unsupportedBox; }
+    // Whether layout may go on without the box. Only the first report is kept.
+    bool reportUnsupportedBox(const Box&, ASCIILiteral reason) const;
+    // Whether there is room on the stack for the layout of what is inside the box, which nests as deep as the document does.
+    // False also after a box was reported, as the layout is dropped then.
+    bool canLayOutContentOf(const Box&) const;
 
     bool inQuirksMode() const { return m_quirksMode == QuirksMode::Yes; }
     bool inLimitedQuirksMode() const { return m_quirksMode == QuirksMode::Limited; }
@@ -139,6 +156,7 @@ public:
 
 private:
     BoxGeometry& ensureGeometryForBoxSlow(const Box&) LIFETIME_BOUND;
+    const BoxGeometry& geometryOfBoxWithoutOne(const Box&) const LIFETIME_BOUND;
 
     const Type m_type;
 
@@ -161,6 +179,10 @@ private:
     FormattingContextLogicalWidthFunction m_formattingContextLogicalWidthFunction;
     FormattingContextLogicalHeightFunction m_formattingContextLogicalHeightFunction;
     FormattingContextLayoutForBlockInInlineFunction m_formattingContextLayoutForBlockInInlineFunction;
+
+    // Set by setReportsUnsupportedBoxes().
+    mutable std::optional<StackCheck> m_stackCheck;
+    mutable std::optional<UnsupportedBox> m_unsupportedBox;
 };
 
 template<typename Function> void LayoutState::forEachInlineContentLayout(Function&& function) const
@@ -192,7 +214,9 @@ inline const BoxGeometry& LayoutState::geometryForBox(const Box& layoutBox) cons
 {
     if (m_type == Type::Primary) [[likely]] {
         ASSERT(layoutBox.m_primaryLayoutState == this);
-        return *layoutBox.m_cachedGeometryForPrimaryLayoutState;
+        if (auto* boxGeometry = layoutBox.m_cachedGeometryForPrimaryLayoutState.get()) [[likely]]
+            return *boxGeometry;
+        return geometryOfBoxWithoutOne(layoutBox);
     }
 
     ASSERT(layoutBox.m_primaryLayoutState != this);

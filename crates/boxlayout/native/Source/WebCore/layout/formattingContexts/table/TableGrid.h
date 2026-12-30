@@ -76,6 +76,8 @@ class TableGrid {
 public:
     TableGrid();
 
+    void appendRow(const ElementBox&);
+    // Adds a cell to the last row, in the first place that no cell before it takes.
     void appendCell(const ElementBox&);
     void NODELETE insertCell(const ElementBox&, const ElementBox& before);
     void NODELETE removeCell(const ElementBox&);

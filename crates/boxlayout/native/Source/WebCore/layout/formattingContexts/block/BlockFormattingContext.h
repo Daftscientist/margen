@@ -52,6 +52,8 @@ public:
     void layoutInFlowContent(const ConstraintsForInFlowContent&) override;
     void layoutOutOfFlowContent(const ConstraintsForOutOfFlowContent&);
     LayoutUnit usedContentHeight() const override;
+    // The minimum and maximum widths of the in-flow and floating content of a block container of this formatting context.
+    IntrinsicWidthConstraints intrinsicWidthConstraintsForContentOf(const ElementBox& container);
 
     const BlockFormattingState& formattingState() const LIFETIME_BOUND { return m_blockFormattingState; }
     const BlockFormattingGeometry& formattingGeometry() const LIFETIME_BOUND { return m_blockFormattingGeometry; }
@@ -64,6 +66,7 @@ protected:
     };
     void placeInFlowPositionedChildren(const ElementBox&, const HorizontalConstraints&);
 
+    void precomputeGeometryForMarginCollapsingDescendants(const ElementBox&);
     void computeWidthAndMargin(const FloatingContext&, const ElementBox&, const ConstraintsPair&);
     void computeHeightAndMargin(const ElementBox&, const ConstraintsForInFlowContent&);
 

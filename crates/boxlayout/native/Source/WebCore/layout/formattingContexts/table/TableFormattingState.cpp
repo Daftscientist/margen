@@ -74,17 +74,24 @@ static UniqueRef<TableGrid> ensureTableGrid(const ElementBox& tableBox)
         }
     }
 
+    size_t numberOfColumnsWithCells = 0;
     CheckedPtr firstSection = colgroup ? colgroup->nextSibling() : (tableCaption ? tableCaption->nextSibling() : firstChild.get());
     for (CheckedPtr section = firstSection; section; section = section->nextSibling()) {
         ASSERT(section->isTableHeader() || section->isTableBody() || section->isTableFooter());
         for (CheckedPtr row = downcast<ElementBox>(*section).firstChild(); row; row = row->nextSibling()) {
             ASSERT(row->isTableRow());
+            tableGrid->appendRow(downcast<ElementBox>(*row));
             for (CheckedPtr cell = downcast<ElementBox>(*row).firstChild(); cell; cell = cell->nextSibling()) {
                 ASSERT(cell->isTableCell());
                 tableGrid->appendCell(downcast<ElementBox>(*cell));
+                numberOfColumnsWithCells = std::max(numberOfColumnsWithCells, tableGrid->cells().last()->endColumn());
             }
         }
     }
+    // A <col> past the last cell of every row makes no column, as in the render tree. The rest of the table layout reads the cell in
+    // every place of the grid.
+    if (firstSection && tableGrid->columns().size() > numberOfColumnsWithCells)
+        tableGrid->columns().list().shrink(numberOfColumnsWithCells);
     return tableGrid;
 }
 

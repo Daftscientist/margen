@@ -337,7 +337,9 @@ bool Box::isLayoutContainmentBox() const
             return isAtomicInlineBox();
         return true;
     };
-    return m_style.usedContain().contains(Style::ContainValue::Layout) && supportsLayoutContainment();
+    // Paint containment too makes the box an independent formatting context and the containing block of out-of-flow boxes, for the same
+    // kinds of boxes, and that is all this is asked for.
+    return m_style.usedContain().containsAny({ Style::ContainValue::Layout, Style::ContainValue::Paint }) && supportsLayoutContainment();
 }
 
 bool Box::isRubyAnnotationBox() const

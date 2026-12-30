@@ -101,6 +101,9 @@ public:
     std::optional<LayoutUnit> computedHeight(const Box&, std::optional<LayoutUnit> containingBlockHeight = std::nullopt) const;
     std::optional<LayoutUnit> computedWidth(const Box&, LayoutUnit containingBlockWidth) const;
 
+    // The box whose border box the position of a box (the top left of its BoxGeometry) is relative to.
+    static const ElementBox& boxPositionIsRelativeTo(const Box&);
+
     bool isBlockFormattingGeometry() const { return formattingContext().isBlockFormattingContext(); }
     bool isTableFormattingGeometry() const { return formattingContext().isTableFormattingContext(); }
 
@@ -122,6 +125,7 @@ private:
 
     LayoutUnit staticVerticalPositionForOutOfFlowPositioned(const Box&, const VerticalConstraints&) const;
     LayoutUnit staticHorizontalPositionForOutOfFlowPositioned(const Box&, const HorizontalConstraints&) const;
+    LayoutSize offsetFromContainingBlock(const ElementBox& ancestor, const ElementBox& containingBlock) const;
 
     // Without the containing block's width (measuring a container that is as wide as its content), percentages of it do not count.
     LayoutSize replacedContentSize(const ElementBox&, std::optional<LayoutUnit> containingBlockWidth, std::optional<LayoutUnit> containingBlockHeight) const;

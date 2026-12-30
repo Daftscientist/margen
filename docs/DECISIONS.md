@@ -2830,3 +2830,25 @@ Considered for Bun:
 **What it costs once.** An image is named after the hash of its Dockerfile, and so are the compiler caches of the crates and the bindings. The files changed, so every image is built again and these two caches start empty. The compiler caches of the engine, the sanitizers and the fuzzers are not named after the image and stay.
 
 **What did not change.** The remote build workflow runs the scripts of the commit it builds, so branches that still have `.depot/` build as before.
+
+## 2026-12-30: `layout()` answers for every document (replaced-sizes)
+
+**Context.** `boxlayout::layout()`, the layout without a render tree, ended the program on 16 pages of the web-platform-tests (KI-72). WebKit's layout classes were written to be called by an engine that has checked the document first, so where they meet something they do not expect they stop the program. A library must not do that to the program that uses it.
+
+**Decision.**
+
+- **The faults are corrected where they are**, in WebKit's classes, and give the geometry a browser gives: blocks in the flow with `min-content`, `max-content` and `fit-content` sizes, boxes out of the flow inside inline-blocks, floats, cells and boxes with paint containment, tables whose cells span rows or leave places empty, and absolutely positioned replaced boxes with only a `bottom`.
+- **What is left becomes an error.** A `LayoutState` can be told to keep the first box that cannot be laid out instead of stopping (`setReportsUnsupportedBoxes()`). Layout then goes on with an empty geometry for it, and `layout()` drops the result and returns `LayoutError::Unsupported` with the element's name. Only `layout()` asks for this. In the engine a box without geometry stays a bug that stops at once, because going on would show a wrong page.
+- **Depth is a limit too.** Boxes nested so deep that the stack would run out are an error of the same kind.
+- **The order of the work was changed in two places that took twice as long for each level of nesting**: a table cell's content is laid out once, and the smallest and largest width of an inline-block or float is kept.
+- **A test lays out 3,000 documents made at random** (`crates/boxlayout/tests/any_document.rs`), in a process of its own so that a document that ends it is named.
+
+**Alternatives.** To catch the crash (a signal handler or a process of its own) leaves locks and memory in an unknown state. To check the document before layout and refuse what might fail would refuse most documents that work.
+
+## 2026-12-30: a program without a browser has a store for blobs that keeps no bytes (replaced-sizes)
+
+**Context.** The values of a form with an empty file input hold an empty `File`, and WebKit registers every `Blob` and `File` in the browser's blob store. A program made from the crates had no store, so submitting such a form, or making a `FormData` from it, ended the program (KI-102).
+
+**Decision.** The DOM's initializer in `domtree` installs a store. It keeps the size and the type of each blob, which the DOM itself reads, and drops the bytes: only something that loads a blob's URL would read them, and nothing here loads one. A host that wants the bytes installs its own store with `setBlobRegistryProvider()`, as the whole engine does.
+
+**Alternatives.** To stop a submission before the values are collected, when nothing can send them, would lose the `formdata` event, which a browser sends for every submission, and would not help `FormData`. A store that keeps the bytes would hold memory that no one can read.

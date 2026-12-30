@@ -95,7 +95,7 @@ It reports `LayoutError::Unsupported`, naming the element, for what needs anothe
 
 The crate loads no images itself, so an `<img>` has the size its style and attributes give it, unless the program that owns the document loads images, as a `Window` with the `Load` engine does. The viewport has no scrollbars and nothing is scrolled. Margen has no `<canvas>`, `<iframe>`, `<video>` or plugins; they show their fallback content.
 
-**`layout()` works today** for block containers with margin collapsing, inline content, floats, relative, absolute and fixed positioning, tables without captions, `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`. Anything else (flex, grid, columns, captions, inline tables, form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an inline box) is reported as `LayoutError::Unsupported`. Every call lays out the whole document.
+**`layout()` works today** for block containers with margin collapsing, inline content, floats, relative, absolute and fixed positioning, tables without captions, `<canvas>`, `<iframe>`, `<img>` with both sizes given, `display: none` and `display: contents`. Anything else (flex, grid, columns, captions, inline tables, form controls, sticky positioning, `content-visibility`, shadow trees, a block inside an inline box) is reported as `LayoutError::Unsupported`, and so are elements nested so deep that the stack would run out. No document ends the program: [tests/any_document.rs](tests/any_document.rs) lays out 3,000 made at random. Every call lays out the whole document.
 
 **Planned.** A viewport that scrolls, with scrollbars and scroll positions; and [`boxpaint`](../boxpaint/README.md) and the examples on `TreeLayout`, after which `layout()` can go.
 
@@ -171,6 +171,7 @@ Tests lay out parsed HTML with style sheets in an 800 x 600 viewport, with the b
 [tests/positioned.rs](tests/positioned.rs) (insets against a positioned ancestor, right and bottom, stretching between insets, auto margins, shrink-to-fit, percentages, the static position, the initial containing block, fixed boxes and transformed ancestors, nested positioned boxes),
 [tests/table.rs](tests/table.rs) (the cell grid, column widths from content, spacing and padding, centered tables, spans, header and footer groups, anonymous tables, missing cells, vertical alignment, `<col>` widths, and the errors),
 [tests/replaced.rs](tests/replaced.rs) (canvas sizes and ratio, iframes, images with both sizes),
+[tests/once_aborted.rs](tests/once_aborted.rs) (boxes that once ended the program in `layout()`),
 [tests/metrics.rs](tests/metrics.rs) (client rects of blocks and inline boxes, offset parents and offsets, `<body>` and table rules, fixed boxes, the root element's client and scroll sizes, scroll sizes with overflowing, clipped and positioned descendants, elements without a box),
 [tests/render_trees.rs](tests/render_trees.rs) (`TreeLayout` compared with the whole engine, first layouts and updates),
 [tests/composed_layout.rs](tests/composed_layout.rs) (size container queries, anchor positioning, updates of every kind compared with a new layout, and how much an update styles again) and

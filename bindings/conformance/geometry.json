@@ -344,6 +344,60 @@
       "height": 600,
       "elements": [],
       "error": { "selector": "p", "name": "NotSupportedError", "says": ["cannot lay this document out", "<section>", "content-visibility: auto"] }
+    },
+    {
+      "id": "embedded-content-is-300-by-150",
+      "html": "<!doctype html><style>body { margin: 0 } canvas, iframe, video, embed, object { display: block }</style><canvas></canvas><iframe></iframe><video></video><embed src=x><object data=x></object>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "canvas", "boundingClientRect": [0, 0, 300, 150], "clientRects": [[0, 0, 300, 150]], "offsetParent": "body", "offset": [0, 0, 300, 150], "client": [0, 0, 300, 150], "scroll": [0, 0, 300, 150] },
+        { "selector": "iframe", "boundingClientRect": [0, 150, 304, 154], "clientRects": [[0, 150, 304, 154]], "offsetParent": "body", "offset": [0, 150, 304, 154], "client": [2, 2, 300, 150], "scroll": [0, 0, 300, 150] },
+        { "selector": "video", "boundingClientRect": [0, 304, 300, 150], "clientRects": [[0, 304, 300, 150]], "offsetParent": "body", "offset": [0, 304, 300, 150], "client": [0, 0, 300, 150], "scroll": [0, 0, 300, 150] },
+        { "selector": "embed", "boundingClientRect": [0, 454, 300, 150], "clientRects": [[0, 454, 300, 150]], "offsetParent": "body", "offset": [0, 454, 300, 150], "client": [0, 0, 300, 150], "scroll": [0, 0, 300, 150] },
+        { "selector": "object", "boundingClientRect": [0, 604, 300, 150], "clientRects": [[0, 604, 300, 150]], "offsetParent": "body", "offset": [0, 604, 300, 150], "client": [0, 0, 300, 150], "scroll": [0, 0, 300, 150] }
+      ]
+    },
+    {
+      "id": "embedded-content-has-the-size-of-its-attributes",
+      "html": "<!doctype html><style>body { margin: 0 } canvas, iframe, video, embed, object { display: block }</style><canvas width=120 height=40></canvas><iframe width=50% height=30 frameborder=0></iframe><video width=160 height=90></video><embed src=x width=60 height=20><object data=x width=70 height=25 border=3></object>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "canvas", "boundingClientRect": [0, 0, 120, 40], "clientRects": [[0, 0, 120, 40]], "offsetParent": "body", "offset": [0, 0, 120, 40], "client": [0, 0, 120, 40], "scroll": [0, 0, 120, 40] },
+        { "selector": "iframe", "boundingClientRect": [0, 40, 400, 30], "clientRects": [[0, 40, 400, 30]], "offsetParent": "body", "offset": [0, 40, 400, 30], "client": [0, 0, 400, 30], "scroll": [0, 0, 400, 30] },
+        { "selector": "video", "boundingClientRect": [0, 70, 160, 90], "clientRects": [[0, 70, 160, 90]], "offsetParent": "body", "offset": [0, 70, 160, 90], "client": [0, 0, 160, 90], "scroll": [0, 0, 160, 90] },
+        { "selector": "embed", "boundingClientRect": [0, 160, 60, 20], "clientRects": [[0, 160, 60, 20]], "offsetParent": "body", "offset": [0, 160, 60, 20], "client": [0, 0, 60, 20], "scroll": [0, 0, 60, 20] },
+        { "selector": "object", "boundingClientRect": [0, 180, 76, 31], "clientRects": [[0, 180, 76, 31]], "offsetParent": "body", "offset": [0, 180, 76, 31], "client": [3, 3, 70, 25], "scroll": [0, 0, 70, 25] }
+      ]
+    },
+    {
+      "id": "embedded-content-keeps-its-ratio",
+      "html": "<!doctype html><style>body { margin: 0 } canvas, iframe, video, embed, object { display: block }</style><canvas width=100 height=50 style='width: 300px'></canvas><video width=160 height=90 style='width: 320px; height: auto'></video><video id=plain style='width: 100px'></video><iframe style='width: 600px; border: 0'></iframe><object data=x style='width: 100px; aspect-ratio: 4'></object>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "canvas", "boundingClientRect": [0, 0, 300, 150], "clientRects": [[0, 0, 300, 150]], "offsetParent": "body", "offset": [0, 0, 300, 150], "client": [0, 0, 300, 150], "scroll": [0, 0, 300, 150] },
+        { "selector": "video", "boundingClientRect": [0, 150, 320, 180], "clientRects": [[0, 150, 320, 180]], "offsetParent": "body", "offset": [0, 150, 320, 180], "client": [0, 0, 320, 180], "scroll": [0, 0, 320, 180] },
+        { "selector": "#plain", "boundingClientRect": [0, 330, 100, 50], "clientRects": [[0, 330, 100, 50]], "offsetParent": "body", "offset": [0, 330, 100, 50], "client": [0, 0, 100, 50], "scroll": [0, 0, 100, 50] },
+        { "selector": "iframe", "boundingClientRect": [0, 380, 600, 150], "clientRects": [[0, 380, 600, 150]], "offsetParent": "body", "offset": [0, 380, 600, 150], "client": [0, 0, 600, 150], "scroll": [0, 0, 600, 150] },
+        { "selector": "object", "boundingClientRect": [0, 530, 100, 25], "clientRects": [[0, 530, 100, 25]], "offsetParent": "body", "offset": [0, 530, 100, 25], "client": [0, 0, 100, 25], "scroll": [0, 0, 100, 25] }
+      ]
+    },
+    {
+      "id": "fallback-content-shows-only-in-an-object-without-data",
+      "html": "<!doctype html><style>body { margin: 0 } canvas, iframe, video, embed, object { display: block }</style><canvas width=10 height=10><div id=in-canvas></div></canvas><object id=empty><div id=shown style='height: 20px'></div></object><object id=full data=x height=30><div id=hidden></div></object><embed>",
+      "width": 800,
+      "height": 600,
+      "elements": [
+        { "selector": "canvas", "boundingClientRect": [0, 0, 10, 10], "clientRects": [[0, 0, 10, 10]], "offsetParent": "body", "offset": [0, 0, 10, 10], "client": [0, 0, 10, 10], "scroll": [0, 0, 10, 10] },
+        { "selector": "#in-canvas", "boundingClientRect": [0, 0, 0, 0], "clientRects": [], "offsetParent": null, "offset": [0, 0, 0, 0], "client": [0, 0, 0, 0], "scroll": [0, 0, 0, 0] },
+        { "selector": "#empty", "boundingClientRect": [0, 10, 800, 20], "clientRects": [[0, 10, 800, 20]], "offsetParent": "body", "offset": [0, 10, 800, 20], "client": [0, 0, 800, 20], "scroll": [0, 0, 800, 20] },
+        { "selector": "#shown", "boundingClientRect": [0, 10, 800, 20], "clientRects": [[0, 10, 800, 20]], "offsetParent": "body", "offset": [0, 10, 800, 20], "client": [0, 0, 800, 20], "scroll": [0, 0, 800, 20] },
+        { "selector": "#full", "boundingClientRect": [0, 30, 300, 30], "clientRects": [[0, 30, 300, 30]], "offsetParent": "body", "offset": [0, 30, 300, 30], "client": [0, 0, 300, 30], "scroll": [0, 0, 300, 30] },
+        { "selector": "#hidden", "boundingClientRect": [0, 0, 0, 0], "clientRects": [], "offsetParent": null, "offset": [0, 0, 0, 0], "client": [0, 0, 0, 0], "scroll": [0, 0, 0, 0] },
+        { "selector": "embed", "boundingClientRect": [0, 0, 0, 0], "clientRects": [], "offsetParent": null, "offset": [0, 0, 0, 0], "client": [0, 0, 0, 0], "scroll": [0, 0, 0, 0] }
+      ]
     }
   ]
 }

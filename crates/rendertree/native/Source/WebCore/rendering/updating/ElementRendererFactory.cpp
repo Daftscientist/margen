@@ -144,8 +144,11 @@ RenderPtr<RenderElement> createRendererForElement(Element& element, Style::Compu
 }
 
 // The generic case: Element's own renderer (what the removed Element::createElementRenderer virtual returned).
+// An element of this kind that calls itself replaced has content the engine does not draw, a canvas's for example: it gets a box of its size.
 RenderPtr<RenderElement> createRendererForGenericElement(Element& element, Style::ComputedStyle&& style, const RenderTreePosition&)
 {
+    if (element.isReplaced(&style))
+        return createRendererForUndrawnContent(element, WTF::move(style));
     return RenderElement::createFor(element, WTF::move(style));
 }
 
