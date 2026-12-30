@@ -154,8 +154,9 @@ template<typename Apply> void forEachDocumentOf(Document& windowDocument, Apply&
     std::ranges::sort(made, { }, &Made::version);
     apply(windowDocument);
     for (auto& [version, document] : made) {
-        if (document)
-            apply(*document);
+        // What `apply` drops may hold the last reference to the document.
+        if (RefPtr protectedDocument = document.get())
+            apply(*protectedDocument);
     }
 }
 
