@@ -30,6 +30,7 @@ The main exception is `content-visibility: auto`. It gives an `Err` that names t
 ## What is not there yet
 
 - Nothing scrolls. The scroll position is 0, and asking for another is an error.
+- `<canvas>`, `<iframe>` and `<video>` have no size of their own. Margen treats them as unknown elements.
 
 ## Without a window
 

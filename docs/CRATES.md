@@ -86,7 +86,7 @@ WebIDL (webkit/Source/WebCore/**/*.idl)
 C ABI (stable, handle-based)  ──►  Rust · C++ · Python · Bun · …
 ```
 
-Every interface has a page on [the docs site](https://daftscientist.github.io/margen/), for each supported language. It says on every member whether it works today: the `Window` with its `Style`, `Layout` and `Animations` engines does, the output functions do not yet. A `Window` does not lay out flexbox, grid or columns yet.
+Every interface has a page on [the docs site](https://daftscientist.github.io/margen/), for each supported language. It says on every member whether it works today: the `Window` with its `Style`, `Layout`, `Animations` and `Load` engines does, the output functions do not yet.
 
 The API in a binding comes from the crates you link, so a program that links only the DOM crates gets only the DOM API. The table is in order of priority: the first seven are essential, the next five recommended, and Canvas optional.
 

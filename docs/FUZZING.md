@@ -46,7 +46,7 @@ Two real bugs, both in Margen's own FFI shims and not in WebKit's code, found by
 
 ### What the run of every crate found (2026-12-22)
 
-Twenty of the 24 crates passed. The other four stopped at three defects, which nobody had seen because the job on GitHub skipped itself while it needed Depot credentials.
+Twenty of the 24 crates passed. The other four stopped at three defects, which nobody had seen because the job on GitHub skipped itself while it needed the credentials of a paid build service.
 
 1. **An uninitialised flag in the cache of text widths** (`boxlayout`'s tests; `TextMeasurementCache.h` in `fontcore`). `m_hasSeenIdeograph` has no initial value and is read before it is written, so with `text-spacing` or `text-autospace` it was up to the memory's old contents whether widths were cached. The result is slower or the same, not wrong. Fix: it starts as `false`.
 2. **A reference made from a null pointer** (`cssstyle`'s and `animtimeline`'s tests; `StyleBuilderState.h` in `cssstyle`). The initial value of an `@property` rule is parsed for no element, so there is no parent style, and the code that keeps a pointer to it went through a reference. Compilers in use give back the null pointer. Fix: the pointer is passed as a pointer.

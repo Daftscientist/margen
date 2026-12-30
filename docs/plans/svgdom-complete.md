@@ -157,4 +157,4 @@ The interfaces of SVG 2, from WebKit's `svg/` folder: all elements, their animat
 - `side` of `<textPath>`, and `SVGMatrix.multiply()` with any object that has the numbers of a matrix.
 - The items of a list stay the same objects when the attribute changes.
 
-What needs layout (`getBBox()`, `getCTM()`, the text metrics) is refused until the Window's Layout engine lays out SVG (`window-treelayout`). Hit tests of a path (`isPointInFill()`) need the drawing library. Not in the API, by decision: the clock of SMIL, `decode()`, and what SVG 2 removed (`SVGPathSeg`, `SVGViewSpec`, `SVGFontElement`, `SVGTRefElement`).
+What needs layout (`getBBox()`, `getCTM()`, the text metrics) answers in a `Window` with the `Layout` engine, which lays out SVG since 2026-12-30, and is refused without it. Hit tests of a path (`isPointInFill()`) need the drawing library. Not in the API, by decision: the clock of SMIL, `decode()`, and what SVG 2 removed (`SVGPathSeg`, `SVGViewSpec`, `SVGFontElement`, `SVGTRefElement`).

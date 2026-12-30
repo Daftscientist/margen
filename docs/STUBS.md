@@ -958,7 +958,7 @@ Scope that SVG leaves out. Nothing was stubbed to draw it. What works, and the s
 
 | What | Status |
 |---|---|
-| SVG through the `margen` crate's `Window` | SVG is laid out and painted in the whole-engine build only. A program built from the crates cannot draw it, as it cannot draw any page with WebKit's painters: `record` is not on the `Window`. Removed by the same step as for the rest of the page ([plans/paintcompose.md](plans/paintcompose.md), "Order from here"). |
+| SVG through the `margen` crate's `Window` | A `Window` with `Layout` lays SVG out (2026-12-30) and does not draw it. SVG is painted in the whole-engine build only: a program built from the crates cannot draw it, as it cannot draw any page with WebKit's painters: `record` is not on the `Window`. Removed by the same step as for the rest of the page ([plans/paintcompose.md](plans/paintcompose.md), "Order from here"). |
 | SMIL: `<animate>`, `<set>`, `<animateTransform>`, `<animateMotion>` | The elements parse and have their classes; their timeline does not start (`SMILTimeContainer`), so a drawing shows its state without the animation. By the scope decision "SMIL: no" ([PROJECT.md](PROJECT.md)). Removed only if the owner decides otherwise. |
 | `<tref>` before the text it refers to | Stays empty. WebKit updates it through DOM mutation events (`SVGTRefTargetEventListener`), which are off by default (`MutationEventsEnabled`), in WebKitGTK too. A `<tref>` after its text works. SVG 2 has no `<tref>`. Removed if the element gets another way to follow its text. |
 | The CSS property `d` | Off, as WebKit ships it (`CSSDPropertyEnabled`). The `d` attribute works. Removed if WebKit turns it on. |

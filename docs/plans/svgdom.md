@@ -6,6 +6,8 @@ This page is about SVG in Margen as a whole: the elements ([`svgdom`](../../crat
 
 ## Status 2026-12-22 (package svg-render): SVG is laid out and painted in the whole engine; not yet through the `margen` crate's `Window`
 
+Since 2026-12-30 a `Window` with the `Layout` engine lays SVG out, so `getBBox()`, `getCTM()` and the text measures answer there. Drawing from a `Window` is still to come.
+
 SVG draws in the whole-engine build, with WebKit's own SVG code: an `<svg>` in an HTML page, an SVG file opened as a document, and SVG as an image or a CSS background. It did so before this package, but nothing measured it. This package measured it, fixed what was wrong, and put SVG in the engine job.
 
 | Suite | Before | After |

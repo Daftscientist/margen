@@ -4,7 +4,7 @@ One plan per crate that is built or still to be built, written on 2026-12-16 and
 
 **Read the steps with the source flip in mind.** Several plans were written before 2026-12-16 and tell you to run `scripts/vendor-crates.sh`, `extract-native.py`, or to write `scripts/native/<crate>.sources` and `.flags`. Those tools are retired. Now a crate takes its files with `git mv` from `webkit/` or another crate into its own `native/Source/...` and lists its `.cpp` files in `native/sources.txt` (see [ARCHITECTURE.md](../ARCHITECTURE.md#how-code-reaches-a-crate)). The analysis in each plan (what to cut, in what order) still stands; only the mechanics changed.
 
-**Depot.** Builds ran on Depot, a paid service, when these plans were written, and some still name it. They run on GitHub's runners now ([BUILDING.md](../BUILDING.md)). The `.depot/` folder kept its name and holds the build images.
+**Depot.** Builds ran on Depot, a paid service, when these plans were written, and some still name it. They run on GitHub's runners now ([BUILDING.md](../BUILDING.md)). The `.depot/` folder they name is [`docker/`](../../docker/) now.
 
 Listed bottom to top, in the order of the [layer table](../ARCHITECTURE.md#layers).
 
@@ -21,7 +21,7 @@ Listed bottom to top, in the order of the [layer table](../ARCHITECTURE.md#layer
 | [`cssstyle`](cssstyle.md) | Exists; complete, [except what needs a laid-out page](cssstyle-complete.md). Selector matching, the cascade and computed style |
 | [`animtimeline`](animtimeline.md) | Exists (first part). CSS animations, transitions and the Web Animations timeline (optional) |
 | [`rendertree`](rendertree.md) | Exists. The tree of boxes built from DOM and style; built, walked and updated on its own |
-| [`boxlayout`](boxlayout.md) | Exists. Layout: block, inline, flex, grid, tables, columns, text lines. A `Window` does not use all of it yet |
+| [`boxlayout`](boxlayout.md) | Exists. Layout: block, inline, flex, grid, tables, columns, text lines. A `Window` with `Layout` runs it |
 | [`stylecompose`](stylecompose.md) | Exists. Keeps style and the box tree in step as the document changes |
 | [`paintcompose`](paintcompose.md) | Exists (owns the painters; built with the whole engine). Paints a laid-out document into a display list |
 | [`axtree`](axtree.md) | Exists. The accessibility tree, for a host's platform bridge (AT-SPI and so on; the bridges themselves are host adapters, not part of the crate) |
