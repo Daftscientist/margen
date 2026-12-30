@@ -85,7 +85,7 @@ fn a_copied_effect_follows_the_style_of_its_target() {
     let paused = |effect: &KeyframeEffect| {
         let animation = Animation::new(&web, Some(&**effect)).unwrap();
         animation.pause().unwrap();
-        animation.set_current_time(Some(500.0)).unwrap();
+        animation.set_current_time(Some(&500.0.into())).unwrap();
         animation
     };
     let original = paused(&source);
