@@ -11434,14 +11434,6 @@ public:
     std::optional<AnimationTimeline> get_timeline() const;
     // Animation.attribute AnimationTimeline? timeline; (setter)
     void set_timeline(const AnimationTimeline* value) const;
-    // Animation.attribute CSSNumberish? startTime; (getter)
-    std::optional<double> start_time() const;
-    // Animation.attribute CSSNumberish? startTime; (setter)
-    void set_start_time(std::optional<double> value) const;
-    // Animation.attribute CSSNumberish? currentTime; (getter)
-    std::optional<double> current_time() const;
-    // Animation.attribute CSSNumberish? currentTime; (setter)
-    void set_current_time(std::optional<double> value) const;
     // Animation.attribute double playbackRate; (getter)
     double playback_rate() const;
     // Animation.attribute double playbackRate; (setter)
@@ -11470,6 +11462,14 @@ public:
     void persist() const;
     // Animation.undefined commitStyles()
     void commit_styles() const;
+    // Animation.attribute (unrestricted double or DOMString)? startTime; (getter)
+    std::optional<F64orString> start_time() const;
+    // Animation.attribute (unrestricted double or DOMString)? startTime; (setter)
+    void set_start_time(const std::optional<F64orString>& value) const;
+    // Animation.attribute (unrestricted double or DOMString)? currentTime; (getter)
+    std::optional<F64orString> current_time() const;
+    // Animation.attribute (unrestricted double or DOMString)? currentTime; (setter)
+    void set_current_time(const std::optional<F64orString>& value) const;
     // Animation.constructor(optional AnimationEffect? effect = null)
     static Animation create(const Document& document, const AnimationEffect* effect);
     // Animation.constructor(optional AnimationEffect? effect = null)
@@ -11601,10 +11601,10 @@ public:
     static AnimationPlaybackEvent create(std::string_view type, const std::optional<AnimationPlaybackEventInit>& event_init_dict);
     // AnimationPlaybackEvent.constructor(DOMString type, optional AnimationPlaybackEventInit eventInitDict = {})
     static AnimationPlaybackEvent create(std::string_view type);
-    // AnimationPlaybackEvent.attribute CSSNumberish? currentTime; (getter)
-    std::optional<double> current_time() const;
-    // AnimationPlaybackEvent.attribute CSSNumberish? timelineTime; (getter)
-    std::optional<double> timeline_time() const;
+    // AnimationPlaybackEvent.attribute (unrestricted double or DOMString)? currentTime; (getter)
+    std::optional<F64orString> current_time() const;
+    // AnimationPlaybackEvent.attribute (unrestricted double or DOMString)? timelineTime; (getter)
+    std::optional<F64orString> timeline_time() const;
 
 protected:
     explicit AnimationPlaybackEvent(void* raw) noexcept
@@ -11657,10 +11657,10 @@ public:
     /* Identity: the same engine object (=== in JavaScript). */
     friend bool operator==(const AnimationTimeline& a, const AnimationTimeline& b) noexcept { return a.m_raw == b.m_raw; }
 
-    // AnimationTimeline.attribute CSSNumberish? currentTime; (getter)
-    std::optional<double> current_time() const;
-    // AnimationTimeline.attribute CSSNumberish? duration; (getter)
-    std::optional<double> duration() const;
+    // AnimationTimeline.attribute (unrestricted double or DOMString)? currentTime; (getter)
+    std::optional<F64orString> current_time() const;
+    // AnimationTimeline.attribute (unrestricted double or DOMString)? duration; (getter)
+    std::optional<F64orString> duration() const;
 
 protected:
     explicit AnimationTimeline(void* raw) noexcept
@@ -11857,6 +11857,10 @@ public:
     static ViewTimeline create(const Document& document);
     // ViewTimeline.attribute Element? subject; (getter)
     std::optional<Element> subject() const;
+    // ViewTimeline.attribute double? startOffset; (getter)
+    std::optional<double> start_offset() const;
+    // ViewTimeline.attribute double? endOffset; (getter)
+    std::optional<double> end_offset() const;
 
 protected:
     explicit ViewTimeline(void* raw) noexcept
@@ -12779,14 +12783,23 @@ struct AnimationEventInit {
     margen_animation_event_init to_c(detail::Arena& arena) const;
 };
 
+/* The union (unrestricted double or DOMString). */
+struct F64orString : std::variant<double, std::string> {
+    using Base = std::variant<double, std::string>;
+    using Base::Base;
+    margen_f64_or_string to_c(detail::Arena& arena) const;
+    static std::optional<F64orString> copy_result(const margen_f64_or_string_result& result);
+    static std::optional<F64orString> take_result(margen_f64_or_string_result result);
+};
+
 /* dictionary AnimationPlaybackEventInit. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
 struct AnimationPlaybackEventInit {
     bool bubbles = false;
     bool cancelable = false;
     bool composed = false;
     bool trusted = false;
-    std::optional<double> current_time {};
-    std::optional<double> timeline_time {};
+    std::optional<F64orString> current_time {};
+    std::optional<F64orString> timeline_time {};
 
     margen_animation_playback_event_init to_c(detail::Arena& arena) const;
 };
@@ -12840,15 +12853,6 @@ struct CheckVisibilityOptions {
     margen_check_visibility_options to_c(detail::Arena& arena) const;
 };
 
-/* The union (unrestricted double or DOMString). */
-struct F64orString : std::variant<double, std::string> {
-    using Base = std::variant<double, std::string>;
-    using Base::Base;
-    margen_f64_or_string to_c(detail::Arena& arena) const;
-    static std::optional<F64orString> copy_result(const margen_f64_or_string_result& result);
-    static std::optional<F64orString> take_result(margen_f64_or_string_result result);
-};
-
 /* dictionary ComputedEffectTiming. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
 struct ComputedEffectTiming {
     double delay = 0.0;
@@ -12859,11 +12863,11 @@ struct ComputedEffectTiming {
     std::optional<F64orString> duration {};
     PlaybackDirection direction = static_cast<PlaybackDirection>(MARGEN_PLAYBACK_DIRECTION_NORMAL);
     std::string easing = "linear";
-    std::optional<double> end_time {};
-    std::optional<double> active_duration {};
-    std::optional<double> local_time {};
     std::optional<double> progress {};
     std::optional<double> current_iteration {};
+    std::optional<F64orString> end_time {};
+    std::optional<F64orString> active_duration {};
+    std::optional<F64orString> local_time {};
     static ComputedEffectTiming copy_result(const margen_computed_effect_timing_result& result);
     static ComputedEffectTiming take_result(margen_computed_effect_timing_result result);
 };
@@ -12880,7 +12884,7 @@ struct KeyframeProperty {
 
 /* dictionary ComputedKeyframe. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
 struct ComputedKeyframe {
-    std::optional<double> offset {};
+    std::optional<F64orString> offset {};
     std::string easing = "linear";
     CompositeOperationOrAuto composite = static_cast<CompositeOperationOrAuto>(MARGEN_COMPOSITE_OPERATION_OR_AUTO_AUTO);
     std::optional<std::vector<KeyframeProperty>> properties {};
@@ -13070,7 +13074,7 @@ struct ImportNodeOptions {
 
 /* dictionary Keyframe. The member initializers are the IDL defaults; an empty std::optional is a member left out. */
 struct Keyframe {
-    std::optional<double> offset {};
+    std::optional<F64orString> offset {};
     std::string easing = "linear";
     CompositeOperationOrAuto composite = static_cast<CompositeOperationOrAuto>(MARGEN_COMPOSITE_OPERATION_OR_AUTO_AUTO);
     std::optional<std::vector<KeyframeProperty>> properties {};
@@ -15056,6 +15060,42 @@ inline margen_animation_event_init AnimationEventInit::to_c(detail::Arena& arena
     return out_;
 }
 
+inline margen_f64_or_string F64orString::to_c(detail::Arena& arena) const
+{
+    (void)arena;
+    margen_f64_or_string out_ {};
+    switch (index()) {
+    case 0:
+        out_.tag = MARGEN_F64_OR_STRING_F64;
+        out_.value.f64_value = std::get<0>(static_cast<const Base&>(*this));
+        break;
+    case 1:
+        out_.tag = MARGEN_F64_OR_STRING_STRING;
+        out_.value.string = detail::str(std::string_view(std::get<1>(static_cast<const Base&>(*this))));
+        break;
+    }
+    return out_;
+}
+
+inline std::optional<F64orString> F64orString::copy_result(const margen_f64_or_string_result& result)
+{
+    switch (result.tag) {
+    case MARGEN_F64_OR_STRING_F64:
+        return F64orString(std::in_place_index<0>, result.value.f64_value);
+    case MARGEN_F64_OR_STRING_STRING:
+        return F64orString(std::in_place_index<1>, std::string(detail::view(result.value.string)));
+    default:
+        return std::nullopt;
+    }
+}
+
+inline std::optional<F64orString> F64orString::take_result(margen_f64_or_string_result result)
+{
+    auto out_ = copy_result(result);
+    margen_f64_or_string_result_clear(&result);
+    return out_;
+}
+
 inline margen_animation_playback_event_init AnimationPlaybackEventInit::to_c(detail::Arena& arena) const
 {
     (void)arena;
@@ -15065,8 +15105,8 @@ inline margen_animation_playback_event_init AnimationPlaybackEventInit::to_c(det
     out_.cancelable = cancelable;
     out_.composed = composed;
     out_.trusted = trusted;
-    out_.current_time.has_value = current_time.has_value(); if (current_time) out_.current_time.value = *current_time;
-    out_.timeline_time.has_value = timeline_time.has_value(); if (timeline_time) out_.timeline_time.value = *timeline_time;
+    if (current_time) out_.current_time = arena.keep(current_time->to_c(arena));
+    if (timeline_time) out_.timeline_time = arena.keep(timeline_time->to_c(arena));
     return out_;
 }
 
@@ -15139,42 +15179,6 @@ inline margen_check_visibility_options CheckVisibilityOptions::to_c(detail::Aren
     return out_;
 }
 
-inline margen_f64_or_string F64orString::to_c(detail::Arena& arena) const
-{
-    (void)arena;
-    margen_f64_or_string out_ {};
-    switch (index()) {
-    case 0:
-        out_.tag = MARGEN_F64_OR_STRING_F64;
-        out_.value.f64_value = std::get<0>(static_cast<const Base&>(*this));
-        break;
-    case 1:
-        out_.tag = MARGEN_F64_OR_STRING_STRING;
-        out_.value.string = detail::str(std::string_view(std::get<1>(static_cast<const Base&>(*this))));
-        break;
-    }
-    return out_;
-}
-
-inline std::optional<F64orString> F64orString::copy_result(const margen_f64_or_string_result& result)
-{
-    switch (result.tag) {
-    case MARGEN_F64_OR_STRING_F64:
-        return F64orString(std::in_place_index<0>, result.value.f64_value);
-    case MARGEN_F64_OR_STRING_STRING:
-        return F64orString(std::in_place_index<1>, std::string(detail::view(result.value.string)));
-    default:
-        return std::nullopt;
-    }
-}
-
-inline std::optional<F64orString> F64orString::take_result(margen_f64_or_string_result result)
-{
-    auto out_ = copy_result(result);
-    margen_f64_or_string_result_clear(&result);
-    return out_;
-}
-
 inline ComputedEffectTiming ComputedEffectTiming::copy_result(const margen_computed_effect_timing_result& result)
 {
     ComputedEffectTiming out_;
@@ -15186,11 +15190,11 @@ inline ComputedEffectTiming ComputedEffectTiming::copy_result(const margen_compu
     out_.duration = F64orString::copy_result(result.duration);
     out_.direction = static_cast<PlaybackDirection>(result.direction);
     out_.easing = std::string(detail::view(result.easing));
-    if (result.end_time.has_value) out_.end_time = result.end_time.value;
-    if (result.active_duration.has_value) out_.active_duration = result.active_duration.value;
-    if (result.local_time.has_value) out_.local_time = result.local_time.value;
     if (result.progress.has_value) out_.progress = result.progress.value;
     if (result.current_iteration.has_value) out_.current_iteration = result.current_iteration.value;
+    out_.end_time = F64orString::copy_result(result.end_time);
+    out_.active_duration = F64orString::copy_result(result.active_duration);
+    out_.local_time = F64orString::copy_result(result.local_time);
     return out_;
 }
 
@@ -15229,7 +15233,7 @@ inline KeyframeProperty KeyframeProperty::take_result(margen_keyframe_property_r
 inline ComputedKeyframe ComputedKeyframe::copy_result(const margen_computed_keyframe_result& result)
 {
     ComputedKeyframe out_;
-    if (result.offset.has_value) out_.offset = result.offset.value;
+    out_.offset = F64orString::copy_result(result.offset);
     out_.easing = std::string(detail::view(result.easing));
     out_.composite = static_cast<CompositeOperationOrAuto>(result.composite);
     { std::vector<KeyframeProperty> items; for (std::size_t i = 0; i < result.properties.len; ++i) items.push_back(KeyframeProperty::copy_result(result.properties.items[i])); out_.properties = std::move(items); }
@@ -15467,7 +15471,7 @@ inline margen_keyframe Keyframe::to_c(detail::Arena& arena) const
     (void)arena;
     margen_keyframe out_;
     margen_keyframe_default(&out_);
-    out_.offset.has_value = offset.has_value(); if (offset) out_.offset.value = *offset;
+    if (offset) out_.offset = arena.keep(offset->to_c(arena));
     out_.easing = detail::str(std::string_view(easing));
     out_.composite = static_cast<margen_composite_operation_or_auto>(composite);
     if (properties) { std::vector<margen_keyframe_property> items; for (const auto& x : *properties) items.push_back(x.to_c(arena)); std::size_t size = items.size(); out_.properties = margen_keyframe_property_slice { detail::nonNull(arena.keepVector(std::move(items))), size }; }
@@ -28672,34 +28676,6 @@ inline void Animation::set_timeline(const AnimationTimeline* value) const
     detail::check(margen_animation_set_timeline(as_raw(), (value ? value->as_raw() : nullptr)));
 }
 
-inline std::optional<double> Animation::start_time() const
-{
-    margen_optional_f64 result_;
-    detail::check(margen_animation_start_time(as_raw(), &result_));
-    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
-}
-
-inline void Animation::set_start_time(std::optional<double> value) const
-{
-    margen_optional_f64 o1_ {};
-    if (value) { o1_.has_value = true; o1_.value = *value; }
-    detail::check(margen_animation_set_start_time(as_raw(), o1_));
-}
-
-inline std::optional<double> Animation::current_time() const
-{
-    margen_optional_f64 result_;
-    detail::check(margen_animation_current_time(as_raw(), &result_));
-    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
-}
-
-inline void Animation::set_current_time(std::optional<double> value) const
-{
-    margen_optional_f64 o1_ {};
-    if (value) { o1_.has_value = true; o1_.value = *value; }
-    detail::check(margen_animation_set_current_time(as_raw(), o1_));
-}
-
 inline double Animation::playback_rate() const
 {
     auto result_ = margen_animation_playback_rate(as_raw());
@@ -28774,6 +28750,34 @@ inline void Animation::persist() const
 inline void Animation::commit_styles() const
 {
     detail::check(margen_animation_commit_styles(as_raw()));
+}
+
+inline std::optional<F64orString> Animation::start_time() const
+{
+    auto result_ = margen_animation_start_time(as_raw());
+    return F64orString::take_result(result_);
+}
+
+inline void Animation::set_start_time(const std::optional<F64orString>& value) const
+{
+    detail::Arena arena_;
+    std::optional<margen_f64_or_string> u1_;
+    if (value) u1_ = value->to_c(arena_);
+    detail::check(margen_animation_set_start_time(as_raw(), (u1_ ? &*u1_ : nullptr)));
+}
+
+inline std::optional<F64orString> Animation::current_time() const
+{
+    auto result_ = margen_animation_current_time(as_raw());
+    return F64orString::take_result(result_);
+}
+
+inline void Animation::set_current_time(const std::optional<F64orString>& value) const
+{
+    detail::Arena arena_;
+    std::optional<margen_f64_or_string> u1_;
+    if (value) u1_ = value->to_c(arena_);
+    detail::check(margen_animation_set_current_time(as_raw(), (u1_ ? &*u1_ : nullptr)));
 }
 
 inline Animation Animation::create(const Document& document, const AnimationEffect* effect)
@@ -28898,32 +28902,28 @@ inline AnimationPlaybackEvent AnimationPlaybackEvent::create(std::string_view ty
     return create(type, std::nullopt);
 }
 
-inline std::optional<double> AnimationPlaybackEvent::current_time() const
+inline std::optional<F64orString> AnimationPlaybackEvent::current_time() const
 {
-    margen_optional_f64 result_;
-    detail::check(margen_animation_playback_event_current_time(as_raw(), &result_));
-    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
+    auto result_ = margen_animation_playback_event_current_time(as_raw());
+    return F64orString::take_result(result_);
 }
 
-inline std::optional<double> AnimationPlaybackEvent::timeline_time() const
+inline std::optional<F64orString> AnimationPlaybackEvent::timeline_time() const
 {
-    margen_optional_f64 result_;
-    detail::check(margen_animation_playback_event_timeline_time(as_raw(), &result_));
-    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
+    auto result_ = margen_animation_playback_event_timeline_time(as_raw());
+    return F64orString::take_result(result_);
 }
 
-inline std::optional<double> AnimationTimeline::current_time() const
+inline std::optional<F64orString> AnimationTimeline::current_time() const
 {
-    margen_optional_f64 result_;
-    detail::check(margen_animation_timeline_current_time(as_raw(), &result_));
-    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
+    auto result_ = margen_animation_timeline_current_time(as_raw());
+    return F64orString::take_result(result_);
 }
 
-inline std::optional<double> AnimationTimeline::duration() const
+inline std::optional<F64orString> AnimationTimeline::duration() const
 {
-    margen_optional_f64 result_;
-    detail::check(margen_animation_timeline_duration(as_raw(), &result_));
-    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
+    auto result_ = margen_animation_timeline_duration(as_raw());
+    return F64orString::take_result(result_);
 }
 
 inline std::string CSSAnimation::animation_name() const
@@ -29123,6 +29123,20 @@ inline std::optional<Element> ViewTimeline::subject() const
 {
     auto result_ = margen_view_timeline_subject(as_raw());
     return detail::ownedOrNull<Element>(result_);
+}
+
+inline std::optional<double> ViewTimeline::start_offset() const
+{
+    margen_optional_f64 result_;
+    detail::check(margen_view_timeline_start_offset(as_raw(), &result_));
+    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
+}
+
+inline std::optional<double> ViewTimeline::end_offset() const
+{
+    margen_optional_f64 result_;
+    detail::check(margen_view_timeline_end_offset(as_raw(), &result_));
+    return (result_.has_value ? std::optional<double>(result_.value) : std::nullopt);
 }
 
 inline DOMMatrixReadOnly DOMMatrixReadOnly::create(const Document& document, const std::optional<StringOrF64sequence>& init)

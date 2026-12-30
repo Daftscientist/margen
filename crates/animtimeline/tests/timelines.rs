@@ -262,6 +262,35 @@ fn a_range_takes_a_part_of_the_timeline() {
     assert_eq!(animation.range_start(), "cover 10px");
 }
 
+/// A keyframe can stand in a range of the timeline, as `entry 25%` in a `@keyframes` rule does.
+#[test]
+fn a_keyframe_stands_in_a_range_of_the_timeline() {
+    let _test = begin("a_keyframe_stands_in_a_range_of_the_timeline");
+    let (doc, timeline) = viewed("");
+    let (scroller, a) = (element(&doc, "#scroller"), element(&doc, "#a"));
+    set_scroll_container(&scroller, scrolled(0.0, 125.0));
+    let place = |range: &str, offset: f64| Keyframe { range: Some(range.to_string()), ..Keyframe::at(offset) };
+    // The box comes into view from 100 to 150 and leaves from 200 to 250. The order of the list means nothing for ranges.
+    let keyframes = [place("exit", 1.0).property("opacity", "0"), place("entry", 0.0).property("opacity", "0"), place("entry", 1.0).property("opacity", "1")];
+    let animation = animate(&a, &keyframes, &on(&timeline)).unwrap();
+    update(&doc, 0.0);
+    update(&doc, 16.0);
+    assert_eq!(value(&doc, "#a", "opacity"), "0.5");
+    set_scroll_container(&scroller, scrolled(0.0, 200.0));
+    update(&doc, 32.0);
+    assert_eq!(value(&doc, "#a", "opacity"), "0.5");
+    let read: Vec<_> = animation.keyframes().into_iter().map(|k| (k.range.unwrap_or_default(), k.offset, (k.computed_offset * 300.0).round())).collect();
+    let named = |range: &str, offset: f64, computed: f64| (range.to_string(), Some(offset), computed);
+    assert_eq!(read, [named("exit", 1.0, 300.0), named("entry", 0.0, 0.0), named("entry", 1.0, 100.0)]);
+
+    for (range, offset) in [("nonsense", 0.5), ("normal", 0.5), ("entry", f64::NAN), ("entry 5%, exit", 0.5)] {
+        assert_eq!(animation.set_keyframes(&[place(range, offset)]).unwrap_err().name(), "TypeError", "{range:?} {offset}");
+    }
+    // A range without an offset is no place, and the keyframe is spread as any other.
+    animation.set_keyframes(&[Keyframe { range: Some("entry".to_string()), ..Keyframe::new() }.property("opacity", "0.25")]).unwrap();
+    assert_eq!((animation.keyframes()[0].range.as_deref(), animation.keyframes()[0].offset), (None, None));
+}
+
 #[test]
 fn text_that_is_no_range_is_refused() {
     let _test = begin("text_that_is_no_range_is_refused");

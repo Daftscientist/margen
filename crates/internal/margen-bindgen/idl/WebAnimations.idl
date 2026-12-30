@@ -8,9 +8,10 @@
     required DOMString value;
 };
 
-// A keyframe of the web's list form, `{ offset: 0.5, easing: "ease-in", opacity: 0 }`, with the properties in a list.
+// A keyframe of the web's list form, `{ offset: 0.5, easing: "ease-in", opacity: 0 }`, with the properties in a list. The offset is
+// a number from 0 to 1, or a place in a range of a scroll-driven timeline: "entry 25%".
 [ImplementedAs=KeyframeEffect::HostKeyframe] dictionary Keyframe {
-    double? offset = null;
+    (unrestricted double or DOMString)? offset = null;
     DOMString easing = "linear";
     CompositeOperationOrAuto composite = "auto";
     sequence<KeyframeProperty> properties = [];
@@ -36,12 +37,46 @@ partial interface KeyframeEffect {
     [ImplementedBy=AnimationsForHosts] undefined setKeyframes(sequence<Keyframe> keyframes);
 };
 
+// A time is a number of milliseconds or, on a scroll-driven timeline, a percentage of it as CSS text: "25%". In JavaScript that is a
+// CSS Typed OM object, whose text is the same. A time can be given as text with a unit too: "1.5s".
+// (`unrestricted`, so that it is one type with the duration of an effect; the animation itself refuses a number that is not finite.)
+//
 // The timeline is the document's unless one is given; null is none, which is not the same.
 partial interface WebAnimation {
+    [ImplementedBy=AnimationsForHosts] attribute (unrestricted double or DOMString)? startTime;
+    [ImplementedBy=AnimationsForHosts] attribute (unrestricted double or DOMString)? currentTime;
+
     [CallWith=CurrentDocument] constructor(optional AnimationEffect? effect = null);
     [CallWith=CurrentDocument] constructor(AnimationEffect? effect, AnimationTimeline? timeline);
 
     // The part of a scroll-driven timeline the animation runs in, as CSS text: "normal", "entry 25%".
     [ImplementedBy=AnimationsForHosts] attribute DOMString rangeStart;
     [ImplementedBy=AnimationsForHosts] attribute DOMString rangeEnd;
+};
+
+partial interface AnimationTimeline {
+    readonly attribute (unrestricted double or DOMString)? currentTime;
+    readonly attribute (unrestricted double or DOMString)? duration;
+};
+
+partial interface AnimationPlaybackEvent {
+    readonly attribute (unrestricted double or DOMString)? currentTime;
+    readonly attribute (unrestricted double or DOMString)? timelineTime;
+};
+
+partial dictionary AnimationPlaybackEventInit {
+    (unrestricted double or DOMString)? currentTime = null;
+    (unrestricted double or DOMString)? timelineTime = null;
+};
+
+partial dictionary ComputedEffectTiming {
+    (unrestricted double or DOMString) endTime;
+    (unrestricted double or DOMString) activeDuration;
+    (unrestricted double or DOMString)? localTime = null;
+};
+
+// The scroll positions between which the subject is in view, in pixels.
+partial interface ViewTimeline {
+    [ImplementedBy=AnimationsForHosts] readonly attribute double? startOffset;
+    [ImplementedBy=AnimationsForHosts] readonly attribute double? endOffset;
 };

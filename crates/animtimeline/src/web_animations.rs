@@ -244,6 +244,9 @@ pub struct ComputedTiming {
 pub struct Keyframe {
     /// `0.0..=1.0`, in order along the list; `None` spreads the keyframe evenly between its neighbours.
     pub offset: Option<f64>,
+    /// The range of a scroll-driven timeline that `offset` is a part of, as `entry 25%` in a `@keyframes` rule is; `None` is the
+    /// whole animation. Any `offset` goes with a range, in any order; without one the range is not looked at.
+    pub range: Option<String>,
     /// The easing towards the next keyframe, as CSS text; `None` is `linear`.
     pub easing: Option<String>,
     /// `None` is `auto`: the effect's composite operation.
@@ -281,6 +284,8 @@ impl Keyframe {
 #[derive(Clone, Debug, PartialEq)]
 pub struct ComputedKeyframe {
     pub offset: Option<f64>,
+    /// The range of a scroll-driven timeline that `offset` is a part of.
+    pub range: Option<String>,
     pub computed_offset: f64,
     pub easing: String,
     pub composite: Option<Composite>,
@@ -363,6 +368,8 @@ impl KeyframeArrays {
             .map(|(keyframe, properties)| margen_animtimeline_keyframe {
                 has_offset: keyframe.offset.is_some() as c_int,
                 offset: keyframe.offset.unwrap_or(0.0),
+                range: keyframe.range.as_deref().unwrap_or("").as_ptr() as *const c_char,
+                range_len: keyframe.range.as_deref().unwrap_or("").len(),
                 easing: keyframe.easing.as_deref().unwrap_or("").as_ptr() as *const c_char,
                 easing_len: keyframe.easing.as_deref().unwrap_or("").len(),
                 composite: Composite::raw(keyframe.composite),
@@ -523,6 +530,7 @@ impl Animation {
                     properties.sort();
                     ComputedKeyframe {
                         offset: (raw.has_offset != 0).then_some(raw.offset),
+                        range: Some(take(raw.range, raw.range_len)).filter(|name| !name.is_empty()),
                         computed_offset: raw.computed_offset,
                         easing: take(raw.easing, raw.easing_len),
                         composite: Composite::from_raw(raw.composite),

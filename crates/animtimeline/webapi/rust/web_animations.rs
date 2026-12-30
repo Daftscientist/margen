@@ -264,8 +264,8 @@ pub mod ffi {
         pub cancelable: bool,
         pub composed: bool,
         pub trusted: bool,
-        pub current_time: margen_optional_f64,
-        pub timeline_time: margen_optional_f64,
+        pub current_time: *const margen_f64_or_string,
+        pub timeline_time: *const margen_f64_or_string,
     }
     extern "C" {
         pub fn margen_animation_playback_event_init_default(out: *mut margen_animation_playback_event_init);
@@ -292,7 +292,7 @@ pub mod ffi {
     #[derive(Clone, Copy)]
     pub struct margen_keyframe {
         pub struct_size: usize,
-        pub offset: margen_optional_f64,
+        pub offset: *const margen_f64_or_string,
         pub easing: margen_str,
         pub composite: margen_composite_operation_or_auto,
         pub properties: margen_keyframe_property_slice,
@@ -433,11 +433,11 @@ pub mod ffi {
         pub duration: margen_f64_or_string_result,
         pub direction: margen_playback_direction,
         pub easing: margen_string,
-        pub end_time: margen_optional_f64,
-        pub active_duration: margen_optional_f64,
-        pub local_time: margen_optional_f64,
         pub progress: margen_optional_f64,
         pub current_iteration: margen_optional_f64,
+        pub end_time: margen_f64_or_string_result,
+        pub active_duration: margen_f64_or_string_result,
+        pub local_time: margen_f64_or_string_result,
     }
     extern "C" {
         pub fn margen_computed_effect_timing_result_clear(value: *mut margen_computed_effect_timing_result);
@@ -445,7 +445,7 @@ pub mod ffi {
     #[repr(C)]
     #[derive(Clone, Copy)]
     pub struct margen_computed_keyframe_result {
-        pub offset: margen_optional_f64,
+        pub offset: margen_f64_or_string_result,
         pub easing: margen_string,
         pub composite: margen_composite_operation_or_auto,
         pub properties: margen_keyframe_property_array,
@@ -531,10 +531,6 @@ pub mod ffi {
         pub fn margen_animation_set_effect(self_: *mut margen_animation, value: *mut margen_animation_effect) -> margen_status;
         pub fn margen_animation_get_timeline(self_: *mut margen_animation) -> *mut margen_animation_timeline;
         pub fn margen_animation_set_timeline(self_: *mut margen_animation, value: *mut margen_animation_timeline) -> margen_status;
-        pub fn margen_animation_start_time(self_: *mut margen_animation, result: *mut margen_optional_f64) -> margen_status;
-        pub fn margen_animation_set_start_time(self_: *mut margen_animation, value: margen_optional_f64) -> margen_status;
-        pub fn margen_animation_current_time(self_: *mut margen_animation, result: *mut margen_optional_f64) -> margen_status;
-        pub fn margen_animation_set_current_time(self_: *mut margen_animation, value: margen_optional_f64) -> margen_status;
         pub fn margen_animation_playback_rate(self_: *mut margen_animation) -> f64;
         pub fn margen_animation_set_playback_rate(self_: *mut margen_animation, value: f64) -> margen_status;
         pub fn margen_animation_overall_progress(self_: *mut margen_animation, result: *mut margen_optional_f64) -> margen_status;
@@ -549,6 +545,10 @@ pub mod ffi {
         pub fn margen_animation_reverse(self_: *mut margen_animation) -> margen_status;
         pub fn margen_animation_persist(self_: *mut margen_animation) -> margen_status;
         pub fn margen_animation_commit_styles(self_: *mut margen_animation) -> margen_status;
+        pub fn margen_animation_start_time(self_: *mut margen_animation) -> margen_f64_or_string_result;
+        pub fn margen_animation_set_start_time(self_: *mut margen_animation, value: *const margen_f64_or_string) -> margen_status;
+        pub fn margen_animation_current_time(self_: *mut margen_animation) -> margen_f64_or_string_result;
+        pub fn margen_animation_set_current_time(self_: *mut margen_animation, value: *const margen_f64_or_string) -> margen_status;
         pub fn margen_animation_new(document: *mut margen_document, effect: *mut margen_animation_effect, result: *mut *mut margen_animation) -> margen_status;
         pub fn margen_animation_new_effect_timeline(document: *mut margen_document, effect: *mut margen_animation_effect, timeline: *mut margen_animation_timeline, result: *mut *mut margen_animation) -> margen_status;
         pub fn margen_animation_range_start(self_: *mut margen_animation) -> margen_string;
@@ -564,10 +564,10 @@ pub mod ffi {
         pub fn margen_animation_event_elapsed_time(self_: *mut margen_animation_event) -> f64;
         pub fn margen_animation_event_pseudo_element(self_: *mut margen_animation_event) -> margen_string;
         pub fn margen_animation_playback_event_new(type_: margen_str, event_init_dict: *const margen_animation_playback_event_init, result: *mut *mut margen_animation_playback_event) -> margen_status;
-        pub fn margen_animation_playback_event_current_time(self_: *mut margen_animation_playback_event, result: *mut margen_optional_f64) -> margen_status;
-        pub fn margen_animation_playback_event_timeline_time(self_: *mut margen_animation_playback_event, result: *mut margen_optional_f64) -> margen_status;
-        pub fn margen_animation_timeline_current_time(self_: *mut margen_animation_timeline, result: *mut margen_optional_f64) -> margen_status;
-        pub fn margen_animation_timeline_duration(self_: *mut margen_animation_timeline, result: *mut margen_optional_f64) -> margen_status;
+        pub fn margen_animation_playback_event_current_time(self_: *mut margen_animation_playback_event) -> margen_f64_or_string_result;
+        pub fn margen_animation_playback_event_timeline_time(self_: *mut margen_animation_playback_event) -> margen_f64_or_string_result;
+        pub fn margen_animation_timeline_current_time(self_: *mut margen_animation_timeline) -> margen_f64_or_string_result;
+        pub fn margen_animation_timeline_duration(self_: *mut margen_animation_timeline) -> margen_f64_or_string_result;
         pub fn margen_css_animation_animation_name(self_: *mut margen_css_animation) -> margen_string;
         pub fn margen_css_transition_transition_property(self_: *mut margen_css_transition) -> margen_string;
         pub fn margen_document_get_timeline(self_: *mut margen_document, result: *mut *mut margen_document_timeline) -> margen_status;
@@ -598,6 +598,8 @@ pub mod ffi {
         pub fn margen_transition_event_pseudo_element(self_: *mut margen_transition_event) -> margen_string;
         pub fn margen_view_timeline_new(document: *mut margen_document, options: *const margen_view_timeline_options, result: *mut *mut margen_view_timeline) -> margen_status;
         pub fn margen_view_timeline_subject(self_: *mut margen_view_timeline) -> *mut margen_element;
+        pub fn margen_view_timeline_start_offset(self_: *mut margen_view_timeline, result: *mut margen_optional_f64) -> margen_status;
+        pub fn margen_view_timeline_end_offset(self_: *mut margen_view_timeline, result: *mut margen_optional_f64) -> margen_status;
     }
 }
 
@@ -1909,9 +1911,9 @@ pub struct AnimationPlaybackEventInit {
     /// `trusted`
     pub trusted: bool,
     /// `currentTime`
-    pub current_time: Option<f64>,
+    pub current_time: Option<F64orString>,
     /// `timelineTime`
-    pub timeline_time: Option<f64>,
+    pub timeline_time: Option<F64orString>,
 }
 
 impl Default for AnimationPlaybackEventInit {
@@ -1939,8 +1941,8 @@ impl AnimationPlaybackEventInit {
             c.cancelable = self.cancelable;
             c.composed = self.composed;
             c.trusted = self.trusted;
-            c.current_time = match self.current_time { Some(v) => ffi::margen_optional_f64 { has_value: true, value: v }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } };
-            c.timeline_time = match self.timeline_time { Some(v) => ffi::margen_optional_f64 { has_value: true, value: v }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } };
+            if let Some(v) = &self.current_time { let u = v.to_c(arena); c.current_time = arena.keep(u); }
+            if let Some(v) = &self.timeline_time { let u = v.to_c(arena); c.timeline_time = arena.keep(u); }
             c
         }
     }
@@ -1965,16 +1967,16 @@ pub struct ComputedEffectTiming {
     pub direction: PlaybackDirection,
     /// `easing`
     pub easing: String,
-    /// `endTime`
-    pub end_time: Option<f64>,
-    /// `activeDuration`
-    pub active_duration: Option<f64>,
-    /// `localTime`
-    pub local_time: Option<f64>,
     /// `progress`
     pub progress: Option<f64>,
     /// `currentIteration`
     pub current_iteration: Option<f64>,
+    /// `endTime`
+    pub end_time: Option<F64orString>,
+    /// `activeDuration`
+    pub active_duration: Option<F64orString>,
+    /// `localTime`
+    pub local_time: Option<F64orString>,
 }
 
 impl Default for ComputedEffectTiming {
@@ -1988,11 +1990,11 @@ impl Default for ComputedEffectTiming {
             duration: None,
             direction: PlaybackDirection::Normal,
             easing: String::from("linear"),
+            progress: None,
+            current_iteration: None,
             end_time: None,
             active_duration: None,
             local_time: None,
-            progress: None,
-            current_iteration: None,
         }
     }
 }
@@ -2010,11 +2012,11 @@ impl ComputedEffectTiming {
         out.duration = F64orString::copy_result(&r.duration);
         out.direction = PlaybackDirection::from_c(r.direction);
         out.easing = borrowed_str(ffi_runtime::margen_str { data: r.easing.data, len: r.easing.len }).unwrap_or_default();
-        out.end_time = if r.end_time.has_value { Some(r.end_time.value) } else { None };
-        out.active_duration = if r.active_duration.has_value { Some(r.active_duration.value) } else { None };
-        out.local_time = if r.local_time.has_value { Some(r.local_time.value) } else { None };
         out.progress = if r.progress.has_value { Some(r.progress.value) } else { None };
         out.current_iteration = if r.current_iteration.has_value { Some(r.current_iteration.value) } else { None };
+        out.end_time = F64orString::copy_result(&r.end_time);
+        out.active_duration = F64orString::copy_result(&r.active_duration);
+        out.local_time = F64orString::copy_result(&r.local_time);
         out
     }
 
@@ -2030,7 +2032,7 @@ impl ComputedEffectTiming {
 #[derive(Clone)]
 pub struct ComputedKeyframe {
     /// `offset`
-    pub offset: Option<f64>,
+    pub offset: Option<F64orString>,
     /// `easing`
     pub easing: String,
     /// `composite`
@@ -2058,7 +2060,7 @@ impl ComputedKeyframe {
     /// Copies a returned dictionary.
     pub unsafe fn copy_result(r: &ffi::margen_computed_keyframe_result) -> Self {
         let mut out = Self::default();
-        out.offset = if r.offset.has_value { Some(r.offset.value) } else { None };
+        out.offset = F64orString::copy_result(&r.offset);
         out.easing = borrowed_str(ffi_runtime::margen_str { data: r.easing.data, len: r.easing.len }).unwrap_or_default();
         out.composite = CompositeOperationOrAuto::from_c(r.composite);
         out.properties = Some((0..r.properties.len).map(|i| KeyframeProperty::copy_result(&*r.properties.items.add(i))).collect());
@@ -2196,7 +2198,7 @@ impl GetAnimationsOptions {
 #[derive(Clone)]
 pub struct Keyframe {
     /// `offset`
-    pub offset: Option<f64>,
+    pub offset: Option<F64orString>,
     /// `easing`
     pub easing: String,
     /// `composite`
@@ -2224,7 +2226,7 @@ impl Keyframe {
             let mut c = core::mem::MaybeUninit::<ffi::margen_keyframe>::uninit();
             ffi::margen_keyframe_default(c.as_mut_ptr());
             let mut c = c.assume_init();
-            c.offset = match self.offset { Some(v) => ffi::margen_optional_f64 { has_value: true, value: v }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } };
+            if let Some(v) = &self.offset { let u = v.to_c(arena); c.offset = arena.keep(u); }
             c.easing = str_arg(&self.easing);
             c.composite = self.composite.to_c();
             if let Some(v) = &self.properties { let items: Vec<_> = v.iter().map(|x| x.to_c(arena)).collect(); let (p, l) = arena.keep_vec(items); c.properties = ffi::margen_keyframe_property_slice { items: p, len: l }; }
@@ -2697,42 +2699,6 @@ impl Animation {
         }
     }
 
-    /// `Animation.attribute CSSNumberish? startTime; (getter)`
-    pub fn start_time(&self) -> Result<Option<f64>, DomException> {
-        unsafe {
-            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
-            check(ffi::margen_animation_start_time(self.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(if result.has_value { Some(result.value) } else { None })
-        }
-    }
-
-    /// `Animation.attribute CSSNumberish? startTime; (setter)`
-    pub fn set_start_time(&self, value: Option<f64>) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_animation_set_start_time(self.as_raw(), match value { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }))?;
-            Ok(())
-        }
-    }
-
-    /// `Animation.attribute CSSNumberish? currentTime; (getter)`
-    pub fn current_time(&self) -> Result<Option<f64>, DomException> {
-        unsafe {
-            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
-            check(ffi::margen_animation_current_time(self.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(if result.has_value { Some(result.value) } else { None })
-        }
-    }
-
-    /// `Animation.attribute CSSNumberish? currentTime; (setter)`
-    pub fn set_current_time(&self, value: Option<f64>) -> Result<(), DomException> {
-        unsafe {
-            check(ffi::margen_animation_set_current_time(self.as_raw(), match value { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }))?;
-            Ok(())
-        }
-    }
-
     /// `Animation.attribute double playbackRate; (getter)`
     pub fn playback_rate(&self) -> f64 {
         unsafe {
@@ -2843,6 +2809,42 @@ impl Animation {
     pub fn commit_styles(&self) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_animation_commit_styles(self.as_raw()))?;
+            Ok(())
+        }
+    }
+
+    /// `Animation.attribute (unrestricted double or DOMString)? startTime; (getter)`
+    pub fn start_time(&self) -> Option<F64orString> {
+        unsafe {
+            let result = ffi::margen_animation_start_time(self.as_raw());
+            F64orString::take_result(result)
+        }
+    }
+
+    /// `Animation.attribute (unrestricted double or DOMString)? startTime; (setter)`
+    pub fn set_start_time(&self, value: Option<&F64orString>) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let u1 = value.map(|u| u.to_c(&mut arena));
+            check(ffi::margen_animation_set_start_time(self.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
+            Ok(())
+        }
+    }
+
+    /// `Animation.attribute (unrestricted double or DOMString)? currentTime; (getter)`
+    pub fn current_time(&self) -> Option<F64orString> {
+        unsafe {
+            let result = ffi::margen_animation_current_time(self.as_raw());
+            F64orString::take_result(result)
+        }
+    }
+
+    /// `Animation.attribute (unrestricted double or DOMString)? currentTime; (setter)`
+    pub fn set_current_time(&self, value: Option<&F64orString>) -> Result<(), DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let u1 = value.map(|u| u.to_c(&mut arena));
+            check(ffi::margen_animation_set_current_time(self.as_raw(), u1.as_ref().map_or(core::ptr::null(), |p| p as *const _)))?;
             Ok(())
         }
     }
@@ -2994,46 +2996,38 @@ impl AnimationPlaybackEvent {
         }
     }
 
-    /// `AnimationPlaybackEvent.attribute CSSNumberish? currentTime; (getter)`
-    pub fn current_time(&self) -> Result<Option<f64>, DomException> {
+    /// `AnimationPlaybackEvent.attribute (unrestricted double or DOMString)? currentTime; (getter)`
+    pub fn current_time(&self) -> Option<F64orString> {
         unsafe {
-            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
-            check(ffi::margen_animation_playback_event_current_time(self.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(if result.has_value { Some(result.value) } else { None })
+            let result = ffi::margen_animation_playback_event_current_time(self.as_raw());
+            F64orString::take_result(result)
         }
     }
 
-    /// `AnimationPlaybackEvent.attribute CSSNumberish? timelineTime; (getter)`
-    pub fn timeline_time(&self) -> Result<Option<f64>, DomException> {
+    /// `AnimationPlaybackEvent.attribute (unrestricted double or DOMString)? timelineTime; (getter)`
+    pub fn timeline_time(&self) -> Option<F64orString> {
         unsafe {
-            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
-            check(ffi::margen_animation_playback_event_timeline_time(self.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(if result.has_value { Some(result.value) } else { None })
+            let result = ffi::margen_animation_playback_event_timeline_time(self.as_raw());
+            F64orString::take_result(result)
         }
     }
 
 }
 
 impl AnimationTimeline {
-    /// `AnimationTimeline.attribute CSSNumberish? currentTime; (getter)`
-    pub fn current_time(&self) -> Result<Option<f64>, DomException> {
+    /// `AnimationTimeline.attribute (unrestricted double or DOMString)? currentTime; (getter)`
+    pub fn current_time(&self) -> Option<F64orString> {
         unsafe {
-            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
-            check(ffi::margen_animation_timeline_current_time(self.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(if result.has_value { Some(result.value) } else { None })
+            let result = ffi::margen_animation_timeline_current_time(self.as_raw());
+            F64orString::take_result(result)
         }
     }
 
-    /// `AnimationTimeline.attribute CSSNumberish? duration; (getter)`
-    pub fn duration(&self) -> Result<Option<f64>, DomException> {
+    /// `AnimationTimeline.attribute (unrestricted double or DOMString)? duration; (getter)`
+    pub fn duration(&self) -> Option<F64orString> {
         unsafe {
-            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
-            check(ffi::margen_animation_timeline_duration(self.as_raw(), result.as_mut_ptr()))?;
-            let result = result.assume_init();
-            Ok(if result.has_value { Some(result.value) } else { None })
+            let result = ffi::margen_animation_timeline_duration(self.as_raw());
+            F64orString::take_result(result)
         }
     }
 
@@ -3371,6 +3365,26 @@ impl ViewTimeline {
         unsafe {
             let result = ffi::margen_view_timeline_subject(self.as_raw());
             Element::from_owned(result)
+        }
+    }
+
+    /// `ViewTimeline.attribute double? startOffset; (getter)`
+    pub fn start_offset(&self) -> Result<Option<f64>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
+            check(ffi::margen_view_timeline_start_offset(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(if result.has_value { Some(result.value) } else { None })
+        }
+    }
+
+    /// `ViewTimeline.attribute double? endOffset; (getter)`
+    pub fn end_offset(&self) -> Result<Option<f64>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
+            check(ffi::margen_view_timeline_end_offset(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(if result.has_value { Some(result.value) } else { None })
         }
     }
 

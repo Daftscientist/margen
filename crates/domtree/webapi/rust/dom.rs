@@ -3555,11 +3555,29 @@ impl AddEventListenerOptionsOrBool {
 }
 
 /// The union `(boolean or unrestricted double or DOMString)`.
-#[derive(Clone)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum BoolOrF64orString {
     Bool(bool),
     F64(f64),
     String(String),
+}
+
+impl From<bool> for BoolOrF64orString {
+    fn from(value: bool) -> Self {
+        BoolOrF64orString::Bool(value)
+    }
+}
+
+impl From<f64> for BoolOrF64orString {
+    fn from(value: f64) -> Self {
+        BoolOrF64orString::F64(value)
+    }
+}
+
+impl From<&str> for BoolOrF64orString {
+    fn from(value: &str) -> Self {
+        BoolOrF64orString::String(value.into())
+    }
 }
 
 impl BoolOrF64orString {
@@ -3682,10 +3700,22 @@ impl F64orF64sequence {
 }
 
 /// The union `(unrestricted double or DOMString)`.
-#[derive(Clone)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum F64orString {
     F64(f64),
     String(String),
+}
+
+impl From<f64> for F64orString {
+    fn from(value: f64) -> Self {
+        F64orString::F64(value)
+    }
+}
+
+impl From<&str> for F64orString {
+    fn from(value: &str) -> Self {
+        F64orString::String(value.into())
+    }
 }
 
 impl F64orString {

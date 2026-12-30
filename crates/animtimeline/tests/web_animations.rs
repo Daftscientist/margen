@@ -317,7 +317,7 @@ fn the_c_abi_refuses_enumeration_values_that_are_not_members() {
             easing: core::ptr::null(),
             easing_len: 0,
         };
-        let keyframe = |composite: i32| margen_animtimeline_keyframe { has_offset: 0, offset: 0.0, easing: core::ptr::null(), easing_len: 0, composite, properties: core::ptr::null(), property_count: 0 };
+        let keyframe = |composite: i32| margen_animtimeline_keyframe { has_offset: 0, offset: 0.0, range: core::ptr::null(), range_len: 0, easing: core::ptr::null(), easing_len: 0, composite, properties: core::ptr::null(), property_count: 0 };
         // element.animate() with one keyframe; the animation it makes is kept in `made` while there is one.
         let mut made: *mut margen_animtimeline_animation = core::ptr::null_mut();
         let mut animate = |timing: margen_animtimeline_timing, keyframe_composite: i32, effect_composite: i32| {

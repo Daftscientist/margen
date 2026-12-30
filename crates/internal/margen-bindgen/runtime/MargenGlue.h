@@ -286,9 +286,9 @@ template<typename... T> struct IsVariant<WTF::Variant<T...>> : std::true_type { 
 template<typename T> struct IsVector : std::false_type { };
 template<typename T, size_t N, typename O, size_t M, typename A> struct IsVector<WTF::Vector<T, N, O, M, A>> : std::true_type { };
 
-// Some WebCore classes stand for a WebIDL value of another C++ type and convert to it the way WebKit's JavaScript bindings
-// rely on (WebAnimationTime is a CSSNumberish). A group's hand-written glue specialises IDLForm for them, with
-// `using Type = ...;`, and the conversions to C go through that type.
+// Some WebCore classes stand for a WebIDL value of another C++ type (WebAnimationTime is a number or a text). A group's
+// hand-written glue specialises IDLForm for them, with `using Type = ...;` and the two conversions `static Type from(const T&)` and
+// `static T to(Type&&)`. The conversions to and from C go through that type.
 template<typename T> struct IDLForm { };
 template<typename T> concept HasIDLForm = requires { typename IDLForm<std::remove_cvref_t<T>>::Type; };
 
@@ -300,7 +300,7 @@ template<typename T> concept HasIDLForm = requires { typename IDLForm<std::remov
         { \
             using X = std::remove_cvref_t<T>; \
             if constexpr (HasIDLForm<X>) \
-                return from(static_cast<typename IDLForm<X>::Type>(v)); \
+                return from(IDLForm<X>::from(v)); \
             else if constexpr (IsVariant<X>::value) { \
                 return WTF::visit([](const auto& item) -> CType { \
                     if constexpr (Arithmetic<decltype(item)>) \
@@ -568,12 +568,12 @@ template<typename To, typename From> To convertTo(From&& value)
         else if constexpr (IsStdOptional<To>::value)
             return To { convertTo<typename To::value_type>(std::forward<From>(value)) };
         else
-            return To(convertTo<typename IDLForm<To>::Type>(std::forward<From>(value)));
+            return IDLForm<To>::to(convertTo<typename IDLForm<To>::Type>(std::forward<From>(value)));
     }
     else if constexpr (std::is_constructible_v<To, From&&>)
         return To(std::forward<From>(value));
     else if constexpr (HasIDLForm<To>)
-        return To(convertTo<typename IDLForm<To>::Type>(std::forward<From>(value)));
+        return IDLForm<To>::to(convertTo<typename IDLForm<To>::Type>(std::forward<From>(value)));
     else if constexpr (IsVariant<To>::value)
         return convertToVariant<To>(std::forward<From>(value), static_cast<const To*>(nullptr));
     else

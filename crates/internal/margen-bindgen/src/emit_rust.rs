@@ -784,7 +784,10 @@ fn emit_dict(o: &mut String, m: &Model, d: &str, input: bool, output: bool) {
 fn emit_union(o: &mut String, m: &Model, u: &Union, input: bool, output: bool) {
     let _ = m;
     let name = union_rust(u);
-    let _ = writeln!(o, "/// The union `{}`.\n#[derive(Clone)]\npub enum {name} {{", Ty::Union(u.clone()));
+    // A union of numbers and text is a plain value: it can be compared and printed, and made from what it holds.
+    let is_value = u.members.iter().all(|mbr| matches!(mbr, Ty::Bool | Ty::Int(_) | Ty::Float { .. } | Ty::Str { .. }));
+    let derives = if is_value { "Clone, Debug, PartialEq" } else { "Clone" };
+    let _ = writeln!(o, "/// The union `{}`.\n#[derive({derives})]\npub enum {name} {{", Ty::Union(u.clone()));
     for mbr in &u.members {
         let t = match mbr {
             Ty::Sequence(e) => format!("Vec<{}>", owned_elem(e)),
@@ -795,7 +798,15 @@ fn emit_union(o: &mut String, m: &Model, u: &Union, input: bool, output: bool) {
         };
         let _ = writeln!(o, "    {}({t}),", variant_name(mbr));
     }
-    let _ = writeln!(o, "}}\n\nimpl {name} {{");
+    let _ = writeln!(o, "}}\n");
+    if is_value {
+        for mbr in &u.members {
+            let variant = variant_name(mbr);
+            let (from, make) = if let Ty::Str { .. } = mbr { ("&str".to_string(), "value.into()") } else { (scalar_rust(mbr), "value") };
+            let _ = writeln!(o, "impl From<{from}> for {name} {{\n    fn from(value: {from}) -> Self {{\n        {name}::{variant}({make})\n    }}\n}}\n");
+        }
+    }
+    let _ = writeln!(o, "impl {name} {{");
     if input {
         let c = abi::union_c(u);
         let _ = writeln!(o, "    /// The C form, borrowing from `self`; nested values are kept in `arena`.\n    pub fn to_c(&self, arena: &mut Arena) -> ffi::{c} {{\n        let _ = &arena;\n        match self {{");

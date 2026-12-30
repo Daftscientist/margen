@@ -61,8 +61,8 @@ class AnimationPlaybackEventInit(TypedDict, total=False):
     cancelable: bool
     composed: bool
     trusted: bool
-    current_time: float | None
-    timeline_time: float | None
+    current_time: float | str | None
+    timeline_time: float | str | None
 
 class AriaNotifyOptions(TypedDict, total=False):
     """`dictionary AriaNotifyOptions`: a dict with these keys. A key left out takes its default."""
@@ -101,11 +101,11 @@ class ComputedEffectTiming(TypedDict, total=False):
     duration: float | str
     direction: PlaybackDirection
     easing: str
-    end_time: float
-    active_duration: float
-    local_time: float | None
     progress: float | None
     current_iteration: float | None
+    end_time: float | str
+    active_duration: float | str
+    local_time: float | str | None
 
 class DOMCSSCustomPropertyDescriptor(TypedDict, total=False):
     """`dictionary DOMCSSCustomPropertyDescriptor`: a dict with these keys. A key left out takes its default."""
@@ -7668,16 +7668,6 @@ class Animation(EventTarget):
     @timeline.setter
     def timeline(self, value: AnimationTimeline | None) -> None: ...
     @property
-    def start_time(self) -> float | None:
-        """`attribute CSSNumberish? startTime; (getter)`"""
-    @start_time.setter
-    def start_time(self, value: float | None) -> None: ...
-    @property
-    def current_time(self) -> float | None:
-        """`attribute CSSNumberish? currentTime; (getter)`"""
-    @current_time.setter
-    def current_time(self, value: float | None) -> None: ...
-    @property
     def playback_rate(self) -> float:
         """`attribute double playbackRate; (getter)`"""
     @playback_rate.setter
@@ -7718,6 +7708,16 @@ class Animation(EventTarget):
     def commit_styles(self) -> None:
         """`undefined commitStyles()`"""
     async def commit_styles_async(self) -> None: ...
+    @property
+    def start_time(self) -> float | str | None:
+        """`attribute (unrestricted double or DOMString)? startTime; (getter)`"""
+    @start_time.setter
+    def start_time(self, value: float | str | None) -> None: ...
+    @property
+    def current_time(self) -> float | str | None:
+        """`attribute (unrestricted double or DOMString)? currentTime; (getter)`"""
+    @current_time.setter
+    def current_time(self, value: float | str | None) -> None: ...
     @overload
     def __init__(self, document: Document, effect: AnimationEffect | None = None) -> None:
         """`constructor(optional AnimationEffect? effect = null)`"""
@@ -7772,23 +7772,23 @@ class AnimationPlaybackEvent(Event):
     @classmethod
     def downcast(cls, object: Event) -> Self | None:
         """`object` as this interface, or None if it is not one."""
-    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, current_time: float | None = None, timeline_time: float | None = None) -> None:
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, current_time: float | str | None = None, timeline_time: float | str | None = None) -> None:
         """`constructor(DOMString type, optional AnimationPlaybackEventInit eventInitDict = {})`"""
     @property
-    def current_time(self) -> float | None:
-        """`attribute CSSNumberish? currentTime; (getter)`"""
+    def current_time(self) -> float | str | None:
+        """`attribute (unrestricted double or DOMString)? currentTime; (getter)`"""
     @property
-    def timeline_time(self) -> float | None:
-        """`attribute CSSNumberish? timelineTime; (getter)`"""
+    def timeline_time(self) -> float | str | None:
+        """`attribute (unrestricted double or DOMString)? timelineTime; (getter)`"""
 
 class AnimationTimeline:
     """`AnimationTimeline`"""
     @property
-    def current_time(self) -> float | None:
-        """`attribute CSSNumberish? currentTime; (getter)`"""
+    def current_time(self) -> float | str | None:
+        """`attribute (unrestricted double or DOMString)? currentTime; (getter)`"""
     @property
-    def duration(self) -> float | None:
-        """`attribute CSSNumberish? duration; (getter)`"""
+    def duration(self) -> float | str | None:
+        """`attribute (unrestricted double or DOMString)? duration; (getter)`"""
 
 class CSSAnimation(Animation):
     """`CSSAnimation`"""
@@ -7898,6 +7898,12 @@ class ViewTimeline(ScrollTimeline):
     @property
     def subject(self) -> Element | None:
         """`attribute Element? subject; (getter)`"""
+    @property
+    def start_offset(self) -> float | None:
+        """`attribute double? startOffset; (getter)`"""
+    @property
+    def end_offset(self) -> float | None:
+        """`attribute double? endOffset; (getter)`"""
 
 class CaretPosition:
     """`CaretPosition`"""

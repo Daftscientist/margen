@@ -541,7 +541,6 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
     };
     let call = match &f.result_field {
         Some(field) => format!("{call}.{field}"),
-        None if f.is_number() => format!("asNumber({call})"),
         None => call,
     };
     if let Some(i) = f.return_value_arg {
@@ -898,7 +897,7 @@ fn member_test(m: &Model, t: &Ty) -> String {
 fn emit_union_out(o: &mut String, m: &Model, u: &types::Union) {
     let r = abi::union_result(u);
     let up = u.name.to_uppercase();
-    let _ = writeln!(o, "template<> struct Out<{r}> {{\n    template<typename V> static {r} from(const V& value)\n    {{\n        {r} result {{ }};\n        result.tag = MARGEN_{up}_NONE;\n        if constexpr (IsStdOptional<V>::value) {{\n            if (!value)\n                return result;\n            return from(*value);\n        }} else if constexpr (HasIDLForm<V>)\n            return from(static_cast<typename IDLForm<V>::Type>(value));\n        else {{\n            WTF::visit([&](const auto& item) {{\n                using X = std::remove_cvref_t<decltype(item)>;");
+    let _ = writeln!(o, "template<> struct Out<{r}> {{\n    template<typename V> static {r} from(const V& value)\n    {{\n        {r} result {{ }};\n        result.tag = MARGEN_{up}_NONE;\n        if constexpr (IsStdOptional<V>::value) {{\n            if (!value)\n                return result;\n            return from(*value);\n        }} else if constexpr (HasIDLForm<V>)\n            return from(IDLForm<V>::from(value));\n        else {{\n            WTF::visit([&](const auto& item) {{\n                using X = std::remove_cvref_t<decltype(item)>;");
     let mut first = true;
     for mbr in &u.members {
         let kw = if first { "if constexpr" } else { "else if constexpr" };

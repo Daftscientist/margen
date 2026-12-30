@@ -452,8 +452,10 @@ fn margen_idl_replaces_the_members_webkit_writes_for_javascript() {
         "margen_status margen_keyframe_effect_get_keyframes(margen_keyframe_effect* self, margen_computed_keyframe_array* result);",
         // `timeline: null` is no timeline, and leaving it out is the document's.
         "bool has_timeline;",
-        // A time is a number of milliseconds or none, written through a pointer.
-        "margen_status margen_animation_current_time(margen_animation* self, margen_optional_f64* result);",
+        // A time is a number of milliseconds, the text of a percentage, or none.
+        "margen_f64_or_string_result margen_animation_current_time(margen_animation* self);",
+        "margen_status margen_animation_set_current_time(margen_animation* self, const margen_f64_or_string* value);",
+        // A number or none is written through a pointer.
         "margen_status margen_animation_overall_progress(margen_animation* self, margen_optional_f64* result);",
     ] {
         assert!(header.contains(wanted), "{wanted}\n{header}");

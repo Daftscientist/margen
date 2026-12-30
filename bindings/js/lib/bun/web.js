@@ -59,8 +59,8 @@ const ANIMATION_PLAYBACK_EVENT_INIT = new rt.Dictionary(_c, "AnimationPlaybackEv
   cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
   composed: { member: "composed", convert: (x) => Boolean(x) },
   trusted: { member: "trusted", convert: (x) => Boolean(x) },
-  currentTime: { member: "current_time", convert: (x) => rt.optionalF64(x ?? undefined) },
-  timelineTime: { member: "timeline_time", convert: (x) => rt.optionalF64(x ?? undefined) },
+  currentTime: { member: "current_time", convert: (x) => F64_OR_STRING.optional(x) },
+  timelineTime: { member: "timeline_time", convert: (x) => F64_OR_STRING.optional(x) },
 });
 const ARIA_NOTIFY_OPTIONS = new rt.Dictionary(_c, "AriaNotifyOptions", "margen_aria_notify_options", {
   priority: { member: "priority", convert: (x) => ARIA_NOTIFICATION_PRIORITY.arg(x) },
@@ -186,7 +186,7 @@ const IMPORT_NODE_OPTIONS = new rt.Dictionary(_c, "ImportNodeOptions", "margen_i
   selfOnly: { member: "self_only", convert: (x) => Boolean(x) },
 });
 const KEYFRAME = new rt.Dictionary(_c, "Keyframe", "margen_keyframe", {
-  offset: { member: "offset", convert: (x) => rt.optionalF64(x ?? undefined) },
+  offset: { member: "offset", convert: (x) => F64_OR_STRING.optional(x) },
   easing: { member: "easing", convert: (x) => rt.str(x) },
   composite: { member: "composite", convert: (x) => COMPOSITE_OPERATION_OR_AUTO.arg(x) },
   properties: { member: "properties", convert: (x) => KEYFRAME_PROPERTY.slice(x) },
@@ -418,14 +418,14 @@ const COMPUTED_EFFECT_TIMING_RESULT = new ResultDictionary(_c, "margen_computed_
   duration: { member: "duration", convert: (x) => copyUnion(F64_OR_STRING, x) },
   direction: { member: "direction", convert: (x) => PLAYBACK_DIRECTION.values[x] },
   easing: { member: "easing", convert: (x) => rt.text(x) },
-  endTime: { member: "end_time", convert: (x) => x, optional: true },
-  activeDuration: { member: "active_duration", convert: (x) => x, optional: true },
-  localTime: { member: "local_time", convert: (x) => x },
   progress: { member: "progress", convert: (x) => x },
   currentIteration: { member: "current_iteration", convert: (x) => x },
+  endTime: { member: "end_time", convert: (x) => copyUnion(F64_OR_STRING, x), optional: true },
+  activeDuration: { member: "active_duration", convert: (x) => copyUnion(F64_OR_STRING, x), optional: true },
+  localTime: { member: "local_time", convert: (x) => copyUnion(F64_OR_STRING, x) },
 });
 const COMPUTED_KEYFRAME_RESULT = new ResultDictionary(_c, "margen_computed_keyframe_result", {
-  offset: { member: "offset", convert: (x) => x },
+  offset: { member: "offset", convert: (x) => copyUnion(F64_OR_STRING, x) },
   easing: { member: "easing", convert: (x) => rt.text(x) },
   composite: { member: "composite", convert: (x) => COMPOSITE_OPERATION_OR_AUTO.values[x] },
   properties: { member: "properties", convert: (x) => KEYFRAME_PROPERTY_RESULT.copyList(x) },
@@ -12465,26 +12465,6 @@ class Animation extends EventTarget {
     rt.check(_c.margen_animation_set_timeline(rt.self(this), rt.optionalHandle(value, AnimationTimeline)));
   }
 
-  /** `attribute CSSNumberish? startTime; (getter)` */
-  get startTime() {
-    rt.check(_c.margen_animation_start_time(rt.self(this), rt.out.address));
-    return rt.out.optionalF64();
-  }
-
-  set startTime(value) {
-    rt.check(_c.margen_animation_set_start_time(rt.self(this), rt.optionalF64(value ?? undefined)));
-  }
-
-  /** `attribute CSSNumberish? currentTime; (getter)` */
-  get currentTime() {
-    rt.check(_c.margen_animation_current_time(rt.self(this), rt.out.address));
-    return rt.out.optionalF64();
-  }
-
-  set currentTime(value) {
-    rt.check(_c.margen_animation_set_current_time(rt.self(this), rt.optionalF64(value ?? undefined)));
-  }
-
   /** `attribute double playbackRate; (getter)` */
   get playbackRate() {
     return _c.margen_animation_playback_rate(rt.self(this));
@@ -12554,6 +12534,24 @@ class Animation extends EventTarget {
   /** `undefined commitStyles()` */
   commitStyles() {
     rt.check(_c.margen_animation_commit_styles(rt.self(this)));
+  }
+
+  /** `attribute (unrestricted double or DOMString)? startTime; (getter)` */
+  get startTime() {
+    return F64_OR_STRING.take(_c.margen_animation_start_time(rt.self(this)));
+  }
+
+  set startTime(value) {
+    rt.check(_c.margen_animation_set_start_time(rt.self(this), F64_OR_STRING.optional(value)));
+  }
+
+  /** `attribute (unrestricted double or DOMString)? currentTime; (getter)` */
+  get currentTime() {
+    return F64_OR_STRING.take(_c.margen_animation_current_time(rt.self(this)));
+  }
+
+  set currentTime(value) {
+    rt.check(_c.margen_animation_set_current_time(rt.self(this), F64_OR_STRING.optional(value)));
   }
 
   /** `constructor(optional AnimationEffect? effect = null)`; `constructor(AnimationEffect? effect, AnimationTimeline? timeline)` */
@@ -12649,16 +12647,14 @@ class AnimationPlaybackEvent extends Event {
     return rt.construct(rt.out.ptr(), AnimationPlaybackEvent, new.target);
   }
 
-  /** `attribute CSSNumberish? currentTime; (getter)` */
+  /** `attribute (unrestricted double or DOMString)? currentTime; (getter)` */
   get currentTime() {
-    rt.check(_c.margen_animation_playback_event_current_time(rt.self(this), rt.out.address));
-    return rt.out.optionalF64();
+    return F64_OR_STRING.take(_c.margen_animation_playback_event_current_time(rt.self(this)));
   }
 
-  /** `attribute CSSNumberish? timelineTime; (getter)` */
+  /** `attribute (unrestricted double or DOMString)? timelineTime; (getter)` */
   get timelineTime() {
-    rt.check(_c.margen_animation_playback_event_timeline_time(rt.self(this), rt.out.address));
-    return rt.out.optionalF64();
+    return F64_OR_STRING.take(_c.margen_animation_playback_event_timeline_time(rt.self(this)));
   }
 }
 rt.define(AnimationPlaybackEvent, _c, { c: "margen_animation_playback_event", downcast: true });
@@ -12668,16 +12664,14 @@ class AnimationTimeline extends rt.Handle {
     throw rt.illegalConstructor(new.target);
   }
 
-  /** `attribute CSSNumberish? currentTime; (getter)` */
+  /** `attribute (unrestricted double or DOMString)? currentTime; (getter)` */
   get currentTime() {
-    rt.check(_c.margen_animation_timeline_current_time(rt.self(this), rt.out.address));
-    return rt.out.optionalF64();
+    return F64_OR_STRING.take(_c.margen_animation_timeline_current_time(rt.self(this)));
   }
 
-  /** `attribute CSSNumberish? duration; (getter)` */
+  /** `attribute (unrestricted double or DOMString)? duration; (getter)` */
   get duration() {
-    rt.check(_c.margen_animation_timeline_duration(rt.self(this), rt.out.address));
-    return rt.out.optionalF64();
+    return F64_OR_STRING.take(_c.margen_animation_timeline_duration(rt.self(this)));
   }
 }
 rt.define(AnimationTimeline, _c, { c: "margen_animation_timeline" });
@@ -12841,6 +12835,18 @@ class ViewTimeline extends ScrollTimeline {
   /** `attribute Element? subject; (getter)` */
   get subject() {
     return rt.wrap(_c.margen_view_timeline_subject(rt.self(this)), Element);
+  }
+
+  /** `attribute double? startOffset; (getter)` */
+  get startOffset() {
+    rt.check(_c.margen_view_timeline_start_offset(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
+  }
+
+  /** `attribute double? endOffset; (getter)` */
+  get endOffset() {
+    rt.check(_c.margen_view_timeline_end_offset(rt.self(this), rt.out.address));
+    return rt.out.optionalF64();
   }
 }
 rt.define(ViewTimeline, _c, { c: "margen_view_timeline", downcast: true });

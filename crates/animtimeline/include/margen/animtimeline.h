@@ -110,12 +110,15 @@ typedef struct margen_animtimeline_keyframe_property {
 } margen_animtimeline_keyframe_property;
 
 /*
- * A keyframe given by the host. has_offset is 0 for a keyframe without an offset. easing is CSS text (length 0:
+ * A keyframe given by the host. has_offset is 0 for a keyframe without an offset. With a `range` (length 0: none), the
+ * name of a range of a scroll-driven timeline ("entry"), the offset is a part of that range. easing is CSS text (length 0:
  * linear). composite: 0 auto, 1 replace, 2 add, 3 accumulate; another value is a TypeError.
  */
 typedef struct margen_animtimeline_keyframe {
     int has_offset;
     double offset;
+    const char* range;
+    size_t range_len;
     const char* easing;
     size_t easing_len;
     int composite;
@@ -212,6 +215,8 @@ typedef struct margen_animtimeline_timing_values {
 typedef struct margen_animtimeline_computed_keyframe {
     int has_offset;
     double offset;
+    char* range;
+    size_t range_len;
     double computed_offset;
     char* easing;
     size_t easing_len;

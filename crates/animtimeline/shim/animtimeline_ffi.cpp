@@ -49,6 +49,7 @@
 #include <cstring>
 #include <span>
 #include <wtf/NeverDestroyed.h>
+#include <wtf/text/MakeString.h>
 #include <wtf/text/WTFString.h>
 
 // The handles of margen/animtimeline.h and margen/domtree.h are these engine objects (the recorder is defined below).
@@ -582,7 +583,9 @@ static Vector<KeyframeEffect::HostKeyframe> hostKeyframes(const margen_animtimel
     for (size_t i = 0; i < count; ++i) {
         auto& keyframe = keyframes[i];
         KeyframeEffect::HostKeyframe host;
-        if (keyframe.has_offset)
+        if (keyframe.has_offset && keyframe.range_len)
+            host.offset = makeString(fromUTF8(keyframe.range, keyframe.range_len), ' ', keyframe.offset * 100, '%');
+        else if (keyframe.has_offset)
             host.offset = keyframe.offset;
         // The ABI has no "not given" for the easing: an empty one is no easing (linear), where the engine reads an empty string
         // as one that was given and does not parse.
@@ -812,9 +815,17 @@ size_t margen_animtimeline_keyframes(WebAnimation* handle, margen_animtimeline_c
     for (size_t i = 0; i < keyframes.size(); ++i) {
         auto& keyframe = keyframes[i];
         auto& result = array[i];
-        auto* offset = std::get_if<double>(&keyframe.offset);
-        result.has_offset = offset != nullptr;
-        result.offset = offset ? *offset : 0;
+        result.has_offset = !std::holds_alternative<std::nullptr_t>(keyframe.offset);
+        result.offset = 0;
+        String rangeName;
+        if (auto* offset = std::get_if<double>(&keyframe.offset))
+            result.offset = *offset;
+        else if (auto* range = std::get_if<TimelineRangeOffset>(&keyframe.offset)) {
+            rangeName = range->rangeName;
+            if (RefPtr percentage = dynamicDowncast<CSSUnitValue>(range->offset))
+                result.offset = percentage->value() / 100;
+        }
+        result.range = copyOut(rangeName, &result.range_len);
         result.computed_offset = keyframe.computedOffset;
         result.easing = copyOut(keyframe.easing, &result.easing_len);
         result.composite = compositeOperationOrAutoValue(keyframe.composite);

@@ -58,8 +58,8 @@ export interface AnimationPlaybackEventInit {
   cancelable?: boolean;
   composed?: boolean;
   trusted?: boolean;
-  currentTime?: number | null;
-  timelineTime?: number | null;
+  currentTime?: number | string | null;
+  timelineTime?: number | string | null;
 }
 
 /** `dictionary AriaNotifyOptions`: a member left out takes its default. */
@@ -104,11 +104,11 @@ export interface ComputedEffectTiming {
   duration?: number | string;
   direction?: PlaybackDirection;
   easing?: string;
-  endTime?: number;
-  activeDuration?: number;
-  localTime?: number | null;
   progress?: number | null;
   currentIteration?: number | null;
+  endTime?: number | string;
+  activeDuration?: number | string;
+  localTime?: number | string | null;
 }
 
 /** `dictionary DOMCSSCustomPropertyDescriptor`: a member left out takes its default. */
@@ -6023,10 +6023,6 @@ export class Animation extends EventTarget {
   effect: AnimationEffect | null;
   /** `attribute AnimationTimeline? timeline; (getter)` */
   timeline: AnimationTimeline | null;
-  /** `attribute CSSNumberish? startTime; (getter)` */
-  startTime: number | null;
-  /** `attribute CSSNumberish? currentTime; (getter)` */
-  currentTime: number | null;
   /** `attribute double playbackRate; (getter)` */
   playbackRate: number;
   /** `attribute double? overallProgress; (getter)` */
@@ -6061,6 +6057,10 @@ export class Animation extends EventTarget {
   /** `undefined commitStyles()` */
   commitStyles(): void;
   commitStylesAsync(): Promise<void>;
+  /** `attribute (unrestricted double or DOMString)? startTime; (getter)` */
+  startTime: number | string | null;
+  /** `attribute (unrestricted double or DOMString)? currentTime; (getter)` */
+  currentTime: number | string | null;
   /** `constructor(optional AnimationEffect? effect = null)` */
   constructor(document: Document, effect?: AnimationEffect | null);
   /** `constructor(AnimationEffect? effect, AnimationTimeline? timeline)` */
@@ -6109,19 +6109,19 @@ export class AnimationPlaybackEvent extends Event {
   static downcast(object: Event): AnimationPlaybackEvent | null;
   /** `constructor(DOMString type, optional AnimationPlaybackEventInit eventInitDict = {})` */
   constructor(type: string, eventInitDict?: AnimationPlaybackEventInit);
-  /** `attribute CSSNumberish? currentTime; (getter)` */
-  readonly currentTime: number | null;
-  /** `attribute CSSNumberish? timelineTime; (getter)` */
-  readonly timelineTime: number | null;
+  /** `attribute (unrestricted double or DOMString)? currentTime; (getter)` */
+  readonly currentTime: number | string | null;
+  /** `attribute (unrestricted double or DOMString)? timelineTime; (getter)` */
+  readonly timelineTime: number | string | null;
 }
 
 /** `AnimationTimeline`. */
 export class AnimationTimeline {
   protected constructor(...args: never[]);
-  /** `attribute CSSNumberish? currentTime; (getter)` */
-  readonly currentTime: number | null;
-  /** `attribute CSSNumberish? duration; (getter)` */
-  readonly duration: number | null;
+  /** `attribute (unrestricted double or DOMString)? currentTime; (getter)` */
+  readonly currentTime: number | string | null;
+  /** `attribute (unrestricted double or DOMString)? duration; (getter)` */
+  readonly duration: number | string | null;
   /** Whether `other` is the same object of the engine; `===` says the same. */
   equals(other: unknown): boolean;
 }
@@ -6212,6 +6212,10 @@ export class ViewTimeline extends ScrollTimeline {
   constructor(document: Document, options?: ViewTimelineOptions);
   /** `attribute Element? subject; (getter)` */
   readonly subject: Element | null;
+  /** `attribute double? startOffset; (getter)` */
+  readonly startOffset: number | null;
+  /** `attribute double? endOffset; (getter)` */
+  readonly endOffset: number | null;
 }
 
 /** `CaretPosition`. */

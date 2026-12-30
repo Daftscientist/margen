@@ -862,7 +862,7 @@ template<> struct Out<margen_radio_node_list_or_element_result> {
                 return result;
             return from(*value);
         } else if constexpr (HasIDLForm<V>)
-            return from(static_cast<typename IDLForm<V>::Type>(value));
+            return from(IDLForm<V>::from(value));
         else {
             WTF::visit([&](const auto& item) {
                 using X = std::remove_cvref_t<decltype(item)>;

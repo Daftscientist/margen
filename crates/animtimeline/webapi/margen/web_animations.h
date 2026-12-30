@@ -193,8 +193,8 @@ struct margen_animation_playback_event_init {
     bool cancelable; /* default: false */
     bool composed; /* default: false */
     bool trusted; /* default: false */
-    margen_optional_f64 current_time; /* default: null */
-    margen_optional_f64 timeline_time; /* default: null */
+    const margen_f64_or_string* current_time; /* default: null */
+    const margen_f64_or_string* timeline_time; /* default: null */
 };
 /* Sets struct_size and every member to its default. */
 MARGEN_API void margen_animation_playback_event_init_default(margen_animation_playback_event_init* out);
@@ -218,7 +218,7 @@ MARGEN_API void margen_get_animations_options_default(margen_get_animations_opti
 /* dictionary Keyframe (section 5). Initialise with margen_keyframe_default. */
 struct margen_keyframe {
     size_t struct_size; /* sizeof(margen_keyframe) */
-    margen_optional_f64 offset; /* default: null */
+    const margen_f64_or_string* offset; /* default: null */
     margen_str easing; /* default: "linear" */
     margen_composite_operation_or_auto composite; /* default: "auto" */
     margen_keyframe_property_slice properties; /* default: [] */
@@ -350,18 +350,18 @@ struct margen_computed_effect_timing_result {
     margen_f64_or_string_result duration;
     margen_playback_direction direction;
     margen_string easing;
-    margen_optional_f64 end_time;
-    margen_optional_f64 active_duration;
-    margen_optional_f64 local_time;
     margen_optional_f64 progress;
     margen_optional_f64 current_iteration;
+    margen_f64_or_string_result end_time;
+    margen_f64_or_string_result active_duration;
+    margen_f64_or_string_result local_time;
 };
 /* Releases what the result owns. */
 MARGEN_API void margen_computed_effect_timing_result_clear(margen_computed_effect_timing_result* value);
 
 /* dictionary ComputedKeyframe, as returned (owned members). */
 struct margen_computed_keyframe_result {
-    margen_optional_f64 offset;
+    margen_f64_or_string_result offset;
     margen_string easing;
     margen_composite_operation_or_auto composite;
     margen_keyframe_property_array properties;
@@ -525,22 +525,6 @@ MARGEN_API margen_animation_timeline* margen_animation_get_timeline(margen_anima
  */
 MARGEN_API margen_status margen_animation_set_timeline(margen_animation* self, margen_animation_timeline* value);
 
-/* Animation.attribute CSSNumberish? startTime; (getter)
- */
-MARGEN_API margen_status margen_animation_start_time(margen_animation* self, margen_optional_f64* result);
-
-/* Animation.attribute CSSNumberish? startTime; (setter)
- */
-MARGEN_API margen_status margen_animation_set_start_time(margen_animation* self, margen_optional_f64 value);
-
-/* Animation.attribute CSSNumberish? currentTime; (getter)
- */
-MARGEN_API margen_status margen_animation_current_time(margen_animation* self, margen_optional_f64* result);
-
-/* Animation.attribute CSSNumberish? currentTime; (setter)
- */
-MARGEN_API margen_status margen_animation_set_current_time(margen_animation* self, margen_optional_f64 value);
-
 /* Animation.attribute double playbackRate; (getter)
  */
 MARGEN_API double margen_animation_playback_rate(margen_animation* self);
@@ -598,6 +582,22 @@ MARGEN_API margen_status margen_animation_persist(margen_animation* self);
 /* Animation.undefined commitStyles();
  */
 MARGEN_API margen_status margen_animation_commit_styles(margen_animation* self);
+
+/* Animation.attribute (unrestricted double or DOMString)? startTime; (getter)
+ */
+MARGEN_API margen_f64_or_string_result margen_animation_start_time(margen_animation* self);
+
+/* Animation.attribute (unrestricted double or DOMString)? startTime; (setter)
+ */
+MARGEN_API margen_status margen_animation_set_start_time(margen_animation* self, const margen_f64_or_string* value);
+
+/* Animation.attribute (unrestricted double or DOMString)? currentTime; (getter)
+ */
+MARGEN_API margen_f64_or_string_result margen_animation_current_time(margen_animation* self);
+
+/* Animation.attribute (unrestricted double or DOMString)? currentTime; (setter)
+ */
+MARGEN_API margen_status margen_animation_set_current_time(margen_animation* self, const margen_f64_or_string* value);
 
 /* Animation.constructor(optional AnimationEffect? effect = null);
  * `document`: the document the call runs in; callbacks given to the call stop running when it is destroyed.
@@ -667,23 +667,23 @@ MARGEN_API margen_string margen_animation_event_pseudo_element(margen_animation_
  */
 MARGEN_API margen_status margen_animation_playback_event_new(margen_str type, const margen_animation_playback_event_init* event_init_dict /* optional */, margen_animation_playback_event** result);
 
-/* AnimationPlaybackEvent.attribute CSSNumberish? currentTime; (getter)
+/* AnimationPlaybackEvent.attribute (unrestricted double or DOMString)? currentTime; (getter)
  */
-MARGEN_API margen_status margen_animation_playback_event_current_time(margen_animation_playback_event* self, margen_optional_f64* result);
+MARGEN_API margen_f64_or_string_result margen_animation_playback_event_current_time(margen_animation_playback_event* self);
 
-/* AnimationPlaybackEvent.attribute CSSNumberish? timelineTime; (getter)
+/* AnimationPlaybackEvent.attribute (unrestricted double or DOMString)? timelineTime; (getter)
  */
-MARGEN_API margen_status margen_animation_playback_event_timeline_time(margen_animation_playback_event* self, margen_optional_f64* result);
+MARGEN_API margen_f64_or_string_result margen_animation_playback_event_timeline_time(margen_animation_playback_event* self);
 
 /* ---- AnimationTimeline ---- */
 
-/* AnimationTimeline.attribute CSSNumberish? currentTime; (getter)
+/* AnimationTimeline.attribute (unrestricted double or DOMString)? currentTime; (getter)
  */
-MARGEN_API margen_status margen_animation_timeline_current_time(margen_animation_timeline* self, margen_optional_f64* result);
+MARGEN_API margen_f64_or_string_result margen_animation_timeline_current_time(margen_animation_timeline* self);
 
-/* AnimationTimeline.attribute CSSNumberish? duration; (getter)
+/* AnimationTimeline.attribute (unrestricted double or DOMString)? duration; (getter)
  */
-MARGEN_API margen_status margen_animation_timeline_duration(margen_animation_timeline* self, margen_optional_f64* result);
+MARGEN_API margen_f64_or_string_result margen_animation_timeline_duration(margen_animation_timeline* self);
 
 /* ---- CSSAnimation ---- */
 
@@ -829,6 +829,14 @@ MARGEN_API margen_status margen_view_timeline_new(margen_document* document, con
 /* ViewTimeline.attribute Element? subject; (getter)
  */
 MARGEN_API margen_element* margen_view_timeline_subject(margen_view_timeline* self);
+
+/* ViewTimeline.attribute double? startOffset; (getter)
+ */
+MARGEN_API margen_status margen_view_timeline_start_offset(margen_view_timeline* self, margen_optional_f64* result);
+
+/* ViewTimeline.attribute double? endOffset; (getter)
+ */
+MARGEN_API margen_status margen_view_timeline_end_offset(margen_view_timeline* self, margen_optional_f64* result);
 
 #ifdef __cplusplus
 }

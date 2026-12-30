@@ -2684,6 +2684,26 @@ Considered for Bun:
 
 **Alternative.** Counting the percentage as zero always. Rejected: a box in a container of known width would then be too small.
 
+## 2026-12-30, animtimeline in a Window: percentages as text, and what stays (animtimeline-window)
+
+**Context.** In a `Window` with `Style`, `Layout` and `Animations`, animations have the boxes of the layout. On a scroll or view timeline the web gives times as objects of the CSS Typed OM (`CSSUnitValue { value: 25, unit: "percent" }`). The C interface had numbers only, so reading such a time failed with `NotSupportedError`.
+
+**Decisions.**
+
+- **A time is a number of milliseconds, or the text of a percentage: `"25%"`.** This holds for `startTime` and `currentTime` of an animation, `currentTime` and `duration` of a timeline, the times of an `AnimationPlaybackEvent`, and the duration, end, active duration and local time of `getComputedTiming()`, in all languages. `duration` already was a number or a text (`"auto"`). The text is what the web's object gives when it is made into text, and a range is text here too (`"entry 25%"`). In Python and Bun an animation on the document's timeline gives plain numbers, as before. In Rust, C and C++ the type of these members changed (`F64orString`, `margen_f64_or_string`).
+- **A time can be written as text with a unit,** `"1.5s"` or `"40%"`. A unit that the timeline does not have is a `TypeError`, as on the web.
+- **`ViewTimeline.startOffset` and `endOffset` are numbers of pixels,** and null while the timeline is inactive.
+- **The offset of a keyframe is a number or a text:** `"entry 25%"` is a place in a range of a scroll-driven timeline, as in a `@keyframes` rule. In the crate's own Rust API a keyframe has a `range` next to its `offset`.
+- **A read is no style change event while no style of the document names a transition, an animation or a timeline.** Counting every read would resolve the whole document at each first read after a change, in documents where nothing can start. What differs from a browser is one order: a value changes, only another element is read, and then the document's first `transition` arrives together with a second value. The transition starts from the value of the last rendering update.
+- **SVG's own animations stay out of the `Window`** (`<animate>`, `<set>`). They stay off in the whole engine too ("SMIL stays off" below).
+- **What needs a setting of WebKit stays off:** `animation-trigger` (WebKit parses it and does nothing with it yet), `Animation.frameRate` and custom effects.
+
+**Alternatives.**
+
+- The Typed OM classes in the C interface. Rejected for these members: a program would make and free an object for each number that it reads. Python and Bun can add the objects over the text.
+- A struct of a value and a unit. Rejected: the C interface has unions of a number and a text already, in every language, and a second way to write a percentage would stand next to the text of ranges.
+- A second member for the percentage (`currentPercentage`). Rejected: every program that reads a time would have to ask which of the two is the one.
+
 ## 2026-12-29, animtimeline: what it reads, and what it leaves to others (animtimeline-complete)
 
 **Context.** The first goal wants every crate up to layout finished, with no open limit. The list of what was open in `animtimeline`, with the result of each line, is [plans/animtimeline-complete.md](plans/animtimeline-complete.md).
@@ -2691,12 +2711,12 @@ Considered for Bun:
 **Decisions.**
 
 - **The first style read after a change is a style change event for the whole document.** Before, each element had its own event when its style was read, so transitions of other elements started late or not at all. In a document whose time a host moves and that no style composer drives (also when `boxlayout::TreeLayout` laid it out), a read now resolves every displayed element and its pseudo-elements once, and nothing more until a style changes again. The cost of the first read after a change grows with the document, as `getComputedStyle()` does in a browser. A document that nobody gives a time has no events and pays nothing.
-- **A document whose styles name no transition, animation or timeline has no events.** Before the first event the author's style sheets and the inline styles are searched for those properties, again at the first read after each change until one is found (KI-140). Nothing could start, so the read resolves one element and its ancestors. The search is all that a large document pays for, and it does grow with the document. One order comes out differently from a browser: the value of an element changes, only another element is read, and then the document's first `transition` arrives together with a second value. That transition starts from the value of the last rendering update and not from the one between.
+- **A document whose styles name no transition, animation or timeline has no events.** Before the first event the author's style sheets and the inline styles are searched for those properties, once, and after that only the styles that came in or changed (since 2026-12-30, KI-140). Nothing could start, so the read resolves one element and its ancestors. One order comes out differently from a browser: the value of an element changes, only another element is read, and then the document's first `transition` arrives together with a second value. That transition starts from the value of the last rendering update and not from the one between.
 - **Geometry has two sources.** A program that lays out or scrolls a document itself says so with `set_scroll_container` and `set_box`; what it says comes first. Otherwise the crate asks the DOM's layout queries, which the render tree answers as of the last layout. So scroll and view timelines and transforms in percent need no dependency on a crate above, and work with any layout.
 - **Sticky boxes and scrolling belong to whoever scrolls.** The crate moves no scroll position. A program that gives a box with `position: sticky` gives its place without scrolling. Of a box that a layout placed, the layout queries only know where it is stuck, so a view timeline measures it there ([STUBS.md](STUBS.md), "animtimeline (2026-12-18)").
 - **Animations on a compositing layer, and threaded animations, wait for painting.** They change where the work is done and not a single computed value. Until `paintcompose` composites there is nothing to hand them to, so every animation is applied to the style and `ENABLE_THREADED_ANIMATIONS` stays off.
 - **The frame rate is the host's.** `next_update` says "next frame", "at this time" or "never". WebKit's frame rate per animation is an experiment behind a setting that is off, and is not offered.
-- **The public API stays as it is.** `getAnimations({ pseudoElement })`, `ComputedEffectTiming.startTime`, keyframe offsets that name a range, and times as CSS Typed OM objects need new members or types in the C interface and in every language. They are changes of [BINDINGS.md](BINDINGS.md) and not of this crate. In Rust the crate has percentages, ranges and timelines already.
+- **The public API stays as it is.** `getAnimations({ pseudoElement })` and `ComputedEffectTiming.startTime` need new members in the C interface and in every language, and WebKit 2.54.3 has neither. Times that are percentages and keyframe offsets that name a range came to every language on 2026-12-30 ("animtimeline in a Window").
 - **Newer drafts wait for the next WebKit.** Where the web-platform-tests ask for what WebKit 2.54.3 does otherwise, and WebKit's own expected results at that version agree with WebKit, nothing is changed: doing it would make the tests of that version fail. Defects without such a conflict are fixed: an effect that leaves its CSS animation keeps its keyframes, and a copied effect follows the style of its target.
 
 **Alternatives.**

@@ -17,7 +17,6 @@
 #include "AnimationsForHosts.h"
 #include "CSSAnimation.h"
 #include "CSSAnimationEvent.h"
-#include "CSSNumericValue.h"
 #include "CSSTransition.h"
 #include "CSSTransitionEvent.h"
 #include "CompositeOperation.h"
@@ -421,7 +420,11 @@ template<> struct Out<margen_animation_array> : ArrayOut<margen_animation_array,
 template<> struct Out<margen_computed_keyframe_array> : ArrayOut<margen_computed_keyframe_array, margen_computed_keyframe_result> { };
 template<> struct Out<margen_keyframe_property_array> : ArrayOut<margen_keyframe_property_array, margen_keyframe_property_result> { };
 
-template<> struct IDLForm<WebCore::WebAnimationTime> { using Type = WebCore::CSSNumberish; };
+template<> struct IDLForm<WebCore::WebAnimationTime> {
+    using Type = WebCore::AnimationsForHosts::Time;
+    static Type from(const WebCore::WebAnimationTime& time) { return WebCore::AnimationsForHosts::toTime(time); }
+    static WebCore::WebAnimationTime to(Type&& time) { return WebCore::AnimationsForHosts::fromTime(WTF::move(time)); }
+};
 
 margen_status dictFromC(const margen_animation_event_init* in, WebCore::CSSAnimationEvent::Init& out);
 margen_status dictFromC(const margen_animation_playback_event_init* in, WebCore::AnimationPlaybackEventInit& out);
@@ -551,12 +554,12 @@ inline margen_status dictFromC(const margen_animation_playback_event_init* in, W
     assignMember(out.composed, v_3);
     auto v_4 = c.trusted;
     assignMember(out.trustedForBindingsOnly, v_4);
-    auto v_6 = optionalFromC(c.current_time);
-    if (v_6 && !std::isfinite(*v_6)) return typeError("AnimationPlaybackEventInit.currentTime is not a finite number");
-    assignMember(out.currentTime, v_6);
-    auto v_8 = optionalFromC(c.timeline_time);
-    if (v_8 && !std::isfinite(*v_8)) return typeError("AnimationPlaybackEventInit.timelineTime is not a finite number");
-    assignMember(out.timelineTime, v_8);
+    std::optional<WTF::Variant<double, WTF::String>> v_6;
+    if (c.current_time) { if (auto s = unionFromC(*c.current_time, v_6)) return s; }
+    assignMember(out.currentTime, WTF::move(v_6));
+    std::optional<WTF::Variant<double, WTF::String>> v_8;
+    if (c.timeline_time) { if (auto s = unionFromC(*c.timeline_time, v_8)) return s; }
+    assignMember(out.timelineTime, WTF::move(v_8));
     return MARGEN_OK;
 }
 
@@ -601,9 +604,9 @@ inline margen_status dictFromC(const margen_keyframe* in, WebCore::KeyframeEffec
         std::memcpy(&c, in, std::min(in->struct_size, sizeof(c)));
         c.struct_size = sizeof(c);
     }
-    auto v_2 = optionalFromC(c.offset);
-    if (v_2 && !std::isfinite(*v_2)) return typeError("Keyframe.offset is not a finite number");
-    assignMember(out.offset, v_2);
+    std::optional<WTF::Variant<double, WTF::String>> v_2;
+    if (c.offset) { if (auto s = unionFromC(*c.offset, v_2)) return s; }
+    assignMember(out.offset, WTF::move(v_2));
     auto v_3 = fromC(c.easing);
     assignMember(out.easing, WTF::move(v_3));
     auto v_4_c = enumFromC(c.composite);
@@ -911,11 +914,11 @@ template<> struct Out<margen_computed_effect_timing_result> {
         result.duration = Out<margen_f64_or_string_result>::from(value.duration);
         result.direction = Out<margen_playback_direction>::from(value.direction);
         result.easing = Out<margen_string>::from(value.easing);
-        result.end_time = Out<margen_optional_f64>::from(value.endTime);
-        result.active_duration = Out<margen_optional_f64>::from(value.activeDuration);
-        result.local_time = Out<margen_optional_f64>::from(value.localTime);
         result.progress = Out<margen_optional_f64>::from(value.progress);
         result.current_iteration = Out<margen_optional_f64>::from(value.currentIteration);
+        result.end_time = Out<margen_f64_or_string_result>::from(value.endTime);
+        result.active_duration = Out<margen_f64_or_string_result>::from(value.activeDuration);
+        result.local_time = Out<margen_f64_or_string_result>::from(value.localTime);
         return result;
     }
 };
@@ -925,7 +928,7 @@ template<> struct Out<margen_computed_keyframe_result> {
     template<typename D> static margen_computed_keyframe_result from(const D& value)
     {
         margen_computed_keyframe_result result { };
-        result.offset = Out<margen_optional_f64>::from(value.offset);
+        result.offset = Out<margen_f64_or_string_result>::from(value.offset);
         result.easing = Out<margen_string>::from(value.easing);
         result.composite = Out<margen_composite_operation_or_auto>::from(value.composite);
         result.properties = Out<margen_keyframe_property_array>::from(value.properties);
@@ -965,17 +968,5 @@ template<> struct Out<margen_keyframe_property_result> {
 // The members that need the document's animations to run: not MARGEN_OK for the document of a window without the Animations
 // engine, with what to add in the last error. Defined in animtimeline (AnimationsForHosts.cpp).
 margen_status needsAnimations(WebCore::Document&, WTF::ASCIILiteral member);
-
-// A time of the Web Animations API in milliseconds, or none. A percentage, which the times of a scroll-driven animation are,
-// is a CSS Typed OM object and has no form in C.
-template<typename T> WebCore::ExceptionOr<std::optional<double>> asNumber(const std::optional<T>& time)
-{
-    if (!time)
-        return std::optional<double> { };
-    auto value = static_cast<WebCore::CSSNumberish>(*time);
-    if (auto* milliseconds = std::get_if<double>(&value))
-        return std::optional<double> { *milliseconds };
-    return WebCore::Exception { WebCore::ExceptionCode::NotSupportedError, "the time is a percentage of a scroll-driven timeline, which the C API does not provide"_s };
-}
 
 } // namespace margen::glue

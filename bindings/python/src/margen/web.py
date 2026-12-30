@@ -435,8 +435,8 @@ ANIMATION_PLAYBACK_EVENT_INIT = Dictionary(_c, "AnimationPlaybackEventInit", abi
     "cancelable": ("cancelable", bool, False, None, False, False),
     "composed": ("composed", bool, False, None, False, False),
     "trusted": ("trusted", bool, False, None, False, False),
-    "current_time": ("current_time", lambda x: OptionalF64.make(x), False, None, True, False),
-    "timeline_time": ("timeline_time", lambda x: OptionalF64.make(x), False, None, True, False),
+    "current_time": ("current_time", lambda x: F64_OR_STRING.optional_arg(x), False, None, True, True),
+    "timeline_time": ("timeline_time", lambda x: F64_OR_STRING.optional_arg(x), False, None, True, True),
 })
 ARIA_NOTIFY_OPTIONS = Dictionary(_c, "AriaNotifyOptions", abi.AriaNotifyOptionsC, "margen_aria_notify_options_default", {
     "priority": ("priority", ARIA_NOTIFICATION_PRIORITY.arg, False, "has_priority", False, False),
@@ -562,7 +562,7 @@ IMPORT_NODE_OPTIONS = Dictionary(_c, "ImportNodeOptions", abi.ImportNodeOptionsC
     "self_only": ("self_only", bool, False, None, False, False),
 })
 KEYFRAME = Dictionary(_c, "Keyframe", abi.KeyframeC, "margen_keyframe_default", {
-    "offset": ("offset", lambda x: OptionalF64.make(x), False, None, True, False),
+    "offset": ("offset", lambda x: F64_OR_STRING.optional_arg(x), False, None, True, True),
     "easing": ("easing", str_arg, False, None, False, False),
     "composite": ("composite", COMPOSITE_OPERATION_OR_AUTO.arg, False, None, False, False),
     "properties": ("properties", lambda x: dictionary_slice_arg(KEYFRAME_PROPERTY, x), False, None, False, False),
@@ -794,14 +794,14 @@ COMPUTED_EFFECT_TIMING_RESULT = ResultDictionary(_c, "margen_computed_effect_tim
     "duration": ("duration", lambda x: copy_union(F64_OR_STRING, x), False),
     "direction": ("direction", PLAYBACK_DIRECTION.values.__getitem__, False),
     "easing": ("easing", copy_string, False),
-    "end_time": ("end_time", None, True),
-    "active_duration": ("active_duration", None, True),
-    "local_time": ("local_time", take_optional, False),
     "progress": ("progress", take_optional, False),
     "current_iteration": ("current_iteration", take_optional, False),
+    "end_time": ("end_time", lambda x: copy_union(F64_OR_STRING, x), True),
+    "active_duration": ("active_duration", lambda x: copy_union(F64_OR_STRING, x), True),
+    "local_time": ("local_time", lambda x: copy_union(F64_OR_STRING, x), False),
 })
 COMPUTED_KEYFRAME_RESULT = ResultDictionary(_c, "margen_computed_keyframe_result_clear", {
-    "offset": ("offset", take_optional, False),
+    "offset": ("offset", lambda x: copy_union(F64_OR_STRING, x), False),
     "easing": ("easing", copy_string, False),
     "composite": ("composite", COMPOSITE_OPERATION_OR_AUTO.values.__getitem__, False),
     "properties": ("properties", lambda x: KEYFRAME_PROPERTY_RESULT.copy_list(x), False),
@@ -13317,28 +13317,6 @@ class Animation(EventTarget):
         check(_c.margen_animation_set_timeline(self._ptr, optional_handle_arg(value, AnimationTimeline)))
 
     @property
-    def start_time(self):
-        """`attribute CSSNumberish? startTime; (getter)`"""
-        result = OptionalF64()
-        check(_c.margen_animation_start_time(self._ptr, byref(result)))
-        return take_optional(result)
-
-    @start_time.setter
-    def start_time(self, value):
-        check(_c.margen_animation_set_start_time(self._ptr, OptionalF64.make(value)))
-
-    @property
-    def current_time(self):
-        """`attribute CSSNumberish? currentTime; (getter)`"""
-        result = OptionalF64()
-        check(_c.margen_animation_current_time(self._ptr, byref(result)))
-        return take_optional(result)
-
-    @current_time.setter
-    def current_time(self, value):
-        check(_c.margen_animation_set_current_time(self._ptr, OptionalF64.make(value)))
-
-    @property
     def playback_rate(self):
         """`attribute double playbackRate; (getter)`"""
         return _c.margen_animation_playback_rate(self._ptr)
@@ -13400,6 +13378,24 @@ class Animation(EventTarget):
     def commit_styles(self):
         """`undefined commitStyles()`"""
         check(_c.margen_animation_commit_styles(self._ptr))
+
+    @property
+    def start_time(self):
+        """`attribute (unrestricted double or DOMString)? startTime; (getter)`"""
+        return F64_OR_STRING.take(_c.margen_animation_start_time(self._ptr))
+
+    @start_time.setter
+    def start_time(self, value):
+        check(_c.margen_animation_set_start_time(self._ptr, F64_OR_STRING.optional_arg(value)))
+
+    @property
+    def current_time(self):
+        """`attribute (unrestricted double or DOMString)? currentTime; (getter)`"""
+        return F64_OR_STRING.take(_c.margen_animation_current_time(self._ptr))
+
+    @current_time.setter
+    def current_time(self, value):
+        check(_c.margen_animation_set_current_time(self._ptr, F64_OR_STRING.optional_arg(value)))
 
     def __new__(cls, document, effect=None, timeline=MISSING):
         """`constructor(optional AnimationEffect? effect = null)`; `constructor(AnimationEffect? effect, AnimationTimeline? timeline)`"""
@@ -13505,17 +13501,13 @@ class AnimationPlaybackEvent(Event):
 
     @property
     def current_time(self):
-        """`attribute CSSNumberish? currentTime; (getter)`"""
-        result = OptionalF64()
-        check(_c.margen_animation_playback_event_current_time(self._ptr, byref(result)))
-        return take_optional(result)
+        """`attribute (unrestricted double or DOMString)? currentTime; (getter)`"""
+        return F64_OR_STRING.take(_c.margen_animation_playback_event_current_time(self._ptr))
 
     @property
     def timeline_time(self):
-        """`attribute CSSNumberish? timelineTime; (getter)`"""
-        result = OptionalF64()
-        check(_c.margen_animation_playback_event_timeline_time(self._ptr, byref(result)))
-        return take_optional(result)
+        """`attribute (unrestricted double or DOMString)? timelineTime; (getter)`"""
+        return F64_OR_STRING.take(_c.margen_animation_playback_event_timeline_time(self._ptr))
 
 
 class AnimationTimeline(Handle):
@@ -13527,17 +13519,13 @@ class AnimationTimeline(Handle):
 
     @property
     def current_time(self):
-        """`attribute CSSNumberish? currentTime; (getter)`"""
-        result = OptionalF64()
-        check(_c.margen_animation_timeline_current_time(self._ptr, byref(result)))
-        return take_optional(result)
+        """`attribute (unrestricted double or DOMString)? currentTime; (getter)`"""
+        return F64_OR_STRING.take(_c.margen_animation_timeline_current_time(self._ptr))
 
     @property
     def duration(self):
-        """`attribute CSSNumberish? duration; (getter)`"""
-        result = OptionalF64()
-        check(_c.margen_animation_timeline_duration(self._ptr, byref(result)))
-        return take_optional(result)
+        """`attribute (unrestricted double or DOMString)? duration; (getter)`"""
+        return F64_OR_STRING.take(_c.margen_animation_timeline_duration(self._ptr))
 
 
 class CSSAnimation(Animation):
@@ -13726,6 +13714,20 @@ class ViewTimeline(ScrollTimeline):
     def subject(self):
         """`attribute Element? subject; (getter)`"""
         return wrap(_c.margen_view_timeline_subject(self._ptr), Element)
+
+    @property
+    def start_offset(self):
+        """`attribute double? startOffset; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_view_timeline_start_offset(self._ptr, byref(result)))
+        return take_optional(result)
+
+    @property
+    def end_offset(self):
+        """`attribute double? endOffset; (getter)`"""
+        result = OptionalF64()
+        check(_c.margen_view_timeline_end_offset(self._ptr, byref(result)))
+        return take_optional(result)
 
 
 class CaretPosition(Handle):

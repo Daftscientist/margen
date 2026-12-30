@@ -116,7 +116,8 @@ pub const OVERLAYS: &[(&str, &str)] = &[
 ];
 pub const OVERLAY_DIR: &str = "margen/";
 
-/// Takes out of `members` those that the file at `path`, if it is an overlay, declares again in `new`.
+/// Takes out of `members` those that the file at `path`, if it is an overlay, declares again in `new`. (Partial dictionaries do the
+/// same where they are merged.)
 fn drop_replaced(members: &mut Vec<IMember>, new: &[IMember], path: &str) {
     if path.starts_with(OVERLAY_DIR) {
         members.retain(|old| !new.iter().any(|n| member_name(&n.member.kind) == member_name(&old.member.kind)));
@@ -284,7 +285,12 @@ impl Model {
         }
         for (name, members, file) in partial_dicts {
             match m.dictionaries.get_mut(&name) {
-                Some(d) => d.members.extend(members.into_iter().map(|x| (x, file.clone()))),
+                Some(d) => {
+                    if file.starts_with(OVERLAY_DIR) {
+                        d.members.retain(|(old, _)| !members.iter().any(|new| new.name == old.name));
+                    }
+                    d.members.extend(members.into_iter().map(|x| (x, file.clone())));
+                }
                 None => m.warnings.push(format!("partial dictionary {name} has no dictionary ({file})")),
             }
         }

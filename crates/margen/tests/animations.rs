@@ -187,6 +187,100 @@ fn animations_use_the_boxes_of_the_layout() {
     assert_eq!(element(&w, "#viewed").get_bounding_client_rect().unwrap().width(), 125.0);
 }
 
+/// Percentages of a transform are of the box: read in the middle of an animation, with the box changed under it.
+#[test]
+fn percentages_follow_the_size_of_the_box() {
+    let all = &[Engine::Style, Engine::Layout, Engine::Animations];
+    let page = "<!doctype html><style>body { margin: 0 } @keyframes slide { to { translate: 100% 50% } } @keyframes go { to { transform: translateX(100%) } }
+        div { width: 200px; height: 100px } #a { animation: slide 1s linear } #b { animation: go 1s linear }</style><div id=a></div><div id=b></div>";
+    let w = window(page, all);
+    let place = |selector: &str| {
+        let rect = element(&w, selector).get_bounding_client_rect().unwrap();
+        (rect.x(), rect.y())
+    };
+    w.advance(500.0).unwrap();
+    assert_eq!((place("#a"), place("#b")), ((100.0, 25.0), (100.0, 100.0)));
+    // A percentage is the computed value of `translate`, and a number of pixels in the matrix of `transform`.
+    assert_eq!(value(&w, "#a", "translate"), "50% 25%");
+    assert_eq!(value(&w, "#b", "transform"), "matrix(1, 0, 0, 1, 100, 0)");
+    for selector in ["#a", "#b"] {
+        element(&w, selector).set_attribute("style", "width: 400px").unwrap();
+    }
+    w.advance(0.0).unwrap();
+    assert_eq!((place("#a"), place("#b")), ((200.0, 25.0), (200.0, 100.0)));
+    assert_eq!(value(&w, "#b", "transform"), "matrix(1, 0, 0, 1, 200, 0)");
+}
+
+/// A size without a number has no middle, unless `interpolate-size` asks for one; the boxes around it follow either way.
+#[test]
+fn automatic_sizes_switch_half_way() {
+    let page = "<!doctype html><style>body { margin: 0 } #box { width: 400px } #inner { height: 80px }
+        @keyframes open { from { height: 0px } to { height: auto } } @keyframes half { from { width: 25% } to { width: 75% } }
+        #a { overflow: hidden; animation: open 1s linear } #b { height: 10px; animation: half 1s linear }</style>
+        <div id=box><div id=a><div id=inner></div></div><div id=b></div></div>";
+    let w = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    let measure = || {
+        let b = element(&w, "#b").get_bounding_client_rect().unwrap();
+        (element(&w, "#a").get_bounding_client_rect().unwrap().height(), b.y(), b.width())
+    };
+    assert_eq!(measure(), (0.0, 0.0, 100.0));
+    w.advance(250.0).unwrap();
+    assert_eq!(measure(), (0.0, 0.0, 150.0));
+    assert_eq!(value(&w, "#b", "width"), "150px");
+    w.advance(500.0).unwrap();
+    assert_eq!(measure(), (80.0, 80.0, 250.0));
+    assert_eq!(value(&w, "#a", "height"), "80px");
+    // The percentage is of the box as it is now.
+    element(&w, "#box").set_attribute("style", "width: 200px").unwrap();
+    assert_eq!(measure(), (80.0, 80.0, 125.0));
+}
+
+/// A container query gives an element another style after a layout, and that change starts transitions as any other does.
+#[test]
+fn a_change_of_the_layout_starts_a_transition() {
+    let page = "<!doctype html><style>body { margin: 0 } #box { width: 400px; container-type: inline-size } #a { height: 10px; transition: height 1s linear }
+        @container (min-width: 500px) { #a { height: 50px } }</style><div id=box><div id=a></div></div>";
+    for read in [false, true] {
+        let w = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+        let height = || element(&w, "#a").get_bounding_client_rect().unwrap().height();
+        w.advance(0.0).unwrap();
+        element(&w, "#box").set_attribute("style", "width: 600px").unwrap();
+        if read {
+            assert_eq!((height(), value(&w, "#a", "height")), (10.0, "10px".into()));
+        }
+        w.advance(250.0).unwrap();
+        assert_eq!((height(), value(&w, "#a", "height")), (20.0, "20px".into()), "read before the step: {read}");
+        w.advance(750.0).unwrap();
+        assert_eq!(height(), 50.0);
+    }
+}
+
+/// `timeline-scope` lets an element outside the box name its timeline, and `animation-range` cuts a part of it out. Both follow the
+/// boxes when the layout changes.
+#[test]
+fn named_timelines_and_ranges_follow_the_boxes() {
+    let page = "<!doctype html><style>body { margin: 0 } @keyframes grow { from { width: 0px } to { width: 200px } }
+        #page { timeline-scope: --a } #box { overflow: hidden; height: 80px } #before { height: 40px } #after { height: 400px }
+        #a { height: 20px; view-timeline: --a } #b, #c { height: 5px; animation: grow linear both; animation-timeline: --a }
+        #c { animation-range: entry 0% cover 50% }</style>
+        <div id=page><div id=box><div id=before></div><div id=a></div><div id=after></div></div><div id=b></div><div id=c></div></div>";
+    let w = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    let widths = || ["#b", "#c"].map(|selector| element(&w, selector).get_bounding_client_rect().unwrap().width());
+    let frame = || {
+        w.advance(0.0).unwrap();
+        w.advance(16.0).unwrap();
+    };
+    frame();
+    assert_eq!(widths(), [80.0, 160.0]);
+    element(&w, "#before").set_attribute("style", "height: 15px").unwrap();
+    frame();
+    assert_eq!(widths(), [130.0, 200.0]);
+    // Without the scope the name means nothing here, and an animation without a timeline has no effect.
+    element(&w, "#page").set_attribute("style", "timeline-scope: none").unwrap();
+    frame();
+    assert_eq!(value(&w, "#b", "width"), value(&w, "#page", "width"));
+}
+
 #[test]
 fn an_animation_can_take_an_element_away_and_bring_it_back() {
     let all = &[Engine::Style, Engine::Layout, Engine::Animations];

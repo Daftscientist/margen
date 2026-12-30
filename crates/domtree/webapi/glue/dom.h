@@ -1044,7 +1044,7 @@ template<> struct Out<margen_bool_or_f64_or_string_result> {
                 return result;
             return from(*value);
         } else if constexpr (HasIDLForm<V>)
-            return from(static_cast<typename IDLForm<V>::Type>(value));
+            return from(IDLForm<V>::from(value));
         else {
             WTF::visit([&](const auto& item) {
                 using X = std::remove_cvref_t<decltype(item)>;
@@ -1078,7 +1078,7 @@ template<> struct Out<margen_f64_or_string_result> {
                 return result;
             return from(*value);
         } else if constexpr (HasIDLForm<V>)
-            return from(static_cast<typename IDLForm<V>::Type>(value));
+            return from(IDLForm<V>::from(value));
         else {
             WTF::visit([&](const auto& item) {
                 using X = std::remove_cvref_t<decltype(item)>;

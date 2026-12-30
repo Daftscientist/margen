@@ -32,16 +32,21 @@
 #include "CSSKeyframeRule.h"
 #include "CSSNumericFactory.h"
 #include "CSSParserContext.h"
+#include "CSSParserTokenRange.h"
 #include "CSSPropertyNames.h"
 #include "CompositeOperationParsing.h"
 #include "ComputedStyleSerializer.h"
 #include "CSSPropertyParser.h"
 #include "CSSPropertyParserConsumer+Animations.h"
 #include "CSSPropertyParserConsumer+Easing.h"
+#include "CSSPropertyParserConsumer+MetaConsumer.h"
+#include "CSSPropertyParserConsumer+NumberDefinitions.h"
+#include "CSSPropertyParserState.h"
 #include "CSSSelector.h"
 #include "CSSSerializationContext.h"
 #include "CSSStyleProperties.h"
 #include "CSSTransition.h"
+#include "CSSTokenizer.h"
 #include "CSSUnitValue.h"
 #include "CSSValue.h"
 #include "CSSValueKeywords.h"
@@ -89,6 +94,7 @@
 #include <ranges>
 #include <wtf/TZoneMallocInlines.h>
 #include <wtf/UUID.h>
+#include <wtf/text/MakeString.h>
 #include <wtf/text/StringBuilder.h>
 #include <wtf/text/TextStream.h>
 
@@ -2830,15 +2836,40 @@ static bool isAnimatableInKeyframe(CSSPropertyID property)
     return std::ranges::any_of(shorthand, canAnimate);
 }
 
-ExceptionOr<Vector<KeyframeEffect::HostComputedKeyframe>> KeyframeEffect::keyframesForHost()
+// The offset of a keyframe that a host gave as text, or nothing if the text is no offset: a number ("0.5", "calc(0.5)"), or what
+// stands before the braces of a keyframe in a @keyframes rule ("50%", "entry 25%").
+static std::optional<KeyframeEffect::KeyframeOffset> keyframeOffsetFromText(const String& text, const CSSParserContext& context)
+{
+    CSSTokenizer tokenizer(text);
+    auto range = tokenizer.tokenRange();
+    range.consumeWhitespace();
+    auto state = CSS::PropertyParserState { .context = context };
+    if (auto number = CSSPropertyParserHelpers::MetaConsumer<CSS::Number<>>::consume(range, state)) {
+        range.consumeWhitespace();
+        if (!range.atEnd())
+            return std::nullopt;
+        return Style::toStyleNoConversionDataRequired(*number).value;
+    }
+
+    auto keys = CSSPropertyParserHelpers::parseKeyframeKeyList(text, context);
+    if (keys.size() != 1)
+        return std::nullopt;
+    auto [rangeName, offset] = keys[0];
+    double percentage = Style::toStyleNoConversionDataRequired(offset).value;
+    if (rangeName == CSSValueNormal)
+        return percentage / 100;
+    return TimelineRangeOffset { nameString(rangeName), CSSNumericFactory::percent(percentage) };
+}
+
+Vector<KeyframeEffect::HostComputedKeyframe> KeyframeEffect::keyframesForHost()
 {
     Vector<HostComputedKeyframe> result;
     for (auto& keyframe : getKeyframes()) {
         HostComputedKeyframe host;
         if (auto* offset = std::get_if<double>(&keyframe.offset))
             host.offset = *offset;
-        else if (!std::holds_alternative<std::nullptr_t>(keyframe.offset))
-            return Exception { ExceptionCode::NotSupportedError, "The offset of a keyframe is a range of a scroll-driven timeline, not a number"_s };
+        else if (auto* range = std::get_if<TimelineRangeOffset>(&keyframe.offset))
+            host.offset = makeString(range->rangeName, ' ', range->offset->toString());
         host.easing = keyframe.easing;
         host.composite = keyframe.composite;
         host.computedOffset = keyframe.computedOffset;
@@ -2856,23 +2887,35 @@ ExceptionOr<void> KeyframeEffect::setKeyframesFromHost(Document& document, Vecto
 {
     // https://drafts.csswg.org/web-animations-1/#processing-a-keyframes-argument
 
-    // The offsets must be in [0, 1] and, where given, not decreasing.
+    CSSParserContext parserContext(document.cssParserContext());
+
+    // The offsets that are numbers must be in [0, 1] and, where given, not decreasing. Where a range of the timeline is depends on
+    // the timeline, so an offset in one has no order.
+    Vector<KeyframeOffset> offsets;
     std::optional<double> previousOffset;
     for (auto& keyframe : keyframes) {
-        if (!keyframe.offset)
-            continue;
-        auto offset = *keyframe.offset;
-        if (std::isnan(offset) || offset < 0 || offset > 1 || (previousOffset && offset < *previousOffset))
-            return Exception { ExceptionCode::TypeError, "Keyframe offsets must be between 0 and 1 and in order"_s };
-        previousOffset = offset;
+        KeyframeOffset offset { nullptr };
+        if (keyframe.offset) {
+            if (auto* number = std::get_if<double>(&*keyframe.offset))
+                offset = *number;
+            else if (auto parsed = keyframeOffsetFromText(std::get<String>(*keyframe.offset), parserContext))
+                offset = WTF::move(*parsed);
+            else
+                return Exception { ExceptionCode::TypeError, "A keyframe offset is a number from 0 to 1, or the name of a timeline range and a percentage"_s };
+        }
+        if (auto* number = std::get_if<double>(&offset)) {
+            if (std::isnan(*number) || *number < 0 || *number > 1 || (previousOffset && *number < *previousOffset))
+                return Exception { ExceptionCode::TypeError, "Keyframe offsets must be between 0 and 1 and in order"_s };
+            previousOffset = *number;
+        }
+        offsets.append(WTF::move(offset));
     }
 
-    CSSParserContext parserContext(document.cssParserContext());
     Vector<ParsedKeyframe> parsedKeyframes;
-    for (auto& hostKeyframe : keyframes) {
+    for (size_t i = 0; i < keyframes.size(); ++i) {
+        auto& hostKeyframe = keyframes[i];
         ParsedKeyframe parsedKeyframe;
-        if (hostKeyframe.offset)
-            parsedKeyframe.offset = *hostKeyframe.offset;
+        parsedKeyframe.offset = WTF::move(offsets[i]);
         parsedKeyframe.composite = hostKeyframe.composite;
 
         // No easing (a null string) is linear. An empty one was given and is not an <easing-function>: a TypeError, as for

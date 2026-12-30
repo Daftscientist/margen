@@ -220,7 +220,7 @@ pub fn extra_headers(_g: Group, group: &str) -> &'static [&'static str] {
         // SVGAnimatedLength and the other animated attributes are names for templates. The path data types are ours, and
         // SVGPathElement.h only names them.
         "svg" => &["SVGAnimatedPropertyImpl.h", "SVGPathData.h"],
-        "web_animations" => &["CSSNumericValue.h", "NodeDocument.h", "WebAnimationTime.h"],
+        "web_animations" => &["AnimationsForHosts.h", "NodeDocument.h", "WebAnimationTime.h"],
         _ => &[],
     }
 }
@@ -229,9 +229,11 @@ pub fn extra_headers(_g: Group, group: &str) -> &'static [&'static str] {
 /// the way WebKit's JavaScript bindings convert them.
 pub fn idl_forms(_g: Group, group: &str) -> &'static str {
     match group {
-        // Times of animations are CSSNumberish values (milliseconds, or a percentage for scroll-driven animations, which is a
-        // CSS Typed OM object and so has no C form).
-        "web_animations" => "template<> struct IDLForm<WebCore::WebAnimationTime> { using Type = WebCore::CSSNumberish; };\n\n",
+        // A time of an animation is a number of milliseconds or, on a scroll-driven timeline, a percentage. In JavaScript that is
+        // an object of the CSS Typed OM; the C API gives its text.
+        "web_animations" => {
+            "template<> struct IDLForm<WebCore::WebAnimationTime> {\n    using Type = WebCore::AnimationsForHosts::Time;\n    static Type from(const WebCore::WebAnimationTime& time) { return WebCore::AnimationsForHosts::toTime(time); }\n    static WebCore::WebAnimationTime to(Type&& time) { return WebCore::AnimationsForHosts::fromTime(WTF::move(time)); }\n};\n\n"
+        }
         _ => "",
     }
 }
@@ -240,18 +242,6 @@ const WEB_ANIMATIONS: &str = "\
 // The members that need the document's animations to run: not MARGEN_OK for the document of a window without the Animations
 // engine, with what to add in the last error. Defined in animtimeline (AnimationsForHosts.cpp).
 margen_status needsAnimations(WebCore::Document&, WTF::ASCIILiteral member);
-
-// A time of the Web Animations API in milliseconds, or none. A percentage, which the times of a scroll-driven animation are,
-// is a CSS Typed OM object and has no form in C.
-template<typename T> WebCore::ExceptionOr<std::optional<double>> asNumber(const std::optional<T>& time)
-{
-    if (!time)
-        return std::optional<double> { };
-    auto value = static_cast<WebCore::CSSNumberish>(*time);
-    if (auto* milliseconds = std::get_if<double>(&value))
-        return std::optional<double> { *milliseconds };
-    return WebCore::Exception { WebCore::ExceptionCode::NotSupportedError, \"the time is a percentage of a scroll-driven timeline, which the C API does not provide\"_s };
-}
 
 ";
 

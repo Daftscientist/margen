@@ -12,7 +12,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `html` | `margen/html.h` | `markdom` | 70 | 920 |
 | `svg` | `margen/svg.h` | `svgdom` | 97 | 556 |
 | `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 129 |
-| `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 73 |
+| `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 75 |
 | `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 186 |
 | `ui_events` | `margen/ui_events.h` | `pagerun` | 9 | 62 |
 | `pointer_events` | `margen/pointer_events.h` | `pagerun` | 1 | 16 |
@@ -21,7 +21,7 @@ For every interface of the bound API set: the C functions generated (getters, se
 | `resize_observer` | `margen/resize_observer.h` | `pagerun` | 3 | 10 |
 | `intersection_observer` | `margen/intersection_observer.h` | `pagerun` | 2 | 17 |
 
-In total 2419 functions for 278 interfaces; 1095 members skipped; 0 interfaces not generated.
+In total 2421 functions for 278 interfaces; 1093 members skipped; 0 interfaces not generated.
 
 ### Skipped members by reason
 
@@ -33,7 +33,7 @@ In total 2419 functions for 278 interfaces; 1095 members skipped; 0 interfaces n
 | feature compiled out of the engine | 29 |
 | needs the JavaScript global object or window | 3 |
 | custom JavaScript binding with no C ABI override yet | 12 |
-| uses a type outside the bound API set | 49 |
+| uses a type outside the bound API set | 47 |
 | uses a type no IDL file defines (removed from the engine) | 5 |
 | runtime setting gate without a document | 23 |
 | not exposed in the C ABI by design | 8 |
@@ -1407,9 +1407,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`KeyframeEffect`** (`animation/KeyframeEffect.idl`): 12 generated; nothing skipped.
 - **`ScrollTimeline`** (`animation/ScrollTimeline.idl`): 3 generated; nothing skipped.
 - **`TransitionEvent`** (`animation/CSSTransitionEvent.idl`): 5 generated; nothing skipped.
-- **`ViewTimeline`** (`animation/ViewTimeline.idl`): 2 generated; 2 skipped:
-  - `readonly attribute startOffset`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
-  - `readonly attribute endOffset`: uses a type outside the bound API set (CSSNumericValue (dom/cssom/typedom/CSSNumericValue.idl))
+- **`ViewTimeline`** (`animation/ViewTimeline.idl`): 4 generated; nothing skipped.
 
 ### Group `cssom_view` (`boxlayout`)
 

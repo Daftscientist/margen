@@ -218,11 +218,11 @@ class ComputedEffectTimingResultC(ctypes.Structure):
         ("duration", F64OrStringResultC),
         ("direction", c_int32),
         ("easing", OwnedString),
-        ("end_time", OptionalF64),
-        ("active_duration", OptionalF64),
-        ("local_time", OptionalF64),
         ("progress", OptionalF64),
         ("current_iteration", OptionalF64),
+        ("end_time", F64OrStringResultC),
+        ("active_duration", F64OrStringResultC),
+        ("local_time", F64OrStringResultC),
     ]
 
 
@@ -230,7 +230,7 @@ class ComputedKeyframeResultC(ctypes.Structure):
     """`margen_computed_keyframe_result`."""
 
     _fields_ = [
-        ("offset", OptionalF64),
+        ("offset", F64OrStringResultC),
         ("easing", OwnedString),
         ("composite", c_int32),
         ("properties", Array),
@@ -310,8 +310,8 @@ class AnimationPlaybackEventInitC(ctypes.Structure):
         ("cancelable", c_bool),
         ("composed", c_bool),
         ("trusted", c_bool),
-        ("current_time", OptionalF64),
-        ("timeline_time", OptionalF64),
+        ("current_time", c_void_p),
+        ("timeline_time", c_void_p),
     ]
 
 
@@ -597,7 +597,7 @@ class KeyframeC(ctypes.Structure):
 
     _fields_ = [
         ("struct_size", c_size_t),
-        ("offset", OptionalF64),
+        ("offset", c_void_p),
         ("easing", Str),
         ("composite", c_int32),
         ("properties", Slice),
@@ -3729,10 +3729,6 @@ SIGNATURES = {
     "margen_animation_set_effect": (c_int32, [c_void_p, c_void_p]),
     "margen_animation_get_timeline": (c_void_p, [c_void_p]),
     "margen_animation_set_timeline": (c_int32, [c_void_p, c_void_p]),
-    "margen_animation_start_time": (c_int32, [c_void_p, c_void_p]),
-    "margen_animation_set_start_time": (c_int32, [c_void_p, OptionalF64]),
-    "margen_animation_current_time": (c_int32, [c_void_p, c_void_p]),
-    "margen_animation_set_current_time": (c_int32, [c_void_p, OptionalF64]),
     "margen_animation_playback_rate": (c_double, [c_void_p]),
     "margen_animation_set_playback_rate": (c_int32, [c_void_p, c_double]),
     "margen_animation_overall_progress": (c_int32, [c_void_p, c_void_p]),
@@ -3747,6 +3743,10 @@ SIGNATURES = {
     "margen_animation_reverse": (c_int32, [c_void_p]),
     "margen_animation_persist": (c_int32, [c_void_p]),
     "margen_animation_commit_styles": (c_int32, [c_void_p]),
+    "margen_animation_start_time": (F64OrStringResultC, [c_void_p]),
+    "margen_animation_set_start_time": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_current_time": (F64OrStringResultC, [c_void_p]),
+    "margen_animation_set_current_time": (c_int32, [c_void_p, c_void_p]),
     "margen_animation_new": (c_int32, [c_void_p, c_void_p, c_void_p]),
     "margen_animation_new_effect_timeline": (c_int32, [c_void_p, c_void_p, c_void_p, c_void_p]),
     "margen_animation_range_start": (OwnedString, [c_void_p]),
@@ -3762,10 +3762,10 @@ SIGNATURES = {
     "margen_animation_event_elapsed_time": (c_double, [c_void_p]),
     "margen_animation_event_pseudo_element": (OwnedString, [c_void_p]),
     "margen_animation_playback_event_new": (c_int32, [Str, c_void_p, c_void_p]),
-    "margen_animation_playback_event_current_time": (c_int32, [c_void_p, c_void_p]),
-    "margen_animation_playback_event_timeline_time": (c_int32, [c_void_p, c_void_p]),
-    "margen_animation_timeline_current_time": (c_int32, [c_void_p, c_void_p]),
-    "margen_animation_timeline_duration": (c_int32, [c_void_p, c_void_p]),
+    "margen_animation_playback_event_current_time": (F64OrStringResultC, [c_void_p]),
+    "margen_animation_playback_event_timeline_time": (F64OrStringResultC, [c_void_p]),
+    "margen_animation_timeline_current_time": (F64OrStringResultC, [c_void_p]),
+    "margen_animation_timeline_duration": (F64OrStringResultC, [c_void_p]),
     "margen_css_animation_animation_name": (OwnedString, [c_void_p]),
     "margen_css_transition_transition_property": (OwnedString, [c_void_p]),
     "margen_document_get_timeline": (c_int32, [c_void_p, c_void_p]),
@@ -3798,6 +3798,8 @@ SIGNATURES = {
     "margen_transition_event_pseudo_element": (OwnedString, [c_void_p]),
     "margen_view_timeline_new": (c_int32, [c_void_p, c_void_p, c_void_p]),
     "margen_view_timeline_subject": (c_void_p, [c_void_p]),
+    "margen_view_timeline_start_offset": (c_int32, [c_void_p, c_void_p]),
+    "margen_view_timeline_end_offset": (c_int32, [c_void_p, c_void_p]),
     "margen_dom_matrix_new": (c_int32, [c_void_p, c_void_p, c_void_p]),
     "margen_dom_matrix_from_matrix": (c_int32, [c_void_p, c_void_p]),
     "margen_dom_matrix_a": (c_double, [c_void_p]),

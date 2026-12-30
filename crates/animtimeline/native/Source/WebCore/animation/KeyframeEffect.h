@@ -107,8 +107,10 @@ public:
         String name;
         String value;
     };
+    // The offset is a number from 0 to 1, or text as in a @keyframes rule: a percentage, or the name of a range of a scroll-driven
+    // timeline and how far into it ("entry 25%").
     struct HostKeyframe {
-        std::optional<double> offset;
+        std::optional<Variant<double, String>> offset;
         String easing;
         CompositeOperationOrAuto composite { CompositeOperationOrAuto::Auto };
         Vector<HostKeyframeProperty> properties;
@@ -121,9 +123,8 @@ public:
     // keyframes. Throws a TypeError for an offset outside 0 to 1, offsets that are not in order, or an easing that does not
     // parse. A property the engine does not know, or a value that does not parse for it, is left out, as on the web.
     ExceptionOr<void> setKeyframesFromHost(Document&, Vector<HostKeyframe>&&);
-    // getKeyframes() for such a host. The properties have their CSS names and are in alphabetical order. An error for a
-    // keyframe placed by a range of a scroll-driven timeline ("entry 25%"), whose offset is not a number.
-    ExceptionOr<Vector<HostComputedKeyframe>> keyframesForHost();
+    // getKeyframes() for such a host. The properties have their CSS names and are in alphabetical order.
+    Vector<HostComputedKeyframe> keyframesForHost();
 
     Element* target() const { return m_target.get(); }
     void setTarget(RefPtr<Element>&&);

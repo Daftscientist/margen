@@ -27,7 +27,7 @@ fn value(window: &Window, selector: &str, property: &str) -> String {
 
 fn keyframe(offset: Option<f64>, properties: &[(&str, &str)]) -> Keyframe {
     let properties = properties.iter().map(|(name, value)| KeyframeProperty { name: name.to_string(), value: value.to_string() });
-    Keyframe { offset, properties: Some(properties.collect()), ..Default::default() }
+    Keyframe { offset: offset.map(F64orString::F64), properties: Some(properties.collect()), ..Default::default() }
 }
 
 fn fade() -> Vec<Keyframe> {
@@ -41,7 +41,7 @@ fn animate(element: &Element, step: &Json) -> Result<Animation, DomException> {
         .into_iter()
         .flatten()
         .map(|k| {
-            let mut made = Keyframe { offset: k["offset"].as_f64(), properties: Some(Vec::new()), ..Default::default() };
+            let mut made = Keyframe { offset: (!k["offset"].is_null()).then(|| time(&k["offset"])), properties: Some(Vec::new()), ..Default::default() };
             if let Some(easing) = k["easing"].as_str() {
                 made.easing = easing.into();
             }
@@ -89,6 +89,20 @@ fn near(got: Option<f64>, want: &Json, what: &str) {
     }
 }
 
+/// A time: a number of milliseconds, the text of a percentage, or none.
+fn near_time(got: Option<F64orString>, want: &Json, what: &str) {
+    match got {
+        Some(F64orString::String(text)) => assert_eq!(Some(text.as_str()), want.as_str(), "{what}"),
+        Some(F64orString::F64(milliseconds)) => near(Some(milliseconds), want, what),
+        None => near(None, want, what),
+    }
+}
+
+/// The time that a step of a case gives.
+fn time(step: &Json) -> F64orString {
+    step.as_str().map_or_else(|| step.as_f64().unwrap().into(), F64orString::from)
+}
+
 fn run_shared_case(case: &Json) {
     let engine = |name: &Json| match name.as_str().unwrap() {
         "Style" => Engine::Style,
@@ -123,8 +137,8 @@ fn run_shared_case(case: &Json) {
                 let a = animation.as_ref().unwrap();
                 assert_eq!(format!("{:?}", a.get_play_state()).to_lowercase(), text(step, "playState"));
                 assert_eq!(Some(a.pending()), step["pending"].as_bool(), "pending");
-                near(a.start_time().unwrap(), &step["startTime"], "startTime");
-                near(a.current_time().unwrap(), &step["currentTime"], "currentTime");
+                near_time(a.start_time(), &step["startTime"], "startTime");
+                near_time(a.current_time(), &step["currentTime"], "currentTime");
             }
             "timing" => {
                 let timing = effect().get_computed_timing().unwrap();
@@ -132,13 +146,13 @@ fn run_shared_case(case: &Json) {
                     match member.as_str() {
                         "delay" => near(Some(timing.delay), want, member),
                         "iterations" => near(Some(timing.iterations), want, member),
-                        "duration" => assert!(matches!(timing.duration, Some(F64orString::F64(d)) if Some(d) == want.as_f64()), "duration"),
+                        "duration" => near_time(timing.duration.clone(), want, member),
                         "direction" => assert_eq!(format!("{:?}", timing.direction).to_lowercase(), want.as_str().unwrap()),
                         "fill" => assert_eq!(format!("{:?}", timing.fill).to_lowercase(), want.as_str().unwrap()),
                         "easing" => assert_eq!(timing.easing, want.as_str().unwrap()),
-                        "endTime" => near(timing.end_time, want, member),
-                        "activeDuration" => near(timing.active_duration, want, member),
-                        "localTime" => near(timing.local_time, want, member),
+                        "endTime" => near_time(timing.end_time.clone(), want, member),
+                        "activeDuration" => near_time(timing.active_duration.clone(), want, member),
+                        "localTime" => near_time(timing.local_time.clone(), want, member),
                         "progress" => near(timing.progress, want, member),
                         "currentIteration" => near(timing.current_iteration, want, member),
                         other => panic!("no timing member {other}"),
@@ -149,7 +163,7 @@ fn run_shared_case(case: &Json) {
                 let (got, want) = (effect().get_keyframes().unwrap(), step.as_array().unwrap());
                 assert_eq!(got.len(), want.len());
                 for (got, want) in got.iter().zip(want) {
-                    near(got.offset, &want[0], "offset");
+                    near_time(got.offset.clone(), &want[0], "offset");
                     near(Some(got.computed_offset), &want[1], "computedOffset");
                     assert_eq!(got.easing, want[2].as_str().unwrap());
                     near(Some(got.properties.as_ref().map_or(0, Vec::len) as f64), &want[3], "the number of properties");
@@ -160,7 +174,7 @@ fn run_shared_case(case: &Json) {
                 assert_eq!(std::mem::take(&mut *events.lock().unwrap()), want);
             }
             "count" => near(Some(w.document().get_animations().unwrap().len() as f64), step, "the number of animations"),
-            "currentTime" => animation.as_ref().unwrap().set_current_time(step.as_f64()).unwrap(),
+            "currentTime" => animation.as_ref().unwrap().set_current_time(Some(&time(step))).unwrap(),
             "call" => match step.as_str().unwrap() {
                 "pause" => animation.as_ref().unwrap().pause().unwrap(),
                 "reverse" => animation.as_ref().unwrap().reverse().unwrap(),
@@ -211,8 +225,8 @@ fn element_animate_runs_from_the_time_of_the_call() {
     assert_eq!(value(&w, "#a", "opacity"), "0");
     w.advance(50.0).unwrap();
     assert!(!animation.pending());
-    assert_eq!(animation.start_time().unwrap(), Some(1000.0));
-    assert_eq!(animation.current_time().unwrap(), Some(50.0));
+    assert_eq!(animation.start_time(), Some(1000.0.into()));
+    assert_eq!(animation.current_time(), Some(50.0.into()));
     assert_progress(animation.overall_progress().unwrap(), 0.25);
     assert_eq!(value(&w, "#a", "opacity"), "0.25");
     w.advance(150.0).unwrap();
@@ -244,7 +258,7 @@ fn the_options_are_the_effects_and_the_animations() {
 
     w.advance(170.0).unwrap();
     let computed = effect.get_computed_timing().unwrap();
-    assert_eq!((computed.end_time, computed.active_duration, computed.local_time), (Some(220.0), Some(200.0), Some(170.0)));
+    assert_eq!((computed.end_time, computed.active_duration, computed.local_time), (Some(220.0.into()), Some(200.0.into()), Some(170.0.into())));
     assert_eq!(computed.current_iteration, Some(1.0));
     assert!(computed.progress.is_some_and(|p| p > 0.0 && p < 0.5), "{:?}", computed.progress);
 
@@ -265,8 +279,8 @@ fn keyframes_are_read_back_and_replaced() {
     ];
     let effect = KeyframeEffect::new(&w.document(), Some(&element(&w, "#a")), &given, None).unwrap();
     let read = effect.get_keyframes().unwrap();
-    let offsets: Vec<_> = read.iter().map(|k| (k.offset, k.computed_offset)).collect();
-    assert_eq!(offsets, [(None, 0.0), (None, 0.375), (Some(0.75), 0.75), (None, 1.0)]);
+    let offsets: Vec<_> = read.iter().map(|k| (k.offset.clone(), k.computed_offset)).collect();
+    assert_eq!(offsets, [(None, 0.0), (None, 0.375), (Some(0.75.into()), 0.75), (None, 1.0)]);
     let first: Vec<_> = read[0].properties.iter().flatten().map(|p| (p.name.as_str(), p.value.as_str())).collect();
     assert!(matches!(first.as_slice(), [("--size", _), ("margin-left", "0px")]), "{first:?}");
     assert!(read[2].properties.as_ref().is_some_and(Vec::is_empty), "a keyframe without properties has an empty list");
@@ -280,7 +294,7 @@ fn keyframes_are_read_back_and_replaced() {
     // A shorthand stays one, a longhand wins over it whatever the order, and what no animation changes is left out.
     effect.set_keyframes(&[keyframe(None, &[("margin-top", "3px"), ("margin", "1px 2px"), ("direction", "rtl"), ("color", "no color")])]).unwrap();
     let read = effect.get_keyframes().unwrap();
-    assert_eq!((read.len(), read[0].offset, read[0].computed_offset), (1, None, 1.0));
+    assert_eq!((read.len(), read[0].offset.clone(), read[0].computed_offset), (1, None, 1.0));
     let properties: Vec<_> = read[0].properties.iter().flatten().map(|p| (p.name.as_str(), p.value.as_str())).collect();
     assert_eq!(properties, [("margin", "1px 2px"), ("margin-top", "3px")]);
 
@@ -334,17 +348,17 @@ fn an_animation_can_be_made_from_an_effect() {
     let animation = Animation::new(&document, Some(&effect)).unwrap();
     assert_eq!(animation.get_play_state(), AnimationPlayState::Idle);
     assert!(animation.get_timeline().is_some());
-    assert_eq!(animation.current_time().unwrap(), None);
+    assert_eq!(animation.current_time(), None);
     animation.play().unwrap();
     w.advance(30.0).unwrap();
     assert_eq!(value(&w, "#a", "opacity"), "0.3");
     animation.pause().unwrap();
     w.advance(30.0).unwrap();
     assert_eq!(animation.get_play_state(), AnimationPlayState::Paused);
-    let held = animation.current_time().unwrap();
+    let held = animation.current_time();
     w.advance(30.0).unwrap();
-    assert_eq!(animation.current_time().unwrap(), held);
-    animation.set_current_time(Some(80.0)).unwrap();
+    assert_eq!(animation.current_time(), held);
+    animation.set_current_time(Some(&80.0.into())).unwrap();
     assert_eq!(value(&w, "#a", "opacity"), "0.8");
     animation.cancel().unwrap();
     assert_eq!(value(&w, "#a", "opacity"), "1");
@@ -543,27 +557,27 @@ fn a_finished_animation_dispatches_a_playback_event() {
     let list = heard.clone();
     let listener = EventListener::new(move |event| {
         let e = AnimationPlaybackEvent::downcast(event).expect("a playback event");
-        list.lock().unwrap().push((event.type_(), e.current_time().unwrap(), e.timeline_time().unwrap()));
+        list.lock().unwrap().push((event.type_(), e.current_time(), e.timeline_time()));
     });
     animation.add_event_listener("finish", Some(&listener), None).unwrap();
     animation.add_event_listener("cancel", Some(&listener), None).unwrap();
     w.advance(120.0).unwrap();
-    assert_eq!(*heard.lock().unwrap(), [("finish".to_string(), Some(100.0), Some(120.0))]);
+    assert_eq!(*heard.lock().unwrap(), [("finish".to_string(), Some(100.0.into()), Some(120.0.into()))]);
     animation.cancel().unwrap();
     w.advance(0.0).unwrap();
-    assert_eq!(heard.lock().unwrap().last(), Some(&("cancel".to_string(), None, Some(120.0))));
+    assert_eq!(heard.lock().unwrap().last(), Some(&("cancel".to_string(), None, Some(120.0.into()))));
 }
 
 #[test]
 fn the_document_timeline_is_the_windows_clock() {
     let w = window("", RUNNING);
     let timeline = w.document().get_timeline().unwrap();
-    assert_eq!(timeline.current_time().unwrap(), Some(0.0));
+    assert_eq!(timeline.current_time(), Some(0.0.into()));
     w.advance(40.0).unwrap();
-    assert_eq!(timeline.current_time().unwrap(), Some(40.0));
-    assert_eq!(timeline.duration().unwrap(), None);
+    assert_eq!(timeline.current_time(), Some(40.0.into()));
+    assert_eq!(timeline.duration(), None);
     let later = DocumentTimeline::new(&w.document(), Some(&DocumentTimelineOptions { origin_time: 30.0 })).unwrap();
-    assert_eq!(later.current_time().unwrap(), Some(10.0));
+    assert_eq!(later.current_time(), Some(10.0.into()));
 }
 
 #[test]
@@ -627,9 +641,76 @@ fn a_new_time_of_an_animation_moves_the_layout_at_once() {
         let keyframes = [keyframe(None, &[(property, from)]), keyframe(None, &[(property, to)])];
         let animation = element(&w, target).animate(&keyframes, Some(&F64orKeyframeAnimationOptions::F64(1000.0))).unwrap();
         animation.pause().unwrap();
-        animation.set_current_time(Some(500.0)).unwrap();
+        animation.set_current_time(Some(&500.0.into())).unwrap();
         assert_eq!(width(), at_half, "{property}");
         animation.cancel().unwrap();
         assert_eq!(width(), 10.0, "{property}");
     }
+}
+
+/// On a scroll-driven timeline times are percentages of it, which are text; what a time cannot be is a TypeError.
+#[test]
+fn times_on_a_scroll_driven_timeline_are_percentages() {
+    let page = "<!doctype html><style>body { margin: 0 } @keyframes grow { from { width: 0px } to { width: 200px } }\
+        #box { overflow: hidden; height: 80px } #before { height: 40px } #a { height: 20px; animation: grow linear both; animation-timeline: view() }\
+        #after { height: 400px }</style><div id=box><div id=before></div><div id=a></div><div id=after></div></div>";
+    let w = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    w.advance(0.0).unwrap();
+    w.advance(16.0).unwrap();
+    let percent = |text: &str| Some(F64orString::from(text));
+    let animation = element(&w, "#a").get_animations(None).unwrap().remove(0);
+    // The box is in view from a scroll position of -40px (its top at the bottom of #box) to 60px (its bottom at the top).
+    let timeline = ViewTimeline::downcast(&animation.get_timeline().unwrap()).unwrap();
+    assert_eq!((timeline.start_offset().unwrap(), timeline.end_offset().unwrap()), (Some(-40.0), Some(60.0)));
+    assert_eq!((timeline.current_time(), timeline.duration()), (percent("40%"), percent("100%")));
+    assert_eq!((animation.start_time(), animation.current_time()), (percent("0%"), percent("40%")));
+    let timing = animation.get_effect().unwrap().get_computed_timing().unwrap();
+    assert_eq!((timing.duration, timing.end_time, timing.active_duration, timing.local_time), (percent("100%"), percent("100%"), percent("100%"), percent("40%")));
+
+    // Written, the text is the same; a time in milliseconds is not one of this timeline.
+    animation.set_current_time(percent("75%").as_ref()).unwrap();
+    assert_eq!((animation.current_time(), animation.start_time()), (percent("75%"), percent("-35%")));
+    assert_eq!(value(&w, "#a", "width"), "150px");
+    animation.set_start_time(percent("-10%").as_ref()).unwrap();
+    assert_eq!(animation.current_time(), percent("50%"));
+    for refused in [F64orString::F64(100.0), "1s".into(), "nonsense".into(), "".into(), "1% 2%".into(), "10px".into(), f64::NAN.into()] {
+        assert_eq!(animation.set_current_time(Some(&refused)).unwrap_err().name, "TypeError", "{refused:?}");
+    }
+
+    // On the document's timeline it is the other way round, and a time may have its unit.
+    let running = element(&w, "#before").animate(&fade(), Some(&F64orKeyframeAnimationOptions::F64(1000.0))).unwrap();
+    assert_eq!(running.set_current_time(percent("50%").as_ref()).unwrap_err().name, "TypeError");
+    running.set_current_time(percent("0.25s").as_ref()).unwrap();
+    assert_eq!((running.current_time(), value(&w, "#before", "opacity")), (Some(250.0.into()), "0.25".into()));
+
+    // A timeline whose subject has no box is inactive.
+    element(&w, "#box").set_attribute("style", "display: none").unwrap();
+    w.advance(16.0).unwrap();
+    assert_eq!((timeline.current_time(), timeline.start_offset().unwrap()), (None, None));
+}
+
+/// A keyframe can stand in a range of a scroll-driven timeline.
+#[test]
+fn keyframes_stand_in_ranges_of_the_timeline() {
+    let page = "<!doctype html><style>body { margin: 0 } #box { overflow: hidden; height: 80px } #before { height: 70px } #a { height: 20px } #after { height: 400px }</style>\
+        <div id=box><div id=before></div><div id=a></div><div id=after></div></div>";
+    let w = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    let a = element(&w, "#a");
+    let timeline = ViewTimeline::new(&w.document(), Some(&ViewTimelineOptions { subject: Some(a.clone()), ..Default::default() })).unwrap();
+    let options = KeyframeAnimationOptions { timeline: Some(Some(AnimationTimeline::clone(&timeline))), ..Default::default() };
+    let place = |offset: &str, opacity: &str| Keyframe { offset: Some(offset.into()), ..keyframe(None, &[("opacity", opacity)]) };
+    let animation = a.animate(&[place("entry 0%", "0"), place("entry 100%", "1")], Some(&F64orKeyframeAnimationOptions::KeyframeAnimationOptions(options))).unwrap();
+    w.advance(0.0).unwrap();
+    w.advance(16.0).unwrap();
+    // 10 of the 20 pixels of the box are in view, and the timeline is 100 pixels long.
+    assert_eq!(value(&w, "#a", "opacity"), "0.5");
+    let effect = KeyframeEffect::downcast(&animation.get_effect().unwrap()).unwrap();
+    let read: Vec<_> = effect.get_keyframes().unwrap().iter().map(|k| (k.offset.clone(), k.computed_offset)).collect();
+    assert_eq!(read, [(Some("entry 0%".into()), 0.0), (Some("entry 100%".into()), 0.2)]);
+    for refused in ["entry", "nonsense 5%", "150%", ""] {
+        assert_eq!(effect.set_keyframes(&[place(refused, "1")]).unwrap_err().name, "TypeError", "{refused:?}");
+    }
+    effect.set_keyframes(&[place("25%", "1"), place("calc(0.5)", "0"), place("to", "1")]).unwrap();
+    let read: Vec<_> = effect.get_keyframes().unwrap().into_iter().map(|k| k.offset).collect();
+    assert_eq!(read, [0.25, 0.5, 1.0].map(|offset| Some(offset.into())));
 }
