@@ -135,6 +135,79 @@
       ]
     },
     {
+      "id": "percentages-of-a-transform-are-of-the-box-as-it-is-now",
+      "html": "<!doctype html><style>body { margin: 0 } @keyframes slide { to { translate: 100% 50% } } @keyframes go { from { transform: translateX(50%) } to { transform: scale(1) translateX(100%) } } div { width: 200px; height: 40px } #a { animation: slide 100ms linear } #b { animation: go 100ms linear }</style><div id=a></div><div id=b></div>",
+      "engines": ["Style", "Layout", "Animations"],
+      "steps": [
+        { "advance": 50 },
+        { "style": { "selector": "#a", "property": "translate", "is": "50% 25%" } },
+        { "style": { "selector": "#b", "property": "transform", "is": "matrix(1, 0, 0, 1, 150, 0)" } },
+        { "attribute": { "selector": "#b", "name": "style", "value": "width: 100px" } },
+        { "advance": 0 },
+        { "style": { "selector": "#b", "property": "transform", "is": "matrix(1, 0, 0, 1, 75, 0)" } }
+      ]
+    },
+    {
+      "id": "sizes-in-percent-and-automatic-sizes",
+      "html": "<!doctype html><style>body { margin: 0 } #box { width: 400px } @keyframes widen { from { width: 0% } to { width: 100% } } @keyframes close { from { width: auto } to { width: 100px } } @keyframes margin { from { width: 100px } to { width: calc(100% - 100px) } } #a { animation: widen 100ms linear } #b { animation: close 100ms linear } #c { animation: margin 100ms linear }</style><div id=box><div id=a>a</div><div id=b>b</div><div id=c>c</div></div>",
+      "engines": ["Style", "Layout", "Animations"],
+      "steps": [
+        { "advance": 25 },
+        { "style": { "selector": "#a", "property": "width", "is": "100px" } },
+        { "width": { "selector": "#a", "is": 100 } },
+        { "width": { "selector": "#b", "is": 400 } },
+        { "width": { "selector": "#c", "is": 150 } },
+        { "attribute": { "selector": "#box", "name": "style", "value": "width: 200px" } },
+        { "style": { "selector": "#a", "property": "width", "is": "50px" } },
+        { "width": { "selector": "#b", "is": 200 } },
+        { "advance": 50 },
+        { "style": { "selector": "#a", "property": "width", "is": "150px" } },
+        { "style": { "selector": "#b", "property": "width", "is": "100px" } },
+        { "width": { "selector": "#c", "is": 100 } },
+        { "advance": 25 },
+        { "width": { "selector": "#a", "is": 200 } }
+      ]
+    },
+    {
+      "id": "a-change-of-the-layout-starts-a-transition",
+      "html": "<!doctype html><style>body { margin: 0 } #box { width: 400px; container-type: inline-size } #a { margin-left: 0px; width: 100px; height: 10px; transition: margin-left 100ms linear, width 100ms linear } @container (min-width: 500px) { #a { margin-left: 80px; width: 200px } } #b { width: 50%; transition: width 100ms linear }</style><div id=box><div id=a></div><div id=b></div></div>",
+      "engines": ["Style", "Layout", "Animations"],
+      "steps": [
+        { "advance": 0 },
+        { "attribute": { "selector": "#box", "name": "style", "value": "width: 600px" } },
+        { "style": { "selector": "#a", "property": "margin-left", "is": "0px" } },
+        { "width": { "selector": "#b", "is": 300 } },
+        { "advance": 25 },
+        { "style": { "selector": "#a", "property": "margin-left", "is": "20px" } },
+        { "width": { "selector": "#a", "is": 125 } },
+        { "count": 2 },
+        { "advance": 75 },
+        { "events": ["transitionrun a", "transitionstart a", "transitionrun a", "transitionstart a", "transitionend a", "transitionend a"] },
+        { "width": { "selector": "#a", "is": 200 } }
+      ]
+    },
+    {
+      "id": "view-timelines-follow-the-boxes",
+      "html": "<!doctype html><style>body { margin: 0 } @keyframes grow { from { width: 0px } to { width: 200px } } #box { overflow: hidden; height: 80px; width: 300px } #before { height: 40px } #a, #b { height: 20px } #a { view-timeline: --a } #a, #b, #c, #d { animation: grow linear both } #a { animation-timeline: view() } #b { animation-timeline: view(); animation-range: contain } #c { animation-timeline: --a; animation-range: entry 0% cover 50% } #page { timeline-scope: --a } #after { height: 400px }</style><div id=page><div id=box><div id=before></div><div id=a>a</div><div id=b>b</div><div id=after></div></div><div id=c>c</div><div id=d></div></div>",
+      "engines": ["Style", "Layout", "Animations"],
+      "steps": [
+        { "advance": 0 },
+        { "advance": 16 },
+        { "style": { "selector": "#a", "property": "width", "is": "80px" } },
+        { "width": { "selector": "#a", "is": 80 } },
+        { "style": { "selector": "#b", "property": "width", "is": "0px" } },
+        { "width": { "selector": "#c", "is": 160 } },
+        { "attribute": { "selector": "#before", "name": "style", "value": "height: 15px" } },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 130 } },
+        { "style": { "selector": "#b", "property": "width", "is": "83.328125px" } },
+        { "width": { "selector": "#c", "is": 200 } },
+        { "attribute": { "selector": "#box", "name": "style", "value": "height: 40px" } },
+        { "advance": 16 },
+        { "style": { "selector": "#a", "property": "width", "is": "83.328125px" } }
+      ]
+    },
+    {
       "id": "without-the-animations-engine-the-error-says-what-to-add",
       "html": "<!doctype html><p id=p>text</p>",
       "engines": ["Style"],
