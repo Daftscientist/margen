@@ -3806,7 +3806,7 @@ const Style::ComputedStyle* Element::computedStyle(const std::optional<Style::Ps
         return nullptr;
 
     if (pseudoElementIdentifier) {
-        if (RefPtr pseudoElement = beforeOrAfterPseudoElement(*this, pseudoElementIdentifier->type))
+        if (RefPtr pseudoElement = beforeOrAfterPseudoElement(*this, pseudoElementIdentifier->type); pseudoElement && DOMLayerRegistry::style().updateDriver(document()).updatesStylesOfBoxes())
             return pseudoElement->computedStyle();
     }
 

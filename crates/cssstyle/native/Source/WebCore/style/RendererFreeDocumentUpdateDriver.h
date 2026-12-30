@@ -27,6 +27,8 @@ public:
     bool updateStyleIfNeededIgnoringPendingStylesheets() final { return false; }
     void scheduleFullStyleRebuild() final { }
 
+    bool updatesStylesOfBoxes() const final { return false; }
+
     Document::UpdateLayoutResult updateLayout(OptionSet<LayoutOptions>, const Element*) final;
     Document::UpdateLayoutResult updateLayoutIgnorePendingStylesheets(OptionSet<LayoutOptions>, const Element*) final;
     bool updateLayoutIfDimensionsOutOfDate(Element&, OptionSet<DimensionsCheck>, OptionSet<LayoutOptions>) final { return false; }

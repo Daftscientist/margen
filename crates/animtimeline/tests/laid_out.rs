@@ -302,6 +302,35 @@ fn a_view_timeline_finds_its_subject_in_the_layout() {
     assert_eq!(timeline.offsets(), Some((-100.0, 50.0)));
 }
 
+/// By the specification a view timeline ignores where a sticky box is now, and lasts longer by the distance that it can stick.
+#[test]
+fn a_view_timeline_of_a_sticky_box() {
+    let _test = begin("a_view_timeline_of_a_sticky_box");
+    // The content is 750px high, with the box at 200. Without sticking it is in view from 200 - 100 to 250.
+    let offsets = |style: &str, body: &str| {
+        let (doc, layout) = laid_out(&format!("{VIEWED_STYLE} {style}"), body);
+        let timeline = Timeline::view(&element(&doc, "#a"), ScrollAxis::Block, "auto").unwrap();
+        let found: Vec<_> = [0.0, 225.0, 400.0]
+            .into_iter()
+            .map(|scroll_top| {
+                scroll_to(&doc, &layout, "#scroller", 0.0, scroll_top);
+                update(&doc, 0.0);
+                timeline.offsets().unwrap()
+            })
+            .collect();
+        assert!(found.iter().all(|offsets| *offsets == found[0]), "{style}: the scroll position changes {found:?}");
+        found[0]
+    };
+    assert_eq!(offsets("", VIEWED), (100.0, 250.0));
+    // At the top it sticks from 200 on, until the end of the content is there, 500px later.
+    assert_eq!(offsets("#a { position: sticky; top: 0 }", VIEWED), (100.0, 750.0));
+    // At the bottom it is in view from the start of the content, 200px earlier.
+    assert_eq!(offsets("#a { position: sticky; bottom: 0 }", VIEWED), (-100.0, 250.0));
+    // What is inside a sticky box moves with it, which its containing block stops.
+    let inside = "<div id=scroller><div id=before></div><div id=group><div id=bar><div id=a></div></div><div id=rest></div></div><div id=after></div></div>";
+    assert_eq!(offsets("#rest { height: 100px } #bar { position: sticky; top: 0 }", inside), (100.0, 350.0));
+}
+
 #[test]
 fn a_view_timeline_of_an_inline_element() {
     let _test = begin("a_view_timeline_of_an_inline_element");
@@ -352,9 +381,33 @@ fn the_boxes_of_before_and_after_are_known() {
     }
     update(&doc, 0.0);
     update(&doc, 500.0);
-    // The style of a `::before` or `::after` that has a box is the one it was laid out with.
-    layout.update().unwrap();
     let transform = |pseudo_element| get_computed_style(&a, pseudo_element).unwrap().property("transform").unwrap();
-    assert_eq!(transform("::before"), "matrix(1, 0, 0, 1, 75, 0)");
-    assert_eq!(transform("::after"), "matrix(1, 0, 0, 1, 150, 0)");
+    // The boxes have the styles they were laid out with, and the computed style is ahead of them until the next layout.
+    for _ in 0..2 {
+        assert_eq!(transform("::before"), "matrix(1, 0, 0, 1, 75, 0)");
+        assert_eq!(transform("::after"), "matrix(1, 0, 0, 1, 150, 0)");
+        layout.update().unwrap();
+    }
+}
+
+#[test]
+fn the_style_of_before_and_after_is_the_one_of_now() {
+    let _test = begin("the_style_of_before_and_after_is_the_one_of_now");
+    let (doc, mut layout) = laid_out(
+        "@keyframes grow { from { width: 100px } to { width: 200px } } #a::before, #a::after { content: ''; display: block; height: 20px }\
+         #a::before { animation: grow 1s linear } #a::after { opacity: 1; transition: opacity 1s linear } #a.off::after { opacity: 0 }",
+        "<div id=a></div>",
+    );
+    let a = element(&doc, "#a");
+    let read = |pseudo_element, property| get_computed_style(&a, pseudo_element).unwrap().property(property).unwrap();
+    update(&doc, 0.0);
+    a.set_attribute("class", "off").unwrap();
+    update(&doc, 0.0);
+    for (time, width, opacity) in [(250.0, "125px", "0.75"), (500.0, "150px", "0.5")] {
+        update(&doc, time);
+        assert_eq!((read("::before", "width").as_str(), read("::after", "opacity").as_str()), (width, opacity));
+    }
+    layout.update().unwrap();
+    update(&doc, 750.0);
+    assert_eq!((read("::before", "width").as_str(), read("::after", "opacity").as_str()), ("175px", "0.25"));
 }

@@ -31,6 +31,9 @@ public:
     virtual void resolveStyle(Document::ResolveStyleType) = 0;
     virtual bool updateStyleIfNeeded() = 0;
     virtual bool updateStyleIfNeededIgnoringPendingStylesheets() = 0;
+    // Whether an update of the document's style brings the styles of its boxes up to date too. If not, a box keeps the style it was
+    // laid out with until its program lays the document out again.
+    virtual bool updatesStylesOfBoxes() const { return true; }
     virtual void scheduleFullStyleRebuild() = 0;
 
     virtual Document::UpdateLayoutResult updateLayout(OptionSet<LayoutOptions>, const Element*) = 0;

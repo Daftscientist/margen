@@ -63,6 +63,14 @@ void expect(const std::string& what, std::optional<double> got, const json* want
         throw std::runtime_error(what + " is " + shown(got) + ", not " + shown(wanted));
 }
 
+/* A time: a number of milliseconds, the text of a percentage, or none. */
+void expect(const std::string& what, const std::optional<F64orString>& got, const json* want)
+{
+    if (const auto* text = got ? std::get_if<std::string>(&*got) : nullptr)
+        return expect(what, *text, want->kind == JSON_STRING ? want->string : "a number or none");
+    expect(what, got ? std::optional(std::get<double>(*got)) : std::nullopt, want);
+}
+
 /* element.animate() with what a step describes. */
 Animation animate(const Element& element, const json* step)
 {
@@ -181,7 +189,7 @@ private:
         else if (name == "keyframes")
             keyframes(value);
         else if (name == "currentTime")
-            m_animation->set_current_time(value->number);
+            m_animation->set_current_time(value->kind == JSON_STRING ? F64orString(value->string) : F64orString(value->number));
         else if (name == "call" && std::string(value->string) == "pause")
             m_animation->pause();
         else if (name == "call" && std::string(value->string) == "reverse")
@@ -213,7 +221,7 @@ private:
             else if (name == "easing")
                 expect(name, got.easing, value->string);
             else if (name == "duration")
-                expect(name, std::get<double>(got.duration.value()), value);
+                expect(name, got.duration, value);
             else if (name == "delay")
                 expect(name, got.delay, value);
             else if (name == "iterations")

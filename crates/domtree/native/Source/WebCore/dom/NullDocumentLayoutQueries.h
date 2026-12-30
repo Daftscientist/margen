@@ -85,6 +85,7 @@ public:
     bool frameViewNeedsLayout(const Document&) override { return false; }
     std::optional<ViewScrollGeometry> viewScrollGeometry(const Document&) override { return std::nullopt; }
     IntRect absoluteBoundingBoxRect(const Element&) override { return { }; }
+    std::optional<StickyPosition> stickyPosition(const Element&, const Element*) override { return std::nullopt; }
     std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) override { return std::nullopt; }
     std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) override { return std::nullopt; }
     std::optional<SliderThumbPosition> sliderThumbPositionFromPoint(Element&, Element&, Element&, const LayoutPoint&) override { return std::nullopt; }

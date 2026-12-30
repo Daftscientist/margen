@@ -9,12 +9,12 @@ ignored, as on the web, and so is one that no animation changes (`direction`, `a
 """
 
 from collections.abc import Iterable, Mapping
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, List, Union
 
 from ._css_properties import NAMES, NOT_ANIMATABLE
 from ._runtime import number
 
-#: One keyframe: `offset` (0 to 1), `easing`, `composite` and CSS properties.
+#: One keyframe: `offset` (0 to 1, or a place in a range of a scroll-driven timeline: `"entry 25%"`), `easing`, `composite` and CSS properties.
 Keyframe = Mapping[str, Union[str, float, None]]
 #: All keyframes together, with a list of values for each property.
 PropertyIndexedKeyframes = Mapping[str, Any]
@@ -42,8 +42,8 @@ def _text(value) -> str:
     return value if isinstance(value, str) else str(value)
 
 
-def _offset(value) -> Optional[float]:
-    return None if value is None else number(value)
+def _offset(value) -> Union[float, str, None]:
+    return value if value is None or isinstance(value, str) else number(value)
 
 
 def _list(value, convert: Callable) -> list:

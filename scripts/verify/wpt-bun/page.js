@@ -30,7 +30,7 @@
  *     dispatches their events, and then calls the `requestAnimationFrame` callbacks: the order of a browser's rendering
  *     update. Nothing looks at the real time. The page ends when testharness.js reports completion, when the clock passes
  *     the harness timeout, or when nothing but frames was left for QUIET_MS. `animation.ready` and `animation.finished`
- *     are JavaScript's: animations.js has them.
+ *     are JavaScript's: animations.js has them, and units.js the objects that a script gets for a percentage or a length.
  *
  * A page or script with `.sub.` in its name is filled in first, as WPT's server does (files.js).
  *
@@ -52,6 +52,7 @@ const { rewrite } = require('./classic.js');
 const events = require('./events.js');
 const { serve, fillIn } = require('./files.js');
 const animations = require('./animations.js');
+const units = require('./units.js');
 
 const STATUS = ['PASS', 'FAIL', 'TIMEOUT', 'NOTRUN', 'PRECONDITION_FAILED'];
 const HARNESS = ['OK', 'ERROR', 'TIMEOUT', 'PRECONDITION_FAILED'];
@@ -204,6 +205,9 @@ async function main() {
     advance: (ms) => rt.advance(windowPointer, ms), DOMException, reportError,
     prototypeOf: (idl) => [...rt.classes.values()].find((cls) => cls.name === idl).prototype,
   });
+  if (units.USED_BY.test(args.page)) {
+    units.install({ window: g, prototypeOf: (idl) => [...rt.classes.values()].find((cls) => cls.name === idl).prototype });
+  }
   rt.setAroundListener((event, target, run) => animationLayer.aroundListener(() => eventLayer.withCurrentEvent(event, target, run)));
   for (const [k, v] of Object.entries({ addEventListener: eventLayer.addToWindow, removeEventListener: eventLayer.removeFromWindow,
     dispatchEvent: eventLayer.dispatchToWindow })) {

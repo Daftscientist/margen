@@ -104,6 +104,21 @@ static void expect_number(const char* what, margen_optional_f64 got, const json*
         failed("%s is %s %g, not %s %g", what, got.has_value ? "" : "null", got.value, wanted ? "" : "null", want->number);
 }
 
+/* Compares a time (a number of milliseconds, the text of a percentage, or none) and frees it. */
+static void expect_time(const char* what, margen_f64_or_string_result got, const json* want)
+{
+    if (got.tag == MARGEN_F64_OR_STRING_STRING) {
+        if (want->kind != JSON_STRING || strcmp(got.value.string.data, want->string))
+            failed("%s is %s, not %s", what, got.value.string.data, want->kind == JSON_STRING ? want->string : "a text");
+    } else {
+        margen_optional_f64 milliseconds = { got.tag == MARGEN_F64_OR_STRING_F64, 0 };
+        if (milliseconds.has_value)
+            milliseconds.value = got.value.f64_value;
+        expect_number(what, milliseconds, want);
+    }
+    margen_f64_or_string_result_clear(&got);
+}
+
 static margen_optional_f64 number(double value)
 {
     margen_optional_f64 result = { true, value };
@@ -187,11 +202,8 @@ static void check_animation(margen_animation* animation, const json* want)
         failed("playState is %s, not %s", play_state, get(want, "playState"));
     if (margen_animation_pending(animation) != json_get(want, "pending")->boolean)
         failed("pending is not as the case says");
-    margen_optional_f64 value = { false, 0 };
-    if (ok(margen_animation_start_time(animation, &value), "startTime"))
-        expect_number("startTime", value, json_get(want, "startTime"));
-    if (ok(margen_animation_current_time(animation, &value), "currentTime"))
-        expect_number("currentTime", value, json_get(want, "currentTime"));
+    expect_time("startTime", margen_animation_start_time(animation), json_get(want, "startTime"));
+    expect_time("currentTime", margen_animation_current_time(animation), json_get(want, "currentTime"));
 }
 
 static void check_timing(margen_animation* animation, const json* want)
@@ -199,6 +211,8 @@ static void check_timing(margen_animation* animation, const json* want)
     margen_animation_effect* effect = margen_animation_get_effect(animation);
     margen_computed_effect_timing_result timing;
     if (ok(margen_animation_effect_get_computed_timing(effect, &timing), "getComputedTiming")) {
+        /* expect_time frees what it is given, and the struct frees what is left in it. */
+        const margen_f64_or_string_result none = { MARGEN_F64_OR_STRING_NONE, { 0 } };
         for (size_t i = 0; i < want->length; i++) {
             const char* name = want->keys[i];
             const json* value = &want->items[i];
@@ -207,7 +221,7 @@ static void check_timing(margen_animation* animation, const json* want)
             else if (!strcmp(name, "iterations"))
                 expect_number(name, number(timing.iterations), value);
             else if (!strcmp(name, "duration"))
-                expect_number(name, number(timing.duration.tag == MARGEN_F64_OR_STRING_F64 ? timing.duration.value.f64_value : -1), value);
+                expect_time(name, timing.duration, value), timing.duration = none;
             else if (!strcmp(name, "fill"))
                 expect_number(name, number(timing.fill == (margen_fill_mode)index_of(fill_modes, 5, value->string)), &(json) { .kind = JSON_NUMBER, .number = 1 });
             else if (!strcmp(name, "direction"))
@@ -216,11 +230,11 @@ static void check_timing(margen_animation* animation, const json* want)
                 if (strcmp(timing.easing.data, value->string))
                     failed("easing is %s, not %s", timing.easing.data, value->string);
             } else if (!strcmp(name, "endTime"))
-                expect_number(name, timing.end_time, value);
+                expect_time(name, timing.end_time, value), timing.end_time = none;
             else if (!strcmp(name, "activeDuration"))
-                expect_number(name, timing.active_duration, value);
+                expect_time(name, timing.active_duration, value), timing.active_duration = none;
             else if (!strcmp(name, "localTime"))
-                expect_number(name, timing.local_time, value);
+                expect_time(name, timing.local_time, value), timing.local_time = none;
             else if (!strcmp(name, "progress"))
                 expect_number(name, timing.progress, value);
             else if (!strcmp(name, "currentIteration"))
@@ -228,9 +242,7 @@ static void check_timing(margen_animation* animation, const json* want)
             else
                 failed("unknown timing member \"%s\"", name);
         }
-        margen_string_free(timing.easing);
-        if (timing.duration.tag == MARGEN_F64_OR_STRING_STRING)
-            margen_string_free(timing.duration.value.string);
+        margen_computed_effect_timing_result_clear(&timing);
     }
     margen_animation_effect_release(effect);
 }
@@ -355,7 +367,12 @@ static void run_step(state* s, const char* name, const json* value)
     } else if (!strcmp(name, "keyframes")) {
         check_keyframes(s->animation, value);
     } else if (!strcmp(name, "currentTime")) {
-        ok(margen_animation_set_current_time(s->animation, number(value->number)), "currentTime");
+        margen_f64_or_string time = { MARGEN_F64_OR_STRING_F64, { .f64_value = value->number } };
+        if (value->kind == JSON_STRING) {
+            time.tag = MARGEN_F64_OR_STRING_STRING;
+            time.value.string = text(value->string);
+        }
+        ok(margen_animation_set_current_time(s->animation, &time), "currentTime");
     } else if (!strcmp(name, "call") && !strcmp(value->string, "pause")) {
         ok(margen_animation_pause(s->animation), "pause");
     } else if (!strcmp(name, "call") && !strcmp(value->string, "reverse")) {

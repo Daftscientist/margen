@@ -41,9 +41,14 @@ function byCodePoint(a, b) {
 
 const isObject = (value) => (typeof value === 'object' && value !== null) || typeof value === 'function';
 
-/** The offset of a keyframe: a number, or null for one that is spaced between its neighbours. */
+/**
+ * The offset of a keyframe: a number, a place in a range of a scroll-driven timeline (`'entry 25%'`), or null for one that is spaced
+ * between its neighbours.
+ */
 function offsetOf(value) {
   if (value === null || value === undefined) return null;
+  if (typeof value === 'string') return value;
+  if (isObject(value) && value.rangeName !== undefined) return `${value.rangeName} ${value.offset ?? ''}`;   // the web's TimelineRangeOffset
   const offset = Number(value);
   if (!Number.isFinite(offset)) throw new TypeError(`'${value}' is not the offset of a keyframe: use a number from 0 to 1`);
   return offset;

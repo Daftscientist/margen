@@ -31,6 +31,7 @@
 #include "ScrollIntoViewOptions.h"
 #include "ScrollRectToVisibleOptions.h"
 #include "ScrollSnapOffsetsInfo.h"
+#include "ScrollingConstraints.h"
 #include "ScrollToOptions.h"
 #include "LocalFrameViewBase.h"
 #include "NodeInlines.h"
@@ -690,6 +691,44 @@ IntRect RenderDOMServices::boundingBoxInRootViewCoordinates(const Element& eleme
     if (CheckedPtr renderer = element.renderer())
         return protect(element.document().frameView())->contentsToRootView(renderer->absoluteBoundingBoxRect());
     return IntRect();
+}
+
+std::optional<StickyPosition> RenderDOMServices::stickyPosition(const Element& element, const Element* scrollContainer)
+{
+    CheckedPtr<const RenderElement> renderer = element.renderer();
+    if (!renderer)
+        return std::nullopt;
+    CheckedPtr<const RenderElement> containerRenderer = scrollContainer ? scrollContainer->renderer() : nullptr;
+
+    CheckedPtr<const RenderElement> sticky = renderer.get();
+    while (sticky && sticky.get() != containerRenderer.get() && !sticky->isStickilyPositioned())
+        sticky = sticky->containingBlock();
+    CheckedPtr stickyBox = sticky.get() != containerRenderer.get() ? dynamicDowncast<RenderBoxModelObject>(sticky.get()) : nullptr;
+    if (!stickyBox)
+        return std::nullopt;
+
+    // The scroll container can be inside a sticky box itself, which moves both.
+    auto movedBySticking = [](const RenderElement& renderer) {
+        return renderer.localToAbsolute() - renderer.localToAbsolute({ }, MapCoordinatesMode::IgnoreStickyOffsets);
+    };
+    StickyPosition position;
+    position.offset = movedBySticking(*renderer);
+    if (containerRenderer)
+        position.offset -= movedBySticking(*containerRenderer);
+
+    StickyPositionViewportConstraints constraints;
+    stickyBox->computeStickyPositionConstraints(constraints, stickyBox->constrainingRectForStickyPosition());
+    position.anchorsTop = constraints.hasAnchorEdge(ViewportConstraints::AnchorEdgeTop);
+    position.anchorsBottom = constraints.hasAnchorEdge(ViewportConstraints::AnchorEdgeBottom);
+    position.anchorsLeft = constraints.hasAnchorEdge(ViewportConstraints::AnchorEdgeLeft);
+    position.anchorsRight = constraints.hasAnchorEdge(ViewportConstraints::AnchorEdgeRight);
+    position.containingBlockRect = constraints.containingBlockRect();
+    position.stickyBoxRect = constraints.stickyBoxRect();
+    position.topOffset = constraints.topOffset();
+    position.bottomOffset = constraints.bottomOffset();
+    position.leftOffset = constraints.leftOffset();
+    position.rightOffset = constraints.rightOffset();
+    return position;
 }
 
 LayoutRect RenderDOMServices::absoluteEventBounds(Element& element, bool& boundsIncludeAllDescendantElements, bool& includesFixedPositionElements)

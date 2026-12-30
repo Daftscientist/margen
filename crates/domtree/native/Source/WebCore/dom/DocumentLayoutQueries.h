@@ -5,6 +5,7 @@
 #include <WebCore/BoundaryPoint.h>
 #include <WebCore/DoublePoint.h>
 #include <WebCore/FloatPoint.h>
+#include <WebCore/FloatRect.h>
 #include <WebCore/FloatSize.h>
 #include <WebCore/IntPoint.h>
 #include <WebCore/IntSize.h>
@@ -67,6 +68,23 @@ struct SliderThumbPosition {
 struct SpinButtonPointerHit {
     bool isInsideBorderBox { false };
     bool isUpPart { false }; // the half of the button that increments, under the theme's InnerSpinButtonLayout
+};
+
+// Where a box with `position: sticky` may move, in the coordinates of the content of its scroll container, without the zoom taken
+// out. An edge is one the box sticks to, with its distance (the inset) from that edge of the scroll container.
+struct StickyPosition {
+    // How far the box that was asked about is from where it would be if nothing stuck.
+    FloatSize offset;
+    bool anchorsTop { false };
+    bool anchorsBottom { false };
+    bool anchorsLeft { false };
+    bool anchorsRight { false };
+    FloatRect containingBlockRect;
+    FloatRect stickyBoxRect; // without sticking
+    float topOffset { 0 };
+    float bottomOffset { 0 };
+    float leftOffset { 0 };
+    float rightOffset { 0 };
 };
 
 struct SoftLineBreakPosition {
@@ -206,6 +224,9 @@ public:
     // Without a render layer there is no renderer: the null implementation answers as a node without one.
     // RenderObject::absoluteBoundingBoxRect() of the element's renderer (no transforms); empty without a renderer.
     virtual IntRect absoluteBoundingBoxRect(const Element&) = 0;
+    // The nearest box with `position: sticky` from the element's own up to its scroll container (null for the viewport); nullopt
+    // if there is none. View timelines count from where a box would be without sticking, and from how far it can stick.
+    virtual std::optional<StickyPosition> stickyPosition(const Element&, const Element* scrollContainer) = 0;
     // Style::adjustForAbsoluteZoom(downcast<RenderBox>(renderer).contentBox{Width,Height}(), renderer); nullopt without a renderer.
     virtual std::optional<unsigned> zoomAdjustedContentBoxWidth(Element&) = 0;
     virtual std::optional<unsigned> zoomAdjustedContentBoxHeight(Element&) = 0;

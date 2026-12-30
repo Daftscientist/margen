@@ -317,6 +317,10 @@ std::optional<ViewTimelineSubjectGeometry> AnimationRenderServices::viewTimeline
     if (!offsets)
         return std::nullopt;
 
+    // Timelines count from where the subject would be if nothing stuck, and add how far it can stick themselves. The program gives a
+    // box like that, so there is nothing to add to it.
+    std::optional<AnimationStickyConstraints> stickyConstraints;
+
     auto box = [&] -> std::optional<FloatRect> {
         if (auto* geometry = hostGeometry(subject.element); geometry && geometry->box && !subject.pseudoElementIdentifier)
             return geometry->box;
@@ -330,7 +334,23 @@ std::optional<ViewTimelineSubjectGeometry> AnimationRenderServices::viewTimeline
         FloatRect box = queries.absoluteBoundingBoxRect(*laidOut);
         if (auto size = laidOutBorderBoxSize(*laidOut))
             box = { queries.localToAbsolute(*laidOut, { }, CoordinateTransforms::Ignore), FloatSize { *size } };
-        if (container != container->document().documentElement()) {
+        bool containerIsViewport = container == container->document().documentElement();
+        if (auto sticky = queries.stickyPosition(*laidOut, containerIsViewport ? nullptr : container.get())) {
+            box.move(-sticky->offset);
+            stickyConstraints = AnimationStickyConstraints {
+                .anchorsTop = sticky->anchorsTop,
+                .anchorsBottom = sticky->anchorsBottom,
+                .anchorsLeft = sticky->anchorsLeft,
+                .anchorsRight = sticky->anchorsRight,
+                .containingBlockRect = sticky->containingBlockRect,
+                .stickyBoxRect = sticky->stickyBoxRect,
+                .topOffset = sticky->topOffset,
+                .bottomOffset = sticky->bottomOffset,
+                .leftOffset = sticky->leftOffset,
+                .rightOffset = sticky->rightOffset,
+            };
+        }
+        if (!containerIsViewport) {
             auto scrolled = toScrollOffsets(*container, laidOutScrollContainer(*container)).scrollOffset;
             auto containerLocation = queries.localToAbsolute(*container, { }, CoordinateTransforms::Ignore);
             auto zoom = zoomForQueries(*container);
@@ -347,8 +367,6 @@ std::optional<ViewTimelineSubjectGeometry> AnimationRenderServices::viewTimeline
         return laidOutScrollContainer(*scrollingElement).clientSize;
     }();
 
-    // No sticky positioning: the program gives a box as if nothing were stuck, and the layout queries do not say how far a box is
-    // moved because it sticks, so such a box counts where the layout has it.
     return ViewTimelineSubjectGeometry {
         .scrollOffset = isVertical ? offsets->scrollOffset.y() : offsets->scrollOffset.x(),
         .maximumScrollOffset = isVertical ? offsets->maximumScrollOffset.y() : offsets->maximumScrollOffset.x(),
@@ -356,7 +374,7 @@ std::optional<ViewTimelineSubjectGeometry> AnimationRenderServices::viewTimeline
         .subjectOffset = isVertical ? box->y() : box->x(),
         .subjectSize = isVertical ? box->height() : box->width(),
         .scrollContainerStyle = container->existingComputedStyle(),
-        .stickyConstraints = std::nullopt,
+        .stickyConstraints = stickyConstraints,
     };
 }
 

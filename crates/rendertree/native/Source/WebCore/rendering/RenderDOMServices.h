@@ -110,6 +110,7 @@ public:
     std::optional<float> contentBoxWidth(const Element&) final;
     LayoutSize absoluteOutlineSize(const Node&) final;
     float usedZoom(const Node&) final;
+    std::optional<StickyPosition> stickyPosition(const Element&, const Element* scrollContainer) final;
     Element* tableCellAbove(const Element&) final;
     bool haveSameOutOfFlowAncestor(const Node& anchor, const Node& target) final;
     std::optional<IntSize> visibleViewSize(Document&) final;
