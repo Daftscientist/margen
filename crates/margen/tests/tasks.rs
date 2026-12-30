@@ -8,6 +8,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard, Once, Weak};
 
+use margen::cssom_view::HtmlElementCssomView;
 use margen::dom::{Document, Element, EventListener, EventTarget, MutationObserver, MutationObserverInit, MutationRecord, Node};
 use margen::html::{DomImplementationHtml, ElementHtml, HtmlInputElement, HtmlTextAreaElement};
 use margen::loader::{hook, Response};
