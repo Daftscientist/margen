@@ -41,7 +41,7 @@ on_runner() {
   mkdir -p "$WORK/out" "$WORK/cargo-registry" "$WORK/target"
   # The bindings workflow's engine job compiles the same library in the same image, so both use one compiler cache: what
   # one has compiled, the other fetches. runner.sh bindings gives it this name.
-  bindings_image=$(sha256sum .depot/bindings.Dockerfile | cut -c1-16)
+  bindings_image=$(sha256sum docker/bindings.Dockerfile | cut -c1-16)
   docker run --rm -v "$PWD:/src" -w /src -v "$WORK/target:/src/target" -v "$WORK/cargo-registry:/root/.cargo/registry" \
     -v "$WORK/out:/out" -e JOBS -e OUT=/out \
     -e SCCACHE_GHA_ENABLED=true -e SCCACHE_GHA_VERSION="margen-bindings-$bindings_image-${CACHE_NAME:-shared}" \

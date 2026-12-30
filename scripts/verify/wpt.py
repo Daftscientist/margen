@@ -31,8 +31,8 @@ Usage: scripts/verify/wpt.py --out DIR [--workers N] [--update-baseline] [--bun 
                              tests that are not enrolled, counted by reason (needs the checkout, and no engine)
 
 --bun auto (the default) runs the script tests too when `bun` is on PATH and MARGEN_LIBRARY names libmargen.so, and says so
-when it cannot (scripts/verify/wpt-bun/margen-wpt-bun runs them on its own). `require` fails at once without them, `off`
-leaves them out, and `only` runs them alone (the engine tests need the integrated engine's build). --traces writes each
+when it cannot (on GitHub the engine workflow runs them, scripts/verify/wpt-bun/ci.sh). `require` fails at once without
+them, `off` leaves them out, and `only` runs them alone (the engine tests need the integrated engine's build). --traces writes each
 page's trace of calls into the C interface, for the binding replayers. --pages runs the listed pages only (with --bun
 only). --shard I/N (with --bun only) runs the I-th of N equal parts of the pages, to spread them over machines: each part is
 compared with the expected results of its own pages, and scripts/verify/wpt-bun/combine.py puts the parts together, checks
@@ -473,7 +473,7 @@ def main():
         said.append("script tests: %d of %d passed (%.1f%%)" % (passed, total, 100.0 * passed / max(1, total)))
     else:
         lines.append("script tests: not run and NOT CHECKED (they need bun on PATH and MARGEN_LIBRARY naming libmargen.so; "
-                     "scripts/verify/wpt-bun/margen-wpt-bun runs them)")
+                     "the script-tests jobs of the engine workflow run them)")
     with open(os.path.join(args.out, "compare.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines[:60]))

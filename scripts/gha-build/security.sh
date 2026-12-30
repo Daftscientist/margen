@@ -17,9 +17,8 @@
 #     sanitize   CRATES, SANITIZERS (default address,undefined), HALT_ON_ERROR (default 1: the first undefined-behaviour
 #                report stops the test; 0 lists every one). Writes <crate>.build.log, <crate>.test.log and, in results.txt,
 #                "<crate> build=OK 95s test=OK 12s tests_passed=18 sanitizer_reports=0"
-#     fuzz       TARGETS, SANITIZER, SECONDS_PER_TARGET (default 60), PROFILE (release, or debug for WebKit's assertions), MODE
-#                (fuzz, or reproduce: run fuzz/.reproduce/<target>/ once). Writes build.log, logs/, corpus/, merged/,
-#                artifacts/ and, in results.txt, "<target> exit=0 executions=1234567 coverage=8123 artifacts=0 seconds=62"
+#     fuzz       TARGETS, SANITIZER, SECONDS_PER_TARGET (default 60). Writes build.log, logs/, corpus/, merged/, artifacts/ and,
+#                in results.txt, "<target> exit=0 executions=1234567 coverage=8123 artifacts=0 seconds=62"
 #     both       JOBS (default: every core), OUT (default: /out), TIME_BUDGET (default: none). The compiler cache is sccache; the
 #                caller configures where it stores objects. Exit status 0: failures are in results.txt, which the caller reads
 #
@@ -41,9 +40,9 @@ outcome() { case "$1" in 0) echo OK ;; 124|137) echo OUT-OF-TIME ;; *) echo FAIL
 
 sanitizer_options() {
   # A report stops the program, with a stack in function names and lines. Leaks are not looked for: the engine keeps its
-  # singletons until the process ends. .depot/ubsan.supp lists the known, harmless undefined behaviour, each with its reason.
+  # singletons until the process ends. docker/ubsan.supp lists the known, harmless undefined behaviour, each with its reason.
   export ASAN_OPTIONS=detect_leaks=0:abort_on_error=0:symbolize=1:allocator_may_return_null=0$1
-  export UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=${HALT_ON_ERROR:-1}$2:suppressions=$PWD/.depot/ubsan.supp
+  export UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=${HALT_ON_ERROR:-1}$2:suppressions=$PWD/docker/ubsan.supp
   export ASAN_SYMBOLIZER_PATH=/usr/lib/llvm-20/bin/llvm-symbolizer
 }
 
@@ -76,7 +75,7 @@ sanitize_steps() {
 
 # cargo-fuzz links libFuzzer and AddressSanitizer itself; for UndefinedBehaviorSanitizer it has no option, so the flags say it.
 fuzz_steps() {
-  local common="-fno-sanitize=vptr -fno-omit-frame-pointer -O1 -g1" cargo_fuzz=() target file
+  local common="-fno-sanitize=vptr -fno-omit-frame-pointer -O1 -g1" cargo_fuzz target file
   case "${SANITIZER:-address}" in
     address)
       export CXXFLAGS="-fsanitize=address,fuzzer-no-link $common"; cargo_fuzz=(--sanitizer address)
@@ -87,7 +86,8 @@ fuzz_steps() {
     *) echo "SANITIZER must be address or undefined" >&2; exit 2 ;;
   esac
   export CFLAGS=$CXXFLAGS
-  [ "${PROFILE:-release}" = release ] && cargo_fuzz+=(-O)
+  # The release profile, built with NDEBUG like the shipped crates.
+  cargo_fuzz+=(-O)
   mkdir -p "$OUT/corpus" "$OUT/merged" "$OUT/artifacts" "$OUT/logs" /fuzzers
   (cd fuzz && within_budget cargo fuzz build "${cargo_fuzz[@]}") > "$OUT/build.log" 2>&1 || { tail -60 "$OUT/build.log"; return; }
   for file in fuzz/target/x86_64-unknown-linux-gnu/*/*; do
@@ -111,11 +111,6 @@ fuzz_one() {
   [ -d "corpus/$target" ] && replay+=("corpus/$target")
   [ -d "regressions/$target" ] && replay+=("regressions/$target")
   start=$(date +%s)
-  if [ "${MODE:-fuzz}" = reproduce ]; then
-    "/fuzzers/$target" -runs=0 "${limits[@]}" -artifact_prefix="$OUT/artifacts/$target-" ".reproduce/$target" > "$OUT/logs/$target.log" 2>&1; r=$?
-    echo "$target exit=$r executions=1 coverage=0 artifacts=0 seconds=$(( $(date +%s) - start ))" >> "$OUT/results.txt"
-    return
-  fi
   "/fuzzers/$target" -runs=0 "${limits[@]}" "${replay[@]}" > "$OUT/logs/$target.replay.log" 2>&1; r=$?
   if [ $r -eq 0 ]; then
     timeout $(( seconds + 300 )) "/fuzzers/$target" -max_total_time="$seconds" "${limits[@]}" -dict="$dictionary" \

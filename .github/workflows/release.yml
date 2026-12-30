@@ -10,7 +10,7 @@
 #
 # The engine is built on a GitHub-hosted runner (scripts/gha-build/release.sh), with the compiler cache of the bindings workflow,
 # which compiles the same library. A rehearsal needs no secret and has no permission to write anything but its own artifact and
-# that cache. On a developer's machine with a Depot login, `distribution/dry-run` takes the same steps.
+# that cache.
 
 name: Release
 

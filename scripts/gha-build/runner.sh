@@ -1,13 +1,13 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-# The runner side of the GitHub Actions build backend: the steps of .github/workflows/remote-build.yml, and of the engine
+# The runner side of the remote builds: the steps of .github/workflows/remote-build.yml, and of the engine
 # job of bindings.yml, that are more than a line. Run from the root of the checkout, on a GitHub-hosted Ubuntu runner.
 #
 #   runner.sh prepare GB     make sure a disk has GB gigabytes free, removing preinstalled toolchains the builds do not use
 #                            if needed, and choose the work directory on the disk with the most room (exported as WORK);
 #                            also checks $CACHE_NAME, the name of the set of caches the run uses
-#   runner.sh image KIND     the toolchain image of .depot/KIND.Dockerfile (cargo, engine or bindings), exported as IMAGE: pulled
+#   runner.sh image KIND     the toolchain image of docker/KIND.Dockerfile (cargo, engine, bindings...), exported as IMAGE: pulled
 #                            from ghcr.io when this version of the Dockerfile was built before, else built here and pushed
 #   runner.sh crates         build and test $CRATES (scripts/gha-build/crates.sh) in the cargo image; results in $WORK/out
 #   runner.sh bindings       the language bindings against the real engine (scripts/gha-build/bindings.sh) in the bindings
@@ -16,8 +16,8 @@
 #                            SUITES_OK=1 when the test-suite checkouts are complete, and so fit to be cached
 #   runner.sh summary DIR    a Markdown summary of the engine results in DIR, for the job summary
 #
-# The images are tagged with a hash of their Dockerfile, so a change to the Dockerfile builds a new one, as Depot's layer
-# cache does. Containers get no GitHub token, only the cache service's variables that sccache needs.
+# The images are tagged with a hash of their Dockerfile, so a change to the Dockerfile builds a new one. Containers get no
+# GitHub token, only the cache service's variables that sccache needs.
 set -uo pipefail
 
 export_env() { echo "$1=$2" >> "${GITHUB_ENV:-/dev/null}"; export "$1=$2"; }
@@ -48,7 +48,7 @@ prepare() {
 }
 
 image() {
-  local kind=$1 dockerfile=.depot/$1.Dockerfile tag name empty
+  local kind=$1 dockerfile=docker/$1.Dockerfile tag name empty
   tag=$(sha256sum "$dockerfile" | cut -c1-16)
   name="ghcr.io/${GITHUB_REPOSITORY,,}-$kind-toolchain:$tag"
   if [ -n "${GITHUB_TOKEN:-}" ]; then
@@ -82,7 +82,7 @@ cache_env() {
 crates() {
   local args; mapfile -t args < <(cache_env)
   mkdir -p "$WORK/out" "$WORK/cargo-registry" "$WORK/target"
-  # The checkout is the source, as the Depot context is; the target directory goes on the work disk. The compiler cache's
+  # The checkout is the source; the target directory goes on the work disk. The compiler cache's
   # entries are named after the toolchain image and the cache set, so a new toolchain or another set starts empty
   # instead of reading the old one's.
   docker run --rm -v "$PWD:/src" -w /src -v "$WORK/target:/src/target" -v "$WORK/cargo-registry:/root/.cargo/registry" \
@@ -114,8 +114,7 @@ bindings() {
 
 engine() {
   mkdir -p "$WORK/out" "$WORK/cache/src" "$WORK/cache/build" "$WORK/cache/ccache" "$WORK/cache/suites"
-  # The context Depot gets (.depot/engine.Dockerfile.dockerignore): webkit/, scripts/, tests/ and crates/, without build
-  # output and Python caches.
+  # What the stage reads: webkit/, scripts/, tests/ and crates/, without build output and Python caches.
   rm -rf "$WORK/ctx" && mkdir -p "$WORK/ctx"
   rsync -a --exclude='/crates/*/target/' --exclude='/crates/*/*/target/' --exclude='__pycache__/' --exclude='*.pyc' \
     webkit scripts tests crates "$WORK/ctx/" || { echo "::error::copying the context failed"; exit 1; }

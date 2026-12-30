@@ -5,7 +5,7 @@
 # The script tests on GitHub-hosted runners: the parts of the script-build, script-tests and script-results jobs of
 # .github/workflows/engine.yml that are more than a line. Run from the root of the checkout, after
 # `scripts/gha-build/runner.sh prepare` and `image cargo`, which export WORK (the work directory) and IMAGE (the toolchain
-# image of .depot/cargo.Dockerfile, the same packages as wpt-bun.Dockerfile's but for Bun). Needs no secret.
+# image of docker/cargo.Dockerfile). Bun is not in that image: it is downloaded here. Needs no secret.
 #
 #   ci.sh key checkout  print the cache key of the web-platform-tests checkout, from what decides which tests are fetched
 #   ci.sh build         fetch the checkout into $WORK/wpt, build libmargen.so and the replayers (job.sh: fetch, build,
@@ -15,10 +15,12 @@
 # build and test leave job.sh's output in $WORK/out and exit with 1 when a step failed.
 set -uo pipefail
 here=scripts/verify/wpt-bun
+# The version of Bun that the pages run under.
+BUN_VERSION=1.1.38
 
-# job.sh in a container of the toolchain image, the checkout at /src and Bun mounted where the Depot image has it.
+# job.sh in a container of the toolchain image, the checkout at /src and Bun mounted at /root/.bun/bin, where wpt.py looks for it.
 job() {
-  local version v zip=$WORK/bun.zip cache=()
+  local v zip=$WORK/bun.zip cache=()
   # The compiler cache the crates' builds use (runner.sh crates), so that a build here starts from what main compiled.
   # Only the build needs it, and only when the workflow handed over the cache service's variables.
   if [ -n "${ACTIONS_RUNTIME_TOKEN:-}" ]; then
@@ -27,11 +29,10 @@ job() {
       [ -z "${!v:-}" ] || cache+=(-e "$v")
     done
   fi
-  version=$(sed -n 's/^ARG BUN_VERSION=//p' $here/wpt-bun.Dockerfile)
   mkdir -p "$WORK/bun" "$WORK/out" "$WORK/wpt" "$WORK/target" "$WORK/cargo-registry"
   if [ ! -x "$WORK/bun/bun" ]; then
-    curl -fsSL --retry 5 -o "$zip" "https://github.com/oven-sh/bun/releases/download/bun-v$version/bun-linux-x64.zip" \
-      && unzip -q -j "$zip" bun-linux-x64/bun -d "$WORK/bun" && rm "$zip" || { echo "::error::could not install Bun $version"; exit 1; }
+    curl -fsSL --retry 5 -o "$zip" "https://github.com/oven-sh/bun/releases/download/bun-v$BUN_VERSION/bun-linux-x64.zip" \
+      && unzip -q -j "$zip" bun-linux-x64/bun -d "$WORK/bun" && rm "$zip" || { echo "::error::could not install Bun $BUN_VERSION"; exit 1; }
   fi
   docker run --rm --init -v "$PWD:/src" -w /src -v "$WORK/target:/src/target" -v "$WORK/cargo-registry:/root/.cargo/registry" \
     -v "$WORK/out:/out" -v "$WORK/wpt:/cache/wpt" -v "$WORK/bun:/root/.bun/bin:ro" \
@@ -91,5 +92,5 @@ case "${1:-}" in
   build) build ;;
   test) test_part "${2:?I/N}" ;;
   summary) summary "${2:?results directory}" ;;
-  *) sed -n '5,20p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '5,16p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

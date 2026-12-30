@@ -1,5 +1,5 @@
 # The crates' tests under sanitizers, and the fuzzers (docs/FUZZING.md). Both compile the engine's C++ with sanitizers, on
-# GitHub-hosted runners, in the toolchain images of .depot/sanitize.Dockerfile and .depot/fuzz.Dockerfile;
+# GitHub-hosted runners, in the toolchain images of docker/sanitize.Dockerfile and docker/fuzz.Dockerfile;
 # scripts/gha-build/security.sh holds the steps. No secret is needed.
 #
 # What runs when:
@@ -22,9 +22,9 @@ on:
   pull_request:
     paths:
       - "fuzz/**"
-      - ".depot/sanitize.Dockerfile"
-      - ".depot/fuzz.Dockerfile"
-      - ".depot/ubsan.supp"
+      - "docker/sanitize.Dockerfile"
+      - "docker/fuzz.Dockerfile"
+      - "docker/ubsan.supp"
       - "scripts/gha-build/security.sh"
       - ".github/workflows/security.yml"
   workflow_dispatch:

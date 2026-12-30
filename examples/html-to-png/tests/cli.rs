@@ -58,6 +58,56 @@ fn a_page_becomes_a_png_file() {
     assert!(written == reference, "the picture written is not the reference picture");
 }
 
+/// A directory with the Ahem test font alone: every letter is a solid square, so text in it is easy to recognise.
+#[test]
+fn fonts_draws_text_with_the_fonts_of_the_directory() {
+    let directory = scratch_directory("fonts");
+    std::fs::create_dir_all(directory.join("fonts/below")).expect("a font directory");
+    std::fs::copy(test_directory().join("fonts/Ahem.ttf"), directory.join("fonts/below/Ahem.ttf")).expect("the font");
+    let page = directory.join("page.html");
+    // The page asks for no particular font: it gets the bundled sans-serif, or Ahem when that is the only font there is.
+    std::fs::write(&page, "<!DOCTYPE html><body style='margin: 0; font: 20px/20px sans-serif; color: rgb(0, 0, 255)'>XX").expect("the page");
+    let draw = |name: &str, more: &[&Path]| {
+        let picture = directory.join(name);
+        let mut arguments = vec![page.as_path(), &picture, Path::new("--width"), Path::new("60"), Path::new("--height"), Path::new("30")];
+        arguments.extend(more);
+        let output = run(&arguments);
+        assert!(output.status.success(), "{}", standard_error(&output));
+        assert_eq!(standard_error(&output), "");
+        let (width, height, pixels) = decode_png(&std::fs::read(&picture).expect("the picture was written"));
+        assert_eq!((width, height), (60, 30));
+        pixels
+    };
+
+    let with_ahem = draw("ahem.png", &[Path::new("--fonts"), &directory.join("fonts")]);
+    for (at, pixel) in with_ahem.chunks(4).enumerate() {
+        let (x, y) = (at % 60, at / 60);
+        let expected = if x < 40 && y < 20 { [255, 0, 0, 255] } else { [255, 255, 255, 255] };
+        assert_eq!(pixel, expected, "the blue, green, red and alpha of the pixel ({x}, {y})");
+    }
+    // Without --fonts the same page has two letters with white between their strokes.
+    let with_the_bundled_fonts = draw("bundled.png", &[]);
+    let white = (0..20).flat_map(|y| (0..40).map(move |x| (y * 60 + x) * 4)).filter(|&at| with_the_bundled_fonts[at..at + 4] == [255; 4]).count();
+    assert!((200..800).contains(&white), "{white} of the 800 pixels under the letters are white");
+}
+
+#[test]
+fn a_directory_without_fonts_is_an_error() {
+    let directory = scratch_directory("no-fonts");
+    std::fs::write(directory.join("notes.txt"), "not a font").expect("a file");
+    let page = directory.join("page.html");
+    let picture = directory.join("page.png");
+    std::fs::write(&page, "<!DOCTYPE html><p>text</p>").expect("the page");
+    let output = run(&[&page, &picture, Path::new("--fonts"), &directory]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(standard_error(&output).contains("no font files"), "{}", standard_error(&output));
+
+    let output = run(&[&page, &picture, Path::new("--fonts"), &directory.join("missing")]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(standard_error(&output).contains("missing: "), "{}", standard_error(&output));
+    assert!(!picture.exists(), "no picture is written without the fonts asked for");
+}
+
 #[test]
 fn what_is_not_painted_is_reported_and_the_picture_is_still_written() {
     let directory = scratch_directory("notes");

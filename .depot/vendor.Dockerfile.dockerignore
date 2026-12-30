@@ -1,8 +1,0 @@
-*
-!Cargo.toml
-!webkit
-!scripts
-!crates
-crates/*/target
-**/__pycache__
-**/*.pyc

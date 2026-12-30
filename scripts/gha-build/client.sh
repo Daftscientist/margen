@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-# Sourced by scripts/margen-build and scripts/margen-engine. Chooses the build backend and runs a build on GitHub Actions.
-# docs/BUILDING.md describes both backends for users; this file is the mechanics.
+# Sourced by scripts/margen-build and scripts/margen-engine. Runs a build of the working tree on GitHub Actions.
+# docs/BUILDING.md describes it for users; this file is the mechanics.
 #
-# The GitHub Actions backend, in order:
+# What it does, in order:
 #   1. HEAD plus the working tree's changes to what the build reads (_gha_paths; uncommitted and untracked files included,
 #      git-ignored files left out) is written as one commit on top of HEAD, through a temporary index, so the checkout's
-#      own index, HEAD and branch are untouched. Changes anywhere else stay on this machine, as they do with Depot: what
-#      is pushed can be read by everyone who can read the repository, and GitHub may serve the commit by its id for a
+#      own index, HEAD and branch are untouched. Changes anywhere else stay on this machine:
+#      what is pushed can be read by everyone who can read the repository, and GitHub may serve the commit by its id for a
 #      while after its ref is gone.
 #   2. That commit is pushed to a throwaway ref, refs/margen-build/<id>-<nonce>. The ref is outside refs/heads/, so the push
 #      starts no workflow: GitHub runs push workflows for branches and tags only, and every other workflow here has a bare
@@ -26,11 +26,9 @@
 # What it needs: git and the GitHub CLI, logged in (`gh auth login`) with the repo and workflow scopes. No repository secret.
 #
 # Settings:
-#   MARGEN_BUILDER            depot or gha; unset: depot when a Depot login is set up, else gha, and gha also when the
-#                             Depot build gives no result and the GitHub CLI is logged in
 #   MARGEN_BUILD_SYSTEM       linux (default), macos or windows: the system scripts/margen-build builds and tests the crates
 #                             on; or thumbv7em-none-eabihf or wasm32-unknown-unknown, a target with no operating system,
-#                             which it only builds them for. All but linux always build on GitHub Actions.
+#                             which it only builds them for.
 #   MARGEN_GHA_REMOTE         the git remote to push to (default: origin)
 #   MARGEN_GHA_REPO           owner/name of the GitHub repository (default: from the remote's URL)
 #   MARGEN_GHA_WORKFLOW_REF   the branch whose remote-build.yml runs (default: main). Another branch runs that branch's
@@ -41,60 +39,21 @@
 #                             empty caches and keeps its own: for measuring a cold build, or trying a change to the build
 #                             without filling the shared caches with its objects. Letters, digits, dots and dashes.
 
-# margen_depot_project: prints the Depot project to build in, or nothing: DEPOT_PROJECT, else what a local
-# ~/bin/margen-depot-project prints (it can spread checkouts over several projects), else the id in ./depot.json.
-margen_depot_project() {
-  local project=${DEPOT_PROJECT:-}
-  [ -n "$project" ] || { [ -x "$HOME/bin/margen-depot-project" ] && project=$("$HOME/bin/margen-depot-project"); }
-  [ -n "$project" ] || project=$(python3 -c 'import json;print(json.load(open("depot.json"))["id"])' 2>/dev/null)
-  echo "$project"
-}
-
-# margen_depot_missing CLI PROJECT TOKEN [ORG]: prints what is missing to build on Depot, or nothing when it is all there.
-# ORG is given only by the tool that needs it.
-margen_depot_missing() {
-  local missing=""
-  [ -x "$1" ] || missing+=", the Depot CLI (https://depot.dev/docs/cli/installation)"
-  [ -n "$2" ] || missing+=", a project (run 'depot init' here or set DEPOT_PROJECT)"
-  [ -n "$3" ] || missing+=", a token (run 'depot login' or set DEPOT_TOKEN)"
-  [ $# -lt 4 ] || [ -n "$4" ] || missing+=", an organization (run 'depot login' or set DEPOT_ORG)"
-  echo "${missing#, }"
-}
-
-# margen_choose_builder TOOL DEPOT_MISSING
-# Prints depot or gha. DEPOT_MISSING is what margen_depot_missing printed. When it is empty, Depot is the choice, without
-# asking Depot's API first (a project token cannot list projects, so such a probe would turn working project tokens
-# away). A login that turns out not to work makes the Depot build end without a result, and the caller then runs the
-# build once more on GitHub Actions. When something is missing, says what on stderr, since building on GitHub Actions
-# publishes the changes. Exits 2 on a bad MARGEN_BUILDER. A DEPOT_BIN set by the caller (another Depot CLI, or a wrapper
-# around it) always means Depot.
-margen_choose_builder() {
-  local tool=$1 missing=$2 system=${MARGEN_BUILD_SYSTEM:-linux}
-  case "$system" in
-    linux) ;;
-    macos|windows|thumbv7em-none-eabihf|wasm32-unknown-unknown)
-      if [ "$tool" != margen-build ]; then echo "$tool: MARGEN_BUILD_SYSTEM=$system is for margen-build only" >&2; exit 2; fi
-      if [ "${MARGEN_BUILDER:-gha}" != gha ]; then echo "$tool: MARGEN_BUILD_SYSTEM=$system needs GitHub Actions; the Depot backend builds for Linux only" >&2; exit 2; fi
-      echo gha; return ;;
-    *) echo "$tool: MARGEN_BUILD_SYSTEM must be linux, macos, windows, thumbv7em-none-eabihf or wasm32-unknown-unknown, not '$system'" >&2; exit 2 ;;
-  esac
-  case "${MARGEN_BUILDER:-}" in
-    depot|gha) echo "$MARGEN_BUILDER"; return ;;
-    "") ;;
-    *) echo "$tool: MARGEN_BUILDER must be depot or gha, not '$MARGEN_BUILDER'" >&2; exit 2 ;;
-  esac
-  if [ -n "${DEPOT_BIN:-}" ] || [ -z "$missing" ]; then echo depot; return; fi
-  echo "$tool: not building on Depot, which needs $missing. Set MARGEN_BUILDER=depot to never use GitHub Actions." >&2
-  echo gha
-}
-
-# gha_ready: whether a logged-in GitHub CLI is available.
-gha_ready() { command -v gh > /dev/null && gh auth status > /dev/null 2>&1; }
-
 # gha_check TOOL: exit 2 with a message unless a logged-in GitHub CLI is available.
 gha_check() {
   command -v gh > /dev/null || { echo "$1: the GitHub CLI (gh) is needed to build on GitHub Actions (https://cli.github.com)" >&2; exit 2; }
   gh auth status > /dev/null 2>&1 || { echo "$1: the GitHub CLI is not logged in; run 'gh auth login'" >&2; exit 2; }
+}
+
+# gha_check_system TOOL: exit 2 with a message when MARGEN_BUILD_SYSTEM names a system that TOOL cannot build for.
+gha_check_system() {
+  local system=${MARGEN_BUILD_SYSTEM:-linux}
+  case "$system" in
+    linux) ;;
+    macos|windows|thumbv7em-none-eabihf|wasm32-unknown-unknown)
+      [ "$1" = margen-build ] || { echo "$1: MARGEN_BUILD_SYSTEM=$system is for margen-build only" >&2; exit 2; } ;;
+    *) echo "$1: MARGEN_BUILD_SYSTEM must be linux, macos, windows, thumbv7em-none-eabihf or wasm32-unknown-unknown, not '$system'" >&2; exit 2 ;;
+  esac
 }
 
 # gha_repo REMOTE: owner/name from the remote's URL (https://github.com/o/n(.git) or git@github.com:o/n(.git)), or nothing
@@ -114,12 +73,12 @@ _gha_find_run() {
 # _gha_tell MESSAGE: to the log and to the person waiting.
 _gha_tell() { echo "$1"; { echo "$1" >&3; } 2> /dev/null || true; }
 
-# _gha_paths MODE: what the build of MODE reads from the checkout: the context Depot gets
-# (.depot/cargo.Dockerfile.dockerignore, .depot/engine.Dockerfile.dockerignore), and the image and scripts the runner uses.
+# _gha_paths MODE: what the build of MODE reads from the checkout: what it compiles and tests, and the image and the scripts
+# the runner uses.
 _gha_paths() {
   case "$1" in
-    crates) printf '%s\n' Cargo.toml Cargo.lock .cargo crates examples bindings/conformance/cases.json bindings/conformance/geometry.json bindings/conformance/animations.json .depot scripts/gha-build ;;
-    engine) printf '%s\n' webkit scripts tests crates .depot ;;
+    crates) printf '%s\n' Cargo.toml Cargo.lock .cargo crates examples bindings/conformance/cases.json bindings/conformance/geometry.json bindings/conformance/animations.json docker scripts/gha-build ;;
+    engine) printf '%s\n' webkit scripts tests crates docker ;;
   esac
 }
 

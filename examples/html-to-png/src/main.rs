@@ -16,7 +16,7 @@ options:
   --width <pixels>    viewport width in CSS pixels (default 800)
   --height <pixels>   viewport height in CSS pixels (default 600)
   --scale <number>    device pixels per CSS pixel (default 1)
-  --fonts <directory> use the font files in this directory instead of the installed fonts
+  --fonts <directory> draw text with the font files in this directory instead of the bundled fonts
   --transparent       leave the pixels the page does not paint transparent (default: white)";
 
 struct Arguments {
@@ -48,11 +48,17 @@ fn arguments() -> Result<Arguments, String> {
 }
 
 fn run(arguments: &Arguments) -> Result<(), String> {
-    if let Some(fonts) = &arguments.fonts {
-        html_to_png::use_fonts_from(fonts).map_err(|error| format!("{}: {error}", fonts.display()))?;
-    }
+    let fonts = match &arguments.fonts {
+        Some(directory) => Some(html_to_png::fonts_from(directory).map_err(|error| format!("{}: {error}", directory.display()))?),
+        None => None,
+    };
     let html = std::fs::read_to_string(&arguments.page).map_err(|error| format!("{}: {error}", arguments.page.display()))?;
-    let picture = html_to_png::render(&html, &arguments.options).map_err(|error| error.to_string())?;
+    let render = || html_to_png::render(&html, &arguments.options);
+    let picture = match &fonts {
+        Some(fonts) => fonts.run(render),
+        None => render(),
+    }
+    .map_err(|error| error.to_string())?;
     for note in &picture.not_painted {
         eprintln!("html-to-png: not painted yet: {note}");
     }

@@ -47,7 +47,7 @@ endif ()
 
 if (USE_SKIA)
     # Skia is the margen-skia crate's (crates/margen-skia/native/Source/ThirdParty/skia), so webkit/ alone has no
-    # ThirdParty/skia. scripts/margen-vendor reassembles the engine tree with the crates' files back at their
+    # ThirdParty/skia. scripts/margen-engine reassembles the engine tree with the crates' files back at their
     # upstream paths, which puts Skia here; configuring webkit/ on its own does not work.
     add_subdirectory(ThirdParty/skia)
 endif ()

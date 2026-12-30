@@ -103,7 +103,7 @@ fn export_c_api(names: &[String], out: &Path) {
             let script = format!("{{\n  global:\n{}  local: *;\n}};\n", lines(&|name| format!("    {name};\n")));
             link_arg(format!("--version-script={}", write("exports.map", script)));
             link_arg(format!("@{}", write("undefined.rsp", lines(&|name| format!("--undefined={name}\n")))));
-            // A sanitizer build (scripts/margen-sanitize) is the exception: it leaves the sanitizer runtime's symbols for
+            // A sanitizer build (scripts/gha-build/security.sh) is the exception: it leaves the sanitizer runtime's symbols for
             // the program that loads a shared library to provide, so they are undefined here by design.
             let sanitized = std::env::var("CARGO_ENCODED_RUSTFLAGS").is_ok_and(|flags| flags.contains("-fsanitize="));
             if !sanitized {

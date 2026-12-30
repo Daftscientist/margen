@@ -1,11 +1,9 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-# Build and test each crate in $CRATES on its own: the one step both build backends of scripts/margen-build run, inside
-# the toolchain image of .depot/cargo.Dockerfile. On Depot the Dockerfile's check stage runs it; on GitHub Actions the
-# crates job of .github/workflows/remote-build.yml runs it in a container of that image. Keeping the commands here, once,
-# is what makes the two backends give the same results. The macOS, Windows and no-OS builds of remote-build.yml run it too,
-# on the runner itself (scripts/gha-build/system.sh).
+# Build and test each crate in $CRATES on its own: what scripts/margen-build runs on the remote machine. The crates job of
+# .github/workflows/remote-build.yml runs it in a container of the toolchain image of docker/cargo.Dockerfile. The macOS,
+# Windows and no-OS builds of remote-build.yml run it too, on the runner itself (scripts/gha-build/system.sh).
 #
 # Input (environment):
 #   CRATES   the Cargo packages, separated by spaces, built in that order
@@ -14,7 +12,7 @@
 #   TARGET   a Rust target with no operating system: build the crates for it, without the ready-made platform host, and run no
 #            tests, since nothing there can run them (default: empty, the machine this runs on)
 #   The compiler cache is sccache; the caller configures where it stores objects through sccache's own variables
-#   (SCCACHE_WEBDAV_* for Depot Cache, SCCACHE_GHA_ENABLED and the ACTIONS_* variables for the GitHub Actions cache).
+#   (SCCACHE_GHA_ENABLED and the ACTIONS_* variables for the GitHub Actions cache, SCCACHE_DIR for a directory).
 # Output, in $OUT:
 #   <crate>.build.log, <crate>.test.log   cargo's output (no test log when the build failed)
 #   results.txt                           one line per crate: "<crate> build=OK|FAIL <s>s test=OK|FAIL|SKIP|NONE <s>s tests_passed=<n>"

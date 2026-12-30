@@ -22,7 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 # What every crate is built with. A trailing slash means the whole directory. margen-build is a crate too, but a build
 # dependency of every other, so the dependency graph covers it.
-SHARED = ('Cargo.toml', 'Cargo.lock', '.cargo/', '.depot/cargo.Dockerfile', 'scripts/gha-build/crates.sh',
+SHARED = ('Cargo.toml', 'Cargo.lock', '.cargo/', 'docker/cargo.Dockerfile', 'scripts/gha-build/crates.sh',
           'scripts/gha-build/runner.sh', 'scripts/gha-build/system.sh', 'scripts/gha-build/core-crates.py',
           '.github/workflows/platforms.yml', '.github/workflows/remote-build.yml')
 

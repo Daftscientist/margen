@@ -10,7 +10,7 @@
 
 The suites are the repository's own (bindings/conformance/cases.json and each language's runner), run against the *installed*
 package, not against the repository's sources. The machine is meant to be clean: no compiler tools for Python and Bun, no
-Margen sources, none of the libraries the engine needs unless the artifact is meant to carry them. `.depot/release.Dockerfile`
+Margen sources, none of the libraries the engine needs unless the artifact is meant to carry them. `docker/release.Dockerfile`
 builds one such image per language. Each command exits 0 only if every step passed and every conformance case ran.
 """
 import argparse
