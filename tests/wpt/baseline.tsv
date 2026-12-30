@@ -32067,7 +32067,7 @@ scroll-animations/animation-trigger/crashtests/selection-pseudo-crash.html	PASS
 scroll-animations/crashtests/scroll-and-view-timeline-same-name-same-element-crash.html	PASS
 scroll-animations/crashtests/viewport-100vh.html	PASS
 scroll-animations/css/scroll-timeline-on-pseudo-002.html	FAIL
-scroll-animations/css/view-timeline-pseudo-on-scroller-002.html	FAIL
+scroll-animations/css/view-timeline-pseudo-on-scroller-002.html	PASS
 shadow-dom/crashtests/slots-nested-in-document-tree-crash.html	PASS
 shadow-dom/directionality-003-crash.html	PASS
 shadow-dom/event-on-pseudo-element-crash.html	PASS
