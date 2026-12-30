@@ -39,9 +39,11 @@ function run(c) {
   const steps = {
     advance: (milliseconds) => window.advance(milliseconds),
     attribute: ({ selector, name, value }) => find(document, selector).setAttribute(name, value),
-    style: ({ selector, property, is }) => assert.equal(window.getComputedStyle(find(document, selector)).getPropertyValue(property), is, property),
+    scroll: ({ selector, top }) => { find(document, selector).scrollTop = top; },
+    style: ({ selector, pseudo, property, is }) => assert.equal(window.getComputedStyle(find(document, selector), pseudo).getPropertyValue(property), is, property),
     width: ({ selector, is }) => near(find(document, selector).getBoundingClientRect().width, is, 'width'),
     animate: (step) => { animation = animate(find(document, step.selector), step); },
+    animationOf: (selector) => { [animation] = find(document, selector).getAnimations(); },
     animation: (want) => { for (const [name, value] of Object.entries(want)) near(animation[name], value, name); },
     timing: (want) => {
       const timing = animation.effect.getComputedTiming();
@@ -54,6 +56,7 @@ function run(c) {
     events: (want) => { assert.deepEqual(events, want); events = []; },
     count: (want) => assert.equal(document.getAnimations().length, want),
     currentTime: (value) => { animation.currentTime = value; },
+    updateTiming: (timing) => animation.effect.updateTiming(timing),
     call: (name) => animation[name](),
     fails: ({ what, selector, name, says, ...step }) => {
       const calls = { advance: () => window.advance(0), getAnimations: () => find(document, selector).getAnimations(), animate: () => animate(find(document, selector), step) };

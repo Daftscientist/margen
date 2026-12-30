@@ -12,7 +12,8 @@ selector, HTML and geometry members you use most: `querySelector`, `closest`, `i
 HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
 `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
 
-Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
+Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. A box with
+`overflow` scrolls when your program says so; the page itself stays at its start.
 Everything else works on a DOM-only window.
 
 ```example
@@ -161,11 +162,10 @@ root = element.openOrClosedShadowRoot
 
 ## scrollTop
 
-How far the element's content is scrolled down, in CSS pixels.
+How far the element's content is scrolled down, in CSS pixels. Set it to scroll there. It goes as far as the content
+does. For the element that scrolls the page as a whole it stays 0.
 
-Returns: 0, because nothing scrolls yet.
-
-Errors: `NotSupportedError` when you set it, and without the layout engine.
+Errors: `NotSupportedError` without the layout engine.
 
 ```example
 offset = element.scrollTop
@@ -173,11 +173,10 @@ offset = element.scrollTop
 
 ## scrollLeft
 
-How far the element's content is scrolled to the side, in CSS pixels.
+How far the element's content is scrolled to the side, in CSS pixels. Set it to scroll there. It goes as far as the
+content does.
 
-Returns: 0, because nothing scrolls yet.
-
-Errors: `NotSupportedError` when you set it, and without the layout engine.
+Errors: `NotSupportedError` without the layout engine.
 
 ```example
 offset = element.scrollLeft
@@ -1190,11 +1189,11 @@ visible = element.checkVisibility()
 
 ## scrollIntoView
 
-Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
+Scrolls the boxes around the element so that it is in view. The page itself does not scroll. `true` (the default)
 aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
 `behavior`.
 
-Errors: `NotSupportedError`: nothing scrolls yet.
+Errors: `NotSupportedError` without the layout engine.
 
 Engine: Layout
 
@@ -1205,9 +1204,9 @@ element.scrollIntoView()
 ## scroll
 
 Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
-`behavior`. It is the same as `scrollTo`.
+`behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
 
-Errors: `NotSupportedError`: nothing scrolls yet.
+Errors: `NotSupportedError` without the layout engine.
 
 Engine: Layout
 
@@ -1219,7 +1218,7 @@ element.scroll(0, 400)
 
 Scrolls the element's content to a position, like `scroll`.
 
-Errors: `NotSupportedError`: nothing scrolls yet.
+Errors: `NotSupportedError` without the layout engine.
 
 Engine: Layout
 
@@ -1231,7 +1230,7 @@ element.scrollTo(0, 0)
 
 Scrolls the element's content by an amount, relative to where it is now.
 
-Errors: `NotSupportedError`: nothing scrolls yet.
+Errors: `NotSupportedError` without the layout engine.
 
 Engine: Layout
 
@@ -1243,7 +1242,7 @@ element.scrollBy(0, 100)
 
 WebKit's older form of `scrollIntoView`: scrolls only if the element is not already visible. Prefer `scrollIntoView`.
 
-Errors: `NotSupportedError`: nothing scrolls yet.
+Errors: `NotSupportedError` without the layout engine.
 
 Engine: Layout
 

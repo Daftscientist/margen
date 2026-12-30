@@ -68,6 +68,10 @@ def show_finished():
     print("done")
 
 
+def show_number_or_text(name, value):
+    show(name, quoted(value) if isinstance(value, str) else value)
+
+
 def maybe(show_value):
     return lambda name, value: show(name, None) if value is None else show_value(name, value)
 
@@ -75,6 +79,7 @@ def maybe(show_value):
 show_flag = show_whole = show_number = show_maybe_flag = show_maybe_whole = show_maybe_number = show
 show_maybe_text = maybe(show_text)
 show_maybe_texts = maybe(show_texts)
+show_maybe_number_or_text = maybe(show_number_or_text)
 show_maybe_node = maybe(show_node)
 
 
@@ -2119,7 +2124,7 @@ def animation_cancel(window):
     # [example Animation.cancel]
     animation.cancel()
     time = animation.current_time
-    show_maybe_number("time", time)
+    show_maybe_number_or_text("time", time)
     show_finished()
     # [example end]
 
@@ -2144,7 +2149,7 @@ def animation_constructor(window):
     animation.play()
     window.advance(250)
     time = animation.current_time
-    show_maybe_number("time", time)
+    show_maybe_number_or_text("time", time)
     show_finished()
     # [example end]
 
@@ -2154,7 +2159,7 @@ def animation_current_time(window):
     # [example Animation.currentTime]
     animation.current_time = 500
     current_time = animation.current_time
-    show_maybe_number("current_time", current_time)
+    show_maybe_number_or_text("current_time", current_time)
     show_finished()
     # [example end]
 
@@ -2173,7 +2178,7 @@ def animation_finish(window):
     # [example Animation.finish]
     animation.finish()
     time = animation.current_time
-    show_maybe_number("time", time)
+    show_maybe_number_or_text("time", time)
     show_finished()
     # [example end]
 
@@ -2203,7 +2208,7 @@ def animation_pause(window):
     animation.pause()
     window.advance(100)
     time = animation.current_time
-    show_maybe_number("time", time)
+    show_maybe_number_or_text("time", time)
     show_finished()
     # [example end]
 
@@ -2232,7 +2237,7 @@ def animation_play(window):
     animation.play()
     window.advance(100)
     time = animation.current_time
-    show_maybe_number("time", time)
+    show_maybe_number_or_text("time", time)
     show_finished()
     # [example end]
 
@@ -2289,7 +2294,7 @@ def animation_reverse(window):
     animation.reverse()
     window.advance(100)
     time = animation.current_time
-    show_maybe_number("time", time)
+    show_maybe_number_or_text("time", time)
     show_finished()
     # [example end]
 
@@ -2299,7 +2304,7 @@ def animation_start_time(window):
     # [example Animation.startTime]
     animation.start_time = 100
     start_time = animation.start_time
-    show_maybe_number("start_time", start_time)
+    show_maybe_number_or_text("start_time", start_time)
     show_finished()
     # [example end]
 
@@ -2319,7 +2324,7 @@ def animation_update_playback_rate(window):
     animation.update_playback_rate(2)
     window.advance(100)
     time = animation.current_time
-    show_maybe_number("time", time)
+    show_maybe_number_or_text("time", time)
     show_finished()
     # [example end]
 
@@ -2380,7 +2385,7 @@ def animation_playback_event_current_time(window):
     animation_playback_event = make_animation_playback_event(window)
     # [example AnimationPlaybackEvent.currentTime]
     current_time = animation_playback_event.current_time
-    show_maybe_number("current_time", current_time)
+    show_maybe_number_or_text("current_time", current_time)
     show_finished()
     # [example end]
 
@@ -2389,7 +2394,7 @@ def animation_playback_event_timeline_time(window):
     animation_playback_event = make_animation_playback_event(window)
     # [example AnimationPlaybackEvent.timelineTime]
     timeline_time = animation_playback_event.timeline_time
-    show_maybe_number("timeline_time", timeline_time)
+    show_maybe_number_or_text("timeline_time", timeline_time)
     show_finished()
     # [example end]
 
@@ -2398,7 +2403,7 @@ def animation_timeline_current_time(window):
     animation_timeline = make_animation_timeline(window)
     # [example AnimationTimeline.currentTime]
     current_time = animation_timeline.current_time
-    show_maybe_number("current_time", current_time)
+    show_maybe_number_or_text("current_time", current_time)
     show_finished()
     # [example end]
 
@@ -2407,7 +2412,7 @@ def animation_timeline_duration(window):
     animation_timeline = make_animation_timeline(window)
     # [example AnimationTimeline.duration]
     duration = animation_timeline.duration
-    show_maybe_number("duration", duration)
+    show_maybe_number_or_text("duration", duration)
     show_finished()
     # [example end]
 
@@ -5340,7 +5345,7 @@ def document_timeline_constructor(window):
     # [example DocumentTimeline.constructor]
     clock = DocumentTimeline(document)
     time = clock.current_time
-    show_maybe_number("time", time)
+    show_maybe_number_or_text("time", time)
     show_finished()
     # [example end]
 
@@ -17669,6 +17674,24 @@ def view_timeline_constructor(window):
     # [example end]
 
 
+def view_timeline_end_offset(window):
+    view_timeline = make_view_timeline(window)
+    # [example ViewTimeline.endOffset]
+    end_offset = view_timeline.end_offset
+    show_maybe_number("end_offset", end_offset)
+    show_finished()
+    # [example end]
+
+
+def view_timeline_start_offset(window):
+    view_timeline = make_view_timeline(window)
+    # [example ViewTimeline.startOffset]
+    start_offset = view_timeline.start_offset
+    show_maybe_number("start_offset", start_offset)
+    show_finished()
+    # [example end]
+
+
 def view_timeline_subject(window):
     view_timeline = make_view_timeline(window)
     # [example ViewTimeline.subject]
@@ -19407,6 +19430,8 @@ run("ValidityState.typeMismatch", validity_state_type_mismatch)
 run("ValidityState.valid", validity_state_valid)
 run("ValidityState.valueMissing", validity_state_value_missing)
 run_animated("ViewTimeline.constructor", view_timeline_constructor)
+run_animated("ViewTimeline.endOffset", view_timeline_end_offset)
+run_animated("ViewTimeline.startOffset", view_timeline_start_offset)
 run_animated("ViewTimeline.subject", view_timeline_subject)
 run_animated("Window.advance", window_advance)
 run("Window.devicePixelRatio", window_device_pixel_ratio)

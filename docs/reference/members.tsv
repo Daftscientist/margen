@@ -666,8 +666,8 @@ Animation.constructor	Makes an animation of an effect. It does not start until y
 Animation.id	A name of your own for the animation.
 Animation.effect	What the animation changes, or null.
 Animation.timeline	The clock the animation follows, or null.
-Animation.startTime	When it started, in milliseconds on its clock. Null while it waits or is paused.
-Animation.currentTime	How far it is, in milliseconds. Set it to jump there.
+Animation.startTime	When it started, in milliseconds on its clock. Null while it waits or is paused. On a scroll clock it is the text of a percentage: `"0%"`.
+Animation.currentTime	How far it is, in milliseconds. Set it to jump there. On a scroll clock it is the text of a percentage: `"25%"`.
 Animation.playbackRate	How fast it runs: 1 is normal, 2 is twice as fast, -1 is backwards.
 Animation.overallProgress	How far it is, from 0 to 1 over all repeats.
 Animation.playState	Whether it is `idle`, `running`, `paused` or `finished`.
@@ -693,7 +693,7 @@ KeyframeEffect.composite	Whether its values replace the ones below, or are added
 KeyframeEffect.iterationComposite	Whether each repeat starts over or builds on the one before.
 KeyframeEffect.getKeyframes	Its keyframes, with every offset filled in.
 KeyframeEffect.setKeyframes	Gives it other keyframes.
-AnimationTimeline.currentTime	The time of the clock in milliseconds, or null while it has none.
+AnimationTimeline.currentTime	The time of the clock in milliseconds, or null while it has none. On a scroll clock it is the text of a percentage: `"25%"`.
 AnimationTimeline.duration	How long the clock runs, or null for one without an end.
 DocumentTimeline.constructor	Makes another clock for the page, with a start of its own.
 ScrollTimeline.constructor	Makes a clock from the scrolling of an element.
@@ -701,6 +701,8 @@ ScrollTimeline.source	The element whose scrolling it follows, or null.
 ScrollTimeline.axis	The direction of scrolling that it follows.
 ViewTimeline.constructor	Makes a clock from the place of an element in what scrolls it.
 ViewTimeline.subject	The element that it follows, or null.
+ViewTimeline.startOffset	How far the box is scrolled when the element comes into view, in pixels, or null while nothing scrolls.
+ViewTimeline.endOffset	How far the box is scrolled when the element has left the view, in pixels, or null while nothing scrolls.
 CSSAnimation.animationName	The name of its `@keyframes` rule.
 CSSTransition.transitionProperty	The CSS property that changes.
 AnimationEvent.constructor	Makes such an event yourself.

@@ -105,7 +105,7 @@ Animation animate(const Element& element, const json* step)
     return element.animate(keyframes, options);
 }
 
-/* One case: its window, and the animation its last "animate" step made. */
+/* One case: its window, and the animation of its last "animate" or "animationOf" step. */
 class Case {
 public:
     explicit Case(const json* c)
@@ -160,12 +160,19 @@ private:
             m_window.advance(value->number);
         else if (name == "attribute")
             find(text(value, "selector")).set_attribute(text(value, "name"), text(value, "value"));
-        else if (name == "style")
-            expect(text(value, "property"), m_window.get_computed_style(find(text(value, "selector"))).get_property_value(text(value, "property")), text(value, "is"));
+        else if (name == "scroll")
+            find(text(value, "selector")).set_scroll_top(static_cast<int32_t>(json_get(value, "top")->number));
+        else if (name == "style") {
+            const char* pseudo = json_get_string(value, "pseudo");
+            auto style = m_window.get_computed_style(find(text(value, "selector")), pseudo ? std::optional<std::string_view>(pseudo) : std::nullopt);
+            expect(text(value, "property"), style.get_property_value(text(value, "property")), text(value, "is"));
+        }
         else if (name == "width")
             expect(name, find(text(value, "selector")).get_bounding_client_rect().width(), json_get(value, "is"));
         else if (name == "animate")
             m_animation = animate(find(text(value, "selector")), value);
+        else if (name == "animationOf")
+            m_animation = find(value->string).get_animations().at(0);
         else if (name == "events") {
             std::vector<std::string> wanted;
             for (size_t i = 0; i < value->length; ++i)
@@ -190,7 +197,14 @@ private:
             keyframes(value);
         else if (name == "currentTime")
             m_animation->set_current_time(value->kind == JSON_STRING ? F64orString(value->string) : F64orString(value->number));
-        else if (name == "call" && std::string(value->string) == "pause")
+        else if (name == "updateTiming") {
+            OptionalEffectTiming timing;
+            if (const json* duration = json_get(value, "duration"))
+                timing.duration = duration->number;
+            if (const json* delay = json_get(value, "delay"))
+                timing.delay = delay->number;
+            m_animation->get_effect()->update_timing(timing);
+        } else if (name == "call" && std::string(value->string) == "pause")
             m_animation->pause();
         else if (name == "call" && std::string(value->string) == "reverse")
             m_animation->reverse();

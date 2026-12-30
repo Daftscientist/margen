@@ -1642,7 +1642,8 @@ MARGEN_API margen_status margen_element_scroll_into_view(margen_element* self, c
     if (arg) { if (auto s = unionFromC(*arg, v_1)) return s; }
     if (!v_1)
         v_1.emplace(WTF::InPlaceIndex<1>);
-    if (auto s = needsRenderTree(impl.document(), "Element.scrollIntoView"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scrollIntoView"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.scrollIntoView(WTF::move(*v_1)); });
 }
@@ -1654,7 +1655,8 @@ MARGEN_API margen_status margen_element_scroll(margen_element* self, const marge
     auto& impl = fromHandle<margen_element>(self);
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
-    if (auto s = needsRenderTree(impl.document(), "Element.scroll"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scroll"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(WTF::move(v_1)); });
 }
@@ -1666,7 +1668,8 @@ MARGEN_API margen_status margen_element_scroll_x_y(margen_element* self, double 
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = x;
     auto v_2 = y;
-    if (auto s = needsRenderTree(impl.document(), "Element.scroll"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scroll"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(v_1, v_2); });
 }
@@ -1678,7 +1681,8 @@ MARGEN_API margen_status margen_element_scroll_to(margen_element* self, const ma
     auto& impl = fromHandle<margen_element>(self);
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
-    if (auto s = needsRenderTree(impl.document(), "Element.scrollTo"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scrollTo"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(WTF::move(v_1)); });
 }
@@ -1690,7 +1694,8 @@ MARGEN_API margen_status margen_element_scroll_to_x_y(margen_element* self, doub
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = x;
     auto v_2 = y;
-    if (auto s = needsRenderTree(impl.document(), "Element.scrollTo"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scrollTo"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.scrollTo(v_1, v_2); });
 }
@@ -1702,7 +1707,8 @@ MARGEN_API margen_status margen_element_scroll_by(margen_element* self, const ma
     auto& impl = fromHandle<margen_element>(self);
     WebCore::ScrollToOptions v_1;
     if (auto s = dictFromC(options, v_1)) return s;
-    if (auto s = needsRenderTree(impl.document(), "Element.scrollBy"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scrollBy"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.scrollBy(WTF::move(v_1)); });
 }
@@ -1714,7 +1720,8 @@ MARGEN_API margen_status margen_element_scroll_by_x_y(margen_element* self, doub
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = x;
     auto v_2 = y;
-    if (auto s = needsRenderTree(impl.document(), "Element.scrollBy"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scrollBy"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.scrollBy(v_1, v_2); });
 }
@@ -1738,7 +1745,8 @@ MARGEN_API margen_status margen_element_set_scroll_top(margen_element* self, int
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = value;
-    if (auto s = needsRenderTree(impl.document(), "Element.scrollTop"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scrollTop"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.setScrollTop(v_1); });
 }
@@ -1762,7 +1770,8 @@ MARGEN_API margen_status margen_element_set_scroll_left(margen_element* self, in
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = value;
-    if (auto s = needsRenderTree(impl.document(), "Element.scrollLeft"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scrollLeft"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.setScrollLeft(v_1); });
 }
@@ -1865,7 +1874,8 @@ MARGEN_API margen_status margen_element_scroll_into_view_if_needed(margen_elemen
     if (!self) return nullArgument("self");
     auto& impl = fromHandle<margen_element>(self);
     auto v_1 = center_if_needed;
-    if (auto s = needsRenderTree(impl.document(), "Element.scrollIntoViewIfNeeded"_s, "the Layout engine does not scroll"_s))
+    LayoutForCall layout { impl.document(), "Element.scrollIntoViewIfNeeded"_s };
+    if (auto s = layout.status())
         return s;
     return call([&]() -> decltype(auto) { return impl.scrollIntoViewIfNeeded(v_1); });
 }

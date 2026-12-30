@@ -208,6 +208,73 @@
       ]
     },
     {
+      "id": "scroll-timelines-follow-a-box-that-scrolls",
+      "html": "<!doctype html><style>body { margin: 0 } @keyframes grow { from { width: 0px } to { width: 200px } } #box { overflow: hidden; height: 100px } #long { height: 390px } #a { height: 10px; animation: grow linear both; animation-timeline: scroll() }</style><div id=box><div id=long></div><div id=a></div></div>",
+      "engines": ["Style", "Layout", "Animations"],
+      "steps": [
+        { "advance": 0 },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 0 } },
+        { "animationOf": "#a" },
+        { "scroll": { "selector": "#box", "top": 75 } },
+        { "advance": 16 },
+        { "animation": { "playState": "running", "pending": false, "startTime": "0%", "currentTime": "25%" } },
+        { "timing": { "duration": "100%", "endTime": "100%", "localTime": "25%", "progress": 0.25 } },
+        { "width": { "selector": "#a", "is": 50 } },
+        { "style": { "selector": "#a", "property": "width", "is": "50px" } },
+        { "scroll": { "selector": "#box", "top": 150 } },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 100 } },
+        { "attribute": { "selector": "#long", "name": "style", "value": "height: 590px" } },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 60 } },
+        { "scroll": { "selector": "#box", "top": 9000 } },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 200 } }
+      ]
+    },
+    {
+      "id": "view-timelines-ranges-and-scopes-follow-a-box-that-scrolls",
+      "html": "<!doctype html><style>body { margin: 0 } @keyframes grow { from { width: 0px } to { width: 200px } } @keyframes mark { entry 0% { width: 0px } entry 100% { width: 100px } cover 100% { width: 200px } } @keyframes fade { from { opacity: 0 } to { opacity: 1 } } #page { timeline-scope: --v } #box { overflow: hidden; height: 100px } #before { height: 200px } #after { height: 250px } #v { height: 50px; view-timeline: --v } #v::before { content: ''; display: block; height: 50px; animation: fade linear both; animation-timeline: --v } #a, #b { height: 10px; animation: grow linear both; animation-timeline: --v; animation-range: entry } #b { animation-name: mark; animation-range: normal }</style><div id=page><div id=box><div id=before></div><div id=v></div><div id=after></div></div><div id=a></div><div id=b></div></div>",
+      "engines": ["Style", "Layout", "Animations"],
+      "steps": [
+        { "advance": 0 },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 0 } },
+        { "scroll": { "selector": "#box", "top": 125 } },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 100 } },
+        { "width": { "selector": "#b", "is": 50 } },
+        { "scroll": { "selector": "#box", "top": 175 } },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 200 } },
+        { "style": { "selector": "#v", "pseudo": "::before", "property": "opacity", "is": "0.5" } },
+        { "scroll": { "selector": "#box", "top": 200 } },
+        { "advance": 16 },
+        { "width": { "selector": "#b", "is": 150 } },
+        { "scroll": { "selector": "#box", "top": 0 } },
+        { "advance": 16 },
+        { "width": { "selector": "#a", "is": 0 } },
+        { "style": { "selector": "#v", "pseudo": "::before", "property": "opacity", "is": "0" } }
+      ]
+    },
+    {
+      "id": "the-timing-of-an-animation-changes-while-it-runs",
+      "html": "<p id=a>text</p>",
+      "steps": [
+        { "animate": { "selector": "#a", "keyframes": [{ "properties": { "opacity": "0" } }, { "properties": { "opacity": "1" } }], "duration": 100 } },
+        { "advance": 0 },
+        { "advance": 50 },
+        { "style": { "selector": "#a", "property": "opacity", "is": "0.5" } },
+        { "updateTiming": { "duration": 200 } },
+        { "timing": { "duration": 200, "delay": 0, "endTime": 200, "progress": 0.25 } },
+        { "style": { "selector": "#a", "property": "opacity", "is": "0.25" } },
+        { "updateTiming": { "delay": -50 } },
+        { "timing": { "duration": 200, "delay": -50, "endTime": 150, "progress": 0.5 } },
+        { "style": { "selector": "#a", "property": "opacity", "is": "0.5" } }
+      ]
+    },
+    {
       "id": "without-the-animations-engine-the-error-says-what-to-add",
       "html": "<!doctype html><p id=p>text</p>",
       "engines": ["Style"],

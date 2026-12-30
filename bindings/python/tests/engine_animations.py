@@ -41,7 +41,7 @@ def animate(element, step):
 
 
 class Case:
-    """One case: its window, and the animation its last "animate" step made."""
+    """One case: its window, and the animation of its last "animate" or "animationOf" step."""
 
     def __init__(self, test, case):
         self.test = test
@@ -73,8 +73,11 @@ class Case:
     def step_attribute(self, step):
         self.find(step["selector"]).set_attribute(step["name"], step["value"])
 
+    def step_scroll(self, step):
+        self.find(step["selector"]).scroll_top = step["top"]
+
     def step_style(self, step):
-        style = self.window.get_computed_style(self.find(step["selector"]))
+        style = self.window.get_computed_style(self.find(step["selector"]), step.get("pseudo"))
         self.test.assertEqual(style.get_property_value(step["property"]), step["is"], step["property"])
 
     def step_width(self, step):
@@ -82,6 +85,9 @@ class Case:
 
     def step_animate(self, step):
         self.animation = animate(self.find(step["selector"]), step)
+
+    def step_animationOf(self, selector):
+        self.animation = self.find(selector).get_animations()[0]
 
     def step_animation(self, want):
         for name, value in want.items():
@@ -106,6 +112,9 @@ class Case:
 
     def step_currentTime(self, value):
         self.animation.current_time = value
+
+    def step_updateTiming(self, timing):
+        self.animation.effect.update_timing(**timing)
 
     def step_call(self, name):
         getattr(self.animation, name)()

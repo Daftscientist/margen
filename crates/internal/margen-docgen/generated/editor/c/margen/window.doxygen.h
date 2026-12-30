@@ -55,7 +55,7 @@ extern "C" {
  * `getComputedStyle` gives the sizes boxes really have. The output functions `boxes`, `record` and `rasterize` will need it
  * too.
  *
- * @note in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
+ * @note in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. A box scrolls when your program says so, with `scrollTop` or `scrollTo`; the page itself does not. The full list is in docs/STUBS.md ("The Layout engine on the Window").
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21

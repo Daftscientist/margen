@@ -87,6 +87,14 @@ fn show_maybe_flag(name: &str, value: Option<bool>) {
     show_maybe_whole(name, value);
 }
 
+fn show_maybe_number_or_text(name: &str, value: &Option<F64orString>) {
+    match value {
+        Some(F64orString::F64(number)) => show_number(name, number),
+        Some(F64orString::String(text)) => show_text(name, text),
+        None => show(name, "None"),
+    }
+}
+
 fn show_count(name: &str, value: usize) {
     show(name, format!("{value} {}", if value == 1 { "item" } else { "items" }));
 }
@@ -2398,8 +2406,8 @@ fn animation_cancel(window: &Window) -> Result<(), DomException> {
     let animation = make_animation(window)?;
     // [example Animation.cancel]
     animation.cancel()?;
-    let time = animation.current_time()?;
-    show_maybe_number("time", time);
+    let time = animation.current_time();
+    show_maybe_number_or_text("time", &time);
     show_finished();
     // [example end]
     Ok(())
@@ -2425,8 +2433,8 @@ fn animation_constructor(window: &Window) -> Result<(), DomException> {
     let animation = Animation::new(&document, Some(&effect))?;
     animation.play()?;
     window.advance(250.0)?;
-    let time = animation.current_time()?;
-    show_maybe_number("time", time);
+    let time = animation.current_time();
+    show_maybe_number_or_text("time", &time);
     show_finished();
     // [example end]
     Ok(())
@@ -2435,9 +2443,9 @@ fn animation_constructor(window: &Window) -> Result<(), DomException> {
 fn animation_current_time(window: &Window) -> Result<(), DomException> {
     let animation = make_animation(window)?;
     // [example Animation.currentTime]
-    animation.set_current_time(Some(500.0))?;
-    let current_time = animation.current_time()?;
-    show_maybe_number("current_time", current_time);
+    animation.set_current_time(Some(&F64orString::F64(500.0)))?;
+    let current_time = animation.current_time();
+    show_maybe_number_or_text("current_time", &current_time);
     show_finished();
     // [example end]
     Ok(())
@@ -2457,8 +2465,8 @@ fn animation_finish(window: &Window) -> Result<(), DomException> {
     let animation = make_animation(window)?;
     // [example Animation.finish]
     animation.finish()?;
-    let time = animation.current_time()?;
-    show_maybe_number("time", time);
+    let time = animation.current_time();
+    show_maybe_number_or_text("time", &time);
     show_finished();
     // [example end]
     Ok(())
@@ -2490,8 +2498,8 @@ fn animation_pause(window: &Window) -> Result<(), DomException> {
     // [example Animation.pause]
     animation.pause()?;
     window.advance(100.0)?;
-    let time = animation.current_time()?;
-    show_maybe_number("time", time);
+    let time = animation.current_time();
+    show_maybe_number_or_text("time", &time);
     show_finished();
     // [example end]
     Ok(())
@@ -2522,8 +2530,8 @@ fn animation_play(window: &Window) -> Result<(), DomException> {
     animation.pause()?;
     animation.play()?;
     window.advance(100.0)?;
-    let time = animation.current_time()?;
-    show_maybe_number("time", time);
+    let time = animation.current_time();
+    show_maybe_number_or_text("time", &time);
     show_finished();
     // [example end]
     Ok(())
@@ -2585,8 +2593,8 @@ fn animation_reverse(window: &Window) -> Result<(), DomException> {
     // [example Animation.reverse]
     animation.reverse()?;
     window.advance(100.0)?;
-    let time = animation.current_time()?;
-    show_maybe_number("time", time);
+    let time = animation.current_time();
+    show_maybe_number_or_text("time", &time);
     show_finished();
     // [example end]
     Ok(())
@@ -2595,9 +2603,9 @@ fn animation_reverse(window: &Window) -> Result<(), DomException> {
 fn animation_start_time(window: &Window) -> Result<(), DomException> {
     let animation = make_animation(window)?;
     // [example Animation.startTime]
-    animation.set_start_time(Some(100.0))?;
-    let start_time = animation.start_time()?;
-    show_maybe_number("start_time", start_time);
+    animation.set_start_time(Some(&F64orString::F64(100.0)))?;
+    let start_time = animation.start_time();
+    show_maybe_number_or_text("start_time", &start_time);
     show_finished();
     // [example end]
     Ok(())
@@ -2618,8 +2626,8 @@ fn animation_update_playback_rate(window: &Window) -> Result<(), DomException> {
     // [example Animation.updatePlaybackRate]
     animation.update_playback_rate(2.0)?;
     window.advance(100.0)?;
-    let time = animation.current_time()?;
-    show_maybe_number("time", time);
+    let time = animation.current_time();
+    show_maybe_number_or_text("time", &time);
     show_finished();
     // [example end]
     Ok(())
@@ -2686,8 +2694,8 @@ fn animation_playback_event_constructor(window: &Window) -> Result<(), DomExcept
 fn animation_playback_event_current_time(window: &Window) -> Result<(), DomException> {
     let animation_playback_event = make_animation_playback_event(window)?;
     // [example AnimationPlaybackEvent.currentTime]
-    let current_time = animation_playback_event.current_time()?;
-    show_maybe_number("current_time", current_time);
+    let current_time = animation_playback_event.current_time();
+    show_maybe_number_or_text("current_time", &current_time);
     show_finished();
     // [example end]
     Ok(())
@@ -2696,8 +2704,8 @@ fn animation_playback_event_current_time(window: &Window) -> Result<(), DomExcep
 fn animation_playback_event_timeline_time(window: &Window) -> Result<(), DomException> {
     let animation_playback_event = make_animation_playback_event(window)?;
     // [example AnimationPlaybackEvent.timelineTime]
-    let timeline_time = animation_playback_event.timeline_time()?;
-    show_maybe_number("timeline_time", timeline_time);
+    let timeline_time = animation_playback_event.timeline_time();
+    show_maybe_number_or_text("timeline_time", &timeline_time);
     show_finished();
     // [example end]
     Ok(())
@@ -2706,8 +2714,8 @@ fn animation_playback_event_timeline_time(window: &Window) -> Result<(), DomExce
 fn animation_timeline_current_time(window: &Window) -> Result<(), DomException> {
     let animation_timeline = make_animation_timeline(window)?;
     // [example AnimationTimeline.currentTime]
-    let current_time = animation_timeline.current_time()?;
-    show_maybe_number("current_time", current_time);
+    let current_time = animation_timeline.current_time();
+    show_maybe_number_or_text("current_time", &current_time);
     show_finished();
     // [example end]
     Ok(())
@@ -2716,8 +2724,8 @@ fn animation_timeline_current_time(window: &Window) -> Result<(), DomException> 
 fn animation_timeline_duration(window: &Window) -> Result<(), DomException> {
     let animation_timeline = make_animation_timeline(window)?;
     // [example AnimationTimeline.duration]
-    let duration = animation_timeline.duration()?;
-    show_maybe_number("duration", duration);
+    let duration = animation_timeline.duration();
+    show_maybe_number_or_text("duration", &duration);
     show_finished();
     // [example end]
     Ok(())
@@ -5965,8 +5973,8 @@ fn document_timeline_constructor(window: &Window) -> Result<(), DomException> {
     let document = window.document();
     // [example DocumentTimeline.constructor]
     let clock = DocumentTimeline::new(&document, None)?;
-    let time = clock.current_time()?;
-    show_maybe_number("time", time);
+    let time = clock.current_time();
+    show_maybe_number_or_text("time", &time);
     show_finished();
     // [example end]
     Ok(())
@@ -19615,6 +19623,26 @@ fn view_timeline_constructor(window: &Window) -> Result<(), DomException> {
     Ok(())
 }
 
+fn view_timeline_end_offset(window: &Window) -> Result<(), DomException> {
+    let view_timeline = make_view_timeline(window)?;
+    // [example ViewTimeline.endOffset]
+    let end_offset = view_timeline.end_offset()?;
+    show_maybe_number("end_offset", end_offset);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
+fn view_timeline_start_offset(window: &Window) -> Result<(), DomException> {
+    let view_timeline = make_view_timeline(window)?;
+    // [example ViewTimeline.startOffset]
+    let start_offset = view_timeline.start_offset()?;
+    show_maybe_number("start_offset", start_offset);
+    show_finished();
+    // [example end]
+    Ok(())
+}
+
 fn view_timeline_subject(window: &Window) -> Result<(), DomException> {
     let view_timeline = make_view_timeline(window)?;
     // [example ViewTimeline.subject]
@@ -21361,6 +21389,8 @@ fn main() {
     run("ValidityState.valid", validity_state_valid);
     run("ValidityState.valueMissing", validity_state_value_missing);
     run_animated("ViewTimeline.constructor", view_timeline_constructor);
+    run_animated("ViewTimeline.endOffset", view_timeline_end_offset);
+    run_animated("ViewTimeline.startOffset", view_timeline_start_offset);
     run_animated("ViewTimeline.subject", view_timeline_subject);
     run_animated("Window.advance", window_advance);
     run("Window.devicePixelRatio", window_device_pixel_ratio);

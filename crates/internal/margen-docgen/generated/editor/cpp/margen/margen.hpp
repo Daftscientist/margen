@@ -649,7 +649,7 @@ struct KeyInput {
 };
 /** `dictionary Keyframe`. */
 struct Keyframe {
-    std::optional<double> offset{};
+    std::optional<std::variant<double, std::string>> offset{};
     std::string easing = "linear";
     CompositeOperationOrAuto composite = CompositeOperationOrAuto::Auto;
     std::vector<KeyframeProperty> properties{};
@@ -807,8 +807,8 @@ struct AnimationEventInit : EventInit {
 };
 /** `dictionary AnimationPlaybackEventInit`. */
 struct AnimationPlaybackEventInit : EventInit {
-    std::optional<double> current_time{};
-    std::optional<double> timeline_time{};
+    std::optional<std::variant<double, std::string>> current_time{};
+    std::optional<std::variant<double, std::string>> timeline_time{};
 };
 /** `dictionary ClipboardEventInit`. */
 struct ClipboardEventInit : EventInit {
@@ -816,11 +816,11 @@ struct ClipboardEventInit : EventInit {
 };
 /** `dictionary ComputedEffectTiming`. */
 struct ComputedEffectTiming : EffectTiming {
-    std::optional<double> end_time{};
-    std::optional<double> active_duration{};
-    std::optional<double> local_time{};
     std::optional<double> progress{};
     std::optional<double> current_iteration{};
+    std::optional<std::variant<double, std::string>> end_time{};
+    std::optional<std::variant<double, std::string>> active_duration{};
+    std::optional<std::variant<double, std::string>> local_time{};
 };
 /** `dictionary ComputedKeyframe`. */
 struct ComputedKeyframe : Keyframe {
@@ -1094,18 +1094,18 @@ public:
      * Needs the Animations engine (and Style) in the window.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/AnimationTimeline.html#currentTime
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-currenttime
+     * @see https://dom.spec.whatwg.org/#dom-animationtimeline-currenttime
      */
-    std::optional<double> current_time() const;
+    std::optional<std::variant<double, std::string>> current_time() const;
     /**
      * The `duration` property of `AnimationTimeline`, as the specification defines it.
      *
      * Needs the Animations engine (and Style) in the window.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/AnimationTimeline.html#duration
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-duration
+     * @see https://dom.spec.whatwg.org/#dom-animationtimeline-duration
      */
-    std::optional<double> duration() const;
+    std::optional<std::variant<double, std::string>> duration() const;
 };
 
 /**
@@ -6051,42 +6051,6 @@ public:
      */
     void set_timeline(const AnimationTimeline* value);
     /**
-     * The `startTime` property of `Animation`, as the specification defines it.
-     *
-     * Needs the Animations engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#startTime
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
-     */
-    std::optional<double> start_time() const;
-    /**
-     * The `startTime` property of `Animation`, as the specification defines it.
-     *
-     * Needs the Animations engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#startTime
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
-     */
-    void set_start_time(std::optional<double> value);
-    /**
-     * The `currentTime` property of `Animation`, as the specification defines it.
-     *
-     * Needs the Animations engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#currentTime
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
-     */
-    std::optional<double> current_time() const;
-    /**
-     * The `currentTime` property of `Animation`, as the specification defines it.
-     *
-     * Needs the Animations engine (and Style) in the window.
-     *
-     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#currentTime
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
-     */
-    void set_current_time(std::optional<double> value);
-    /**
      * The `playbackRate` property of `Animation`, as the specification defines it.
      *
      * Needs the Animations engine (and Style) in the window.
@@ -6213,6 +6177,42 @@ public:
      */
     void commit_styles();
     /**
+     * The `startTime` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#startTime
+     * @see https://dom.spec.whatwg.org/#dom-animation-starttime
+     */
+    std::optional<std::variant<double, std::string>> start_time() const;
+    /**
+     * The `startTime` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#startTime
+     * @see https://dom.spec.whatwg.org/#dom-animation-starttime
+     */
+    void set_start_time(std::optional<std::variant<double, std::string_view>> value);
+    /**
+     * The `currentTime` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#currentTime
+     * @see https://dom.spec.whatwg.org/#dom-animation-currenttime
+     */
+    std::optional<std::variant<double, std::string>> current_time() const;
+    /**
+     * The `currentTime` property of `Animation`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/Animation.html#currentTime
+     * @see https://dom.spec.whatwg.org/#dom-animation-currenttime
+     */
+    void set_current_time(std::optional<std::variant<double, std::string_view>> value);
+    /**
      * The `constructor` constructor of `Animation`, as the specification defines it.
      *
      * Needs the Animations engine (and Style) in the window.
@@ -6334,16 +6334,16 @@ public:
      * The `currentTime` property of `AnimationPlaybackEvent`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/AnimationPlaybackEvent.html#currentTime
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-currenttime
+     * @see https://dom.spec.whatwg.org/#dom-animationplaybackevent-currenttime
      */
-    std::optional<double> current_time() const;
+    std::optional<std::variant<double, std::string>> current_time() const;
     /**
      * The `timelineTime` property of `AnimationPlaybackEvent`, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/cpp/reference/AnimationPlaybackEvent.html#timelineTime
-     * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-timelinetime
+     * @see https://dom.spec.whatwg.org/#dom-animationplaybackevent-timelinetime
      */
-    std::optional<double> timeline_time() const;
+    std::optional<std::variant<double, std::string>> timeline_time() const;
 };
 
 /**
@@ -8169,7 +8169,7 @@ public:
  * `getComputedStyle` gives the sizes boxes really have. The output functions `boxes`, `record` and `rasterize` will need it
  * too.
  *
- * @note in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
+ * @note in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. A box scrolls when your program says so, with `scrollTop` or `scrollTo`; the page itself does not. The full list is in docs/STUBS.md ("The Layout engine on the Window").
  *
  * @see https://daftscientist.github.io/margen/status.html
  * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
@@ -11820,7 +11820,8 @@ public:
  * HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
  * `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
  *
- * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
+ * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. A box with
+ * `overflow` scrolls when your program says so; the page itself stays at its start.
  * Everything else works on a DOM-only window.
  *
  * @par Example
@@ -12575,13 +12576,13 @@ public:
      */
     bool check_visibility(const CheckVisibilityOptions& options = {});
     /**
-     * Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
+     * Scrolls the boxes around the element so that it is in view. The page itself does not scroll. `true` (the default)
      * aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
      * `behavior`.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12595,11 +12596,11 @@ public:
     void scroll_into_view(std::optional<std::variant<bool, ScrollIntoViewOptions>> arg = std::nullopt);
     /**
      * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
-     * `behavior`. It is the same as `scrollTo`.
+     * `behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12613,11 +12614,11 @@ public:
     void scroll(const ScrollToOptions& options = {});
     /**
      * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
-     * `behavior`. It is the same as `scrollTo`.
+     * `behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12634,7 +12635,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12651,7 +12652,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12668,7 +12669,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12685,7 +12686,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12698,13 +12699,12 @@ public:
      */
     void scroll_by(double x, double y);
     /**
-     * How far the element's content is scrolled down, in CSS pixels.
+     * How far the element's content is scrolled down, in CSS pixels. Set it to scroll there. It goes as far as the content
+     * does. For the element that scrolls the page as a whole it stays 0.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return 0, because nothing scrolls yet.
-     *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` when you set it, and without the layout engine.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12717,13 +12717,12 @@ public:
      */
     std::int32_t scroll_top() const;
     /**
-     * How far the element's content is scrolled down, in CSS pixels.
+     * How far the element's content is scrolled down, in CSS pixels. Set it to scroll there. It goes as far as the content
+     * does. For the element that scrolls the page as a whole it stays 0.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return 0, because nothing scrolls yet.
-     *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` when you set it, and without the layout engine.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12736,13 +12735,12 @@ public:
      */
     void set_scroll_top(std::int32_t value);
     /**
-     * How far the element's content is scrolled to the side, in CSS pixels.
+     * How far the element's content is scrolled to the side, in CSS pixels. Set it to scroll there. It goes as far as the
+     * content does.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return 0, because nothing scrolls yet.
-     *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` when you set it, and without the layout engine.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12755,13 +12753,12 @@ public:
      */
     std::int32_t scroll_left() const;
     /**
-     * How far the element's content is scrolled to the side, in CSS pixels.
+     * How far the element's content is scrolled to the side, in CSS pixels. Set it to scroll there. It goes as far as the
+     * content does.
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @return 0, because nothing scrolls yet.
-     *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError` when you set it, and without the layout engine.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -12913,7 +12910,7 @@ public:
      *
      * Needs the Layout engine (and Style) in the window.
      *
-     * @throws margen::DomException `margen::DomException` named `NotSupportedError`: nothing scrolls yet.
+     * @throws margen::DomException `margen::DomException` named `NotSupportedError` without the layout engine.
      *
      * @par Example
      * ```cpp
@@ -15190,6 +15187,24 @@ public:
      * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
      */
     std::optional<Element> subject() const;
+    /**
+     * The `startOffset` property of `ViewTimeline`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/ViewTimeline.html#startOffset
+     * @see https://dom.spec.whatwg.org/#dom-viewtimeline-startoffset
+     */
+    std::optional<double> start_offset() const;
+    /**
+     * The `endOffset` property of `ViewTimeline`, as the specification defines it.
+     *
+     * Needs the Animations engine (and Style) in the window.
+     *
+     * @see https://daftscientist.github.io/margen/cpp/reference/ViewTimeline.html#endOffset
+     * @see https://dom.spec.whatwg.org/#dom-viewtimeline-endoffset
+     */
+    std::optional<double> end_offset() const;
 };
 
 /**

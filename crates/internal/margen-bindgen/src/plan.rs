@@ -182,8 +182,6 @@ const GLUE_OVERRIDES: &[(&str, &str, &str)] = &[
     ("Element", "shadowRoot", "openShadowRoot"),
 ];
 
-const NO_SCROLLING: Geometry = Geometry::NotYet("the Layout engine does not scroll");
-
 /// The members that need the document laid out (CSSOM View), by interface.
 const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
     (
@@ -197,11 +195,17 @@ const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
             "clientHeight",
             "scrollWidth",
             "scrollHeight",
+            "scrollTop",
+            "scrollLeft",
+            "scroll",
+            "scrollTo",
+            "scrollBy",
+            "scrollIntoView",
+            "scrollIntoViewIfNeeded",
         ],
         Geometry::Layout,
     ),
     ("HTMLElement", &["offsetParent", "offsetTop", "offsetLeft", "offsetWidth", "offsetHeight"], Geometry::Layout),
-    ("Element", &["scroll", "scrollTo", "scrollBy", "scrollIntoView", "scrollIntoViewIfNeeded"], NO_SCROLLING),
     ("Element", &["checkVisibility"], Geometry::RenderTree),
     ("Element", &["currentCSSZoom"], Geometry::NotYet("the Layout engine does not answer the zoom of an element")),
     ("HTMLImageElement", &["x", "y"], Geometry::RenderTree),
@@ -233,13 +237,7 @@ const GEOMETRY: &[(&str, &[&str], Geometry)] = &[
     ("SVGGeometryElement", &["isPointInFill", "isPointInStroke"], Geometry::NotYet("what is inside a shape is known to the painting code only")),
 ];
 
-/// `scrollTop` and `scrollLeft` can be read (0: nothing is scrolled) but not set.
-const SCROLL_POSITION: &[&str] = &["scrollTop", "scrollLeft"];
-
-fn geometry(iface: &str, member: &str, kind: FnKind) -> Option<Geometry> {
-    if iface == "Element" && SCROLL_POSITION.contains(&member) {
-        return Some(if kind == FnKind::Setter { NO_SCROLLING } else { Geometry::Layout });
-    }
+fn geometry(iface: &str, member: &str) -> Option<Geometry> {
     GEOMETRY.iter().find(|(i, members, _)| *i == iface && members.contains(&member)).map(|(_, _, g)| *g)
 }
 
@@ -863,7 +861,7 @@ fn make_function(
         }
     };
 
-    let geometry = geometry(iface, idl_name, kind);
+    let geometry = geometry(iface, idl_name);
     let animations = listed(ANIMATIONS, iface, idl_name);
     let status = match kind {
         FnKind::Getter => ext.has("GetterMayThrowException") || setting.is_some() || explicit_document || geometry.is_some() || animations || is_optional_double(&ret_ty),

@@ -85,6 +85,7 @@ fn source(docs: &Docs, interface: &str, member: &Member) -> Result<String, Strin
         return Ok(match (member.setter(), value) {
             (Some(setter), Some(value)) => match setter.params[0].ty.inner() {
                 Ty::Str { .. } => format!("{object}.{name} = \"{value}\"\n{read}"),
+                Ty::Union(u) if crate::example::number_or_text(u) && value.parse::<f64>().is_ok() => format!("{object}.{name} = {value}\n{read}"),
                 t if t.is_plain() && (value.parse::<f64>().is_ok() || value == "true" || value == "false") => format!("{object}.{name} = {value}\n{read}"),
                 _ => read,
             },

@@ -34,6 +34,7 @@ const maybe = (showValue) => (name, value) => (value === null ? show(name, null)
 
 const show_text = (name, value) => show(name, quoted(value));
 const show_texts = (name, value) => show(name, `[${value.map(quoted).join(", ")}]`);
+const show_number_or_text = (name, value) => show(name, typeof value === "string" ? quoted(value) : value);
 const show_count = (name, value) => show(name, `${value.length} ${value.length === 1 ? "item" : "items"}`);
 const show_object = (name, title, there) => show(name, there ? title : null);
 const show_node = (name, node) => show(name, node instanceof Element ? `<${node.localName}>` : node.nodeName);
@@ -42,6 +43,7 @@ const show_finished = () => console.log("done");
 const [show_flag, show_whole, show_number] = [show, show, show];
 const [show_maybe_flag, show_maybe_whole, show_maybe_number] = [show, show, show];
 const [show_maybe_text, show_maybe_texts, show_maybe_node] = [show_text, show_texts, show_node].map(maybe);
+const show_maybe_number_or_text = maybe(show_number_or_text);
 
 function makeShadowRoot(window) {
   const root = window.document.querySelector("#host").attachShadow({ mode: "open" });
@@ -2053,7 +2055,7 @@ function animationCancel(window) {
   // [example Animation.cancel]
   animation.cancel();
   const time = animation.currentTime;
-  show_maybe_number("time", time);
+  show_maybe_number_or_text("time", time);
   show_finished();
   // [example end]
 }
@@ -2078,7 +2080,7 @@ function animationConstructor(window) {
   animation.play();
   window.advance(250);
   const time = animation.currentTime;
-  show_maybe_number("time", time);
+  show_maybe_number_or_text("time", time);
   show_finished();
   // [example end]
 }
@@ -2088,7 +2090,7 @@ function animationCurrentTime(window) {
   // [example Animation.currentTime]
   animation.currentTime = 500;
   const currentTime = animation.currentTime;
-  show_maybe_number("currentTime", currentTime);
+  show_maybe_number_or_text("currentTime", currentTime);
   show_finished();
   // [example end]
 }
@@ -2107,7 +2109,7 @@ function animationFinish(window) {
   // [example Animation.finish]
   animation.finish();
   const time = animation.currentTime;
-  show_maybe_number("time", time);
+  show_maybe_number_or_text("time", time);
   show_finished();
   // [example end]
 }
@@ -2137,7 +2139,7 @@ function animationPause(window) {
   animation.pause();
   window.advance(100);
   const time = animation.currentTime;
-  show_maybe_number("time", time);
+  show_maybe_number_or_text("time", time);
   show_finished();
   // [example end]
 }
@@ -2166,7 +2168,7 @@ function animationPlay(window) {
   animation.play();
   window.advance(100);
   const time = animation.currentTime;
-  show_maybe_number("time", time);
+  show_maybe_number_or_text("time", time);
   show_finished();
   // [example end]
 }
@@ -2223,7 +2225,7 @@ function animationReverse(window) {
   animation.reverse();
   window.advance(100);
   const time = animation.currentTime;
-  show_maybe_number("time", time);
+  show_maybe_number_or_text("time", time);
   show_finished();
   // [example end]
 }
@@ -2233,7 +2235,7 @@ function animationStartTime(window) {
   // [example Animation.startTime]
   animation.startTime = 100;
   const startTime = animation.startTime;
-  show_maybe_number("startTime", startTime);
+  show_maybe_number_or_text("startTime", startTime);
   show_finished();
   // [example end]
 }
@@ -2253,7 +2255,7 @@ function animationUpdatePlaybackRate(window) {
   animation.updatePlaybackRate(2);
   window.advance(100);
   const time = animation.currentTime;
-  show_maybe_number("time", time);
+  show_maybe_number_or_text("time", time);
   show_finished();
   // [example end]
 }
@@ -2314,7 +2316,7 @@ function animationPlaybackEventCurrentTime(window) {
   const animationPlaybackEvent = makeAnimationPlaybackEvent(window);
   // [example AnimationPlaybackEvent.currentTime]
   const currentTime = animationPlaybackEvent.currentTime;
-  show_maybe_number("currentTime", currentTime);
+  show_maybe_number_or_text("currentTime", currentTime);
   show_finished();
   // [example end]
 }
@@ -2323,7 +2325,7 @@ function animationPlaybackEventTimelineTime(window) {
   const animationPlaybackEvent = makeAnimationPlaybackEvent(window);
   // [example AnimationPlaybackEvent.timelineTime]
   const timelineTime = animationPlaybackEvent.timelineTime;
-  show_maybe_number("timelineTime", timelineTime);
+  show_maybe_number_or_text("timelineTime", timelineTime);
   show_finished();
   // [example end]
 }
@@ -2332,7 +2334,7 @@ function animationTimelineCurrentTime(window) {
   const animationTimeline = makeAnimationTimeline(window);
   // [example AnimationTimeline.currentTime]
   const currentTime = animationTimeline.currentTime;
-  show_maybe_number("currentTime", currentTime);
+  show_maybe_number_or_text("currentTime", currentTime);
   show_finished();
   // [example end]
 }
@@ -2341,7 +2343,7 @@ function animationTimelineDuration(window) {
   const animationTimeline = makeAnimationTimeline(window);
   // [example AnimationTimeline.duration]
   const duration = animationTimeline.duration;
-  show_maybe_number("duration", duration);
+  show_maybe_number_or_text("duration", duration);
   show_finished();
   // [example end]
 }
@@ -5274,7 +5276,7 @@ function documentTimelineConstructor(window) {
   // [example DocumentTimeline.constructor]
   const clock = new DocumentTimeline(document);
   const time = clock.currentTime;
-  show_maybe_number("time", time);
+  show_maybe_number_or_text("time", time);
   show_finished();
   // [example end]
 }
@@ -17603,6 +17605,24 @@ function viewTimelineConstructor(window) {
   // [example end]
 }
 
+function viewTimelineEndOffset(window) {
+  const viewTimeline = makeViewTimeline(window);
+  // [example ViewTimeline.endOffset]
+  const endOffset = viewTimeline.endOffset;
+  show_maybe_number("endOffset", endOffset);
+  show_finished();
+  // [example end]
+}
+
+function viewTimelineStartOffset(window) {
+  const viewTimeline = makeViewTimeline(window);
+  // [example ViewTimeline.startOffset]
+  const startOffset = viewTimeline.startOffset;
+  show_maybe_number("startOffset", startOffset);
+  show_finished();
+  // [example end]
+}
+
 function viewTimelineSubject(window) {
   const viewTimeline = makeViewTimeline(window);
   // [example ViewTimeline.subject]
@@ -19341,6 +19361,8 @@ run("ValidityState.typeMismatch", validityStateTypeMismatch);
 run("ValidityState.valid", validityStateValid);
 run("ValidityState.valueMissing", validityStateValueMissing);
 runAnimated("ViewTimeline.constructor", viewTimelineConstructor);
+runAnimated("ViewTimeline.endOffset", viewTimelineEndOffset);
+runAnimated("ViewTimeline.startOffset", viewTimelineStartOffset);
 runAnimated("ViewTimeline.subject", viewTimelineSubject);
 runAnimated("Window.advance", windowAdvance);
 run("Window.devicePixelRatio", windowDevicePixelRatio);

@@ -29,7 +29,7 @@ The main exception is `content-visibility: auto`. It gives an `Err` that names t
 
 ## What is not there yet
 
-- Nothing scrolls. The scroll position is 0, and asking for another is an error.
+- The page itself does not scroll. A box with `overflow` does, when your program says so.
 
 ## Without a window
 

@@ -3108,7 +3108,8 @@ margen_status margen_document_type_remove(margen_document_type* self);
  * HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
  * `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
  *
- * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
+ * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. A box with
+ * `overflow` scrolls when your program says so; the page itself stays at its start.
  * Everything else works on a DOM-only window.
  *
  * @par Example

@@ -166,7 +166,7 @@ fn a_style_read_starts_the_transitions_of_other_elements() {
 }
 
 /// What an animation takes from the layout: the size of the box for a transform in percent that is blended as a matrix, and the
-/// boxes for scroll and view timelines. Nothing scrolls in a window, so a timeline is where it is with a scroll position of 0.
+/// boxes for scroll and view timelines. Nothing is scrolled here, so a timeline is where it is with a scroll position of 0.
 #[test]
 fn animations_use_the_boxes_of_the_layout() {
     let page = "<!doctype html><style>
@@ -279,6 +279,41 @@ fn named_timelines_and_ranges_follow_the_boxes() {
     element(&w, "#page").set_attribute("style", "timeline-scope: none").unwrap();
     frame();
     assert_eq!(value(&w, "#b", "width"), value(&w, "#page", "width"));
+}
+
+/// Scroll and view timelines follow the box that the program scrolls, at the next step of the clock as in a browser, and so do the
+/// computed style and the boxes.
+#[test]
+fn timelines_follow_a_box_that_scrolls() {
+    let page = "<!doctype html><style>body { margin: 0 } @keyframes grow { from { width: 0px } to { width: 200px } }
+        #box { overflow: hidden; width: 300px; height: 100px } #before { height: 200px } #after { height: 250px }
+        #a { height: 50px; animation: grow linear both; animation-timeline: view() }
+        #b { height: 5px; animation: grow linear both; animation-timeline: --box } #page { timeline-scope: --box } #box { scroll-timeline: --box }</style>
+        <div id=page><div id=box><div id=before></div><div id=a></div><div id=after></div></div><div id=b></div></div>";
+    let w = window(page, &[Engine::Style, Engine::Layout, Engine::Animations]);
+    let widths = || ["#a", "#b"].map(|selector| element(&w, selector).get_bounding_client_rect().unwrap().width());
+    let scroll = |top: i32| {
+        element(&w, "#box").set_scroll_top(top).unwrap();
+        w.advance(16.0).unwrap();
+    };
+    w.advance(0.0).unwrap();
+    // #a comes into view at 100 and has left at 250; #box scrolls as far as 400.
+    scroll(100);
+    assert_eq!(widths(), [0.0, 50.0]);
+    scroll(175);
+    assert_eq!((widths()[0], value(&w, "#a", "width"), value(&w, "#b", "width")), (100.0, "100px".into(), "87.5px".into()));
+    // The program drives the same timelines through the web's API.
+    let animation = element(&w, "#a").get_animations(None).unwrap().remove(0);
+    assert_eq!(animation.current_time(), Some("50%".into()));
+    animation.set_range_start("contain 0%").unwrap();
+    animation.set_range_end("contain 100%").unwrap();
+    // From 150, where all of #a shows, to 200, where its top is at the top of #box.
+    scroll(160);
+    assert_eq!(widths()[0], 40.0);
+    // More content: the same position is less of the way.
+    element(&w, "#after").set_attribute("style", "height: 650px").unwrap();
+    scroll(200);
+    assert_eq!(widths(), [200.0, 50.0]);
 }
 
 #[test]

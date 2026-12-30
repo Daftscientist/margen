@@ -6349,7 +6349,8 @@ declare module "margen" {
      * HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
      * `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
      *
-     * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
+     * Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. A box with
+     * `overflow` scrolls when your program says so; the page itself stays at its start.
      * Everything else works on a DOM-only window.
      *
      * @example
@@ -7052,13 +7053,13 @@ declare module "margen" {
          */
         checkVisibility(options?: CheckVisibilityOptions): boolean;
         /**
-         * Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
+         * Scrolls the boxes around the element so that it is in view. The page itself does not scroll. `true` (the default)
          * aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
          * `behavior`.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7072,11 +7073,11 @@ declare module "margen" {
         scrollIntoView(arg?: boolean | ScrollIntoViewOptions): void;
         /**
          * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
-         * `behavior`. It is the same as `scrollTo`.
+         * `behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7090,11 +7091,11 @@ declare module "margen" {
         scroll(options?: ScrollToOptions): void;
         /**
          * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
-         * `behavior`. It is the same as `scrollTo`.
+         * `behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7111,7 +7112,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7128,7 +7129,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7145,7 +7146,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7162,7 +7163,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7175,13 +7176,12 @@ declare module "margen" {
          */
         scrollBy(x: number, y: number): void;
         /**
-         * How far the element's content is scrolled down, in CSS pixels.
+         * How far the element's content is scrolled down, in CSS pixels. Set it to scroll there. It goes as far as the content
+         * does. For the element that scrolls the page as a whole it stays 0.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @returns 0, because nothing scrolls yet.
-         *
-         * @throws `DOMException` named `NotSupportedError` when you set it, and without the layout engine.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7194,13 +7194,12 @@ declare module "margen" {
          */
         scrollTop: number;
         /**
-         * How far the element's content is scrolled to the side, in CSS pixels.
+         * How far the element's content is scrolled to the side, in CSS pixels. Set it to scroll there. It goes as far as the
+         * content does.
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @returns 0, because nothing scrolls yet.
-         *
-         * @throws `DOMException` named `NotSupportedError` when you set it, and without the layout engine.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -7352,7 +7351,7 @@ declare module "margen" {
          *
          * Needs the Layout engine (and Style) in the window.
          *
-         * @throws `DOMException` named `NotSupportedError`: nothing scrolls yet.
+         * @throws `DOMException` named `NotSupportedError` without the layout engine.
          *
          * @example
          * ```ts
@@ -17342,17 +17341,17 @@ declare module "margen/animtimeline" {
 
     /** The `AnimationPlaybackEventInit` dictionary: members left out take their defaults. */
     export interface AnimationPlaybackEventInit extends EventInit {
-        /** Default: null. */ currentTime?: number | null;
-        /** Default: null. */ timelineTime?: number | null;
+        /** Default: null. */ currentTime?: number | string | null;
+        /** Default: null. */ timelineTime?: number | string | null;
     }
 
     /** The `ComputedEffectTiming` dictionary: members left out take their defaults. */
     export interface ComputedEffectTiming extends EffectTiming {
-        endTime?: number;
-        activeDuration?: number;
-        /** Default: null. */ localTime?: number | null;
         /** Default: null. */ progress?: number | null;
         /** Default: null. */ currentIteration?: number | null;
+        endTime?: number | string;
+        activeDuration?: number | string;
+        /** Default: null. */ localTime?: number | string | null;
     }
 
     /** The `ComputedKeyframe` dictionary: members left out take their defaults. */
@@ -17384,7 +17383,7 @@ declare module "margen/animtimeline" {
 
     /** The `Keyframe` dictionary: members left out take their defaults. */
     export interface Keyframe {
-        /** Default: null. */ offset?: number | null;
+        /** Default: null. */ offset?: number | string | null;
         /** Default: "linear". */ easing?: string;
         /** Default: "auto". */ composite?: CompositeOperationOrAuto;
         /** Default: []. */ properties?: KeyframeProperty[];
@@ -17524,18 +17523,18 @@ declare module "margen/animtimeline" {
          * Needs the Animations engine (and Style) in the window.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/AnimationTimeline.html#currentTime
-         * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-currenttime
+         * @see https://dom.spec.whatwg.org/#dom-animationtimeline-currenttime
          */
-        readonly currentTime: number | null;
+        readonly currentTime: number | string | null;
         /**
          * The `duration` property of `AnimationTimeline`, as the specification defines it.
          *
          * Needs the Animations engine (and Style) in the window.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/AnimationTimeline.html#duration
-         * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-duration
+         * @see https://dom.spec.whatwg.org/#dom-animationtimeline-duration
          */
-        readonly duration: number | null;
+        readonly duration: number | string | null;
     }
 
     /**
@@ -17573,24 +17572,6 @@ declare module "margen/animtimeline" {
          * @see https://drafts.csswg.org/web-animations-1/#dom-animation-timeline
          */
         timeline: AnimationTimeline | null;
-        /**
-         * The `startTime` property of `Animation`, as the specification defines it.
-         *
-         * Needs the Animations engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#startTime
-         * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
-         */
-        startTime: number | null;
-        /**
-         * The `currentTime` property of `Animation`, as the specification defines it.
-         *
-         * Needs the Animations engine (and Style) in the window.
-         *
-         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#currentTime
-         * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
-         */
-        currentTime: number | null;
         /**
          * The `playbackRate` property of `Animation`, as the specification defines it.
          *
@@ -17709,6 +17690,24 @@ declare module "margen/animtimeline" {
          */
         commitStyles(): void;
         /**
+         * The `startTime` property of `Animation`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#startTime
+         * @see https://dom.spec.whatwg.org/#dom-animation-starttime
+         */
+        startTime: number | string | null;
+        /**
+         * The `currentTime` property of `Animation`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Animation.html#currentTime
+         * @see https://dom.spec.whatwg.org/#dom-animation-currenttime
+         */
+        currentTime: number | string | null;
+        /**
          * The `constructor` constructor of `Animation`, as the specification defines it.
          *
          * Needs the Animations engine (and Style) in the window.
@@ -17810,16 +17809,16 @@ declare module "margen/animtimeline" {
          * The `currentTime` property of `AnimationPlaybackEvent`, as the specification defines it.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/AnimationPlaybackEvent.html#currentTime
-         * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-currenttime
+         * @see https://dom.spec.whatwg.org/#dom-animationplaybackevent-currenttime
          */
-        readonly currentTime: number | null;
+        readonly currentTime: number | string | null;
         /**
          * The `timelineTime` property of `AnimationPlaybackEvent`, as the specification defines it.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/AnimationPlaybackEvent.html#timelineTime
-         * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-timelinetime
+         * @see https://dom.spec.whatwg.org/#dom-animationplaybackevent-timelinetime
          */
-        readonly timelineTime: number | null;
+        readonly timelineTime: number | string | null;
     }
 
     /**
@@ -18111,6 +18110,24 @@ declare module "margen/animtimeline" {
          * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
          */
         readonly subject: Element | null;
+        /**
+         * The `startOffset` property of `ViewTimeline`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/ViewTimeline.html#startOffset
+         * @see https://dom.spec.whatwg.org/#dom-viewtimeline-startoffset
+         */
+        readonly startOffset: number | null;
+        /**
+         * The `endOffset` property of `ViewTimeline`, as the specification defines it.
+         *
+         * Needs the Animations engine (and Style) in the window.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/ViewTimeline.html#endOffset
+         * @see https://dom.spec.whatwg.org/#dom-viewtimeline-endoffset
+         */
+        readonly endOffset: number | null;
     }
 
 }
@@ -19356,7 +19373,7 @@ declare module "margen/boxlayout" {
      * `getComputedStyle` gives the sizes boxes really have. The output functions `boxes`, `record` and `rasterize` will need it
      * too.
      *
-     * Note: in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
+     * Note: in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry members fail with `NotSupportedError`, which names the content. A box scrolls when your program says so, with `scrollTop` or `scrollTo`; the page itself does not. The full list is in docs/STUBS.md ("The Layout engine on the Window").
      *
      * @see https://daftscientist.github.io/margen/status.html
      * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21

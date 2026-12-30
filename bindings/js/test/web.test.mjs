@@ -257,7 +257,7 @@ await engineCheck('overloads and optional arguments', () => {
 });
 
 await engineCheck('scrolling takes options or two numbers', () => {
-  // A window does not scroll yet, so a call that is right ends in NotSupportedError, and one that is not in TypeError.
+  // This window has no Layout engine, so a call that is right ends in NotSupportedError, and one that is not in TypeError.
   const { card } = page();
   for (const name of ['scroll', 'scrollTo', 'scrollBy']) {
     for (const args of [[], [{ top: 5 }], [{ behavior: 'smooth', left: 1 }], [0, 5]]) {

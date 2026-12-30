@@ -102,6 +102,17 @@ static inline void show_text(const char* name, margen_string value)
 #define show_maybe_whole(name, v) ((v).has_value ? show_whole(name, (v).value) : printf("%s = no value\n", name))
 #define show_maybe_number(name, v) ((v).has_value ? show_number(name, (v).value) : printf("%s = no value\n", name))
 #define show_maybe_flag(name, v) ((v).has_value ? show_flag(name, (v).value) : printf("%s = no value\n", name))
+
+static inline void show_number_or_text(const char* name, margen_f64_or_string_result value)
+{
+    if (value.tag == MARGEN_F64_OR_STRING_STRING)
+        show_text(name, value.value.string);
+    else if (value.tag == MARGEN_F64_OR_STRING_F64)
+        show_number(name, value.value.f64_value);
+    else
+        printf("%s = no value\n", name);
+}
+
 #define show_count(name, value) printf((value) == 1 ? "%s = %zu item\n" : "%s = %zu items\n", name, (size_t)(value))
 #define show_object(name, title, there) printf("%s = %s\n", name, (there) ? title : "NULL")
 
@@ -6458,18 +6469,17 @@ static margen_status abstract_range_start_offset(margen_abstract_range* abstract
 static margen_status animation_cancel(margen_animation* animation)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 time = { 0 };
+    margen_f64_or_string_result time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
     status = margen_animation_cancel(animation);
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_current_time(animation, &time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("time", time);
+    time = margen_animation_current_time(animation);
+    show_number_or_text("time", time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&time);
     return status;
 }
 /* [example end] */
@@ -6507,7 +6517,7 @@ static margen_status animation_constructor(margen_document* document, margen_ani
 {
     margen_status status = MARGEN_OK;
     margen_animation* animation = NULL;
-    margen_optional_f64 time = { 0 };
+    margen_f64_or_string_result time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
     status = margen_animation_new(document, effect, &animation);
     if (status != MARGEN_OK)
@@ -6518,13 +6528,12 @@ static margen_status animation_constructor(margen_document* document, margen_ani
     status = margen_window_advance(window, 250);
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_current_time(animation, &time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("time", time);
+    time = margen_animation_current_time(animation);
+    show_number_or_text("time", time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&time);
     margen_animation_release(animation);
     return status;
 }
@@ -6534,18 +6543,17 @@ done:
 static margen_status animation_current_time(margen_animation* animation)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 current_time = { 0 };
+    margen_f64_or_string_result current_time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
-    status = margen_animation_set_current_time(animation, (margen_optional_f64){ .has_value = true, .value = 500 });
+    status = margen_animation_set_current_time(animation, &(margen_f64_or_string){ .tag = MARGEN_F64_OR_STRING_F64, .value.f64_value = 500 });
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_current_time(animation, &current_time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("current_time", current_time);
+    current_time = margen_animation_current_time(animation);
+    show_number_or_text("current_time", current_time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&current_time);
     return status;
 }
 /* [example end] */
@@ -6569,18 +6577,17 @@ static margen_status animation_effect(margen_animation* animation)
 static margen_status animation_finish(margen_animation* animation)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 time = { 0 };
+    margen_f64_or_string_result time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
     status = margen_animation_finish(animation);
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_current_time(animation, &time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("time", time);
+    time = margen_animation_current_time(animation);
+    show_number_or_text("time", time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&time);
     return status;
 }
 /* [example end] */
@@ -6625,7 +6632,7 @@ done:
 static margen_status animation_pause(margen_animation* animation, margen_window* window)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 time = { 0 };
+    margen_f64_or_string_result time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
     status = margen_animation_pause(animation);
     if (status != MARGEN_OK)
@@ -6633,13 +6640,12 @@ static margen_status animation_pause(margen_animation* animation, margen_window*
     status = margen_window_advance(window, 100);
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_current_time(animation, &time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("time", time);
+    time = margen_animation_current_time(animation);
+    show_number_or_text("time", time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&time);
     return status;
 }
 /* [example end] */
@@ -6677,7 +6683,7 @@ done:
 static margen_status animation_play(margen_animation* animation, margen_window* window)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 time = { 0 };
+    margen_f64_or_string_result time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
     status = margen_animation_pause(animation);
     if (status != MARGEN_OK)
@@ -6688,13 +6694,12 @@ static margen_status animation_play(margen_animation* animation, margen_window* 
     status = margen_window_advance(window, 100);
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_current_time(animation, &time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("time", time);
+    time = margen_animation_current_time(animation);
+    show_number_or_text("time", time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&time);
     return status;
 }
 /* [example end] */
@@ -6779,7 +6784,7 @@ static margen_status animation_replace_state(margen_animation* animation)
 static margen_status animation_reverse(margen_animation* animation, margen_window* window)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 time = { 0 };
+    margen_f64_or_string_result time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
     status = margen_animation_reverse(animation);
     if (status != MARGEN_OK)
@@ -6787,13 +6792,12 @@ static margen_status animation_reverse(margen_animation* animation, margen_windo
     status = margen_window_advance(window, 100);
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_current_time(animation, &time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("time", time);
+    time = margen_animation_current_time(animation);
+    show_number_or_text("time", time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&time);
     return status;
 }
 /* [example end] */
@@ -6802,18 +6806,17 @@ done:
 static margen_status animation_start_time(margen_animation* animation)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 start_time = { 0 };
+    margen_f64_or_string_result start_time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
-    status = margen_animation_set_start_time(animation, (margen_optional_f64){ .has_value = true, .value = 100 });
+    status = margen_animation_set_start_time(animation, &(margen_f64_or_string){ .tag = MARGEN_F64_OR_STRING_F64, .value.f64_value = 100 });
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_start_time(animation, &start_time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("start_time", start_time);
+    start_time = margen_animation_start_time(animation);
+    show_number_or_text("start_time", start_time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&start_time);
     return status;
 }
 /* [example end] */
@@ -6837,7 +6840,7 @@ static margen_status animation_timeline(margen_animation* animation)
 static margen_status animation_update_playback_rate(margen_animation* animation, margen_window* window)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 time = { 0 };
+    margen_f64_or_string_result time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
     status = margen_animation_update_playback_rate(animation, 2);
     if (status != MARGEN_OK)
@@ -6845,13 +6848,12 @@ static margen_status animation_update_playback_rate(margen_animation* animation,
     status = margen_window_advance(window, 100);
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_current_time(animation, &time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("time", time);
+    time = margen_animation_current_time(animation);
+    show_number_or_text("time", time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&time);
     return status;
 }
 /* [example end] */
@@ -6955,15 +6957,13 @@ done:
 static margen_status animation_playback_event_current_time(margen_animation_playback_event* animation_playback_event)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 current_time = { 0 };
+    margen_f64_or_string_result current_time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
-    status = margen_animation_playback_event_current_time(animation_playback_event, &current_time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("current_time", current_time);
+    current_time = margen_animation_playback_event_current_time(animation_playback_event);
+    show_number_or_text("current_time", current_time);
     show_finished();
 
-done:
+    margen_f64_or_string_result_clear(&current_time);
     return status;
 }
 /* [example end] */
@@ -6972,15 +6972,13 @@ done:
 static margen_status animation_playback_event_timeline_time(margen_animation_playback_event* animation_playback_event)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 timeline_time = { 0 };
+    margen_f64_or_string_result timeline_time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
-    status = margen_animation_playback_event_timeline_time(animation_playback_event, &timeline_time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("timeline_time", timeline_time);
+    timeline_time = margen_animation_playback_event_timeline_time(animation_playback_event);
+    show_number_or_text("timeline_time", timeline_time);
     show_finished();
 
-done:
+    margen_f64_or_string_result_clear(&timeline_time);
     return status;
 }
 /* [example end] */
@@ -6989,15 +6987,13 @@ done:
 static margen_status animation_timeline_current_time(margen_animation_timeline* animation_timeline)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 current_time = { 0 };
+    margen_f64_or_string_result current_time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
-    status = margen_animation_timeline_current_time(animation_timeline, &current_time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("current_time", current_time);
+    current_time = margen_animation_timeline_current_time(animation_timeline);
+    show_number_or_text("current_time", current_time);
     show_finished();
 
-done:
+    margen_f64_or_string_result_clear(&current_time);
     return status;
 }
 /* [example end] */
@@ -7006,15 +7002,13 @@ done:
 static margen_status animation_timeline_duration(margen_animation_timeline* animation_timeline)
 {
     margen_status status = MARGEN_OK;
-    margen_optional_f64 duration = { 0 };
+    margen_f64_or_string_result duration = { .tag = MARGEN_F64_OR_STRING_NONE };
 
-    status = margen_animation_timeline_duration(animation_timeline, &duration);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("duration", duration);
+    duration = margen_animation_timeline_duration(animation_timeline);
+    show_number_or_text("duration", duration);
     show_finished();
 
-done:
+    margen_f64_or_string_result_clear(&duration);
     return status;
 }
 /* [example end] */
@@ -12308,18 +12302,17 @@ static margen_status document_timeline_constructor(margen_document* document)
 {
     margen_status status = MARGEN_OK;
     margen_document_timeline* clock = NULL;
-    margen_optional_f64 time = { 0 };
+    margen_f64_or_string_result time = { .tag = MARGEN_F64_OR_STRING_NONE };
 
     status = margen_document_timeline_new(document, NULL, &clock);
     if (status != MARGEN_OK)
         goto done;
-    status = margen_animation_timeline_current_time(margen_document_timeline_as_animation_timeline(clock), &time);
-    if (status != MARGEN_OK)
-        goto done;
-    show_maybe_number("time", time);
+    time = margen_animation_timeline_current_time(margen_document_timeline_as_animation_timeline(clock));
+    show_number_or_text("time", time);
     show_finished();
 
 done:
+    margen_f64_or_string_result_clear(&time);
     margen_document_timeline_release(clock);
     return status;
 }
@@ -34547,6 +34540,40 @@ done:
 }
 /* [example end] */
 
+/* [example ViewTimeline.endOffset] */
+static margen_status view_timeline_end_offset(margen_view_timeline* view_timeline)
+{
+    margen_status status = MARGEN_OK;
+    margen_optional_f64 end_offset = { 0 };
+
+    status = margen_view_timeline_end_offset(view_timeline, &end_offset);
+    if (status != MARGEN_OK)
+        goto done;
+    show_maybe_number("end_offset", end_offset);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example ViewTimeline.startOffset] */
+static margen_status view_timeline_start_offset(margen_view_timeline* view_timeline)
+{
+    margen_status status = MARGEN_OK;
+    margen_optional_f64 start_offset = { 0 };
+
+    status = margen_view_timeline_start_offset(view_timeline, &start_offset);
+    if (status != MARGEN_OK)
+        goto done;
+    show_maybe_number("start_offset", start_offset);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
 /* [example ViewTimeline.subject] */
 static margen_status view_timeline_subject(margen_view_timeline* view_timeline)
 {
@@ -38034,6 +38061,10 @@ int main(void)
     end(validity_state_value_missing(make_validity_state(window)));
     begin_animated("ViewTimeline.constructor", &window);
     end(view_timeline_constructor(margen_window_document(window)));
+    begin_animated("ViewTimeline.endOffset", &window);
+    end(view_timeline_end_offset(make_view_timeline(window)));
+    begin_animated("ViewTimeline.startOffset", &window);
+    end(view_timeline_start_offset(make_view_timeline(window)));
     begin_animated("ViewTimeline.subject", &window);
     end(view_timeline_subject(make_view_timeline(window)));
     begin_animated("Window.advance", &window);

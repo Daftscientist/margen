@@ -15,7 +15,8 @@ Geometry members need it: `getBoundingClientRect` and `getClientRects` of an ele
 too.
 
 Note: in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry
-members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in
+members fail with `NotSupportedError`, which names the content. A box scrolls when your program says so,
+with `scrollTop` or `scrollTo`; the page itself does not. The full list is in
 docs/STUBS.md ("The Layout engine on the Window").
 
 ## constructor

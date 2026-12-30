@@ -60,6 +60,13 @@ template<typename T> void show(const char* name, const T& value)
 template<typename T> void show_nothing(const T&) { }
 template<typename T> void show_whole(const char* name, T value) { show(name, +value); }
 template<typename T> void show_number(const char* name, T value) { show(name, value); }
+[[maybe_unused]] static void show_number_or_text(const char* name, const margen::F64orString& value)
+{
+    if (auto text = std::get_if<std::string>(&value))
+        show_text(name, *text);
+    else
+        show_number(name, std::get<double>(value));
+}
 [[maybe_unused]] static void show_count(const char* name, size_t value) { show(name, std::to_string(value) + (value == 1 ? " item" : " items")); }
 [[maybe_unused]] static void show_object(const char* name, const char* title, bool there) { show(name, there ? title : "std::nullopt"); }
 
@@ -93,6 +100,7 @@ SHOW_MAYBE(text)
 SHOW_MAYBE(flag)
 SHOW_MAYBE(whole)
 SHOW_MAYBE(number)
+SHOW_MAYBE(number_or_text)
 SHOW_MAYBE(node)
 
 static margen::ShadowRoot make_shadow_root(margen::Window& window)
@@ -2458,7 +2466,7 @@ static void animation_cancel([[maybe_unused]] margen::Window& window)
     // [example Animation.cancel]
     animation.cancel();
     auto time = animation.current_time();
-    show_maybe_number("time", time);
+    show_maybe_number_or_text("time", time);
     show_finished();
     // [example end]
 }
@@ -2485,7 +2493,7 @@ static void animation_constructor([[maybe_unused]] margen::Window& window)
     animation.play();
     window.advance(250.0);
     auto time = animation.current_time();
-    show_maybe_number("time", time);
+    show_maybe_number_or_text("time", time);
     show_finished();
     // [example end]
 }
@@ -2496,7 +2504,7 @@ static void animation_current_time([[maybe_unused]] margen::Window& window)
     // [example Animation.currentTime]
     animation.set_current_time(500.0);
     auto current_time = animation.current_time();
-    show_maybe_number("current_time", current_time);
+    show_maybe_number_or_text("current_time", current_time);
     show_finished();
     // [example end]
 }
@@ -2517,7 +2525,7 @@ static void animation_finish([[maybe_unused]] margen::Window& window)
     // [example Animation.finish]
     animation.finish();
     auto time = animation.current_time();
-    show_maybe_number("time", time);
+    show_maybe_number_or_text("time", time);
     show_finished();
     // [example end]
 }
@@ -2550,7 +2558,7 @@ static void animation_pause([[maybe_unused]] margen::Window& window)
     animation.pause();
     window.advance(100.0);
     auto time = animation.current_time();
-    show_maybe_number("time", time);
+    show_maybe_number_or_text("time", time);
     show_finished();
     // [example end]
 }
@@ -2582,7 +2590,7 @@ static void animation_play([[maybe_unused]] margen::Window& window)
     animation.play();
     window.advance(100.0);
     auto time = animation.current_time();
-    show_maybe_number("time", time);
+    show_maybe_number_or_text("time", time);
     show_finished();
     // [example end]
 }
@@ -2645,7 +2653,7 @@ static void animation_reverse([[maybe_unused]] margen::Window& window)
     animation.reverse();
     window.advance(100.0);
     auto time = animation.current_time();
-    show_maybe_number("time", time);
+    show_maybe_number_or_text("time", time);
     show_finished();
     // [example end]
 }
@@ -2656,7 +2664,7 @@ static void animation_start_time([[maybe_unused]] margen::Window& window)
     // [example Animation.startTime]
     animation.set_start_time(100.0);
     auto start_time = animation.start_time();
-    show_maybe_number("start_time", start_time);
+    show_maybe_number_or_text("start_time", start_time);
     show_finished();
     // [example end]
 }
@@ -2678,7 +2686,7 @@ static void animation_update_playback_rate([[maybe_unused]] margen::Window& wind
     animation.update_playback_rate(2.0);
     window.advance(100.0);
     auto time = animation.current_time();
-    show_maybe_number("time", time);
+    show_maybe_number_or_text("time", time);
     show_finished();
     // [example end]
 }
@@ -2746,7 +2754,7 @@ static void animation_playback_event_current_time([[maybe_unused]] margen::Windo
     auto animation_playback_event = make_animation_playback_event(window);
     // [example AnimationPlaybackEvent.currentTime]
     auto current_time = animation_playback_event.current_time();
-    show_maybe_number("current_time", current_time);
+    show_maybe_number_or_text("current_time", current_time);
     show_finished();
     // [example end]
 }
@@ -2756,7 +2764,7 @@ static void animation_playback_event_timeline_time([[maybe_unused]] margen::Wind
     auto animation_playback_event = make_animation_playback_event(window);
     // [example AnimationPlaybackEvent.timelineTime]
     auto timeline_time = animation_playback_event.timeline_time();
-    show_maybe_number("timeline_time", timeline_time);
+    show_maybe_number_or_text("timeline_time", timeline_time);
     show_finished();
     // [example end]
 }
@@ -2766,7 +2774,7 @@ static void animation_timeline_current_time([[maybe_unused]] margen::Window& win
     auto animation_timeline = make_animation_timeline(window);
     // [example AnimationTimeline.currentTime]
     auto current_time = animation_timeline.current_time();
-    show_maybe_number("current_time", current_time);
+    show_maybe_number_or_text("current_time", current_time);
     show_finished();
     // [example end]
 }
@@ -2776,7 +2784,7 @@ static void animation_timeline_duration([[maybe_unused]] margen::Window& window)
     auto animation_timeline = make_animation_timeline(window);
     // [example AnimationTimeline.duration]
     auto duration = animation_timeline.duration();
-    show_maybe_number("duration", duration);
+    show_maybe_number_or_text("duration", duration);
     show_finished();
     // [example end]
 }
@@ -6025,7 +6033,7 @@ static void document_timeline_constructor([[maybe_unused]] margen::Window& windo
     // [example DocumentTimeline.constructor]
     auto clock = margen::DocumentTimeline::create(document);
     auto time = clock.current_time();
-    show_maybe_number("time", time);
+    show_maybe_number_or_text("time", time);
     show_finished();
     // [example end]
 }
@@ -19673,6 +19681,26 @@ static void view_timeline_constructor([[maybe_unused]] margen::Window& window)
     // [example end]
 }
 
+static void view_timeline_end_offset([[maybe_unused]] margen::Window& window)
+{
+    auto view_timeline = make_view_timeline(window);
+    // [example ViewTimeline.endOffset]
+    auto end_offset = view_timeline.end_offset();
+    show_maybe_number("end_offset", end_offset);
+    show_finished();
+    // [example end]
+}
+
+static void view_timeline_start_offset([[maybe_unused]] margen::Window& window)
+{
+    auto view_timeline = make_view_timeline(window);
+    // [example ViewTimeline.startOffset]
+    auto start_offset = view_timeline.start_offset();
+    show_maybe_number("start_offset", start_offset);
+    show_finished();
+    // [example end]
+}
+
 static void view_timeline_subject([[maybe_unused]] margen::Window& window)
 {
     auto view_timeline = make_view_timeline(window);
@@ -21420,6 +21448,8 @@ int main()
     run("ValidityState.valid", validity_state_valid);
     run("ValidityState.valueMissing", validity_state_value_missing);
     run_animated("ViewTimeline.constructor", view_timeline_constructor);
+    run_animated("ViewTimeline.endOffset", view_timeline_end_offset);
+    run_animated("ViewTimeline.startOffset", view_timeline_start_offset);
     run_animated("ViewTimeline.subject", view_timeline_subject);
     run_animated("Window.advance", window_advance);
     run("Window.devicePixelRatio", window_device_pixel_ratio);

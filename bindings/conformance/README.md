@@ -114,11 +114,12 @@ Every case starts from the page and the window at the top of the file. A step ha
 | Step | Meaning |
 |---|---|
 | `advance` | move the window's clock by this many milliseconds |
-| `attribute` | set an attribute of an element |
+| `attribute`, `scroll` | set an attribute of an element, or how far it is scrolled (`top`, in pixels) |
 | `animate` | call `element.animate()` with these keyframes and a `duration` or `options`; the steps below that name no element are about this animation |
-| `call`, `currentTime` | call this method of the animation, or set its time |
-| `style`, `width` | a computed value of an element, or its width in a window with `Layout` too |
-| `animation`, `timing`, `keyframes` | the state of the animation, members of `effect.getComputedTiming()`, and `effect.getKeyframes()` as `[offset, computedOffset, easing, number of properties]` |
+| `animationOf` | take the first animation of this element, for the same steps |
+| `call`, `currentTime`, `updateTiming` | call this method of the animation, set its time, or change its `duration` and `delay` |
+| `style`, `width` | a computed value of an element or of its `pseudo`, or the width of an element in a window with `Layout` too |
+| `animation`, `timing`, `keyframes` | the state of the animation, members of `effect.getComputedTiming()` (a time is a number, or the text of a percentage), and `effect.getKeyframes()` as `[offset, computedOffset, easing, number of properties]` |
 | `events` | every animation and transition event since the last such step, as `type id` |
 | `count` | the length of `document.getAnimations()` |
 | `fails` | this member must fail with this error, whose message says these things |

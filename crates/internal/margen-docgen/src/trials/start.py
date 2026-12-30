@@ -68,6 +68,10 @@ def show_finished():
     print("done")
 
 
+def show_number_or_text(name, value):
+    show(name, quoted(value) if isinstance(value, str) else value)
+
+
 def maybe(show_value):
     return lambda name, value: show(name, None) if value is None else show_value(name, value)
 
@@ -75,6 +79,7 @@ def maybe(show_value):
 show_flag = show_whole = show_number = show_maybe_flag = show_maybe_whole = show_maybe_number = show
 show_maybe_text = maybe(show_text)
 show_maybe_texts = maybe(show_texts)
+show_maybe_number_or_text = maybe(show_number_or_text)
 show_maybe_node = maybe(show_node)
 
 

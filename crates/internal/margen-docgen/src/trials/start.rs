@@ -87,6 +87,14 @@ fn show_maybe_flag(name: &str, value: Option<bool>) {
     show_maybe_whole(name, value);
 }
 
+fn show_maybe_number_or_text(name: &str, value: &Option<F64orString>) {
+    match value {
+        Some(F64orString::F64(number)) => show_number(name, number),
+        Some(F64orString::String(text)) => show_text(name, text),
+        None => show(name, "None"),
+    }
+}
+
 fn show_count(name: &str, value: usize) {
     show(name, format!("{value} {}", if value == 1 { "item" } else { "items" }));
 }

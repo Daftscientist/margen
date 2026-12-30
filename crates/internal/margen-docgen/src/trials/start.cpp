@@ -60,6 +60,13 @@ template<typename T> void show(const char* name, const T& value)
 template<typename T> void show_nothing(const T&) { }
 template<typename T> void show_whole(const char* name, T value) { show(name, +value); }
 template<typename T> void show_number(const char* name, T value) { show(name, value); }
+[[maybe_unused]] static void show_number_or_text(const char* name, const margen::F64orString& value)
+{
+    if (auto text = std::get_if<std::string>(&value))
+        show_text(name, *text);
+    else
+        show_number(name, std::get<double>(value));
+}
 [[maybe_unused]] static void show_count(const char* name, size_t value) { show(name, std::to_string(value) + (value == 1 ? " item" : " items")); }
 [[maybe_unused]] static void show_object(const char* name, const char* title, bool there) { show(name, there ? title : "std::nullopt"); }
 
@@ -93,6 +100,7 @@ SHOW_MAYBE(text)
 SHOW_MAYBE(flag)
 SHOW_MAYBE(whole)
 SHOW_MAYBE(number)
+SHOW_MAYBE(number_or_text)
 SHOW_MAYBE(node)
 
 static margen::ShadowRoot make_shadow_root(margen::Window& window)

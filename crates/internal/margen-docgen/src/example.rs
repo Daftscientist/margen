@@ -205,6 +205,7 @@ impl Example {
                         Ty::Undefined => return Err(format!("{} returns nothing to assign to {name}", call.display())),
                         Ty::Str { .. } | Ty::Interface(_) | Ty::Sequence(_) => {}
                         t if t.is_plain() => {}
+                        Ty::Union(u) if number_or_text(u) => {}
                         other => return Err(format!("{name} would hold a {other}; write this example per language")),
                     }
                     r.vars.push(Var { name: name.clone(), ty: ty.clone(), free: false });
@@ -473,6 +474,8 @@ impl Resolved {
             }
             // A string where a union with a string member is expected (`element.append("text")`).
             (Arg::Str(_), Ty::Union(u)) if u.members.iter().any(|m| matches!(m, Ty::Str { .. })) => Ok(None),
+            // A number where a number or a text is expected (`animation.currentTime = 500`).
+            (Arg::Num(_), Ty::Union(u)) if number_or_text(u) => Ok(None),
             // An object passed where a union with interfaces is expected (`boxes(window)`): it must be one of them.
             (Arg::Var(v), Ty::Union(u)) if u.members.iter().any(|m| matches!(m, Ty::Interface(_))) && u.members.iter().all(|m| matches!(m, Ty::Interface(_) | Ty::Str { .. })) => {
                 let have = match self.var(v) {
@@ -558,6 +561,7 @@ impl Resolved {
                 };
                 return format!("show_object(\"{name}\", \"{title}\", {is_there}){end}");
             }
+            Ty::Union(u) if number_or_text(u) => "number_or_text".into(),
             Ty::Sequence(e) if matches!(e.inner(), Ty::Str { .. }) => "texts".into(),
             Ty::Sequence(_) => "count".into(),
             _ => "other".into(),
@@ -571,6 +575,7 @@ impl Resolved {
             (Lang::Rust, t) if !t.is_plain() => format!("&{name}"),
             _ => name.to_string(),
         };
+        // In C a union says itself that there is nothing in it, as a string and a handle do.
         let maybe = if null && (lang != Lang::C || ty.inner().is_plain()) { "maybe_" } else { "" };
         format!("show_{maybe}{what}(\"{name}\", {value}){end}")
     }
@@ -651,6 +656,11 @@ fn comment(lang: Lang, c: &str) -> String {
     }
 }
 
+/// Whether a union is a number or a text, as the times of animations are.
+pub fn number_or_text(u: &margen_bindgen::types::Union) -> bool {
+    matches!(u.members.as_slice(), [Ty::Float { .. }, Ty::Str { .. }])
+}
+
 /// The interface of a union a variable of type `have` is passed as.
 fn union_member(u: &margen_bindgen::types::Union, have: Option<&Ty>) -> String {
     let names: Vec<&String> = u.members.iter().filter_map(|m| if let Ty::Interface(n) = m { Some(n) } else { None }).collect();
@@ -674,6 +684,8 @@ fn literal(lang: Lang, a: &Arg, p: &Param, ty: &Ty, var_ty: Option<&Ty>) -> Stri
         },
         Arg::Bool(b) => wrap_some(if lang == Lang::Python { if *b { "True".into() } else { "False".into() } } else { b.to_string() }),
         Arg::Num(n) => wrap_some(match (lang, ty.inner()) {
+            (Lang::Rust, Ty::Union(u)) => format!("&{}::F64({n}{})", lang::rust_union(u), if n.contains('.') { "" } else { ".0" }),
+            (Lang::Cpp, Ty::Union(_)) if !n.contains('.') => format!("{n}.0"),
             (Lang::Rust | Lang::Cpp, Ty::Float { .. }) if !n.contains('.') => format!("{n}.0"),
             _ => n.clone(),
         }),
@@ -968,6 +980,9 @@ fn c_arg(r: &Resolved, ra: &ResolvedArg, pre: &mut Vec<String>, n: &mut usize) -
         (Arg::Str(s), _) => format!("margen_str_from_cstr(\"{s}\")"),
         (Arg::Num(x) | Arg::Var(x), t) if t.is_plain() && optional => format!("({}){{ .has_value = true, .value = {x} }}", abi::optional(t)),
         (Arg::Bool(b), t) if optional => format!("({}){{ .has_value = true, .value = {b} }}", abi::optional(t)),
+        (Arg::Num(x), Ty::Union(u)) => {
+            format!("&({}){{ .tag = {}, .value.{} = {x} }}", abi::union_c(u), abi::union_tag_value(u, &u.members[0]), abi::union_field(&u.members[0]))
+        }
         (Arg::Num(x), _) => x.clone(),
         (Arg::Bool(b), _) => b.to_string(),
         (Arg::Var(v), Ty::Interface(want)) => match ra.var_ty.as_ref().map(|t| t.inner()) {
@@ -992,6 +1007,7 @@ fn c_local(t: &Ty, name: &str) -> (String, Option<String>) {
         Ty::Nullable(x) if x.is_plain() => (format!("{} {name} = {{ 0 }};", abi::optional(x)), None),
         Ty::Nullable(x) => c_local(x, name),
         Ty::Str { .. } => (format!("margen_string {name} = {{ NULL, 0 }};"), Some(format!("margen_string_free({name});"))),
+        Ty::Union(u) => (format!("{} {name} = {{ .tag = MARGEN_{}_NONE }};", abi::union_result(u), u.name.to_uppercase()), Some(format!("{}_clear(&{name});", abi::union_result(u)))),
         Ty::Interface(n) => (format!("{}* {name} = NULL;", c_handle(n)), Some(format!("{}_release({name});", c_handle(n)))),
         Ty::Sequence(e) => (format!("{} {name} = {{ NULL, 0 }};", abi::array(e)), Some(format!("{}_free({name});", abi::array(e)))),
         Ty::Bool => (format!("bool {name} = false;"), None),

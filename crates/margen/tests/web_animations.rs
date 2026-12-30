@@ -130,9 +130,14 @@ fn run_shared_case(case: &Json) {
         match name.as_str() {
             "advance" => w.advance(step.as_f64().unwrap()).unwrap(),
             "attribute" => find(step).set_attribute(&text(step, "name"), &text(step, "value")).unwrap(),
-            "style" => assert_eq!(value(&w, &text(step, "selector"), &text(step, "property")), text(step, "is"), "{step}"),
+            "scroll" => find(step).set_scroll_top(step["top"].as_i64().unwrap() as i32).unwrap(),
+            "style" => {
+                let style = w.get_computed_style(&find(step), step["pseudo"].as_str()).unwrap();
+                assert_eq!(style.get_property_value(&text(step, "property")).unwrap(), text(step, "is"), "{step}");
+            }
             "width" => near(Some(find(step).get_bounding_client_rect().unwrap().width()), &step["is"], "width"),
             "animate" => animation = Some(animate(&find(step), step).unwrap()),
+            "animationOf" => animation = Some(element(&w, step.as_str().unwrap()).get_animations(None).unwrap().remove(0)),
             "animation" => {
                 let a = animation.as_ref().unwrap();
                 assert_eq!(format!("{:?}", a.get_play_state()).to_lowercase(), text(step, "playState"));
@@ -175,6 +180,10 @@ fn run_shared_case(case: &Json) {
             }
             "count" => near(Some(w.document().get_animations().unwrap().len() as f64), step, "the number of animations"),
             "currentTime" => animation.as_ref().unwrap().set_current_time(Some(&time(step))).unwrap(),
+            "updateTiming" => {
+                let timing = OptionalEffectTiming { duration: step.get("duration").map(time), delay: step["delay"].as_f64(), ..Default::default() };
+                effect().update_timing(Some(&timing)).unwrap();
+            }
             "call" => match step.as_str().unwrap() {
                 "pause" => animation.as_ref().unwrap().pause().unwrap(),
                 "reverse" => animation.as_ref().unwrap().reverse().unwrap(),

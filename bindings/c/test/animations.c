@@ -31,7 +31,7 @@ static int failures;
 typedef struct state {
     margen_window* window;
     margen_document* document;
-    margen_animation* animation; /* the one the last "animate" step made */
+    margen_animation* animation; /* the one of the last "animate" or "animationOf" step */
     char events[1024]; /* "type id" of each event since the last "events" step, each with a newline */
 } state;
 
@@ -317,12 +317,19 @@ static void run_step(state* s, const char* name, const json* value)
             ok(margen_element_set_attribute(element, text(get(value, "name")), text(get(value, "value"))), "setAttribute");
             margen_element_release(element);
         }
+    } else if (!strcmp(name, "scroll")) {
+        margen_element* element = find(s, get(value, "selector"));
+        if (element) {
+            ok(margen_element_set_scroll_top(element, (int32_t)json_get(value, "top")->number), "scrollTop");
+            margen_element_release(element);
+        }
     } else if (!strcmp(name, "style")) {
         margen_element* element = find(s, get(value, "selector"));
         margen_css_style_declaration* style = NULL;
-        margen_str none = { NULL, 0 };
+        const char* named = json_get_string(value, "pseudo");
+        margen_str pseudo = { named, named ? strlen(named) : 0 };
         margen_string got = { NULL, 0 };
-        if (element && ok(margen_window_get_computed_style(s->window, element, none, &style), "getComputedStyle")
+        if (element && ok(margen_window_get_computed_style(s->window, element, pseudo, &style), "getComputedStyle")
             && ok(margen_css_style_declaration_get_property_value(style, text(get(value, "property")), &got), "getPropertyValue"))
             take_string(get(value, "property"), got, get(value, "is"));
         if (style)
@@ -344,6 +351,17 @@ static void run_step(state* s, const char* name, const json* value)
             ok(animate(element, value, &s->animation), "animate");
             margen_element_release(element);
         }
+    } else if (!strcmp(name, "animationOf")) {
+        margen_element* element = find(s, value->string);
+        margen_animation_array list = { NULL, 0 };
+        if (element && ok(margen_element_get_animations(element, NULL, &list), "getAnimations")) {
+            if (s->animation)
+                margen_animation_release(s->animation);
+            s->animation = list.len ? margen_animation_retain(list.items[0]) : NULL;
+        }
+        margen_animation_array_free(list);
+        if (element)
+            margen_element_release(element);
     } else if (!strcmp(name, "events")) {
         char wanted[1024] = "";
         for (size_t i = 0; i < value->length; i++)
@@ -373,6 +391,21 @@ static void run_step(state* s, const char* name, const json* value)
             time.value.string = text(value->string);
         }
         ok(margen_animation_set_current_time(s->animation, &time), "currentTime");
+    } else if (!strcmp(name, "updateTiming")) {
+        margen_optional_effect_timing timing;
+        margen_optional_effect_timing_default(&timing);
+        const json* duration = json_get(value, "duration");
+        const json* delay = json_get(value, "delay");
+        margen_f64_or_string milliseconds = { MARGEN_F64_OR_STRING_F64, { 0 } };
+        if (duration) {
+            milliseconds.value.f64_value = duration->number;
+            timing.duration = &milliseconds;
+        }
+        if (delay)
+            timing.delay = number(delay->number);
+        margen_animation_effect* effect = margen_animation_get_effect(s->animation);
+        ok(margen_animation_effect_update_timing(effect, &timing), "updateTiming");
+        margen_animation_effect_release(effect);
     } else if (!strcmp(name, "call") && !strcmp(value->string, "pause")) {
         ok(margen_animation_pause(s->animation), "pause");
     } else if (!strcmp(name, "call") && !strcmp(value->string, "reverse")) {

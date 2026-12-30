@@ -17,16 +17,16 @@ class AnimationEventInit(EventInit, total=False):
 
 class AnimationPlaybackEventInit(EventInit, total=False):
     """The `AnimationPlaybackEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
-    current_time: float | None
-    timeline_time: float | None
+    current_time: float | str | None
+    timeline_time: float | str | None
 
 class ComputedEffectTiming(EffectTiming, total=False):
     """The `ComputedEffectTiming` dictionary: a dict with these keys; keys left out take their defaults."""
-    end_time: float
-    active_duration: float
-    local_time: float | None
     progress: float | None
     current_iteration: float | None
+    end_time: float | str
+    active_duration: float | str
+    local_time: float | str | None
 
 class ComputedKeyframe(Keyframe, total=False):
     """The `ComputedKeyframe` dictionary: a dict with these keys; keys left out take their defaults."""
@@ -53,7 +53,7 @@ class GetAnimationsOptions(TypedDict, total=False):
 
 class Keyframe(TypedDict, total=False):
     """The `Keyframe` dictionary: a dict with these keys; keys left out take their defaults."""
-    offset: float | None
+    offset: float | str | None
     easing: str
     composite: CompositeOperationOrAuto
     properties: Sequence[KeyframeProperty]
@@ -168,23 +168,23 @@ class AnimationTimeline:
     See: https://developer.mozilla.org/en-US/docs/Web/API/AnimationTimeline
     """
     @property
-    def current_time(self) -> float | None:
+    def current_time(self) -> float | str | None:
         """The `currentTime` property of `AnimationTimeline`, as the specification defines it.
 
         Needs the Animations engine (and Style) in the window.
 
         See: https://daftscientist.github.io/margen/python/reference/AnimationTimeline.html#currentTime
-        See: https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-currenttime
+        See: https://dom.spec.whatwg.org/#dom-animationtimeline-currenttime
         """
         ...
     @property
-    def duration(self) -> float | None:
+    def duration(self) -> float | str | None:
         """The `duration` property of `AnimationTimeline`, as the specification defines it.
 
         Needs the Animations engine (and Style) in the window.
 
         See: https://daftscientist.github.io/margen/python/reference/AnimationTimeline.html#duration
-        See: https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-duration
+        See: https://dom.spec.whatwg.org/#dom-animationtimeline-duration
         """
         ...
 
@@ -233,32 +233,6 @@ class Animation(EventTarget):
         ...
     @timeline.setter
     def timeline(self, value: AnimationTimeline | None) -> None:
-        ...
-    @property
-    def start_time(self) -> float | None:
-        """The `startTime` property of `Animation`, as the specification defines it.
-
-        Needs the Animations engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#startTime
-        See: https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
-        """
-        ...
-    @start_time.setter
-    def start_time(self, value: float | None) -> None:
-        ...
-    @property
-    def current_time(self) -> float | None:
-        """The `currentTime` property of `Animation`, as the specification defines it.
-
-        Needs the Animations engine (and Style) in the window.
-
-        See: https://daftscientist.github.io/margen/python/reference/Animation.html#currentTime
-        See: https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
-        """
-        ...
-    @current_time.setter
-    def current_time(self, value: float | None) -> None:
         ...
     @property
     def playback_rate(self) -> float:
@@ -385,6 +359,32 @@ class Animation(EventTarget):
         See: https://drafts.csswg.org/web-animations-1/#dom-animation-commitstyles
         """
         ...
+    @property
+    def start_time(self) -> float | str | None:
+        """The `startTime` property of `Animation`, as the specification defines it.
+
+        Needs the Animations engine (and Style) in the window.
+
+        See: https://daftscientist.github.io/margen/python/reference/Animation.html#startTime
+        See: https://dom.spec.whatwg.org/#dom-animation-starttime
+        """
+        ...
+    @start_time.setter
+    def start_time(self, value: float | str | None) -> None:
+        ...
+    @property
+    def current_time(self) -> float | str | None:
+        """The `currentTime` property of `Animation`, as the specification defines it.
+
+        Needs the Animations engine (and Style) in the window.
+
+        See: https://daftscientist.github.io/margen/python/reference/Animation.html#currentTime
+        See: https://dom.spec.whatwg.org/#dom-animation-currenttime
+        """
+        ...
+    @current_time.setter
+    def current_time(self, value: float | str | None) -> None:
+        ...
     @overload
     def __init__(self, document: Document, effect: AnimationEffect | None = None) -> None:
         """The `constructor` constructor of `Animation`, as the specification defines it.
@@ -486,7 +486,7 @@ class AnimationPlaybackEvent(Event):
     See: https://drafts.csswg.org/web-animations-1/#interface-animationplaybackevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/AnimationPlaybackEvent
     """
-    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, current_time: float | None = None, timeline_time: float | None = None) -> None:
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, current_time: float | str | None = None, timeline_time: float | str | None = None) -> None:
         """The `constructor` constructor of `AnimationPlaybackEvent`, as the specification defines it.
 
         See: https://daftscientist.github.io/margen/python/reference/AnimationPlaybackEvent.html#constructor
@@ -494,19 +494,19 @@ class AnimationPlaybackEvent(Event):
         """
         ...
     @property
-    def current_time(self) -> float | None:
+    def current_time(self) -> float | str | None:
         """The `currentTime` property of `AnimationPlaybackEvent`, as the specification defines it.
 
         See: https://daftscientist.github.io/margen/python/reference/AnimationPlaybackEvent.html#currentTime
-        See: https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-currenttime
+        See: https://dom.spec.whatwg.org/#dom-animationplaybackevent-currenttime
         """
         ...
     @property
-    def timeline_time(self) -> float | None:
+    def timeline_time(self) -> float | str | None:
         """The `timelineTime` property of `AnimationPlaybackEvent`, as the specification defines it.
 
         See: https://daftscientist.github.io/margen/python/reference/AnimationPlaybackEvent.html#timelineTime
-        See: https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-timelinetime
+        See: https://dom.spec.whatwg.org/#dom-animationplaybackevent-timelinetime
         """
         ...
 
@@ -809,5 +809,25 @@ class ViewTimeline(ScrollTimeline):
 
         See: https://daftscientist.github.io/margen/python/reference/ViewTimeline.html#subject
         See: https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
+        """
+        ...
+    @property
+    def start_offset(self) -> float | None:
+        """The `startOffset` property of `ViewTimeline`, as the specification defines it.
+
+        Needs the Animations engine (and Style) in the window.
+
+        See: https://daftscientist.github.io/margen/python/reference/ViewTimeline.html#startOffset
+        See: https://dom.spec.whatwg.org/#dom-viewtimeline-startoffset
+        """
+        ...
+    @property
+    def end_offset(self) -> float | None:
+        """The `endOffset` property of `ViewTimeline`, as the specification defines it.
+
+        Needs the Animations engine (and Style) in the window.
+
+        See: https://daftscientist.github.io/margen/python/reference/ViewTimeline.html#endOffset
+        See: https://dom.spec.whatwg.org/#dom-viewtimeline-endoffset
         """
         ...

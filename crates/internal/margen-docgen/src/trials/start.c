@@ -102,6 +102,17 @@ static inline void show_text(const char* name, margen_string value)
 #define show_maybe_whole(name, v) ((v).has_value ? show_whole(name, (v).value) : printf("%s = no value\n", name))
 #define show_maybe_number(name, v) ((v).has_value ? show_number(name, (v).value) : printf("%s = no value\n", name))
 #define show_maybe_flag(name, v) ((v).has_value ? show_flag(name, (v).value) : printf("%s = no value\n", name))
+
+static inline void show_number_or_text(const char* name, margen_f64_or_string_result value)
+{
+    if (value.tag == MARGEN_F64_OR_STRING_STRING)
+        show_text(name, value.value.string);
+    else if (value.tag == MARGEN_F64_OR_STRING_F64)
+        show_number(name, value.value.f64_value);
+    else
+        printf("%s = no value\n", name);
+}
+
 #define show_count(name, value) printf((value) == 1 ? "%s = %zu item\n" : "%s = %zu items\n", name, (size_t)(value))
 #define show_object(name, title, there) printf("%s = %s\n", name, (there) ? title : "NULL")
 

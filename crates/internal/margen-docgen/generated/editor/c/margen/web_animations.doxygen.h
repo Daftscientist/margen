@@ -121,62 +121,6 @@ margen_animation_timeline* margen_animation_get_timeline(margen_animation* self)
 margen_status margen_animation_set_timeline(margen_animation* self, margen_animation_timeline* value);
 
 /**
- * The `startTime` property of `Animation`, as the specification defines it.
- *
- * Needs the Animations engine (and Style) in the window.
- *
- * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
- *
- * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
- *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#startTime
- * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
- */
-margen_status margen_animation_start_time(margen_animation* self, margen_optional_f64* result);
-
-/**
- * The `startTime` property of `Animation`, as the specification defines it.
- *
- * Needs the Animations engine (and Style) in the window.
- *
- * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
- *
- * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
- *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#startTime
- * @see https://drafts.csswg.org/web-animations-1/#dom-animation-starttime
- */
-margen_status margen_animation_set_start_time(margen_animation* self, margen_optional_f64 value);
-
-/**
- * The `currentTime` property of `Animation`, as the specification defines it.
- *
- * Needs the Animations engine (and Style) in the window.
- *
- * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
- *
- * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
- *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#currentTime
- * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
- */
-margen_status margen_animation_current_time(margen_animation* self, margen_optional_f64* result);
-
-/**
- * The `currentTime` property of `Animation`, as the specification defines it.
- *
- * Needs the Animations engine (and Style) in the window.
- *
- * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
- *
- * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
- *
- * @see https://daftscientist.github.io/margen/c/reference/Animation.html#currentTime
- * @see https://drafts.csswg.org/web-animations-1/#dom-animation-currenttime
- */
-margen_status margen_animation_set_current_time(margen_animation* self, margen_optional_f64 value);
-
-/**
  * The `playbackRate` property of `Animation`, as the specification defines it.
  *
  * Needs the Animations engine (and Style) in the window.
@@ -371,6 +315,70 @@ margen_status margen_animation_persist(margen_animation* self);
  * @see https://drafts.csswg.org/web-animations-1/#dom-animation-commitstyles
  */
 margen_status margen_animation_commit_styles(margen_animation* self);
+
+/**
+ * The `startTime` property of `Animation`, as the specification defines it.
+ *
+ * Needs the Animations engine (and Style) in the window.
+ *
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ *
+ * @note Returns a margen_f64_or_string_result whose string or handle, if it holds one, you own: release it with margen_f64_or_string_result_clear.
+ *
+ * @note Never fails.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Animation.html#startTime
+ * @see https://dom.spec.whatwg.org/#dom-animation-starttime
+ */
+margen_f64_or_string_result margen_animation_start_time(margen_animation* self);
+
+/**
+ * The `startTime` property of `Animation`, as the specification defines it.
+ *
+ * Needs the Animations engine (and Style) in the window.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note value is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Animation.html#startTime
+ * @see https://dom.spec.whatwg.org/#dom-animation-starttime
+ */
+margen_status margen_animation_set_start_time(margen_animation* self, const margen_f64_or_string* value);
+
+/**
+ * The `currentTime` property of `Animation`, as the specification defines it.
+ *
+ * Needs the Animations engine (and Style) in the window.
+ *
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ *
+ * @note Returns a margen_f64_or_string_result whose string or handle, if it holds one, you own: release it with margen_f64_or_string_result_clear.
+ *
+ * @note Never fails.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Animation.html#currentTime
+ * @see https://dom.spec.whatwg.org/#dom-animation-currenttime
+ */
+margen_f64_or_string_result margen_animation_current_time(margen_animation* self);
+
+/**
+ * The `currentTime` property of `Animation`, as the specification defines it.
+ *
+ * Needs the Animations engine (and Style) in the window.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note value is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/Animation.html#currentTime
+ * @see https://dom.spec.whatwg.org/#dom-animation-currenttime
+ */
+margen_status margen_animation_set_current_time(margen_animation* self, const margen_f64_or_string* value);
 
 /**
  * The `constructor` constructor of `Animation`, as the specification defines it.
@@ -632,26 +640,30 @@ margen_status margen_animation_playback_event_new(margen_str type, const margen_
 /**
  * The `currentTime` property of `AnimationPlaybackEvent`, as the specification defines it.
  *
- * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
- * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ * @note Returns a margen_f64_or_string_result whose string or handle, if it holds one, you own: release it with margen_f64_or_string_result_clear.
+ *
+ * @note Never fails.
  *
  * @see https://daftscientist.github.io/margen/c/reference/AnimationPlaybackEvent.html#currentTime
- * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-currenttime
+ * @see https://dom.spec.whatwg.org/#dom-animationplaybackevent-currenttime
  */
-margen_status margen_animation_playback_event_current_time(margen_animation_playback_event* self, margen_optional_f64* result);
+margen_f64_or_string_result margen_animation_playback_event_current_time(margen_animation_playback_event* self);
 
 /**
  * The `timelineTime` property of `AnimationPlaybackEvent`, as the specification defines it.
  *
- * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
- * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ * @note Returns a margen_f64_or_string_result whose string or handle, if it holds one, you own: release it with margen_f64_or_string_result_clear.
+ *
+ * @note Never fails.
  *
  * @see https://daftscientist.github.io/margen/c/reference/AnimationPlaybackEvent.html#timelineTime
- * @see https://drafts.csswg.org/web-animations-1/#dom-animationplaybackevent-timelinetime
+ * @see https://dom.spec.whatwg.org/#dom-animationplaybackevent-timelinetime
  */
-margen_status margen_animation_playback_event_timeline_time(margen_animation_playback_event* self, margen_optional_f64* result);
+margen_f64_or_string_result margen_animation_playback_event_timeline_time(margen_animation_playback_event* self);
 
 /**
  * @struct margen_animation_timeline
@@ -667,28 +679,32 @@ margen_status margen_animation_playback_event_timeline_time(margen_animation_pla
  *
  * Needs the Animations engine (and Style) in the window.
  *
- * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
- * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ * @note Returns a margen_f64_or_string_result whose string or handle, if it holds one, you own: release it with margen_f64_or_string_result_clear.
+ *
+ * @note Never fails.
  *
  * @see https://daftscientist.github.io/margen/c/reference/AnimationTimeline.html#currentTime
- * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-currenttime
+ * @see https://dom.spec.whatwg.org/#dom-animationtimeline-currenttime
  */
-margen_status margen_animation_timeline_current_time(margen_animation_timeline* self, margen_optional_f64* result);
+margen_f64_or_string_result margen_animation_timeline_current_time(margen_animation_timeline* self);
 
 /**
  * The `duration` property of `AnimationTimeline`, as the specification defines it.
  *
  * Needs the Animations engine (and Style) in the window.
  *
- * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
  *
- * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ * @note Returns a margen_f64_or_string_result whose string or handle, if it holds one, you own: release it with margen_f64_or_string_result_clear.
+ *
+ * @note Never fails.
  *
  * @see https://daftscientist.github.io/margen/c/reference/AnimationTimeline.html#duration
- * @see https://drafts.csswg.org/web-animations-1/#dom-animationtimeline-duration
+ * @see https://dom.spec.whatwg.org/#dom-animationtimeline-duration
  */
-margen_status margen_animation_timeline_duration(margen_animation_timeline* self, margen_optional_f64* result);
+margen_f64_or_string_result margen_animation_timeline_duration(margen_animation_timeline* self);
 
 /**
  * @struct margen_css_animation
@@ -1298,6 +1314,34 @@ margen_status margen_view_timeline_new(margen_document* document, const margen_v
  * @see https://drafts.csswg.org/web-animations-1/#dom-viewtimeline-subject
  */
 margen_element* margen_view_timeline_subject(margen_view_timeline* self);
+
+/**
+ * The `startOffset` property of `ViewTimeline`, as the specification defines it.
+ *
+ * Needs the Animations engine (and Style) in the window.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/ViewTimeline.html#startOffset
+ * @see https://dom.spec.whatwg.org/#dom-viewtimeline-startoffset
+ */
+margen_status margen_view_timeline_start_offset(margen_view_timeline* self, margen_optional_f64* result);
+
+/**
+ * The `endOffset` property of `ViewTimeline`, as the specification defines it.
+ *
+ * Needs the Animations engine (and Style) in the window.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/ViewTimeline.html#endOffset
+ * @see https://dom.spec.whatwg.org/#dom-viewtimeline-endoffset
+ */
+margen_status margen_view_timeline_end_offset(margen_view_timeline* self, margen_optional_f64* result);
 
 #ifdef __cplusplus
 } /* extern "C" */

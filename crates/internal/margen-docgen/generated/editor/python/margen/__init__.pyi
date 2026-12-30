@@ -6080,7 +6080,8 @@ class Element(Node):
     HTML elements are `HTMLElement` (and its subclasses such as `HTMLAnchorElement`), which adds `style`, `hidden`,
     `dataset` and the other members of the HTML Standard; SVG and MathML elements have their own interfaces.
 
-    Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. Nothing scrolls yet.
+    Members for geometry (`getBoundingClientRect`, `clientWidth`) need the `Layout` engine. A box with
+    `overflow` scrolls when your program says so; the page itself stays at its start.
     Everything else works on a DOM-only window.
 
     Example:
@@ -6805,13 +6806,13 @@ class Element(Node):
         """
         ...
     def scroll_into_view(self, arg: bool | ScrollIntoViewOptions | None = None) -> None:
-        """Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
+        """Scrolls the boxes around the element so that it is in view. The page itself does not scroll. `true` (the default)
         aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
         `behavior`.
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -6826,11 +6827,11 @@ class Element(Node):
     @overload
     def scroll(self, *, behavior: ScrollBehavior = "auto", left: float | None = None, top: float | None = None) -> None:
         """Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
-        `behavior`. It is the same as `scrollTo`.
+        `behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -6845,11 +6846,11 @@ class Element(Node):
     @overload
     def scroll(self, x: float, y: float) -> None:
         """Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
-        `behavior`. It is the same as `scrollTo`.
+        `behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -6867,7 +6868,7 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -6885,7 +6886,7 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -6903,7 +6904,7 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -6921,7 +6922,7 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -6935,13 +6936,12 @@ class Element(Node):
         ...
     @property
     def scroll_top(self) -> int:
-        """How far the element's content is scrolled down, in CSS pixels.
+        """How far the element's content is scrolled down, in CSS pixels. Set it to scroll there. It goes as far as the content
+        does. For the element that scrolls the page as a whole it stays 0.
 
         Needs the Layout engine (and Style) in the window.
 
-        Returns: 0, because nothing scrolls yet.
-
-        Raises: `margen.NotSupportedError` when you set it, and without the layout engine.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -6958,13 +6958,12 @@ class Element(Node):
         ...
     @property
     def scroll_left(self) -> int:
-        """How far the element's content is scrolled to the side, in CSS pixels.
+        """How far the element's content is scrolled to the side, in CSS pixels. Set it to scroll there. It goes as far as the
+        content does.
 
         Needs the Layout engine (and Style) in the window.
 
-        Returns: 0, because nothing scrolls yet.
-
-        Raises: `margen.NotSupportedError` when you set it, and without the layout engine.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python
@@ -7126,7 +7125,7 @@ class Element(Node):
 
         Needs the Layout engine (and Style) in the window.
 
-        Raises: `margen.NotSupportedError`: nothing scrolls yet.
+        Raises: `margen.NotSupportedError` without the layout engine.
 
         Example:
         ```python

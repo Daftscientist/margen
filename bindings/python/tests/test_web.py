@@ -184,7 +184,7 @@ class Engine(Common):
             field.set_range_text()
 
     def test_scrolling_takes_options_or_two_numbers(self):
-        """A window does not scroll yet, so a call that is right ends in NotSupportedError, and one that is not in TypeError."""
+        """This window has no Layout engine, so a call that is right ends in NotSupportedError, and one that is not in TypeError."""
         for method in (self.card.scroll, self.card.scroll_to, self.card.scroll_by):
             for call in (method, lambda: method(top=5), lambda: method(behavior="smooth", left=1), lambda: method(0, 5), lambda: method(y=5, x=0)):
                 with self.assertRaises(margen.NotSupportedError):

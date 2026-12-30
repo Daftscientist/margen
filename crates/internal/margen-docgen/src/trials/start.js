@@ -34,6 +34,7 @@ const maybe = (showValue) => (name, value) => (value === null ? show(name, null)
 
 const show_text = (name, value) => show(name, quoted(value));
 const show_texts = (name, value) => show(name, `[${value.map(quoted).join(", ")}]`);
+const show_number_or_text = (name, value) => show(name, typeof value === "string" ? quoted(value) : value);
 const show_count = (name, value) => show(name, `${value.length} ${value.length === 1 ? "item" : "items"}`);
 const show_object = (name, title, there) => show(name, there ? title : null);
 const show_node = (name, node) => show(name, node instanceof Element ? `<${node.localName}>` : node.nodeName);
@@ -42,6 +43,7 @@ const show_finished = () => console.log("done");
 const [show_flag, show_whole, show_number] = [show, show, show];
 const [show_maybe_flag, show_maybe_whole, show_maybe_number] = [show, show, show];
 const [show_maybe_text, show_maybe_texts, show_maybe_node] = [show_text, show_texts, show_node].map(maybe);
+const show_maybe_number_or_text = maybe(show_number_or_text);
 
 function makeShadowRoot(window) {
   const root = window.document.querySelector("#host").attachShadow({ mode: "open" });

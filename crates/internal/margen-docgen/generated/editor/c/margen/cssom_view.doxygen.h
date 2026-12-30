@@ -2553,7 +2553,7 @@ margen_status margen_element_get_bounding_client_rect(margen_element* self, marg
 margen_status margen_element_check_visibility(margen_element* self, const margen_check_visibility_options* options, bool* result);
 
 /**
- * Scrolls the element's scrollable ancestors, and the viewport, so that the element is in view. `true` (the default)
+ * Scrolls the boxes around the element so that it is in view. The page itself does not scroll. `true` (the default)
  * aligns its top with the top of the visible area, `false` its bottom; the options form sets `block`, `inline` and
  * `behavior`.
  *
@@ -2566,7 +2566,7 @@ margen_status margen_element_check_visibility(margen_element* self, const margen
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2591,7 +2591,7 @@ margen_status margen_element_scroll_into_view(margen_element* self, const margen
 
 /**
  * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
- * `behavior`. It is the same as `scrollTo`.
+ * `behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2602,7 +2602,7 @@ margen_status margen_element_scroll_into_view(margen_element* self, const margen
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2627,7 +2627,7 @@ margen_status margen_element_scroll(margen_element* self, const margen_scroll_to
 
 /**
  * Scrolls the element's content to a position: `x` and `y` in CSS pixels, or the options form with `left`, `top` and
- * `behavior`. It is the same as `scrollTo`.
+ * `behavior`. It is the same as `scrollTo`. A smooth scroll arrives at once.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2636,7 +2636,7 @@ margen_status margen_element_scroll(margen_element* self, const margen_scroll_to
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2671,7 +2671,7 @@ margen_status margen_element_scroll_x_y(margen_element* self, double x, double y
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2704,7 +2704,7 @@ margen_status margen_element_scroll_to(margen_element* self, const margen_scroll
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2739,7 +2739,7 @@ margen_status margen_element_scroll_to_x_y(margen_element* self, double x, doubl
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2772,7 +2772,7 @@ margen_status margen_element_scroll_by(margen_element* self, const margen_scroll
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2796,7 +2796,8 @@ margen_status margen_element_scroll_by(margen_element* self, const margen_scroll
 margen_status margen_element_scroll_by_x_y(margen_element* self, double x, double y);
 
 /**
- * How far the element's content is scrolled down, in CSS pixels.
+ * How far the element's content is scrolled down, in CSS pixels. Set it to scroll there. It goes as far as the content
+ * does. For the element that scrolls the page as a whole it stays 0.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2804,10 +2805,8 @@ margen_status margen_element_scroll_by_x_y(margen_element* self, double x, doubl
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return 0, because nothing scrolls yet.
- *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` when you set it, and without the layout engine.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2832,7 +2831,8 @@ margen_status margen_element_scroll_by_x_y(margen_element* self, double x, doubl
 margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
 
 /**
- * How far the element's content is scrolled down, in CSS pixels.
+ * How far the element's content is scrolled down, in CSS pixels. Set it to scroll there. It goes as far as the content
+ * does. For the element that scrolls the page as a whole it stays 0.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2840,10 +2840,8 @@ margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @return 0, because nothing scrolls yet.
- *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` when you set it, and without the layout engine.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2868,7 +2866,8 @@ margen_status margen_element_scroll_top(margen_element* self, int32_t* result);
 margen_status margen_element_set_scroll_top(margen_element* self, int32_t value);
 
 /**
- * How far the element's content is scrolled to the side, in CSS pixels.
+ * How far the element's content is scrolled to the side, in CSS pixels. Set it to scroll there. It goes as far as the
+ * content does.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2876,10 +2875,8 @@ margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
  *
  * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
  *
- * @return 0, because nothing scrolls yet.
- *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` when you set it, and without the layout engine.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -2904,7 +2901,8 @@ margen_status margen_element_set_scroll_top(margen_element* self, int32_t value)
 margen_status margen_element_scroll_left(margen_element* self, int32_t* result);
 
 /**
- * How far the element's content is scrolled to the side, in CSS pixels.
+ * How far the element's content is scrolled to the side, in CSS pixels. Set it to scroll there. It goes as far as the
+ * content does.
  *
  * Needs the Layout engine (and Style) in the window.
  *
@@ -2912,10 +2910,8 @@ margen_status margen_element_scroll_left(margen_element* self, int32_t* result);
  *
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
- * @return 0, because nothing scrolls yet.
- *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR` when you set it, and without the layout engine.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c
@@ -3203,7 +3199,7 @@ margen_status margen_element_current_css_zoom(margen_element* self, double* resu
  * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
  *
  * @par Errors
- * `MARGEN_NOT_SUPPORTED_ERR`: nothing scrolls yet.
+ * `MARGEN_NOT_SUPPORTED_ERR` without the layout engine.
  *
  * @par Example
  * ```c

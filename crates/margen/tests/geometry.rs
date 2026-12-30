@@ -465,23 +465,47 @@ fn what_layout_does_not_answer_is_an_error_that_says_so() {
     let window = window("<!doctype html><p>text</p>", LAYOUT);
     let document = window.document();
     let p = element(&document, "p");
-    let refused = [
-        ("Element.scrollTo", p.scroll_to_x_y(0.0, 10.0).err()),
-        ("Element.scrollTop", p.set_scroll_top(10).err()),
-        ("Element.scrollIntoView", p.scroll_into_view(None).err()),
-    ];
-    for (member, error) in refused {
-        let error = error.unwrap_or_else(|| panic!("{member} is not answered yet"));
-        assert_eq!(error.name, "NotSupportedError", "{member}");
-        assert!(error.message.starts_with(member), "{}", error.message);
-    }
-    assert_eq!(p.scroll_top().unwrap(), 0, "nothing is scrolled");
-    assert!(document.scrolling_element().is_some());
+    let error = p.current_css_zoom().err().expect("Element.currentCSSZoom is not answered yet");
+    assert_eq!(error.name, "NotSupportedError");
+    assert!(error.message.starts_with("Element.currentCSSZoom"), "{}", error.message);
 
     // A document that is in no window is not displayed: its elements have no box, as in a browser.
     let other = document.implementation().create_html_document(Some("another")).unwrap();
     let body = html_element(&other, "body");
     assert_eq!((body.offset_width().unwrap(), body.get_client_rects().unwrap().length()), (0, 0));
+}
+
+/// Boxes scroll when the program says so, as far as their content goes. The viewport stays at the start of the document, from which all
+/// positions are given.
+#[test]
+fn boxes_scroll_and_the_viewport_does_not() {
+    let window = window(
+        "<!doctype html><style>body { margin: 0 } #box { overflow: hidden; width: 100px; height: 100px } #long { width: 300px; height: 400px }</style>\
+         <div id=box><div id=long></div><p id=end style='margin: 0; height: 50px'></p></div><div style='height: 3000px'></div>",
+        LAYOUT,
+    );
+    let document = window.document();
+    let (scroller, end) = (element(&document, "#box"), element(&document, "#end"));
+    let position = || (scroller.scroll_left().unwrap(), scroller.scroll_top().unwrap());
+    let top = || end.get_bounding_client_rect().unwrap().top();
+
+    scroller.set_scroll_top(120).unwrap();
+    scroller.set_scroll_left(30).unwrap();
+    assert_eq!((position(), top()), ((30, 120), 280.0));
+    scroller.scroll_by_x_y(10.0, -20.0).unwrap();
+    assert_eq!(position(), (40, 100));
+    scroller.scroll_to_x_y(0.0, 5000.0).unwrap();
+    assert_eq!((position(), top()), ((0, 350), 50.0));
+    scroller.set_scroll_top(0).unwrap();
+    end.scroll_into_view(None).unwrap();
+    assert_eq!(position(), (0, 350));
+    // The position stays when the page changes, as far as the content still allows it.
+    element(&document, "#long").set_attribute("style", "height: 200px").unwrap();
+    assert_eq!(position(), (0, 150));
+
+    let root = document.scrolling_element().expect("the root element");
+    root.set_scroll_top(500).unwrap();
+    assert_eq!(root.scroll_top().unwrap(), 0);
 }
 
 /// Boxes that ended the program in the layout without a render tree, which a window used before (KI-72).
