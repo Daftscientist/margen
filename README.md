@@ -165,7 +165,7 @@ Two results, which test different things and are not added together:
 | Loading of style sheets, fonts and images | none | n/a | 72 of 134 | 53.7% | 54 of 90 | 60.0% |
 | **All** | **33,079 of 35,268** | **93.8%** | **290,614 of 335,316** | **86.7%** | **32,902 of 41,578** | **79.1%** |
 
-Measured on 2026-12-30 at commit [`2be835d6`](https://github.com/Daftscientist/margen/commit/2be835d6b52ca6014f8052129bcfca9c4bde4d78), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-30 at commit [`d510bde9`](https://github.com/Daftscientist/margen/commit/d510bde9c9b5f18013425fbadbc8773bdf7bae64), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
