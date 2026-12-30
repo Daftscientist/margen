@@ -1,10 +1,8 @@
 ==== HTMLInputElement: coverage ====
 
-- **`HTMLInputElement`** (`html/HTMLInputElement.idl`): 115 generated; 5 skipped:
+- **`HTMLInputElement`** (`html/HTMLInputElement.idl`): 117 generated; 3 skipped:
   - `attribute files`: uses a type outside the bound API set (FileList (fileapi/FileList.idl))
   - `attribute files`: uses a type outside the bound API set (setter: argument value: FileList (fileapi/FileList.idl))
-  - `attribute valueAsDate`: JavaScript-only type (Date?)
-  - `attribute valueAsDate`: JavaScript-only type (setter: argument value: Date?)
   - `attribute capture`: feature compiled out of the engine (needs ENABLE(MEDIA_CAPTURE))
 
 ==== HTMLInputElement: C ====
@@ -366,6 +364,16 @@ MARGEN_API margen_string margen_html_input_element_value(margen_html_input_eleme
 /* HTMLInputElement.attribute DOMString value; (setter)
  */
 MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_element* self, margen_str value);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute Date? valueAsDate; (getter)
+ */
+MARGEN_API margen_status margen_html_input_element_value_as_date(margen_html_input_element* self, margen_optional_f64* result);
+
+/* in margen/html.h */
+/* HTMLInputElement.attribute Date? valueAsDate; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_value_as_date(margen_html_input_element* self, margen_optional_f64 value);
 
 /* in margen/html.h */
 /* HTMLInputElement.attribute unrestricted double valueAsNumber; (getter)
@@ -1173,6 +1181,26 @@ MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_e
     auto& impl = fromHandle<margen_html_input_element>(self);
     auto v_1 = fromCNullToEmpty(value);
     return call([&]() -> decltype(auto) { return impl.setValue(WTF::move(v_1)); });
+}
+
+MARGEN_API margen_status margen_html_input_element_value_as_date(margen_html_input_element* self, margen_optional_f64* result)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_value_as_date, self, result);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    if (!result)
+        return nullArgument("result");
+    return callResult<margen_optional_f64>([&]() -> decltype(auto) { return margen::glue::inputValueAsDate(impl); }, result);
+}
+
+MARGEN_API margen_status margen_html_input_element_set_value_as_date(margen_html_input_element* self, margen_optional_f64 value)
+{
+    MARGEN_ON_DOCUMENT_THREAD(margen_html_input_element_set_value_as_date, self, value);
+    if (!self) return nullArgument("self");
+    auto& impl = fromHandle<margen_html_input_element>(self);
+    auto v_2 = optionalFromC(value);
+    if (v_2 && !std::isfinite(*v_2)) return typeError("value is not a finite number");
+    return call([&]() -> decltype(auto) { return margen::glue::inputValueAsDate(impl, v_2); });
 }
 
 MARGEN_API double margen_html_input_element_value_as_number(margen_html_input_element* self)
@@ -2346,6 +2374,30 @@ impl HtmlInputElement {
     pub fn set_value(&self, value: &str) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_html_input_element_set_value(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute Date? valueAsDate; (getter)`
+    pub fn value_as_date(&self) -> Result<Option<f64>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
+            check(ffi::margen_html_input_element_value_as_date(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(if result.has_value { Some(result.value) } else { None })
+        }
+    }
+
+}
+
+impl HtmlInputElement {
+    /// `HTMLInputElement.attribute Date? valueAsDate; (setter)`
+    pub fn set_value_as_date(&self, value: Option<f64>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_value_as_date(self.as_raw(), match value { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }))?;
             Ok(())
         }
     }

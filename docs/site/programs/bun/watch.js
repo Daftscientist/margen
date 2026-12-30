@@ -3,13 +3,15 @@
 
 import { MutationObserver, Window } from "margen";
 
-const { document } = new Window({ html: "<ul><li>Lemon</li></ul>" });
-const list = document.querySelector("ul");
+const window = new Window({ html: "<ul><li>Lemon</li></ul>" });
+const list = window.document.querySelector("ul");
 
-const observer = new MutationObserver(document, () => {});
+const observer = new MutationObserver(window.document, (changes) => {
+  for (const change of changes) {
+    console.log(change.target.tagName, "lost", change.removedNodes[0].textContent);
+  }
+});
 observer.observe(list, { childList: true });
 
 list.firstChild.remove();
-for (const change of observer.takeRecords()) {
-  console.log(change.target.tagName, "lost", change.removedNodes[0].textContent);
-}
+window.runTasks(); // calls the function

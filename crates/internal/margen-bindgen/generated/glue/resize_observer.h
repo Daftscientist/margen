@@ -83,12 +83,12 @@ return WTF::adoptRef(*new MargenResizeObserverCallback(context, callback));
 }
 ~MargenResizeObserverCallback()
 {
-margen::abi::freeUserData(m_callback.free_user_data, m_callback.user_data);
+freeUserData(m_callback.free_user_data, m_callback.user_data);
 }
     void invoke(WebCore::ResizeObserver& observer, const WTF::Vector<WTF::Ref<WebCore::ResizeObserverEntry>>& entries) final
     {
         BorrowedHandleSlice<margen_resize_observer_entry_slice, margen_resize_observer_entry> slice { entries };
-        margen::abi::onWaitingThread([&] { m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_resize_observer>(observer)); });
+        callProgram([&] { m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<margen_resize_observer>(observer)); });
     }
 
 private:

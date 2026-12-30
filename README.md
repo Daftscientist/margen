@@ -23,8 +23,8 @@
   <br>
   <!-- wpt-badge:begin -->
   <a href="#web-platform-tests-results"><img alt="WPT conformance 93.8%: 33,079 of 35,268 reftests and value tests pass on the engine" src="https://img.shields.io/badge/WPT%20conformance-93.8%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT script tests 86.7%: 290,614 of 335,316 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-86.7%25-536F0A?labelColor=181B17"></a>
-  <a href="#web-platform-tests-results"><img alt="WPT coverage 79.1%: 32,902 of 41,578 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-79.1%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT script tests 86.5%: 294,382 of 340,196 tests written in JavaScript pass under Bun" src="https://img.shields.io/badge/WPT%20script%20tests-86.5%25-536F0A?labelColor=181B17"></a>
+  <a href="#web-platform-tests-results"><img alt="WPT coverage 79.3%: 32,974 of 41,578 applicable test files are enrolled" src="https://img.shields.io/badge/WPT%20coverage-79.3%25-536F0A?labelColor=181B17"></a>
   <!-- wpt-badge:end -->
 </p>
 
@@ -125,7 +125,7 @@ Margen is a set of small crates, not one big block. Stop at the part you need, a
 | Style | Done, except what needs a laid-out page: selectors, the cascade and computed styles. Animations run on a clock your program holds |
 | Layout | Works on its own: blocks, text, floats, positioning, tables, flexbox, grid, columns and form controls. After a change, only what changed is laid out again |
 | Paint | Simple pages work on their own. Images, gradients, shadows, rounded corners, transforms and filters work in the whole engine, not yet in a crate that builds on its own |
-| Languages | The same API in Rust, C, C++, Python and Bun, from any thread. A `Window` gives the DOM, computed styles, positions and sizes, and animations, and loads the style sheets, fonts and images your program supplies. Focus, popovers and form validation work as in a browser. Drawing from a `Window` is next |
+| Languages | The same API in Rust, C, C++, Python and Bun, from any thread. A `Window` gives the DOM, computed styles, positions and sizes, and animations, and loads the style sheets, fonts and images your program supplies. Focus, popovers and form validation work as in a browser, and mutation observers, `toggle` events and `matchMedia()` answer when your program says so. Drawing from a `Window` is next |
 | Packages | Ready and rehearsed for Linux on x86-64, not published |
 | Extras | The tree a screen reader reads, and restyling only what changed, both on their own from Rust. Fonts come bundled, so text measures the same on every machine |
 
@@ -142,28 +142,28 @@ The web's own conformance tests, [web-platform-tests](https://web-platform-tests
 Two results, which test different things and are not added together:
 
 - **Engine tests: 33,079 of 35,268 pass (93.8%).** Reftests, which compare how two pages render, and tests of parsing and of computed values, whose data is read without running a script. They run on the whole engine, layout and painting included. **Conformance** is the share of them that pass.
-- **Script tests: 290,614 of 335,316 pass (86.7%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 44,702 that do not pass, grouped by their messages: an interface or member is not in the C interface yet (37%); the engine gave another answer than the test expects (25%); the Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points (15%); an animation or a transition gives another answer than the test expects (13%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
+- **Script tests: 294,382 of 340,196 pass (86.5%).** Pages of JavaScript, run as written in Bun on Margen's `window` and `document`. They test the web API that programs call through `libmargen`, which does not reach all of the engine yet. Of the 44,702 that do not pass, grouped by their messages: an interface or member is not in the C interface yet (37%); the engine gave another answer than the test expects (25%); the Layout engine cannot answer: a box it does not build yet, or a question about scrolling or points (15%); an animation or a transition gives another answer than the test expects (13%); the rest are smaller groups ([all of them](docs/TESTING.md#running-a-page-under-bun)).
 
 **Coverage** is one figure for both: the share of the applicable test files that are enrolled in either. The applicable files are those of web-platform-tests in the directories Margen implements or will implement ([tests/wpt/scope.tsv](tests/wpt/scope.tsv)). All three are defined in [docs/TESTING.md](docs/TESTING.md#web-platform-tests-conformance-and-coverage).
 
 | Area | Engine tests passing | Conformance | Script tests passing | Share | Test files enrolled | Coverage |
 |---|---:|---:|---:|---:|---:|---:|
-| HTML parsing and serialization | 1,960 of 1,960 | 100.0% | 3,274 of 5,673 | 57.7% | 321 of 554 | 57.9% |
-| DOM | 967 of 967 | 100.0% | 57,268 of 66,841 | 85.7% | 829 of 1,257 | 66.0% |
-| HTML elements and rendering | 387 of 463 | 83.6% | 76,300 of 86,339 | 88.4% | 1,855 of 2,666 | 69.6% |
-| CSS selectors | 507 of 549 | 92.3% | 5,510 of 5,929 | 92.9% | 682 of 1,127 | 60.5% |
-| CSS cascade, values and syntax | 631 of 675 | 93.5% | 13,152 of 17,636 | 74.6% | 1,538 of 1,860 | 82.7% |
+| HTML parsing and serialization | 1,960 of 1,960 | 100.0% | 3,274 of 5,675 | 57.7% | 322 of 554 | 58.1% |
+| DOM | 967 of 967 | 100.0% | 60,824 of 71,583 | 85.0% | 832 of 1,257 | 66.2% |
+| HTML elements and rendering | 387 of 463 | 83.6% | 76,347 of 86,348 | 88.4% | 1,861 of 2,666 | 69.8% |
+| CSS selectors | 507 of 549 | 92.3% | 5,510 of 5,931 | 92.9% | 683 of 1,127 | 60.6% |
+| CSS cascade, values and syntax | 631 of 675 | 93.5% | 13,160 of 17,644 | 74.6% | 1,540 of 1,860 | 82.8% |
 | CSS block and inline layout | 10,289 of 10,914 | 94.3% | 30,982 of 33,965 | 91.2% | 9,861 of 11,569 | 85.2% |
 | CSS flexbox, grid, tables and columns | 5,605 of 6,198 | 90.4% | 19,229 of 24,004 | 80.1% | 6,463 of 7,149 | 90.4% |
 | CSS text and fonts | 4,611 of 5,044 | 91.4% | 12,052 of 13,665 | 88.2% | 4,155 of 4,526 | 91.8% |
-| CSS painting and effects | 4,400 of 4,650 | 94.6% | 49,630 of 52,828 | 93.9% | 4,186 of 5,934 | 70.5% |
-| Animations and transitions | 2,732 of 2,741 | 99.7% | 6,963 of 8,813 | 79.0% | 975 of 1,754 | 55.6% |
-| CSSOM and CSSOM View | none | n/a | 3,432 of 5,038 | 68.1% | 519 of 968 | 53.6% |
-| SVG | 958 of 1,075 | 89.1% | 12,181 of 12,768 | 95.4% | 1,007 of 1,221 | 82.5% |
-| Events, selection and observers | none | n/a | 568 of 1,682 | 33.8% | 424 of 835 | 50.8% |
+| CSS painting and effects | 4,400 of 4,650 | 94.6% | 49,632 of 52,833 | 93.9% | 4,188 of 5,934 | 70.6% |
+| Animations and transitions | 2,732 of 2,741 | 99.7% | 6,963 of 8,900 | 78.2% | 1,027 of 1,754 | 58.6% |
+| CSSOM and CSSOM View | none | n/a | 3,434 of 5,040 | 68.1% | 520 of 968 | 53.7% |
+| SVG | 958 of 1,075 | 89.1% | 12,181 of 12,760 | 95.5% | 1,006 of 1,221 | 82.4% |
+| Events, selection and observers | none | n/a | 721 of 1,713 | 42.1% | 429 of 835 | 51.4% |
 | Images | 32 of 32 | 100.0% | 1 of 1 | 100.0% | 33 of 68 | 48.5% |
 | Loading of style sheets, fonts and images | none | n/a | 72 of 134 | 53.7% | 54 of 90 | 60.0% |
-| **All** | **33,079 of 35,268** | **93.8%** | **290,614 of 335,316** | **86.7%** | **32,902 of 41,578** | **79.1%** |
+| **All** | **33,079 of 35,268** | **93.8%** | **294,382 of 340,196** | **86.5%** | **32,974 of 41,578** | **79.3%** |
 
 Measured on 2026-12-30 at commit [`d510bde9`](https://github.com/Daftscientist/margen/commit/d510bde9c9b5f18013425fbadbc8773bdf7bae64), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
@@ -199,9 +199,9 @@ Replayed on 2026-12-29 at commit [`6f633430`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,429 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C429-536F0A?labelColor=181B17">
-  <img alt="1,336,036 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C336%2C036-536F0A?labelColor=181B17">
-  <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
+  <img alt="1,454 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C454-536F0A?labelColor=181B17">
+  <img alt="1,338,414 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C338%2C414-536F0A?labelColor=181B17">
+  <img alt="counted on 2026-12-30" src="https://img.shields.io/badge/counted-2026--12--30-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
 

@@ -113,9 +113,9 @@ Each crate's `Cargo.toml` has a `license` field with the SPDX expression of **al
 | `leaf-compare` (`crates/internal/leaf-compare`) | `MIT OR Apache-2.0` | 5 | 0 | 0 |
 | `load-files` (`crates/adapters/load-files`) | `MIT OR Apache-2.0` | 4 | 0 | 0 |
 | `loader` (`crates/loader`) | `LGPL-2.0-or-later AND BSD-2-Clause AND (MIT OR Apache-2.0)` | 27 | 0 | 2 |
-| `margen` (`crates/margen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 21 | 0 | 11 |
+| `margen` (`crates/margen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 23 | 0 | 11 |
 | `margen-abi` (`crates/internal/margen-abi`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 27 | 0 | 2 |
-| `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 476 | 0 | 39 |
+| `margen-bindgen` (`crates/internal/margen-bindgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 478 | 0 | 39 |
 | `margen-build` (`crates/internal/margen-build`) | `MIT OR Apache-2.0` | 9 | 0 | 0 |
 | `margen-docgen` (`crates/internal/margen-docgen`) | `LGPL-2.1-or-later AND (MIT OR Apache-2.0)` | 134 | 0 | 41 |
 | `margen-docs-programs` (`docs/site/programs/rust`) | `MIT OR Apache-2.0` | 31 | 0 | 0 |

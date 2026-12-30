@@ -62,6 +62,12 @@ class ElementOrDocumentC(ctypes.Structure):
     _fields_ = [("tag", c_int32), ("value", c_void_p)]
 
 
+class ElementOrHtmlCollectionResultC(ctypes.Structure):
+    """`margen_element_or_html_collection_result`: a tag and the value it names."""
+
+    _fields_ = [("tag", c_int32), ("value", c_void_p)]
+
+
 class ElementOrTextC(ctypes.Structure):
     """`margen_element_or_text`: a tag and the value it names."""
 
@@ -369,6 +375,34 @@ class CheckVisibilityOptionsC(ctypes.Structure):
     ]
 
 
+class CommandEventInitC(ctypes.Structure):
+    """`margen_command_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("source", c_void_p),
+        ("command", Str),
+    ]
+
+
+class CompositionEventInitC(ctypes.Structure):
+    """`margen_composition_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("detail", c_int32),
+        ("data", Str),
+    ]
+
+
 class DomcssCustomPropertyDescriptorC(ctypes.Structure):
     """`margen_domcss_custom_property_descriptor`."""
 
@@ -531,6 +565,20 @@ class EventListenerOptionsC(ctypes.Structure):
     ]
 
 
+class FocusEventInitC(ctypes.Structure):
+    """`margen_focus_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("detail", c_int32),
+        ("related_target", c_void_p),
+    ]
+
+
 class FocusOptionsC(ctypes.Structure):
     """`margen_focus_options`."""
 
@@ -589,6 +637,34 @@ class ImportNodeOptionsC(ctypes.Structure):
     _fields_ = [
         ("struct_size", c_size_t),
         ("self_only", c_bool),
+    ]
+
+
+class KeyboardEventInitC(ctypes.Structure):
+    """`margen_keyboard_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("detail", c_int32),
+        ("ctrl_key", c_bool),
+        ("shift_key", c_bool),
+        ("alt_key", c_bool),
+        ("meta_key", c_bool),
+        ("modifier_alt_graph", c_bool),
+        ("modifier_caps_lock", c_bool),
+        ("key", Str),
+        ("code", Str),
+        ("location", c_uint32),
+        ("repeat", c_bool),
+        ("is_composing", c_bool),
+        ("key_identifier", Str),
+        ("char_code", c_uint32),
+        ("key_code", c_uint32),
+        ("which", c_uint32),
     ]
 
 
@@ -654,6 +730,48 @@ class KeyframePropertyC(ctypes.Structure):
         ("struct_size", c_size_t),
         ("name", Str),
         ("value", Str),
+    ]
+
+
+class MediaQueryListEventInitC(ctypes.Structure):
+    """`margen_media_query_list_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("media", Str),
+        ("matches", c_bool),
+    ]
+
+
+class MouseEventInitC(ctypes.Structure):
+    """`margen_mouse_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("detail", c_int32),
+        ("ctrl_key", c_bool),
+        ("shift_key", c_bool),
+        ("alt_key", c_bool),
+        ("meta_key", c_bool),
+        ("modifier_alt_graph", c_bool),
+        ("modifier_caps_lock", c_bool),
+        ("screen_x", c_double),
+        ("screen_y", c_double),
+        ("client_x", c_double),
+        ("client_y", c_double),
+        ("button", c_int16),
+        ("buttons", c_uint16),
+        ("related_target", c_void_p),
+        ("movement_x", c_double),
+        ("movement_y", c_double),
     ]
 
 
@@ -853,6 +971,19 @@ class TransitionEventInitC(ctypes.Structure):
     ]
 
 
+class UiEventInitC(ctypes.Structure):
+    """`margen_ui_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("detail", c_int32),
+    ]
+
+
 class ViewTimelineOptionsC(ctypes.Structure):
     """`margen_view_timeline_options`."""
 
@@ -861,6 +992,40 @@ class ViewTimelineOptionsC(ctypes.Structure):
         ("subject", c_void_p),
         ("axis", c_int32),
         ("inset", StringOrStringSequenceC),
+    ]
+
+
+class WheelEventInitC(ctypes.Structure):
+    """`margen_wheel_event_init`."""
+
+    _fields_ = [
+        ("struct_size", c_size_t),
+        ("bubbles", c_bool),
+        ("cancelable", c_bool),
+        ("composed", c_bool),
+        ("trusted", c_bool),
+        ("detail", c_int32),
+        ("ctrl_key", c_bool),
+        ("shift_key", c_bool),
+        ("alt_key", c_bool),
+        ("meta_key", c_bool),
+        ("modifier_alt_graph", c_bool),
+        ("modifier_caps_lock", c_bool),
+        ("screen_x", c_double),
+        ("screen_y", c_double),
+        ("client_x", c_double),
+        ("client_y", c_double),
+        ("button", c_int16),
+        ("buttons", c_uint16),
+        ("related_target", c_void_p),
+        ("movement_x", c_double),
+        ("movement_y", c_double),
+        ("delta_x", c_double),
+        ("delta_y", c_double),
+        ("delta_z", c_double),
+        ("delta_mode", c_uint32),
+        ("wheel_delta_x", c_int32),
+        ("wheel_delta_y", c_int32),
     ]
 
 
@@ -885,6 +1050,8 @@ STRUCTS = {
     "margen_bool_or_scroll_into_view_options": BoolOrScrollIntoViewOptionsC,
     "margen_caret_position_from_point_options": CaretPositionFromPointOptionsC,
     "margen_check_visibility_options": CheckVisibilityOptionsC,
+    "margen_command_event_init": CommandEventInitC,
+    "margen_composition_event_init": CompositionEventInitC,
     "margen_computed_effect_timing_result": ComputedEffectTimingResultC,
     "margen_computed_keyframe_result": ComputedKeyframeResultC,
     "margen_css_style_sheet_init": CssStyleSheetInitC,
@@ -898,6 +1065,7 @@ STRUCTS = {
     "margen_effect_timing_result": EffectTimingResultC,
     "margen_element_creation_options": ElementCreationOptionsC,
     "margen_element_or_document": ElementOrDocumentC,
+    "margen_element_or_html_collection_result": ElementOrHtmlCollectionResultC,
     "margen_element_or_text": ElementOrTextC,
     "margen_event_init": EventInitC,
     "margen_event_listener_options": EventListenerOptionsC,
@@ -907,6 +1075,7 @@ STRUCTS = {
     "margen_f64_or_keyframe_effect_options": F64OrKeyframeEffectOptionsC,
     "margen_f64_or_string": F64OrStringC,
     "margen_f64_or_string_result": F64OrStringResultC,
+    "margen_focus_event_init": FocusEventInitC,
     "margen_focus_options": FocusOptionsC,
     "margen_form_data_event_init": FormDataEventInitC,
     "margen_get_animations_options": GetAnimationsOptionsC,
@@ -915,12 +1084,15 @@ STRUCTS = {
     "margen_html_element_or_i32": HtmlElementOrI32C,
     "margen_html_option_element_or_html_opt_group_element": HtmlOptionElementOrHtmlOptGroupElementC,
     "margen_import_node_options": ImportNodeOptionsC,
+    "margen_keyboard_event_init": KeyboardEventInitC,
     "margen_keyframe": KeyframeC,
     "margen_keyframe_animation_options": KeyframeAnimationOptionsC,
     "margen_keyframe_effect_options": KeyframeEffectOptionsC,
     "margen_keyframe_property": KeyframePropertyC,
     "margen_keyframe_property_result": KeyframePropertyResultC,
     "margen_media_list_or_string": MediaListOrStringC,
+    "margen_media_query_list_event_init": MediaQueryListEventInitC,
+    "margen_mouse_event_init": MouseEventInitC,
     "margen_mutation_callback": MutationCallbackC,
     "margen_mutation_observer_init": MutationObserverInitC,
     "margen_node_or_string": NodeOrStringC,
@@ -945,7 +1117,9 @@ STRUCTS = {
     "margen_toggle_popover_options": TogglePopoverOptionsC,
     "margen_toggle_popover_options_or_bool": TogglePopoverOptionsOrBoolC,
     "margen_transition_event_init": TransitionEventInitC,
+    "margen_ui_event_init": UiEventInitC,
     "margen_view_timeline_options": ViewTimelineOptionsC,
+    "margen_wheel_event_init": WheelEventInitC,
 }
 
 #: `function: (result type, argument types)`.
@@ -979,6 +1153,12 @@ SIGNATURES = {
     "margen_comment_downcast": (c_void_p, [c_void_p]),
     "margen_event_retain": (c_void_p, [c_void_p]),
     "margen_event_release": (None, [c_void_p]),
+    "margen_ui_event_retain": (c_void_p, [c_void_p]),
+    "margen_ui_event_release": (None, [c_void_p]),
+    "margen_ui_event_downcast": (c_void_p, [c_void_p]),
+    "margen_composition_event_retain": (c_void_p, [c_void_p]),
+    "margen_composition_event_release": (None, [c_void_p]),
+    "margen_composition_event_downcast": (c_void_p, [c_void_p]),
     "margen_custom_event_retain": (c_void_p, [c_void_p]),
     "margen_custom_event_release": (None, [c_void_p]),
     "margen_custom_event_downcast": (c_void_p, [c_void_p]),
@@ -1001,8 +1181,17 @@ SIGNATURES = {
     "margen_event_listener_retain": (c_void_p, [c_void_p]),
     "margen_event_listener_release": (None, [c_void_p]),
     "margen_event_listener_new": (c_void_p, [c_void_p, c_void_p, c_void_p]),
+    "margen_focus_event_retain": (c_void_p, [c_void_p]),
+    "margen_focus_event_release": (None, [c_void_p]),
+    "margen_focus_event_downcast": (c_void_p, [c_void_p]),
     "margen_html_collection_retain": (c_void_p, [c_void_p]),
     "margen_html_collection_release": (None, [c_void_p]),
+    "margen_keyboard_event_retain": (c_void_p, [c_void_p]),
+    "margen_keyboard_event_release": (None, [c_void_p]),
+    "margen_keyboard_event_downcast": (c_void_p, [c_void_p]),
+    "margen_mouse_event_retain": (c_void_p, [c_void_p]),
+    "margen_mouse_event_release": (None, [c_void_p]),
+    "margen_mouse_event_downcast": (c_void_p, [c_void_p]),
     "margen_mutation_observer_retain": (c_void_p, [c_void_p]),
     "margen_mutation_observer_release": (None, [c_void_p]),
     "margen_mutation_record_retain": (c_void_p, [c_void_p]),
@@ -1028,8 +1217,14 @@ SIGNATURES = {
     "margen_static_range_retain": (c_void_p, [c_void_p]),
     "margen_static_range_release": (None, [c_void_p]),
     "margen_static_range_downcast": (c_void_p, [c_void_p]),
+    "margen_text_event_retain": (c_void_p, [c_void_p]),
+    "margen_text_event_release": (None, [c_void_p]),
+    "margen_text_event_downcast": (c_void_p, [c_void_p]),
     "margen_tree_walker_retain": (c_void_p, [c_void_p]),
     "margen_tree_walker_release": (None, [c_void_p]),
+    "margen_wheel_event_retain": (c_void_p, [c_void_p]),
+    "margen_wheel_event_release": (None, [c_void_p]),
+    "margen_wheel_event_downcast": (c_void_p, [c_void_p]),
     "margen_xml_document_retain": (c_void_p, [c_void_p]),
     "margen_xml_document_release": (None, [c_void_p]),
     "margen_xml_document_downcast": (c_void_p, [c_void_p]),
@@ -1608,6 +1803,12 @@ SIGNATURES = {
     "margen_css_view_transition_rule_downcast": (c_void_p, [c_void_p]),
     "margen_media_list_retain": (c_void_p, [c_void_p]),
     "margen_media_list_release": (None, [c_void_p]),
+    "margen_media_query_list_retain": (c_void_p, [c_void_p]),
+    "margen_media_query_list_release": (None, [c_void_p]),
+    "margen_media_query_list_downcast": (c_void_p, [c_void_p]),
+    "margen_media_query_list_event_retain": (c_void_p, [c_void_p]),
+    "margen_media_query_list_event_release": (None, [c_void_p]),
+    "margen_media_query_list_event_downcast": (c_void_p, [c_void_p]),
     "margen_style_sheet_list_retain": (c_void_p, [c_void_p]),
     "margen_style_sheet_list_release": (None, [c_void_p]),
     "margen_animation_retain": (c_void_p, [c_void_p]),
@@ -1670,6 +1871,8 @@ SIGNATURES = {
     "margen_css_style_sheet_init_default": (None, [c_void_p]),
     "margen_caret_position_from_point_options_default": (None, [c_void_p]),
     "margen_check_visibility_options_default": (None, [c_void_p]),
+    "margen_command_event_init_default": (None, [c_void_p]),
+    "margen_composition_event_init_default": (None, [c_void_p]),
     "margen_domcss_custom_property_descriptor_default": (None, [c_void_p]),
     "margen_dom_matrix_2d_init_default": (None, [c_void_p]),
     "margen_dom_matrix_init_default": (None, [c_void_p]),
@@ -1680,16 +1883,20 @@ SIGNATURES = {
     "margen_element_creation_options_default": (None, [c_void_p]),
     "margen_event_init_default": (None, [c_void_p]),
     "margen_event_listener_options_default": (None, [c_void_p]),
+    "margen_focus_event_init_default": (None, [c_void_p]),
     "margen_focus_options_default": (None, [c_void_p]),
     "margen_form_data_event_init_default": (None, [c_void_p]),
     "margen_get_animations_options_default": (None, [c_void_p]),
     "margen_get_html_options_default": (None, [c_void_p]),
     "margen_get_root_node_options_default": (None, [c_void_p]),
     "margen_import_node_options_default": (None, [c_void_p]),
+    "margen_keyboard_event_init_default": (None, [c_void_p]),
     "margen_keyframe_default": (None, [c_void_p]),
     "margen_keyframe_animation_options_default": (None, [c_void_p]),
     "margen_keyframe_effect_options_default": (None, [c_void_p]),
     "margen_keyframe_property_default": (None, [c_void_p]),
+    "margen_media_query_list_event_init_default": (None, [c_void_p]),
+    "margen_mouse_event_init_default": (None, [c_void_p]),
     "margen_mutation_observer_init_default": (None, [c_void_p]),
     "margen_optional_effect_timing_default": (None, [c_void_p]),
     "margen_svg_path_data_settings_default": (None, [c_void_p]),
@@ -1705,7 +1912,9 @@ SIGNATURES = {
     "margen_toggle_event_init_default": (None, [c_void_p]),
     "margen_toggle_popover_options_default": (None, [c_void_p]),
     "margen_transition_event_init_default": (None, [c_void_p]),
+    "margen_ui_event_init_default": (None, [c_void_p]),
     "margen_view_timeline_options_default": (None, [c_void_p]),
+    "margen_wheel_event_init_default": (None, [c_void_p]),
     "margen_computed_effect_timing_result_clear": (None, [c_void_p]),
     "margen_computed_keyframe_result_clear": (None, [c_void_p]),
     "margen_effect_timing_result_clear": (None, [c_void_p]),
@@ -1743,6 +1952,8 @@ SIGNATURES = {
     "margen_character_data_previous_element_sibling": (c_void_p, [c_void_p]),
     "margen_character_data_next_element_sibling": (c_void_p, [c_void_p]),
     "margen_comment_new": (c_int32, [c_void_p, Str, c_void_p]),
+    "margen_composition_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_composition_event_data": (OwnedString, [c_void_p]),
     "margen_dom_implementation_create_document_type": (c_int32, [c_void_p, Str, Str, Str, c_void_p]),
     "margen_dom_implementation_create_document": (c_int32, [c_void_p, Str, Str, c_void_p, c_void_p]),
     "margen_dom_implementation_has_feature": (c_int32, [c_void_p, c_void_p]),
@@ -1873,6 +2084,8 @@ SIGNATURES = {
     "margen_element_set_role": (c_int32, [c_void_p, Str]),
     "margen_element_aria_active_descendant_element": (c_void_p, [c_void_p]),
     "margen_element_set_aria_active_descendant_element": (c_int32, [c_void_p, c_void_p]),
+    "margen_element_aria_actions_elements": (c_int32, [c_void_p, c_void_p]),
+    "margen_element_set_aria_actions_elements": (c_int32, [c_void_p, Slice]),
     "margen_element_aria_atomic": (OwnedString, [c_void_p]),
     "margen_element_set_aria_atomic": (c_int32, [c_void_p, Str]),
     "margen_element_aria_auto_complete": (OwnedString, [c_void_p]),
@@ -1893,14 +2106,24 @@ SIGNATURES = {
     "margen_element_set_aria_col_index_text": (c_int32, [c_void_p, Str]),
     "margen_element_aria_col_span": (OwnedString, [c_void_p]),
     "margen_element_set_aria_col_span": (c_int32, [c_void_p, Str]),
+    "margen_element_aria_controls_elements": (Array, [c_void_p]),
+    "margen_element_set_aria_controls_elements": (c_int32, [c_void_p, Slice]),
     "margen_element_aria_current": (OwnedString, [c_void_p]),
     "margen_element_set_aria_current": (c_int32, [c_void_p, Str]),
+    "margen_element_aria_described_by_elements": (Array, [c_void_p]),
+    "margen_element_set_aria_described_by_elements": (c_int32, [c_void_p, Slice]),
     "margen_element_aria_description": (OwnedString, [c_void_p]),
     "margen_element_set_aria_description": (c_int32, [c_void_p, Str]),
+    "margen_element_aria_details_elements": (Array, [c_void_p]),
+    "margen_element_set_aria_details_elements": (c_int32, [c_void_p, Slice]),
     "margen_element_aria_disabled": (OwnedString, [c_void_p]),
     "margen_element_set_aria_disabled": (c_int32, [c_void_p, Str]),
+    "margen_element_aria_error_message_elements": (Array, [c_void_p]),
+    "margen_element_set_aria_error_message_elements": (c_int32, [c_void_p, Slice]),
     "margen_element_aria_expanded": (OwnedString, [c_void_p]),
     "margen_element_set_aria_expanded": (c_int32, [c_void_p, Str]),
+    "margen_element_aria_flow_to_elements": (Array, [c_void_p]),
+    "margen_element_set_aria_flow_to_elements": (c_int32, [c_void_p, Slice]),
     "margen_element_aria_has_popup": (OwnedString, [c_void_p]),
     "margen_element_set_aria_has_popup": (c_int32, [c_void_p, Str]),
     "margen_element_aria_hidden": (OwnedString, [c_void_p]),
@@ -1911,6 +2134,8 @@ SIGNATURES = {
     "margen_element_set_aria_key_shortcuts": (c_int32, [c_void_p, Str]),
     "margen_element_aria_label": (OwnedString, [c_void_p]),
     "margen_element_set_aria_label": (c_int32, [c_void_p, Str]),
+    "margen_element_aria_labelled_by_elements": (Array, [c_void_p]),
+    "margen_element_set_aria_labelled_by_elements": (c_int32, [c_void_p, Slice]),
     "margen_element_aria_level": (OwnedString, [c_void_p]),
     "margen_element_set_aria_level": (c_int32, [c_void_p, Str]),
     "margen_element_aria_live": (OwnedString, [c_void_p]),
@@ -1923,6 +2148,8 @@ SIGNATURES = {
     "margen_element_set_aria_multi_selectable": (c_int32, [c_void_p, Str]),
     "margen_element_aria_orientation": (OwnedString, [c_void_p]),
     "margen_element_set_aria_orientation": (c_int32, [c_void_p, Str]),
+    "margen_element_aria_owns_elements": (Array, [c_void_p]),
+    "margen_element_set_aria_owns_elements": (c_int32, [c_void_p, Slice]),
     "margen_element_aria_placeholder": (OwnedString, [c_void_p]),
     "margen_element_set_aria_placeholder": (c_int32, [c_void_p, Str]),
     "margen_element_aria_pos_in_set": (OwnedString, [c_void_p]),
@@ -1979,6 +2206,8 @@ SIGNATURES = {
     "margen_event_type": (OwnedString, [c_void_p]),
     "margen_event_get_target": (c_void_p, [c_void_p]),
     "margen_event_current_target": (c_void_p, [c_void_p]),
+    "margen_event_target_array_free": (None, [Array]),
+    "margen_event_composed_path": (c_int32, [c_void_p, c_void_p]),
     "margen_event_event_phase": (c_uint16, [c_void_p]),
     "margen_event_stop_propagation": (c_int32, [c_void_p]),
     "margen_event_cancel_bubble": (c_bool, [c_void_p]),
@@ -1999,9 +2228,47 @@ SIGNATURES = {
     "margen_event_target_add_event_listener": (c_int32, [c_void_p, Str, c_void_p, c_void_p]),
     "margen_event_target_remove_event_listener": (c_int32, [c_void_p, Str, c_void_p, c_void_p]),
     "margen_event_target_dispatch_event": (c_int32, [c_void_p, c_void_p, c_void_p]),
+    "margen_focus_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_focus_event_related_target": (c_void_p, [c_void_p]),
     "margen_html_collection_length": (c_uint32, [c_void_p]),
     "margen_html_collection_item": (c_int32, [c_void_p, c_uint32, c_void_p]),
     "margen_html_collection_named_item": (c_int32, [c_void_p, Str, c_void_p]),
+    "margen_keyboard_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_keyboard_event_key": (OwnedString, [c_void_p]),
+    "margen_keyboard_event_code": (OwnedString, [c_void_p]),
+    "margen_keyboard_event_location": (c_uint32, [c_void_p]),
+    "margen_keyboard_event_ctrl_key": (c_bool, [c_void_p]),
+    "margen_keyboard_event_shift_key": (c_bool, [c_void_p]),
+    "margen_keyboard_event_alt_key": (c_bool, [c_void_p]),
+    "margen_keyboard_event_meta_key": (c_bool, [c_void_p]),
+    "margen_keyboard_event_repeat": (c_bool, [c_void_p]),
+    "margen_keyboard_event_is_composing": (c_bool, [c_void_p]),
+    "margen_keyboard_event_get_modifier_state": (c_int32, [c_void_p, Str, c_void_p]),
+    "margen_keyboard_event_key_identifier": (OwnedString, [c_void_p]),
+    "margen_keyboard_event_char_code": (c_uint32, [c_void_p]),
+    "margen_keyboard_event_key_code": (c_uint32, [c_void_p]),
+    "margen_mouse_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_mouse_event_screen_x": (c_double, [c_void_p]),
+    "margen_mouse_event_screen_y": (c_double, [c_void_p]),
+    "margen_mouse_event_client_x": (c_double, [c_void_p]),
+    "margen_mouse_event_client_y": (c_double, [c_void_p]),
+    "margen_mouse_event_ctrl_key": (c_bool, [c_void_p]),
+    "margen_mouse_event_shift_key": (c_bool, [c_void_p]),
+    "margen_mouse_event_alt_key": (c_bool, [c_void_p]),
+    "margen_mouse_event_meta_key": (c_bool, [c_void_p]),
+    "margen_mouse_event_button": (c_int16, [c_void_p]),
+    "margen_mouse_event_buttons": (c_uint16, [c_void_p]),
+    "margen_mouse_event_related_target": (c_void_p, [c_void_p]),
+    "margen_mouse_event_get_modifier_state": (c_int32, [c_void_p, Str, c_void_p]),
+    "margen_mouse_event_movement_x": (c_double, [c_void_p]),
+    "margen_mouse_event_movement_y": (c_double, [c_void_p]),
+    "margen_mouse_event_webkit_force": (c_double, [c_void_p]),
+    "margen_mouse_event_offset_x": (c_double, [c_void_p]),
+    "margen_mouse_event_offset_y": (c_double, [c_void_p]),
+    "margen_mouse_event_x": (c_double, [c_void_p]),
+    "margen_mouse_event_y": (c_double, [c_void_p]),
+    "margen_mouse_event_from_element": (c_void_p, [c_void_p]),
+    "margen_mouse_event_to_element": (c_void_p, [c_void_p]),
     "margen_mutation_observer_new": (c_int32, [c_void_p, MutationCallbackC, c_void_p]),
     "margen_mutation_observer_observe": (c_int32, [c_void_p, c_void_p, c_void_p]),
     "margen_mutation_observer_disconnect": (c_int32, [c_void_p]),
@@ -2105,6 +2372,7 @@ SIGNATURES = {
     "margen_text_new": (c_int32, [c_void_p, Str, c_void_p]),
     "margen_text_split_text": (c_int32, [c_void_p, c_uint32, c_void_p]),
     "margen_text_whole_text": (OwnedString, [c_void_p]),
+    "margen_text_event_data": (OwnedString, [c_void_p]),
     "margen_tree_walker_root": (c_void_p, [c_void_p]),
     "margen_tree_walker_what_to_show": (c_uint32, [c_void_p]),
     "margen_tree_walker_current_node": (c_void_p, [c_void_p]),
@@ -2116,6 +2384,25 @@ SIGNATURES = {
     "margen_tree_walker_next_sibling": (c_int32, [c_void_p, c_void_p]),
     "margen_tree_walker_previous_node": (c_int32, [c_void_p, c_void_p]),
     "margen_tree_walker_next_node": (c_int32, [c_void_p, c_void_p]),
+    "margen_ui_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_ui_event_detail": (c_int32, [c_void_p]),
+    "margen_ui_event_layer_x": (c_int32, [c_void_p]),
+    "margen_ui_event_layer_y": (c_int32, [c_void_p]),
+    "margen_ui_event_page_x": (c_double, [c_void_p]),
+    "margen_ui_event_page_y": (c_double, [c_void_p]),
+    "margen_ui_event_which": (c_uint32, [c_void_p]),
+    "margen_wheel_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_wheel_event_delta_x": (c_double, [c_void_p]),
+    "margen_wheel_event_delta_y": (c_double, [c_void_p]),
+    "margen_wheel_event_delta_z": (c_double, [c_void_p]),
+    "margen_wheel_event_delta_mode": (c_uint32, [c_void_p]),
+    "margen_wheel_event_wheel_delta_x": (c_int32, [c_void_p]),
+    "margen_wheel_event_wheel_delta_y": (c_int32, [c_void_p]),
+    "margen_wheel_event_wheel_delta": (c_int32, [c_void_p]),
+    "margen_wheel_event_webkit_direction_inverted_from_device": (c_bool, [c_void_p]),
+    "margen_command_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_command_event_source": (c_void_p, [c_void_p]),
+    "margen_command_event_command": (OwnedString, [c_void_p]),
     "margen_dom_implementation_create_html_document": (c_int32, [c_void_p, Str, c_void_p]),
     "margen_dom_string_map_named_item": (c_int32, [c_void_p, Str, c_void_p]),
     "margen_dom_string_map_set_named_item": (c_int32, [c_void_p, Str, Str]),
@@ -2168,8 +2455,12 @@ SIGNATURES = {
     "margen_form_data_new": (c_int32, [c_void_p, c_void_p, c_void_p, c_void_p]),
     "margen_form_data_append": (c_int32, [c_void_p, Str, Str]),
     "margen_form_data_delete": (c_int32, [c_void_p, Str]),
+    "margen_form_data_get": (c_int32, [c_void_p, Str, c_void_p]),
+    "margen_form_data_get_all": (c_int32, [c_void_p, Str, c_void_p]),
     "margen_form_data_has": (c_int32, [c_void_p, Str, c_void_p]),
     "margen_form_data_set": (c_int32, [c_void_p, Str, Str]),
+    "margen_form_data_keys": (c_int32, [c_void_p, c_void_p]),
+    "margen_form_data_values": (c_int32, [c_void_p, c_void_p]),
     "margen_form_data_event_new": (c_int32, [Str, c_void_p, c_void_p]),
     "margen_form_data_event_form_data": (c_void_p, [c_void_p]),
     "margen_html_anchor_element_attribution_source_id": (c_int32, [c_void_p, c_void_p]),
@@ -2331,6 +2622,7 @@ SIGNATURES = {
     "margen_html_directory_element_set_compact": (c_int32, [c_void_p, c_bool]),
     "margen_html_div_element_align": (OwnedString, [c_void_p]),
     "margen_html_div_element_set_align": (c_int32, [c_void_p, Str]),
+    "margen_html_document_named_item": (c_int32, [c_void_p, Str, c_void_p]),
     "margen_html_element_title": (OwnedString, [c_void_p]),
     "margen_html_element_set_title": (c_int32, [c_void_p, Str]),
     "margen_html_element_lang": (OwnedString, [c_void_p]),
@@ -2565,6 +2857,8 @@ SIGNATURES = {
     "margen_html_input_element_set_default_value": (c_int32, [c_void_p, Str]),
     "margen_html_input_element_value": (OwnedString, [c_void_p]),
     "margen_html_input_element_set_value": (c_int32, [c_void_p, Str]),
+    "margen_html_input_element_value_as_date": (c_int32, [c_void_p, c_void_p]),
+    "margen_html_input_element_set_value_as_date": (c_int32, [c_void_p, OptionalF64]),
     "margen_html_input_element_value_as_number": (c_double, [c_void_p]),
     "margen_html_input_element_set_value_as_number": (c_int32, [c_void_p, c_double]),
     "margen_html_input_element_width": (c_uint32, [c_void_p]),
@@ -3708,6 +4002,13 @@ SIGNATURES = {
     "margen_media_list_item": (c_int32, [c_void_p, c_uint32, c_void_p]),
     "margen_media_list_delete_medium": (c_int32, [c_void_p, Str]),
     "margen_media_list_append_medium": (c_int32, [c_void_p, Str]),
+    "margen_media_query_list_media": (OwnedString, [c_void_p]),
+    "margen_media_query_list_matches": (c_bool, [c_void_p]),
+    "margen_media_query_list_add_listener": (c_int32, [c_void_p, c_void_p]),
+    "margen_media_query_list_remove_listener": (c_int32, [c_void_p, c_void_p]),
+    "margen_media_query_list_event_new": (c_int32, [Str, c_void_p, c_void_p]),
+    "margen_media_query_list_event_media": (OwnedString, [c_void_p]),
+    "margen_media_query_list_event_matches": (c_bool, [c_void_p]),
     "margen_processing_instruction_sheet": (c_void_p, [c_void_p]),
     "margen_svg_element_style": (c_void_p, [c_void_p]),
     "margen_svg_style_element_sheet": (c_void_p, [c_void_p]),

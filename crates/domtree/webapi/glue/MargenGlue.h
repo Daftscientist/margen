@@ -103,6 +103,35 @@ inline margen_status notBound()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
+// Callbacks (section 8).
+// ---------------------------------------------------------------------------------------------------------------------
+
+// How many functions of the program the engine is calling right now, one inside the other. The engine is in the middle of
+// a call while it is above zero, so a window does not run its waiting tasks then (margen_window_run_tasks). Only the
+// document thread reads and changes it, whichever thread the functions run on.
+inline unsigned programCallDepth { 0 };
+
+inline bool isCallingProgram() { return programCallDepth; }
+
+// Calls a function of the program (a listener, an observer's callback, the free function of its user data) on the thread
+// that waits for the current call, and returns its result.
+template<typename F> auto callProgram(F&& function) -> std::invoke_result_t<F&>
+{
+    struct Scope {
+        Scope() { ++programCallDepth; }
+        ~Scope() { --programCallDepth; }
+    } scope;
+    return margen::abi::onWaitingThread(std::forward<F>(function));
+}
+
+// Frees the user data of a callback.
+inline void freeUserData(margen_free_fn free, void* data)
+{
+    if (free)
+        callProgram([&] { free(data); });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
 // Strings (section 3).
 // ---------------------------------------------------------------------------------------------------------------------
 
@@ -380,7 +409,16 @@ template<typename A, typename Item> struct ArrayOut {
             result.items[i++] = Out<Item>::from(value);
         return result;
     }
-    template<typename V> static A from(const std::optional<V>& values) { return values ? from(*values) : A { nullptr, 0 }; }
+    // A list that may be null: an empty one has an address, which null has not (docs/BINDINGS.md, section 3).
+    template<typename V> static A from(const std::optional<V>& values)
+    {
+        if (!values)
+            return A { nullptr, 0 };
+        auto result = from(*values);
+        if (!result.items)
+            result.items = static_cast<decltype(result.items)>(allocArray(1, sizeof(*result.items)));
+        return result;
+    }
 };
 
 #define MARGEN_ARRAY_OUT(Name, CType) \

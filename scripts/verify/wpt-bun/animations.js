@@ -25,12 +25,13 @@ const CHANGING = ['cancel', 'finish', 'play', 'pause', 'reverse', 'updatePlaybac
  */
 function install({ advance, prototypeOf, DOMException, reportError }) {
   const known = new WeakMap();   // animation -> its Promises, once a script read one
-  const waiting = new Set();     // the Promises with one that is not settled
+  let waiting = [];              // the Promises with one that is not settled (no Set: a page may break Set.prototype)
   const canceled = () => new DOMException('The operation was aborted.', 'AbortError');
 
   function update(promises, options) {
     promises.update(options);
-    if (promises.waiting) waiting.add(promises); else waiting.delete(promises);
+    if (!promises.waiting) waiting = waiting.filter((one) => one !== promises);
+    else if (!waiting.includes(promises)) waiting.push(promises);
   }
   function updateAll() {
     for (const promises of [...waiting]) update(promises);
@@ -65,11 +66,11 @@ function install({ advance, prototypeOf, DOMException, reportError }) {
   }
   follow(prototypeOf('AnimationEffect'), 'updateTiming', updateAll);   // a new duration can put an animation at its end
 
-  let advancing = false, inListener = false;
+  let engineCalls = false, inListener = false;
 
   /** A listener the engine calls. `run` calls the script. */
   function aroundListener(run) {
-    if (!advancing || inListener) return run();
+    if (!engineCalls || inListener) return run();
     updateAll();
     drainMicrotasks();
     inListener = true;
@@ -84,15 +85,21 @@ function install({ advance, prototypeOf, DOMException, reportError }) {
     return undefined;
   }
 
-  function moveClock(milliseconds) {
-    advancing = true;
-    try { advance(milliseconds); } finally { advancing = false; }
-    updateAll();
+  /** Makes a call in which the engine calls listeners from its own tasks, not from what the script just did. */
+  function whileEngineCalls(call) {
+    engineCalls = true;
+    try { return call(); } finally {
+      engineCalls = false;
+      updateAll();
+    }
   }
+
+  const moveClock = (milliseconds) => whileEngineCalls(() => advance(milliseconds));
 
   return {
     aroundListener,
     moveClock,
+    whileEngineCalls,
     /** Whether a script waits for an animation to become ready, which happens in the frame it was started in. */
     get startsAnimations() { return [...waiting].some((promises) => !promises.ready.settled); },
   };

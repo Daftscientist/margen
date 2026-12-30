@@ -308,13 +308,13 @@ The groups above are failures of the engine tests. Groups 300 to 346 are failure
 <!-- script-groups:begin -->
 | Whose | Groups | Tests failing |
 |---|---|---|
-| Engine | 300, 301, 302, 303, 305, 306 | 9 |
-| C interface | 304, 321, 322, 323, 324 | 192 |
-| Test layer | 310, 311, 312, 333 | 40 |
-| Left out on purpose | 330, 331, 334, 335, 336 | 2,224 |
-| Layout | 332 | 198 |
-| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,537 |
-| **All** | | **4,200** |
+| Engine | 300, 301, 302, 303, 305, 306 | 17 |
+| C interface | 304, 321, 322 | 4 |
+| Test layer | 310, 311, 312, 333 | 46 |
+| Left out on purpose | 323, 324, 330, 331, 334, 335, 336 | 2,317 |
+| Layout | 332 | 210 |
+| Not in WebKit 2.54.3 | 340, 341, 342, 343, 344, 345, 346 | 1,543 |
+| **All** | | **4,137** |
 <!-- script-groups:end -->
 
 The tests of `dom/`, `domparsing/`, `html/syntax/` and `html/dom/` that stop before they reach the engine, at a member, a frame or a setting that is not there, are in groups 425 to 431 and some of the groups above: [gaps/script-dom-members.md](gaps/script-dom-members.md).

@@ -975,8 +975,12 @@ void TextFieldInputType::displaySuggestions(DataListSuggestionActivationType typ
         return;
 
     if (!m_suggestionPicker && suggestions().size() > 0) {
+        // A document without a page has nobody to show the suggestions.
+        auto* client = uiClient();
+        if (!client)
+            return;
         setPopupIsVisible(true);
-        m_suggestionPicker = uiClient()->createDataListSuggestionPicker(*this);
+        m_suggestionPicker = client->createDataListSuggestionPicker(*this);
     }
 
     if (RefPtr suggestionPicker = m_suggestionPicker) {

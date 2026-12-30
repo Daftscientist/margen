@@ -16,6 +16,57 @@ extern "C" {
 #endif
 
 /**
+ * @struct margen_command_event
+ * The `CommandEvent` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/CommandEvent.html
+ * @see https://dom.spec.whatwg.org/#interface-commandevent
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/CommandEvent
+ */
+
+/**
+ * The `constructor` constructor of `CommandEvent`, as the specification defines it.
+ *
+ * @note type, event_init_dict are borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a new reference you own: release it with margen_command_event_release (or the release function of any interface it inherits from) exactly once.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/CommandEvent.html#constructor
+ * @see https://dom.spec.whatwg.org/#dom-commandevent-commandevent
+ */
+margen_status margen_command_event_new(margen_str type, const margen_command_event_init* event_init_dict, margen_command_event** result);
+
+/**
+ * The `source` property of `CommandEvent`, as the specification defines it.
+ *
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ *
+ * @note Returns a new reference you own: release it with margen_element_release (or the release function of any interface it inherits from) exactly once. It is NULL when the value is null; releasing NULL does nothing.
+ *
+ * @note Never fails.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/CommandEvent.html#source
+ * @see https://dom.spec.whatwg.org/#dom-commandevent-source
+ */
+margen_element* margen_command_event_source(margen_command_event* self);
+
+/**
+ * The `command` property of `CommandEvent`, as the specification defines it.
+ *
+ * @note self is borrowed and must be a live handle: this function does not check it, and NULL is undefined behaviour.
+ *
+ * @note Returns a margen_string you own: free it with margen_string_free exactly once.
+ *
+ * @note Never fails.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/CommandEvent.html#command
+ * @see https://dom.spec.whatwg.org/#dom-commandevent-command
+ */
+margen_string margen_command_event_command(margen_command_event* self);
+
+/**
  * The `createHTMLDocument` method of `DOMImplementation`, as the specification defines it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
@@ -1615,6 +1666,38 @@ margen_status margen_form_data_append(margen_form_data* self, margen_str name, m
 margen_status margen_form_data_delete(margen_form_data* self, margen_str name);
 
 /**
+ * The `get` method of `FormData`, as the specification defines it.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note name is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a margen_string you own: free it with margen_string_free exactly once. It is null (data == NULL) when the value is null; freeing a null string does nothing.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/FormData.html#get
+ * @see https://html.spec.whatwg.org/#dom-formdata-get
+ */
+margen_status margen_form_data_get(margen_form_data* self, margen_str name, margen_string* result);
+
+/**
+ * The `getAll` method of `FormData`, as the specification defines it.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note name is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a margen_string_array you own: margen_string_array_free frees the array and everything in it.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/FormData.html#getAll
+ * @see https://html.spec.whatwg.org/#dom-formdata-getall
+ */
+margen_status margen_form_data_get_all(margen_form_data* self, margen_str name, margen_string_array* result);
+
+/**
  * The `has` method of `FormData`, as the specification defines it.
  *
  * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
@@ -1641,6 +1724,34 @@ margen_status margen_form_data_has(margen_form_data* self, margen_str name, bool
  * @see https://html.spec.whatwg.org/#dom-formdata-set
  */
 margen_status margen_form_data_set(margen_form_data* self, margen_str name, margen_str value);
+
+/**
+ * The `keys` method of `FormData`, as the specification defines it.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note On success *result is a margen_string_array you own: margen_string_array_free frees the array and everything in it.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/FormData.html#keys
+ * @see https://html.spec.whatwg.org/#dom-formdata-keys
+ */
+margen_status margen_form_data_keys(margen_form_data* self, margen_string_array* result);
+
+/**
+ * The `values` method of `FormData`, as the specification defines it.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note On success *result is a margen_string_array you own: margen_string_array_free frees the array and everything in it.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/FormData.html#values
+ * @see https://html.spec.whatwg.org/#dom-formdata-values
+ */
+margen_status margen_form_data_values(margen_form_data* self, margen_string_array* result);
 
 /**
  * @struct margen_form_data_event
@@ -3978,6 +4089,31 @@ margen_string margen_html_div_element_align(margen_html_div_element* self);
  * @see https://html.spec.whatwg.org/#dom-htmldivelement-align
  */
 margen_status margen_html_div_element_set_align(margen_html_div_element* self, margen_str value);
+
+/**
+ * @struct margen_html_document
+ * The `HTMLDocument` interface, as the specification defines it.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLDocument.html
+ * @see https://html.spec.whatwg.org/#interface-htmldocument
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDocument
+ */
+
+/**
+ * The `namedItem` method of `HTMLDocument`, as the specification defines it.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note name is borrowed for the duration of the call; nothing you pass is kept or freed.
+ *
+ * @note On success *result is a margen_element_or_html_collection_result whose string or handle, if it holds one, you own: release it with margen_element_or_html_collection_result_clear.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLDocument.html#namedItem
+ * @see https://html.spec.whatwg.org/#dom-htmldocument-nameditem
+ */
+margen_status margen_html_document_named_item(margen_html_document* self, margen_str name, margen_element_or_html_collection_result* result);
 
 /**
  * @struct margen_html_element
@@ -8342,6 +8478,30 @@ margen_string margen_html_input_element_value(margen_html_input_element* self);
  * @see https://html.spec.whatwg.org/#dom-htmlinputelement-value
  */
 margen_status margen_html_input_element_set_value(margen_html_input_element* self, margen_str value);
+
+/**
+ * The `valueAsDate` property of `HTMLInputElement`, as the specification defines it.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note Returns MARGEN_OK, or an error status: then *result is left untouched, nothing needs freeing, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLInputElement.html#valueAsDate
+ * @see https://html.spec.whatwg.org/#dom-htmlinputelement-valueasdate
+ */
+margen_status margen_html_input_element_value_as_date(margen_html_input_element* self, margen_optional_f64* result);
+
+/**
+ * The `valueAsDate` property of `HTMLInputElement`, as the specification defines it.
+ *
+ * @note self is borrowed: the call does not take your reference. NULL gives MARGEN_TYPE_ERROR.
+ *
+ * @note Returns MARGEN_OK, or an error status: then nothing changed, and margen_last_error_message() says what went wrong.
+ *
+ * @see https://daftscientist.github.io/margen/c/reference/HTMLInputElement.html#valueAsDate
+ * @see https://html.spec.whatwg.org/#dom-htmlinputelement-valueasdate
+ */
+margen_status margen_html_input_element_set_value_as_date(margen_html_input_element* self, margen_optional_f64 value);
 
 /**
  * The `valueAsNumber` property of `HTMLInputElement`, as the specification defines it.

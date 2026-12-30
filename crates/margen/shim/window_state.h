@@ -54,6 +54,10 @@ void setDefaultLimits(uint64_t (&limits)[MARGEN_WINDOW_LOAD_LIMIT_COUNT]);
 // Teaches the process's image resources the size of an image (window_images.cpp). Called once.
 void installImageSizes();
 
+// Runs what waits in the window's event loop (margen_window_run_tasks), and returns whether anything did. Runs nothing, and
+// returns false, while the engine is calling the program: a task never runs in the middle of another call.
+bool runWaitingTasks(margen_window&);
+
 } // namespace margen
 
 struct margen_window {
@@ -68,7 +72,6 @@ struct margen_window {
     double time { 0 };
     // Whether the animations have had their first frame, which waits for the style sheets the page loads.
     bool hasFirstFrame { false };
-    bool isAdvancing { false };
     margen_cssstyle_environment_values environment { };
     // Set when the window is made and until it goes, so that any thread may look whether there is one.
     std::unique_ptr<margen::WindowLoading> loading { };

@@ -46,6 +46,8 @@ const {
   CSSSupportsRule,
   CSSViewTransitionRule,
   MediaList,
+  MediaQueryList,
+  MediaQueryListEvent,
   StyleSheet,
   StyleSheetList,
 } = require('./index');
@@ -88,6 +90,8 @@ module.exports = {
   CSSSupportsRule,
   CSSViewTransitionRule,
   MediaList,
+  MediaQueryList,
+  MediaQueryListEvent,
   StyleSheet,
   StyleSheetList,
 };

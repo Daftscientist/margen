@@ -247,7 +247,7 @@ impl<'a> Conv<'a> {
             }
             Ty::Callback(n) => {
                 let adapter = adapters::callback_adapter_class(n);
-                self.line(format!("if (!{c}.invoke) {{ margen::abi::freeUserData({c}.free_user_data, {c}.user_data); return nullArgument(\"{what}\"); }}"));
+                self.line(format!("if (!{c}.invoke) {{ freeUserData({c}.free_user_data, {c}.user_data); return nullArgument(\"{what}\"); }}"));
                 self.line(format!("WTF::Ref<WebCore::{n}> {var} = {adapter}::create(context, {c});"));
                 format!("WTF::move({var})")
             }
@@ -310,7 +310,7 @@ impl<'a> Conv<'a> {
                     let adapter = adapters::callback_adapter_class(n);
                     self.line(format!("WTF::RefPtr<WebCore::{n}> {var};"));
                     self.line(format!(
-                        "if ({c}.invoke) {var} = {adapter}::create(context, {c}); else margen::abi::freeUserData({c}.free_user_data, {c}.user_data);"
+                        "if ({c}.invoke) {var} = {adapter}::create(context, {c}); else freeUserData({c}.free_user_data, {c}.user_data);"
                     ));
                     format!("WTF::move({var})")
                 }
@@ -400,7 +400,7 @@ pub(crate) fn function_body(m: &Model, f: &Function) -> String {
         .params
         .iter()
         .filter(|p| matches!(p.ty.inner(), Ty::Callback(_)))
-        .map(|p| format!("margen::abi::freeUserData({c}.free_user_data, {c}.user_data); ", c = p.c_name))
+        .map(|p| format!("freeUserData({c}.free_user_data, {c}.user_data); ", c = p.c_name))
         .collect();
     let fail = |o: &mut String, cond: &str, ret: &str| {
         if release.is_empty() {

@@ -382,6 +382,7 @@ medialist-mutation-after-owner-gc.html	3/10	THKOXWcIpxEf
 	N	CSSStyleSheet media: app…ter owner GC~84hg
 	N	CSSStyleSheet media: del…ter owner GC~Bz8y
 	N	CSSStyleSheet media: med…ter owner GC~Wssk
+mediaquery-sort-dedup.html	2/2	7Htg_bq0
 nested-import-namespace-invalid.html	4/4	0MoDhBD5iIH0orUB
 overflow-serialization.html	10/10	7ezZJAy9N7ZsNyOoOWgnO_8zit4PmDtcmnE-oD7L
 page-descriptors.html	7/21	JpHzQck4SOueaplYlltVo766voQL

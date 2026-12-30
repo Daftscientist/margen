@@ -7,6 +7,7 @@ Without it the tests that need the engine are skipped. bindings/conformance/run-
 import ast
 import builtins
 import dataclasses
+import datetime
 import dis
 import gc
 import inspect
@@ -251,6 +252,55 @@ class Engine(Common):
             walker.next_node()
         self.assertIs(walker.current_node, self.card, "the walker did not move")
         self.assertEqual(self.card.node_name, "ARTICLE", "the error is raised once")
+
+    def test_a_date_is_a_datetime(self):
+        field = self.document.create_element("input")
+        field.type = "date"
+        field.value = "2026-12-29"
+        utc = datetime.timezone.utc
+        self.assertEqual(field.value_as_date, datetime.datetime(2026, 12, 29, tzinfo=utc))
+        field.value_as_date = datetime.datetime(2027, 1, 2, 23, tzinfo=datetime.timezone(datetime.timedelta(hours=-5)))
+        self.assertEqual(field.value, "2027-01-03", "the day in UTC")
+        field.value_as_date = datetime.datetime(2027, 1, 2)
+        self.assertEqual(field.value, "2027-01-02", "without a time zone it is UTC")
+        field.value_as_date = None
+        self.assertEqual((field.value, field.value_as_date), ("", None))
+        with self.assertRaises(TypeError):
+            field.value_as_date = "2027-01-02"
+
+    def test_the_entries_of_a_form(self):
+        data = margen.FormData(self.document, self.document.query_selector("form"))
+        data.append("tag", "a")
+        data.append("tag", "b")
+        self.assertEqual(list(data), [("q", "one"), ("tag", "a"), ("tag", "b")])
+        self.assertEqual(data.entries(), list(data))
+        self.assertEqual((data.get_all("tag"), data.get("nothing")), (["a", "b"], None))
+
+    def test_the_window_keeps_a_media_query_that_someone_listens_to(self):
+        """The program lets go of the list and of the function; both live until the window closes."""
+        heard = []
+        wide = self.window.match_media("(min-width: 700px)")
+        wide.add_event_listener("change", lambda event: heard.append((type(event), event.matches, event.media)))
+        self.assertTrue(wide.matches)
+        del wide
+        gc.collect()
+        margen.drain_release_queue()
+        self.window.resize_to(500, 600)
+        self.window.resize_to(400, 600)
+        self.assertEqual(heard, [(margen.MediaQueryListEvent, False, "(min-width: 700px)")])
+        self.assertEqual((self.window.inner_width, self.window.inner_height), (400, 600))
+
+    def test_the_callback_of_an_observer_gets_the_records_and_the_observer(self):
+        calls = []
+        observer = margen.MutationObserver(self.document, lambda records, observer: calls.append(([r.type for r in records], observer)))
+        observer.observe(self.card, child_list=True, attributes=True)
+        self.card.append_child(self.document.create_element("i"))
+        self.card.id = "bea"
+        self.assertEqual(calls, [], "nothing runs by itself")
+        self.assertTrue(self.window.run_tasks())
+        self.assertEqual(calls, [(["childList", "attributes"], observer)])
+        self.assertFalse(self.window.run_tasks())
+        observer.disconnect()
 
     def test_objects_alive_when_the_program_ends_say_nothing(self):
         """What a program still holds in its modules dies while Python takes itself apart, and prints nothing then."""

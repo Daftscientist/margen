@@ -23,11 +23,56 @@ const { symbols: counters } = require('bun:ffi').dlopen(process.env.MARGEN_LIBRA
 });
 counters.margen_testing_enable();
 
+/** What the callbacks wrote since the last "log" step. */
+let logged = [];
+
+/**
+ * A callback of the suite writes its name and what it was called with. One that runs tasks asks the window to, which must
+ * fail, and writes the error's name; one with `path` writes the names of the event's path. One that fails throws its name, and
+ * what is reported is written too. It finds the window in `variables`, which the case empties: a callback that held the window
+ * would keep it, because the window's document holds the callback.
+ */
+const makeCallback = ({ callback, runsTasks, fails, path: writesPath }, variables) => (what) => {
+  const line = Array.isArray(what) ? [callback, ...what.map((record) => record.type)] : [callback, what.type];
+  if (writesPath) line.push(...what.composedPath().map((target) => target.nodeName ?? 'window'));
+  if (runsTasks) {
+    try {
+      variables.get('$window').runTasks();
+      line.push('ran');
+    } catch (error) {
+      line.push(error.name);
+    }
+  }
+  logged.push(line.join(' '));
+  if (fails) throw new Error(callback);
+};
+margen.setCallbackErrorHandler((error) => logged.push(`reported ${error.message}`));
+
+/** The function that makes the value a case writes: a `$variable`, a callback, a dictionary, a date, a list. */
+function valueMaker(variables) {
+  const value = (v) => {
+    if (Array.isArray(v)) return v.map(value);
+    if (v?.callback) return makeCallback(v, variables);
+    if (v?.date !== undefined) return new Date(v.date);
+    if (v?.dict) return Object.fromEntries(Object.entries(v.dict).map(([name, member]) => [name, value(member)]));
+    return typeof v === 'string' && v.startsWith('$') ? variables.get(v) : v;
+  };
+  return value;
+}
+
+/** Whether a result is the wanted one: the same object or number, or a list or date with the same content. */
+function same(result, wanted) {
+  if (Array.isArray(wanted)) return Array.isArray(result) && result.length === wanted.length && wanted.every((item, i) => same(result[i], item));
+  if (wanted instanceof Date) return result instanceof Date && result.getTime() === wanted.getTime();
+  return result === wanted;
+}
+
 function carryOut(step, variables) {
-  const value = (v) => (typeof v === 'string' && v.startsWith('$') ? variables.get(v) : v);
+  const value = valueMaker(variables);
   const [owner, member] = step.op.split('.');
   const args = (step.args ?? []).map(value);
   if (step.op === 'downcast') return margen[args[0]].downcast(variables.get(step.on));
+  if (member === 'new') return new margen[owner](...args);
   const object = step.on ? variables.get(step.on) : margen[owner];
   if (!(member in object)) throw new Error(`there is no ${step.op}`);
   if ('set' in step) {
@@ -38,12 +83,20 @@ function carryOut(step, variables) {
 }
 
 function runStep(step, variables) {
+  if (step.op === 'log') {
+    const lines = logged;
+    logged = [];
+    if (!Bun.deepEquals(lines, step.is)) throw new Error(`the callbacks wrote ${JSON.stringify(lines)}, expected ${JSON.stringify(step.is)}`);
+    return;
+  }
   if (step.throws) {
     try {
       carryOut(step, variables);
     } catch (error) {
-      if (!(error instanceof margen.DOMException)) throw error;
-      for (const [key, wanted] of Object.entries(step.throws)) {
+      // A RangeError or TypeError is JavaScript's own, as on the web, and has no code.
+      const own = error.constructor === RangeError || error.constructor === TypeError;
+      if (!own && !(error instanceof margen.DOMException)) throw error;
+      for (const [key, wanted] of Object.entries(own ? { name: step.throws.name } : step.throws)) {
         if (error[key] !== wanted) throw new Error(`the error's ${key} is ${error[key]}, expected ${wanted}`);
       }
       return;
@@ -52,8 +105,7 @@ function runStep(step, variables) {
   }
   const result = carryOut(step, variables);
   if ('is' in step) {
-    const wanted = typeof step.is === 'string' && step.is.startsWith('$') ? variables.get(step.is) : step.is;
-    if (result !== wanted) throw new Error(`got ${JSON.stringify(result)}, expected ${JSON.stringify(step.is)}`);
+    if (!same(result, valueMaker(variables)(step.is))) throw new Error(`got ${JSON.stringify(result)}, expected ${JSON.stringify(step.is)}`);
   }
   if (step.as) {
     if (result === null || result === undefined) throw new Error(`got ${result}, expected an object`);
@@ -65,13 +117,18 @@ function runCase(test) {
   const { html, baseURL, width, height, engines } = suite.window;
   const window = new margen.Window({ html, baseURL, width, height, engines: engines.map((name) => new margen[name]()) });
   const variables = new Map([['$window', window], ['$document', window.document]]);
-  test.steps.forEach((step, index) => {
-    try {
-      runStep(step, variables);
-    } catch (error) {
-      throw new Error(`step ${index + 1} ${step.op}: ${error.message}`);
-    }
-  });
+  logged = [];
+  try {
+    test.steps.forEach((step, index) => {
+      try {
+        runStep(step, variables);
+      } catch (error) {
+        throw new Error(`step ${index + 1} ${step.op}: ${error.message}`);
+      }
+    });
+  } finally {
+    variables.clear();
+  }
 }
 
 /** Collects garbage until `done()`, or until it is clear that nothing more goes. */

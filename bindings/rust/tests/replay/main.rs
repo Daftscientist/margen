@@ -19,7 +19,7 @@
 
 use std::any::Any;
 use std::cell::RefCell;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 use std::fmt::Write as _;
 use std::io::{BufRead, Write};
 
@@ -187,15 +187,6 @@ fn object_json<T: Clone + PartialEq + 'static>(address: usize, root: &T) -> Stri
     out
 }
 
-thread_local! {
-    /// The ids of the callbacks given to `MutationObserver::new` in this trace.
-    static MUTATION_CALLBACKS: RefCell<HashSet<i64>> = RefCell::new(HashSet::new());
-}
-
-fn keep_mutation_callback(id: i64) {
-    MUTATION_CALLBACKS.with(|c| c.borrow_mut().insert(id));
-}
-
 /// The callback with this id. It captures nothing but the id: `MutationObserver::new` takes only a `Send` closure.
 fn mutation_callback(id: i64, records: &[dom::MutationRecord], observer: &MutationObserver) {
     let list: Vec<String> = records.iter().map(|r| object_json(r.as_raw() as usize, r)).collect();
@@ -236,6 +227,12 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
                 .map_err(Answer::Exception)?;
             rp_put_obj(out, style.as_raw() as usize, &style);
         }
+        "match_media" => {
+            let query = rp_items(args)[0].as_str().expect("a query");
+            let list = WINDOW.with(|w| w.borrow().as_ref().expect("a window").match_media(query)).map_err(Answer::Exception)?;
+            let root: &dom::EventTarget = &list;
+            rp_put_obj(out, root.as_raw() as usize, root);
+        }
         "advance" => {
             let milliseconds = rp_num(rp_key(step, "ms").unwrap_or(&NULL));
             WINDOW.with(|w| w.borrow().as_ref().expect("a window").advance(milliseconds)).map_err(Answer::Exception)?;
@@ -258,23 +255,15 @@ fn run(step: &Json, out: &mut String) -> Result<(), Answer> {
             });
             rp_put_obj(out, filter.as_raw() as usize, &filter);
         }
-        "deliver" => {
-            // As the host's event loop: the engine queues the records and has no call to deliver them (see the C replayer).
-            let records: Vec<dom::MutationRecord> =
-                rp_items(rp_key(step, "records").unwrap_or(&NULL)).iter().map(rp_obj::<dom::MutationRecord>).collect();
-            let observer = rp_obj::<MutationObserver>(rp_key(step, "observer").unwrap_or(&NULL));
-            let id = rp_int(rp_key(step, "cb").unwrap_or(&NULL));
-            if MUTATION_CALLBACKS.with(|c| c.borrow().contains(&id)) {
-                mutation_callback(id, &records, &observer);
-            }
-            rp_put_raw(out, "null");
+        "run_tasks" => {
+            let ran = WINDOW.with(|w| w.borrow().as_ref().expect("a window").run_tasks()).map_err(Answer::Exception)?;
+            rp_put_raw(out, if ran { "true" } else { "false" });
         }
         "call" => {
             let name = rp_key(step, "fn").and_then(Json::as_str).unwrap_or("");
             if name == "margen_mutation_observer_new" {
                 let document = dom::Document::downcast(&rp_obj::<dom::EventTarget>(&rp_items(args)[0])).expect("a document");
                 let id = rp_int(rp_key(&rp_items(args)[1], "callback").unwrap_or(&NULL));
-                keep_mutation_callback(id);
                 let observer = MutationObserver::new(&document, move |records, observer| mutation_callback(id, records, observer))
                     .map_err(Answer::Exception)?;
                 rp_put_obj(out, observer.as_raw() as usize, &observer);

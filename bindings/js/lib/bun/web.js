@@ -84,6 +84,22 @@ const CHECK_VISIBILITY_OPTIONS = new rt.Dictionary(_c, "CheckVisibilityOptions",
   checkOpacity: { member: "check_opacity", convert: (x) => Boolean(x) },
   checkVisibilityCSS: { member: "check_visibility_css", convert: (x) => Boolean(x) },
 });
+const COMMAND_EVENT_INIT = new rt.Dictionary(_c, "CommandEventInit", "margen_command_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  source: { member: "source", convert: (x) => rt.optionalHandle(x, Element) },
+  command: { member: "command", convert: (x) => rt.str(x) },
+});
+const COMPOSITION_EVENT_INIT = new rt.Dictionary(_c, "CompositionEventInit", "margen_composition_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  detail: { member: "detail", convert: (x) => x | 0 },
+  data: { member: "data", convert: (x) => rt.str(x) },
+});
 const DOMCSS_CUSTOM_PROPERTY_DESCRIPTOR = new rt.Dictionary(_c, "DOMCSSCustomPropertyDescriptor", "margen_domcss_custom_property_descriptor", {
   name: { member: "name", convert: (x) => rt.str(x), required: true },
   syntax: { member: "syntax", convert: (x) => rt.str(x) },
@@ -161,6 +177,14 @@ const EVENT_INIT = new rt.Dictionary(_c, "EventInit", "margen_event_init", {
 const EVENT_LISTENER_OPTIONS = new rt.Dictionary(_c, "EventListenerOptions", "margen_event_listener_options", {
   capture: { member: "capture", convert: (x) => Boolean(x) },
 });
+const FOCUS_EVENT_INIT = new rt.Dictionary(_c, "FocusEventInit", "margen_focus_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  detail: { member: "detail", convert: (x) => x | 0 },
+  relatedTarget: { member: "related_target", convert: (x) => rt.optionalHandle(x, EventTarget) },
+});
 const FOCUS_OPTIONS = new rt.Dictionary(_c, "FocusOptions", "margen_focus_options", {
   preventScroll: { member: "prevent_scroll", convert: (x) => Boolean(x) },
   focusVisible: { member: "focus_visible", convert: (x) => Boolean(x) },
@@ -184,6 +208,28 @@ const GET_ROOT_NODE_OPTIONS = new rt.Dictionary(_c, "GetRootNodeOptions", "marge
 });
 const IMPORT_NODE_OPTIONS = new rt.Dictionary(_c, "ImportNodeOptions", "margen_import_node_options", {
   selfOnly: { member: "self_only", convert: (x) => Boolean(x) },
+});
+const KEYBOARD_EVENT_INIT = new rt.Dictionary(_c, "KeyboardEventInit", "margen_keyboard_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  detail: { member: "detail", convert: (x) => x | 0 },
+  ctrlKey: { member: "ctrl_key", convert: (x) => Boolean(x) },
+  shiftKey: { member: "shift_key", convert: (x) => Boolean(x) },
+  altKey: { member: "alt_key", convert: (x) => Boolean(x) },
+  metaKey: { member: "meta_key", convert: (x) => Boolean(x) },
+  modifierAltGraph: { member: "modifier_alt_graph", convert: (x) => Boolean(x) },
+  modifierCapsLock: { member: "modifier_caps_lock", convert: (x) => Boolean(x) },
+  key: { member: "key", convert: (x) => rt.str(x) },
+  code: { member: "code", convert: (x) => rt.str(x) },
+  location: { member: "location", convert: (x) => x >>> 0 },
+  repeat: { member: "repeat", convert: (x) => Boolean(x) },
+  isComposing: { member: "is_composing", convert: (x) => Boolean(x) },
+  keyIdentifier: { member: "key_identifier", convert: (x) => rt.str(x) },
+  charCode: { member: "char_code", convert: (x) => x >>> 0 },
+  keyCode: { member: "key_code", convert: (x) => x >>> 0 },
+  which: { member: "which", convert: (x) => x >>> 0 },
 });
 const KEYFRAME = new rt.Dictionary(_c, "Keyframe", "margen_keyframe", {
   offset: { member: "offset", convert: (x) => rt.optionalF64(x ?? undefined) },
@@ -224,6 +270,36 @@ const KEYFRAME_EFFECT_OPTIONS = new rt.Dictionary(_c, "KeyframeEffectOptions", "
 const KEYFRAME_PROPERTY = new rt.Dictionary(_c, "KeyframeProperty", "margen_keyframe_property", {
   name: { member: "name", convert: (x) => rt.str(x), required: true },
   value: { member: "value", convert: (x) => rt.str(x), required: true },
+});
+const MEDIA_QUERY_LIST_EVENT_INIT = new rt.Dictionary(_c, "MediaQueryListEventInit", "margen_media_query_list_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  media: { member: "media", convert: (x) => rt.str(x) },
+  matches: { member: "matches", convert: (x) => Boolean(x) },
+});
+const MOUSE_EVENT_INIT = new rt.Dictionary(_c, "MouseEventInit", "margen_mouse_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  detail: { member: "detail", convert: (x) => x | 0 },
+  ctrlKey: { member: "ctrl_key", convert: (x) => Boolean(x) },
+  shiftKey: { member: "shift_key", convert: (x) => Boolean(x) },
+  altKey: { member: "alt_key", convert: (x) => Boolean(x) },
+  metaKey: { member: "meta_key", convert: (x) => Boolean(x) },
+  modifierAltGraph: { member: "modifier_alt_graph", convert: (x) => Boolean(x) },
+  modifierCapsLock: { member: "modifier_caps_lock", convert: (x) => Boolean(x) },
+  screenX: { member: "screen_x", convert: (x) => Number(x) },
+  screenY: { member: "screen_y", convert: (x) => Number(x) },
+  clientX: { member: "client_x", convert: (x) => Number(x) },
+  clientY: { member: "client_y", convert: (x) => Number(x) },
+  button: { member: "button", convert: (x) => x << 16 >> 16 },
+  buttons: { member: "buttons", convert: (x) => x & 0xffff },
+  relatedTarget: { member: "related_target", convert: (x) => rt.optionalHandle(x, EventTarget) },
+  movementX: { member: "movement_x", convert: (x) => Number(x) },
+  movementY: { member: "movement_y", convert: (x) => Number(x) },
 });
 const MUTATION_OBSERVER_INIT = new rt.Dictionary(_c, "MutationObserverInit", "margen_mutation_observer_init", {
   childList: { member: "child_list", convert: (x) => Boolean(x) },
@@ -315,10 +391,45 @@ const TRANSITION_EVENT_INIT = new rt.Dictionary(_c, "TransitionEventInit", "marg
   elapsedTime: { member: "elapsed_time", convert: (x) => Number(x) },
   pseudoElement: { member: "pseudo_element", convert: (x) => rt.str(x) },
 });
+const UI_EVENT_INIT = new rt.Dictionary(_c, "UIEventInit", "margen_ui_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  detail: { member: "detail", convert: (x) => x | 0 },
+});
 const VIEW_TIMELINE_OPTIONS = new rt.Dictionary(_c, "ViewTimelineOptions", "margen_view_timeline_options", {
   subject: { member: "subject", convert: (x) => rt.handle(x, Element) },
   axis: { member: "axis", convert: (x) => SCROLL_AXIS.arg(x) },
   inset: { member: "inset", convert: (x) => STRING_OR_STRING_SEQUENCE.arg(x) },
+});
+const WHEEL_EVENT_INIT = new rt.Dictionary(_c, "WheelEventInit", "margen_wheel_event_init", {
+  bubbles: { member: "bubbles", convert: (x) => Boolean(x) },
+  cancelable: { member: "cancelable", convert: (x) => Boolean(x) },
+  composed: { member: "composed", convert: (x) => Boolean(x) },
+  trusted: { member: "trusted", convert: (x) => Boolean(x) },
+  detail: { member: "detail", convert: (x) => x | 0 },
+  ctrlKey: { member: "ctrl_key", convert: (x) => Boolean(x) },
+  shiftKey: { member: "shift_key", convert: (x) => Boolean(x) },
+  altKey: { member: "alt_key", convert: (x) => Boolean(x) },
+  metaKey: { member: "meta_key", convert: (x) => Boolean(x) },
+  modifierAltGraph: { member: "modifier_alt_graph", convert: (x) => Boolean(x) },
+  modifierCapsLock: { member: "modifier_caps_lock", convert: (x) => Boolean(x) },
+  screenX: { member: "screen_x", convert: (x) => Number(x) },
+  screenY: { member: "screen_y", convert: (x) => Number(x) },
+  clientX: { member: "client_x", convert: (x) => Number(x) },
+  clientY: { member: "client_y", convert: (x) => Number(x) },
+  button: { member: "button", convert: (x) => x << 16 >> 16 },
+  buttons: { member: "buttons", convert: (x) => x & 0xffff },
+  relatedTarget: { member: "related_target", convert: (x) => rt.optionalHandle(x, EventTarget) },
+  movementX: { member: "movement_x", convert: (x) => Number(x) },
+  movementY: { member: "movement_y", convert: (x) => Number(x) },
+  deltaX: { member: "delta_x", convert: (x) => Number(x) },
+  deltaY: { member: "delta_y", convert: (x) => Number(x) },
+  deltaZ: { member: "delta_z", convert: (x) => Number(x) },
+  deltaMode: { member: "delta_mode", convert: (x) => x >>> 0 },
+  wheelDeltaX: { member: "wheel_delta_x", convert: (x) => x | 0 },
+  wheelDeltaY: { member: "wheel_delta_y", convert: (x) => x | 0 },
 });
 
 // Unions: the JavaScript value's own type chooses the member.
@@ -342,6 +453,10 @@ const BOOL_OR_SCROLL_INTO_VIEW_OPTIONS = new rt.Union("boolean | ScrollIntoViewO
 const ELEMENT_OR_DOCUMENT = new rt.Union("Element | Document", "margen_element_or_document", [
   { kind: "interface", member: "element", class: () => Element, convert: (x) => rt.handle(x, Element) },
   { kind: "interface", member: "document", class: () => Document, convert: (x) => rt.handle(x, Document) },
+]);
+const ELEMENT_OR_HTML_COLLECTION = new rt.Union("Element | HTMLCollection", "margen_element_or_html_collection", [
+  { kind: "interface", member: "element", class: () => Element, convert: (x) => rt.handle(x, Element) },
+  { kind: "interface", member: "html_collection", class: () => HTMLCollection, convert: (x) => rt.handle(x, HTMLCollection) },
 ]);
 const ELEMENT_OR_TEXT = new rt.Union("Element | Text", "margen_element_or_text", [
   { kind: "interface", member: "element", class: () => Element, convert: (x) => rt.handle(x, Element) },
@@ -943,6 +1058,12 @@ class Event extends rt.Handle {
     return rt.wrap(_c.margen_event_current_target(rt.self(this)), EventTarget);
   }
 
+  /** `sequence<EventTarget> composedPath()` */
+  composedPath() {
+    rt.check(_c.margen_event_composed_path(rt.self(this), rt.out.address));
+    return rt.takeHandles(rt.out.array(), EventTarget, _c.margen_event_target_array_free);
+  }
+
   /** `attribute unsigned short eventPhase; (getter)` */
   get eventPhase() {
     return _c.margen_event_event_phase(rt.self(this));
@@ -1024,6 +1145,61 @@ class Event extends rt.Handle {
   }
 }
 rt.define(Event, _c, { c: "margen_event", constants: { NONE: 0, CAPTURING_PHASE: 1, AT_TARGET: 2, BUBBLING_PHASE: 3 } });
+
+class UIEvent extends Event {
+  /** `constructor(DOMString type, optional UIEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_ui_event_new(rt.str(type), UI_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), UIEvent, new.target);
+  }
+
+  /** `attribute long detail; (getter)` */
+  get detail() {
+    return _c.margen_ui_event_detail(rt.self(this));
+  }
+
+  /** `attribute long layerX; (getter)` */
+  get layerX() {
+    return _c.margen_ui_event_layer_x(rt.self(this));
+  }
+
+  /** `attribute long layerY; (getter)` */
+  get layerY() {
+    return _c.margen_ui_event_layer_y(rt.self(this));
+  }
+
+  /** `attribute double pageX; (getter)` */
+  get pageX() {
+    return _c.margen_ui_event_page_x(rt.self(this));
+  }
+
+  /** `attribute double pageY; (getter)` */
+  get pageY() {
+    return _c.margen_ui_event_page_y(rt.self(this));
+  }
+
+  /** `attribute unsigned long which; (getter)` */
+  get which() {
+    return _c.margen_ui_event_which(rt.self(this));
+  }
+}
+rt.define(UIEvent, _c, { c: "margen_ui_event", downcast: true });
+
+class CompositionEvent extends UIEvent {
+  /** `constructor(DOMString type, optional CompositionEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_composition_event_new(rt.str(type), COMPOSITION_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), CompositionEvent, new.target);
+  }
+
+  /** `attribute USVString data; (getter)` */
+  get data() {
+    return rt.text(_c.margen_composition_event_data(rt.self(this)));
+  }
+}
+rt.define(CompositionEvent, _c, { c: "margen_composition_event", downcast: true });
 
 class CustomEvent extends Event {
   constructor() {
@@ -2046,6 +2222,16 @@ class Element extends Node {
     rt.check(_c.margen_element_set_aria_active_descendant_element(rt.self(this), rt.optionalHandle(value, Element)));
   }
 
+  /** `attribute FrozenArray<Element>? ariaActionsElements; (getter)` */
+  get ariaActionsElements() {
+    rt.check(_c.margen_element_aria_actions_elements(rt.self(this), rt.out.address));
+    return rt.takeNullableList(rt.out.array(), (list) => rt.takeHandles(list, Element, _c.margen_element_array_free));
+  }
+
+  set ariaActionsElements(value) {
+    rt.check(_c.margen_element_set_aria_actions_elements(rt.self(this), rt.nullableList(value, () => rt.handles(value, Element))));
+  }
+
   /** `attribute DOMString? ariaAtomic; (getter)` */
   get ariaAtomic() {
     return _c.margen_element_aria_atomic(rt.self(this));
@@ -2136,6 +2322,15 @@ class Element extends Node {
     rt.check(_c.margen_element_set_aria_col_span(rt.self(this), rt.nullableStr(value)));
   }
 
+  /** `attribute FrozenArray<Element>? ariaControlsElements; (getter)` */
+  get ariaControlsElements() {
+    return rt.takeNullableList(_c.margen_element_aria_controls_elements(rt.self(this)), (list) => rt.takeHandles(list, Element, _c.margen_element_array_free));
+  }
+
+  set ariaControlsElements(value) {
+    rt.check(_c.margen_element_set_aria_controls_elements(rt.self(this), rt.nullableList(value, () => rt.handles(value, Element))));
+  }
+
   /** `attribute DOMString? ariaCurrent; (getter)` */
   get ariaCurrent() {
     return _c.margen_element_aria_current(rt.self(this));
@@ -2143,6 +2338,15 @@ class Element extends Node {
 
   set ariaCurrent(value) {
     rt.check(_c.margen_element_set_aria_current(rt.self(this), rt.nullableStr(value)));
+  }
+
+  /** `attribute FrozenArray<Element>? ariaDescribedByElements; (getter)` */
+  get ariaDescribedByElements() {
+    return rt.takeNullableList(_c.margen_element_aria_described_by_elements(rt.self(this)), (list) => rt.takeHandles(list, Element, _c.margen_element_array_free));
+  }
+
+  set ariaDescribedByElements(value) {
+    rt.check(_c.margen_element_set_aria_described_by_elements(rt.self(this), rt.nullableList(value, () => rt.handles(value, Element))));
   }
 
   /** `attribute DOMString? ariaDescription; (getter)` */
@@ -2154,6 +2358,15 @@ class Element extends Node {
     rt.check(_c.margen_element_set_aria_description(rt.self(this), rt.nullableStr(value)));
   }
 
+  /** `attribute FrozenArray<Element>? ariaDetailsElements; (getter)` */
+  get ariaDetailsElements() {
+    return rt.takeNullableList(_c.margen_element_aria_details_elements(rt.self(this)), (list) => rt.takeHandles(list, Element, _c.margen_element_array_free));
+  }
+
+  set ariaDetailsElements(value) {
+    rt.check(_c.margen_element_set_aria_details_elements(rt.self(this), rt.nullableList(value, () => rt.handles(value, Element))));
+  }
+
   /** `attribute DOMString? ariaDisabled; (getter)` */
   get ariaDisabled() {
     return _c.margen_element_aria_disabled(rt.self(this));
@@ -2163,6 +2376,15 @@ class Element extends Node {
     rt.check(_c.margen_element_set_aria_disabled(rt.self(this), rt.nullableStr(value)));
   }
 
+  /** `attribute FrozenArray<Element>? ariaErrorMessageElements; (getter)` */
+  get ariaErrorMessageElements() {
+    return rt.takeNullableList(_c.margen_element_aria_error_message_elements(rt.self(this)), (list) => rt.takeHandles(list, Element, _c.margen_element_array_free));
+  }
+
+  set ariaErrorMessageElements(value) {
+    rt.check(_c.margen_element_set_aria_error_message_elements(rt.self(this), rt.nullableList(value, () => rt.handles(value, Element))));
+  }
+
   /** `attribute DOMString? ariaExpanded; (getter)` */
   get ariaExpanded() {
     return _c.margen_element_aria_expanded(rt.self(this));
@@ -2170,6 +2392,15 @@ class Element extends Node {
 
   set ariaExpanded(value) {
     rt.check(_c.margen_element_set_aria_expanded(rt.self(this), rt.nullableStr(value)));
+  }
+
+  /** `attribute FrozenArray<Element>? ariaFlowToElements; (getter)` */
+  get ariaFlowToElements() {
+    return rt.takeNullableList(_c.margen_element_aria_flow_to_elements(rt.self(this)), (list) => rt.takeHandles(list, Element, _c.margen_element_array_free));
+  }
+
+  set ariaFlowToElements(value) {
+    rt.check(_c.margen_element_set_aria_flow_to_elements(rt.self(this), rt.nullableList(value, () => rt.handles(value, Element))));
   }
 
   /** `attribute DOMString? ariaHasPopup; (getter)` */
@@ -2215,6 +2446,15 @@ class Element extends Node {
 
   set ariaLabel(value) {
     rt.check(_c.margen_element_set_aria_label(rt.self(this), rt.nullableStr(value)));
+  }
+
+  /** `attribute FrozenArray<Element>? ariaLabelledByElements; (getter)` */
+  get ariaLabelledByElements() {
+    return rt.takeNullableList(_c.margen_element_aria_labelled_by_elements(rt.self(this)), (list) => rt.takeHandles(list, Element, _c.margen_element_array_free));
+  }
+
+  set ariaLabelledByElements(value) {
+    rt.check(_c.margen_element_set_aria_labelled_by_elements(rt.self(this), rt.nullableList(value, () => rt.handles(value, Element))));
   }
 
   /** `attribute DOMString? ariaLevel; (getter)` */
@@ -2269,6 +2509,15 @@ class Element extends Node {
 
   set ariaOrientation(value) {
     rt.check(_c.margen_element_set_aria_orientation(rt.self(this), rt.nullableStr(value)));
+  }
+
+  /** `attribute FrozenArray<Element>? ariaOwnsElements; (getter)` */
+  get ariaOwnsElements() {
+    return rt.takeNullableList(_c.margen_element_aria_owns_elements(rt.self(this)), (list) => rt.takeHandles(list, Element, _c.margen_element_array_free));
+  }
+
+  set ariaOwnsElements(value) {
+    rt.check(_c.margen_element_set_aria_owns_elements(rt.self(this), rt.nullableList(value, () => rt.handles(value, Element))));
   }
 
   /** `attribute DOMString? ariaPlaceholder; (getter)` */
@@ -2691,6 +2940,21 @@ class Element extends Node {
 }
 rt.define(Element, _c, { c: "margen_element", downcast: true });
 
+class FocusEvent extends UIEvent {
+  /** `constructor(DOMString type, optional FocusEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_focus_event_new(rt.str(type), FOCUS_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), FocusEvent, new.target);
+  }
+
+  /** `attribute EventTarget? relatedTarget; (getter)` */
+  get relatedTarget() {
+    return rt.wrap(_c.margen_focus_event_related_target(rt.self(this)), EventTarget);
+  }
+}
+rt.define(FocusEvent, _c, { c: "margen_focus_event", downcast: true });
+
 class HTMLCollection extends rt.Handle {
   constructor() {
     throw rt.illegalConstructor(new.target);
@@ -2716,6 +2980,200 @@ class HTMLCollection extends rt.Handle {
   }
 }
 rt.define(HTMLCollection, _c, { c: "margen_html_collection", list: true });
+
+class KeyboardEvent extends UIEvent {
+  /** `constructor(DOMString type, optional KeyboardEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_keyboard_event_new(rt.str(type), KEYBOARD_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), KeyboardEvent, new.target);
+  }
+
+  /** `attribute DOMString key; (getter)` */
+  get key() {
+    return rt.text(_c.margen_keyboard_event_key(rt.self(this)));
+  }
+
+  /** `attribute DOMString code; (getter)` */
+  get code() {
+    return rt.text(_c.margen_keyboard_event_code(rt.self(this)));
+  }
+
+  /** `attribute unsigned long location; (getter)` */
+  get location() {
+    return _c.margen_keyboard_event_location(rt.self(this));
+  }
+
+  /** `attribute boolean ctrlKey; (getter)` */
+  get ctrlKey() {
+    return _c.margen_keyboard_event_ctrl_key(rt.self(this));
+  }
+
+  /** `attribute boolean shiftKey; (getter)` */
+  get shiftKey() {
+    return _c.margen_keyboard_event_shift_key(rt.self(this));
+  }
+
+  /** `attribute boolean altKey; (getter)` */
+  get altKey() {
+    return _c.margen_keyboard_event_alt_key(rt.self(this));
+  }
+
+  /** `attribute boolean metaKey; (getter)` */
+  get metaKey() {
+    return _c.margen_keyboard_event_meta_key(rt.self(this));
+  }
+
+  /** `attribute boolean repeat; (getter)` */
+  get repeat() {
+    return _c.margen_keyboard_event_repeat(rt.self(this));
+  }
+
+  /** `attribute boolean isComposing; (getter)` */
+  get isComposing() {
+    return _c.margen_keyboard_event_is_composing(rt.self(this));
+  }
+
+  /** `boolean getModifierState(DOMString keyArg)` */
+  getModifierState(keyArg) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_keyboard_event_get_modifier_state(rt.self(this), rt.str(keyArg), rt.out.address));
+    return rt.out.bool();
+  }
+
+  /** `attribute DOMString keyIdentifier; (getter)` */
+  get keyIdentifier() {
+    return rt.text(_c.margen_keyboard_event_key_identifier(rt.self(this)));
+  }
+
+  /** `attribute unsigned long charCode; (getter)` */
+  get charCode() {
+    return _c.margen_keyboard_event_char_code(rt.self(this));
+  }
+
+  /** `attribute unsigned long keyCode; (getter)` */
+  get keyCode() {
+    return _c.margen_keyboard_event_key_code(rt.self(this));
+  }
+}
+rt.define(KeyboardEvent, _c, { c: "margen_keyboard_event", downcast: true, constants: { DOM_KEY_LOCATION_STANDARD: 0, DOM_KEY_LOCATION_LEFT: 1, DOM_KEY_LOCATION_RIGHT: 2, DOM_KEY_LOCATION_NUMPAD: 3 } });
+
+class MouseEvent extends UIEvent {
+  /** `constructor(DOMString type, optional MouseEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_mouse_event_new(rt.str(type), MOUSE_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), MouseEvent, new.target);
+  }
+
+  /** `attribute unrestricted double screenX; (getter)` */
+  get screenX() {
+    return _c.margen_mouse_event_screen_x(rt.self(this));
+  }
+
+  /** `attribute unrestricted double screenY; (getter)` */
+  get screenY() {
+    return _c.margen_mouse_event_screen_y(rt.self(this));
+  }
+
+  /** `attribute unrestricted double clientX; (getter)` */
+  get clientX() {
+    return _c.margen_mouse_event_client_x(rt.self(this));
+  }
+
+  /** `attribute unrestricted double clientY; (getter)` */
+  get clientY() {
+    return _c.margen_mouse_event_client_y(rt.self(this));
+  }
+
+  /** `attribute boolean ctrlKey; (getter)` */
+  get ctrlKey() {
+    return _c.margen_mouse_event_ctrl_key(rt.self(this));
+  }
+
+  /** `attribute boolean shiftKey; (getter)` */
+  get shiftKey() {
+    return _c.margen_mouse_event_shift_key(rt.self(this));
+  }
+
+  /** `attribute boolean altKey; (getter)` */
+  get altKey() {
+    return _c.margen_mouse_event_alt_key(rt.self(this));
+  }
+
+  /** `attribute boolean metaKey; (getter)` */
+  get metaKey() {
+    return _c.margen_mouse_event_meta_key(rt.self(this));
+  }
+
+  /** `attribute short button; (getter)` */
+  get button() {
+    return _c.margen_mouse_event_button(rt.self(this));
+  }
+
+  /** `attribute unsigned short buttons; (getter)` */
+  get buttons() {
+    return _c.margen_mouse_event_buttons(rt.self(this));
+  }
+
+  /** `attribute EventTarget? relatedTarget; (getter)` */
+  get relatedTarget() {
+    return rt.wrap(_c.margen_mouse_event_related_target(rt.self(this)), EventTarget);
+  }
+
+  /** `boolean getModifierState(DOMString keyArg)` */
+  getModifierState(keyArg) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_mouse_event_get_modifier_state(rt.self(this), rt.str(keyArg), rt.out.address));
+    return rt.out.bool();
+  }
+
+  /** `attribute double movementX; (getter)` */
+  get movementX() {
+    return _c.margen_mouse_event_movement_x(rt.self(this));
+  }
+
+  /** `attribute double movementY; (getter)` */
+  get movementY() {
+    return _c.margen_mouse_event_movement_y(rt.self(this));
+  }
+
+  /** `attribute double webkitForce; (getter)` */
+  get webkitForce() {
+    return _c.margen_mouse_event_webkit_force(rt.self(this));
+  }
+
+  /** `attribute unrestricted double offsetX; (getter)` */
+  get offsetX() {
+    return _c.margen_mouse_event_offset_x(rt.self(this));
+  }
+
+  /** `attribute unrestricted double offsetY; (getter)` */
+  get offsetY() {
+    return _c.margen_mouse_event_offset_y(rt.self(this));
+  }
+
+  /** `attribute unrestricted double x; (getter)` */
+  get x() {
+    return _c.margen_mouse_event_x(rt.self(this));
+  }
+
+  /** `attribute unrestricted double y; (getter)` */
+  get y() {
+    return _c.margen_mouse_event_y(rt.self(this));
+  }
+
+  /** `attribute Node? fromElement; (getter)` */
+  get fromElement() {
+    return rt.wrap(_c.margen_mouse_event_from_element(rt.self(this)), Node);
+  }
+
+  /** `attribute Node? toElement; (getter)` */
+  get toElement() {
+    return rt.wrap(_c.margen_mouse_event_to_element(rt.self(this)), Node);
+  }
+}
+rt.define(MouseEvent, _c, { c: "margen_mouse_event", downcast: true, constants: { WEBKIT_FORCE_AT_MOUSE_DOWN: 1, WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN: 2 } });
 
 class MutationObserver extends rt.Handle {
   /** `constructor(MutationCallback callback)` */
@@ -3225,6 +3683,18 @@ class StaticRange extends AbstractRange {
 }
 rt.define(StaticRange, _c, { c: "margen_static_range", downcast: true });
 
+class TextEvent extends UIEvent {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute DOMString data; (getter)` */
+  get data() {
+    return rt.text(_c.margen_text_event_data(rt.self(this)));
+  }
+}
+rt.define(TextEvent, _c, { c: "margen_text_event", downcast: true });
+
 class TreeWalker extends rt.Handle {
   constructor() {
     throw rt.illegalConstructor(new.target);
@@ -3293,6 +3763,56 @@ class TreeWalker extends rt.Handle {
 }
 rt.define(TreeWalker, _c, { c: "margen_tree_walker" });
 
+class WheelEvent extends MouseEvent {
+  /** `constructor(DOMString type, optional WheelEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_wheel_event_new(rt.str(type), WHEEL_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), WheelEvent, new.target);
+  }
+
+  /** `attribute double deltaX; (getter)` */
+  get deltaX() {
+    return _c.margen_wheel_event_delta_x(rt.self(this));
+  }
+
+  /** `attribute double deltaY; (getter)` */
+  get deltaY() {
+    return _c.margen_wheel_event_delta_y(rt.self(this));
+  }
+
+  /** `attribute double deltaZ; (getter)` */
+  get deltaZ() {
+    return _c.margen_wheel_event_delta_z(rt.self(this));
+  }
+
+  /** `attribute unsigned long deltaMode; (getter)` */
+  get deltaMode() {
+    return _c.margen_wheel_event_delta_mode(rt.self(this));
+  }
+
+  /** `attribute long wheelDeltaX; (getter)` */
+  get wheelDeltaX() {
+    return _c.margen_wheel_event_wheel_delta_x(rt.self(this));
+  }
+
+  /** `attribute long wheelDeltaY; (getter)` */
+  get wheelDeltaY() {
+    return _c.margen_wheel_event_wheel_delta_y(rt.self(this));
+  }
+
+  /** `attribute long wheelDelta; (getter)` */
+  get wheelDelta() {
+    return _c.margen_wheel_event_wheel_delta(rt.self(this));
+  }
+
+  /** `attribute boolean webkitDirectionInvertedFromDevice; (getter)` */
+  get webkitDirectionInvertedFromDevice() {
+    return _c.margen_wheel_event_webkit_direction_inverted_from_device(rt.self(this));
+  }
+}
+rt.define(WheelEvent, _c, { c: "margen_wheel_event", downcast: true, constants: { DOM_DELTA_PIXEL: 0, DOM_DELTA_LINE: 1, DOM_DELTA_PAGE: 2 } });
+
 class XMLDocument extends Document {
   constructor() {
     throw rt.illegalConstructor(new.target);
@@ -3301,8 +3821,21 @@ class XMLDocument extends Document {
 rt.define(XMLDocument, _c, { c: "margen_xml_document", downcast: true });
 
 class CommandEvent extends Event {
-  constructor() {
-    throw rt.illegalConstructor(new.target);
+  /** `constructor(DOMString type, optional CommandEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_command_event_new(rt.str(type), COMMAND_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), CommandEvent, new.target);
+  }
+
+  /** `attribute Element? source; (getter)` */
+  get source() {
+    return rt.wrap(_c.margen_command_event_source(rt.self(this)), Element);
+  }
+
+  /** `attribute DOMString command; (getter)` */
+  get command() {
+    return rt.text(_c.margen_command_event_command(rt.self(this)));
   }
 }
 rt.define(CommandEvent, _c, { c: "margen_command_event", downcast: true });
@@ -3353,6 +3886,20 @@ class FormData extends rt.Handle {
     rt.check(_c.margen_form_data_delete(rt.self(this), rt.str(name)));
   }
 
+  /** `USVString? get(USVString name)` */
+  get(name) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_form_data_get(rt.self(this), rt.str(name), rt.out.address));
+    return rt.out.string();
+  }
+
+  /** `sequence<USVString> getAll(USVString name)` */
+  getAll(name) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_form_data_get_all(rt.self(this), rt.str(name), rt.out.address));
+    return rt.takeStrings(rt.out.array());
+  }
+
   /** `boolean has(USVString name)` */
   has(name) {
     rt.need(arguments, 1);
@@ -3365,8 +3912,20 @@ class FormData extends rt.Handle {
     rt.need(arguments, 2);
     rt.check(_c.margen_form_data_set(rt.self(this), rt.str(name), rt.str(value)));
   }
+
+  /** `sequence<USVString> keys()` */
+  keys() {
+    rt.check(_c.margen_form_data_keys(rt.self(this), rt.out.address));
+    return rt.takeStrings(rt.out.array());
+  }
+
+  /** `sequence<USVString> values()` */
+  values() {
+    rt.check(_c.margen_form_data_values(rt.self(this), rt.out.address));
+    return rt.takeStrings(rt.out.array());
+  }
 }
-rt.define(FormData, _c, { c: "margen_form_data" });
+rt.define(FormData, _c, { c: "margen_form_data", pairs: true });
 
 class FormDataEvent extends Event {
   /** `constructor(DOMString type, FormDataEventInit eventInitDict)` */
@@ -4526,6 +5085,13 @@ class HTMLDocument extends Document {
   constructor() {
     throw rt.illegalConstructor(new.target);
   }
+
+  /** `(Element or HTMLCollection)? namedItem(DOMString name)` */
+  namedItem(name) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_html_document_named_item(rt.self(this), rt.str(name), rt.out.address));
+    return ELEMENT_OR_HTML_COLLECTION.take(rt.out.view());
+  }
 }
 rt.define(HTMLDocument, _c, { c: "margen_html_document", downcast: true });
 
@@ -5438,6 +6004,16 @@ class HTMLInputElement extends HTMLElement {
 
   set value(value) {
     rt.check(_c.margen_html_input_element_set_value(rt.self(this), rt.strOrEmpty(value)));
+  }
+
+  /** `attribute Date? valueAsDate; (getter)` */
+  get valueAsDate() {
+    rt.check(_c.margen_html_input_element_value_as_date(rt.self(this), rt.out.address));
+    return rt.dateOf(rt.out.optionalF64());
+  }
+
+  set valueAsDate(value) {
+    rt.check(_c.margen_html_input_element_set_value_as_date(rt.self(this), rt.optionalF64(rt.millisecondsOf(value) ?? undefined)));
   }
 
   /** `attribute unrestricted double valueAsNumber; (getter)` */
@@ -12411,6 +12987,59 @@ class MediaList extends rt.Handle {
 }
 rt.define(MediaList, _c, { c: "margen_media_list", list: true });
 
+class MediaQueryList extends EventTarget {
+  constructor() {
+    throw rt.illegalConstructor(new.target);
+  }
+
+  /** `attribute DOMString media; (getter)` */
+  get media() {
+    return rt.text(_c.margen_media_query_list_media(rt.self(this)));
+  }
+
+  /** `attribute boolean matches; (getter)` */
+  get matches() {
+    return _c.margen_media_query_list_matches(rt.self(this));
+  }
+
+  /** `undefined addListener(EventListener? listener)` */
+  addListener(listener) {
+    rt.need(arguments, 1);
+    EVENT_LISTENER.during(listener, (held) => {
+      rt.check(_c.margen_media_query_list_add_listener(rt.self(this), held));
+    });
+  }
+
+  /** `undefined removeListener(EventListener? listener)` */
+  removeListener(listener) {
+    rt.need(arguments, 1);
+    EVENT_LISTENER.during(listener, (held) => {
+      rt.check(_c.margen_media_query_list_remove_listener(rt.self(this), held));
+    });
+  }
+}
+rt.define(MediaQueryList, _c, { c: "margen_media_query_list", downcast: true });
+
+class MediaQueryListEvent extends Event {
+  /** `constructor(DOMString type, optional MediaQueryListEventInit eventInitDict = {})` */
+  constructor(type, eventInitDict) {
+    rt.need(arguments, 1);
+    rt.check(_c.margen_media_query_list_event_new(rt.str(type), MEDIA_QUERY_LIST_EVENT_INIT.arg(eventInitDict), rt.out.address));
+    return rt.construct(rt.out.ptr(), MediaQueryListEvent, new.target);
+  }
+
+  /** `attribute DOMString media; (getter)` */
+  get media() {
+    return rt.text(_c.margen_media_query_list_event_media(rt.self(this)));
+  }
+
+  /** `attribute boolean matches; (getter)` */
+  get matches() {
+    return _c.margen_media_query_list_event_matches(rt.self(this));
+  }
+}
+rt.define(MediaQueryListEvent, _c, { c: "margen_media_query_list_event", downcast: true });
+
 class StyleSheetList extends rt.Handle {
   constructor() {
     throw rt.illegalConstructor(new.target);
@@ -13712,6 +14341,7 @@ module.exports = {
   CharacterData,
   CommandEvent,
   Comment,
+  CompositionEvent,
   CustomEvent,
   DOMImplementation,
   DOMMatrix,
@@ -13731,6 +14361,7 @@ module.exports = {
   Element,
   Event,
   EventTarget,
+  FocusEvent,
   FormData,
   FormDataEvent,
   HTMLAnchorElement,
@@ -13796,8 +14427,12 @@ module.exports = {
   HTMLTitleElement,
   HTMLUListElement,
   HTMLUnknownElement,
+  KeyboardEvent,
   KeyframeEffect,
   MediaList,
+  MediaQueryList,
+  MediaQueryListEvent,
+  MouseEvent,
   MutationObserver,
   MutationRecord,
   NamedNodeMap,
@@ -13912,10 +14547,13 @@ module.exports = {
   StyleSheetList,
   SubmitEvent,
   Text,
+  TextEvent,
   ToggleEvent,
   TransitionEvent,
   TreeWalker,
+  UIEvent,
   ValidityState,
   ViewTimeline,
+  WheelEvent,
   XMLDocument,
 };

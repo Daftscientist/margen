@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import builtins
 from collections.abc import Callable, Iterable, Iterator, Sequence
+from datetime import datetime
 from typing import Final, Literal, TypedDict, overload
 
 from typing_extensions import Required, Self
@@ -90,6 +91,24 @@ class CheckVisibilityOptions(TypedDict, total=False):
     content_visibility_auto: bool
     check_opacity: bool
     check_visibility_css: bool
+
+class CommandEventInit(TypedDict, total=False):
+    """`dictionary CommandEventInit`: a dict with these keys. A key left out takes its default."""
+    bubbles: bool
+    cancelable: bool
+    composed: bool
+    trusted: bool
+    source: Element | None
+    command: str
+
+class CompositionEventInit(TypedDict, total=False):
+    """`dictionary CompositionEventInit`: a dict with these keys. A key left out takes its default."""
+    bubbles: bool
+    cancelable: bool
+    composed: bool
+    trusted: bool
+    detail: int
+    data: str
 
 class ComputedEffectTiming(TypedDict, total=False):
     """`dictionary ComputedEffectTiming`: a dict with these keys. A key left out takes its default."""
@@ -205,6 +224,15 @@ class EventListenerOptions(TypedDict, total=False):
     """`dictionary EventListenerOptions`: a dict with these keys. A key left out takes its default."""
     capture: bool
 
+class FocusEventInit(TypedDict, total=False):
+    """`dictionary FocusEventInit`: a dict with these keys. A key left out takes its default."""
+    bubbles: bool
+    cancelable: bool
+    composed: bool
+    trusted: bool
+    detail: int
+    related_target: EventTarget | None
+
 class FocusOptions(TypedDict, total=False):
     """`dictionary FocusOptions`: a dict with these keys. A key left out takes its default."""
     prevent_scroll: bool
@@ -234,6 +262,29 @@ class GetRootNodeOptions(TypedDict, total=False):
 class ImportNodeOptions(TypedDict, total=False):
     """`dictionary ImportNodeOptions`: a dict with these keys. A key left out takes its default."""
     self_only: bool
+
+class KeyboardEventInit(TypedDict, total=False):
+    """`dictionary KeyboardEventInit`: a dict with these keys. A key left out takes its default."""
+    bubbles: bool
+    cancelable: bool
+    composed: bool
+    trusted: bool
+    detail: int
+    ctrl_key: bool
+    shift_key: bool
+    alt_key: bool
+    meta_key: bool
+    modifier_alt_graph: bool
+    modifier_caps_lock: bool
+    key: str
+    code: str
+    location: int
+    repeat: bool
+    is_composing: bool
+    key_identifier: str
+    char_code: int
+    key_code: int
+    which: int
 
 class KeyframeAnimationOptions(TypedDict, total=False):
     """`dictionary KeyframeAnimationOptions`: a dict with these keys. A key left out takes its default."""
@@ -266,6 +317,38 @@ class KeyframeEffectOptions(TypedDict, total=False):
     iteration_composite: IterationCompositeOperation
     composite: CompositeOperation
     pseudo_element: str | None
+
+class MediaQueryListEventInit(TypedDict, total=False):
+    """`dictionary MediaQueryListEventInit`: a dict with these keys. A key left out takes its default."""
+    bubbles: bool
+    cancelable: bool
+    composed: bool
+    trusted: bool
+    media: str
+    matches: bool
+
+class MouseEventInit(TypedDict, total=False):
+    """`dictionary MouseEventInit`: a dict with these keys. A key left out takes its default."""
+    bubbles: bool
+    cancelable: bool
+    composed: bool
+    trusted: bool
+    detail: int
+    ctrl_key: bool
+    shift_key: bool
+    alt_key: bool
+    meta_key: bool
+    modifier_alt_graph: bool
+    modifier_caps_lock: bool
+    screen_x: float
+    screen_y: float
+    client_x: float
+    client_y: float
+    button: int
+    buttons: int
+    related_target: EventTarget | None
+    movement_x: float
+    movement_y: float
 
 class MutationObserverInit(TypedDict, total=False):
     """`dictionary MutationObserverInit`: a dict with these keys. A key left out takes its default."""
@@ -372,11 +455,48 @@ class TransitionEventInit(TypedDict, total=False):
     elapsed_time: float
     pseudo_element: str
 
+class UIEventInit(TypedDict, total=False):
+    """`dictionary UIEventInit`: a dict with these keys. A key left out takes its default."""
+    bubbles: bool
+    cancelable: bool
+    composed: bool
+    trusted: bool
+    detail: int
+
 class ViewTimelineOptions(TypedDict, total=False):
     """`dictionary ViewTimelineOptions`: a dict with these keys. A key left out takes its default."""
     subject: Element
     axis: ScrollAxis
     inset: str | Sequence[str]
+
+class WheelEventInit(TypedDict, total=False):
+    """`dictionary WheelEventInit`: a dict with these keys. A key left out takes its default."""
+    bubbles: bool
+    cancelable: bool
+    composed: bool
+    trusted: bool
+    detail: int
+    ctrl_key: bool
+    shift_key: bool
+    alt_key: bool
+    meta_key: bool
+    modifier_alt_graph: bool
+    modifier_caps_lock: bool
+    screen_x: float
+    screen_y: float
+    client_x: float
+    client_y: float
+    button: int
+    buttons: int
+    related_target: EventTarget | None
+    movement_x: float
+    movement_y: float
+    delta_x: float
+    delta_y: float
+    delta_z: float
+    delta_mode: int
+    wheel_delta_x: int
+    wheel_delta_y: int
 
 class AbortController:
     """`AbortController`"""
@@ -669,6 +789,9 @@ class Event:
     @property
     def current_target(self) -> EventTarget | None:
         """`attribute EventTarget? currentTarget; (getter)`"""
+    def composed_path(self) -> builtins.list[EventTarget]:
+        """`sequence<EventTarget> composedPath()`"""
+    async def composed_path_async(self) -> builtins.list[EventTarget]: ...
     @property
     def event_phase(self) -> int:
         """`attribute unsigned short eventPhase; (getter)`"""
@@ -715,6 +838,43 @@ class Event:
         """`attribute boolean returnValue; (getter)`"""
     @return_value.setter
     def return_value(self, value: bool) -> None: ...
+
+class UIEvent(Event):
+    """`UIEvent`"""
+    @classmethod
+    def downcast(cls, object: Event) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0) -> None:
+        """`constructor(DOMString type, optional UIEventInit eventInitDict = {})`"""
+    @property
+    def detail(self) -> int:
+        """`attribute long detail; (getter)`"""
+    @property
+    def layer_x(self) -> int:
+        """`attribute long layerX; (getter)`"""
+    @property
+    def layer_y(self) -> int:
+        """`attribute long layerY; (getter)`"""
+    @property
+    def page_x(self) -> float:
+        """`attribute double pageX; (getter)`"""
+    @property
+    def page_y(self) -> float:
+        """`attribute double pageY; (getter)`"""
+    @property
+    def which(self) -> int:
+        """`attribute unsigned long which; (getter)`"""
+
+class CompositionEvent(UIEvent):
+    """`CompositionEvent`"""
+    @classmethod
+    def downcast(cls, object: Event) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, data: str = "") -> None:
+        """`constructor(DOMString type, optional CompositionEventInit eventInitDict = {})`"""
+    @property
+    def data(self) -> str:
+        """`attribute USVString data; (getter)`"""
 
 class CustomEvent(Event):
     """`CustomEvent`"""
@@ -1270,6 +1430,11 @@ class Element(Node):
     @aria_active_descendant_element.setter
     def aria_active_descendant_element(self, value: Element | None) -> None: ...
     @property
+    def aria_actions_elements(self) -> builtins.list[Element] | None:
+        """`attribute FrozenArray<Element>? ariaActionsElements; (getter)`"""
+    @aria_actions_elements.setter
+    def aria_actions_elements(self, value: Sequence[Element] | None) -> None: ...
+    @property
     def aria_atomic(self) -> str | None:
         """`attribute DOMString? ariaAtomic; (getter)`"""
     @aria_atomic.setter
@@ -1320,25 +1485,50 @@ class Element(Node):
     @aria_col_span.setter
     def aria_col_span(self, value: str | None) -> None: ...
     @property
+    def aria_controls_elements(self) -> builtins.list[Element] | None:
+        """`attribute FrozenArray<Element>? ariaControlsElements; (getter)`"""
+    @aria_controls_elements.setter
+    def aria_controls_elements(self, value: Sequence[Element] | None) -> None: ...
+    @property
     def aria_current(self) -> str | None:
         """`attribute DOMString? ariaCurrent; (getter)`"""
     @aria_current.setter
     def aria_current(self, value: str | None) -> None: ...
+    @property
+    def aria_described_by_elements(self) -> builtins.list[Element] | None:
+        """`attribute FrozenArray<Element>? ariaDescribedByElements; (getter)`"""
+    @aria_described_by_elements.setter
+    def aria_described_by_elements(self, value: Sequence[Element] | None) -> None: ...
     @property
     def aria_description(self) -> str | None:
         """`attribute DOMString? ariaDescription; (getter)`"""
     @aria_description.setter
     def aria_description(self, value: str | None) -> None: ...
     @property
+    def aria_details_elements(self) -> builtins.list[Element] | None:
+        """`attribute FrozenArray<Element>? ariaDetailsElements; (getter)`"""
+    @aria_details_elements.setter
+    def aria_details_elements(self, value: Sequence[Element] | None) -> None: ...
+    @property
     def aria_disabled(self) -> str | None:
         """`attribute DOMString? ariaDisabled; (getter)`"""
     @aria_disabled.setter
     def aria_disabled(self, value: str | None) -> None: ...
     @property
+    def aria_error_message_elements(self) -> builtins.list[Element] | None:
+        """`attribute FrozenArray<Element>? ariaErrorMessageElements; (getter)`"""
+    @aria_error_message_elements.setter
+    def aria_error_message_elements(self, value: Sequence[Element] | None) -> None: ...
+    @property
     def aria_expanded(self) -> str | None:
         """`attribute DOMString? ariaExpanded; (getter)`"""
     @aria_expanded.setter
     def aria_expanded(self, value: str | None) -> None: ...
+    @property
+    def aria_flow_to_elements(self) -> builtins.list[Element] | None:
+        """`attribute FrozenArray<Element>? ariaFlowToElements; (getter)`"""
+    @aria_flow_to_elements.setter
+    def aria_flow_to_elements(self, value: Sequence[Element] | None) -> None: ...
     @property
     def aria_has_popup(self) -> str | None:
         """`attribute DOMString? ariaHasPopup; (getter)`"""
@@ -1364,6 +1554,11 @@ class Element(Node):
         """`attribute DOMString? ariaLabel; (getter)`"""
     @aria_label.setter
     def aria_label(self, value: str | None) -> None: ...
+    @property
+    def aria_labelled_by_elements(self) -> builtins.list[Element] | None:
+        """`attribute FrozenArray<Element>? ariaLabelledByElements; (getter)`"""
+    @aria_labelled_by_elements.setter
+    def aria_labelled_by_elements(self, value: Sequence[Element] | None) -> None: ...
     @property
     def aria_level(self) -> str | None:
         """`attribute DOMString? ariaLevel; (getter)`"""
@@ -1394,6 +1589,11 @@ class Element(Node):
         """`attribute DOMString? ariaOrientation; (getter)`"""
     @aria_orientation.setter
     def aria_orientation(self, value: str | None) -> None: ...
+    @property
+    def aria_owns_elements(self) -> builtins.list[Element] | None:
+        """`attribute FrozenArray<Element>? ariaOwnsElements; (getter)`"""
+    @aria_owns_elements.setter
+    def aria_owns_elements(self, value: Sequence[Element] | None) -> None: ...
     @property
     def aria_placeholder(self) -> str | None:
         """`attribute DOMString? ariaPlaceholder; (getter)`"""
@@ -1637,6 +1837,17 @@ class Element(Node):
         """`undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true)`"""
     async def scroll_into_view_if_needed_async(self, center_if_needed: bool = True) -> None: ...
 
+class FocusEvent(UIEvent):
+    """`FocusEvent`"""
+    @classmethod
+    def downcast(cls, object: Event) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, related_target: EventTarget | None = None) -> None:
+        """`constructor(DOMString type, optional FocusEventInit eventInitDict = {})`"""
+    @property
+    def related_target(self) -> EventTarget | None:
+        """`attribute EventTarget? relatedTarget; (getter)`"""
+
 class HTMLCollection:
     """`HTMLCollection`"""
     @property
@@ -1654,6 +1865,130 @@ class HTMLCollection:
     @overload
     def __getitem__(self, position: slice) -> builtins.list[Element]: ...
     def __iter__(self) -> Iterator[Element]: ...
+
+class KeyboardEvent(UIEvent):
+    """`KeyboardEvent`"""
+    DOM_KEY_LOCATION_STANDARD: Final = 0
+    DOM_KEY_LOCATION_LEFT: Final = 1
+    DOM_KEY_LOCATION_RIGHT: Final = 2
+    DOM_KEY_LOCATION_NUMPAD: Final = 3
+    @classmethod
+    def downcast(cls, object: Event) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, key: str = "", code: str = "", location: int = 0, repeat: bool = False, is_composing: bool = False, key_identifier: str = "", char_code: int = 0, key_code: int = 0, which: int = 0) -> None:
+        """`constructor(DOMString type, optional KeyboardEventInit eventInitDict = {})`"""
+    @property
+    def key(self) -> str:
+        """`attribute DOMString key; (getter)`"""
+    @property
+    def code(self) -> str:
+        """`attribute DOMString code; (getter)`"""
+    @property
+    def location(self) -> int:
+        """`attribute unsigned long location; (getter)`"""
+    @property
+    def ctrl_key(self) -> bool:
+        """`attribute boolean ctrlKey; (getter)`"""
+    @property
+    def shift_key(self) -> bool:
+        """`attribute boolean shiftKey; (getter)`"""
+    @property
+    def alt_key(self) -> bool:
+        """`attribute boolean altKey; (getter)`"""
+    @property
+    def meta_key(self) -> bool:
+        """`attribute boolean metaKey; (getter)`"""
+    @property
+    def repeat(self) -> bool:
+        """`attribute boolean repeat; (getter)`"""
+    @property
+    def is_composing(self) -> bool:
+        """`attribute boolean isComposing; (getter)`"""
+    def get_modifier_state(self, key_arg: str) -> bool:
+        """`boolean getModifierState(DOMString keyArg)`"""
+    async def get_modifier_state_async(self, key_arg: str) -> bool: ...
+    @property
+    def key_identifier(self) -> str:
+        """`attribute DOMString keyIdentifier; (getter)`"""
+    @property
+    def char_code(self) -> int:
+        """`attribute unsigned long charCode; (getter)`"""
+    @property
+    def key_code(self) -> int:
+        """`attribute unsigned long keyCode; (getter)`"""
+
+class MouseEvent(UIEvent):
+    """`MouseEvent`"""
+    WEBKIT_FORCE_AT_MOUSE_DOWN: Final = 1
+    WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN: Final = 2
+    @classmethod
+    def downcast(cls, object: Event) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, screen_x: float = 0, screen_y: float = 0, client_x: float = 0, client_y: float = 0, button: int = 0, buttons: int = 0, related_target: EventTarget | None = None, movement_x: float = 0, movement_y: float = 0) -> None:
+        """`constructor(DOMString type, optional MouseEventInit eventInitDict = {})`"""
+    @property
+    def screen_x(self) -> float:
+        """`attribute unrestricted double screenX; (getter)`"""
+    @property
+    def screen_y(self) -> float:
+        """`attribute unrestricted double screenY; (getter)`"""
+    @property
+    def client_x(self) -> float:
+        """`attribute unrestricted double clientX; (getter)`"""
+    @property
+    def client_y(self) -> float:
+        """`attribute unrestricted double clientY; (getter)`"""
+    @property
+    def ctrl_key(self) -> bool:
+        """`attribute boolean ctrlKey; (getter)`"""
+    @property
+    def shift_key(self) -> bool:
+        """`attribute boolean shiftKey; (getter)`"""
+    @property
+    def alt_key(self) -> bool:
+        """`attribute boolean altKey; (getter)`"""
+    @property
+    def meta_key(self) -> bool:
+        """`attribute boolean metaKey; (getter)`"""
+    @property
+    def button(self) -> int:
+        """`attribute short button; (getter)`"""
+    @property
+    def buttons(self) -> int:
+        """`attribute unsigned short buttons; (getter)`"""
+    @property
+    def related_target(self) -> EventTarget | None:
+        """`attribute EventTarget? relatedTarget; (getter)`"""
+    def get_modifier_state(self, key_arg: str) -> bool:
+        """`boolean getModifierState(DOMString keyArg)`"""
+    async def get_modifier_state_async(self, key_arg: str) -> bool: ...
+    @property
+    def movement_x(self) -> float:
+        """`attribute double movementX; (getter)`"""
+    @property
+    def movement_y(self) -> float:
+        """`attribute double movementY; (getter)`"""
+    @property
+    def webkit_force(self) -> float:
+        """`attribute double webkitForce; (getter)`"""
+    @property
+    def offset_x(self) -> float:
+        """`attribute unrestricted double offsetX; (getter)`"""
+    @property
+    def offset_y(self) -> float:
+        """`attribute unrestricted double offsetY; (getter)`"""
+    @property
+    def x(self) -> float:
+        """`attribute unrestricted double x; (getter)`"""
+    @property
+    def y(self) -> float:
+        """`attribute unrestricted double y; (getter)`"""
+    @property
+    def from_element(self) -> Node | None:
+        """`attribute Node? fromElement; (getter)`"""
+    @property
+    def to_element(self) -> Node | None:
+        """`attribute Node? toElement; (getter)`"""
 
 class MutationObserver:
     """`MutationObserver`"""
@@ -1961,6 +2296,15 @@ class StaticRange(AbstractRange):
     def __init__(self, *, start_container: Node, start_offset: int, end_container: Node, end_offset: int) -> None:
         """`constructor(StaticRangeInit init)`"""
 
+class TextEvent(UIEvent):
+    """`TextEvent`"""
+    @classmethod
+    def downcast(cls, object: Event) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def data(self) -> str:
+        """`attribute DOMString data; (getter)`"""
+
 class TreeWalker:
     """`TreeWalker`"""
     @property
@@ -1996,6 +2340,41 @@ class TreeWalker:
         """`Node? nextNode()`"""
     async def next_node_async(self) -> Node | None: ...
 
+class WheelEvent(MouseEvent):
+    """`WheelEvent`"""
+    DOM_DELTA_PIXEL: Final = 0
+    DOM_DELTA_LINE: Final = 1
+    DOM_DELTA_PAGE: Final = 2
+    @classmethod
+    def downcast(cls, object: Event) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, screen_x: float = 0, screen_y: float = 0, client_x: float = 0, client_y: float = 0, button: int = 0, buttons: int = 0, related_target: EventTarget | None = None, movement_x: float = 0, movement_y: float = 0, delta_x: float = 0, delta_y: float = 0, delta_z: float = 0, delta_mode: int = 0, wheel_delta_x: int = 0, wheel_delta_y: int = 0) -> None:
+        """`constructor(DOMString type, optional WheelEventInit eventInitDict = {})`"""
+    @property
+    def delta_x(self) -> float:
+        """`attribute double deltaX; (getter)`"""
+    @property
+    def delta_y(self) -> float:
+        """`attribute double deltaY; (getter)`"""
+    @property
+    def delta_z(self) -> float:
+        """`attribute double deltaZ; (getter)`"""
+    @property
+    def delta_mode(self) -> int:
+        """`attribute unsigned long deltaMode; (getter)`"""
+    @property
+    def wheel_delta_x(self) -> int:
+        """`attribute long wheelDeltaX; (getter)`"""
+    @property
+    def wheel_delta_y(self) -> int:
+        """`attribute long wheelDeltaY; (getter)`"""
+    @property
+    def wheel_delta(self) -> int:
+        """`attribute long wheelDelta; (getter)`"""
+    @property
+    def webkit_direction_inverted_from_device(self) -> bool:
+        """`attribute boolean webkitDirectionInvertedFromDevice; (getter)`"""
+
 class XMLDocument(Document):
     """`XMLDocument`"""
     @classmethod
@@ -2007,6 +2386,14 @@ class CommandEvent(Event):
     @classmethod
     def downcast(cls, object: Event) -> Self | None:
         """`object` as this interface, or None if it is not one."""
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, source: Element | None = None, command: str = "") -> None:
+        """`constructor(DOMString type, optional CommandEventInit eventInitDict = {})`"""
+    @property
+    def source(self) -> Element | None:
+        """`attribute Element? source; (getter)`"""
+    @property
+    def command(self) -> str:
+        """`attribute DOMString command; (getter)`"""
 
 class DOMStringMap:
     """`DOMStringMap`"""
@@ -2033,12 +2420,28 @@ class FormData:
     def delete(self, name: str) -> None:
         """`undefined delete(USVString name)`"""
     async def delete_async(self, name: str) -> None: ...
+    def get(self, name: str) -> str | None:
+        """`USVString? get(USVString name)`"""
+    async def get_async(self, name: str) -> str | None: ...
+    def get_all(self, name: str) -> builtins.list[str]:
+        """`sequence<USVString> getAll(USVString name)`"""
+    async def get_all_async(self, name: str) -> builtins.list[str]: ...
     def has(self, name: str) -> bool:
         """`boolean has(USVString name)`"""
     async def has_async(self, name: str) -> bool: ...
     def set(self, name: str, value: str) -> None:
         """`undefined set(USVString name, USVString value)`"""
     async def set_async(self, name: str, value: str) -> None: ...
+    def keys(self) -> builtins.list[str]:
+        """`sequence<USVString> keys()`"""
+    async def keys_async(self) -> builtins.list[str]: ...
+    def values(self) -> builtins.list[str]:
+        """`sequence<USVString> values()`"""
+    async def values_async(self) -> builtins.list[str]: ...
+    def entries(self) -> builtins.list[tuple[str, str]]:
+        """The entries: a name and its value each."""
+    async def entries_async(self) -> builtins.list[tuple[str, str]]: ...
+    def __iter__(self) -> Iterator[tuple[str, str]]: ...
 
 class FormDataEvent(Event):
     """`FormDataEvent`"""
@@ -2709,6 +3112,9 @@ class HTMLDocument(Document):
     @classmethod
     def downcast(cls, object: EventTarget) -> Self | None:
         """`object` as this interface, or None if it is not one."""
+    def named_item(self, name: str) -> Element | HTMLCollection | None:
+        """`(Element or HTMLCollection)? namedItem(DOMString name)`"""
+    async def named_item_async(self, name: str) -> Element | HTMLCollection | None: ...
 
 class HTMLFieldSetElement(HTMLElement):
     """`HTMLFieldSetElement`"""
@@ -3239,6 +3645,11 @@ class HTMLInputElement(HTMLElement):
         """`attribute DOMString value; (getter)`"""
     @value.setter
     def value(self, value: str | None) -> None: ...
+    @property
+    def value_as_date(self) -> datetime | None:
+        """`attribute Date? valueAsDate; (getter)`"""
+    @value_as_date.setter
+    def value_as_date(self, value: datetime | None) -> None: ...
     @property
     def value_as_number(self) -> float:
         """`attribute unrestricted double valueAsNumber; (getter)`"""
@@ -7622,6 +8033,38 @@ class MediaList:
     @overload
     def __getitem__(self, position: slice) -> builtins.list[str]: ...
     def __iter__(self) -> Iterator[str]: ...
+
+class MediaQueryList(EventTarget):
+    """`MediaQueryList`"""
+    @classmethod
+    def downcast(cls, object: EventTarget) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    @property
+    def media(self) -> str:
+        """`attribute DOMString media; (getter)`"""
+    @property
+    def matches(self) -> bool:
+        """`attribute boolean matches; (getter)`"""
+    def add_listener(self, listener: EventListener | None) -> None:
+        """`undefined addListener(EventListener? listener)`"""
+    async def add_listener_async(self, listener: EventListener | None) -> None: ...
+    def remove_listener(self, listener: EventListener | None) -> None:
+        """`undefined removeListener(EventListener? listener)`"""
+    async def remove_listener_async(self, listener: EventListener | None) -> None: ...
+
+class MediaQueryListEvent(Event):
+    """`MediaQueryListEvent`"""
+    @classmethod
+    def downcast(cls, object: Event) -> Self | None:
+        """`object` as this interface, or None if it is not one."""
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, media: str = "", matches: bool = False) -> None:
+        """`constructor(DOMString type, optional MediaQueryListEventInit eventInitDict = {})`"""
+    @property
+    def media(self) -> str:
+        """`attribute DOMString media; (getter)`"""
+    @property
+    def matches(self) -> bool:
+        """`attribute boolean matches; (getter)`"""
 
 class StyleSheetList:
     """`StyleSheetList`"""

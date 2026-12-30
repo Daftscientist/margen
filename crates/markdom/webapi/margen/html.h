@@ -89,6 +89,7 @@ typedef struct margen_toggle_event margen_toggle_event;
 typedef struct margen_validity_state margen_validity_state;
 
 typedef struct margen_assigned_nodes_options margen_assigned_nodes_options;
+typedef struct margen_command_event_init margen_command_event_init;
 typedef struct margen_focus_options margen_focus_options;
 typedef struct margen_form_data_event_init margen_form_data_event_init;
 typedef struct margen_get_html_options margen_get_html_options;
@@ -166,6 +167,19 @@ struct margen_assigned_nodes_options {
 };
 /* Sets struct_size and every member to its default. */
 MARGEN_API void margen_assigned_nodes_options_default(margen_assigned_nodes_options* out);
+
+/* dictionary CommandEventInit (section 5). Initialise with margen_command_event_init_default. */
+struct margen_command_event_init {
+    size_t struct_size; /* sizeof(margen_command_event_init) */
+    bool bubbles; /* default: false */
+    bool cancelable; /* default: false */
+    bool composed; /* default: false */
+    bool trusted; /* default: false */
+    margen_element* source; /* default: null */
+    margen_str command; /* default: "" */
+};
+/* Sets struct_size and every member to its default. */
+MARGEN_API void margen_command_event_init_default(margen_command_event_init* out);
 
 /* dictionary FocusOptions (section 5). Initialise with margen_focus_options_default. */
 struct margen_focus_options {
@@ -1056,6 +1070,20 @@ MARGEN_API margen_validity_state* margen_validity_state_retain(margen_validity_s
 /* Releases self on the document thread, from any thread: queued until margen_drain_release_queue(). */
 MARGEN_API void margen_validity_state_release_later(margen_validity_state* self);
 
+/* ---- CommandEvent ---- */
+
+/* CommandEvent.constructor(DOMString type, optional CommandEventInit eventInitDict = {});
+ */
+MARGEN_API margen_status margen_command_event_new(margen_str type, const margen_command_event_init* event_init_dict /* optional */, margen_command_event** result);
+
+/* CommandEvent.attribute Element? source; (getter)
+ */
+MARGEN_API margen_element* margen_command_event_source(margen_command_event* self);
+
+/* CommandEvent.attribute DOMString command; (getter)
+ */
+MARGEN_API margen_string margen_command_event_command(margen_command_event* self);
+
 /* ---- DOMImplementation ---- */
 
 /* DOMImplementation.HTMLDocument createHTMLDocument(optional DOMString title);
@@ -1277,6 +1305,14 @@ MARGEN_API margen_status margen_form_data_append(margen_form_data* self, margen_
  */
 MARGEN_API margen_status margen_form_data_delete(margen_form_data* self, margen_str name);
 
+/* FormData.USVString? get(USVString name);
+ */
+MARGEN_API margen_status margen_form_data_get(margen_form_data* self, margen_str name, margen_string* result);
+
+/* FormData.sequence<USVString> getAll(USVString name);
+ */
+MARGEN_API margen_status margen_form_data_get_all(margen_form_data* self, margen_str name, margen_string_array* result);
+
 /* FormData.boolean has(USVString name);
  */
 MARGEN_API margen_status margen_form_data_has(margen_form_data* self, margen_str name, bool* result);
@@ -1284,6 +1320,14 @@ MARGEN_API margen_status margen_form_data_has(margen_form_data* self, margen_str
 /* FormData.undefined set(USVString name, USVString value);
  */
 MARGEN_API margen_status margen_form_data_set(margen_form_data* self, margen_str name, margen_str value);
+
+/* FormData.sequence<USVString> keys();
+ */
+MARGEN_API margen_status margen_form_data_keys(margen_form_data* self, margen_string_array* result);
+
+/* FormData.sequence<USVString> values();
+ */
+MARGEN_API margen_status margen_form_data_values(margen_form_data* self, margen_string_array* result);
 
 /* ---- FormDataEvent ---- */
 
@@ -1975,6 +2019,12 @@ MARGEN_API margen_string margen_html_div_element_align(margen_html_div_element* 
 /* HTMLDivElement.attribute DOMString align; (setter)
  */
 MARGEN_API margen_status margen_html_div_element_set_align(margen_html_div_element* self, margen_str value);
+
+/* ---- HTMLDocument ---- */
+
+/* HTMLDocument.(Element or HTMLCollection)? namedItem(DOMString name);
+ */
+MARGEN_API margen_status margen_html_document_named_item(margen_html_document* self, margen_str name, margen_element_or_html_collection_result* result);
 
 /* ---- HTMLElement ---- */
 
@@ -2952,6 +3002,14 @@ MARGEN_API margen_string margen_html_input_element_value(margen_html_input_eleme
 /* HTMLInputElement.attribute DOMString value; (setter)
  */
 MARGEN_API margen_status margen_html_input_element_set_value(margen_html_input_element* self, margen_str value);
+
+/* HTMLInputElement.attribute Date? valueAsDate; (getter)
+ */
+MARGEN_API margen_status margen_html_input_element_value_as_date(margen_html_input_element* self, margen_optional_f64* result);
+
+/* HTMLInputElement.attribute Date? valueAsDate; (setter)
+ */
+MARGEN_API margen_status margen_html_input_element_set_value_as_date(margen_html_input_element* self, margen_optional_f64 value);
 
 /* HTMLInputElement.attribute unrestricted double valueAsNumber; (getter)
  */

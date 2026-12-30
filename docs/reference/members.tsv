@@ -235,7 +235,7 @@ DOMStringMap.namedItem	Reads a `data-` attribute by its short name.
 DOMStringMap.setNamedItem	Sets a `data-` attribute by its short name.
 DOMStringMap.deleteNamedProperty	Removes a `data-` attribute by its short name.
 # --- watching changes
-MutationObserver.constructor	Makes an observer, which notes changes. Your function is not called yet: ask with `takeRecords`.
+MutationObserver.constructor	Makes an observer, which calls your function with the changes it noted. `runTasks` of the window delivers them.
 MutationObserver.observe	Starts watching a node for the changes you name.
 MutationObserver.disconnect	Stops watching.
 MutationObserver.takeRecords	Gives the changes since you last asked, and forgets them.
@@ -1120,3 +1120,80 @@ Recording.save	The recording as bytes, to keep in a file.
 Recording.load	Reads a recording that was saved.
 Recording.replay	A hook that answers from the recording alone, so the page loads the same way each time.
 Cache.constructor	Makes a store for answers that several windows share.
+CommandEvent.constructor	Makes a `command` event.
+CommandEvent.source	The button that was clicked, or null.
+CommandEvent.command	What the button asks for, such as `show-popover` or your own `--open`.
+CompositionEvent.constructor	Makes such an event yourself.
+CompositionEvent.data	The text typed so far.
+FocusEvent.constructor	Makes such an event yourself.
+FocusEvent.relatedTarget	The element that lost the focus, or got it, or null.
+TextEvent.data	The text that was typed.
+FormData.get	The first value of this name, or null. A file gives its name.
+FormData.getAll	Every value of this name.
+FormData.keys	The name of every entry, in their order.
+FormData.values	The value of every entry, in their order. A file gives its name.
+HTMLDocument.namedItem	The form, picture or embedded object of this name, a collection when there are several, or null.
+HTMLInputElement.valueAsDate	The day or time in the field as a moment in UTC, or null. Only fields of dates and times have it.
+UIEvent.constructor	Makes such an event yourself.
+UIEvent.detail	A number that belongs to the event, such as how many clicks in a row.
+UIEvent.layerX	How far from the left of the nearest positioned element, in CSS pixels.
+UIEvent.layerY	How far from the top of the nearest positioned element, in CSS pixels.
+UIEvent.pageX	How far from the left of the page, in CSS pixels.
+UIEvent.pageY	How far from the top of the page, in CSS pixels.
+UIEvent.which	An old number for the key or the button.
+MouseEvent.constructor	Makes such an event yourself.
+MouseEvent.x	The same as `clientX`.
+MouseEvent.y	The same as `clientY`.
+MouseEvent.button	The button that changed: 0 is the main one, 1 the middle, 2 the second.
+MouseEvent.buttons	The buttons that are down, added up: 1 main, 2 second, 4 middle.
+MouseEvent.clientX	How far from the left of the viewport, in CSS pixels.
+MouseEvent.clientY	How far from the top of the viewport, in CSS pixels.
+MouseEvent.screenX	How far from the left of the screen, in CSS pixels.
+MouseEvent.screenY	How far from the top of the screen, in CSS pixels.
+MouseEvent.offsetX	How far from the left of the target, in CSS pixels.
+MouseEvent.offsetY	How far from the top of the target, in CSS pixels.
+MouseEvent.movementX	How far the pointer moved to the right.
+MouseEvent.movementY	How far the pointer moved down.
+MouseEvent.relatedTarget	The element that the pointer came from or went to, or null.
+MouseEvent.fromElement	The element that the pointer left, or null.
+MouseEvent.toElement	The element that the pointer entered, or null.
+MouseEvent.webkitForce	How hard the button is pressed. It is always 0 here.
+MouseEvent.WEBKIT_FORCE_AT_MOUSE_DOWN	The least force of a click.
+MouseEvent.WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN	The least force of a hard click.
+WheelEvent.constructor	Makes such an event yourself.
+WheelEvent.deltaX	How far to scroll to the right.
+WheelEvent.deltaY	How far to scroll down.
+WheelEvent.deltaZ	How far to scroll into the page.
+WheelEvent.deltaMode	What the numbers count: pixels, lines or pages.
+WheelEvent.webkitDirectionInvertedFromDevice	Whether the page scrolls against the turn of the wheel.
+WheelEvent.wheelDelta	An old number for the same, in steps of 120.
+WheelEvent.wheelDeltaX	An old number for `deltaX`, in steps of 120.
+WheelEvent.wheelDeltaY	An old number for `deltaY`, in steps of 120.
+WheelEvent.DOM_DELTA_PIXEL	The numbers are pixels.
+WheelEvent.DOM_DELTA_LINE	The numbers are lines.
+WheelEvent.DOM_DELTA_PAGE	The numbers are pages.
+KeyboardEvent.constructor	Makes such an event yourself.
+KeyboardEvent.key	What the key means, such as `a` or `Enter`.
+KeyboardEvent.code	Which key it is on the keyboard, such as `KeyA`.
+KeyboardEvent.location	Where the key is, for one that is there twice.
+KeyboardEvent.repeat	Whether the key is held down.
+KeyboardEvent.isComposing	Whether it is part of a longer input, such as an accent and its letter.
+KeyboardEvent.keyIdentifier	An old name of the key.
+KeyboardEvent.charCode	An old number for the character.
+KeyboardEvent.keyCode	An old number for the key.
+KeyboardEvent.DOM_KEY_LOCATION_STANDARD	The key is there once.
+KeyboardEvent.DOM_KEY_LOCATION_LEFT	The left one of two keys.
+KeyboardEvent.DOM_KEY_LOCATION_RIGHT	The right one of two keys.
+KeyboardEvent.DOM_KEY_LOCATION_NUMPAD	The key of the number pad.
+altKey	Whether the Alt key is down.
+ctrlKey	Whether the Ctrl key is down.
+shiftKey	Whether the Shift key is down.
+metaKey	Whether the Command or Windows key is down.
+getModifierState	Whether this key is down, or for Caps Lock whether it is on.
+MediaQueryList.media	The media query, as text. What is no media query gives `not all`.
+MediaQueryList.matches	Whether it matches now.
+MediaQueryList.addListener	Runs your function when the answer changes, as a listener of `change` does.
+MediaQueryList.removeListener	Stops a function that you added.
+MediaQueryListEvent.constructor	Makes a `change` event.
+MediaQueryListEvent.media	The media query, as text.
+MediaQueryListEvent.matches	Whether it matches now.

@@ -26,6 +26,20 @@ WINDOW = {
                    {"name": "pseudoElement", "type": {"kind": "string", "nullable": True}, "optional": True, "omittable": True, "default": None}],
         "returns": {"kind": "interface", "name": "CSSStyleDeclaration"},
     },
+    "matchMedia": {
+        "c": "margen_window_match_media", "name": "matchMedia", "kind": "operation", "static": False, "document": False, "status": True,
+        "params": [{"name": "query", "type": {"kind": "string"}, "optional": False, "omittable": False, "default": None}],
+        "returns": {"kind": "interface", "name": "MediaQueryList"},
+    },
+    "resizeTo": {
+        "c": "margen_window_resize_to", "name": "resizeTo", "kind": "operation", "static": False, "document": False, "status": True,
+        "params": [{"name": name, "type": {"kind": "u32"}, "optional": False, "omittable": False, "default": None} for name in ("width", "height")],
+        "returns": None,
+    },
+    "runTasks": {
+        "c": "margen_window_run_tasks", "name": "runTasks", "kind": "operation", "static": False, "document": False, "status": True,
+        "params": [], "returns": {"kind": "bool"},
+    },
 }
 
 
@@ -40,6 +54,16 @@ class Api:
     def __init__(self):
         api = json.loads((ROOT / "crates/margen/webapi/api.json").read_text(encoding="utf-8"))
         self.interfaces = {interface["name"]: interface for interface in api["interfaces"]}
+        self.unions = api["unions"]
+        self.dictionaries = {dictionary["name"]: dictionary for dictionary in api["dictionaries"]}
+
+    def union_field(self, union, interface):
+        """The member of a union that holds an object of this interface."""
+        members = next(u for u in self.unions if u["name"] == union)["members"]
+        for member in members:
+            if member["type"]["kind"] == "interface" and self.is_a(interface, member["type"]["name"]):
+                return member
+        raise SuiteError(f"{union} holds no {interface}")
 
     def is_a(self, name, ancestor):
         while name:
@@ -52,7 +76,7 @@ class Api:
         """The function that a step calls: of the overloads, the one with room for the arguments and nothing required left."""
         functions = WINDOW.values() if interface == "Window" else self.interfaces.get(interface, {"functions": []})["functions"]
         for function in functions:
-            if function["name"] != member or (function["kind"] == "setter") != setter:
+            if function["name"] != ("constructor" if member == "new" else member) or (function["kind"] == "setter") != setter:
                 continue
             count = len(arguments) - bool(function["document"])
             params = function["params"]
@@ -66,6 +90,8 @@ class Step:
     """A step of a case with everything known about it: the function, its arguments with their types, the result's type."""
 
     def __init__(self, api, step, types):
+        self.api = api
+        self.types = types   # of the variables so far
         interface, _, member = step["op"].rpartition(".")
         self.step = step
         self.on = step.get("on", "").lstrip("$")
@@ -77,7 +103,10 @@ class Step:
             raise SuiteError(f"${self.on} is used before it is defined")
         self.on_type = types.get(self.on)
         arguments = step.get("args", [])
-        if member == "downcast":
+        self.returns, self.can_fail = None, False
+        if step["op"] == "log":
+            self.kind = "log"
+        elif member == "downcast":
             self.kind = "downcast"
             self.target = arguments[0]
             self.root = api.interfaces[self.target]["root"]
@@ -125,9 +154,41 @@ def is_variable(value):
     return isinstance(value, str) and value.startswith("$")
 
 
+def fields_of(api, value, of):
+    """The members that `{"dict": {...}}` gives of a dictionary, as `(field, value)` in the order of the API."""
+    fields = {field["name"]: field for field in api.dictionaries[of["name"]]["fields"]}
+    unknown = set(value["dict"]) - set(fields)
+    if unknown:
+        raise SuiteError(f"{of['name']} has no {', '.join(sorted(unknown))}")
+    return [(field, value["dict"][name]) for name, field in fields.items() if name in value["dict"]]
+
+
+def callback_of(value):
+    """`(name, runs tasks, fails, writes the event's path)` of `{"callback": name, "runsTasks": true}`: README.md says what each does."""
+    unknown = set(value) - {"callback", "runsTasks", "fails", "path"}
+    if unknown:
+        raise SuiteError(f"a callback has no {', '.join(sorted(unknown))}")
+    return value["callback"], value.get("runsTasks", False), value.get("fails", False), value.get("path", False)
+
+
 def identifier(name):
     """`$cardRule` is `card_rule` in the generated programs; no clash with a keyword or with the program's own names."""
     return "v_" + re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name.lstrip("$")).lower()
+
+
+def snake(name):
+    """`getComputedStyle` is `get_computed_style` in Rust and C++."""
+    return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower()
+
+
+def numeral(value, of):
+    """A number as the three languages write it: `10.0` for a float or a double. A date is its milliseconds since 1970."""
+    if isinstance(value, dict):
+        value = value["date"]
+    return repr(float(value)) if of["kind"] in ("f32", "f64") else str(value)
+
+
+NUMBERS = ("i16", "u16", "i32", "u32", "f32", "f64")
 
 
 def default_of(default):
@@ -196,7 +257,26 @@ void margen_testing_enable(void);
 #define TEXT(bytes, length) ((margen_str) { bytes, length })
 #define NO_TEXT ((margen_str) { NULL, 0 })
 
-static char message[512];
+static char message[8192];
+
+/* What the callbacks wrote since the last "log" step: a line each. */
+static char logged[4096];
+
+static void write_log(const char* text)
+{
+    size_t used = strlen(logged);
+    snprintf(logged + used, sizeof logged - used, "%s", text);
+}
+
+/* A callback of the suite writes its name and what it was called with. One that runs tasks asks the window to, which must
+   fail, and writes the error's name. One that fails writes what the other languages write when the exception is reported: a
+   C function has no way to fail. */
+typedef struct suite_callback {
+    const char* name;
+    margen_window* runs_tasks_of;
+    bool fails;
+    bool writes_path;
+} suite_callback;
 
 /* Ends the case: what it holds stays behind, which does not matter for a case that failed. */
 #define FAIL(step, ...) \
@@ -222,6 +302,71 @@ static bool is_text(margen_string actual, margen_str expected)
     bool same = !actual.data == !expected.data && actual.len == expected.len && (!actual.data || !memcmp(actual.data, expected.data, actual.len));
     margen_string_free(actual);
     return same;
+}
+
+/* Whether the strings are the expected ones. The caller frees them. */
+static bool are_texts(margen_string_array actual, const margen_str* expected, size_t count)
+{
+    if (actual.len != count)
+        return false;
+    for (size_t i = 0; i < count; i++) {
+        if (actual.items[i].len != expected[i].len || memcmp(actual.items[i].data, expected[i].data, expected[i].len))
+            return false;
+    }
+    return true;
+}
+
+/* Writes a string and frees it. */
+static void write_text(margen_string text)
+{
+    char line[256];
+    snprintf(line, sizeof line, " %.*s", (int)text.len, text.data ? text.data : "");
+    margen_string_free(text);
+    write_log(line);
+}
+
+static void end_line(const suite_callback* callback)
+{
+    if (callback->runs_tasks_of) {
+        bool ran;
+        write_log(margen_window_run_tasks(callback->runs_tasks_of, &ran) == MARGEN_OK ? " ran" : " ");
+        write_log(last_error());
+    }
+    write_log("\n");
+    if (callback->fails) {
+        write_log("reported ");
+        write_log(callback->name);
+        write_log("\n");
+    }
+}
+
+static void heard_event(void* data, margen_event* event)
+{
+    const suite_callback* callback = data;
+    write_log(callback->name);
+    write_text(margen_event_type(event));
+    margen_event_target_array path = { NULL, 0 };
+    if (callback->writes_path && margen_event_composed_path(event, &path) == MARGEN_OK) {
+        for (size_t i = 0; i < path.len; i++) {
+            margen_node* node = margen_node_downcast(path.items[i]);
+            if (node)
+                write_text(margen_node_node_name(node));
+            else
+                write_log(" window");
+        }
+        margen_event_target_array_free(path);
+    }
+    end_line(callback);
+}
+
+static void saw_mutations(void* data, margen_mutation_record_slice records, margen_mutation_observer* observer)
+{
+    (void)observer;
+    const suite_callback* callback = data;
+    write_log(callback->name);
+    for (size_t i = 0; i < records.len; i++)
+        write_text(margen_mutation_record_type(records.items[i]));
+    end_line(callback);
 }
 
 @CASES@
@@ -262,6 +407,7 @@ int main(void)
         if (margen_window_new(&init, &window) != MARGEN_OK)
             return 2;
         margen_document* document = margen_window_document(window);
+        logged[0] = 0;
         bool ok = cases[i].run(window, document);
         margen_document_release(document);
         margen_window_release(window);
@@ -305,6 +451,23 @@ int main(void)
         """A handle of an interface and its ancestors is the same pointer, so an upcast is a cast."""
         return f"(margen_{self.stem(interface)}*){identifier(variable)}"
 
+    def callback(self, value, before):
+        """The user data of a callback. It is in static memory, because the engine may hold the callback longer than the block."""
+        name, runs, fails, path = callback_of(value)
+        before.append("static suite_callback callback;")
+        before.append(f'callback = (suite_callback) {{ {c_text(name)[0]}, {"v_window" if runs else "NULL"}, {"true" if fails else "false"}, {"true" if path else "false"} }};')
+        return "&callback"
+
+    def dictionary(self, value, of, before):
+        dictionary = self.api.dictionaries[of["name"]]
+        before.append(f"{dictionary['c']} init;")
+        before.append(f"{dictionary['default_fn']}(&init);")
+        for field, given in fields_of(self.api, value, of):
+            before.append(f"init.{field['c']} = {self.argument(given, field['type'], False, None, before)};")
+            if field["flag"]:
+                before.append(f"init.{field['flag']} = true;")
+        return "&init"
+
     def argument(self, value, of, omittable, default, before):
         kind = of["kind"]
         if value is LEFT_OUT and not omittable:
@@ -316,12 +479,27 @@ int main(void)
             return f"(margen_optional_bool) {{ {'false, false' if absent else 'true, ' + str(value).lower()} }}"
         if kind == "interface":
             return "NULL" if absent else self.pointer(value, of["name"])
+        if kind == "callback":
+            return f"({'margen_mutation_callback'}) {{ saw_mutations, {self.callback(value, before)}, NULL }}"
+        if kind == "f64" and of.get("nullable"):
+            return f"(margen_optional_f64) {{ {'false, 0' if absent else 'true, ' + numeral(value, of)} }}"
+        if kind == "sequence" and of["of"]["kind"] == "interface":
+            handle = f"margen_{self.stem(of['of']['name'])}"
+            if absent:
+                return f"({handle}_slice) {{ NULL, 0 }}"
+            before.append(f"{handle}* items[] = {{ {', '.join(self.pointer(v, of['of']['name']) for v in value) or 'NULL'} }};")
+            return f"({handle}_slice) {{ items, {len(value)} }}"
         if absent:
             return "NULL"
+        if kind == "callback_interface":
+            before.append(f"margen_event_listener* listener = margen_event_listener_new(heard_event, {self.callback(value, before)}, NULL);")
+            return "listener"
+        if kind == "dictionary":
+            return self.dictionary(value, of, before)
         if kind == "bool":
             return "true" if value else "false"
-        if kind in ("u16", "i32", "u32", "f32", "f64"):
-            return str(value)
+        if kind in NUMBERS:
+            return numeral(value, of)
         if kind == "sequence":
             item = of["of"]
             if item["kind"] == "string":
@@ -335,13 +513,22 @@ int main(void)
         raise SuiteError(f"the C program cannot pass {value!r} as {of}")
 
     def result_type(self, of):
-        return {"string": "margen_string", "bool": "bool", "u16": "uint16_t", "u32": "uint32_t", "i32": "int32_t", "f32": "float", "f64": "double",
+        if of["kind"] == "union":
+            return f"margen_{of['name']}_result"
+        if of["kind"] == "sequence":
+            return "margen_string_array" if of["of"]["kind"] == "string" else f"margen_{self.stem(of['of']['name'])}_array"
+        if of["kind"] == "f64" and of.get("nullable"):
+            return "margen_optional_f64"
+        return {"i16": "int16_t", "string": "margen_string", "bool": "bool", "u16": "uint16_t", "u32": "uint32_t", "i32": "int32_t", "f32": "float", "f64": "double",
                 "u64": "uint64_t"}.get(of["kind"]) or f"margen_{self.stem(of['name'])}*"
 
     def step(self, number, step):
         op = step.step["op"]
         before, after = [], []
         returns = step.returns
+        if step.kind == "log":
+            lines = c_text("".join(f"{line}\n" for line in step.expected))[0]
+            return (f'    if (strcmp(logged, {lines})) FAIL({number}, "the callbacks wrote \\"%s\\"", logged);\n    logged[0] = 0;')
         name = identifier(step.name) if step.name else "result"
         if step.kind == "downcast":
             call = f"margen_{self.stem(step.target)}_downcast({self.pointer(step.on, step.root)})"
@@ -366,21 +553,44 @@ int main(void)
         if step.name:
             after.append(f'if (!{name}) FAIL({number}, "{op} gave null");')
         if step.expects:
-            after.append(self.expect(number, op, name, returns, step.expected))
+            after.append(self.expect(number, op, name, returns, step.expected, step.types))
         if returns and returns["kind"] == "interface" and not step.name and not step.throws and step.kind != "downcast":
             after.append(f"margen_{self.stem(returns['name'])}_release({name});")
+        if returns and returns["kind"] in ("sequence", "union") and not step.throws:
+            result = self.result_type(returns)
+            after.append(f"{result}_free({name});" if returns["kind"] == "sequence" else f"{result}_clear(&{name});")
+        if any(line.startswith("margen_event_listener* listener") for line in before):
+            after.append("margen_event_listener_release(listener);")
         lines += [f"    {line}" for line in outside]
         lines += ["    {", *(f"        {line}" for line in before + after), "    }"]
         return "\n".join(lines)
 
-    def expect(self, number, op, name, returns, expected):
+    def expect(self, number, op, name, returns, expected, types):
         kind = returns["kind"]
         if kind == "string":
             return f'if (!is_text({name}, {"NO_TEXT" if expected is None else self.text(expected)})) FAIL({number}, "{op}: another text than expected");'
         if kind == "interface":
             wanted = "NULL" if expected is None else f"(void*){identifier(expected)}"
             return f'if ((void*){name} != {wanted}) FAIL({number}, "{op}: another object than expected");'
-        wanted = str(expected).lower() if isinstance(expected, bool) else str(expected)
+        fail = f'FAIL({number}, "{op}: another result than expected");'
+        if kind == "sequence":
+            if expected is None:
+                return f"if ({name}.items) {fail}"
+            count = len(expected)
+            if returns["of"]["kind"] == "string":
+                texts = ", ".join(self.text(text) for text in expected) or "NO_TEXT"
+                return f"const margen_str wanted[] = {{ {texts} }};\n        if (!are_texts({name}, wanted, {count})) {fail}"
+            differs = "".join(f" || (void*){name}.items[{i}] != (void*){identifier(v)}" for i, v in enumerate(expected))
+            return f"if (!{name}.items || {name}.len != {count}{differs}) {fail}" if returns.get("nullable") else f"if ({name}.len != {count}{differs}) {fail}"
+        if kind == "union":
+            tag = f"margen_{returns['name']}".upper()
+            if expected is None:
+                return f"if ({name}.tag != {tag}_NONE) {fail}"
+            field = self.api.union_field(returns["name"], types[expected.lstrip("$")])
+            return f"if ({name}.tag != {field['tag_c']} || (void*){name}.value.{field['field']} != (void*){identifier(expected)}) {fail}"
+        if kind == "f64" and returns.get("nullable"):
+            return f"if ({name}.has_value) {fail}" if expected is None else f"if (!{name}.has_value || {name}.value != {numeral(expected, returns)}) {fail}"
+        wanted = str(expected).lower() if isinstance(expected, bool) else numeral(expected, returns)
         return f'if ({name} != {wanted}) FAIL({number}, "{op}: got %g, expected {wanted}", (double){name});'
 
 
@@ -420,6 +630,86 @@ template<typename Actual, typename Expected> void expect(int step, const char* o
     throw std::runtime_error(text.str());
 }
 
+// What the callbacks wrote since the last "log" step: a callback writes its name and what it was called with. One that runs
+// tasks asks the window to, which must fail, and writes the error's name. One that fails throws its name, and what is reported
+// is written too.
+static std::vector<std::string> logged;
+
+struct Suite {
+    std::string name;
+    const margen::Window* runs_tasks_of = nullptr;
+    bool fails = false;
+    bool writes_path = false;
+};
+
+static void write_report(std::exception_ptr error)
+{
+    try {
+        std::rethrow_exception(error);
+    } catch (const std::exception& reported) {
+        logged.push_back(std::string("reported ") + reported.what());
+    }
+}
+
+static void finish(const Suite& callback, std::string line)
+{
+    if (callback.runs_tasks_of) {
+        try {
+            callback.runs_tasks_of->run_tasks();
+            line += " ran";
+        } catch (const margen::DomException& error) {
+            line += " " + std::string(error.name());
+        }
+    }
+    logged.push_back(line);
+    if (callback.fails)
+        throw std::runtime_error(callback.name);
+}
+
+static margen::EventListener listener(Suite callback)
+{
+    return margen::EventListener::create([=](const margen::Event& event) {
+        std::string line = callback.name + " " + event.type();
+        if (callback.writes_path) {
+            for (const auto& target : event.composed_path()) {
+                auto node = margen::Node::downcast(target);
+                line += " " + (node ? node->node_name() : "window");
+            }
+        }
+        finish(callback, line);
+    });
+}
+
+static margen::MutationCallback mutation_callback(Suite callback)
+{
+    return [=](std::span<const margen::MutationRecord> records, const margen::MutationObserver&) {
+        std::string line = callback.name;
+        for (const auto& record : records)
+            line += " " + record.type();
+        finish(callback, line);
+    };
+}
+
+static void expect_log(int step, std::vector<std::string> expected)
+{
+    if (logged != expected) {
+        std::string lines;
+        for (const auto& line : logged)
+            lines += line + "; ";
+        throw std::runtime_error("step " + std::to_string(step) + " the callbacks wrote " + lines);
+    }
+    logged.clear();
+}
+
+// The objects of a step's result, in their order. Two handles are the same object when their pointers are the same.
+template<typename T> void expect_objects(int step, const char* op, const std::vector<T>& actual, std::vector<const void*> expected)
+{
+    std::vector<const void*> pointers;
+    for (const auto& object : actual)
+        pointers.push_back(object.as_raw());
+    expect(step, op, pointers, expected);
+}
+
 // The object a step must give.
 template<typename T> T need(int step, const char* op, std::optional<T> found)
 {
@@ -456,12 +746,14 @@ int main()
 {
     margen_init();
     margen_testing_enable();
+    margen::set_callback_error_handler(write_report);
     const char* path = std::getenv("MARGEN_WEB_CONFORMANCE_REPORT");
     std::ofstream report(path ? path : "web-conformance.txt");
     int failed = 0;
     for (const TestCase& test : cases) {
         const int32_t before = margen_testing_live_objects();
         std::string message;
+        logged.clear();
         try {
             margen::Window window({
                 .html = std::string(@HTML@),
@@ -506,19 +798,34 @@ int main()
     def entry(self, index, case):
         return f'    {{ "{case["id"]}", {"true" if "leavesBehind" in case else "false"}, case_{index} }},'
 
-    def argument(self, value, of):
+    def member(self, value, of):
+        """The value of a dictionary's member, which owns its strings."""
+        return f"std::string({self.text(value)})" if of["kind"] == "string" and value is not None else self.argument(value, of)
+
+    def argument(self, value, of, omittable=False):
         kind = of["kind"]
+        if kind in ("callback", "callback_interface"):
+            name, runs, fails, path = callback_of(value)
+            suite = f'{{ {json.dumps(name)}, {"&v_window" if runs else "nullptr"}, {"true" if fails else "false"}, {"true" if path else "false"} }}'
+            return f"mutation_callback({suite})" if kind == "callback" else f"&static_cast<const margen::EventListener&>(listener({suite}))"
+        if kind == "dictionary":
+            fields = ", ".join(f".{field['c']} = {self.member(given, field['type'])}" for field, given in fields_of(self.api, value, of))
+            return f"margen::{of['name']} {{ {fields} }}"
         if kind == "string":
             return "std::nullopt" if value is None else self.text(value)
         if kind == "interface":
-            if of.get("nullable"):
+            if omittable or of.get("nullable"):
                 return "nullptr" if value is None else f"&{identifier(value)}"
             return identifier(value)
         if kind == "bool":
             return "true" if value else "false"
-        if kind in ("u16", "i32", "u32", "f32", "f64"):
-            return str(value)
+        if kind in NUMBERS:
+            return "std::nullopt" if value is None else numeral(value, of)
         if kind == "sequence":
+            if value is None:
+                return "std::nullopt"
+            if of["of"]["kind"] == "interface":
+                return f"std::vector<margen::{of['of']['name']}> {{ {', '.join(identifier(v) for v in value)} }}"
             if of["of"]["kind"] == "string":
                 return f"std::vector<std::string_view> {{ {', '.join(self.text(v) for v in value)} }}"
             items = [f"margen::NodeOrString(margen::Node({identifier(v)}))" if is_variable(v) else f"margen::NodeOrString(std::string({self.text(v)}))" for v in value]
@@ -528,13 +835,15 @@ int main()
     def step(self, number, step):
         op = f'"{step.step["op"]}"'
         returns = step.returns
+        if step.kind == "log":
+            return f"    expect_log({number}, {{ {', '.join(json.dumps(line) for line in step.expected)} }});"
         if step.kind == "downcast":
             call = f"margen::{step.target}::downcast({identifier(step.on)})"
         else:
             # Arguments that may be left out are left out: C++ has an overload without them.
-            arguments = [self.argument(value, of) for value, of, *_ in step.arguments if value is not LEFT_OUT]
+            arguments = [self.argument(value, of, omittable) for value, of, omittable, _ in step.arguments if value is not LEFT_OUT]
             c = step.function["c"]
-            method = "get_computed_style" if step.owner == "Window" else self.methods[(step.owner, c)]
+            method = snake(step.function["name"]) if step.owner == "Window" else self.methods[(step.owner, c)]
             call = f"{identifier(step.on) + '.' if step.on else f'margen::{step.owner}::'}{method}({', '.join(arguments)})"
         if step.throws:
             return f'    expect_error({number}, {op}, {step.throws["code"]}, "{step.throws["name"]}"sv, [&] {{ static_cast<void>({call}); }});'
@@ -553,6 +862,17 @@ int main()
             return f"    expect({number}, {op}, static_cast<const void*>({value}.as_raw()), static_cast<const void*>({identifier(expected)}.as_raw()));"
         if expected is None:
             return f"    expect({number}, {op}, {call}.has_value(), false);"
+        if returns["kind"] == "sequence":
+            value = f"need({number}, {op}, {call})" if nullable else call
+            if returns["of"]["kind"] == "string":
+                return f"    expect({number}, {op}, {value}, std::vector<std::string> {{ {', '.join(f'std::string({self.text(text)})' for text in expected)} }});"
+            return f"    expect_objects({number}, {op}, {value}, {{ {', '.join(f'{identifier(v)}.as_raw()' for v in expected)} }});"
+        if returns["kind"] == "union":
+            member = self.api.union_field(returns["name"], step.types[expected.lstrip("$")])["type"]["name"]
+            return f"    expect_objects({number}, {op}, std::vector {{ std::get<margen::{member}>(need({number}, {op}, {call})) }}, {{ {identifier(expected)}.as_raw() }});"
+        if returns["kind"] == "f64":
+            value = f"need({number}, {op}, {call})" if nullable else call
+            return f"    expect({number}, {op}, {value}, {numeral(expected, returns)});"
         if returns["kind"] == "string":
             value = f"need({number}, {op}, {call})" if nullable else call
             return f"    expect({number}, {op}, {value}, {self.text(expected)});"
@@ -573,6 +893,7 @@ use margen::html::*;
 use margen::svg::*;
 use margen::{DomException, Engine, Window, WindowInit};
 use std::fmt::Write as _;
+use std::sync::Mutex;
 
 extern "C" {
     fn margen_testing_enable();
@@ -581,6 +902,60 @@ extern "C" {
 }
 
 type Outcome = Result<(), String>;
+
+/// What the callbacks wrote since the last "log" step.
+static LOGGED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// The case's window, for the callbacks: one that owned it would keep it, because the window's document owns the callback.
+static WINDOW: Mutex<Option<Window>> = Mutex::new(None);
+
+/// A callback of the suite writes its name and what it was called with. One that runs tasks asks the window to, which must
+/// fail, and writes the error's name. One that fails writes what the other languages write when the exception is reported: a
+/// panic in a callback ends the program, so a Rust callback handles its errors itself.
+#[derive(Clone, Copy)]
+struct Suite {
+    name: &'static str,
+    runs_tasks: bool,
+    fails: bool,
+    writes_path: bool,
+}
+
+fn finish(callback: Suite, mut line: String) {
+    let window = if callback.runs_tasks { WINDOW.lock().unwrap().clone() } else { None };
+    if let Some(window) = window {
+        line += &window.run_tasks().map_or_else(|error| format!(" {}", error.name), |_| " ran".into());
+    }
+    let mut logged = LOGGED.lock().unwrap();
+    logged.push(line);
+    if callback.fails {
+        logged.push(format!("reported {}", callback.name));
+    }
+}
+
+fn listener(callback: Suite) -> EventListener {
+    EventListener::new(move |event| {
+        let mut line = format!("{} {}", callback.name, event.type_());
+        for target in if callback.writes_path { event.composed_path().unwrap() } else { Vec::new() } {
+            line += &Node::downcast(&target).map_or(" window".into(), |node| format!(" {}", node.node_name()));
+        }
+        finish(callback, line)
+    })
+}
+
+fn mutation_callback(callback: Suite) -> impl Fn(&[MutationRecord], &MutationObserver) + Send + 'static {
+    move |records, _| {
+        let types: String = records.iter().map(|record| format!(" {}", record.type_())).collect();
+        finish(callback, format!("{}{types}", callback.name));
+    }
+}
+
+fn expect_log(step: usize, expected: &[&str]) -> Outcome {
+    let logged = std::mem::take(&mut *LOGGED.lock().unwrap());
+    if logged == expected {
+        return Ok(());
+    }
+    Err(format!("step {step}: the callbacks wrote {logged:?}, expected {expected:?}"))
+}
 
 /// The result of a step that must succeed.
 fn ok<T>(step: usize, op: &str, result: Result<T, DomException>) -> Result<T, String> {
@@ -616,6 +991,7 @@ const CASES: &[(&str, bool, Run)] = &[
 
 fn run(leaves_something: bool, case: Run) -> Outcome {
     let before = unsafe { margen_testing_live_objects() };
+    LOGGED.lock().unwrap().clear();
     {
         let window = Window::new(WindowInit {
             html: Some(@HTML@.into()),
@@ -626,7 +1002,10 @@ fn run(leaves_something: bool, case: Run) -> Outcome {
             ..Default::default()
         })
         .map_err(|error| error.to_string())?;
-        case(&window, &window.document())?;
+        *WINDOW.lock().unwrap() = Some(window.clone());
+        let outcome = case(&window, &window.document());
+        *WINDOW.lock().unwrap() = None;
+        outcome?;
     }
     let left = unsafe { margen_testing_live_objects() != before || margen_testing_live_strings() != 0 };
     match (left, leaves_something) {
@@ -679,6 +1058,12 @@ fn main() {
     def entry(self, index, case):
         return f'    ("{case["id"]}", {"true" if "leavesBehind" in case else "false"}, case_{index}),'
 
+    def member(self, field, value):
+        """The value of a dictionary's member, which owns its strings and handles."""
+        kind = field["type"]["kind"]
+        given = f"{self.text(value)}.into()" if kind == "string" else f"{identifier(value)}.clone().into()" if kind == "interface" else numeral(value, field["type"]) if kind in NUMBERS else str(value).lower()
+        return f"Some({given})" if field["default"] is None and not field["required"] else given
+
     def argument(self, value, of, omittable, default):
         kind = of["kind"]
         optional = omittable or of.get("nullable")
@@ -686,6 +1071,14 @@ fn main() {
             value = None if optional else default_of(default)
         if value is None:
             return "None"
+        if kind in ("callback", "callback_interface"):
+            name, runs, fails, path = callback_of(value)
+            suite = f"Suite {{ name: {self.text(name)}, runs_tasks: {str(runs).lower()}, fails: {str(fails).lower()}, writes_path: {str(path).lower()} }}"
+            return f"mutation_callback({suite})" if kind == "callback" else f"Some(&listener({suite}))"
+        if kind == "dictionary":
+            fields = "".join(f"{field['c']}: {self.member(field, given)}, " for field, given in fields_of(self.api, value, of))
+            given = f"&{of['name']} {{ {fields}..Default::default() }}"
+            return f"Some({given})" if optional else given
         if kind == "string":
             return f"Some({self.text(value)})" if optional else self.text(value)
         if kind == "interface":
@@ -694,11 +1087,12 @@ fn main() {
             return f"Some({reference})" if optional else reference
         if kind == "bool":
             return f"Some({str(value).lower()})" if optional else str(value).lower()
-        if kind in ("f32", "f64"):
-            return str(float(value))
-        if kind in ("u16", "i32", "u32"):
-            return str(value)
+        if kind in NUMBERS:
+            return f"Some({numeral(value, of)})" if optional else numeral(value, of)
         if kind == "sequence":
+            if of["of"]["kind"] == "interface":
+                items = ", ".join(f"&{identifier(v)} as &{self.types[of['of']['name'].lower()]}" for v in value)
+                return f"Some(&[{items}])" if optional else f"&[{items}]"
             if of["of"]["kind"] == "string":
                 return f"&[{', '.join(self.text(v) for v in value)}]"
             items = [f"NodeOrString::Node({{ let node: &Node = &{identifier(v)}; node.clone() }})" if is_variable(v) else f"NodeOrString::String({self.text(v)}.into())" for v in value]
@@ -709,12 +1103,14 @@ fn main() {
         op = f'"{step.step["op"]}"'
         returns = step.returns
         nullable = bool(returns and returns.get("nullable"))
+        if step.kind == "log":
+            return f"    expect_log({number}, &[{', '.join(self.text(line) for line in step.expected)}])?;"
         if step.kind == "downcast":
             call, fails = f"{self.types[step.target.lower()]}::downcast(&{identifier(step.on)})", False
         else:
             arguments = [self.argument(*argument) for argument in step.arguments]
             if step.owner == "Window":
-                method, fails = "get_computed_style", True
+                method, fails = snake(step.function["name"]), True
             else:
                 method, fails = self.methods[(step.owner.lower(), step.function["c"])]
             owner = f"{identifier(step.on)}." if step.on else f"{self.types.get(step.owner.lower(), 'Css')}::"
@@ -736,8 +1132,21 @@ fn main() {
         if returns["kind"] == "string":
             wanted = "None" if expected is None else f"Some({self.text(expected)}.to_string())" if nullable else f"{self.text(expected)}.to_string()"
             return f"    expect({number}, {op}, {value}, {wanted})?;"
-        wanted = float(expected) if returns["kind"] in ("f32", "f64") else str(expected).lower()
-        return f"    expect({number}, {op}, {value}, {wanted})?;"
+        found = f"need({number}, {op}, {value})?" if nullable and expected is not None else value
+        if returns["kind"] == "sequence" and expected is not None:
+            if returns["of"]["kind"] == "string":
+                return f"    expect({number}, {op}, {found}, vec![{', '.join(f'{self.text(text)}.to_string()' for text in expected)}])?;"
+            objects = ", ".join(f"{identifier(v)}.as_raw() as usize" for v in expected)
+            return f"    expect({number}, {op}, {found}.iter().map(|object| object.as_raw() as usize).collect(), Vec::<usize>::from([{objects}]))?;"
+        if returns["kind"] == "union" and expected is not None:
+            union = "".join(word.capitalize() for word in returns["name"].split("_"))
+            member = self.types[self.api.union_field(returns["name"], step.types[expected.lstrip("$")])["type"]["name"].lower()]
+            return (f"    match {found} {{\n        {union}::{member}(object) => expect({number}, {op}, object.as_raw() as usize, {identifier(expected)}.as_raw() as usize)?,\n"
+                    f'        _ => return Err("step {number} {step.step["op"]}: another kind of object".into()),\n    }}')
+        if expected is None:
+            return f"    expect({number}, {op}, {value}.is_none(), true)?;"
+        wanted = str(expected).lower() if isinstance(expected, bool) else numeral(expected, returns)
+        return f"    expect({number}, {op}, {found}, {wanted})?;"
 
 
 def load():

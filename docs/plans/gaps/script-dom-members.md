@@ -9,24 +9,24 @@ Groups 425 to 431 of the [conformance gap list](../conformance-gaps.md#script-te
 <!-- groups:begin -->
 | Group | What | Whose | Tests failing |
 |---|---|---|---|
-| 322 | [`document.someName`](script-dom-html.md#322) | C interface | 51 |
-| 323 | [Event classes and `createEvent()` for them](script-dom-html.md#323) | `pagerun`, which compiles the UI events | 125 |
+| 322 | [`document.someName`](script-dom-html.md#322) | C interface | 41 |
+| 323 | [Event classes and `createEvent()` for them](script-dom-html.md#323) | `pagerun`, which compiles the UI events | 25 |
 | 330 | [Elements Margen leaves out](script-dom-html.md#330): their attributes | left out on purpose | 2,270 |
 | 331 | [Loading and running](script-dom-html.md#331): pages that wait for a file or a script | left out on purpose | 105 |
 | 332 | [Needs layout or rendering](script-dom-html.md#332): scrolling, mostly | layout | 56 |
-| 333 | [Needs simulated keys and mouse, or WPT's server](script-dom-html.md#333) | test layer | 78 |
+| 333 | [Needs simulated keys and mouse, or WPT's server](script-dom-html.md#333) | test layer | 79 |
 | 343 | [Streaming and positional HTML insertion](script-dom-html.md#343) | not in WebKit 2.54.3 | 1,949 |
 | 344 | [Observables](script-dom-html.md#344) | not in WebKit 2.54.3 | 92 |
 | 345 | [Smaller features and newer text of the standard](script-dom-html.md#345) | not in WebKit 2.54.3 | 40 |
 | 346 | [Attributes of processing instructions](script-dom-html.md#346) | not in WebKit 2.54.3 | 890 |
 | 425 | [`getSelection()`](#425) | `pagerun`, which compiles the selection | 2,825 |
-| 426 | [`DOMParser`, `XMLSerializer` and XPath](#426) | left out on purpose | 122 |
+| 426 | [`DOMParser`, `XMLSerializer` and XPath](#426) | left out on purpose | 123 |
 | 427 | [Documents in frames and other windows](#427) | left out on purpose | 1,193 |
 | 428 | [`createValueRange()`](#428) | not in WebKit 2.54.3 | 170 |
 | 429 | [Switched off by a setting: `moveBefore()`, `enterkeyhint`, `switch`, `download`](#429) | `crate-settings` | 352 |
 | 430 | [`customElements`](#430) | left out on purpose | 8 |
-| 431 | [Single members](#431) | C interface | 64 |
-| | **All** | | **10,390** |
+| 431 | [Single members](#431) | C interface | 55 |
+| | **All** | | **10,273** |
 <!-- groups:end -->
 
 The table is made by [script-document-groups.py](script-document-groups.py) (area `dom`) from the results of the engine workflow (artifact `script-test-results`). Run it again with a newer result and `--write`; it fails when a failure is in no group. `--list 425` prints the tests of a group.

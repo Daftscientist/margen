@@ -565,6 +565,8 @@ impl Resolved {
         let value = match (lang, ty.inner()) {
             (Lang::C, Ty::Interface(i)) if i != "Node" => format!("{}_as_node({name})", c_handle(i)),
             (Lang::C, Ty::Sequence(_)) if what == "count" => format!("{name}.len"),
+            (Lang::Rust, Ty::Sequence(_)) if what == "count" && null => format!("{name}.map(|list| list.len())"),
+            (Lang::Cpp, Ty::Sequence(_)) if what == "count" && null => name.to_string(),
             (Lang::Rust, Ty::Sequence(_)) if what == "count" => format!("{name}.len()"),
             (Lang::Cpp, Ty::Sequence(_)) if what == "count" => format!("{name}.size()"),
             (Lang::Rust, Ty::Interface(_)) if null => format!("{name}.as_ref().map(|node| Node::clone(node))"),

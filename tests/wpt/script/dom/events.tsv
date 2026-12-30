@@ -18,40 +18,14 @@ Event-defaultPrevented.html	8/8	1Nqy356z4Xs64c6kEt6qdzS3iIVes4Xv
 Event-dispatch-bubble-canceled.html	1/1	Qc9z
 Event-dispatch-bubbles-false.html	5/5	-lQtGJX9dt1Pkvy5pfDo
 Event-dispatch-bubbles-true.html	5/5	-lQtGJX9dt1Pkvy5pfDo
-Event-dispatch-click.html	13/33	-JMr2Xe5B5O5CzS5D12XI6r3JoUeLrBwPaX4WT60cGT5mcWYtCdi
-	F	basic with dispatchEvent()
-	F	disabled checkbox should fire onclick
-	F	disabled checkbox should…ion behavior~DO-o
-	F	disabled checkbox should…n behavior 2~rvcL
-	F	disabled checkbox should…nt("click"))~bv0S
-	F	disabled radio should be…nt("click"))~8KkL
-	F	disabled radio should fire onclick
-	F	disabled radio should ge…ion behavior~mmMb
-	F	disabled radio should ge…n behavior 2~D2p5
-	F	disabled submit button should not activate
-	F	disconnected checkbox sh…nt('click'))~xdW1
-	F	disconnected radio shoul…nt('click'))~uyF6
-	F	event state during post-click handling
-	F	look at parents only when event bubbles
-	F	look at parents when event bubbles
-	F	pick the first with acti… type=radio>~zjn9
-	F	pick the first with acti…ior <a href>~dzPb
-	F	pick the first with acti…pe=checkbox>~jjhn
-	F	redispatch during post-click handling
-	F	submit button should not… disables it~pCQd
-Event-dispatch-click.tentative.html	2/6	GHR4ar6W
+Event-dispatch-click.html	32/34	-JMr2Xe55nJg8KkLB5O5CzS5D12XD2p5DO-oEioHI6r3JoUeLrBwP449PaX4Pk79RQwzWT60bv0ScGT5giogjjhnmcWYmmMbpCQdrvcLtCdiuyF6xdW1xppEzjn9zxut
+	T	
+	T	pick the first with acti…ior <a href>~dzPb
+Event-dispatch-click.tentative.html	4/6	DyeKGHR4Mt9xar6W
 	F	checkbox morphed into an…hecked state~oPQw
-	F	disabled checkbox should…ispatchEvent~DyeK
-	F	disabled radio should no…ispatchEvent~Mt9x
 	F	radio morphed into anoth…hecked state~OGfe
 Event-dispatch-detached-click.html	2/2	7vdn94Qq
-Event-dispatch-detached-input-and-change.html	6/12	GCrJaMWKoQW1s6fWsJSbyrL-
-	F	attached checkbox should…t('click')).~WjKW
-	F	attached radio should em…t('click')).~pf8Y
-	F	attached to shadow dom c…t('click')).~RNe8
-	F	attached to shadow dom r…t('click')).~FFGB
-	F	detached checkbox should…t('click')).~A137
-	F	detached radio should no…t('click')).~u-Bw
+Event-dispatch-detached-input-and-change.html	12/12	A137FFGBGCrJRNe8WjKWaMWKoQW1pf8Ys6fWsJSbu-BwyrL-
 Event-dispatch-handlers-changed.html	0/1	HxM8
 Event-dispatch-listener-order.window.js	0/1	GG2h
 Event-dispatch-multiple-cancelBubble.html	1/1	6Dfy
@@ -70,13 +44,13 @@ Event-dispatch-redispatch.html	1/5	xQap
 	T	Redispatching event whic…g dispatched~ZGDx
 	N	Redispatching mouseup ev… click event~2tb7
 Event-dispatch-reenter.html	1/1	HxM8
-Event-dispatch-single-activation-behavior.html	99/133	
+Event-dispatch-single-activation-behavior.html	110/133	
 	+	-jIB
 	+	0NBWP73YiBjRK
 	+	1IKk
 	+	21lM32uZ46
 	+	3B2P
-	+	4P5Y
+	+	42VLP5Y
 	+	57_hkF7q8M
 	+	6QNQhfvnhpoQi
 	+	7g61
@@ -85,17 +59,17 @@ Event-dispatch-single-activation-behavior.html	99/133
 	+	AFUA
 	+	B3TM
 	+	C3vo
-	+	Dec0ot2
+	+	Datbec0ot2
 	+	E67jIKwQaAmy5
 	+	F5Ps
 	+	GzjG
-	+	HU-HYANdbC
+	+	HU-HYANdbCrvd
 	+	IcJk
 	+	J1OJkxi
 	+	KEVQIrlRFd
 	+	N4Oq
 	+	Posx
-	+	Q2VUo2n
+	+	Q2VUZPJo2n
 	+	RbCz
 	+	SgCB
 	+	UX2yc60
@@ -104,26 +78,26 @@ Event-dispatch-single-activation-behavior.html	99/133
 	+	XBuNIDWv_P
 	+	Y3D1
 	+	ZoDR
-	+	_Lvo_1g
-	+	a3q_
+	+	_K2ILvo_1g
+	+	a1vP3q_
 	+	bxV6
 	+	cBVb
-	+	djT3
+	+	d8qnjT3jnj
 	+	e4cwwQJ
-	+	f5Tg9yKeGI
+	+	f5Tg9yKYkaeGI
 	+	hIhFcLAn-jnhy
 	+	i665S4u
 	+	j6C6
 	+	k9dZkc0
 	+	lPTw
 	+	mrqEuoj
-	+	n4dRIGo
+	+	n4dRIGoYju
 	+	oN1cxJ0
 	+	pDZs
 	+	rUdrVNzl6K
 	+	sFKI
 	+	vkrC
-	+	wO7Kko5
+	+	wNTWO7Kko5
 	+	xLp5za2
 	E	
 	F	When clicking child [obj…ivated. (78)~_UdQ
@@ -148,17 +122,6 @@ Event-dispatch-single-activation-behavior.html	99/133
 	F	When clicking child [obj…ivated. (97)~11wZ
 	F	When clicking child [obj…ivated. (98)~UoQG
 	F	When clicking child [obj…ivated. (99)~jzly
-	F	When clicking child [obj…vated. (100)~42VL
-	F	When clicking child [obj…vated. (101)~wNTW
-	F	When clicking child [obj…vated. (102)~Hrvd
-	F	When clicking child [obj…vated. (103)~d8qn
-	F	When clicking child [obj…vated. (104)~nYju
-	F	When clicking child [obj…vated. (105)~djnj
-	F	When clicking child [obj…vated. (106)~fYka
-	F	When clicking child [obj…vated. (107)~_K2I
-	F	When clicking child [obj…vated. (108)~a1vP
-	F	When clicking child [obj…vated. (109)~QZPJ
-	F	When clicking child [obj…vated. (110)~Datb
 Event-dispatch-target-moved.html	1/1	AwcR
 Event-dispatch-target-removed.html	1/1	5bqU
 Event-dispatch-throwing.html	2/2	O2xizqZV
@@ -172,7 +135,7 @@ Event-isTrusted.any.js	0/1	u42A
 Event-propagation.html	7/7	5VGB98NNBo-dQtK-XpL7pxUoydqI
 Event-returnValue.html	7/7	8g-vDr63HDDJKddrk5q-vc7uxZkb
 Event-stopImmediatePropagation.html	1/1	u7e3
-Event-stopPropagation-cancel-bubbling.html	0/1	dV5r
+Event-stopPropagation-cancel-bubbling.html	1/1	dV5r
 Event-subclasses-constructors.html	12/49	2Jht2PVF6pPE8IJ6HHX1N6JXOBFPOk6m_cYyeEUSm_CKyX6I
 	F	CompositionEvent constructor (no argument)
 	F	CompositionEvent constru…ault values)~1IEl
@@ -211,6 +174,7 @@ Event-subclasses-constructors.html	12/49	2Jht2PVF6pPE8IJ6HHX1N6JXOBFPOk6m_cYyeEU
 	F	WheelEvent constructor (…ault values)~7Ptz
 	F	WheelEvent constructor (…ault values)~7ZH0
 	F	WheelEvent constructor (…ed argument)~U-lE
+Event-timestamp-high-resolution.html	4/4	9tPcBFWtuzxOwb0b
 Event-type-empty.html	2/2	ejkznE_r
 Event-type.html	3/3	lc2ppUuSrqCa
 EventListener-handleEvent-cross-realm.html	0/5	GcZIOUfLkpWBl1rhtQ0W
@@ -219,9 +183,7 @@ EventListener-invoke-legacy.html	6/6	CFacksNqlHfRsYW-skFKzgvG
 EventListenerOptions-capture.html	4/4	5suPPEW6ggrWh6mt
 EventTarget-add-remove-listener.any.js	1/1	bh1k
 EventTarget-addEventListener.any.js	1/1	aJMK
-EventTarget-constructible.any.js	1/4	RpoD
-	E	
-	F	A constructed EventTarge…ch correctly~q2eP
+EventTarget-constructible.any.js	2/3	RpoDq2eP
 	F	EventTarget can be subclassed
 EventTarget-dispatchEvent-returnvalue.html	2/2	BEhdTLEi
 EventTarget-dispatchEvent.html	21/25	-ISu3AYh7_AwB9I9C4DgDE6oDZ-JIxqFLIo9NrRAOBqvQdJpUBdUX_5CZb5Fh6FwhOKIqdU_qj06vjFdzbnc
@@ -231,9 +193,7 @@ EventTarget-dispatchEvent.html	21/25	-ISu3AYh7_AwB9I9C4DgDE6oDZ-JIxqFLIo9NrRAOBq
 	F	If the event's initializ…ssageEvent).~cXFp
 EventTarget-this-of-listener.html	0/6	RaHTYvgIhgSHjhrWmcBXspGy
 EventTarget-window-constructor.html	1/1	1dRL
-KeyEvent-initKeyEvent.html	1/3	yVpW
-	F	KeyboardEvent.initKeyEve…constructor)~AW12
-	F	KeyboardEvent.prototype.…t be defined~Foe7
+KeyEvent-initKeyEvent.html	3/3	AW12Foe7yVpW
 click-on-absolute-pseudo.html	0/1	7D_z
 element-click.html	3/3	1EPkbZYelTv9
 event-disabled-dynamic.html	1/1	BVcA
@@ -251,7 +211,7 @@ event-global.html	6/8	1WuxHeGhQmbtQmxrRUDnsq0A
 event-handler-attribute-replace-preserves-passive.html	2/2	-QsKEpH2
 event-src-element-nullable.html	1/1	UQRk
 label-default-action.html	1/1	WB4G
-legacy-pre-activation-behavior.window.js	0/1	h3Uq
+legacy-pre-activation-behavior.window.js	1/1	h3Uq
 mouse-event-retarget.html	0/1	cPAn
 no-focus-events-at-clicking-editable-content-in-link.html	0/2	EqMancya
 non-cancelable-when-passive/generic-events-stay-cancelable.html	1/1	vOvZ
@@ -295,13 +255,11 @@ non-cancelable-when-passive/passive-wheel-event-listener-on-div.html	0/1	ANqz
 non-cancelable-when-passive/passive-wheel-event-listener-on-document.html	0/1	eWIY
 non-cancelable-when-passive/passive-wheel-event-listener-on-root.html	0/1	fg2e
 non-cancelable-when-passive/passive-wheel-event-listener-on-window.html	0/1	HenO
-non-cancelable-when-passive/synthetic-events-cancelable.html	6/12	ACUMNAHfPZKrUPm_dIpoxlsl
-	F	Synthetic mousewheel eve…t cancelable~odyT
+non-cancelable-when-passive/synthetic-events-cancelable.html	8/12	ACUMNAHfPZKrUPm_dIpoodyTpCVYxlsl
 	F	Synthetic touchcancel ev…t cancelable~YJ7Y
 	F	Synthetic touchend event…t cancelable~z4Gz
 	F	Synthetic touchmove even…t cancelable~VU9u
 	F	Synthetic touchstart eve…t cancelable~gTbc
-	F	Synthetic wheel event wi…t cancelable~pCVY
 passive-by-default-non-node.html	1/2	bPa5
 	F	wheel listeners on Perfo…e by default~z3Mm
 passive-by-default.html	100/100	
@@ -361,7 +319,12 @@ passive-by-default.html	100/100
 	+	z91Gz8q
 pointer-event-document-move.html	0/1	UwFu
 preventDefault-during-activation-behavior.html	1/1	ch85
-relatedTarget.window.js	0/6	Am01EwlwGDPEJDryLppcQRO8
+relatedTarget.window.js	1/6	Lppc
+	F	Reset if target pointed to a shadow tree
+	F	Reset if target pointed …pre-dispatch~Am01
+	F	Reset targets before activation behavior
+	F	Reset targets on early return
+	F	Retarget a shadow-tree relatedTarget
 remove-all-listeners.html	2/2	MBjWnLtb
 scrolling/scroll-event-fired-to-element.html	0/4	6yEhG31VU3J5bLhj
 scrolling/scroll-event-not-fired-on-ancestor-style-change.html	0/1	u1PL
@@ -396,7 +359,7 @@ scrolling/wheel-event-transactions-target-elements.html	0/1	U-Uv
 scrolling/wheel-event-transactions-target-move.html	0/1	hBYB
 scrolling/wheel-event-transactions-target-removal.html	0/1	U4w2
 scrolling/wheel-event-transactions-target-resize.html	0/2	8SMmGqoR
-shadow-relatedTarget.html	0/2	e15uiIdR
+shadow-relatedTarget.html	2/2	e15uiIdR
 webkit-animation-end-event.html	6/13	63bMFVW2egRhlaisoyA-t4SP
 	F	dispatchEvent of a webki… or listener~oexW
 	F	dispatchEvent of an anim… or listener~9mo2
@@ -429,5 +392,5 @@ webkit-transition-end-event.html	6/13	3ey4_5E8lFlPtK3pv2fdw5a6
 	F	onwebkittransitionend ev… also exists~EZ7m
 	F	onwebkittransitionend ev… also exists~XL56
 	F	onwebkittransitionend ev…an animation~h3aw
-window-composed-path.html	0/2	47DEvh37
+window-composed-path.html	1/1	vh37
 window-event-restored-after-throwing-onerror.html	1/1	gjyQ

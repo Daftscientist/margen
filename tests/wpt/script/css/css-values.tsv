@@ -2502,6 +2502,7 @@ random-in-if.tentative.html	5/14	5GwZ9arnLiOri6WMstge
 	F	random() with different …ration value~FPDW
 	F	random() with same prope…uld be equal~kDUD
 random-in-keyframe.html	1/1	DDoa
+random-in-media.tentative.html	4/4	0O2eKh34YPATa6cZ
 random-invalid.tentative.html	39/39	-Op--j2D0Ro335CF3PGI4kVS60T_6n3O6ppJ8NwdBUyUC9IHCU1BCxVnE0pOEBDTEZdiFguaH6H-M_4ZQh2gQqQ2Rj7nRw7_TZtwV-FGYgjYaEUegZjIkbL6okGyop1Ep7ner8QyrO_buePnwynny7wFyHHl
 random-item-computed.html	7/37	9CqCCQmLV8QkVjtZp4RGronQyavI
 	F	Independent auto random-…a valid item~__fu
@@ -3047,6 +3048,7 @@ tree-counting/sibling-function-descriptors.tentative.html	4/10	3_Ep9KtKNa7TTF0v
 	F	sibling-index() should n… descriptors~iVN3
 tree-counting/sibling-function-if-style-query.html	4/4	6gDOPfdESSqCX5bF
 tree-counting/sibling-function-invalidation.html	12/12	25tq4d-4G5c2HKpIQkTrSbdEUGCWbQCYfCi3sr7BugB_wrAg
+tree-counting/sibling-function-media-query.tentative.html	4/4	JKckQrfYmBIMqMQe
 tree-counting/sibling-index-keyframe-font-style-dynamic.html	2/2	2-lci0zE
 tree-counting/sibling-index-keyframe-font-variation-settings-dynamic.html	2/2	2-lci0zE
 tree-counting/sibling-index-keyframe-font-weight-dynamic.html	2/2	2-lci0zE

@@ -1062,6 +1062,54 @@ static margen_text* make_text(margen_window* window)
     return margen_text_downcast(margen_node_as_event_target(made));
 }
 
+static margen_status make_command_event_steps(margen_command_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_command_event* made = NULL;
+
+    status = margen_command_event_new(margen_str_from_cstr("command"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_command_event* make_command_event(margen_window* window)
+{
+    margen_command_event* made = NULL;
+    (void)window;
+    check(make_command_event_steps(&made));
+    if (!made)
+        stop("no object for make_command_event");
+    return made;
+}
+
+static margen_status make_composition_event_steps(margen_composition_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_composition_event* made = NULL;
+
+    status = margen_composition_event_new(margen_str_from_cstr("compositionupdate"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_composition_event* make_composition_event(margen_window* window)
+{
+    margen_composition_event* made = NULL;
+    (void)window;
+    check(make_composition_event_steps(&made));
+    if (!made)
+        stop("no object for make_composition_event");
+    return made;
+}
+
 static margen_status make_dom_implementation_steps(margen_document* document, margen_dom_implementation** kept)
 {
     margen_status status = MARGEN_OK;
@@ -1521,6 +1569,30 @@ static margen_event* make_event(margen_window* window)
     check(make_event_steps(&made));
     if (!made)
         stop("no object for make_event");
+    return made;
+}
+
+static margen_status make_focus_event_steps(margen_focus_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_focus_event* made = NULL;
+
+    status = margen_focus_event_new(margen_str_from_cstr("focus"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_focus_event* make_focus_event(margen_window* window)
+{
+    margen_focus_event* made = NULL;
+    (void)window;
+    check(make_focus_event_steps(&made));
+    if (!made)
+        stop("no object for make_focus_event");
     return made;
 }
 
@@ -2783,6 +2855,30 @@ static margen_htmlu_list_element* make_htmlu_list_element(margen_window* window)
     return margen_htmlu_list_element_downcast(margen_element_as_event_target(made));
 }
 
+static margen_status make_keyboard_event_steps(margen_keyboard_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_keyboard_event* made = NULL;
+
+    status = margen_keyboard_event_new(margen_str_from_cstr("keydown"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_keyboard_event* make_keyboard_event(margen_window* window)
+{
+    margen_keyboard_event* made = NULL;
+    (void)window;
+    check(make_keyboard_event_steps(&made));
+    if (!made)
+        stop("no object for make_keyboard_event");
+    return made;
+}
+
 static margen_status make_keyframe_effect_steps(margen_animation* animation, margen_animation_effect** kept)
 {
     margen_status status = MARGEN_OK;
@@ -2820,6 +2916,77 @@ static margen_media_list* make_media_list(margen_window* window)
     check(make_media_list_steps(make_css_media_rule(window), &made));
     if (!made)
         stop("no object for make_media_list");
+    return made;
+}
+
+static margen_status make_media_query_list_steps(margen_window* window, margen_media_query_list** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_media_query_list* made = NULL;
+
+    status = margen_window_match_media(window, margen_str_from_cstr("(min-width: 600px)"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_media_query_list* make_media_query_list(margen_window* window)
+{
+    margen_media_query_list* made = NULL;
+    check(make_media_query_list_steps(window, &made));
+    if (!made)
+        stop("no object for make_media_query_list");
+    return made;
+}
+
+static margen_status make_media_query_list_event_steps(margen_media_query_list_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_media_query_list_event* made = NULL;
+
+    status = margen_media_query_list_event_new(margen_str_from_cstr("change"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_media_query_list_event* make_media_query_list_event(margen_window* window)
+{
+    margen_media_query_list_event* made = NULL;
+    (void)window;
+    check(make_media_query_list_event_steps(&made));
+    if (!made)
+        stop("no object for make_media_query_list_event");
+    return made;
+}
+
+static margen_status make_mouse_event_steps(margen_mouse_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_mouse_event* made = NULL;
+
+    status = margen_mouse_event_new(margen_str_from_cstr("click"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_mouse_event* make_mouse_event(margen_window* window)
+{
+    margen_mouse_event* made = NULL;
+    (void)window;
+    check(make_mouse_event_steps(&made));
+    if (!made)
+        stop("no object for make_mouse_event");
     return made;
 }
 
@@ -4925,6 +5092,29 @@ static margen_submit_event* make_submit_event(margen_window* window)
     return made;
 }
 
+static margen_status make_text_event_steps(margen_document* document, margen_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_event* made = NULL;
+
+    status = margen_document_create_event(document, margen_str_from_cstr("TextEvent"), &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_text_event* make_text_event(margen_window* window)
+{
+    margen_event* made = NULL;
+    check(make_text_event_steps(margen_window_document(window), &made));
+    if (!made)
+        stop("no object for make_text_event");
+    return margen_text_event_downcast(made);
+}
+
 static margen_status make_toggle_event_steps(margen_toggle_event** kept)
 {
     margen_status status = MARGEN_OK;
@@ -5003,6 +5193,30 @@ static margen_tree_walker* make_tree_walker(margen_window* window)
     return made;
 }
 
+static margen_status make_ui_event_steps(margen_ui_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_ui_event* made = NULL;
+
+    status = margen_ui_event_new(margen_str_from_cstr("scroll"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_ui_event* make_ui_event(margen_window* window)
+{
+    margen_ui_event* made = NULL;
+    (void)window;
+    check(make_ui_event_steps(&made));
+    if (!made)
+        stop("no object for make_ui_event");
+    return made;
+}
+
 static margen_status make_validity_state_steps(margen_html_input_element* input, margen_validity_state** kept)
 {
     margen_status status = MARGEN_OK;
@@ -5043,6 +5257,30 @@ static margen_view_timeline* make_view_timeline(margen_window* window)
     check(make_view_timeline_steps(margen_window_document(window), &made));
     if (!made)
         stop("no object for make_view_timeline");
+    return made;
+}
+
+static margen_status make_wheel_event_steps(margen_wheel_event** kept)
+{
+    margen_status status = MARGEN_OK;
+    margen_wheel_event* made = NULL;
+
+    status = margen_wheel_event_new(margen_str_from_cstr("wheel"), NULL, &made);
+    if (status != MARGEN_OK)
+        goto done;
+
+done:
+    *kept = made;
+    return status;
+}
+
+static margen_wheel_event* make_wheel_event(margen_window* window)
+{
+    margen_wheel_event* made = NULL;
+    (void)window;
+    check(make_wheel_event_steps(&made));
+    if (!made)
+        stop("no object for make_wheel_event");
     return made;
 }
 
@@ -5451,6 +5689,170 @@ static margen_status mutation_observer_observe(margen_window* window)
     /* [example end] */
     show_finished();
     return status;
+}
+
+static margen_status mouse_event_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example MouseEvent.constructor] */
+    margen_mouse_event_init init;
+    margen_mouse_event_init_default(&init);
+    init.bubbles = true;
+    init.detail = 2;
+    init.ctrl_key = true;
+    init.client_x = 40;
+    init.client_y = 12;
+
+    margen_mouse_event* event = NULL;
+    status = margen_mouse_event_new(margen_str_from_cstr("click"), &init, &event);
+    /* [example end] */
+    if (status != MARGEN_OK)
+        return status;
+    show_flag("held", margen_mouse_event_ctrl_key(event));
+    margen_mouse_event_release(event);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status wheel_event_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example WheelEvent.constructor] */
+    margen_wheel_event_init init;
+    margen_wheel_event_init_default(&init);
+    init.bubbles = true;
+    init.delta_y = 120;
+
+    margen_wheel_event* event = NULL;
+    status = margen_wheel_event_new(margen_str_from_cstr("wheel"), &init, &event);
+    /* [example end] */
+    if (status != MARGEN_OK)
+        return status;
+    show_number("down", margen_wheel_event_delta_y(event));
+    margen_wheel_event_release(event);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status keyboard_event_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example KeyboardEvent.constructor] */
+    margen_keyboard_event_init init;
+    margen_keyboard_event_init_default(&init);
+    init.bubbles = true;
+    init.shift_key = true;
+    init.key = margen_str_from_cstr("A");
+    init.code = margen_str_from_cstr("KeyA");
+
+    margen_keyboard_event* event = NULL;
+    status = margen_keyboard_event_new(margen_str_from_cstr("keydown"), &init, &event);
+    /* [example end] */
+    if (status != MARGEN_OK)
+        return status;
+    margen_string key = margen_keyboard_event_key(event);
+    show_text("key", key);
+    margen_string_free(key);
+    margen_keyboard_event_release(event);
+    show_finished();
+    return MARGEN_OK;
+}
+
+static margen_status command_event_constructor(margen_window* window)
+{
+    (void)window;
+    margen_status status;
+    /* [example CommandEvent.constructor] */
+    margen_command_event_init init;
+    margen_command_event_init_default(&init);
+    init.command = margen_str_from_cstr("--sort");
+
+    margen_command_event* event = NULL;
+    status = margen_command_event_new(margen_str_from_cstr("command"), &init, &event);
+    /* [example end] */
+    if (status != MARGEN_OK)
+        return status;
+    margen_string command = margen_command_event_command(event);
+    show_text("command", command);
+    margen_string_free(command);
+    margen_command_event_release(event);
+    show_finished();
+    return MARGEN_OK;
+}
+
+/* [example HTMLDocument.namedItem] */
+static margen_status print_named(margen_html_document* document)
+{
+    margen_element_or_html_collection_result found;
+    margen_status status = margen_html_document_named_item(document, margen_str_from_cstr("order"), &found);
+    if (status != MARGEN_OK)
+        return status;
+    if (found.tag == MARGEN_ELEMENT_OR_HTML_COLLECTION_ELEMENT) {
+        margen_string tag = margen_element_tag_name(found.value.element);
+        printf("%s\n", tag.data);
+        margen_string_free(tag);
+    }
+    margen_element_or_html_collection_result_clear(&found);
+    return status;
+}
+/* [example end] */
+
+static margen_status html_document_named_item(margen_window* window)
+{
+    margen_event_target* document = margen_document_as_event_target(margen_window_document(window));
+    margen_status status = print_named(margen_html_document_downcast(document));
+    show_finished();
+    return status;
+}
+
+/* [example MediaQueryList.addListener] */
+static margen_status hear_changes(margen_media_query_list* narrow, int* changes)
+{
+    margen_event_listener* listener = margen_event_listener_new(on_click, changes, NULL);
+    margen_status status = margen_media_query_list_add_listener(narrow, listener);
+    margen_event_listener_release(listener); /* the list keeps it now */
+    return status;
+}
+/* [example end] */
+
+static margen_status media_query_list_add_listener(margen_window* window)
+{
+    int changes = 0;
+    margen_media_query_list* narrow = NULL;
+    check(margen_window_match_media(window, margen_str_from_cstr("(max-width: 600px)"), &narrow));
+    check(hear_changes(narrow, &changes));
+    check(margen_window_resize_to(window, 400, 700));
+    show_whole("changes", changes);
+    margen_media_query_list_release(narrow);
+    show_finished();
+    return MARGEN_OK;
+}
+
+/* [example MediaQueryList.removeListener] */
+static margen_status hear_no_more(margen_media_query_list* narrow, margen_event_listener* listener)
+{
+    /* The same listener object that was added. */
+    return margen_media_query_list_remove_listener(narrow, listener);
+}
+/* [example end] */
+
+static margen_status media_query_list_remove_listener(margen_window* window)
+{
+    int changes = 0;
+    margen_event_listener* listener = count_clicks(&changes);
+    margen_media_query_list* narrow = NULL;
+    check(margen_window_match_media(window, margen_str_from_cstr("(max-width: 600px)"), &narrow));
+    check(margen_media_query_list_add_listener(narrow, listener));
+    check(hear_no_more(narrow, listener));
+    check(margen_window_resize_to(window, 400, 700));
+    show_whole("changes", changes);
+    margen_event_listener_release(listener);
+    margen_media_query_list_release(narrow);
+    show_finished();
+    return MARGEN_OK;
 }
 
 static margen_status static_range_constructor(margen_window* window)
@@ -8692,6 +9094,36 @@ done:
 }
 /* [example end] */
 
+/* [example CommandEvent.command] */
+static margen_status command_event_command(margen_command_event* command_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_string command = { NULL, 0 };
+
+    command = margen_command_event_command(command_event);
+    show_text("command", command);
+    show_finished();
+
+    margen_string_free(command);
+    return status;
+}
+/* [example end] */
+
+/* [example CommandEvent.source] */
+static margen_status command_event_source(margen_command_event* command_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* source = NULL;
+
+    source = margen_command_event_source(command_event);
+    show_node("source", margen_element_as_node(source));
+    show_finished();
+
+    margen_element_release(source);
+    return status;
+}
+/* [example end] */
+
 /* [example Comment.constructor] */
 static margen_status comment_constructor(margen_document* document)
 {
@@ -8709,6 +9141,39 @@ static margen_status comment_constructor(margen_document* document)
 done:
     margen_string_free(data);
     margen_comment_release(comment);
+    return status;
+}
+/* [example end] */
+
+/* [example CompositionEvent.constructor] */
+static margen_status composition_event_constructor(void)
+{
+    margen_status status = MARGEN_OK;
+    margen_composition_event* event = NULL;
+
+    status = margen_composition_event_new(margen_str_from_cstr("compositionupdate"), NULL, &event);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("event", "margen_composition_event", event != NULL);
+    show_finished();
+
+done:
+    margen_composition_event_release(event);
+    return status;
+}
+/* [example end] */
+
+/* [example CompositionEvent.data] */
+static margen_status composition_event_data(margen_composition_event* composition_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_string data = { NULL, 0 };
+
+    data = margen_composition_event_data(composition_event);
+    show_text("data", data);
+    show_finished();
+
+    margen_string_free(data);
     return status;
 }
 /* [example end] */
@@ -12494,6 +12959,27 @@ done:
 }
 /* [example end] */
 
+/* [example Element.ariaActionsElements] */
+static margen_status element_aria_actions_elements(margen_element* element)
+{
+    margen_status status = MARGEN_OK;
+    margen_element_array elements = { NULL, 0 };
+
+    status = margen_element_set_attribute(element, margen_str_from_cstr("aria-actions"), margen_str_from_cstr("send"));
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_element_aria_actions_elements(element, &elements);
+    if (status != MARGEN_OK)
+        goto done;
+    show_count("elements", elements.len);
+    show_finished();
+
+done:
+    margen_element_array_free(elements);
+    return status;
+}
+/* [example end] */
+
 /* [example Element.ariaActiveDescendantElement] */
 static margen_status element_aria_active_descendant_element(margen_element* element)
 {
@@ -12659,6 +13145,25 @@ done:
 }
 /* [example end] */
 
+/* [example Element.ariaControlsElements] */
+static margen_status element_aria_controls_elements(margen_element* element)
+{
+    margen_status status = MARGEN_OK;
+    margen_element_array elements = { NULL, 0 };
+
+    status = margen_element_set_attribute(element, margen_str_from_cstr("aria-controls"), margen_str_from_cstr("list"));
+    if (status != MARGEN_OK)
+        goto done;
+    elements = margen_element_aria_controls_elements(element);
+    show_count("elements", elements.len);
+    show_finished();
+
+done:
+    margen_element_array_free(elements);
+    return status;
+}
+/* [example end] */
+
 /* [example Element.ariaCurrent] */
 static margen_status element_aria_current(margen_element* element)
 {
@@ -12670,6 +13175,25 @@ static margen_status element_aria_current(margen_element* element)
     show_finished();
 
 done:
+    return status;
+}
+/* [example end] */
+
+/* [example Element.ariaDescribedByElements] */
+static margen_status element_aria_described_by_elements(margen_element* element)
+{
+    margen_status status = MARGEN_OK;
+    margen_element_array elements = { NULL, 0 };
+
+    status = margen_element_set_attribute(element, margen_str_from_cstr("aria-describedby"), margen_str_from_cstr("more"));
+    if (status != MARGEN_OK)
+        goto done;
+    elements = margen_element_aria_described_by_elements(element);
+    show_count("elements", elements.len);
+    show_finished();
+
+done:
+    margen_element_array_free(elements);
     return status;
 }
 /* [example end] */
@@ -12689,6 +13213,25 @@ done:
 }
 /* [example end] */
 
+/* [example Element.ariaDetailsElements] */
+static margen_status element_aria_details_elements(margen_element* element)
+{
+    margen_status status = MARGEN_OK;
+    margen_element_array elements = { NULL, 0 };
+
+    status = margen_element_set_attribute(element, margen_str_from_cstr("aria-details"), margen_str_from_cstr("more"));
+    if (status != MARGEN_OK)
+        goto done;
+    elements = margen_element_aria_details_elements(element);
+    show_count("elements", elements.len);
+    show_finished();
+
+done:
+    margen_element_array_free(elements);
+    return status;
+}
+/* [example end] */
+
 /* [example Element.ariaDisabled] */
 static margen_status element_aria_disabled(margen_element* element)
 {
@@ -12704,6 +13247,25 @@ done:
 }
 /* [example end] */
 
+/* [example Element.ariaErrorMessageElements] */
+static margen_status element_aria_error_message_elements(margen_element* element)
+{
+    margen_status status = MARGEN_OK;
+    margen_element_array elements = { NULL, 0 };
+
+    status = margen_element_set_attribute(element, margen_str_from_cstr("aria-errormessage"), margen_str_from_cstr("count"));
+    if (status != MARGEN_OK)
+        goto done;
+    elements = margen_element_aria_error_message_elements(element);
+    show_count("elements", elements.len);
+    show_finished();
+
+done:
+    margen_element_array_free(elements);
+    return status;
+}
+/* [example end] */
+
 /* [example Element.ariaExpanded] */
 static margen_status element_aria_expanded(margen_element* element)
 {
@@ -12715,6 +13277,25 @@ static margen_status element_aria_expanded(margen_element* element)
     show_finished();
 
 done:
+    return status;
+}
+/* [example end] */
+
+/* [example Element.ariaFlowToElements] */
+static margen_status element_aria_flow_to_elements(margen_element* element)
+{
+    margen_status status = MARGEN_OK;
+    margen_element_array elements = { NULL, 0 };
+
+    status = margen_element_set_attribute(element, margen_str_from_cstr("aria-flowto"), margen_str_from_cstr("order"));
+    if (status != MARGEN_OK)
+        goto done;
+    elements = margen_element_aria_flow_to_elements(element);
+    show_count("elements", elements.len);
+    show_finished();
+
+done:
+    margen_element_array_free(elements);
     return status;
 }
 /* [example end] */
@@ -12790,6 +13371,25 @@ static margen_status element_aria_label(margen_element* element)
     show_finished();
 
 done:
+    return status;
+}
+/* [example end] */
+
+/* [example Element.ariaLabelledByElements] */
+static margen_status element_aria_labelled_by_elements(margen_element* element)
+{
+    margen_status status = MARGEN_OK;
+    margen_element_array elements = { NULL, 0 };
+
+    status = margen_element_set_attribute(element, margen_str_from_cstr("aria-labelledby"), margen_str_from_cstr("title"));
+    if (status != MARGEN_OK)
+        goto done;
+    elements = margen_element_aria_labelled_by_elements(element);
+    show_count("elements", elements.len);
+    show_finished();
+
+done:
+    margen_element_array_free(elements);
     return status;
 }
 /* [example end] */
@@ -12895,6 +13495,25 @@ static margen_status element_aria_orientation(margen_element* element)
     show_finished();
 
 done:
+    return status;
+}
+/* [example end] */
+
+/* [example Element.ariaOwnsElements] */
+static margen_status element_aria_owns_elements(margen_element* element)
+{
+    margen_status status = MARGEN_OK;
+    margen_element_array elements = { NULL, 0 };
+
+    status = margen_element_set_attribute(element, margen_str_from_cstr("aria-owns"), margen_str_from_cstr("list"));
+    if (status != MARGEN_OK)
+        goto done;
+    elements = margen_element_aria_owns_elements(element);
+    show_count("elements", elements.len);
+    show_finished();
+
+done:
+    margen_element_array_free(elements);
     return status;
 }
 /* [example end] */
@@ -14493,6 +15112,24 @@ static margen_status event_composed(margen_event* event)
 }
 /* [example end] */
 
+/* [example Event.composedPath] */
+static margen_status event_composed_path(margen_event* event)
+{
+    margen_status status = MARGEN_OK;
+    margen_event_target_array path = { NULL, 0 };
+
+    status = margen_event_composed_path(event, &path);
+    if (status != MARGEN_OK)
+        goto done;
+    show_count("path", path.len);
+    show_finished();
+
+done:
+    margen_event_target_array_free(path);
+    return status;
+}
+/* [example end] */
+
 /* [example Event.constructor] */
 static margen_status event_constructor(void)
 {
@@ -14745,6 +15382,39 @@ done:
 }
 /* [example end] */
 
+/* [example FocusEvent.constructor] */
+static margen_status focus_event_constructor(void)
+{
+    margen_status status = MARGEN_OK;
+    margen_focus_event* event = NULL;
+
+    status = margen_focus_event_new(margen_str_from_cstr("focus"), NULL, &event);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("event", "margen_focus_event", event != NULL);
+    show_finished();
+
+done:
+    margen_focus_event_release(event);
+    return status;
+}
+/* [example end] */
+
+/* [example FocusEvent.relatedTarget] */
+static margen_status focus_event_related_target(margen_focus_event* focus_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_event_target* related_target = NULL;
+
+    related_target = margen_focus_event_related_target(focus_event);
+    show_object("related_target", "margen_event_target", related_target != NULL);
+    show_finished();
+
+    margen_event_target_release(related_target);
+    return status;
+}
+/* [example end] */
+
 /* [example FormData.append] */
 static margen_status form_data_append(margen_form_data* data)
 {
@@ -14805,6 +15475,42 @@ done:
 }
 /* [example end] */
 
+/* [example FormData.get] */
+static margen_status form_data_get(margen_form_data* data)
+{
+    margen_status status = MARGEN_OK;
+    margen_string email = { NULL, 0 };
+
+    status = margen_form_data_get(data, margen_str_from_cstr("email"), &email);
+    if (status != MARGEN_OK)
+        goto done;
+    show_text("email", email);
+    show_finished();
+
+done:
+    margen_string_free(email);
+    return status;
+}
+/* [example end] */
+
+/* [example FormData.getAll] */
+static margen_status form_data_get_all(margen_form_data* data)
+{
+    margen_status status = MARGEN_OK;
+    margen_string_array sizes = { NULL, 0 };
+
+    status = margen_form_data_get_all(data, margen_str_from_cstr("size"), &sizes);
+    if (status != MARGEN_OK)
+        goto done;
+    show_texts("sizes", sizes);
+    show_finished();
+
+done:
+    margen_string_array_free(sizes);
+    return status;
+}
+/* [example end] */
+
 /* [example FormData.has] */
 static margen_status form_data_has(margen_form_data* data)
 {
@@ -14822,6 +15528,24 @@ done:
 }
 /* [example end] */
 
+/* [example FormData.keys] */
+static margen_status form_data_keys(margen_form_data* data)
+{
+    margen_status status = MARGEN_OK;
+    margen_string_array result = { NULL, 0 };
+
+    status = margen_form_data_keys(data, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_texts("result", result);
+    show_finished();
+
+done:
+    margen_string_array_free(result);
+    return status;
+}
+/* [example end] */
+
 /* [example FormData.set] */
 static margen_status form_data_set(margen_form_data* data)
 {
@@ -14833,6 +15557,24 @@ static margen_status form_data_set(margen_form_data* data)
     show_finished();
 
 done:
+    return status;
+}
+/* [example end] */
+
+/* [example FormData.values] */
+static margen_status form_data_values(margen_form_data* data)
+{
+    margen_status status = MARGEN_OK;
+    margen_string_array result = { NULL, 0 };
+
+    status = margen_form_data_values(data, &result);
+    if (status != MARGEN_OK)
+        goto done;
+    show_texts("result", result);
+    show_finished();
+
+done:
+    margen_string_array_free(result);
     return status;
 }
 /* [example end] */
@@ -19384,6 +20126,23 @@ done:
 }
 /* [example end] */
 
+/* [example HTMLInputElement.valueAsDate] */
+static margen_status html_input_element_value_as_date(margen_html_input_element* input)
+{
+    margen_status status = MARGEN_OK;
+    margen_optional_f64 value_as_date = { 0 };
+
+    status = margen_html_input_element_value_as_date(input, &value_as_date);
+    if (status != MARGEN_OK)
+        goto done;
+    show_maybe_number("value_as_date", value_as_date);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
 /* [example HTMLInputElement.valueAsNumber] */
 static margen_status html_input_element_value_as_number(margen_html_input_element* input)
 {
@@ -23581,6 +24340,194 @@ static margen_status htmlu_list_element_type(margen_htmlu_list_element* list)
 }
 /* [example end] */
 
+/* [example KeyboardEvent.altKey] */
+static margen_status keyboard_event_alt_key(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    bool alt_key = false;
+
+    alt_key = margen_keyboard_event_alt_key(keyboard_event);
+    show_flag("alt_key", alt_key);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.charCode] */
+static margen_status keyboard_event_char_code(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t char_code = 0;
+
+    char_code = margen_keyboard_event_char_code(keyboard_event);
+    show_whole("char_code", char_code);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.code] */
+static margen_status keyboard_event_code(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_string code = { NULL, 0 };
+
+    code = margen_keyboard_event_code(keyboard_event);
+    show_text("code", code);
+    show_finished();
+
+    margen_string_free(code);
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.ctrlKey] */
+static margen_status keyboard_event_ctrl_key(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    bool ctrl_key = false;
+
+    ctrl_key = margen_keyboard_event_ctrl_key(keyboard_event);
+    show_flag("ctrl_key", ctrl_key);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.getModifierState] */
+static margen_status keyboard_event_get_modifier_state(margen_keyboard_event* event)
+{
+    margen_status status = MARGEN_OK;
+    bool held = false;
+
+    status = margen_keyboard_event_get_modifier_state(event, margen_str_from_cstr("Shift"), &held);
+    if (status != MARGEN_OK)
+        goto done;
+    show_flag("held", held);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.isComposing] */
+static margen_status keyboard_event_is_composing(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    bool is_composing = false;
+
+    is_composing = margen_keyboard_event_is_composing(keyboard_event);
+    show_flag("is_composing", is_composing);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.key] */
+static margen_status keyboard_event_key(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_string key = { NULL, 0 };
+
+    key = margen_keyboard_event_key(keyboard_event);
+    show_text("key", key);
+    show_finished();
+
+    margen_string_free(key);
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.keyCode] */
+static margen_status keyboard_event_key_code(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t key_code = 0;
+
+    key_code = margen_keyboard_event_key_code(keyboard_event);
+    show_whole("key_code", key_code);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.keyIdentifier] */
+static margen_status keyboard_event_key_identifier(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_string key_identifier = { NULL, 0 };
+
+    key_identifier = margen_keyboard_event_key_identifier(keyboard_event);
+    show_text("key_identifier", key_identifier);
+    show_finished();
+
+    margen_string_free(key_identifier);
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.location] */
+static margen_status keyboard_event_location(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t location = 0;
+
+    location = margen_keyboard_event_location(keyboard_event);
+    show_whole("location", location);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.metaKey] */
+static margen_status keyboard_event_meta_key(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    bool meta_key = false;
+
+    meta_key = margen_keyboard_event_meta_key(keyboard_event);
+    show_flag("meta_key", meta_key);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.repeat] */
+static margen_status keyboard_event_repeat(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    bool repeat = false;
+
+    repeat = margen_keyboard_event_repeat(keyboard_event);
+    show_flag("repeat", repeat);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example KeyboardEvent.shiftKey] */
+static margen_status keyboard_event_shift_key(margen_keyboard_event* keyboard_event)
+{
+    margen_status status = MARGEN_OK;
+    bool shift_key = false;
+
+    shift_key = margen_keyboard_event_shift_key(keyboard_event);
+    show_flag("shift_key", shift_key);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
 /* [example KeyframeEffect.composite] */
 static margen_status keyframe_effect_composite(margen_keyframe_effect* keyframe_effect)
 {
@@ -23741,6 +24688,382 @@ static margen_status media_list_media_text(margen_media_list* media)
 
 done:
     margen_string_free(media_text);
+    return status;
+}
+/* [example end] */
+
+/* [example MediaQueryList.matches] */
+static margen_status media_query_list_matches(margen_media_query_list* media_query_list)
+{
+    margen_status status = MARGEN_OK;
+    bool matches = false;
+
+    matches = margen_media_query_list_matches(media_query_list);
+    show_flag("matches", matches);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MediaQueryList.media] */
+static margen_status media_query_list_media(margen_media_query_list* media_query_list)
+{
+    margen_status status = MARGEN_OK;
+    margen_string media = { NULL, 0 };
+
+    media = margen_media_query_list_media(media_query_list);
+    show_text("media", media);
+    show_finished();
+
+    margen_string_free(media);
+    return status;
+}
+/* [example end] */
+
+/* [example MediaQueryListEvent.constructor] */
+static margen_status media_query_list_event_constructor(void)
+{
+    margen_status status = MARGEN_OK;
+    margen_media_query_list_event* event = NULL;
+
+    status = margen_media_query_list_event_new(margen_str_from_cstr("change"), NULL, &event);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("event", "margen_media_query_list_event", event != NULL);
+    show_finished();
+
+done:
+    margen_media_query_list_event_release(event);
+    return status;
+}
+/* [example end] */
+
+/* [example MediaQueryListEvent.matches] */
+static margen_status media_query_list_event_matches(margen_media_query_list_event* media_query_list_event)
+{
+    margen_status status = MARGEN_OK;
+    bool matches = false;
+
+    matches = margen_media_query_list_event_matches(media_query_list_event);
+    show_flag("matches", matches);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MediaQueryListEvent.media] */
+static margen_status media_query_list_event_media(margen_media_query_list_event* media_query_list_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_string media = { NULL, 0 };
+
+    media = margen_media_query_list_event_media(media_query_list_event);
+    show_text("media", media);
+    show_finished();
+
+    margen_string_free(media);
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.altKey] */
+static margen_status mouse_event_alt_key(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    bool alt_key = false;
+
+    alt_key = margen_mouse_event_alt_key(mouse_event);
+    show_flag("alt_key", alt_key);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.button] */
+static margen_status mouse_event_button(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    int16_t button = 0;
+
+    button = margen_mouse_event_button(mouse_event);
+    show_whole("button", button);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.buttons] */
+static margen_status mouse_event_buttons(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    uint16_t buttons = 0;
+
+    buttons = margen_mouse_event_buttons(mouse_event);
+    show_whole("buttons", buttons);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.clientX] */
+static margen_status mouse_event_client_x(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double client_x = 0;
+
+    client_x = margen_mouse_event_client_x(mouse_event);
+    show_number("client_x", client_x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.clientY] */
+static margen_status mouse_event_client_y(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double client_y = 0;
+
+    client_y = margen_mouse_event_client_y(mouse_event);
+    show_number("client_y", client_y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.ctrlKey] */
+static margen_status mouse_event_ctrl_key(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    bool ctrl_key = false;
+
+    ctrl_key = margen_mouse_event_ctrl_key(mouse_event);
+    show_flag("ctrl_key", ctrl_key);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.fromElement] */
+static margen_status mouse_event_from_element(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_node* from_element = NULL;
+
+    from_element = margen_mouse_event_from_element(mouse_event);
+    show_node("from_element", from_element);
+    show_finished();
+
+    margen_node_release(from_element);
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.getModifierState] */
+static margen_status mouse_event_get_modifier_state(margen_mouse_event* event)
+{
+    margen_status status = MARGEN_OK;
+    bool held = false;
+
+    status = margen_mouse_event_get_modifier_state(event, margen_str_from_cstr("Shift"), &held);
+    if (status != MARGEN_OK)
+        goto done;
+    show_flag("held", held);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.metaKey] */
+static margen_status mouse_event_meta_key(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    bool meta_key = false;
+
+    meta_key = margen_mouse_event_meta_key(mouse_event);
+    show_flag("meta_key", meta_key);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.movementX] */
+static margen_status mouse_event_movement_x(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double movement_x = 0;
+
+    movement_x = margen_mouse_event_movement_x(mouse_event);
+    show_number("movement_x", movement_x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.movementY] */
+static margen_status mouse_event_movement_y(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double movement_y = 0;
+
+    movement_y = margen_mouse_event_movement_y(mouse_event);
+    show_number("movement_y", movement_y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.offsetX] */
+static margen_status mouse_event_offset_x(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double offset_x = 0;
+
+    offset_x = margen_mouse_event_offset_x(mouse_event);
+    show_number("offset_x", offset_x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.offsetY] */
+static margen_status mouse_event_offset_y(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double offset_y = 0;
+
+    offset_y = margen_mouse_event_offset_y(mouse_event);
+    show_number("offset_y", offset_y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.relatedTarget] */
+static margen_status mouse_event_related_target(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_event_target* related_target = NULL;
+
+    related_target = margen_mouse_event_related_target(mouse_event);
+    show_object("related_target", "margen_event_target", related_target != NULL);
+    show_finished();
+
+    margen_event_target_release(related_target);
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.screenX] */
+static margen_status mouse_event_screen_x(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double screen_x = 0;
+
+    screen_x = margen_mouse_event_screen_x(mouse_event);
+    show_number("screen_x", screen_x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.screenY] */
+static margen_status mouse_event_screen_y(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double screen_y = 0;
+
+    screen_y = margen_mouse_event_screen_y(mouse_event);
+    show_number("screen_y", screen_y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.shiftKey] */
+static margen_status mouse_event_shift_key(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    bool shift_key = false;
+
+    shift_key = margen_mouse_event_shift_key(mouse_event);
+    show_flag("shift_key", shift_key);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.toElement] */
+static margen_status mouse_event_to_element(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_node* to_element = NULL;
+
+    to_element = margen_mouse_event_to_element(mouse_event);
+    show_node("to_element", to_element);
+    show_finished();
+
+    margen_node_release(to_element);
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.webkitForce] */
+static margen_status mouse_event_webkit_force(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double webkit_force = 0;
+
+    webkit_force = margen_mouse_event_webkit_force(mouse_event);
+    show_number("webkit_force", webkit_force);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.x] */
+static margen_status mouse_event_x(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double x = 0;
+
+    x = margen_mouse_event_x(mouse_event);
+    show_number("x", x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example MouseEvent.y] */
+static margen_status mouse_event_y(margen_mouse_event* mouse_event)
+{
+    margen_status status = MARGEN_OK;
+    double y = 0;
+
+    y = margen_mouse_event_y(mouse_event);
+    show_number("y", y);
+    show_finished();
+
     return status;
 }
 /* [example end] */
@@ -34042,6 +35365,21 @@ static margen_status text_whole_text(margen_text* text)
 }
 /* [example end] */
 
+/* [example TextEvent.data] */
+static margen_status text_event_data(margen_text_event* text_event)
+{
+    margen_status status = MARGEN_OK;
+    margen_string data = { NULL, 0 };
+
+    data = margen_text_event_data(text_event);
+    show_text("data", data);
+    show_finished();
+
+    margen_string_free(data);
+    return status;
+}
+/* [example end] */
+
 /* [example ToggleEvent.constructor] */
 static margen_status toggle_event_constructor(void)
 {
@@ -34375,6 +35713,108 @@ static margen_status tree_walker_what_to_show(margen_tree_walker* walker)
 }
 /* [example end] */
 
+/* [example UIEvent.constructor] */
+static margen_status ui_event_constructor(void)
+{
+    margen_status status = MARGEN_OK;
+    margen_ui_event* event = NULL;
+
+    status = margen_ui_event_new(margen_str_from_cstr("scroll"), NULL, &event);
+    if (status != MARGEN_OK)
+        goto done;
+    show_object("event", "margen_ui_event", event != NULL);
+    show_finished();
+
+done:
+    margen_ui_event_release(event);
+    return status;
+}
+/* [example end] */
+
+/* [example UIEvent.detail] */
+static margen_status ui_event_detail(margen_ui_event* ui_event)
+{
+    margen_status status = MARGEN_OK;
+    int32_t detail = 0;
+
+    detail = margen_ui_event_detail(ui_event);
+    show_whole("detail", detail);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example UIEvent.layerX] */
+static margen_status ui_event_layer_x(margen_ui_event* ui_event)
+{
+    margen_status status = MARGEN_OK;
+    int32_t layer_x = 0;
+
+    layer_x = margen_ui_event_layer_x(ui_event);
+    show_whole("layer_x", layer_x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example UIEvent.layerY] */
+static margen_status ui_event_layer_y(margen_ui_event* ui_event)
+{
+    margen_status status = MARGEN_OK;
+    int32_t layer_y = 0;
+
+    layer_y = margen_ui_event_layer_y(ui_event);
+    show_whole("layer_y", layer_y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example UIEvent.pageX] */
+static margen_status ui_event_page_x(margen_ui_event* ui_event)
+{
+    margen_status status = MARGEN_OK;
+    double page_x = 0;
+
+    page_x = margen_ui_event_page_x(ui_event);
+    show_number("page_x", page_x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example UIEvent.pageY] */
+static margen_status ui_event_page_y(margen_ui_event* ui_event)
+{
+    margen_status status = MARGEN_OK;
+    double page_y = 0;
+
+    page_y = margen_ui_event_page_y(ui_event);
+    show_number("page_y", page_y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example UIEvent.which] */
+static margen_status ui_event_which(margen_ui_event* ui_event)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t which = 0;
+
+    which = margen_ui_event_which(ui_event);
+    show_whole("which", which);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
 /* [example ValidityState.badInput] */
 static margen_status validity_state_bad_input(margen_validity_state* validity)
 {
@@ -34562,6 +36002,118 @@ static margen_status view_timeline_subject(margen_view_timeline* view_timeline)
 }
 /* [example end] */
 
+/* [example WheelEvent.deltaMode] */
+static margen_status wheel_event_delta_mode(margen_wheel_event* wheel_event)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t delta_mode = 0;
+
+    delta_mode = margen_wheel_event_delta_mode(wheel_event);
+    show_whole("delta_mode", delta_mode);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example WheelEvent.deltaX] */
+static margen_status wheel_event_delta_x(margen_wheel_event* wheel_event)
+{
+    margen_status status = MARGEN_OK;
+    double delta_x = 0;
+
+    delta_x = margen_wheel_event_delta_x(wheel_event);
+    show_number("delta_x", delta_x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example WheelEvent.deltaY] */
+static margen_status wheel_event_delta_y(margen_wheel_event* wheel_event)
+{
+    margen_status status = MARGEN_OK;
+    double delta_y = 0;
+
+    delta_y = margen_wheel_event_delta_y(wheel_event);
+    show_number("delta_y", delta_y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example WheelEvent.deltaZ] */
+static margen_status wheel_event_delta_z(margen_wheel_event* wheel_event)
+{
+    margen_status status = MARGEN_OK;
+    double delta_z = 0;
+
+    delta_z = margen_wheel_event_delta_z(wheel_event);
+    show_number("delta_z", delta_z);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example WheelEvent.webkitDirectionInvertedFromDevice] */
+static margen_status wheel_event_webkit_direction_inverted_from_device(margen_wheel_event* wheel_event)
+{
+    margen_status status = MARGEN_OK;
+    bool webkit_direction_inverted_from_device = false;
+
+    webkit_direction_inverted_from_device = margen_wheel_event_webkit_direction_inverted_from_device(wheel_event);
+    show_flag("webkit_direction_inverted_from_device", webkit_direction_inverted_from_device);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example WheelEvent.wheelDelta] */
+static margen_status wheel_event_wheel_delta(margen_wheel_event* wheel_event)
+{
+    margen_status status = MARGEN_OK;
+    int32_t wheel_delta = 0;
+
+    wheel_delta = margen_wheel_event_wheel_delta(wheel_event);
+    show_whole("wheel_delta", wheel_delta);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example WheelEvent.wheelDeltaX] */
+static margen_status wheel_event_wheel_delta_x(margen_wheel_event* wheel_event)
+{
+    margen_status status = MARGEN_OK;
+    int32_t wheel_delta_x = 0;
+
+    wheel_delta_x = margen_wheel_event_wheel_delta_x(wheel_event);
+    show_whole("wheel_delta_x", wheel_delta_x);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
+/* [example WheelEvent.wheelDeltaY] */
+static margen_status wheel_event_wheel_delta_y(margen_wheel_event* wheel_event)
+{
+    margen_status status = MARGEN_OK;
+    int32_t wheel_delta_y = 0;
+
+    wheel_delta_y = margen_wheel_event_wheel_delta_y(wheel_event);
+    show_whole("wheel_delta_y", wheel_delta_y);
+    show_finished();
+
+    return status;
+}
+/* [example end] */
+
 /* [example Window.advance] */
 static margen_status window_advance(margen_document* document, margen_window* window)
 {
@@ -34681,6 +36233,82 @@ static margen_status window_inner_width(margen_window* window)
     show_whole("width", width);
     show_finished();
 
+    return status;
+}
+/* [example end] */
+
+/* [example Window.matchMedia] */
+static margen_status window_match_media(margen_window* window)
+{
+    margen_status status = MARGEN_OK;
+    margen_media_query_list* narrow = NULL;
+    bool before = false;
+    bool after = false;
+
+    status = margen_window_match_media(window, margen_str_from_cstr("(max-width: 600px)"), &narrow);
+    if (status != MARGEN_OK)
+        goto done;
+    before = margen_media_query_list_matches(narrow);
+    show_flag("before", before);
+    status = margen_window_resize_to(window, 400, 700);
+    if (status != MARGEN_OK)
+        goto done;
+    after = margen_media_query_list_matches(narrow);
+    show_flag("after", after);
+    show_finished();
+
+done:
+    margen_media_query_list_release(narrow);
+    return status;
+}
+/* [example end] */
+
+/* [example Window.resizeTo] */
+static margen_status window_resize_to(margen_window* window)
+{
+    margen_status status = MARGEN_OK;
+    uint32_t width = 0;
+
+    status = margen_window_resize_to(window, 400, 700);
+    if (status != MARGEN_OK)
+        goto done;
+    width = margen_window_inner_width(window);
+    show_whole("width", width);
+    show_finished();
+
+done:
+    return status;
+}
+/* [example end] */
+
+/* [example Window.runTasks] */
+static margen_status window_run_tasks(margen_document* document, margen_window* window)
+{
+    margen_status status = MARGEN_OK;
+    margen_element* details = NULL;
+    bool ran = false;
+    bool more = false;
+
+    status = margen_document_query_selector(document, margen_str_from_cstr("details"), &details);
+    if (status != MARGEN_OK)
+        goto done;
+    if (details == NULL)
+        goto done; /* null: nothing matched */
+    status = margen_element_set_attribute(details, margen_str_from_cstr("open"), margen_str_from_cstr(""));
+    if (status != MARGEN_OK)
+        goto done;
+    status = margen_window_run_tasks(window, &ran);
+    if (status != MARGEN_OK)
+        goto done;
+    show_flag("ran", ran);
+    status = margen_window_run_tasks(window, &more);
+    if (status != MARGEN_OK)
+        goto done;
+    show_flag("more", more);
+    show_finished();
+
+done:
+    margen_element_release(details);
     return status;
 }
 /* [example end] */
@@ -34972,8 +36600,16 @@ int main(void)
     end(character_data_replace_with(make_text(window)));
     begin("CharacterData.substringData", &window);
     end(character_data_substring_data(make_text(window)));
+    begin("CommandEvent.command", &window);
+    end(command_event_command(make_command_event(window)));
+    begin("CommandEvent.source", &window);
+    end(command_event_source(make_command_event(window)));
     begin("Comment.constructor", &window);
     end(comment_constructor(margen_window_document(window)));
+    begin("CompositionEvent.constructor", &window);
+    end(composition_event_constructor());
+    begin("CompositionEvent.data", &window);
+    end(composition_event_data(make_composition_event(window)));
     begin("DOMImplementation.createDocument", &window);
     end(dom_implementation_create_document(make_dom_implementation(window)));
     begin("DOMImplementation.createDocumentType", &window);
@@ -35414,6 +37050,8 @@ int main(void)
     end(element_after(margen_window_document(window), make_element(window)));
     begin("Element.append", &window);
     end(element_append(margen_window_document(window), make_element_named_list(window)));
+    begin("Element.ariaActionsElements", &window);
+    end(element_aria_actions_elements(make_element(window)));
     begin("Element.ariaActiveDescendantElement", &window);
     end(element_aria_active_descendant_element(make_element(window)));
     begin("Element.ariaAtomic", &window);
@@ -35436,14 +37074,24 @@ int main(void)
     end(element_aria_col_index_text(make_element(window)));
     begin("Element.ariaColSpan", &window);
     end(element_aria_col_span(make_element(window)));
+    begin("Element.ariaControlsElements", &window);
+    end(element_aria_controls_elements(make_element(window)));
     begin("Element.ariaCurrent", &window);
     end(element_aria_current(make_element(window)));
+    begin("Element.ariaDescribedByElements", &window);
+    end(element_aria_described_by_elements(make_element(window)));
     begin("Element.ariaDescription", &window);
     end(element_aria_description(make_element(window)));
+    begin("Element.ariaDetailsElements", &window);
+    end(element_aria_details_elements(make_element(window)));
     begin("Element.ariaDisabled", &window);
     end(element_aria_disabled(make_element(window)));
+    begin("Element.ariaErrorMessageElements", &window);
+    end(element_aria_error_message_elements(make_element(window)));
     begin("Element.ariaExpanded", &window);
     end(element_aria_expanded(make_element(window)));
+    begin("Element.ariaFlowToElements", &window);
+    end(element_aria_flow_to_elements(make_element(window)));
     begin("Element.ariaHasPopup", &window);
     end(element_aria_has_popup(make_element(window)));
     begin("Element.ariaHidden", &window);
@@ -35454,6 +37102,8 @@ int main(void)
     end(element_aria_key_shortcuts(make_element(window)));
     begin("Element.ariaLabel", &window);
     end(element_aria_label(make_element(window)));
+    begin("Element.ariaLabelledByElements", &window);
+    end(element_aria_labelled_by_elements(make_element(window)));
     begin("Element.ariaLevel", &window);
     end(element_aria_level(make_element(window)));
     begin("Element.ariaLive", &window);
@@ -35468,6 +37118,8 @@ int main(void)
     end(element_aria_notify(make_element(window)));
     begin("Element.ariaOrientation", &window);
     end(element_aria_orientation(make_element(window)));
+    begin("Element.ariaOwnsElements", &window);
+    end(element_aria_owns_elements(make_element(window)));
     begin("Element.ariaPlaceholder", &window);
     end(element_aria_placeholder(make_element(window)));
     begin("Element.ariaPosInSet", &window);
@@ -35662,6 +37314,8 @@ int main(void)
     end(event_cancelable(make_event(window)));
     begin("Event.composed", &window);
     end(event_composed(make_event(window)));
+    begin("Event.composedPath", &window);
+    end(event_composed_path(make_event(window)));
     begin("Event.constructor", &window);
     end(event_constructor());
     begin("Event.currentTarget", &window);
@@ -35694,16 +37348,28 @@ int main(void)
     end(event_target_constructor(margen_window_document(window)));
     begin("EventTarget.dispatchEvent", &window);
     end(event_target_dispatch_event(make_element(window)));
+    begin("FocusEvent.constructor", &window);
+    end(focus_event_constructor());
+    begin("FocusEvent.relatedTarget", &window);
+    end(focus_event_related_target(make_focus_event(window)));
     begin("FormData.append", &window);
     end(form_data_append(make_form_data(window)));
     begin("FormData.constructor", &window);
     end(form_data_constructor(margen_window_document(window)));
     begin("FormData.delete", &window);
     end(form_data_delete(make_form_data(window)));
+    begin("FormData.get", &window);
+    end(form_data_get(make_form_data(window)));
+    begin("FormData.getAll", &window);
+    end(form_data_get_all(make_form_data(window)));
     begin("FormData.has", &window);
     end(form_data_has(make_form_data(window)));
+    begin("FormData.keys", &window);
+    end(form_data_keys(make_form_data(window)));
     begin("FormData.set", &window);
     end(form_data_set(make_form_data(window)));
+    begin("FormData.values", &window);
+    end(form_data_values(make_form_data(window)));
     begin("FormDataEvent.formData", &window);
     end(form_data_event_form_data(make_form_data_event(window)));
     begin("HTMLAnchorElement.attributionDestination", &window);
@@ -36218,6 +37884,8 @@ int main(void)
     end(html_input_element_validity(make_html_input_element(window)));
     begin("HTMLInputElement.value", &window);
     end(html_input_element_value(make_html_input_element(window)));
+    begin("HTMLInputElement.valueAsDate", &window);
+    end(html_input_element_value_as_date(make_html_input_element(window)));
     begin("HTMLInputElement.valueAsNumber", &window);
     end(html_input_element_value_as_number(make_html_input_element(window)));
     begin("HTMLInputElement.width", &window);
@@ -36704,6 +38372,32 @@ int main(void)
     end(htmlu_list_element_compact(make_htmlu_list_element(window)));
     begin("HTMLUListElement.type", &window);
     end(htmlu_list_element_type(make_htmlu_list_element(window)));
+    begin("KeyboardEvent.altKey", &window);
+    end(keyboard_event_alt_key(make_keyboard_event(window)));
+    begin("KeyboardEvent.charCode", &window);
+    end(keyboard_event_char_code(make_keyboard_event(window)));
+    begin("KeyboardEvent.code", &window);
+    end(keyboard_event_code(make_keyboard_event(window)));
+    begin("KeyboardEvent.ctrlKey", &window);
+    end(keyboard_event_ctrl_key(make_keyboard_event(window)));
+    begin("KeyboardEvent.getModifierState", &window);
+    end(keyboard_event_get_modifier_state(make_keyboard_event(window)));
+    begin("KeyboardEvent.isComposing", &window);
+    end(keyboard_event_is_composing(make_keyboard_event(window)));
+    begin("KeyboardEvent.key", &window);
+    end(keyboard_event_key(make_keyboard_event(window)));
+    begin("KeyboardEvent.keyCode", &window);
+    end(keyboard_event_key_code(make_keyboard_event(window)));
+    begin("KeyboardEvent.keyIdentifier", &window);
+    end(keyboard_event_key_identifier(make_keyboard_event(window)));
+    begin("KeyboardEvent.location", &window);
+    end(keyboard_event_location(make_keyboard_event(window)));
+    begin("KeyboardEvent.metaKey", &window);
+    end(keyboard_event_meta_key(make_keyboard_event(window)));
+    begin("KeyboardEvent.repeat", &window);
+    end(keyboard_event_repeat(make_keyboard_event(window)));
+    begin("KeyboardEvent.shiftKey", &window);
+    end(keyboard_event_shift_key(make_keyboard_event(window)));
     begin_animated("KeyframeEffect.composite", &window);
     end(keyframe_effect_composite(make_keyframe_effect(window)));
     begin_animated("KeyframeEffect.getKeyframes", &window);
@@ -36724,6 +38418,58 @@ int main(void)
     end(media_list_length(make_media_list(window)));
     begin("MediaList.mediaText", &window);
     end(media_list_media_text(make_media_list(window)));
+    begin("MediaQueryList.matches", &window);
+    end(media_query_list_matches(make_media_query_list(window)));
+    begin("MediaQueryList.media", &window);
+    end(media_query_list_media(make_media_query_list(window)));
+    begin("MediaQueryListEvent.constructor", &window);
+    end(media_query_list_event_constructor());
+    begin("MediaQueryListEvent.matches", &window);
+    end(media_query_list_event_matches(make_media_query_list_event(window)));
+    begin("MediaQueryListEvent.media", &window);
+    end(media_query_list_event_media(make_media_query_list_event(window)));
+    begin("MouseEvent.altKey", &window);
+    end(mouse_event_alt_key(make_mouse_event(window)));
+    begin("MouseEvent.button", &window);
+    end(mouse_event_button(make_mouse_event(window)));
+    begin("MouseEvent.buttons", &window);
+    end(mouse_event_buttons(make_mouse_event(window)));
+    begin("MouseEvent.clientX", &window);
+    end(mouse_event_client_x(make_mouse_event(window)));
+    begin("MouseEvent.clientY", &window);
+    end(mouse_event_client_y(make_mouse_event(window)));
+    begin("MouseEvent.ctrlKey", &window);
+    end(mouse_event_ctrl_key(make_mouse_event(window)));
+    begin("MouseEvent.fromElement", &window);
+    end(mouse_event_from_element(make_mouse_event(window)));
+    begin("MouseEvent.getModifierState", &window);
+    end(mouse_event_get_modifier_state(make_mouse_event(window)));
+    begin("MouseEvent.metaKey", &window);
+    end(mouse_event_meta_key(make_mouse_event(window)));
+    begin("MouseEvent.movementX", &window);
+    end(mouse_event_movement_x(make_mouse_event(window)));
+    begin("MouseEvent.movementY", &window);
+    end(mouse_event_movement_y(make_mouse_event(window)));
+    begin("MouseEvent.offsetX", &window);
+    end(mouse_event_offset_x(make_mouse_event(window)));
+    begin("MouseEvent.offsetY", &window);
+    end(mouse_event_offset_y(make_mouse_event(window)));
+    begin("MouseEvent.relatedTarget", &window);
+    end(mouse_event_related_target(make_mouse_event(window)));
+    begin("MouseEvent.screenX", &window);
+    end(mouse_event_screen_x(make_mouse_event(window)));
+    begin("MouseEvent.screenY", &window);
+    end(mouse_event_screen_y(make_mouse_event(window)));
+    begin("MouseEvent.shiftKey", &window);
+    end(mouse_event_shift_key(make_mouse_event(window)));
+    begin("MouseEvent.toElement", &window);
+    end(mouse_event_to_element(make_mouse_event(window)));
+    begin("MouseEvent.webkitForce", &window);
+    end(mouse_event_webkit_force(make_mouse_event(window)));
+    begin("MouseEvent.x", &window);
+    end(mouse_event_x(make_mouse_event(window)));
+    begin("MouseEvent.y", &window);
+    end(mouse_event_y(make_mouse_event(window)));
     begin("MutationObserver.disconnect", &window);
     end(mutation_observer_disconnect(make_mutation_observer(window)));
     begin("MutationObserver.takeRecords", &window);
@@ -37972,6 +39718,8 @@ int main(void)
     end(text_split_text(make_text(window)));
     begin("Text.wholeText", &window);
     end(text_whole_text(make_text(window)));
+    begin("TextEvent.data", &window);
+    end(text_event_data(make_text_event(window)));
     begin("ToggleEvent.constructor", &window);
     end(toggle_event_constructor());
     begin("ToggleEvent.newState", &window);
@@ -38010,6 +39758,20 @@ int main(void)
     end(tree_walker_root(make_tree_walker(window)));
     begin("TreeWalker.whatToShow", &window);
     end(tree_walker_what_to_show(make_tree_walker(window)));
+    begin("UIEvent.constructor", &window);
+    end(ui_event_constructor());
+    begin("UIEvent.detail", &window);
+    end(ui_event_detail(make_ui_event(window)));
+    begin("UIEvent.layerX", &window);
+    end(ui_event_layer_x(make_ui_event(window)));
+    begin("UIEvent.layerY", &window);
+    end(ui_event_layer_y(make_ui_event(window)));
+    begin("UIEvent.pageX", &window);
+    end(ui_event_page_x(make_ui_event(window)));
+    begin("UIEvent.pageY", &window);
+    end(ui_event_page_y(make_ui_event(window)));
+    begin("UIEvent.which", &window);
+    end(ui_event_which(make_ui_event(window)));
     begin("ValidityState.badInput", &window);
     end(validity_state_bad_input(make_validity_state(window)));
     begin("ValidityState.customError", &window);
@@ -38036,6 +39798,22 @@ int main(void)
     end(view_timeline_constructor(margen_window_document(window)));
     begin_animated("ViewTimeline.subject", &window);
     end(view_timeline_subject(make_view_timeline(window)));
+    begin("WheelEvent.deltaMode", &window);
+    end(wheel_event_delta_mode(make_wheel_event(window)));
+    begin("WheelEvent.deltaX", &window);
+    end(wheel_event_delta_x(make_wheel_event(window)));
+    begin("WheelEvent.deltaY", &window);
+    end(wheel_event_delta_y(make_wheel_event(window)));
+    begin("WheelEvent.deltaZ", &window);
+    end(wheel_event_delta_z(make_wheel_event(window)));
+    begin("WheelEvent.webkitDirectionInvertedFromDevice", &window);
+    end(wheel_event_webkit_direction_inverted_from_device(make_wheel_event(window)));
+    begin("WheelEvent.wheelDelta", &window);
+    end(wheel_event_wheel_delta(make_wheel_event(window)));
+    begin("WheelEvent.wheelDeltaX", &window);
+    end(wheel_event_wheel_delta_x(make_wheel_event(window)));
+    begin("WheelEvent.wheelDeltaY", &window);
+    end(wheel_event_wheel_delta_y(make_wheel_event(window)));
     begin_animated("Window.advance", &window);
     end(window_advance(margen_window_document(window), window));
     begin("Window.devicePixelRatio", &window);
@@ -38048,6 +39826,12 @@ int main(void)
     end(window_inner_height(window));
     begin("Window.innerWidth", &window);
     end(window_inner_width(window));
+    begin("Window.matchMedia", &window);
+    end(window_match_media(window));
+    begin("Window.resizeTo", &window);
+    end(window_resize_to(window));
+    begin("Window.runTasks", &window);
+    end(window_run_tasks(margen_window_document(window), window));
     begin("AbortSignal.any", &window);
     end(abort_signal_any(window));
     begin("AbortController.constructor", &window);
@@ -38082,6 +39866,20 @@ int main(void)
     end(mutation_observer_constructor(window));
     begin("MutationObserver.observe", &window);
     end(mutation_observer_observe(window));
+    begin("MouseEvent.constructor", &window);
+    end(mouse_event_constructor(window));
+    begin("WheelEvent.constructor", &window);
+    end(wheel_event_constructor(window));
+    begin("KeyboardEvent.constructor", &window);
+    end(keyboard_event_constructor(window));
+    begin("CommandEvent.constructor", &window);
+    end(command_event_constructor(window));
+    begin("HTMLDocument.namedItem", &window);
+    end(html_document_named_item(window));
+    begin("MediaQueryList.addListener", &window);
+    end(media_query_list_add_listener(window));
+    begin("MediaQueryList.removeListener", &window);
+    end(media_query_list_remove_listener(window));
     begin("StaticRange.constructor", &window);
     end(static_range_constructor(window));
     begin("Window.constructor", &window);

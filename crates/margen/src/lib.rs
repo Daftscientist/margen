@@ -347,6 +347,39 @@ impl Window {
         Ok(unsafe { cssom::CssStyleDeclaration::from_owned(result.cast()) }.expect("a style declaration on success"))
     }
 
+    /// `window.matchMedia(query)`: whether the window fits a media query, now and whenever that changes. The list's `matches`
+    /// is measured against this window, and it gets a `change` event when the answer changes ([`Window::resize_to`]). A
+    /// query with a syntax error is no error: as on the web it reads `not all` and matches nothing.
+    ///
+    /// The window keeps a list that has a `change` listener, so dropping the handle does not end the listening. Needs
+    /// [`Engine::Style`].
+    ///
+    /// ```
+    /// use margen::{Engine, Window, WindowInit};
+    ///
+    /// let init = WindowInit { html: Some("<p>Hello</p>".into()), width: 1000, engines: vec![Engine::Style], ..Default::default() };
+    /// let window = Window::new(init).unwrap();
+    /// let narrow = window.match_media("(max-width: 600px)").unwrap();
+    /// assert!(!narrow.matches());
+    /// window.resize_to(400, 700).unwrap();
+    /// assert!(narrow.matches());
+    /// ```
+    pub fn match_media(&self, query: &str) -> Result<cssom::MediaQueryList, DomException> {
+        let mut result = core::ptr::null_mut();
+        // SAFETY: the window is live; the call is handed to the document thread when made elsewhere.
+        runtime::check(unsafe { sys::margen_window_match_media(self.0.as_ptr(), Str::from_option(Some(query)), &mut result) })?;
+        // SAFETY: a new reference on success.
+        Ok(unsafe { cssom::MediaQueryList::from_owned(result.cast()) }.expect("a media query list on success"))
+    }
+
+    /// `window.resizeTo(width, height)`: gives the window another viewport, in CSS pixels. Styles and geometry are those of
+    /// the new size when it returns, and the lists of [`Window::match_media`] whose answer changed have had their `change`
+    /// event. There is no `resize` event. Fails with a `RangeError` for a width or height of 0.
+    pub fn resize_to(&self, width: u32, height: u32) -> Result<(), DomException> {
+        // SAFETY: the window is live; the call is handed to the document thread when made elsewhere.
+        runtime::check(unsafe { sys::margen_window_resize_to(self.0.as_ptr(), width, height) })
+    }
+
     /// Moves the window's clock `milliseconds` forward and runs the animations to that time: the document's timeline gets the new
     /// time, every animation and transition is updated, and their events are dispatched. A new window's clock is at 0. What
     /// the program did since the last call (a class that starts a transition, `element.animate()`) happened at the time before
@@ -355,11 +388,40 @@ impl Window {
     /// One call is one frame, however long: call it with `1000.0 / 60.0` again and again to see every frame of a 60 Hz
     /// screen. Nothing else moves the clock: no timer, no thread and no wall clock, so the same calls give the same values.
     ///
-    /// Needs [`Engine::Animations`]. Fails for a time that is negative or not a finite number, and in a listener of an event
-    /// that `advance` dispatches.
+    /// What waits in the window runs too ([`Window::run_tasks`]), before the frame and after it.
+    ///
+    /// Needs [`Engine::Animations`]. Fails for a time that is negative or not a finite number, and with `InvalidStateError` in a
+    /// callback, because a frame never runs in the middle of another call.
     pub fn advance(&self, milliseconds: f64) -> Result<(), DomException> {
         // SAFETY: the window is live; the call is handed to the document thread when made elsewhere.
         runtime::check(unsafe { sys::margen_window_advance(self.0.as_ptr(), milliseconds) })
+    }
+
+    /// Runs what waits in the window, as a browser does when a script has ended: the callbacks of mutation observers, and the
+    /// `slotchange`, `toggle` and `select` events. Returns whether anything ran.
+    ///
+    /// The web dispatches these a moment after the call that caused them. Here that moment is this call, [`Window::advance`],
+    /// [`Window::loaded`] and [`Window::poll_loaded`]: no timer and no thread runs them behind the program's back. A task
+    /// queued while others run waits for the next call, so this one always returns; `while window.run_tasks()? {}` runs until
+    /// nothing waits.
+    ///
+    /// Fails with `InvalidStateError` in a callback, because a task never runs in the middle of another call. What still
+    /// waits when the last `Window` handle goes is dropped.
+    ///
+    /// ```
+    /// use margen::{Window, WindowInit};
+    ///
+    /// let window = Window::new(WindowInit { html: Some("<details id=more><p>Text</p></details>".into()), ..Default::default() }).unwrap();
+    /// let details = window.document().query_selector("#more").unwrap().unwrap();
+    /// details.set_attribute("open", "").unwrap(); // a toggle event waits
+    /// assert!(window.run_tasks().unwrap());
+    /// assert!(!window.run_tasks().unwrap());
+    /// ```
+    pub fn run_tasks(&self) -> Result<bool, DomException> {
+        let mut ran = false;
+        // SAFETY: the window is live and `ran` is written before the call returns.
+        runtime::check(unsafe { sys::margen_window_run_tasks(self.0.as_ptr(), &mut ran) })?;
+        Ok(ran)
     }
 
     /// Loads the page: waits until everything it asked for has arrived or failed. `document.readyState` is then
@@ -367,8 +429,8 @@ impl Window {
     ///
     /// The hook runs on this thread, while the engine is free, so it may use the window; an answer it gives later, from any
     /// thread, ends the wait. A request that fails does not fail the page: its element gets an `error` event. Call it
-    /// again after a change that needs something new, such as an image you added. Without [`Engine::Load`] it returns at
-    /// once.
+    /// again after a change that needs something new, such as an image you added. What waits in the window runs too
+    /// ([`Window::run_tasks`]); without [`Engine::Load`] that is all it does.
     ///
     /// Fails with `InvalidStateError` when the hook itself calls it, or a listener of an event that loading fires, because
     /// each would wait for itself, and inside [`Window::batch`], which keeps the engine busy; and with `TimeoutError` when a page asks for more and more after its time limit

@@ -292,6 +292,8 @@ def c_call(model, fn):
     else:
         out.append("    %s v = %s;" % (c_out_type(model, fn.kind_of_return), call))
         post = c_put(model, fn.kind_of_return, "v")
+        if fn.nullable_list:
+            post = ["if (!v.items) rp_put_raw(\"null\"); else {"] + post + ["}"]
     if not post:
         post = ["rp_put_raw(\"null\");"]
     out += ["    " + line for line in post]
@@ -559,6 +561,10 @@ def cpp_value(t, v, ctx):
 def cpp_param(t, v, ctx):
     """(declaration of a local `p`, expression passing it) for a parameter of type `t`."""
     t = t.strip()
+    m = re.match(r"std::optional<std::span<const (\w+)>>$", t)   # a list that may be null
+    if m:
+        st, expr = cpp_value("std::optional<std::vector<%s>>" % m.group(1), v, ctx)
+        return st, expr, "({} ? std::optional<std::span<const %s>>(*{}) : std::nullopt)" % m.group(1)
     m = re.match(r"const (.+)&$", t)
     if m:
         st, expr = cpp_value(m.group(1), v, ctx)
@@ -750,6 +756,9 @@ def rust_param(t, v, ctx):
         return rust_value("Option<String>", v, ctx), "{}.as_deref()"
     if t == "&[&str]":
         return rust_value("Vec<String>", v, ctx), "&{}.iter().map(|s| s.as_str()).collect::<Vec<&str>>()"
+    m = re.match(r"Option<&\[&(\w+)\]>$", t)   # a list that may be null
+    if m:
+        return rust_value("Option<Vec<%s>>" % m.group(1), v, ctx), "{}.as_ref().map(|list| list.iter().collect::<Vec<_>>()).as_deref()"
     m = re.match(r"&\[&(\w+)\]$", t)
     if m:
         return rust_value("Vec<%s>" % m.group(1), v, ctx), "&{}.iter().collect::<Vec<_>>()"

@@ -8,7 +8,7 @@ from typing import Any, Final, Literal, Required, TypedDict, overload
 
 from margen.animtimeline import Animation, DocumentTimeline, GetAnimationsOptions, Keyframe, KeyframeAnimationOptions
 from margen.boxlayout import CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMMatrix2DInit, DOMPointInit, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions
-from margen.cssstyle import CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, StyleSheet, StyleSheetList
+from margen.cssstyle import CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, MediaQueryList, StyleSheet, StyleSheetList
 from margen.pagerun import Selection
 
 class AddEventListenerOptions(EventListenerOptions, total=False):
@@ -27,6 +27,15 @@ class AssignedNodesOptions(TypedDict, total=False):
     """The `AssignedNodesOptions` dictionary: a dict with these keys; keys left out take their defaults."""
     flatten: bool
 
+class CommandEventInit(EventInit, total=False):
+    """The `CommandEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    source: Element | None
+    command: str
+
+class CompositionEventInit(UIEventInit, total=False):
+    """The `CompositionEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    data: str
+
 class ElementCreationOptions(TypedDict, total=False):
     """The `ElementCreationOptions` dictionary: a dict with these keys; keys left out take their defaults."""
     pass
@@ -41,6 +50,19 @@ class EventInit(TypedDict, total=False):
 class EventListenerOptions(TypedDict, total=False):
     """The `EventListenerOptions` dictionary: a dict with these keys; keys left out take their defaults."""
     capture: bool
+
+class EventModifierInit(UIEventInit, total=False):
+    """The `EventModifierInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    ctrl_key: bool
+    shift_key: bool
+    alt_key: bool
+    meta_key: bool
+    modifier_alt_graph: bool
+    modifier_caps_lock: bool
+
+class FocusEventInit(UIEventInit, total=False):
+    """The `FocusEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    related_target: EventTarget | None
 
 class FocusOptions(TypedDict, total=False):
     """The `FocusOptions` dictionary: a dict with these keys; keys left out take their defaults."""
@@ -75,6 +97,18 @@ class KeyInput(TypedDict, total=False):
     meta_key: bool
     repeat: bool
 
+class KeyboardEventInit(EventModifierInit, total=False):
+    """The `KeyboardEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    key: str
+    code: str
+    location: int
+    repeat: bool
+    is_composing: bool
+    key_identifier: str
+    char_code: int
+    key_code: int
+    which: int
+
 class LoadHeader(TypedDict, total=False):
     """The `LoadHeader` dictionary: a dict with these keys; keys left out take their defaults."""
     name: Required[str]
@@ -98,6 +132,18 @@ class LoadResponse(TypedDict, total=False):
     headers: Sequence[LoadHeader]
     body: Sequence[int]
     error: str
+
+class MouseEventInit(EventModifierInit, total=False):
+    """The `MouseEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    screen_x: float
+    screen_y: float
+    client_x: float
+    client_y: float
+    button: int
+    buttons: int
+    related_target: EventTarget | None
+    movement_x: float
+    movement_y: float
 
 class MutationObserverInit(TypedDict, total=False):
     """The `MutationObserverInit` dictionary: a dict with these keys; keys left out take their defaults."""
@@ -164,6 +210,19 @@ class ToggleEventInit(EventInit, total=False):
 class TogglePopoverOptions(ShowPopoverOptions, total=False):
     """The `TogglePopoverOptions` dictionary: a dict with these keys; keys left out take their defaults."""
     force: bool
+
+class UIEventInit(EventInit, total=False):
+    """The `UIEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    detail: int
+
+class WheelEventInit(MouseEventInit, total=False):
+    """The `WheelEventInit` dictionary: a dict with these keys; keys left out take their defaults."""
+    delta_x: float
+    delta_y: float
+    delta_z: float
+    delta_mode: int
+    wheel_delta_x: int
+    wheel_delta_y: int
 
 class WindowInit(TypedDict, total=False):
     """The `WindowInit` dictionary: a dict with these keys; keys left out take their defaults."""
@@ -630,6 +689,22 @@ class Event:
         See: https://developer.mozilla.org/en-US/docs/Web/API/Event/currentTarget
         """
         ...
+    def composed_path(self) -> list[EventTarget]:
+        """The objects the event goes through: the target first, then the elements around it, up to the document. Ask for it in a
+        listener.
+
+        Returns: a list of targets. It is empty when the event is not being dispatched.
+
+        Example:
+        ```python
+        path = event.composed_path()
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Event.html#composedPath
+        See: https://dom.spec.whatwg.org/#dom-event-composedpath
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Event/composedPath
+        """
+        ...
     NONE: Final = 0
     CAPTURING_PHASE: Final = 1
     AT_TARGET: Final = 2
@@ -1007,6 +1082,20 @@ class FormData:
         See: https://html.spec.whatwg.org/#dom-formdata-delete
         """
         ...
+    def get(self, name: str) -> str | None:
+        """The `get` method of `FormData`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#get
+        See: https://html.spec.whatwg.org/#dom-formdata-get
+        """
+        ...
+    def get_all(self, name: str) -> list[str]:
+        """The `getAll` method of `FormData`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#getAll
+        See: https://html.spec.whatwg.org/#dom-formdata-getall
+        """
+        ...
     def has(self, name: str) -> bool:
         """The `has` method of `FormData`, as the specification defines it.
 
@@ -1019,6 +1108,20 @@ class FormData:
 
         See: https://daftscientist.github.io/margen/python/reference/FormData.html#set
         See: https://html.spec.whatwg.org/#dom-formdata-set
+        """
+        ...
+    def keys(self) -> list[str]:
+        """The `keys` method of `FormData`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#keys
+        See: https://html.spec.whatwg.org/#dom-formdata-keys
+        """
+        ...
+    def values(self) -> list[str]:
+        """The `values` method of `FormData`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/FormData.html#values
+        See: https://html.spec.whatwg.org/#dom-formdata-values
         """
         ...
 
@@ -2950,10 +3053,33 @@ class AbortSignal(EventTarget):
 class CommandEvent(Event):
     """The `CommandEvent` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/CommandEvent.html
     See: https://dom.spec.whatwg.org/#interface-commandevent
     See: https://developer.mozilla.org/en-US/docs/Web/API/CommandEvent
     """
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, source: Element | None = None, command: str = "") -> None:
+        """The `constructor` constructor of `CommandEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/CommandEvent.html#constructor
+        See: https://dom.spec.whatwg.org/#dom-commandevent-commandevent
+        """
+        ...
+    @property
+    def source(self) -> Element | None:
+        """The `source` property of `CommandEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/CommandEvent.html#source
+        See: https://dom.spec.whatwg.org/#dom-commandevent-source
+        """
+        ...
+    @property
+    def command(self) -> str:
+        """The `command` property of `CommandEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/CommandEvent.html#command
+        See: https://dom.spec.whatwg.org/#dom-commandevent-command
+        """
+        ...
 
 class CustomEvent(Event):
     """The `CustomEvent` interface, as the specification defines it.
@@ -3983,6 +4109,69 @@ class ToggleEvent(Event):
         """
         ...
 
+class UIEvent(Event):
+    """The `UIEvent` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/UIEvent.html
+    See: https://w3c.github.io/uievents/#interface-uievent
+    See: https://developer.mozilla.org/en-US/docs/Web/API/UIEvent
+    """
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0) -> None:
+        """The `constructor` constructor of `UIEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#constructor
+        See: https://w3c.github.io/uievents/#dom-uievent-uievent
+        """
+        ...
+    @property
+    def detail(self) -> int:
+        """The `detail` property of `UIEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#detail
+        See: https://w3c.github.io/uievents/#dom-uievent-detail
+        """
+        ...
+    @property
+    def layer_x(self) -> int:
+        """The `layerX` property of `UIEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#layerX
+        See: https://w3c.github.io/uievents/#dom-uievent-layerx
+        """
+        ...
+    @property
+    def layer_y(self) -> int:
+        """The `layerY` property of `UIEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#layerY
+        See: https://w3c.github.io/uievents/#dom-uievent-layery
+        """
+        ...
+    @property
+    def page_x(self) -> float:
+        """The `pageX` property of `UIEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#pageX
+        See: https://w3c.github.io/uievents/#dom-uievent-pagex
+        """
+        ...
+    @property
+    def page_y(self) -> float:
+        """The `pageY` property of `UIEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#pageY
+        See: https://w3c.github.io/uievents/#dom-uievent-pagey
+        """
+        ...
+    @property
+    def which(self) -> int:
+        """The `which` property of `UIEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/UIEvent.html#which
+        See: https://w3c.github.io/uievents/#dom-uievent-which
+        """
+        ...
+
 class Window(EventTarget):
     """The one object you create. A `Window` holds a document made from your content, the settings a browser would give a
     page (viewport size, pixel ratio, media type, colour scheme) and the engines you chose to run on it. From then on you
@@ -4073,7 +4262,7 @@ class Window(EventTarget):
         ...
     @property
     def inner_width(self) -> int:
-        """The width of the viewport in CSS pixels: the `width` the window was made with. Media queries such as
+        """The width of the viewport in CSS pixels: the `width` the window was made with, or the last one of `resizeTo`. Media queries such as
         `(min-width: 600px)` and the `vw` unit measure against it.
 
         Returns: a whole number of CSS pixels.
@@ -4089,7 +4278,7 @@ class Window(EventTarget):
         ...
     @property
     def inner_height(self) -> int:
-        """The height of the viewport in CSS pixels: the `height` the window was made with. The `vh` unit and height media
+        """The height of the viewport in CSS pixels: the `height` the window was made with, or the last one of `resizeTo`. The `vh` unit and height media
         queries measure against it.
 
         Returns: a whole number of CSS pixels.
@@ -4193,7 +4382,7 @@ class Window(EventTarget):
 
         Needs the Animations engine (and Style) in the window.
 
-        Raises: `ValueError` if `milliseconds` is negative or not a finite number.
+        Raises: `ValueError` if `milliseconds` is negative or not a finite number. `margen.InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
 
         Example:
         ```python
@@ -4204,6 +4393,76 @@ class Window(EventTarget):
         ```
 
         See: https://daftscientist.github.io/margen/python/reference/Window.html#advance
+        See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+        """
+        ...
+    def run_tasks(self) -> bool:
+        """Runs what waits in the window. Some events and callbacks do not come during the call that causes them: a mutation
+        observer is told after the changes, and `slotchange` and `toggle` are sent later. A browser runs them when your script
+        has ended. Here nothing runs behind your back, so you say when.
+
+        What the callbacks and listeners queue meanwhile waits for the next call. `advance` and the loading calls run what waits
+        too.
+
+        In Python: `run_tasks: bool`.
+
+        Note: a callback that fails is reported, and the rest run all the same.
+
+        Returns: whether anything ran. Call it until it gives false to be sure that nothing is left.
+
+        Raises: `margen.InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
+
+        Example:
+        ```python
+        details = document.query_selector("details")
+        details.set_attribute("open", "")
+        ran = window.run_tasks()
+        more = window.run_tasks()
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Window.html#runTasks
+        See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+        """
+        ...
+    def match_media(self, query: str) -> MediaQueryList:
+        """Asks a media query, such as `"(max-width: 600px)"`, of the window. The answer is an object that stays up to date: its
+        `matches` changes when `resizeTo` changes the size, and its `change` event tells you.
+
+        Needs the Style engine in the window.
+
+        Note: the window keeps a list that has a `change` listener, so you need not hold it.
+
+        Returns: a `MediaQueryList`. A text that is no media query gives one that never matches.
+
+        Raises: `margen.NotSupportedError` if the window does not run the style engine.
+
+        Example:
+        ```python
+        narrow = window.match_media("(max-width: 600px)")
+        before = narrow.matches
+        window.resize_to(400, 700)
+        after = narrow.matches
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Window.html#matchMedia
+        See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+        """
+        ...
+    def resize_to(self, width: int, height: int) -> None:
+        """Gives the window another size, in CSS pixels, as if its user had dragged its corner. Media queries and lengths such as
+        `50vw` follow at once, and the `change` events of `matchMedia` are sent before the call returns.
+
+        Note: no `resize` event is sent.
+
+        Raises: `ValueError` if the width or the height is 0.
+
+        Example:
+        ```python
+        window.resize_to(400, 700)
+        width = window.inner_width
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Window.html#resizeTo
         See: https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
         """
         ...
@@ -4454,6 +4713,29 @@ class CharacterData(Node):
 
         See: https://daftscientist.github.io/margen/python/reference/CharacterData.html#nextElementSibling
         See: https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
+        """
+        ...
+
+class CompositionEvent(UIEvent):
+    """The `CompositionEvent` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/CompositionEvent.html
+    See: https://w3c.github.io/uievents/#interface-compositionevent
+    See: https://developer.mozilla.org/en-US/docs/Web/API/CompositionEvent
+    """
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, data: str = "") -> None:
+        """The `constructor` constructor of `CompositionEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/CompositionEvent.html#constructor
+        See: https://w3c.github.io/uievents/#dom-compositionevent-compositionevent
+        """
+        ...
+    @property
+    def data(self) -> str:
+        """The `data` property of `CompositionEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/CompositionEvent.html#data
+        See: https://w3c.github.io/uievents/#dom-compositionevent-data
         """
         ...
 
@@ -7262,6 +7544,26 @@ class Element(Node):
     def aria_active_descendant_element(self, value: Element | None) -> None:
         ...
     @property
+    def aria_actions_elements(self) -> list[Element] | None:
+        """The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-actions", "send")
+        elements = element.aria_actions_elements
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaActionsElements
+        See: https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActionsElements
+        """
+        ...
+    @aria_actions_elements.setter
+    def aria_actions_elements(self, value: Sequence[Element] | None) -> None:
+        ...
+    @property
     def aria_atomic(self) -> str | None:
         """The `aria-atomic` attribute. Whether assistive technology should read the whole live region (`"true"`) or only what changed (`"false"`) when part of it changes.
 
@@ -7452,6 +7754,26 @@ class Element(Node):
     def aria_col_span(self, value: str | None) -> None:
         ...
     @property
+    def aria_controls_elements(self) -> list[Element] | None:
+        """The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-controls", "list")
+        elements = element.aria_controls_elements
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaControlsElements
+        See: https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaControlsElements
+        """
+        ...
+    @aria_controls_elements.setter
+    def aria_controls_elements(self, value: Sequence[Element] | None) -> None:
+        ...
+    @property
     def aria_current(self) -> str | None:
         """The `aria-current` attribute. Which item of a set is the current one: `"page"`, `"step"`, `"location"`, `"date"`, `"time"`, `"true"` or `"false"`.
 
@@ -7469,6 +7791,26 @@ class Element(Node):
         ...
     @aria_current.setter
     def aria_current(self, value: str | None) -> None:
+        ...
+    @property
+    def aria_described_by_elements(self) -> list[Element] | None:
+        """The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-describedby", "more")
+        elements = element.aria_described_by_elements
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaDescribedByElements
+        See: https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescribedByElements
+        """
+        ...
+    @aria_described_by_elements.setter
+    def aria_described_by_elements(self, value: Sequence[Element] | None) -> None:
         ...
     @property
     def aria_description(self) -> str | None:
@@ -7490,6 +7832,26 @@ class Element(Node):
     def aria_description(self, value: str | None) -> None:
         ...
     @property
+    def aria_details_elements(self) -> list[Element] | None:
+        """The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-details", "more")
+        elements = element.aria_details_elements
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaDetailsElements
+        See: https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDetailsElements
+        """
+        ...
+    @aria_details_elements.setter
+    def aria_details_elements(self, value: Sequence[Element] | None) -> None:
+        ...
+    @property
     def aria_disabled(self) -> str | None:
         """The `aria-disabled` attribute. Whether the element is shown as disabled: perceivable but not operable.
 
@@ -7509,6 +7871,26 @@ class Element(Node):
     def aria_disabled(self, value: str | None) -> None:
         ...
     @property
+    def aria_error_message_elements(self) -> list[Element] | None:
+        """The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-errormessage", "count")
+        elements = element.aria_error_message_elements
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaErrorMessageElements
+        See: https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaErrorMessageElements
+        """
+        ...
+    @aria_error_message_elements.setter
+    def aria_error_message_elements(self, value: Sequence[Element] | None) -> None:
+        ...
+    @property
     def aria_expanded(self) -> str | None:
         """The `aria-expanded` attribute. Whether the element, or what it controls, is expanded (`"true"`) or collapsed (`"false"`).
 
@@ -7526,6 +7908,26 @@ class Element(Node):
         ...
     @aria_expanded.setter
     def aria_expanded(self, value: str | None) -> None:
+        ...
+    @property
+    def aria_flow_to_elements(self) -> list[Element] | None:
+        """The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-flowto", "order")
+        elements = element.aria_flow_to_elements
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaFlowToElements
+        See: https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaFlowToElements
+        """
+        ...
+    @aria_flow_to_elements.setter
+    def aria_flow_to_elements(self, value: Sequence[Element] | None) -> None:
         ...
     @property
     def aria_has_popup(self) -> str | None:
@@ -7621,6 +8023,26 @@ class Element(Node):
         ...
     @aria_label.setter
     def aria_label(self, value: str | None) -> None:
+        ...
+    @property
+    def aria_labelled_by_elements(self) -> list[Element] | None:
+        """The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-labelledby", "title")
+        elements = element.aria_labelled_by_elements
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaLabelledByElements
+        See: https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
+        """
+        ...
+    @aria_labelled_by_elements.setter
+    def aria_labelled_by_elements(self, value: Sequence[Element] | None) -> None:
         ...
     @property
     def aria_level(self) -> str | None:
@@ -7735,6 +8157,26 @@ class Element(Node):
         ...
     @aria_orientation.setter
     def aria_orientation(self, value: str | None) -> None:
+        ...
+    @property
+    def aria_owns_elements(self) -> list[Element] | None:
+        """The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
+
+        Returns: a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+
+        Example:
+        ```python
+        element.set_attribute("aria-owns", "list")
+        elements = element.aria_owns_elements
+        ```
+
+        See: https://daftscientist.github.io/margen/python/reference/Element.html#ariaOwnsElements
+        See: https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+        See: https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOwnsElements
+        """
+        ...
+    @aria_owns_elements.setter
+    def aria_owns_elements(self, value: Sequence[Element] | None) -> None:
         ...
     @property
     def aria_placeholder(self) -> str | None:
@@ -8444,6 +8886,351 @@ class Element(Node):
     def inner_html(self, value: str) -> None:
         ...
 
+class FocusEvent(UIEvent):
+    """The `FocusEvent` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/FocusEvent.html
+    See: https://w3c.github.io/uievents/#interface-focusevent
+    See: https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent
+    """
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, related_target: EventTarget | None = None) -> None:
+        """The `constructor` constructor of `FocusEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/FocusEvent.html#constructor
+        See: https://w3c.github.io/uievents/#dom-focusevent-focusevent
+        """
+        ...
+    @property
+    def related_target(self) -> EventTarget | None:
+        """The `relatedTarget` property of `FocusEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/FocusEvent.html#relatedTarget
+        See: https://w3c.github.io/uievents/#dom-focusevent-relatedtarget
+        """
+        ...
+
+class KeyboardEvent(UIEvent):
+    """The `KeyboardEvent` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html
+    See: https://w3c.github.io/uievents/#interface-keyboardevent
+    See: https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
+    """
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, key: str = "", code: str = "", location: int = 0, repeat: bool = False, is_composing: bool = False, key_identifier: str = "", char_code: int = 0, key_code: int = 0, which: int = 0) -> None:
+        """The `constructor` constructor of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#constructor
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-keyboardevent
+        """
+        ...
+    DOM_KEY_LOCATION_STANDARD: Final = 0
+    DOM_KEY_LOCATION_LEFT: Final = 1
+    DOM_KEY_LOCATION_RIGHT: Final = 2
+    DOM_KEY_LOCATION_NUMPAD: Final = 3
+    @property
+    def key(self) -> str:
+        """The `key` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#key
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-key
+        """
+        ...
+    @property
+    def code(self) -> str:
+        """The `code` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#code
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-code
+        """
+        ...
+    @property
+    def location(self) -> int:
+        """The `location` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#location
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-location
+        """
+        ...
+    @property
+    def ctrl_key(self) -> bool:
+        """The `ctrlKey` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#ctrlKey
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-ctrlkey
+        """
+        ...
+    @property
+    def shift_key(self) -> bool:
+        """The `shiftKey` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#shiftKey
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-shiftkey
+        """
+        ...
+    @property
+    def alt_key(self) -> bool:
+        """The `altKey` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#altKey
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-altkey
+        """
+        ...
+    @property
+    def meta_key(self) -> bool:
+        """The `metaKey` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#metaKey
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-metakey
+        """
+        ...
+    @property
+    def repeat(self) -> bool:
+        """The `repeat` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#repeat
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-repeat
+        """
+        ...
+    @property
+    def is_composing(self) -> bool:
+        """The `isComposing` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#isComposing
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-iscomposing
+        """
+        ...
+    def get_modifier_state(self, key_arg: str) -> bool:
+        """The `getModifierState` method of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#getModifierState
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-getmodifierstate
+        """
+        ...
+    @property
+    def key_identifier(self) -> str:
+        """The `keyIdentifier` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#keyIdentifier
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-keyidentifier
+        """
+        ...
+    @property
+    def char_code(self) -> int:
+        """The `charCode` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#charCode
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-charcode
+        """
+        ...
+    @property
+    def key_code(self) -> int:
+        """The `keyCode` property of `KeyboardEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/KeyboardEvent.html#keyCode
+        See: https://w3c.github.io/uievents/#dom-keyboardevent-keycode
+        """
+        ...
+
+class MouseEvent(UIEvent):
+    """The `MouseEvent` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html
+    See: https://w3c.github.io/uievents/#interface-mouseevent
+    See: https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
+    """
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, screen_x: float = 0, screen_y: float = 0, client_x: float = 0, client_y: float = 0, button: int = 0, buttons: int = 0, related_target: EventTarget | None = None, movement_x: float = 0, movement_y: float = 0) -> None:
+        """The `constructor` constructor of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#constructor
+        See: https://w3c.github.io/uievents/#dom-mouseevent-mouseevent
+        """
+        ...
+    WEBKIT_FORCE_AT_MOUSE_DOWN: Final = 1
+    WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN: Final = 2
+    @property
+    def screen_x(self) -> float:
+        """The `screenX` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#screenX
+        See: https://w3c.github.io/uievents/#dom-mouseevent-screenx
+        """
+        ...
+    @property
+    def screen_y(self) -> float:
+        """The `screenY` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#screenY
+        See: https://w3c.github.io/uievents/#dom-mouseevent-screeny
+        """
+        ...
+    @property
+    def client_x(self) -> float:
+        """The `clientX` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#clientX
+        See: https://w3c.github.io/uievents/#dom-mouseevent-clientx
+        """
+        ...
+    @property
+    def client_y(self) -> float:
+        """The `clientY` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#clientY
+        See: https://w3c.github.io/uievents/#dom-mouseevent-clienty
+        """
+        ...
+    @property
+    def ctrl_key(self) -> bool:
+        """The `ctrlKey` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#ctrlKey
+        See: https://w3c.github.io/uievents/#dom-mouseevent-ctrlkey
+        """
+        ...
+    @property
+    def shift_key(self) -> bool:
+        """The `shiftKey` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#shiftKey
+        See: https://w3c.github.io/uievents/#dom-mouseevent-shiftkey
+        """
+        ...
+    @property
+    def alt_key(self) -> bool:
+        """The `altKey` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#altKey
+        See: https://w3c.github.io/uievents/#dom-mouseevent-altkey
+        """
+        ...
+    @property
+    def meta_key(self) -> bool:
+        """The `metaKey` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#metaKey
+        See: https://w3c.github.io/uievents/#dom-mouseevent-metakey
+        """
+        ...
+    @property
+    def button(self) -> int:
+        """The `button` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#button
+        See: https://w3c.github.io/uievents/#dom-mouseevent-button
+        """
+        ...
+    @property
+    def buttons(self) -> int:
+        """The `buttons` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#buttons
+        See: https://w3c.github.io/uievents/#dom-mouseevent-buttons
+        """
+        ...
+    @property
+    def related_target(self) -> EventTarget | None:
+        """The `relatedTarget` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#relatedTarget
+        See: https://w3c.github.io/uievents/#dom-mouseevent-relatedtarget
+        """
+        ...
+    def get_modifier_state(self, key_arg: str) -> bool:
+        """The `getModifierState` method of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#getModifierState
+        See: https://w3c.github.io/uievents/#dom-mouseevent-getmodifierstate
+        """
+        ...
+    @property
+    def movement_x(self) -> float:
+        """The `movementX` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#movementX
+        See: https://w3c.github.io/uievents/#dom-mouseevent-movementx
+        """
+        ...
+    @property
+    def movement_y(self) -> float:
+        """The `movementY` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#movementY
+        See: https://w3c.github.io/uievents/#dom-mouseevent-movementy
+        """
+        ...
+    @property
+    def webkit_force(self) -> float:
+        """The `webkitForce` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#webkitForce
+        See: https://w3c.github.io/uievents/#dom-mouseevent-webkitforce
+        """
+        ...
+    @property
+    def offset_x(self) -> float:
+        """The `offsetX` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#offsetX
+        See: https://w3c.github.io/uievents/#dom-mouseevent-offsetx
+        """
+        ...
+    @property
+    def offset_y(self) -> float:
+        """The `offsetY` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#offsetY
+        See: https://w3c.github.io/uievents/#dom-mouseevent-offsety
+        """
+        ...
+    @property
+    def x(self) -> float:
+        """The `x` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#x
+        See: https://w3c.github.io/uievents/#dom-mouseevent-x
+        """
+        ...
+    @property
+    def y(self) -> float:
+        """The `y` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#y
+        See: https://w3c.github.io/uievents/#dom-mouseevent-y
+        """
+        ...
+    @property
+    def from_element(self) -> Node | None:
+        """The `fromElement` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#fromElement
+        See: https://w3c.github.io/uievents/#dom-mouseevent-fromelement
+        """
+        ...
+    @property
+    def to_element(self) -> Node | None:
+        """The `toElement` property of `MouseEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/MouseEvent.html#toElement
+        See: https://w3c.github.io/uievents/#dom-mouseevent-toelement
+        """
+        ...
+
+class TextEvent(UIEvent):
+    """The `TextEvent` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/TextEvent.html
+    See: https://dom.spec.whatwg.org/#interface-textevent
+    See: https://developer.mozilla.org/en-US/docs/Web/API/TextEvent
+    """
+    @property
+    def data(self) -> str:
+        """The `data` property of `TextEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/TextEvent.html#data
+        See: https://dom.spec.whatwg.org/#dom-textevent-data
+        """
+        ...
+
 class Comment(CharacterData):
     """The `Comment` interface, as the specification defines it.
 
@@ -8462,10 +9249,17 @@ class Comment(CharacterData):
 class HTMLDocument(Document):
     """The `HTMLDocument` interface, as the specification defines it.
 
-    See: https://daftscientist.github.io/margen/status.html
+    See: https://daftscientist.github.io/margen/python/reference/HTMLDocument.html
     See: https://html.spec.whatwg.org/#interface-htmldocument
     See: https://developer.mozilla.org/en-US/docs/Web/API/HTMLDocument
     """
+    def named_item(self, name: str) -> Element | HTMLCollection | None:
+        """The `namedItem` method of `HTMLDocument`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/HTMLDocument.html#namedItem
+        See: https://html.spec.whatwg.org/#dom-htmldocument-nameditem
+        """
+        ...
 
 class HTMLElement(Element):
     """An element of the HTML namespace: `<div>`, `<p>`, `<button>` and every other HTML tag. Specific tags have their own
@@ -9545,6 +10339,88 @@ class Text(CharacterData):
 
         See: https://daftscientist.github.io/margen/python/reference/Text.html#assignedSlot
         See: https://dom.spec.whatwg.org/#dom-slottable-assignedslot
+        """
+        ...
+
+class WheelEvent(MouseEvent):
+    """The `WheelEvent` interface, as the specification defines it.
+
+    See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html
+    See: https://w3c.github.io/uievents/#interface-wheelevent
+    See: https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
+    """
+    def __init__(self, type: str, *, bubbles: bool = False, cancelable: bool = False, composed: bool = False, trusted: bool = False, detail: int = 0, ctrl_key: bool = False, shift_key: bool = False, alt_key: bool = False, meta_key: bool = False, modifier_alt_graph: bool = False, modifier_caps_lock: bool = False, screen_x: float = 0, screen_y: float = 0, client_x: float = 0, client_y: float = 0, button: int = 0, buttons: int = 0, related_target: EventTarget | None = None, movement_x: float = 0, movement_y: float = 0, delta_x: float = 0, delta_y: float = 0, delta_z: float = 0, delta_mode: int = 0, wheel_delta_x: int = 0, wheel_delta_y: int = 0) -> None:
+        """The `constructor` constructor of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#constructor
+        See: https://w3c.github.io/uievents/#dom-wheelevent-wheelevent
+        """
+        ...
+    DOM_DELTA_PIXEL: Final = 0
+    DOM_DELTA_LINE: Final = 1
+    DOM_DELTA_PAGE: Final = 2
+    @property
+    def delta_x(self) -> float:
+        """The `deltaX` property of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#deltaX
+        See: https://w3c.github.io/uievents/#dom-wheelevent-deltax
+        """
+        ...
+    @property
+    def delta_y(self) -> float:
+        """The `deltaY` property of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#deltaY
+        See: https://w3c.github.io/uievents/#dom-wheelevent-deltay
+        """
+        ...
+    @property
+    def delta_z(self) -> float:
+        """The `deltaZ` property of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#deltaZ
+        See: https://w3c.github.io/uievents/#dom-wheelevent-deltaz
+        """
+        ...
+    @property
+    def delta_mode(self) -> int:
+        """The `deltaMode` property of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#deltaMode
+        See: https://w3c.github.io/uievents/#dom-wheelevent-deltamode
+        """
+        ...
+    @property
+    def wheel_delta_x(self) -> int:
+        """The `wheelDeltaX` property of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#wheelDeltaX
+        See: https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltax
+        """
+        ...
+    @property
+    def wheel_delta_y(self) -> int:
+        """The `wheelDeltaY` property of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#wheelDeltaY
+        See: https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltay
+        """
+        ...
+    @property
+    def wheel_delta(self) -> int:
+        """The `wheelDelta` property of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#wheelDelta
+        See: https://w3c.github.io/uievents/#dom-wheelevent-wheeldelta
+        """
+        ...
+    @property
+    def webkit_direction_inverted_from_device(self) -> bool:
+        """The `webkitDirectionInvertedFromDevice` property of `WheelEvent`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/WheelEvent.html#webkitDirectionInvertedFromDevice
+        See: https://w3c.github.io/uievents/#dom-wheelevent-webkitdirectioninvertedfromdevice
         """
         ...
 
@@ -11675,6 +12551,17 @@ class HTMLInputElement(HTMLElement):
         ...
     @value.setter
     def value(self, value: str) -> None:
+        ...
+    @property
+    def value_as_date(self) -> float | None:
+        """The `valueAsDate` property of `HTMLInputElement`, as the specification defines it.
+
+        See: https://daftscientist.github.io/margen/python/reference/HTMLInputElement.html#valueAsDate
+        See: https://html.spec.whatwg.org/#dom-htmlinputelement-valueasdate
+        """
+        ...
+    @value_as_date.setter
+    def value_as_date(self, value: float | None) -> None:
         ...
     @property
     def value_as_number(self) -> float:

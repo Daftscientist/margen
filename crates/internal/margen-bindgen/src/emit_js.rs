@@ -113,6 +113,7 @@ fn arg(t: &Ty, x: &str, omittable: bool) -> String {
             "u32" => format!("{x} >>> 0"),
             "i32" => format!("{x} | 0"),
             "u16" => format!("{x} & 0xffff"),
+            "i16" => format!("{x} << 16 >> 16"),
             k => unreachable!("no parameter is an {k}"),
         },
         Ty::Float { .. } if nullable => format!("rt.optionalF64({x} ?? undefined)"),
@@ -123,6 +124,7 @@ fn arg(t: &Ty, x: &str, omittable: bool) -> String {
         Ty::Callback(n) | Ty::Enum(n) | Ty::Dictionary(n) => format!("{}.arg({x})", table(n)),
         Ty::Union(u) if optional => format!("{}.optional({x})", union_table(u)),
         Ty::Union(u) => format!("{}.arg({x})", union_table(u)),
+        Ty::Sequence(e) if nullable => format!("rt.nullableList({x}, () => {})", arg(&Ty::Sequence(e.clone()), x, false)),
         Ty::Sequence(e) => match &**e {
             Ty::Str { .. } => format!("rt.strings({x})"),
             Ty::Interface(n) => format!("rt.handles({x}, {n})"),
@@ -146,6 +148,7 @@ fn result(t: &Ty, x: &str) -> String {
         Ty::Interface(n) => format!("rt.wrap({x}, {n})"),
         Ty::Enum(n) => format!("{}.values[{x}]", table(n)),
         Ty::Union(u) => format!("{}.take({x})", union_table(u)),
+        Ty::Sequence(_) if nullable => format!("rt.takeNullableList({x}, (list) => {})", result(inner, "list")),
         Ty::Sequence(e) => match &**e {
             Ty::Str { .. } => format!("rt.takeStrings({x})"),
             Ty::Interface(n) => format!("rt.takeHandles({x}, {n}, _c.{}_free)", abi::array(e)),
@@ -280,11 +283,13 @@ fn call(o: &mut String, f: &Function, pad: &str) {
             let place = if f.kind == FnKind::Constructor { "document" } else { "this" };
             args.push(arg(&p.ty, &format!("keyframesOf({x}, (easing) => checkEasing({place}, easing))"), false));
         } else {
+            let x = if f.is_date() { format!("rt.millisecondsOf({x})") } else { x };
             args.push(arg(&p.ty, &x, p.omittable()));
         }
     }
     let finish = |x: &str| match f.kind {
         FnKind::Constructor => format!("rt.construct({x}, {}, new.target)", f.iface),
+        _ if f.is_date() => format!("rt.dateOf({x})"),
         _ => result(&f.ret, x),
     };
     let mut lines = Vec::new();
@@ -429,6 +434,9 @@ fn class(o: &mut String, s: &Scope, name: &str) {
     }
     if name == "DOMStringMap" {
         options.push("named: true".into());
+    }
+    if crate::plan::has_pairs(name) {
+        options.push("pairs: true".into());
     }
     if name == "CSSStyleProperties" {
         options.push("cssProperties: true".into());
@@ -752,6 +760,7 @@ fn ts_class(o: &mut String, s: &Scope, name: &str) {
         if let Some(f) = m.getter {
             // `dataset.status`: the names of a DOMStringMap are properties.
             let t = match ts(&f.ret, true) {
+                _ if f.is_date() => "Date | null".to_string(),
                 t if t == "DOMStringMap" => "DOMStringMap & { [name: string]: string | undefined }".to_string(),
                 t => t,
             };
@@ -759,7 +768,7 @@ fn ts_class(o: &mut String, s: &Scope, name: &str) {
             if s.retypes_parent(name, &web, f) {
                 o.push_str("  // @ts-ignore: another type than the parent interface's\n");
             }
-            match m.setter.or_else(|| s.forwarded(f)).map(|s| ts(&s.params[0].ty, false)) {
+            match m.setter.or_else(|| s.forwarded(f)).map(|s| if s.is_date() { "Date | null".to_string() } else { ts(&s.params[0].ty, false) }) {
                 None => {
                     let _ = writeln!(o, "  readonly {web}: {t};");
                 }
@@ -803,6 +812,13 @@ fn ts_class(o: &mut String, s: &Scope, name: &str) {
                  entries(): IterableIterator<[number, {t}]>;\n  keys(): IterableIterator<number>;\n  values(): IterableIterator<{t}>;"
             );
         }
+    }
+    if crate::plan::has_pairs(name) {
+        let _ = writeln!(
+            o,
+            "  /** The entries: a name and its value each. */\n  entries(): IterableIterator<[string, string]>;\n  [Symbol.iterator](): IterableIterator<[string, string]>;\n  \
+             forEach(callback: (value: string, name: string, data: {name}) => void, thisArg?: unknown): void;"
+        );
     }
     if handle && s.parent(name).is_none() {
         o.push_str("  /** Whether `other` is the same object of the engine; `===` says the same. */\n  equals(other: unknown): boolean;\n");

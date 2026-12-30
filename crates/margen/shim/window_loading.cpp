@@ -90,6 +90,9 @@ margen_window_load_progress step(margen_window& window, margen::WindowLoading& l
 {
     Ref document = window.document;
     Ref requester = loading.requester;
+    // What waits may ask for something: a listener of a toggle event that adds an image, for example. Whether it did is seen
+    // below, so a page whose tasks go on for ever is loaded all the same.
+    margen::runWaitingTasks(window);
     requester->poll();
     if (loading.endedCount != requester->endedCount()) {
         loading.endedCount = requester->endedCount();
@@ -103,7 +106,9 @@ margen_window_load_progress step(margen_window& window, margen::WindowLoading& l
     // As in a browser, a page is not styled before its style sheets have arrived: its images may be others with them, and the
     // change would start transitions.
     bool canStyle = window.style && (document->haveStylesheetsLoaded() || !requester->pendingCount());
-    if (canStyle && window.animations && !window.hasFirstFrame) {
+    // A frame runs microtasks, so there is none in the middle of another call: called from a callback, this leaves the first
+    // frame for the next call, as it leaves the waiting tasks.
+    if (canStyle && window.animations && !window.hasFirstFrame && !margen::glue::isCallingProgram()) {
         window.hasFirstFrame = true;
         margen_animtimeline_update(document.ptr(), window.time);
     }
@@ -158,7 +163,7 @@ void stopLoading(Document& document, std::unique_ptr<WindowLoading>&& loading)
     programSide().close(loading->program);
     loading->requester->close();
     document.stopLoadingWithoutHost();
-    margen::abi::onWaitingThread([program = loading->program] { programSide().release(program); });
+    margen::glue::callProgram([program = loading->program] { programSide().release(program); });
 }
 
 void setDefaultLimits(uint64_t (&limits)[MARGEN_WINDOW_LOAD_LIMIT_COUNT])
@@ -206,12 +211,24 @@ margen_status margen_window_load_step(margen_window* self, margen_window_load_pr
     return MARGEN_OK;
 }
 
+// A window without the Load engine has nothing to wait for, and its waiting tasks run.
+static void runTasksOfWindowWithoutLoading(margen_window* self)
+{
+    MARGEN_ON_DOCUMENT_THREAD(runTasksOfWindowWithoutLoading, self);
+    margen_window_retain(self);
+    margen::runWaitingTasks(*self);
+    margen_window_release(self);
+}
+
 margen_status margen_window_loaded(margen_window* self)
 {
     if (!self)
         return margen::glue::nullArgument("window");
     // Not handed to the engine thread: this thread waits, and calls the hook.
-    return self->loading ? programSide().wait(self) : MARGEN_OK;
+    if (self->loading)
+        return programSide().wait(self);
+    runTasksOfWindowWithoutLoading(self);
+    return MARGEN_OK;
 }
 
 margen_status margen_window_poll_loaded(margen_window* self, bool* loaded)
@@ -223,6 +240,7 @@ margen_status margen_window_poll_loaded(margen_window* self, bool* loaded)
         return margen::glue::nullArgument("window");
     if (self->loading)
         return programSide().poll(self, loaded);
+    runTasksOfWindowWithoutLoading(self);
     *loaded = true;
     return MARGEN_OK;
 }

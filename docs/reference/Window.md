@@ -172,7 +172,7 @@ engines = window.engines
 
 ## innerWidth
 
-The width of the viewport in CSS pixels: the `width` the window was made with. Media queries such as
+The width of the viewport in CSS pixels: the `width` the window was made with, or the last one of `resizeTo`. Media queries such as
 `(min-width: 600px)` and the `vw` unit measure against it.
 
 Returns: a whole number of CSS pixels.
@@ -183,7 +183,7 @@ width = window.innerWidth
 
 ## innerHeight
 
-The height of the viewport in CSS pixels: the `height` the window was made with. The `vh` unit and height media
+The height of the viewport in CSS pixels: the `height` the window was made with, or the last one of `resizeTo`. The `vh` unit and height media
 queries measure against it.
 
 Returns: a whole number of CSS pixels.
@@ -222,6 +222,40 @@ Engine: Style
 heading = document.querySelector("h1")
 style = window.getComputedStyle(heading)
 size = style.getPropertyValue("font-size")
+```
+
+## matchMedia
+
+Asks a media query, such as `"(max-width: 600px)"`, of the window. The answer is an object that stays up to date: its
+`matches` changes when `resizeTo` changes the size, and its `change` event tells you.
+
+Returns: a `MediaQueryList`. A text that is no media query gives one that never matches.
+
+Errors: `NotSupportedError` if the window does not run the style engine.
+
+Engine: Style
+
+Note: the window keeps a list that has a `change` listener, so you need not hold it.
+
+```example
+narrow = window.matchMedia("(max-width: 600px)")
+before = narrow.matches
+window.resizeTo(400, 700)
+after = narrow.matches
+```
+
+## resizeTo
+
+Gives the window another size, in CSS pixels, as if its user had dragged its corner. Media queries and lengths such as
+`50vw` follow at once, and the `change` events of `matchMedia` are sent before the call returns.
+
+Errors: `RangeError` if the width or the height is 0.
+
+Note: no `resize` event is sent.
+
+```example
+window.resizeTo(400, 700)
+width = window.innerWidth
 ```
 
 ## requestAnimationFrame
@@ -278,7 +312,8 @@ always give the same result.
 A new animation starts at the first `advance` after it was made. `advance(0)` applies what you did without moving the
 time.
 
-Errors: `RangeError` if `milliseconds` is negative or not a finite number.
+Errors: `RangeError` if `milliseconds` is negative or not a finite number. `InvalidStateError` inside a callback or a listener,
+because the call that made it has not ended.
 
 Engine: Animations
 
@@ -348,6 +383,28 @@ window.key(&KeyInput { type_: KeyInputType::Down, key: "Enter".into(), code: "En
 
 ```cpp
 window.key({ .type = margen::KeyInputType::Down, .key = "Enter", .code = "Enter" });
+```
+
+## runTasks
+
+Runs what waits in the window. Some events and callbacks do not come during the call that causes them: a mutation
+observer is told after the changes, and `slotchange` and `toggle` are sent later. A browser runs them when your script
+has ended. Here nothing runs behind your back, so you say when.
+
+What the callbacks and listeners queue meanwhile waits for the next call. `advance` and the loading calls run what waits
+too.
+
+Returns: whether anything ran. Call it until it gives false to be sure that nothing is left.
+
+Errors: `InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
+
+Note: a callback that fails is reported, and the rest run all the same.
+
+```example
+details = document.querySelector("details")
+details.setAttribute("open", "")
+ran = window.runTasks()
+more = window.runTasks()
 ```
 
 ## batch

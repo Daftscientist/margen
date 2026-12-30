@@ -184,6 +184,12 @@ FormData.delete
   data.delete("email")
   known = data.has("email")
 
+FormData.get
+  email = data.get("email")
+
+FormData.getAll
+  sizes = data.getAll("size")
+
 FormData.has
   known = data.has("email")
 
@@ -682,6 +688,24 @@ ScrollTimeline.constructor
 
 ViewTimeline.constructor
   clock = new ViewTimeline()
+
+UIEvent.constructor
+  event = new UIEvent("scroll")
+
+FocusEvent.constructor
+  event = new FocusEvent("focus")
+
+CompositionEvent.constructor
+  event = new CompositionEvent("compositionupdate")
+
+MediaQueryListEvent.constructor
+  event = new MediaQueryListEvent("change")
+
+KeyboardEvent.getModifierState
+  held = event.getModifierState("Shift")
+
+MouseEvent.getModifierState
+  held = event.getModifierState("Shift")
 
 SVGAngle.convertToSpecifiedUnits
   angle.valueAsString = "180deg"

@@ -228,7 +228,7 @@ public:
     /* Loads the page: waits until everything it asked for has arrived or failed. document.get_ready_state() is then
        complete, and the load event has fired on event_target(). The hook runs on this thread while the engine is free,
        so it may use the window; an answer it gives later, from any thread, ends the wait. Call it again after a change that
-       needs something new. Without a Load it returns at once. Throws DomException: InvalidStateError when the hook itself
+       needs something new. What waits in the window runs too (run_tasks); without a Load that is all it does. Throws DomException: InvalidStateError when the hook itself
        or a listener of an event that loading fires calls it, TimeoutError for a page that asks for more and more after its
        time limit. */
     void loaded() const { detail::check(margen_window_loaded(m_raw)); }
@@ -252,9 +252,32 @@ public:
         return CSSStyleDeclaration::from_owned(result);
     }
 
+    /* window.matchMedia(query): whether the window fits a media query, with a change event when that changes (resize_to). The
+       window keeps a list that has a change listener. Needs Engine::Style. */
+    MediaQueryList match_media(std::string_view query) const
+    {
+        margen_media_query_list* result;
+        detail::check(margen_window_match_media(m_raw, detail::str(query), &result));
+        return MediaQueryList::from_owned(result);
+    }
+    /* window.resizeTo(width, height): another viewport, in CSS pixels. Styles, geometry and media queries are those of the new
+       size when it returns. Throws DomException (RangeError) for 0. */
+    void resize_to(uint32_t width, uint32_t height) const { detail::check(margen_window_resize_to(m_raw, width, height)); }
+
     /* Moves the window's clock forward and runs the animations to that time, with their events. The clock starts at 0 and
-       nothing else moves it; one call is one frame, however long (margen_window_advance). Needs Engine::Animations. */
+       nothing else moves it; one call is one frame, however long (margen_window_advance). Needs Engine::Animations.
+       Throws DomException (InvalidStateError) in a callback. */
     void advance(double milliseconds) const { detail::check(margen_window_advance(m_raw, milliseconds)); }
+    /* Runs what waits in the window, as a browser does when a script has ended: the callbacks of mutation observers, and the
+       slotchange, toggle and select events. Returns whether anything ran; `while (window.run_tasks()) { }` runs until nothing
+       waits. advance, loaded and poll_loaded do it too, and nothing else does: no timer and no thread. Throws DomException
+       (InvalidStateError) in a callback, because a task never runs in the middle of another call. */
+    bool run_tasks() const
+    {
+        bool ran;
+        detail::check(margen_window_run_tasks(m_raw, &ran));
+        return ran;
+    }
 
     /* Runs f on the engine thread and returns its result (run_on_document_thread): the calls inside f are direct, so a
        loop of hundreds of them pays for one hand-over instead of one each. */

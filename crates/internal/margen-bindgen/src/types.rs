@@ -223,7 +223,6 @@ const JS_ONLY: &[&str] = &[
     "record",
     "ObservableArray",
     "JSON",
-    "Date",
     "symbol",
     "bigint",
     "Function",
@@ -309,6 +308,9 @@ fn resolve_inner(m: &Model, t: &Type, ext: &ExtAttrs, input: bool, depth: usize,
             "unrestricted float" => Ty::Float { double: false, unrestricted: true },
             "double" => Ty::Float { double: true, unrestricted: false },
             "unrestricted double" => Ty::Float { double: true, unrestricted: true },
+            // A moment: milliseconds since 1970 in UTC, the number in a JavaScript Date. JavaScript and Python give the
+            // date itself (`plan::is_date`).
+            "Date" => Ty::Float { double: true, unrestricted: false },
             "DOMString" | "USVString" | "ByteString" => {
                 Ty::Str { atom: has("AtomString") || has("RequiresExistingAtomString"), null_to_empty: has("LegacyNullToEmptyString") }
             }

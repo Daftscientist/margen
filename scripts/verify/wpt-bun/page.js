@@ -21,8 +21,9 @@
  *     scripts of a page.
  *  2. `DOMContentLoaded` is dispatched on the document, then `load` on the window. Event handlers (`onclick`), the
  *     window as an event target and `window.event` are JavaScript's, not the engine's: events.js has them.
- *  3. Mutation observers get their records in a microtask, as in a browser (the engine queues them; its C interface has
- *     no event loop to deliver them).
+ *  3. What the engine queues (mutation records, `slotchange`, `toggle`) runs when nothing else is left to run at a moment,
+ *     with `margen_window_run_tasks`, but not before the page's scripts have run. On a page with mutation observers or a
+ *     `slotchange` listener it also runs in a microtask after a change, as in a browser.
  *  4. Timers, `requestAnimationFrame` and `performance.now()` run on a virtual clock that only moves when nothing else
  *     is left to run, so promise tests and timeouts finish at once and in the same order every time. Only a script that
  *     reads `performance.now()` in a loop, to wait, sees it move meanwhile; the frames of that time are left out. Frames
@@ -173,6 +174,7 @@ async function main() {
     innerHeight: rt.windowNumber('inner_height', windowPointer),
     devicePixelRatio: rt.windowNumber('device_pixel_ratio', windowPointer),
     getComputedStyle: (element, pseudo) => rt.getComputedStyle(windowPointer, element, pseudo),
+    matchMedia: (query) => rt.matchMedia(windowPointer, query),
     setTimeout: (fn, ms, ...rest) => addTimer(fn, ms, rest, false),
     setInterval: (fn, ms, ...rest) => addTimer(fn, ms, rest, true),
     clearTimeout: (id) => timers.delete(id),
@@ -219,6 +221,7 @@ async function main() {
     eventLayer.dispatchToWindow({ type: 'error', message, error, filename: '', lineno: 0, colno: 0, preventDefault() {} });
     reporting = false;
   }
+  rt.setAroundTasks(animationLayer.whileEngineCalls);
   rt.setExceptionReporter(reportError);
   process.on('unhandledRejection', (reason, promise) => {
     eventLayer.dispatchToWindow({ type: 'unhandledrejection', reason, promise, preventDefault() {} });
@@ -317,10 +320,13 @@ async function main() {
       reportError(e);
     }
     runningScript = null;
-    await settle();
+    // The page was parsed at once, so what it left waiting (the toggle event of a `<details open>`) may be meant for a
+    // handler that a later script sets. It waits for all of them.
+    await runReactions();
   }
 
   eventLayer.bodyParsed();
+  await settle();
 
   // ---- Loading ends ----------------------------------------------------------------------------------------------
   try {
@@ -413,15 +419,19 @@ async function main() {
   }
 
   /**
-   * Lets every queued promise reaction run (a real macrotask turn of Bun's own loop), then delivers the mutation
-   * observers' records, as a browser's microtask checkpoint does, until neither has anything left.
+   * Lets every queued promise reaction run (a real macrotask turn of Bun's own loop), then the engine's waiting tasks,
+   * until neither has anything left.
    */
   async function settle() {
-    reads = 0;
     for (let round = 0; round < 100; round++) {
-      await new Promise((resolve) => realSetImmediate(resolve));
-      if (!rt.notifyMutationObservers()) break;
+      await runReactions();
+      if (!rt.runTasks()) break;
     }
+  }
+
+  async function runReactions() {
+    reads = 0;
+    await new Promise((resolve) => realSetImmediate(resolve));
   }
 }
 

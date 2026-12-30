@@ -10,7 +10,6 @@
 #include "glue/MargenGlue.h"
 #include "margen/pointer_events.h"
 #include "glue/dom.h"
-#include "glue/ui_events.h"
 #include "Element.h"
 #include "ElementInlines.h"
 #include "PointerEvent.h"

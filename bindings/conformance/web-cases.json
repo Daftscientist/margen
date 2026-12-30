@@ -509,6 +509,346 @@
       ]
     },
     {
+      "id": "tasks.mutation-records-are-delivered",
+      "area": "tasks",
+      "summary": "The callback of a MutationObserver is called by run_tasks(), once, with every record since the last time.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "MutationObserver.new", "args": ["$document", {"callback": "card"}], "as": "$observer"},
+        {"op": "MutationObserver.observe", "on": "$observer", "args": ["$card", {"dict": {"childList": true, "attributes": true}}]},
+        {"op": "Element.setAttribute", "on": "$card", "args": ["title", "x"]},
+        {"op": "Document.createElement", "on": "$document", "args": ["p"], "as": "$p"},
+        {"op": "Node.appendChild", "on": "$card", "args": ["$p"]},
+        {"op": "log", "is": []},
+        {"op": "Window.runTasks", "on": "$window", "is": true},
+        {"op": "log", "is": ["card attributes childList"]},
+        {"op": "Window.runTasks", "on": "$window", "is": false},
+        {"op": "log", "is": []}
+      ]
+    },
+    {
+      "id": "tasks.records-of-a-disconnected-observer-are-dropped",
+      "area": "tasks",
+      "summary": "disconnect() drops the records that wait, and the callback is not called.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "MutationObserver.new", "args": ["$document", {"callback": "card"}], "as": "$observer"},
+        {"op": "MutationObserver.observe", "on": "$observer", "args": ["$card", {"dict": {"attributes": true}}]},
+        {"op": "Element.setAttribute", "on": "$card", "args": ["title", "x"]},
+        {"op": "MutationObserver.disconnect", "on": "$observer"},
+        {"op": "Window.runTasks", "on": "$window"},
+        {"op": "log", "is": []}
+      ]
+    },
+    {
+      "id": "tasks.slotchange-arrives",
+      "area": "tasks",
+      "summary": "A slot whose nodes changed gets one slotchange event, after the mutation records.",
+      "steps": [
+        {"op": "Document.createElement", "on": "$document", "args": ["div"], "as": "$place"},
+        {"op": "Element.setHTMLUnsafe", "on": "$place", "args": ["<div><template shadowrootmode=open><slot></slot></template></div>"]},
+        {"op": "Element.querySelector", "on": "$place", "args": ["div"], "as": "$host"},
+        {"op": "Element.shadowRoot", "on": "$host", "as": "$root"},
+        {"op": "DocumentFragment.querySelector", "on": "$root", "args": ["slot"], "as": "$slot"},
+        {"op": "EventTarget.addEventListener", "on": "$slot", "args": ["slotchange", {"callback": "slot"}]},
+        {"op": "MutationObserver.new", "args": ["$document", {"callback": "host"}], "as": "$observer"},
+        {"op": "MutationObserver.observe", "on": "$observer", "args": ["$host", {"dict": {"childList": true}}]},
+        {"op": "Document.createElement", "on": "$document", "args": ["p"], "as": "$p"},
+        {"op": "Node.appendChild", "on": "$host", "args": ["$p"]},
+        {"op": "Document.createElement", "on": "$document", "args": ["p"], "as": "$q"},
+        {"op": "Node.appendChild", "on": "$host", "args": ["$q"]},
+        {"op": "log", "is": []},
+        {"op": "Window.runTasks", "on": "$window", "is": true},
+        {"op": "log", "is": ["host childList childList", "slot slotchange"]},
+        {"op": "Window.runTasks", "on": "$window", "is": false}
+      ]
+    },
+    {
+      "id": "tasks.toggle-arrives",
+      "area": "tasks",
+      "summary": "Opening a <details> element queues a toggle event, and two changes in a row give one event.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<details><summary>More</summary></details>"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["details"], "as": "$details"},
+        {"op": "EventTarget.addEventListener", "on": "$details", "args": ["toggle", {"callback": "details"}]},
+        {"op": "Element.setAttribute", "on": "$details", "args": ["open", ""]},
+        {"op": "log", "is": []},
+        {"op": "Window.runTasks", "on": "$window", "is": true},
+        {"op": "log", "is": ["details toggle"]},
+        {"op": "Window.runTasks", "on": "$window", "is": false},
+        {"op": "Element.removeAttribute", "on": "$details", "args": ["open"]},
+        {"op": "Element.setAttribute", "on": "$details", "args": ["open", ""]},
+        {"op": "Window.runTasks", "on": "$window", "is": true},
+        {"op": "log", "is": ["details toggle"]}
+      ]
+    },
+    {
+      "id": "tasks.a-callback-cannot-run-tasks",
+      "area": "tasks",
+      "summary": "A task never runs in the middle of another call: run_tasks() fails in a callback, and the other tasks run after it.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<details></details>"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["details"], "as": "$details"},
+        {"op": "EventTarget.addEventListener", "on": "$details", "args": ["toggle", {"callback": "first", "runsTasks": true}]},
+        {"op": "EventTarget.addEventListener", "on": "$details", "args": ["toggle", {"callback": "second"}]},
+        {"op": "MutationObserver.new", "args": ["$document", {"callback": "card", "runsTasks": true}], "as": "$observer"},
+        {"op": "MutationObserver.observe", "on": "$observer", "args": ["$card", {"dict": {"attributes": true, "subtree": true}}]},
+        {"op": "Element.setAttribute", "on": "$details", "args": ["open", ""]},
+        {"op": "Window.runTasks", "on": "$window", "is": true},
+        {"op": "log", "is": ["card attributes InvalidStateError", "first toggle InvalidStateError", "second toggle"]},
+        {"op": "Window.runTasks", "on": "$window", "is": false}
+      ]
+    },
+    {
+      "id": "tasks.closing-a-window-drops-what-waits",
+      "area": "tasks",
+      "summary": "A window that closes with records and events waiting calls nothing and leaves nothing behind.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<details></details>"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["details"], "as": "$details"},
+        {"op": "EventTarget.addEventListener", "on": "$details", "args": ["toggle", {"callback": "details"}]},
+        {"op": "MutationObserver.new", "args": ["$document", {"callback": "card"}], "as": "$observer"},
+        {"op": "MutationObserver.observe", "on": "$observer", "args": ["$card", {"dict": {"attributes": true, "subtree": true}}]},
+        {"op": "Element.setAttribute", "on": "$details", "args": ["open", ""]},
+        {"op": "log", "is": []}
+      ]
+    },
+    {
+      "id": "tasks.a-failing-callback-is-reported",
+      "area": "tasks",
+      "summary": "A callback that fails is reported, and what waits after it runs all the same.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<details></details>"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["details"], "as": "$details"},
+        {"op": "EventTarget.addEventListener", "on": "$details", "args": ["toggle", {"callback": "first", "fails": true}]},
+        {"op": "EventTarget.addEventListener", "on": "$details", "args": ["toggle", {"callback": "second"}]},
+        {"op": "MutationObserver.new", "args": ["$document", {"callback": "card", "fails": true}], "as": "$observer"},
+        {"op": "MutationObserver.observe", "on": "$observer", "args": ["$card", {"dict": {"attributes": true, "subtree": true}}]},
+        {"op": "Element.setAttribute", "on": "$details", "args": ["open", ""]},
+        {"op": "Window.runTasks", "on": "$window", "is": true},
+        {"op": "log", "is": ["card attributes", "reported card", "first toggle", "reported first", "second toggle"]},
+        {"op": "Window.runTasks", "on": "$window", "is": false}
+      ]
+    },
+    {
+      "id": "media.a-query-follows-the-window",
+      "area": "media",
+      "summary": "matchMedia() answers for the window's size, and its change event comes when resizeTo() changes the answer.",
+      "steps": [
+        {"op": "Window.matchMedia", "on": "$window", "args": ["(max-width:600px)"], "as": "$narrow"},
+        {"op": "MediaQueryList.media", "on": "$narrow", "is": "(max-width: 600px)"},
+        {"op": "MediaQueryList.matches", "on": "$narrow", "is": false},
+        {"op": "EventTarget.addEventListener", "on": "$narrow", "args": ["change", {"callback": "narrow"}]},
+        {"op": "Window.resizeTo", "on": "$window", "args": [700, 600]},
+        {"op": "log", "is": []},
+        {"op": "Window.resizeTo", "on": "$window", "args": [400, 600]},
+        {"op": "log", "is": ["narrow change"]},
+        {"op": "MediaQueryList.matches", "on": "$narrow", "is": true},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Window.getComputedStyle", "on": "$window", "args": ["$card", null], "as": "$style"},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$style", "args": ["margin-left"], "is": "0px"},
+        {"op": "Window.resizeTo", "on": "$window", "args": [800, 600]},
+        {"op": "log", "is": ["narrow change"]},
+        {"op": "MediaQueryList.matches", "on": "$narrow", "is": false},
+        {"op": "CSSStyleDeclaration.getPropertyValue", "on": "$style", "args": ["margin-left"], "is": "10px"}
+      ]
+    },
+    {
+      "id": "media.a-list-with-a-listener-ends-with-the-window",
+      "area": "media",
+      "summary": "addListener() listens as addEventListener() does, and closing the window lets go of a list that still has a listener.",
+      "steps": [
+        {"op": "Window.matchMedia", "on": "$window", "args": ["(orientation: portrait)"], "as": "$list"},
+        {"op": "MediaQueryList.addListener", "on": "$list", "args": [{"callback": "portrait"}]},
+        {"op": "Window.resizeTo", "on": "$window", "args": [300, 600]},
+        {"op": "log", "is": ["portrait change"]}
+      ]
+    },
+    {
+      "id": "media.a-size-of-zero-is-refused",
+      "area": "media",
+      "summary": "A window has at least one pixel each way, as when it is made.",
+      "steps": [
+        {"op": "Window.resizeTo", "on": "$window", "args": [0, 600], "throws": {"name": "RangeError", "code": 201}}
+      ]
+    },
+    {
+      "id": "media.an-event-of-a-program",
+      "area": "media",
+      "summary": "MediaQueryListEvent has the constructor of the web.",
+      "steps": [
+        {"op": "MediaQueryListEvent.new", "args": ["change", {"dict": {"media": "print", "matches": true}}], "as": "$event"},
+        {"op": "MediaQueryListEvent.media", "on": "$event", "is": "print"},
+        {"op": "MediaQueryListEvent.matches", "on": "$event", "is": true},
+        {"op": "Event.type", "on": "$event", "is": "change"}
+      ]
+    },
+    {
+      "id": "events.composed-path",
+      "area": "events",
+      "summary": "composedPath() is the way of an event while it is dispatched, and empty afterwards.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": ["h1"], "as": "$title"},
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "EventTarget.addEventListener", "on": "$card", "args": ["ping", {"callback": "card", "path": true}]},
+        {"op": "Event.new", "args": ["ping", {"dict": {"bubbles": true}}], "as": "$event"},
+        {"op": "Event.composedPath", "on": "$event", "is": []},
+        {"op": "EventTarget.dispatchEvent", "on": "$title", "args": ["$event"], "is": true},
+        {"op": "log", "is": ["card ping H1 ARTICLE BODY HTML #document"]},
+        {"op": "Event.composedPath", "on": "$event", "is": []}
+      ]
+    },
+    {
+      "id": "events.mouse",
+      "area": "events",
+      "summary": "A MouseEvent carries the button, the place and the keys that its constructor was given.",
+      "steps": [
+        {"op": "MouseEvent.new", "args": ["click", {"dict": {"bubbles": true, "detail": 2, "ctrlKey": true, "clientX": 10, "clientY": -4, "button": 2, "buttons": 3}}], "as": "$event"},
+        {"op": "Event.type", "on": "$event", "is": "click"},
+        {"op": "Event.bubbles", "on": "$event", "is": true},
+        {"op": "UIEvent.detail", "on": "$event", "is": 2},
+        {"op": "MouseEvent.ctrlKey", "on": "$event", "is": true},
+        {"op": "MouseEvent.shiftKey", "on": "$event", "is": false},
+        {"op": "MouseEvent.clientX", "on": "$event", "is": 10},
+        {"op": "MouseEvent.clientY", "on": "$event", "is": -4},
+        {"op": "MouseEvent.button", "on": "$event", "is": 2},
+        {"op": "MouseEvent.buttons", "on": "$event", "is": 3},
+        {"op": "MouseEvent.getModifierState", "on": "$event", "args": ["Control"], "is": true},
+        {"op": "MouseEvent.getModifierState", "on": "$event", "args": ["Shift"], "is": false},
+        {"op": "Document.querySelector", "on": "$document", "args": ["h1"], "as": "$title"},
+        {"op": "EventTarget.addEventListener", "on": "$title", "args": ["click", {"callback": "title"}]},
+        {"op": "EventTarget.dispatchEvent", "on": "$title", "args": ["$event"], "is": true},
+        {"op": "log", "is": ["title click"]}
+      ]
+    },
+    {
+      "id": "events.wheel-and-keyboard",
+      "area": "events",
+      "summary": "WheelEvent and KeyboardEvent have the constructors of the web.",
+      "steps": [
+        {"op": "WheelEvent.new", "args": ["wheel", {"dict": {"deltaY": 30, "deltaMode": 1}}], "as": "$wheel"},
+        {"op": "WheelEvent.deltaX", "on": "$wheel", "is": 0},
+        {"op": "WheelEvent.deltaY", "on": "$wheel", "is": 30},
+        {"op": "WheelEvent.deltaMode", "on": "$wheel", "is": 1},
+        {"op": "KeyboardEvent.new", "args": ["keydown", {"dict": {"key": "a", "code": "KeyA", "location": 0, "repeat": true, "altKey": true}}], "as": "$key"},
+        {"op": "KeyboardEvent.key", "on": "$key", "is": "a"},
+        {"op": "KeyboardEvent.code", "on": "$key", "is": "KeyA"},
+        {"op": "KeyboardEvent.repeat", "on": "$key", "is": true},
+        {"op": "KeyboardEvent.altKey", "on": "$key", "is": true},
+        {"op": "KeyboardEvent.isComposing", "on": "$key", "is": false}
+      ]
+    },
+    {
+      "id": "events.created-by-the-document",
+      "area": "events",
+      "summary": "createEvent() gives an object of the class that its name asks for.",
+      "steps": [
+        {"op": "Document.createEvent", "on": "$document", "args": ["MouseEvents"], "as": "$event"},
+        {"op": "downcast", "on": "$event", "args": ["MouseEvent"], "as": "$mouse"},
+        {"op": "MouseEvent.button", "on": "$mouse", "is": 0},
+        {"op": "Event.initEvent", "on": "$event", "args": ["click", true, false]},
+        {"op": "Event.type", "on": "$mouse", "is": "click"}
+      ]
+    },
+    {
+      "id": "events.a-button-sends-its-command",
+      "area": "events",
+      "summary": "A click on a button with a command sends a CommandEvent to the element it names.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<button commandfor=menu command=--open>Menu</button><div id=menu></div>"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["#menu"], "as": "$menu"},
+        {"op": "EventTarget.addEventListener", "on": "$menu", "args": ["command", {"callback": "menu"}]},
+        {"op": "Document.querySelector", "on": "$document", "args": ["button"], "as": "$found"},
+        {"op": "downcast", "on": "$found", "args": ["HTMLButtonElement"], "as": "$button"},
+        {"op": "HTMLButtonElement.command", "on": "$button", "is": "--open"},
+        {"op": "HTMLButtonElement.commandForElement", "on": "$button", "is": "$menu"},
+        {"op": "HTMLElement.click", "on": "$button"},
+        {"op": "log", "is": ["menu command"]},
+        {"op": "CommandEvent.new", "args": ["command", {"dict": {"command": "--close"}}], "as": "$event"},
+        {"op": "CommandEvent.command", "on": "$event", "is": "--close"},
+        {"op": "CommandEvent.source", "on": "$event", "is": null}
+      ]
+    },
+    {
+      "id": "document.named-items",
+      "area": "document",
+      "summary": "namedItem() finds a form or an image of the document by its name.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<form name=search></form><p id=other></p>"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["form"], "as": "$form"},
+        {"op": "downcast", "on": "$document", "args": ["HTMLDocument"], "as": "$page"},
+        {"op": "HTMLDocument.namedItem", "on": "$page", "args": ["search"], "is": "$form"},
+        {"op": "HTMLDocument.namedItem", "on": "$page", "args": ["other"], "is": null}
+      ]
+    },
+    {
+      "id": "forms.value-as-date",
+      "area": "forms",
+      "summary": "valueAsDate is a moment in UTC, and null when there is no date.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<input type=date value=2026-02-03>"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["input"], "as": "$found"},
+        {"op": "downcast", "on": "$found", "args": ["HTMLInputElement"], "as": "$input"},
+        {"op": "HTMLInputElement.valueAsDate", "on": "$input", "is": {"date": 1770076800000}},
+        {"op": "HTMLInputElement.valueAsDate", "on": "$input", "set": {"date": 86400000}},
+        {"op": "HTMLInputElement.value", "on": "$input", "is": "1970-01-02"},
+        {"op": "HTMLInputElement.valueAsDate", "on": "$input", "set": null},
+        {"op": "HTMLInputElement.value", "on": "$input", "is": ""},
+        {"op": "HTMLInputElement.valueAsDate", "on": "$input", "is": null},
+        {"op": "HTMLInputElement.type", "on": "$input", "set": "text"},
+        {"op": "HTMLInputElement.valueAsDate", "on": "$input", "set": {"date": 0}, "throws": {"name": "InvalidStateError", "code": 11}}
+      ]
+    },
+    {
+      "id": "forms.reading-form-data",
+      "area": "forms",
+      "summary": "The entries of a form can be read by name and in their order.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Element.innerHTML", "on": "$card", "set": "<form><input name=a value=1><input name=b value=2><input name=a value=3><input name=c type=checkbox></form>"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["form"], "as": "$found"},
+        {"op": "downcast", "on": "$found", "args": ["HTMLFormElement"], "as": "$form"},
+        {"op": "FormData.new", "args": ["$document", "$form"], "as": "$data"},
+        {"op": "FormData.get", "on": "$data", "args": ["a"], "is": "1"},
+        {"op": "FormData.get", "on": "$data", "args": ["c"], "is": null},
+        {"op": "FormData.getAll", "on": "$data", "args": ["a"], "is": ["1", "3"]},
+        {"op": "FormData.getAll", "on": "$data", "args": ["c"], "is": []},
+        {"op": "FormData.append", "on": "$data", "args": ["d", "4"]},
+        {"op": "FormData.set", "on": "$data", "args": ["a", "5"]},
+        {"op": "FormData.keys", "on": "$data", "is": ["a", "b", "d"]},
+        {"op": "FormData.values", "on": "$data", "is": ["5", "2", "4"]}
+      ]
+    },
+    {
+      "id": "attributes.lists-of-elements",
+      "area": "attributes",
+      "summary": "An ARIA attribute that names elements can be read and set as a list of elements.",
+      "steps": [
+        {"op": "Document.querySelector", "on": "$document", "args": [".card"], "as": "$card"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["ul"], "as": "$list"},
+        {"op": "Document.querySelector", "on": "$document", "args": ["h1"], "as": "$title"},
+        {"op": "Element.ariaControlsElements", "on": "$card", "is": null},
+        {"op": "Element.setAttribute", "on": "$list", "args": ["id", "list"]},
+        {"op": "Element.setAttribute", "on": "$card", "args": ["aria-controls", "list missing"]},
+        {"op": "Element.ariaControlsElements", "on": "$card", "is": ["$list"]},
+        {"op": "Element.ariaControlsElements", "on": "$card", "set": ["$title", "$list"]},
+        {"op": "Element.ariaControlsElements", "on": "$card", "is": ["$title", "$list"]},
+        {"op": "Element.getAttribute", "on": "$card", "args": ["aria-controls"], "is": ""},
+        {"op": "Element.ariaControlsElements", "on": "$card", "set": []},
+        {"op": "Element.ariaControlsElements", "on": "$card", "is": []},
+        {"op": "Element.ariaControlsElements", "on": "$card", "set": null},
+        {"op": "Element.ariaControlsElements", "on": "$card", "is": null},
+        {"op": "Element.hasAttribute", "on": "$card", "args": ["aria-controls"], "is": false}
+      ]
+    },
+    {
       "id": "svg.elements-have-their-own-interface",
       "area": "svg",
       "summary": "An SVG element has the interface of its name and those above it, and is no HTML element of the same name.",

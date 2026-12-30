@@ -86,6 +86,9 @@ dictionary KeyInput {
     unsigned long requestAnimationFrame(FrameRequestCallback callback);
     undefined cancelAnimationFrame(unsigned long handle);
     undefined advance(double milliseconds);
+    boolean runTasks();
+    MediaQueryList matchMedia(DOMString query);
+    undefined resizeTo(unsigned long width, unsigned long height);
     undefined pointer(PointerInput input);
     undefined key(KeyInput input);
     undefined batch(BatchCallback callback);

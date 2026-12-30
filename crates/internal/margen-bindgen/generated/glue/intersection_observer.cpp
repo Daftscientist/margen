@@ -77,10 +77,10 @@ MARGEN_API void margen_intersection_observer_init_default(margen_intersection_ob
 MARGEN_API margen_status margen_intersection_observer_new(margen_document* document, margen_intersection_observer_callback callback, const margen_intersection_observer_init* options, margen_intersection_observer** result)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_intersection_observer_new, document, callback, options, result);
-    if (!document) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
+    if (!document) { freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::ScriptExecutionContext* context = &documentImpl;
-    if (!callback.invoke) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
+    if (!callback.invoke) { freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
     WTF::Ref<WebCore::IntersectionObserverCallback> v_1 = MargenIntersectionObserverCallback::create(context, callback);
     WebCore::IntersectionObserver::Init v_2;
     if (auto s = dictFromC(options, v_2)) return s;

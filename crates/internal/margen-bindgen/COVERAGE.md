@@ -8,35 +8,35 @@ For every interface of the bound API set: the C functions generated (getters, se
 
 | Group | Header | Exported by | Interfaces | Functions |
 |---|---|---|---|---|
-| `dom` | `margen/dom.h` | `domtree` | 32 | 403 |
-| `html` | `margen/html.h` | `markdom` | 70 | 920 |
+| `dom` | `margen/dom.h` | `domtree` | 39 | 477 |
+| `html` | `margen/html.h` | `markdom` | 70 | 930 |
 | `svg` | `margen/svg.h` | `svgdom` | 97 | 556 |
-| `cssom` | `margen/cssom.h` | `cssstyle` | 38 | 129 |
+| `cssom` | `margen/cssom.h` | `cssstyle` | 40 | 136 |
 | `web_animations` | `margen/web_animations.h` | `animtimeline` | 12 | 73 |
 | `cssom_view` | `margen/cssom_view.h` | `boxlayout` | 9 | 186 |
-| `ui_events` | `margen/ui_events.h` | `pagerun` | 9 | 62 |
+| `ui_events` | `margen/ui_events.h` | `pagerun` | 2 | 5 |
 | `pointer_events` | `margen/pointer_events.h` | `pagerun` | 1 | 16 |
 | `drag_drop` | `margen/drag_drop.h` | `pagerun` | 4 | 17 |
 | `selection` | `margen/selection.h` | `pagerun` | 1 | 30 |
 | `resize_observer` | `margen/resize_observer.h` | `pagerun` | 3 | 10 |
 | `intersection_observer` | `margen/intersection_observer.h` | `pagerun` | 2 | 17 |
 
-In total 2419 functions for 278 interfaces; 1095 members skipped; 0 interfaces not generated.
+In total 2453 functions for 280 interfaces; 1079 members skipped; 0 interfaces not generated.
 
 ### Skipped members by reason
 
 | Reason | Members |
 |---|---|
-| event handler attribute (use addEventListener) | 666 |
-| JavaScript-only type | 19 |
+| event handler attribute (use addEventListener) | 668 |
+| JavaScript-only type | 17 |
 | returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) | 5 |
 | feature compiled out of the engine | 29 |
-| needs the JavaScript global object or window | 3 |
-| custom JavaScript binding with no C ABI override yet | 12 |
-| uses a type outside the bound API set | 49 |
+| needs the JavaScript global object or window | 2 |
+| custom JavaScript binding with no C ABI override yet | 4 |
+| uses a type outside the bound API set | 46 |
 | uses a type no IDL file defines (removed from the engine) | 5 |
-| runtime setting gate without a document | 23 |
-| not exposed in the C ABI by design | 8 |
+| runtime setting gate without a document | 20 |
+| not exposed in the C ABI by design | 7 |
 | declared in a file outside the bound API set | 131 |
 | CSS property shortcut (use getPropertyValue / setProperty) | 107 |
 | declared in the IDL but not implemented by Margen's engine | 38 |
@@ -101,6 +101,8 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`CDATASection`** (`dom/CDATASection.idl`): 0 generated; nothing skipped.
 - **`CharacterData`** (`dom/CharacterData.idl`): 14 generated; nothing skipped.
 - **`Comment`** (`dom/Comment.idl`): 1 generated; nothing skipped.
+- **`CompositionEvent`** (`dom/CompositionEvent.idl`): 2 generated; 1 skipped:
+  - `initCompositionEvent(typeArg, canBubbleArg, cancelableArg, viewArg, dataArg)`: uses a type outside the bound API set (argument viewArg: WindowProxy (the window is not in the bound set))
 - **`CustomEvent`** (`dom/CustomEvent.idl`): 0 generated; 3 skipped:
   - `constructor(type, eventInitDict)`: needs the JavaScript global object or window ([CallWith=CurrentGlobalObject])
   - `readonly attribute detail`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
@@ -381,7 +383,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `readonly attribute fonts`: declared in a file outside the bound API set (style/fonts/FontFaceSource.idl)
 - **`DocumentFragment`** (`dom/DocumentFragment.idl`): 12 generated; nothing skipped.
 - **`DocumentType`** (`dom/DocumentType.idl`): 7 generated; nothing skipped.
-- **`Element`** (`dom/Element.idl`): 183 generated (148 here, 8 in `html` (`markdom`), 2 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 32 skipped:
+- **`Element`** (`dom/Element.idl`): 199 generated (164 here, 8 in `html` (`markdom`), 2 in `web_animations` (`animtimeline`), 22 in `cssom_view` (`boxlayout`), 3 in `pointer_events` (`pagerun`)); 24 skipped:
   - `readonly attribute customElementRegistry`: uses a type outside the bound API set (CustomElementRegistry (dom/CustomElementRegistry.idl))
   - `attribute onfocusin`: event handler attribute (use addEventListener) (EventHandler)
   - `attribute onfocusin`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
@@ -406,19 +408,15 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `attribute onwebkitfullscreenerror`: declared in a file outside the bound API set (dom/Element+Fullscreen.idl)
   - `requestPointerLock(options)`: declared in a file outside the bound API set (dom/Element+PointerLock.idl)
   - `computedStyleMap()`: declared in a file outside the bound API set (dom/Element+Typedom.idl)
-  - `attribute ariaActionsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaControlsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaDescribedByElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaDetailsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaErrorMessageElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaFlowToElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaLabelledByElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-  - `attribute ariaOwnsElements`: custom JavaScript binding with no C ABI override yet ([CustomGetter])
-- **`Event`** (`dom/Event.idl`): 20 generated, 4 constants; 1 skipped:
-  - `composedPath()`: needs the JavaScript global object or window ([CallWith=CurrentGlobalObject])
+- **`Event`** (`dom/Event.idl`): 21 generated, 4 constants; nothing skipped.
 - **`EventListener`** (`dom/EventListener.idl`): 0 generated; a callback interface, created with `margen_event_listener_new`; nothing skipped.
 - **`EventTarget`** (`dom/EventTarget.idl`): 4 generated; nothing skipped.
+- **`FocusEvent`** (`dom/FocusEvent.idl`): 2 generated; nothing skipped.
 - **`HTMLCollection`** (`html/HTMLCollection.idl`): 3 generated; nothing skipped.
+- **`KeyboardEvent`** (`dom/KeyboardEvent.idl`): 14 generated, 4 constants; 1 skipped:
+  - `initKeyboardEvent(type, canBubble, cancelable, view, keyIdentifier, location, ctrlKey, altKey, shiftKey, metaKey)`: uses a type outside the bound API set (argument view: WindowProxy (the window is not in the bound set))
+- **`MouseEvent`** (`dom/MouseEvent.idl`): 22 generated, 2 constants; 1 skipped:
+  - `initMouseEvent(type, canBubble, cancelable, view, detail, screenX, screenY, clientX, clientY, ctrlKey, altKey, shiftKey, metaKey, button, relatedTarget)`: uses a type outside the bound API set (argument view: WindowProxy (the window is not in the bound set))
 - **`MutationObserver`** (`dom/MutationObserver.idl`): 4 generated; nothing skipped.
 - **`MutationRecord`** (`dom/MutationRecord.idl`): 9 generated; nothing skipped.
 - **`NamedNodeMap`** (`dom/NamedNodeMap.idl`): 8 generated; nothing skipped.
@@ -440,23 +438,23 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `readonly attribute pointerLockElement`: declared in a file outside the bound API set (dom/DocumentOrShadowRoot+PointerLock.idl)
 - **`StaticRange`** (`dom/StaticRange.idl`): 1 generated; nothing skipped.
 - **`Text`** (`dom/Text.idl`): 4 generated (3 here, 1 in `html` (`markdom`)); nothing skipped.
+- **`TextEvent`** (`dom/TextEvent.idl`): 1 generated; 1 skipped:
+  - `initTextEvent(typeArg, canBubbleArg, cancelableArg, viewArg, dataArg)`: uses a type outside the bound API set (argument viewArg: WindowProxy (the window is not in the bound set))
 - **`TreeWalker`** (`dom/TreeWalker.idl`): 11 generated; 1 skipped:
   - `readonly attribute filter`: not exposed in the C ABI by design (returns a callback (only meaningful as a JavaScript function object))
+- **`UIEvent`** (`dom/UIEvent.idl`): 7 generated; 2 skipped:
+  - `readonly attribute view`: uses a type outside the bound API set (WindowProxy (the window is not in the bound set))
+  - `initUIEvent(type, canBubble, cancelable, view, detail)`: uses a type outside the bound API set (argument view: WindowProxy (the window is not in the bound set))
+- **`WheelEvent`** (`dom/WheelEvent.idl`): 9 generated, 3 constants; nothing skipped.
 - **`XMLDocument`** (`dom/XMLDocument.idl`): 0 generated; nothing skipped.
 
 ### Group `html` (`markdom`)
 
-- **`CommandEvent`** (`dom/CommandEvent.idl`): 0 generated; 3 skipped:
-  - `constructor(type, eventInitDict)`: runtime setting gate without a document ([EnabledBySetting=CommandAttributesEnabled] on an interface that is not a node)
-  - `readonly attribute source`: runtime setting gate without a document ([EnabledBySetting=CommandAttributesEnabled] on an interface that is not a node)
-  - `readonly attribute command`: runtime setting gate without a document ([EnabledBySetting=CommandAttributesEnabled] on an interface that is not a node)
+- **`CommandEvent`** (`dom/CommandEvent.idl`): 3 generated; nothing skipped.
 - **`DOMStringMap`** (`dom/DOMStringMap.idl`): 3 generated; nothing skipped.
-- **`FormData`** (`html/DOMFormData.idl`): 5 generated; 5 skipped:
+- **`FormData`** (`html/DOMFormData.idl`): 9 generated; 2 skipped:
   - `append(name, blobValue, filename)`: uses a type outside the bound API set (argument blobValue: Blob (fileapi/Blob.idl))
-  - `get(name)`: uses a type outside the bound API set (File (fileapi/File.idl))
-  - `getAll(name)`: uses a type outside the bound API set (File (fileapi/File.idl))
   - `set(name, blobValue, filename)`: uses a type outside the bound API set (argument blobValue: Blob (fileapi/Blob.idl))
-  - `iterable`: not exposed in the C ABI by design (iterable<USVString, FormDataEntryValue>: JavaScript iteration protocol; use the interface's own accessors)
 - **`FormDataEvent`** (`dom/FormDataEvent.idl`): 2 generated; nothing skipped.
 - **`HTMLAnchorElement`** (`html/HTMLAnchorElement.idl`): 54 generated; nothing skipped.
 - **`HTMLAreaElement`** (`html/HTMLAreaElement.idl`): 40 generated; nothing skipped.
@@ -513,8 +511,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`HTMLDetailsElement`** (`html/HTMLDetailsElement.idl`): 4 generated; nothing skipped.
 - **`HTMLDirectoryElement`** (`html/HTMLDirectoryElement.idl`): 2 generated; nothing skipped.
 - **`HTMLDivElement`** (`html/HTMLDivElement.idl`): 2 generated; nothing skipped.
-- **`HTMLDocument`** (`html/HTMLDocument.idl`): 0 generated; 1 skipped:
-  - `(unnamed)(name)`: uses a type outside the bound API set (WindowProxy (the window is not in the bound set))
+- **`HTMLDocument`** (`html/HTMLDocument.idl`): 1 generated; nothing skipped.
 - **`HTMLElement`** (`html/HTMLElement.idl`): 63 generated (57 here, 1 in `cssom` (`cssstyle`), 5 in `cssom_view` (`boxlayout`)); 216 skipped:
   - `constructor()`: custom JavaScript binding with no C ABI override yet ([Custom] constructor)
   - `attachInternals()`: uses a type no IDL file defines (removed from the engine) (ElementInternals)
@@ -745,11 +742,9 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
   - `attribute controls`: feature compiled out of the engine (needs ENABLE(SPATIAL_IMAGE_CONTROLS))
   - `decode()`: returns a Promise (JavaScript promises were removed; see docs/BINDINGS.md section 14) (Promise<undefined>)
   - `readonly attribute attachmentIdentifier`: feature compiled out of the engine (needs ENABLE(ATTACHMENT_ELEMENT))
-- **`HTMLInputElement`** (`html/HTMLInputElement.idl`): 115 generated; 5 skipped:
+- **`HTMLInputElement`** (`html/HTMLInputElement.idl`): 117 generated; 3 skipped:
   - `attribute files`: uses a type outside the bound API set (FileList (fileapi/FileList.idl))
   - `attribute files`: uses a type outside the bound API set (setter: argument value: FileList (fileapi/FileList.idl))
-  - `attribute valueAsDate`: JavaScript-only type (Date?)
-  - `attribute valueAsDate`: JavaScript-only type (setter: argument value: Date?)
   - `attribute capture`: feature compiled out of the engine (needs ENABLE(MEDIA_CAPTURE))
 - **`HTMLLIElement`** (`html/HTMLLIElement.idl`): 4 generated; nothing skipped.
 - **`HTMLLabelElement`** (`html/HTMLLabelElement.idl`): 4 generated; nothing skipped.
@@ -1379,6 +1374,10 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 - **`CSSSupportsRule`** (`dom/cssom/CSSSupportsRule.idl`): 0 generated; nothing skipped.
 - **`CSSViewTransitionRule`** (`dom/cssom/CSSViewTransitionRule.idl`): 2 generated; nothing skipped.
 - **`MediaList`** (`dom/cssom/MediaList.idl`): 6 generated; nothing skipped.
+- **`MediaQueryList`** (`style/query/MediaQueryList.idl`): 4 generated; 2 skipped:
+  - `attribute onchange`: event handler attribute (use addEventListener) (EventHandler)
+  - `attribute onchange`: event handler attribute (use addEventListener) (setter: argument value: EventHandler)
+- **`MediaQueryListEvent`** (`dom/cssom/MediaQueryListEvent.idl`): 3 generated; nothing skipped.
 - **`StyleSheet`** (`dom/cssom/StyleSheet.idl`): 8 generated; nothing skipped.
 - **`StyleSheetList`** (`dom/cssom/StyleSheetList.idl`): 3 generated; nothing skipped.
 
@@ -1439,20 +1438,7 @@ WebIDL overloads get a suffix made of their parameter names (docs/BINDINGS.md, s
 ### Group `ui_events` (`pagerun`)
 
 - **`ClipboardEvent`** (`dom/ClipboardEvent.idl`): 2 generated (0 here, 2 in `drag_drop` (`pagerun`)); nothing skipped.
-- **`CompositionEvent`** (`dom/CompositionEvent.idl`): 2 generated; 1 skipped:
-  - `initCompositionEvent(typeArg, canBubbleArg, cancelableArg, viewArg, dataArg)`: uses a type outside the bound API set (argument viewArg: WindowProxy (the window is not in the bound set))
-- **`FocusEvent`** (`dom/FocusEvent.idl`): 2 generated; nothing skipped.
 - **`InputEvent`** (`dom/InputEvent.idl`): 6 generated (5 here, 1 in `drag_drop` (`pagerun`)); nothing skipped.
-- **`KeyboardEvent`** (`dom/KeyboardEvent.idl`): 14 generated, 4 constants; 1 skipped:
-  - `initKeyboardEvent(type, canBubble, cancelable, view, keyIdentifier, location, ctrlKey, altKey, shiftKey, metaKey)`: uses a type outside the bound API set (argument view: WindowProxy (the window is not in the bound set))
-- **`MouseEvent`** (`dom/MouseEvent.idl`): 22 generated, 2 constants; 1 skipped:
-  - `initMouseEvent(type, canBubble, cancelable, view, detail, screenX, screenY, clientX, clientY, ctrlKey, altKey, shiftKey, metaKey, button, relatedTarget)`: uses a type outside the bound API set (argument view: WindowProxy (the window is not in the bound set))
-- **`TextEvent`** (`dom/TextEvent.idl`): 1 generated; 1 skipped:
-  - `initTextEvent(typeArg, canBubbleArg, cancelableArg, viewArg, dataArg)`: uses a type outside the bound API set (argument viewArg: WindowProxy (the window is not in the bound set))
-- **`UIEvent`** (`dom/UIEvent.idl`): 7 generated; 2 skipped:
-  - `readonly attribute view`: uses a type outside the bound API set (WindowProxy (the window is not in the bound set))
-  - `initUIEvent(type, canBubble, cancelable, view, detail)`: uses a type outside the bound API set (argument view: WindowProxy (the window is not in the bound set))
-- **`WheelEvent`** (`dom/WheelEvent.idl`): 9 generated, 3 constants; nothing skipped.
 
 ### Group `pointer_events` (`pagerun`)
 

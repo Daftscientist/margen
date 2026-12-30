@@ -7,7 +7,7 @@
 declare module "margen" {
     import type { Animation, DocumentTimeline, GetAnimationsOptions, Keyframe, KeyframeAnimationOptions } from "margen/animtimeline";
     import type { CaretPosition, CaretPositionFromPointOptions, CheckVisibilityOptions, DOMMatrix2DInit, DOMPointInit, DOMRect, DOMRectList, ScrollIntoViewOptions, ScrollToOptions } from "margen/boxlayout";
-    import type { CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, StyleSheet, StyleSheetList } from "margen/cssstyle";
+    import type { CSSStyleDeclaration, CSSStyleProperties, CSSStyleSheet, MediaQueryList, StyleSheet, StyleSheetList } from "margen/cssstyle";
     import type { Selection } from "margen/pagerun";
     /** The `BatchCallback` callback. Only for calls that are not available in Bun. */
     export type BatchCallback = () => void;
@@ -40,6 +40,17 @@ declare module "margen" {
         /** Default: false. */ flatten?: boolean;
     }
 
+    /** The `CommandEventInit` dictionary: members left out take their defaults. */
+    export interface CommandEventInit extends EventInit {
+        /** Default: null. */ source?: Element | null;
+        /** Default: "". */ command?: string;
+    }
+
+    /** The `CompositionEventInit` dictionary: members left out take their defaults. */
+    export interface CompositionEventInit extends UIEventInit {
+        /** Default: "". */ data?: string;
+    }
+
     /** The `ElementCreationOptions` dictionary: members left out take their defaults. */
     export interface ElementCreationOptions {
     }
@@ -55,6 +66,21 @@ declare module "margen" {
     /** The `EventListenerOptions` dictionary: members left out take their defaults. */
     export interface EventListenerOptions {
         /** Default: false. */ capture?: boolean;
+    }
+
+    /** The `EventModifierInit` dictionary: members left out take their defaults. */
+    export interface EventModifierInit extends UIEventInit {
+        /** Default: false. */ ctrlKey?: boolean;
+        /** Default: false. */ shiftKey?: boolean;
+        /** Default: false. */ altKey?: boolean;
+        /** Default: false. */ metaKey?: boolean;
+        /** Default: false. */ modifierAltGraph?: boolean;
+        /** Default: false. */ modifierCapsLock?: boolean;
+    }
+
+    /** The `FocusEventInit` dictionary: members left out take their defaults. */
+    export interface FocusEventInit extends UIEventInit {
+        /** Default: null. */ relatedTarget?: EventTarget | null;
     }
 
     /** The `FocusOptions` dictionary: members left out take their defaults. */
@@ -96,6 +122,19 @@ declare module "margen" {
         /** Default: false. */ repeat?: boolean;
     }
 
+    /** The `KeyboardEventInit` dictionary: members left out take their defaults. */
+    export interface KeyboardEventInit extends EventModifierInit {
+        /** Default: "". */ key?: string;
+        /** Default: "". */ code?: string;
+        /** Default: 0. */ location?: number;
+        /** Default: false. */ repeat?: boolean;
+        /** Default: false. */ isComposing?: boolean;
+        /** Default: "". */ keyIdentifier?: string;
+        /** Default: 0. */ charCode?: number;
+        /** Default: 0. */ keyCode?: number;
+        /** Default: 0. */ which?: number;
+    }
+
     /** The `LoadHeader` dictionary: members left out take their defaults. */
     export interface LoadHeader {
         name: string;
@@ -122,6 +161,19 @@ declare module "margen" {
         /** Default: []. */ headers?: LoadHeader[];
         /** Default: []. */ body?: Uint8Array;
         error?: string;
+    }
+
+    /** The `MouseEventInit` dictionary: members left out take their defaults. */
+    export interface MouseEventInit extends EventModifierInit {
+        /** Default: 0. */ screenX?: number;
+        /** Default: 0. */ screenY?: number;
+        /** Default: 0. */ clientX?: number;
+        /** Default: 0. */ clientY?: number;
+        /** Default: 0. */ button?: number;
+        /** Default: 0. */ buttons?: number;
+        /** Default: null. */ relatedTarget?: EventTarget | null;
+        /** Default: 0. */ movementX?: number;
+        /** Default: 0. */ movementY?: number;
     }
 
     /** The `MutationObserverInit` dictionary: members left out take their defaults. */
@@ -198,6 +250,21 @@ declare module "margen" {
     /** The `TogglePopoverOptions` dictionary: members left out take their defaults. */
     export interface TogglePopoverOptions extends ShowPopoverOptions {
         force?: boolean;
+    }
+
+    /** The `UIEventInit` dictionary: members left out take their defaults. */
+    export interface UIEventInit extends EventInit {
+        /** Default: 0. */ detail?: number;
+    }
+
+    /** The `WheelEventInit` dictionary: members left out take their defaults. */
+    export interface WheelEventInit extends MouseEventInit {
+        /** Default: 0. */ deltaX?: number;
+        /** Default: 0. */ deltaY?: number;
+        /** Default: 0. */ deltaZ?: number;
+        /** Default: 0. */ deltaMode?: number;
+        /** Default: 0. */ wheelDeltaX?: number;
+        /** Default: 0. */ wheelDeltaY?: number;
     }
 
     /** The `WindowInit` dictionary: members left out take their defaults. */
@@ -672,6 +739,22 @@ declare module "margen" {
          */
         readonly currentTarget: EventTarget | null;
         /**
+         * The objects the event goes through: the target first, then the elements around it, up to the document. Ask for it in a
+         * listener.
+         *
+         * @returns a list of targets. It is empty when the event is not being dispatched.
+         *
+         * @example
+         * ```ts
+         * const path = event.composedPath();
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Event.html#composedPath
+         * @see https://dom.spec.whatwg.org/#dom-event-composedpath
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Event/composedPath
+         */
+        composedPath(): EventTarget[];
+        /**
          * The value of `eventPhase` (0) when the event is not being dispatched.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/Event.html#NONE
@@ -1066,6 +1149,20 @@ declare module "margen" {
          */
         delete(name: string): void;
         /**
+         * The `get` method of `FormData`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#get
+         * @see https://html.spec.whatwg.org/#dom-formdata-get
+         */
+        get(name: string): string | null;
+        /**
+         * The `getAll` method of `FormData`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#getAll
+         * @see https://html.spec.whatwg.org/#dom-formdata-getall
+         */
+        getAll(name: string): string[];
+        /**
          * The `has` method of `FormData`, as the specification defines it.
          *
          * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#has
@@ -1079,6 +1176,20 @@ declare module "margen" {
          * @see https://html.spec.whatwg.org/#dom-formdata-set
          */
         set(name: string, value: string): void;
+        /**
+         * The `keys` method of `FormData`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#keys
+         * @see https://html.spec.whatwg.org/#dom-formdata-keys
+         */
+        keys(): string[];
+        /**
+         * The `values` method of `FormData`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/FormData.html#values
+         * @see https://html.spec.whatwg.org/#dom-formdata-values
+         */
+        values(): string[];
     }
 
     /**
@@ -3161,11 +3272,32 @@ declare module "margen" {
     /**
      * The `CommandEvent` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/CommandEvent.html
      * @see https://dom.spec.whatwg.org/#interface-commandevent
      * @see https://developer.mozilla.org/en-US/docs/Web/API/CommandEvent
      */
     export class CommandEvent extends Event {
+        /**
+         * The `constructor` constructor of `CommandEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/CommandEvent.html#constructor
+         * @see https://dom.spec.whatwg.org/#dom-commandevent-commandevent
+         */
+        constructor(type: string, eventInitDict?: CommandEventInit);
+        /**
+         * The `source` property of `CommandEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/CommandEvent.html#source
+         * @see https://dom.spec.whatwg.org/#dom-commandevent-source
+         */
+        readonly source: Element | null;
+        /**
+         * The `command` property of `CommandEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/CommandEvent.html#command
+         * @see https://dom.spec.whatwg.org/#dom-commandevent-command
+         */
+        readonly command: string;
     }
 
     /**
@@ -4350,6 +4482,65 @@ declare module "margen" {
     }
 
     /**
+     * The `UIEvent` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/UIEvent.html
+     * @see https://w3c.github.io/uievents/#interface-uievent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/UIEvent
+     */
+    export class UIEvent extends Event {
+        /**
+         * The `constructor` constructor of `UIEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/UIEvent.html#constructor
+         * @see https://w3c.github.io/uievents/#dom-uievent-uievent
+         */
+        constructor(type: string, eventInitDict?: UIEventInit);
+        /**
+         * The `detail` property of `UIEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/UIEvent.html#detail
+         * @see https://w3c.github.io/uievents/#dom-uievent-detail
+         */
+        readonly detail: number;
+        /**
+         * The `layerX` property of `UIEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/UIEvent.html#layerX
+         * @see https://w3c.github.io/uievents/#dom-uievent-layerx
+         */
+        readonly layerX: number;
+        /**
+         * The `layerY` property of `UIEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/UIEvent.html#layerY
+         * @see https://w3c.github.io/uievents/#dom-uievent-layery
+         */
+        readonly layerY: number;
+        /**
+         * The `pageX` property of `UIEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/UIEvent.html#pageX
+         * @see https://w3c.github.io/uievents/#dom-uievent-pagex
+         */
+        readonly pageX: number;
+        /**
+         * The `pageY` property of `UIEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/UIEvent.html#pageY
+         * @see https://w3c.github.io/uievents/#dom-uievent-pagey
+         */
+        readonly pageY: number;
+        /**
+         * The `which` property of `UIEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/UIEvent.html#which
+         * @see https://w3c.github.io/uievents/#dom-uievent-which
+         */
+        readonly which: number;
+    }
+
+    /**
      * The one object you create. A `Window` holds a document made from your content, the settings a browser would give a
      * page (viewport size, pixel ratio, media type, colour scheme) and the engines you chose to run on it. From then on you
      * use the standard DOM and CSSOM through its `document`, exactly as a script in a browser would.
@@ -4437,7 +4628,7 @@ declare module "margen" {
          */
         readonly engines: Engine[];
         /**
-         * The width of the viewport in CSS pixels: the `width` the window was made with. Media queries such as
+         * The width of the viewport in CSS pixels: the `width` the window was made with, or the last one of `resizeTo`. Media queries such as
          * `(min-width: 600px)` and the `vw` unit measure against it.
          *
          * @returns a whole number of CSS pixels.
@@ -4452,7 +4643,7 @@ declare module "margen" {
          */
         readonly innerWidth: number;
         /**
-         * The height of the viewport in CSS pixels: the `height` the window was made with. The `vh` unit and height media
+         * The height of the viewport in CSS pixels: the `height` the window was made with, or the last one of `resizeTo`. The `vh` unit and height media
          * queries measure against it.
          *
          * @returns a whole number of CSS pixels.
@@ -4552,7 +4743,7 @@ declare module "margen" {
          *
          * Needs the Animations engine (and Style) in the window.
          *
-         * @throws `RangeError` if `milliseconds` is negative or not a finite number.
+         * @throws `RangeError` if `milliseconds` is negative or not a finite number. `DOMException` named `InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
          *
          * @example
          * ```ts
@@ -4566,6 +4757,74 @@ declare module "margen" {
          * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
          */
         advance(milliseconds: number): void;
+        /**
+         * Runs what waits in the window. Some events and callbacks do not come during the call that causes them: a mutation
+         * observer is told after the changes, and `slotchange` and `toggle` are sent later. A browser runs them when your script
+         * has ended. Here nothing runs behind your back, so you say when.
+         *
+         * What the callbacks and listeners queue meanwhile waits for the next call. `advance` and the loading calls run what waits
+         * too.
+         *
+         * Note: a callback that fails is reported, and the rest run all the same.
+         *
+         * @returns whether anything ran. Call it until it gives false to be sure that nothing is left.
+         *
+         * @throws `DOMException` named `InvalidStateError` inside a callback or a listener, because the call that made it has not ended.
+         *
+         * @example
+         * ```ts
+         * const details = document.querySelector("details")!;
+         * details.setAttribute("open", "");
+         * const ran = window.runTasks();
+         * const more = window.runTasks();
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Window.html#runTasks
+         * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+         */
+        runTasks(): boolean;
+        /**
+         * Asks a media query, such as `"(max-width: 600px)"`, of the window. The answer is an object that stays up to date: its
+         * `matches` changes when `resizeTo` changes the size, and its `change` event tells you.
+         *
+         * Needs the Style engine in the window.
+         *
+         * Note: the window keeps a list that has a `change` listener, so you need not hold it.
+         *
+         * @returns a `MediaQueryList`. A text that is no media query gives one that never matches.
+         *
+         * @throws `DOMException` named `NotSupportedError` if the window does not run the style engine.
+         *
+         * @example
+         * ```ts
+         * const narrow = window.matchMedia("(max-width: 600px)");
+         * const before = narrow.matches;
+         * window.resizeTo(400, 700);
+         * const after = narrow.matches;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Window.html#matchMedia
+         * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+         */
+        matchMedia(query: string): MediaQueryList;
+        /**
+         * Gives the window another size, in CSS pixels, as if its user had dragged its corner. Media queries and lengths such as
+         * `50vw` follow at once, and the `change` events of `matchMedia` are sent before the call returns.
+         *
+         * Note: no `resize` event is sent.
+         *
+         * @throws `RangeError` if the width or the height is 0.
+         *
+         * @example
+         * ```ts
+         * window.resizeTo(400, 700);
+         * const width = window.innerWidth;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Window.html#resizeTo
+         * @see https://github.com/Daftscientist/margen/blob/main/docs/BINDINGS.md#the-public-api-decided-2026-12-21
+         */
+        resizeTo(width: number, height: number): void;
         /**
          * Delivers one pointer input to the window, as if a mouse moved, a button was pressed or released, or a wheel turned at
          * `x`, `y` (CSS pixels from the top left of the viewport). The window runs hit testing and dispatches the same events a
@@ -4803,6 +5062,30 @@ declare module "margen" {
          * @see https://dom.spec.whatwg.org/#dom-nondocumenttypechildnode-nextelementsibling
          */
         readonly nextElementSibling: Element | null;
+    }
+
+    /**
+     * The `CompositionEvent` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/CompositionEvent.html
+     * @see https://w3c.github.io/uievents/#interface-compositionevent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/CompositionEvent
+     */
+    export class CompositionEvent extends UIEvent {
+        /**
+         * The `constructor` constructor of `CompositionEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/CompositionEvent.html#constructor
+         * @see https://w3c.github.io/uievents/#dom-compositionevent-compositionevent
+         */
+        constructor(type: string, eventInitDict?: CompositionEventInit);
+        /**
+         * The `data` property of `CompositionEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/CompositionEvent.html#data
+         * @see https://w3c.github.io/uievents/#dom-compositionevent-data
+         */
+        readonly data: string;
     }
 
     /**
@@ -7476,6 +7759,22 @@ declare module "margen" {
          */
         ariaActiveDescendantElement: Element | null;
         /**
+         * The elements that act on this one, such as the buttons of a row. It reflects the `aria-actions` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-actions", "send");
+         * const elements = element.ariaActionsElements;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaActionsElements
+         * @see https://w3c.github.io/aria/#dom-ariamixin-ariaactionselements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaActionsElements
+         */
+        ariaActionsElements: Element[] | null;
+        /**
          * The `aria-atomic` attribute. Whether assistive technology should read the whole live region (`"true"`) or only what changed (`"false"`) when part of it changes.
          *
          * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
@@ -7626,6 +7925,22 @@ declare module "margen" {
          */
         ariaColSpan: string | null;
         /**
+         * The elements that this one changes, such as the list a button opens. It reflects the `aria-controls` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-controls", "list");
+         * const elements = element.ariaControlsElements;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaControlsElements
+         * @see https://w3c.github.io/aria/#dom-ariamixin-ariacontrolselements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaControlsElements
+         */
+        ariaControlsElements: Element[] | null;
+        /**
          * The `aria-current` attribute. Which item of a set is the current one: `"page"`, `"step"`, `"location"`, `"date"`, `"time"`, `"true"` or `"false"`.
          *
          * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
@@ -7640,6 +7955,22 @@ declare module "margen" {
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaCurrent
          */
         ariaCurrent: string | null;
+        /**
+         * The elements whose text describes this one. It reflects the `aria-describedby` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-describedby", "more");
+         * const elements = element.ariaDescribedByElements;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaDescribedByElements
+         * @see https://w3c.github.io/aria/#dom-ariamixin-ariadescribedbyelements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDescribedByElements
+         */
+        ariaDescribedByElements: Element[] | null;
         /**
          * The `aria-description` attribute. A description of the element, read after its name.
          *
@@ -7656,6 +7987,22 @@ declare module "margen" {
          */
         ariaDescription: string | null;
         /**
+         * The elements that say more about this one than a short description. It reflects the `aria-details` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-details", "more");
+         * const elements = element.ariaDetailsElements;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaDetailsElements
+         * @see https://w3c.github.io/aria/#dom-ariamixin-ariadetailselements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaDetailsElements
+         */
+        ariaDetailsElements: Element[] | null;
+        /**
          * The `aria-disabled` attribute. Whether the element is shown as disabled: perceivable but not operable.
          *
          * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
@@ -7671,6 +8018,22 @@ declare module "margen" {
          */
         ariaDisabled: string | null;
         /**
+         * The elements that tell what is wrong with this field. It reflects the `aria-errormessage` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-errormessage", "count");
+         * const elements = element.ariaErrorMessageElements;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaErrorMessageElements
+         * @see https://w3c.github.io/aria/#dom-ariamixin-ariaerrormessageelements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaErrorMessageElements
+         */
+        ariaErrorMessageElements: Element[] | null;
+        /**
          * The `aria-expanded` attribute. Whether the element, or what it controls, is expanded (`"true"`) or collapsed (`"false"`).
          *
          * @returns the attribute's value as written, or null if it is not set. Setting null removes the attribute.
@@ -7685,6 +8048,22 @@ declare module "margen" {
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaExpanded
          */
         ariaExpanded: string | null;
+        /**
+         * The elements to read next, when that is another order than the one of the page. It reflects the `aria-flowto` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-flowto", "order");
+         * const elements = element.ariaFlowToElements;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaFlowToElements
+         * @see https://w3c.github.io/aria/#dom-ariamixin-ariaflowtoelements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaFlowToElements
+         */
+        ariaFlowToElements: Element[] | null;
         /**
          * The `aria-haspopup` attribute. Whether the element opens a popup, and what kind: `"menu"`, `"listbox"`, `"tree"`, `"grid"`, `"dialog"` or `"true"`.
          *
@@ -7760,6 +8139,22 @@ declare module "margen" {
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabel
          */
         ariaLabel: string | null;
+        /**
+         * The elements whose text is the name of this one. It reflects the `aria-labelledby` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-labelledby", "title");
+         * const elements = element.ariaLabelledByElements;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaLabelledByElements
+         * @see https://w3c.github.io/aria/#dom-ariamixin-arialabelledbyelements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaLabelledByElements
+         */
+        ariaLabelledByElements: Element[] | null;
         /**
          * The `aria-level` attribute. The level of a heading, or of an item in a tree, counting from 1.
          *
@@ -7850,6 +8245,22 @@ declare module "margen" {
          * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOrientation
          */
         ariaOrientation: string | null;
+        /**
+         * The elements that belong to this one without being inside it. It reflects the `aria-owns` attribute, as elements instead of ids.
+         *
+         * @returns a list of elements, or null if the attribute is not set. Setting null removes the attribute.
+         *
+         * @example
+         * ```ts
+         * element.setAttribute("aria-owns", "list");
+         * const elements = element.ariaOwnsElements;
+         * ```
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/Element.html#ariaOwnsElements
+         * @see https://w3c.github.io/aria/#dom-ariamixin-ariaownselements
+         * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/ariaOwnsElements
+         */
+        ariaOwnsElements: Element[] | null;
         /**
          * The `aria-placeholder` attribute. A short hint shown in an empty text box.
          *
@@ -8477,6 +8888,361 @@ declare module "margen" {
     }
 
     /**
+     * The `FocusEvent` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/FocusEvent.html
+     * @see https://w3c.github.io/uievents/#interface-focusevent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent
+     */
+    export class FocusEvent extends UIEvent {
+        /**
+         * The `constructor` constructor of `FocusEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/FocusEvent.html#constructor
+         * @see https://w3c.github.io/uievents/#dom-focusevent-focusevent
+         */
+        constructor(type: string, eventInitDict?: FocusEventInit);
+        /**
+         * The `relatedTarget` property of `FocusEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/FocusEvent.html#relatedTarget
+         * @see https://w3c.github.io/uievents/#dom-focusevent-relatedtarget
+         */
+        readonly relatedTarget: EventTarget | null;
+    }
+
+    /**
+     * The `KeyboardEvent` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html
+     * @see https://w3c.github.io/uievents/#interface-keyboardevent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
+     */
+    export class KeyboardEvent extends UIEvent {
+        /**
+         * The `constructor` constructor of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#constructor
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyboardevent
+         */
+        constructor(type: string, eventInitDict?: KeyboardEventInit);
+        /**
+         * The `DOM_KEY_LOCATION_STANDARD` constant of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#DOM_KEY_LOCATION_STANDARD
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_standard
+         */
+        readonly DOM_KEY_LOCATION_STANDARD: 0;
+        /**
+         * The `DOM_KEY_LOCATION_LEFT` constant of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#DOM_KEY_LOCATION_LEFT
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_left
+         */
+        readonly DOM_KEY_LOCATION_LEFT: 1;
+        /**
+         * The `DOM_KEY_LOCATION_RIGHT` constant of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#DOM_KEY_LOCATION_RIGHT
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_right
+         */
+        readonly DOM_KEY_LOCATION_RIGHT: 2;
+        /**
+         * The `DOM_KEY_LOCATION_NUMPAD` constant of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#DOM_KEY_LOCATION_NUMPAD
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_numpad
+         */
+        readonly DOM_KEY_LOCATION_NUMPAD: 3;
+        /**
+         * The `key` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#key
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-key
+         */
+        readonly key: string;
+        /**
+         * The `code` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#code
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-code
+         */
+        readonly code: string;
+        /**
+         * The `location` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#location
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-location
+         */
+        readonly location: number;
+        /**
+         * The `ctrlKey` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#ctrlKey
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-ctrlkey
+         */
+        readonly ctrlKey: boolean;
+        /**
+         * The `shiftKey` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#shiftKey
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-shiftkey
+         */
+        readonly shiftKey: boolean;
+        /**
+         * The `altKey` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#altKey
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-altkey
+         */
+        readonly altKey: boolean;
+        /**
+         * The `metaKey` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#metaKey
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-metakey
+         */
+        readonly metaKey: boolean;
+        /**
+         * The `repeat` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#repeat
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-repeat
+         */
+        readonly repeat: boolean;
+        /**
+         * The `isComposing` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#isComposing
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-iscomposing
+         */
+        readonly isComposing: boolean;
+        /**
+         * The `getModifierState` method of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#getModifierState
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-getmodifierstate
+         */
+        getModifierState(keyArg: string): boolean;
+        /**
+         * The `keyIdentifier` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#keyIdentifier
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyidentifier
+         */
+        readonly keyIdentifier: string;
+        /**
+         * The `charCode` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#charCode
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-charcode
+         */
+        readonly charCode: number;
+        /**
+         * The `keyCode` property of `KeyboardEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/KeyboardEvent.html#keyCode
+         * @see https://w3c.github.io/uievents/#dom-keyboardevent-keycode
+         */
+        readonly keyCode: number;
+    }
+
+    /**
+     * The `MouseEvent` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html
+     * @see https://w3c.github.io/uievents/#interface-mouseevent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
+     */
+    export class MouseEvent extends UIEvent {
+        /**
+         * The `constructor` constructor of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#constructor
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-mouseevent
+         */
+        constructor(type: string, eventInitDict?: MouseEventInit);
+        /**
+         * The `WEBKIT_FORCE_AT_MOUSE_DOWN` constant of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#WEBKIT_FORCE_AT_MOUSE_DOWN
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-webkit_force_at_mouse_down
+         */
+        readonly WEBKIT_FORCE_AT_MOUSE_DOWN: 1;
+        /**
+         * The `WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN` constant of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-webkit_force_at_force_mouse_down
+         */
+        readonly WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN: 2;
+        /**
+         * The `screenX` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#screenX
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-screenx
+         */
+        readonly screenX: number;
+        /**
+         * The `screenY` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#screenY
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-screeny
+         */
+        readonly screenY: number;
+        /**
+         * The `clientX` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#clientX
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-clientx
+         */
+        readonly clientX: number;
+        /**
+         * The `clientY` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#clientY
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-clienty
+         */
+        readonly clientY: number;
+        /**
+         * The `ctrlKey` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#ctrlKey
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-ctrlkey
+         */
+        readonly ctrlKey: boolean;
+        /**
+         * The `shiftKey` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#shiftKey
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-shiftkey
+         */
+        readonly shiftKey: boolean;
+        /**
+         * The `altKey` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#altKey
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-altkey
+         */
+        readonly altKey: boolean;
+        /**
+         * The `metaKey` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#metaKey
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-metakey
+         */
+        readonly metaKey: boolean;
+        /**
+         * The `button` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#button
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-button
+         */
+        readonly button: number;
+        /**
+         * The `buttons` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#buttons
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-buttons
+         */
+        readonly buttons: number;
+        /**
+         * The `relatedTarget` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#relatedTarget
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-relatedtarget
+         */
+        readonly relatedTarget: EventTarget | null;
+        /**
+         * The `getModifierState` method of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#getModifierState
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-getmodifierstate
+         */
+        getModifierState(keyArg: string): boolean;
+        /**
+         * The `movementX` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#movementX
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-movementx
+         */
+        readonly movementX: number;
+        /**
+         * The `movementY` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#movementY
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-movementy
+         */
+        readonly movementY: number;
+        /**
+         * The `webkitForce` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#webkitForce
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-webkitforce
+         */
+        readonly webkitForce: number;
+        /**
+         * The `offsetX` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#offsetX
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-offsetx
+         */
+        readonly offsetX: number;
+        /**
+         * The `offsetY` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#offsetY
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-offsety
+         */
+        readonly offsetY: number;
+        /**
+         * The `x` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#x
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-x
+         */
+        readonly x: number;
+        /**
+         * The `y` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#y
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-y
+         */
+        readonly y: number;
+        /**
+         * The `fromElement` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#fromElement
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-fromelement
+         */
+        readonly fromElement: Node | null;
+        /**
+         * The `toElement` property of `MouseEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MouseEvent.html#toElement
+         * @see https://w3c.github.io/uievents/#dom-mouseevent-toelement
+         */
+        readonly toElement: Node | null;
+    }
+
+    /**
+     * The `TextEvent` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/TextEvent.html
+     * @see https://dom.spec.whatwg.org/#interface-textevent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/TextEvent
+     */
+    export class TextEvent extends UIEvent {
+        /**
+         * The `data` property of `TextEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/TextEvent.html#data
+         * @see https://dom.spec.whatwg.org/#dom-textevent-data
+         */
+        readonly data: string;
+    }
+
+    /**
      * The `Comment` interface, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/bun/reference/Comment.html
@@ -8496,11 +9262,18 @@ declare module "margen" {
     /**
      * The `HTMLDocument` interface, as the specification defines it.
      *
-     * @see https://daftscientist.github.io/margen/status.html
+     * @see https://daftscientist.github.io/margen/bun/reference/HTMLDocument.html
      * @see https://html.spec.whatwg.org/#interface-htmldocument
      * @see https://developer.mozilla.org/en-US/docs/Web/API/HTMLDocument
      */
     export class HTMLDocument extends Document {
+        /**
+         * The `namedItem` method of `HTMLDocument`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLDocument.html#namedItem
+         * @see https://html.spec.whatwg.org/#dom-htmldocument-nameditem
+         */
+        namedItem(name: string): Element | HTMLCollection | null;
     }
 
     /**
@@ -9450,6 +10223,100 @@ declare module "margen" {
          * @see https://dom.spec.whatwg.org/#dom-slottable-assignedslot
          */
         readonly assignedSlot: HTMLSlotElement | null;
+    }
+
+    /**
+     * The `WheelEvent` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html
+     * @see https://w3c.github.io/uievents/#interface-wheelevent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
+     */
+    export class WheelEvent extends MouseEvent {
+        /**
+         * The `constructor` constructor of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#constructor
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-wheelevent
+         */
+        constructor(type: string, eventInitDict?: WheelEventInit);
+        /**
+         * The `DOM_DELTA_PIXEL` constant of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#DOM_DELTA_PIXEL
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_pixel
+         */
+        readonly DOM_DELTA_PIXEL: 0;
+        /**
+         * The `DOM_DELTA_LINE` constant of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#DOM_DELTA_LINE
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_line
+         */
+        readonly DOM_DELTA_LINE: 1;
+        /**
+         * The `DOM_DELTA_PAGE` constant of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#DOM_DELTA_PAGE
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_page
+         */
+        readonly DOM_DELTA_PAGE: 2;
+        /**
+         * The `deltaX` property of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#deltaX
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-deltax
+         */
+        readonly deltaX: number;
+        /**
+         * The `deltaY` property of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#deltaY
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-deltay
+         */
+        readonly deltaY: number;
+        /**
+         * The `deltaZ` property of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#deltaZ
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-deltaz
+         */
+        readonly deltaZ: number;
+        /**
+         * The `deltaMode` property of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#deltaMode
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-deltamode
+         */
+        readonly deltaMode: number;
+        /**
+         * The `wheelDeltaX` property of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#wheelDeltaX
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltax
+         */
+        readonly wheelDeltaX: number;
+        /**
+         * The `wheelDeltaY` property of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#wheelDeltaY
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltay
+         */
+        readonly wheelDeltaY: number;
+        /**
+         * The `wheelDelta` property of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#wheelDelta
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldelta
+         */
+        readonly wheelDelta: number;
+        /**
+         * The `webkitDirectionInvertedFromDevice` property of `WheelEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/WheelEvent.html#webkitDirectionInvertedFromDevice
+         * @see https://w3c.github.io/uievents/#dom-wheelevent-webkitdirectioninvertedfromdevice
+         */
+        readonly webkitDirectionInvertedFromDevice: boolean;
     }
 
     /**
@@ -11006,6 +11873,13 @@ declare module "margen" {
          * @see https://html.spec.whatwg.org/#dom-htmlinputelement-value
          */
         value: string;
+        /**
+         * The `valueAsDate` property of `HTMLInputElement`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/HTMLInputElement.html#valueAsDate
+         * @see https://html.spec.whatwg.org/#dom-htmlinputelement-valueasdate
+         */
+        valueAsDate: number | null;
         /**
          * The `valueAsNumber` property of `HTMLInputElement`, as the specification defines it.
          *
@@ -19387,7 +20261,7 @@ declare module "margen/boxlayout" {
 }
 
 declare module "margen/cssstyle" {
-    import type { Engine, Node } from "margen";
+    import type { Engine, Event, EventInit, EventListener, EventTarget, Node } from "margen";
     /** The `CSSStyleSheetInit` dictionary: members left out take their defaults. */
     export interface CSSStyleSheetInit {
         /** Default: null. */ baseURL?: string;
@@ -19401,6 +20275,12 @@ declare module "margen/cssstyle" {
         /** Default: "*". */ syntax?: string;
         inherits: boolean;
         initialValue?: string;
+    }
+
+    /** The `MediaQueryListEventInit` dictionary: members left out take their defaults. */
+    export interface MediaQueryListEventInit extends EventInit {
+        /** Default: "". */ media?: string;
+        /** Default: false. */ matches?: boolean;
     }
 
     /**
@@ -20551,6 +21431,75 @@ declare module "margen/cssstyle" {
     }
 
     /**
+     * The `MediaQueryList` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryList.html
+     * @see https://dom.spec.whatwg.org/#interface-mediaquerylist
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryList
+     */
+    export class MediaQueryList extends EventTarget {
+        /**
+         * The `media` property of `MediaQueryList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryList.html#media
+         * @see https://dom.spec.whatwg.org/#dom-mediaquerylist-media
+         */
+        readonly media: string;
+        /**
+         * The `matches` property of `MediaQueryList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryList.html#matches
+         * @see https://dom.spec.whatwg.org/#dom-mediaquerylist-matches
+         */
+        readonly matches: boolean;
+        /**
+         * The `addListener` method of `MediaQueryList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryList.html#addListener
+         * @see https://dom.spec.whatwg.org/#dom-mediaquerylist-addlistener
+         */
+        addListener(listener: EventListener | null): void;
+        /**
+         * The `removeListener` method of `MediaQueryList`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryList.html#removeListener
+         * @see https://dom.spec.whatwg.org/#dom-mediaquerylist-removelistener
+         */
+        removeListener(listener: EventListener | null): void;
+    }
+
+    /**
+     * The `MediaQueryListEvent` interface, as the specification defines it.
+     *
+     * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryListEvent.html
+     * @see https://drafts.csswg.org/cssom/#interface-mediaquerylistevent
+     * @see https://developer.mozilla.org/en-US/docs/Web/API/MediaQueryListEvent
+     */
+    export class MediaQueryListEvent extends Event {
+        /**
+         * The `constructor` constructor of `MediaQueryListEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryListEvent.html#constructor
+         * @see https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-mediaquerylistevent
+         */
+        constructor(type: string, eventInitDict?: MediaQueryListEventInit);
+        /**
+         * The `media` property of `MediaQueryListEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryListEvent.html#media
+         * @see https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-media
+         */
+        readonly media: string;
+        /**
+         * The `matches` property of `MediaQueryListEvent`, as the specification defines it.
+         *
+         * @see https://daftscientist.github.io/margen/bun/reference/MediaQueryListEvent.html#matches
+         * @see https://drafts.csswg.org/cssom/#dom-mediaquerylistevent-matches
+         */
+        readonly matches: boolean;
+    }
+
+    /**
      * The style engine, from the `margen-cssstyle` package. With it in a window's engines, the window matches selectors,
      * runs the cascade and computes every element's style, so `getComputedStyle` and everything that depends on computed
      * values works. Without it the document is a plain tree: inline `style` attributes can still be read and written
@@ -20711,7 +21660,7 @@ declare module "margen/cssstyle" {
 }
 
 declare module "margen/pagerun" {
-    import type { Document, Element, Event, EventInit, EventTarget, Node, Range, ShadowRoot, StaticRange } from "margen";
+    import type { Document, Element, Event, EventInit, MouseEvent, MouseEventInit, Node, Range, ShadowRoot, StaticRange, UIEvent, UIEventInit } from "margen";
     import type { DOMRectInit, DOMRectReadOnly } from "margen/boxlayout";
     /** The `IntersectionObserverCallback` callback. */
     export type IntersectionObserverCallback = (entries: IntersectionObserverEntry[], observer: IntersectionObserver) => void;
@@ -20724,29 +21673,9 @@ declare module "margen/pagerun" {
         /** Default: null. */ clipboardData?: DataTransfer | null;
     }
 
-    /** The `CompositionEventInit` dictionary: members left out take their defaults. */
-    export interface CompositionEventInit extends UIEventInit {
-        /** Default: "". */ data?: string;
-    }
-
     /** The `DragEventInit` dictionary: members left out take their defaults. */
     export interface DragEventInit extends MouseEventInit {
         /** Default: null. */ dataTransfer?: DataTransfer | null;
-    }
-
-    /** The `EventModifierInit` dictionary: members left out take their defaults. */
-    export interface EventModifierInit extends UIEventInit {
-        /** Default: false. */ ctrlKey?: boolean;
-        /** Default: false. */ shiftKey?: boolean;
-        /** Default: false. */ altKey?: boolean;
-        /** Default: false. */ metaKey?: boolean;
-        /** Default: false. */ modifierAltGraph?: boolean;
-        /** Default: false. */ modifierCapsLock?: boolean;
-    }
-
-    /** The `FocusEventInit` dictionary: members left out take their defaults. */
-    export interface FocusEventInit extends UIEventInit {
-        /** Default: null. */ relatedTarget?: EventTarget | null;
     }
 
     /** The `GetComposedRangesOptions` dictionary: members left out take their defaults. */
@@ -20780,32 +21709,6 @@ declare module "margen/pagerun" {
         /** Default: 0. */ threshold?: number | number[];
     }
 
-    /** The `KeyboardEventInit` dictionary: members left out take their defaults. */
-    export interface KeyboardEventInit extends EventModifierInit {
-        /** Default: "". */ key?: string;
-        /** Default: "". */ code?: string;
-        /** Default: 0. */ location?: number;
-        /** Default: false. */ repeat?: boolean;
-        /** Default: false. */ isComposing?: boolean;
-        /** Default: "". */ keyIdentifier?: string;
-        /** Default: 0. */ charCode?: number;
-        /** Default: 0. */ keyCode?: number;
-        /** Default: 0. */ which?: number;
-    }
-
-    /** The `MouseEventInit` dictionary: members left out take their defaults. */
-    export interface MouseEventInit extends EventModifierInit {
-        /** Default: 0. */ screenX?: number;
-        /** Default: 0. */ screenY?: number;
-        /** Default: 0. */ clientX?: number;
-        /** Default: 0. */ clientY?: number;
-        /** Default: 0. */ button?: number;
-        /** Default: 0. */ buttons?: number;
-        /** Default: null. */ relatedTarget?: EventTarget | null;
-        /** Default: 0. */ movementX?: number;
-        /** Default: 0. */ movementY?: number;
-    }
-
     /** The `PointerEventInit` dictionary: members left out take their defaults. */
     export interface PointerEventInit extends MouseEventInit {
         /** Default: 0. */ pointerId?: number;
@@ -20827,21 +21730,6 @@ declare module "margen/pagerun" {
     /** The `ResizeObserverOptions` dictionary: members left out take their defaults. */
     export interface ResizeObserverOptions {
         /** Default: "content-box". */ box?: ResizeObserverBoxOptions;
-    }
-
-    /** The `UIEventInit` dictionary: members left out take their defaults. */
-    export interface UIEventInit extends EventInit {
-        /** Default: 0. */ detail?: number;
-    }
-
-    /** The `WheelEventInit` dictionary: members left out take their defaults. */
-    export interface WheelEventInit extends MouseEventInit {
-        /** Default: 0. */ deltaX?: number;
-        /** Default: 0. */ deltaY?: number;
-        /** Default: 0. */ deltaZ?: number;
-        /** Default: 0. */ deltaMode?: number;
-        /** Default: 0. */ wheelDeltaX?: number;
-        /** Default: 0. */ wheelDeltaY?: number;
     }
 
     /** The `ResizeObserverBoxOptions` enumeration. */
@@ -21424,113 +22312,6 @@ declare module "margen/pagerun" {
     }
 
     /**
-     * The `UIEvent` interface, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://w3c.github.io/uievents/#interface-uievent
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/UIEvent
-     */
-    export class UIEvent extends Event {
-        /**
-         * The `constructor` constructor of `UIEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-uievent-uievent
-         */
-        constructor(type: string, eventInitDict?: UIEventInit);
-        /**
-         * The `detail` property of `UIEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-uievent-detail
-         */
-        readonly detail: number;
-        /**
-         * The `layerX` property of `UIEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-uievent-layerx
-         */
-        readonly layerX: number;
-        /**
-         * The `layerY` property of `UIEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-uievent-layery
-         */
-        readonly layerY: number;
-        /**
-         * The `pageX` property of `UIEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-uievent-pagex
-         */
-        readonly pageX: number;
-        /**
-         * The `pageY` property of `UIEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-uievent-pagey
-         */
-        readonly pageY: number;
-        /**
-         * The `which` property of `UIEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-uievent-which
-         */
-        readonly which: number;
-    }
-
-    /**
-     * The `CompositionEvent` interface, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://w3c.github.io/uievents/#interface-compositionevent
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/CompositionEvent
-     */
-    export class CompositionEvent extends UIEvent {
-        /**
-         * The `constructor` constructor of `CompositionEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-compositionevent-compositionevent
-         */
-        constructor(type: string, eventInitDict?: CompositionEventInit);
-        /**
-         * The `data` property of `CompositionEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-compositionevent-data
-         */
-        readonly data: string;
-    }
-
-    /**
-     * The `FocusEvent` interface, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://w3c.github.io/uievents/#interface-focusevent
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/FocusEvent
-     */
-    export class FocusEvent extends UIEvent {
-        /**
-         * The `constructor` constructor of `FocusEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-focusevent-focusevent
-         */
-        constructor(type: string, eventInitDict?: FocusEventInit);
-        /**
-         * The `relatedTarget` property of `FocusEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-focusevent-relatedtarget
-         */
-        readonly relatedTarget: EventTarget | null;
-    }
-
-    /**
      * The `InputEvent` interface, as the specification defines it.
      *
      * @see https://daftscientist.github.io/margen/status.html
@@ -21580,337 +22361,6 @@ declare module "margen/pagerun" {
          * @see https://w3c.github.io/uievents/#dom-inputevent-gettargetranges
          */
         getTargetRanges(): StaticRange[];
-    }
-
-    /**
-     * The `KeyboardEvent` interface, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://w3c.github.io/uievents/#interface-keyboardevent
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent
-     */
-    export class KeyboardEvent extends UIEvent {
-        /**
-         * The `constructor` constructor of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyboardevent
-         */
-        constructor(type: string, eventInitDict?: KeyboardEventInit);
-        /**
-         * The `DOM_KEY_LOCATION_STANDARD` constant of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_standard
-         */
-        readonly DOM_KEY_LOCATION_STANDARD: 0;
-        /**
-         * The `DOM_KEY_LOCATION_LEFT` constant of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_left
-         */
-        readonly DOM_KEY_LOCATION_LEFT: 1;
-        /**
-         * The `DOM_KEY_LOCATION_RIGHT` constant of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_right
-         */
-        readonly DOM_KEY_LOCATION_RIGHT: 2;
-        /**
-         * The `DOM_KEY_LOCATION_NUMPAD` constant of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-dom_key_location_numpad
-         */
-        readonly DOM_KEY_LOCATION_NUMPAD: 3;
-        /**
-         * The `key` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-key
-         */
-        readonly key: string;
-        /**
-         * The `code` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-code
-         */
-        readonly code: string;
-        /**
-         * The `location` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-location
-         */
-        readonly location: number;
-        /**
-         * The `ctrlKey` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-ctrlkey
-         */
-        readonly ctrlKey: boolean;
-        /**
-         * The `shiftKey` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-shiftkey
-         */
-        readonly shiftKey: boolean;
-        /**
-         * The `altKey` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-altkey
-         */
-        readonly altKey: boolean;
-        /**
-         * The `metaKey` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-metakey
-         */
-        readonly metaKey: boolean;
-        /**
-         * The `repeat` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-repeat
-         */
-        readonly repeat: boolean;
-        /**
-         * The `isComposing` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-iscomposing
-         */
-        readonly isComposing: boolean;
-        /**
-         * The `getModifierState` method of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-getmodifierstate
-         */
-        getModifierState(keyArg: string): boolean;
-        /**
-         * The `keyIdentifier` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-keyidentifier
-         */
-        readonly keyIdentifier: string;
-        /**
-         * The `charCode` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-charcode
-         */
-        readonly charCode: number;
-        /**
-         * The `keyCode` property of `KeyboardEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-keyboardevent-keycode
-         */
-        readonly keyCode: number;
-    }
-
-    /**
-     * The `MouseEvent` interface, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://w3c.github.io/uievents/#interface-mouseevent
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent
-     */
-    export class MouseEvent extends UIEvent {
-        /**
-         * The `constructor` constructor of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-mouseevent
-         */
-        constructor(type: string, eventInitDict?: MouseEventInit);
-        /**
-         * The `WEBKIT_FORCE_AT_MOUSE_DOWN` constant of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-webkit_force_at_mouse_down
-         */
-        readonly WEBKIT_FORCE_AT_MOUSE_DOWN: 1;
-        /**
-         * The `WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN` constant of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-webkit_force_at_force_mouse_down
-         */
-        readonly WEBKIT_FORCE_AT_FORCE_MOUSE_DOWN: 2;
-        /**
-         * The `screenX` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-screenx
-         */
-        readonly screenX: number;
-        /**
-         * The `screenY` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-screeny
-         */
-        readonly screenY: number;
-        /**
-         * The `clientX` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-clientx
-         */
-        readonly clientX: number;
-        /**
-         * The `clientY` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-clienty
-         */
-        readonly clientY: number;
-        /**
-         * The `ctrlKey` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-ctrlkey
-         */
-        readonly ctrlKey: boolean;
-        /**
-         * The `shiftKey` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-shiftkey
-         */
-        readonly shiftKey: boolean;
-        /**
-         * The `altKey` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-altkey
-         */
-        readonly altKey: boolean;
-        /**
-         * The `metaKey` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-metakey
-         */
-        readonly metaKey: boolean;
-        /**
-         * The `button` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-button
-         */
-        readonly button: number;
-        /**
-         * The `buttons` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-buttons
-         */
-        readonly buttons: number;
-        /**
-         * The `relatedTarget` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-relatedtarget
-         */
-        readonly relatedTarget: EventTarget | null;
-        /**
-         * The `getModifierState` method of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-getmodifierstate
-         */
-        getModifierState(keyArg: string): boolean;
-        /**
-         * The `movementX` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-movementx
-         */
-        readonly movementX: number;
-        /**
-         * The `movementY` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-movementy
-         */
-        readonly movementY: number;
-        /**
-         * The `webkitForce` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-webkitforce
-         */
-        readonly webkitForce: number;
-        /**
-         * The `offsetX` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-offsetx
-         */
-        readonly offsetX: number;
-        /**
-         * The `offsetY` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-offsety
-         */
-        readonly offsetY: number;
-        /**
-         * The `x` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-x
-         */
-        readonly x: number;
-        /**
-         * The `y` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-y
-         */
-        readonly y: number;
-        /**
-         * The `fromElement` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-fromelement
-         */
-        readonly fromElement: Node | null;
-        /**
-         * The `toElement` property of `MouseEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-mouseevent-toelement
-         */
-        readonly toElement: Node | null;
-    }
-
-    /**
-     * The `TextEvent` interface, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://dom.spec.whatwg.org/#interface-textevent
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/TextEvent
-     */
-    export class TextEvent extends UIEvent {
-        /**
-         * The `data` property of `TextEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://dom.spec.whatwg.org/#dom-textevent-data
-         */
-        readonly data: string;
     }
 
     /**
@@ -22036,100 +22486,6 @@ declare module "margen/pagerun" {
          * @see https://w3c.github.io/pointerevents/#dom-pointerevent-getpredictedevents
          */
         getPredictedEvents(): PointerEvent[];
-    }
-
-    /**
-     * The `WheelEvent` interface, as the specification defines it.
-     *
-     * @see https://daftscientist.github.io/margen/status.html
-     * @see https://w3c.github.io/uievents/#interface-wheelevent
-     * @see https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
-     */
-    export class WheelEvent extends MouseEvent {
-        /**
-         * The `constructor` constructor of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-wheelevent
-         */
-        constructor(type: string, eventInitDict?: WheelEventInit);
-        /**
-         * The `DOM_DELTA_PIXEL` constant of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_pixel
-         */
-        readonly DOM_DELTA_PIXEL: 0;
-        /**
-         * The `DOM_DELTA_LINE` constant of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_line
-         */
-        readonly DOM_DELTA_LINE: 1;
-        /**
-         * The `DOM_DELTA_PAGE` constant of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-dom_delta_page
-         */
-        readonly DOM_DELTA_PAGE: 2;
-        /**
-         * The `deltaX` property of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-deltax
-         */
-        readonly deltaX: number;
-        /**
-         * The `deltaY` property of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-deltay
-         */
-        readonly deltaY: number;
-        /**
-         * The `deltaZ` property of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-deltaz
-         */
-        readonly deltaZ: number;
-        /**
-         * The `deltaMode` property of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-deltamode
-         */
-        readonly deltaMode: number;
-        /**
-         * The `wheelDeltaX` property of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltax
-         */
-        readonly wheelDeltaX: number;
-        /**
-         * The `wheelDeltaY` property of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldeltay
-         */
-        readonly wheelDeltaY: number;
-        /**
-         * The `wheelDelta` property of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-wheeldelta
-         */
-        readonly wheelDelta: number;
-        /**
-         * The `webkitDirectionInvertedFromDevice` property of `WheelEvent`, as the specification defines it.
-         *
-         * @see https://daftscientist.github.io/margen/status.html
-         * @see https://w3c.github.io/uievents/#dom-wheelevent-webkitdirectioninvertedfromdevice
-         */
-        readonly webkitDirectionInvertedFromDevice: boolean;
     }
 
 }

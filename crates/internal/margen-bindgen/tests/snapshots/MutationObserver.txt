@@ -36,10 +36,10 @@ MARGEN_API margen_status margen_mutation_observer_take_records(margen_mutation_o
 MARGEN_API margen_status margen_mutation_observer_new(margen_document* document, margen_mutation_callback callback, margen_mutation_observer** result)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_mutation_observer_new, document, callback, result);
-    if (!document) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
+    if (!document) { freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::ScriptExecutionContext* context = &documentImpl;
-    if (!callback.invoke) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
+    if (!callback.invoke) { freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
     WTF::Ref<WebCore::MutationCallback> v_1 = MargenMutationCallback::create(context, callback);
     if (!result)
         return nullArgument("result");

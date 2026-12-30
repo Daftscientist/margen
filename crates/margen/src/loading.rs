@@ -138,7 +138,10 @@ unsafe fn of(window: *mut sys::margen_window) -> Option<Arc<Loading>> {
 /// # Safety
 /// The caller holds a reference to the window.
 pub(crate) unsafe fn loaded(window: *mut sys::margen_window) -> Status {
-    let Some(loading) = (unsafe { of(window) }) else { return OK };
+    let Some(loading) = (unsafe { of(window) }) else {
+        // Nothing to load: C++ runs the window's waiting tasks.
+        return unsafe { sys::margen_window_loaded(window) };
+    };
     match check_thread() {
         Ok(()) => loading.wait(window),
         Err(status) => status,
@@ -150,7 +153,11 @@ pub(crate) unsafe fn loaded(window: *mut sys::margen_window) -> Status {
 /// # Safety
 /// The caller holds a reference to the window.
 pub(crate) unsafe fn poll(window: *mut sys::margen_window) -> Result<bool, Status> {
-    let Some(loading) = (unsafe { of(window) }) else { return Ok(true) };
+    let Some(loading) = (unsafe { of(window) }) else {
+        let mut done = false;
+        let status = unsafe { sys::margen_window_poll_loaded(window, &mut done) };
+        return if status == OK { Ok(done) } else { Err(status) };
+    };
     check_thread()?;
     loading.poll(window)
 }

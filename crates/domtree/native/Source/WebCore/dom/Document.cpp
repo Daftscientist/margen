@@ -5600,7 +5600,13 @@ WindowEventLoop& Document::windowEventLoop()
 {
     ASSERT(isMainThread());
     if (!m_eventLoop) [[unlikely]] {
-        m_eventLoop = WindowEventLoop::eventLoopForSecurityOrigin(securityOrigin());
+        // A document that a script or program made from another one, without a page of its own, shares that document's loop
+        // (HTML, "relevant agent"). By origin alone it could get the loop of an unrelated window of the same site.
+        Ref contextDocument = this->contextDocument();
+        if (contextDocument.ptr() != this)
+            m_eventLoop = contextDocument->windowEventLoop();
+        else
+            m_eventLoop = WindowEventLoop::eventLoopForSecurityOrigin(securityOrigin());
         m_eventLoop->addAssociatedContext(*this);
     }
     return *m_eventLoop;

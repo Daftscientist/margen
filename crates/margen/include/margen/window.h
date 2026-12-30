@@ -36,6 +36,7 @@ struct margen_document;
 struct margen_element;
 struct margen_css_style_declaration;
 struct margen_event_target;
+struct margen_media_query_list;
 /* What answers a page's requests (margen/loader.h). */
 struct margen_load_hook;
 
@@ -135,8 +136,9 @@ MARGEN_API bool margen_window_has_engine(margen_window* self, margen_engine engi
  * Loads the page: waits until everything it asked for has arrived or failed, then returns. The document's readyState is
  * then "complete" and its load event has fired. The hook is called on this thread, never while the engine is busy, so a
  * hook may use the window; what it answers later, from any thread, ends the wait. A request that fails does not fail the page: its element gets an
- * error event. Call it again after a change that needs something new (an image added by the program). Without
- * MARGEN_ENGINE_LOAD it returns at once.
+ * error event. Call it again after a change that needs something new (an image added by the program). What waits in the
+ * window runs too (margen_window_run_tasks). Without MARGEN_ENGINE_LOAD that is all it does. Called from a callback (a
+ * listener of an event the program dispatches, for example), it loads the page and leaves the tasks waiting.
  *
  * Fails with MARGEN_INVALID_STATE_ERR when it is called by the hook itself or by a listener of an event it fires, which
  * would wait for themselves, or inside a job of margen_run_on_document_thread, which keeps the engine busy; and with
@@ -166,6 +168,22 @@ MARGEN_API margen_status margen_window_get_computed_style(margen_window* self, s
     struct margen_css_style_declaration** result);
 
 /*
+ * window.matchMedia(query): whether the window fits a media query, now and whenever it changes. *result is a new
+ * reference; its `matches` is measured against this window, and it gets a `change` event when the answer changes
+ * (margen_window_resize_to). A query with a syntax error is no error: as on the web it reads "not all" and matches
+ * nothing. The window keeps a list that has a `change` listener, so releasing the handle does not end the listening:
+ * remove the listener, or release the window. Needs MARGEN_ENGINE_STYLE (MARGEN_NOT_SUPPORTED_ERR without it).
+ */
+MARGEN_API margen_status margen_window_match_media(margen_window* self, margen_str query, struct margen_media_query_list** result);
+
+/*
+ * window.resizeTo(width, height): gives the window another viewport, in CSS pixels. Styles and geometry are those of the
+ * new size when the call returns, and the lists of margen_window_match_media whose answer changed have had their `change`
+ * event. There is no `resize` event. Fails with MARGEN_RANGE_ERROR for a width or height of 0, as margen_window_new does.
+ */
+MARGEN_API margen_status margen_window_resize_to(margen_window* self, uint32_t width, uint32_t height);
+
+/*
  * Moves the window's clock `milliseconds` forward and runs the animations to that time: the document's timeline
  * (document.timeline.currentTime) gets the new time, every animation and transition is updated, and their events are
  * dispatched. A new window's clock is at 0, where the animations of its style sheets start. What the program did since the
@@ -178,9 +196,30 @@ MARGEN_API margen_status margen_window_get_computed_style(margen_window* self, s
  *
  * Nothing else moves the clock: there is no timer, no thread and no wall clock, so the same calls give the same values.
  * Needs MARGEN_ENGINE_ANIMATIONS. Fails with MARGEN_RANGE_ERROR for a time below 0, MARGEN_TYPE_ERROR for one that is not a
- * finite number, and MARGEN_INVALID_STATE_ERR when a listener of an event this function dispatches calls it.
+ * finite number, and MARGEN_INVALID_STATE_ERR when a callback calls it (a listener, a node filter, an observer's callback):
+ * a frame runs what waits and dispatches events, which never happens in the middle of another call.
+ *
+ * What waits in the window runs too (margen_window_run_tasks): before the frame, and again after it for what the frame left
+ * waiting.
  */
 MARGEN_API margen_status margen_window_advance(margen_window* self, double milliseconds);
+
+/*
+ * Runs what waits in the window, as a browser does when a script has ended: the callbacks of mutation observers, the
+ * slotchange, toggle and select events, the events of animations without a timeline. The web dispatches these a moment after
+ * the call that caused them; here that moment is this call, margen_window_advance, margen_window_loaded and
+ * margen_window_poll_loaded, and nothing else: no timer and no thread runs them behind the program's back.
+ *
+ * First the microtasks run (mutation records are delivered in one, with the slotchange events after them), then each task
+ * that waits, in the order they were queued, with the microtasks it left after each one. A task queued meanwhile waits for
+ * the next call, so the call always returns. *ran says whether anything ran: to run until nothing waits, call it until it
+ * says false.
+ *
+ * Fails with MARGEN_INVALID_STATE_ERR when a callback calls it (a listener, a node filter, an observer's callback): a task
+ * never runs in the middle of another call. It may be called inside a job of margen_run_on_document_thread. What still waits
+ * when the window is released is dropped, and nothing waits in its document from then on.
+ */
+MARGEN_API margen_status margen_window_run_tasks(margen_window* self, bool* ran);
 
 #ifdef __cplusplus
 }

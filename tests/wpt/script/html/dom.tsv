@@ -1228,21 +1228,9 @@ aria-attribute-reflection-enumerated.tentative.html	601/1761
 	F	div.ariaSort (<div aria-…xdescending"~lxSp
 aria-attribute-reflection.html	41/41	-4uo1tSl1tul3AMA63cZ67Fw9KWjBE44BKGAD8iBEuo-FeJXHcNxHfzZHonPIJB_J8B7LIPtQb4sRry_TWu1ULB0Wd-6XmdUbBQkcSTve9nge9yTeAi7gpYeiN39i_mmlQM3oi1lqBhasJcOsNF7tEhlutiOv4G_vr2L
 aria-attribute-reflection.tentative.html	3/3	0dIcJBiZaCCJ
-aria-element-reflection-disconnected.html	1/2	ebuQ
-	F	Element references shoul…ement array)~DFn1
+aria-element-reflection-disconnected.html	2/2	DFn1ebuQ
 aria-element-reflection-labelledby.html	0/4	DR-uK7aoVKRCb3XB
-aria-element-reflection.html	16/27	-AXi0-XU805JGo7fH7OeIhdyJ6EqNBhUTCm3VvTIgSuLjbyyjsmlnSkHxC35y8ll
-	F	Moving explicitly set el… boundaries.~C2xL
-	F	Moving explicitly set el…rom the DOM.~zV0J
-	F	Passing values of the wr… a TypeError~bKKJ
-	F	aria-controls.
-	F	aria-describedby.
-	F	aria-details
-	F	aria-errormessage
-	F	aria-flowto.
-	F	aria-labelledby.
-	F	aria-owns.
-	F	shadow DOM behaviour for… reflection.~xhRz
+aria-element-reflection.html	27/27	-AXi0-XU805JC2xLFSVpGmbeGo7fH7OeIhdyJ6EqNBhUTCm3VvTIZOyzbKKJbUG_gSuLjbyyjsmlnSkHoH9oogfErSmixC35xhRzy8llzV0J
 documents/dom-tree-accessors/Document.body.html	20/26	09Bo50dSB7-HCsMvDLhKDPaCEVD8GbmWPgaiRd-eRoO-TTpMXL70YeINbzNpc7dTjIOIoFdcox6Tsmk1
 	F	Frameset followed by bod…html element~5D6w
 	F	Frameset inside an x ele…y a frameset~jJdG
@@ -1300,7 +1288,7 @@ documents/dom-tree-accessors/document.title-07.html	9/9	BMgUOtQqOxwcXdZKYAlyjXcQ
 documents/dom-tree-accessors/document.title-08.html	2/2	10TQ1kBW
 documents/dom-tree-accessors/document.title-09.html	5/5	45VA4uVJVKpjXSV2p3rD
 documents/dom-tree-accessors/document.title-not-in-html-svg.html	2/2	E1BbGTog
-documents/dom-tree-accessors/nameditem-01.html	0/7	4-sI7WYZ7bPeCFaVQf-xYL2jevy8
+documents/dom-tree-accessors/nameditem-01.html	7/7	4-sI7WYZ7bPeCFaVQf-xYL2jevy8
 documents/dom-tree-accessors/nameditem-02.html	2/12	C_DqZbFs
 	F	An iframe whose name loo…should work.~8Bbg
 	F	Dynamically removing the… accessible.~7WzU
@@ -1313,16 +1301,7 @@ documents/dom-tree-accessors/nameditem-02.html	2/12	C_DqZbFs
 	F	If there are two iframes…be returned.~Ek13
 	F	iframe elements that is … accessible.~fxvL
 documents/dom-tree-accessors/nameditem-03.html	1/1	0c2N
-documents/dom-tree-accessors/nameditem-04.html	3/12	NKzcocubx8UW
-	F	An id shouldn't affect g…form by name~9j_l
-	F	Dynamically removing the… accessible.~HR6_
-	F	Dynamically updating the…by its name.~8K24
-	F	Dynamically updating the…by its name.~OKi_
-	F	If there are two forms, …id and name)~vN7m
-	F	If there are two forms, …name and id)~DQq3
-	F	If there are two forms, …rned. (name)~r8_A
-	F	If there is one form, it…urned (name)~XK3n
-	F	form elements that is re… accessible.~Kms_
+documents/dom-tree-accessors/nameditem-04.html	12/12	8K249j_lDQq3HR6_Kms_NKzcOKi_XK3nocubr8_AvN7mx8UW
 documents/dom-tree-accessors/nameditem-05.html	3/12	2KfwEu7aw_Mo
 	F	An id shouldn't affect g…mbed by name~WD2t
 	F	Dynamically removing the… accessible.~ROq5
@@ -1333,33 +1312,22 @@ documents/dom-tree-accessors/nameditem-05.html	3/12	2KfwEu7aw_Mo
 	F	If there are two embeds,…rned. (name)~D7eB
 	F	If there is one embed, i…urned (name)~k06D
 	F	embed elements that is r… accessible.~OLVw
-documents/dom-tree-accessors/nameditem-06.html	2/9	ExI-okCT
-	F	Dynamically removing the… accessible.~4-sI
-	F	Dynamically updating the…by its name.~oTSc
-	F	If there are two imgs, a…rned. (name)~nqAp
-	F	If there are two imgs, t…id and name)~T5CO
-	F	If there are two imgs, t…name and id)~AOnb
-	F	If there is one img, it …urned (name)~zg1h
-	F	img elements that is rem… accessible.~Qf-x
+documents/dom-tree-accessors/nameditem-06.html	9/9	4-sIAOnbExI-Qf-xT5COnqApoTScokCTzg1h
 documents/dom-tree-accessors/nameditem-07.html	0/14	01l8689U7hRp8-u9LWDuR3ftS0-3U8IsWZ0nZviqeGccgY1JpN2Hu6Qs
-documents/dom-tree-accessors/nameditem-08.html	0/2	7mJ9yxjq
+documents/dom-tree-accessors/nameditem-08.html	1/2	yxjq
+	F	If there is a div and ob… be returned~7mJ9
 documents/dom-tree-accessors/nameditem-adoption.html	0/1	olYX
 documents/dom-tree-accessors/nameditem-img-name-added-cached-list.html	0/1	uKhh
-documents/dom-tree-accessors/nameditem-img-name-added.html	0/1	UtUZ
-documents/dom-tree-accessors/nameditem-img-name-dynamic.html	0/1	Ap9Y
+documents/dom-tree-accessors/nameditem-img-name-added.html	1/1	UtUZ
+documents/dom-tree-accessors/nameditem-img-name-dynamic.html	1/1	Ap9Y
 documents/dom-tree-accessors/nameditem-img-name-removed.html	0/1	VsM5
 documents/dom-tree-accessors/nameditem-insertion-attr-mutation.html	0/1	yJUt
-documents/dom-tree-accessors/nameditem-names.html	3/21	3b1y8I4ZBI6J
+documents/dom-tree-accessors/nameditem-names.html	8/21	3b1y7JA18I4ZBI6JDidkQZfaTwTujnXF
 	F	A document's property na… tree order.~E1dX
-	F	A document's property na…ger strings.~QZfa
-	F	A form name appears in a…perty names.~jnXF
 	F	An embed inside an objec…amed getter.~SvHG
 	F	An embed name appears in…ack content.~ZGcs
 	F	An embed name appears in…perty names.~_2P9
 	F	An iframe name appears i…perty names.~Wdw8
-	F	An img id appears in a d… has a name.~Didk
-	F	An img name appears in a…g has an id.~7JA1
-	F	An img name appears in a…g has no id.~TwTu
 	F	An object id appears in …ack content.~wVeA
 	F	An object id appears in …perty names.~B__6
 	F	An object inside an obje…getter (id).~il5z
@@ -1368,11 +1336,13 @@ documents/dom-tree-accessors/nameditem-names.html	3/21	3b1y8I4ZBI6J
 	F	An object name appears i…perty names.~j9-E
 	F	An object with an object…getter (id).~cxGs
 	F	An object with object an…tter (name).~meei
-documents/dom-tree-accessors/nameditem-no-shadowing.tentative.html	7/8	28ISE2xeWXWK_NTsarYVbogIcldc
-	F	document.foobar works (sanity check)
+documents/dom-tree-accessors/nameditem-no-shadowing.tentative.html	8/8	28ISE2xeMZHQWXWK_NTsarYVbogIcldc
 documents/dom-tree-accessors/nameditem-sandboxed-iframe.html	0/2	EsW5jSj7
 documents/dom-tree-accessors/nameditem-setattribute-attr-mutation.html	0/4	-bJM6_XtPSbURzQp
-documents/dom-tree-accessors/nameditem-tree-transitions.html	0/2	ePQzydEQ
+documents/dom-tree-accessors/nameditem-supported-property-names-order.html	1/1	GTTT
+documents/dom-tree-accessors/nameditem-tree-order.html	1/1	D0TA
+documents/dom-tree-accessors/nameditem-tree-transitions.html	1/2	ePQz
+	F	A named-property collect…ument moves.~ydEQ
 documents/resource-metadata-management/document-compatmode-01.html	1/1	-3pO
 documents/resource-metadata-management/document-compatmode-02.html	1/1	mjpc
 documents/resource-metadata-management/document-compatmode-03.html	1/1	Mdhg
@@ -1384,6 +1354,8 @@ documents/resource-metadata-management/document-cookie.html	1/5	Ga0i
 	F	A simple cookie
 	F	document has no cookie
 	F	getting cookie for a coo…does nothing~IC7n
+documents/resource-metadata-management/document-lastModified-01.html	0/3	fjP7hu8br9CT
+documents/resource-metadata-management/document-lastModified.html	0/1	BqFl
 documents/resource-metadata-management/document-promises.tentative.html	2/8	WI5b_bTv
 	F	Setup code
 	F	The promise getters are unscopable

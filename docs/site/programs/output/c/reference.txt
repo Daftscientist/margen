@@ -410,8 +410,20 @@ done
 == CharacterData.substringData
 part = "plum"
 done
+== CommandEvent.command
+command = ""
+done
+== CommandEvent.source
+source = NULL
+done
 == Comment.constructor
 data = "Closed today"
+done
+== CompositionEvent.constructor
+event = margen_composition_event
+done
+== CompositionEvent.data
+data = ""
 done
 == DOMImplementation.createDocument
 root = <svg>
@@ -1052,6 +1064,8 @@ done
 done
 == Element.append
 done
+== Element.ariaActionsElements
+! Element.ariaActionsElements is disabled by a runtime setting
 == Element.ariaActiveDescendantElement
 selected = NULL
 done
@@ -1075,13 +1089,28 @@ done
 done
 == Element.ariaColSpan
 done
+== Element.ariaControlsElements
+elements = 1 item
+done
 == Element.ariaCurrent
+done
+== Element.ariaDescribedByElements
+elements = 1 item
 done
 == Element.ariaDescription
 done
+== Element.ariaDetailsElements
+elements = 1 item
+done
 == Element.ariaDisabled
 done
+== Element.ariaErrorMessageElements
+elements = 1 item
+done
 == Element.ariaExpanded
+done
+== Element.ariaFlowToElements
+elements = 1 item
 done
 == Element.ariaHasPopup
 done
@@ -1092,6 +1121,9 @@ done
 == Element.ariaKeyShortcuts
 done
 == Element.ariaLabel
+done
+== Element.ariaLabelledByElements
+elements = 1 item
 done
 == Element.ariaLevel
 done
@@ -1106,6 +1138,9 @@ done
 == Element.ariaNotify
 ! Element.ariaNotify is disabled by a runtime setting
 == Element.ariaOrientation
+done
+== Element.ariaOwnsElements
+elements = 1 item
 done
 == Element.ariaPlaceholder
 done
@@ -1355,6 +1390,9 @@ done
 == Event.composed
 composed = false
 done
+== Event.composedPath
+path = 0 items
+done
 == Event.constructor
 event = margen_event
 done
@@ -1397,6 +1435,12 @@ done
 == EventTarget.dispatchEvent
 handled = true
 done
+== FocusEvent.constructor
+event = margen_focus_event
+done
+== FocusEvent.relatedTarget
+related_target = NULL
+done
 == FormData.append
 done
 == FormData.constructor
@@ -1405,10 +1449,22 @@ done
 == FormData.delete
 known = false
 done
+== FormData.get
+email = "ada@fruit.example"
+done
+== FormData.getAll
+sizes = ["big"]
+done
 == FormData.has
 known = true
 done
+== FormData.keys
+result = ["email", "count", "size", "fruit", "note"]
+done
 == FormData.set
+done
+== FormData.values
+result = ["ada@fruit.example", "2", "big", "plum", "Ripe, please"]
 done
 == FormDataEvent.formData
 value = margen_form_data
@@ -2159,6 +2215,9 @@ done
 == HTMLInputElement.value
 value = "bea@fruit.example"
 done
+== HTMLInputElement.valueAsDate
+value_as_date = no value
+done
 == HTMLInputElement.valueAsNumber
 value_as_number = nan
 done
@@ -2878,6 +2937,45 @@ done
 == HTMLUListElement.type
 type = ""
 done
+== KeyboardEvent.altKey
+alt_key = false
+done
+== KeyboardEvent.charCode
+char_code = 0
+done
+== KeyboardEvent.code
+code = ""
+done
+== KeyboardEvent.ctrlKey
+ctrl_key = false
+done
+== KeyboardEvent.getModifierState
+held = false
+done
+== KeyboardEvent.isComposing
+is_composing = false
+done
+== KeyboardEvent.key
+key = ""
+done
+== KeyboardEvent.keyCode
+key_code = 0
+done
+== KeyboardEvent.keyIdentifier
+key_identifier = ""
+done
+== KeyboardEvent.location
+location = 0
+done
+== KeyboardEvent.metaKey
+meta_key = false
+done
+== KeyboardEvent.repeat
+repeat = false
+done
+== KeyboardEvent.shiftKey
+shift_key = false
+done
 == KeyframeEffect.composite
 done
 == KeyframeEffect.getKeyframes
@@ -2905,6 +3003,84 @@ length = 1
 done
 == MediaList.mediaText
 media_text = "print"
+done
+== MediaQueryList.matches
+matches = true
+done
+== MediaQueryList.media
+media = "(min-width: 600px)"
+done
+== MediaQueryListEvent.constructor
+event = margen_media_query_list_event
+done
+== MediaQueryListEvent.matches
+matches = false
+done
+== MediaQueryListEvent.media
+media = ""
+done
+== MouseEvent.altKey
+alt_key = false
+done
+== MouseEvent.button
+button = 0
+done
+== MouseEvent.buttons
+buttons = 0
+done
+== MouseEvent.clientX
+client_x = 0
+done
+== MouseEvent.clientY
+client_y = 0
+done
+== MouseEvent.ctrlKey
+ctrl_key = false
+done
+== MouseEvent.fromElement
+from_element = NULL
+done
+== MouseEvent.getModifierState
+held = false
+done
+== MouseEvent.metaKey
+meta_key = false
+done
+== MouseEvent.movementX
+movement_x = 0
+done
+== MouseEvent.movementY
+movement_y = 0
+done
+== MouseEvent.offsetX
+offset_x = 0
+done
+== MouseEvent.offsetY
+offset_y = 0
+done
+== MouseEvent.relatedTarget
+related_target = NULL
+done
+== MouseEvent.screenX
+screen_x = 0
+done
+== MouseEvent.screenY
+screen_y = 0
+done
+== MouseEvent.shiftKey
+shift_key = false
+done
+== MouseEvent.toElement
+to_element = NULL
+done
+== MouseEvent.webkitForce
+webkit_force = 0
+done
+== MouseEvent.x
+x = 0
+done
+== MouseEvent.y
+y = 0
 done
 == MutationObserver.disconnect
 done
@@ -4735,6 +4911,9 @@ done
 == Text.wholeText
 whole_text = "plums"
 done
+== TextEvent.data
+data = ""
+done
 == ToggleEvent.constructor
 type = "toggle"
 done
@@ -4792,6 +4971,27 @@ done
 == TreeWalker.whatToShow
 what_to_show = 1
 done
+== UIEvent.constructor
+event = margen_ui_event
+done
+== UIEvent.detail
+detail = 0
+done
+== UIEvent.layerX
+layer_x = 0
+done
+== UIEvent.layerY
+layer_y = 0
+done
+== UIEvent.pageX
+page_x = 0
+done
+== UIEvent.pageY
+page_y = 0
+done
+== UIEvent.which
+which = 0
+done
 == ValidityState.badInput
 bad_input = false
 done
@@ -4831,6 +5031,30 @@ done
 == ViewTimeline.subject
 subject = NULL
 done
+== WheelEvent.deltaMode
+delta_mode = 0
+done
+== WheelEvent.deltaX
+delta_x = 0
+done
+== WheelEvent.deltaY
+delta_y = 0
+done
+== WheelEvent.deltaZ
+delta_z = 0
+done
+== WheelEvent.webkitDirectionInvertedFromDevice
+webkit_direction_inverted_from_device = false
+done
+== WheelEvent.wheelDelta
+wheel_delta = 0
+done
+== WheelEvent.wheelDeltaX
+wheel_delta_x = 0
+done
+== WheelEvent.wheelDeltaY
+wheel_delta_y = 0
+done
 == Window.advance
 margin = "50px"
 done
@@ -4848,6 +5072,17 @@ height = 720
 done
 == Window.innerWidth
 width = 1280
+done
+== Window.matchMedia
+before = false
+after = true
+done
+== Window.resizeTo
+width = 400
+done
+== Window.runTasks
+ran = true
+more = false
 done
 == AbortSignal.any
 stopped = false
@@ -4891,6 +5126,27 @@ done
 == MutationObserver.constructor
 done
 == MutationObserver.observe
+done
+== MouseEvent.constructor
+held = true
+done
+== WheelEvent.constructor
+down = 120
+done
+== KeyboardEvent.constructor
+key = "A"
+done
+== CommandEvent.constructor
+command = "--sort"
+done
+== HTMLDocument.namedItem
+FORM
+done
+== MediaQueryList.addListener
+changes = 1
+done
+== MediaQueryList.removeListener
+changes = 0
 done
 == StaticRange.constructor
 done

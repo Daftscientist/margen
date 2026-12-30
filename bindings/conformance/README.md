@@ -71,7 +71,7 @@ Each runner is a small interpreter: it reads `cases.json`, and has one function 
 
 ## The web suite
 
-[web-cases.json](web-cases.json) has 40 cases for the parts of the web API that programs use most: `querySelector` and `querySelectorAll`, `matches` and `closest`, `textContent` and `innerHTML`, children, siblings and changes to the tree, attributes and classes, the URL of a link, `element.style`, `getComputedStyle` (the cascade, a pseudo-element, a change that shows at once), the CSS object model (style sheets, `insertRule`, a rule's style, `CSS.supports`, a disabled sheet), and SVG (its interfaces, lengths, transforms, shapes, a filter primitive). Rust, C, C++, Python and Bun each run all of them on the engine, and the runners check that nothing leaked (after each case; in Bun, whose collector decides when an object goes, at the end).
+[web-cases.json](web-cases.json) has 60 cases for the parts of the web API that programs use most: `querySelector` and `querySelectorAll`, `matches` and `closest`, `textContent` and `innerHTML`, children, siblings and changes to the tree, attributes and classes, the URL of a link, `element.style`, `getComputedStyle` (the cascade, a pseudo-element, a change that shows at once), the CSS object model (style sheets, `insertRule`, a rule's style, `CSS.supports`, a disabled sheet), SVG (its interfaces, lengths, transforms, shapes, a filter primitive), the window's waiting tasks (`runTasks()` with mutation observers, `slotchange`, `toggle`), `matchMedia()`, the constructors of events, and forms (`FormData`, `valueAsDate`). Rust, C, C++, Python and Bun each run all of them on the engine, and the runners check that nothing leaked (after each case; in Bun, whose collector decides when an object goes, at the end).
 
 A case is a list of steps, as in the first suite:
 
@@ -86,7 +86,19 @@ The difference is that `op` is always a member of the web API under its web name
 - **Python and Bun** look the member up on the object, by the name the package promises. Runners: [`../python/tests/test_web_conformance.py`](../python/tests/test_web_conformance.py), [`../js/test/web-conformance.mjs`](../js/test/web-conformance.mjs).
 - **C, C++ and Rust** are compiled, so [`web_cases.py`](web_cases.py) writes the cases out as a program in each language, with the names and types of the API's description (`crates/margen/webapi/api.json`). A member that has another name or shape does not compile. `c/test/run.sh`, `cpp/test/run.sh` and `rust/test/run.sh` build and run them.
 
-Every case starts from the page and the window at the top of the file. A step has `op`, `on`, `args`, `as` and `is` as above, `set` for assigning an attribute, and `throws` with the error's `name` and `code`. A case that leaves an object behind because of an engine bug says so in `leavesBehind`, and fails when that stops being true.
+Every case starts from the page and the window at the top of the file. A step has `op`, `on`, `args`, `as` and `is` as above, `set` for assigning an attribute, and `throws` with the error's `name` and `code`. `new` as the member calls the interface's constructor. The values of `args`, `set` and `is`:
+
+| Value | Meaning |
+|---|---|
+| `"$name"` | the object in this variable: the same one, not an equal one |
+| `[...]` | a list, of strings or objects |
+| `{"dict": {...}}` | a dictionary, its members under their web names |
+| `{"date": 0}` | a date: a `Date` in Bun, a `datetime` in Python, the milliseconds since 1970 elsewhere |
+| `{"callback": "name"}` | a listener or the function of a mutation observer |
+
+A callback writes one line when it is called: its name, then the event's type or the `type` of each mutation record. With `"path": true` the names of the nodes of `composedPath()` follow. With `"runsTasks": true` it calls the window's `runTasks()`, which must fail, and the error's name follows. With `"fails": true` it fails after its line, and what the binding reports is a line `reported name`. (C has no way to fail, and in Rust a panic in a callback ends the program: those two write that line themselves.) The step `{"op": "log", "is": [...]}` compares the lines since the last one.
+
+A case that leaves an object behind because of an engine bug says so in `leavesBehind`, and fails when that stops being true.
 
 ## Geometry
 

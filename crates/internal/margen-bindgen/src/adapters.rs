@@ -50,7 +50,7 @@ pub fn callback_adapter(_m: &Model, name: &str) -> String {
     let args = if this_first { "thisObject, entries, observer" } else { "observer, entries" };
     let _ = args;
     let body = format!(
-        "        BorrowedHandleSlice<{slice}, {entry_h}> slice {{ entries }};\n        margen::abi::onWaitingThread([&] {{ m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<{obs_h}>(observer)); }});\n{}",
+        "        BorrowedHandleSlice<{slice}, {entry_h}> slice {{ entries }};\n        callProgram([&] {{ m_callback.invoke(m_callback.user_data, slice.c(), borrowHandle<{obs_h}>(observer)); }});\n{}",
         if result { "        return { };\n" } else { "" }
     );
     let mut o = format!(
@@ -63,7 +63,7 @@ public:\n\
     }}\n\
     ~{class}()\n\
     {{\n\
-        margen::abi::freeUserData(m_callback.free_user_data, m_callback.user_data);\n\
+        freeUserData(m_callback.free_user_data, m_callback.user_data);\n\
     }}\n"
     );
     if result {
@@ -91,12 +91,12 @@ public:
     }
     ~MargenEventListener()
     {
-        margen::abi::freeUserData(m_freeUserData, m_userData);
+        freeUserData(m_freeUserData, m_userData);
     }
     void handleEvent(WebCore::ScriptExecutionContext&, WebCore::Event& event) final
     {
         // On the thread that dispatched the event, while it waits (docs/BINDINGS.md, section 18).
-        margen::abi::onWaitingThread([&] { m_handleEvent(m_userData, borrowHandle<margen_event>(event)); });
+        callProgram([&] { m_handleEvent(m_userData, borrowHandle<margen_event>(event)); });
     }
 
 private:
@@ -125,11 +125,11 @@ public:
     }
     ~MargenNodeFilter()
     {
-        margen::abi::freeUserData(m_freeUserData, m_userData);
+        freeUserData(m_freeUserData, m_userData);
     }
     WebCore::CallbackResult<unsigned short> acceptNode(WebCore::Node& node) final
     {
-        return margen::abi::onWaitingThread([&] { return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node))); });
+        return callProgram([&] { return static_cast<unsigned short>(m_acceptNode(m_userData, borrowHandle<margen_node>(node))); });
     }
     WebCore::CallbackResult<unsigned short> acceptNodeRethrowingException(WebCore::Node& node) final
     {
@@ -166,7 +166,7 @@ pub fn callback_interface_new(_m: &Model, name: &str) -> String {
         _ => return String::new(),
     };
     format!(
-        "MARGEN_API {h}* {h}_new({fn_ty} {param}, void* user_data, margen_free_fn free_user_data)\n{{\n    MARGEN_ON_DOCUMENT_THREAD({h}_new, {param}, user_data, free_user_data);\n    if (!{param}) {{\n        margen::abi::freeUserData(free_user_data, user_data);\n        nullArgument(\"{param}\");\n        return nullptr;\n    }}\n    return toHandle<{h}>({class}::create({param}, user_data, free_user_data));\n}}\n\n"
+        "MARGEN_API {h}* {h}_new({fn_ty} {param}, void* user_data, margen_free_fn free_user_data)\n{{\n    MARGEN_ON_DOCUMENT_THREAD({h}_new, {param}, user_data, free_user_data);\n    if (!{param}) {{\n        freeUserData(free_user_data, user_data);\n        nullArgument(\"{param}\");\n        return nullptr;\n    }}\n    return toHandle<{h}>({class}::create({param}, user_data, free_user_data));\n}}\n\n"
     )
 }
 
@@ -185,7 +185,7 @@ pub fn has_downcast(name: &str) -> bool {
 pub fn type_check(class: &str) -> Option<String> {
     let tags = |names: &[&str]| names.iter().map(|t| format!("{{x}}.hasTagName(WebCore::HTMLNames::{t}Tag)")).collect::<Vec<_>>().join(" || ");
     Some(match class.trim_start_matches("WebCore::") {
-        "ClipboardEvent" | "CustomEvent" | "FormDataEvent" => {
+        "ClipboardEvent" | "CustomEvent" | "FormDataEvent" | "MediaQueryListEvent" => {
             format!("{{x}}.interfaceType() == WebCore::EventInterfaceType::{}", class.trim_start_matches("WebCore::"))
         }
         "HTMLModElement" => tags(&["del", "ins"]),
@@ -216,7 +216,9 @@ pub fn extra_headers(_g: Group, group: &str) -> &'static [&'static str] {
             "ScriptExecutionContext.h",
             "ShadowRoot.h",
         ],
-        "html" | "ui_events" => &["EventInterfaces.h", "HTMLNames.h"],
+        "cssom" => &["EventInterfaces.h"],
+        "html" => &["DOMFormData.h", "EventInterfaces.h", "File.h", "HTMLCollection.h", "HTMLDocument.h", "HTMLInputElement.h", "HTMLNames.h"],
+        "ui_events" => &["EventInterfaces.h", "HTMLNames.h"],
         // SVGAnimatedLength and the other animated attributes are names for templates. The path data types are ours, and
         // SVGPathElement.h only names them.
         "svg" => &["SVGAnimatedPropertyImpl.h", "SVGPathData.h"],
@@ -255,10 +257,71 @@ template<typename T> WebCore::ExceptionOr<std::optional<double>> asNumber(const 
 
 ";
 
+const HTML: &str = "\
+// The value of an entry of a form as text. A file is its name, as in the forms that are sent as text.
+inline WTF::String formDataText(const WebCore::DOMFormData::FormDataEntryValue& value)
+{
+    return WTF::switchOn(value, [](const WTF::Ref<WebCore::File>& file) { return file->name(); }, [](const WTF::String& text) { return text; });
+}
+
+// FormData.get.
+inline WTF::String formDataValue(WebCore::DOMFormData& data, const WTF::String& name)
+{
+    auto value = data.get(name);
+    return value ? formDataText(*value) : WTF::String();
+}
+
+// FormData.getAll.
+inline WTF::Vector<WTF::String> formDataValues(WebCore::DOMFormData& data, const WTF::String& name)
+{
+    return data.getAll(name).map([](auto& value) { return formDataText(value); });
+}
+
+// FormData.keys and FormData.values: of every entry, in their order.
+inline WTF::Vector<WTF::String> formDataNames(WebCore::DOMFormData& data)
+{
+    return data.items().map([](auto& item) { return item.name; });
+}
+inline WTF::Vector<WTF::String> allFormDataValues(WebCore::DOMFormData& data)
+{
+    return data.items().map([](auto& item) { return formDataText(item.data); });
+}
+
+// The named properties of a document: the element with this name, or the collection of them when there are more.
+inline std::optional<WTF::Variant<WTF::RefPtr<WebCore::Element>, WTF::RefPtr<WebCore::HTMLCollection>>> documentNamedItem(WebCore::HTMLDocument& document, const WTF::AtomString& name)
+{
+    if (name.isNull() || !document.hasDocumentNamedItem(name))
+        return std::nullopt;
+    if (document.documentNamedItemContainsMultipleElements(name))
+        return { WTF::RefPtr<WebCore::HTMLCollection> { document.documentNamedItems(name) } };
+    return { document.documentNamedItem(name) };
+}
+
+// HTMLInputElement.valueAsDate, in milliseconds since 1970. WebCore's null is a time that is not a number.
+inline std::optional<double> inputValueAsDate(WebCore::HTMLInputElement& input)
+{
+    auto milliseconds = input.valueAsDate().secondsSinceEpoch().milliseconds();
+    return std::isfinite(milliseconds) ? std::optional { milliseconds } : std::nullopt;
+}
+inline WebCore::ExceptionOr<void> inputValueAsDate(WebCore::HTMLInputElement& input, std::optional<double> milliseconds)
+{
+    if (milliseconds)
+        return input.setValueAsDate(WTF::WallTime::fromRawSeconds(*milliseconds / 1000));
+    // Null empties the field. WebCore only forgets its value, and the one in the markup shows again. It is asked all the same,
+    // because it refuses a field that has no date.
+    auto result = input.setValueAsDate(WTF::WallTime::nan());
+    return result.hasException() ? WTF::move(result) : input.setValue(WTF::emptyString());
+}
+
+";
+
 /// Hand-written replacements for members WebKit implemented in its JavaScript bindings (see `GLUE_OVERRIDES` in the plan).
 pub fn overrides(_g: Group, group: &str) -> String {
     if group == "web_animations" {
         return WEB_ANIMATIONS.to_string();
+    }
+    if group == "html" {
+        return HTML.to_string();
     }
     if group != "dom" {
         return String::new();
@@ -311,6 +374,12 @@ inline WTF::String documentURL(WebCore::Document& document)
 {
     auto& url = document.url();
     return url.isEmpty() ? WTF::aboutBlankURL().string() : url.string();
+}
+
+// Event.composedPath: without what is inside a closed shadow tree, as seen from where the event is now.
+inline WTF::Vector<WTF::Ref<WebCore::EventTarget>> composedPath(WebCore::Event& event)
+{
+    return event.composedPath();
 }
 
 // Element.shadowRoot: only open shadow roots are visible.

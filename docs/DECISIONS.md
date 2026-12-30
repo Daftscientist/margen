@@ -2619,7 +2619,7 @@ Considered for Bun:
 - **`Animations` is an engine in the window's list, and it needs `Style`.** Without it nothing changes for a program: styles show their end at once, and the members that would need it fail with `NotSupportedError`, which says what to add.
 - **Only `Window.advance(ms)` moves the clock.** There is no timer, no thread and no wall clock, so the same calls give the same values on every machine. The clock starts at 0 and does not go back. One call is one frame, however long it is, as when a browser misses frames.
 - **`advance` makes two frames when it moves the time: one at the current time, then one at the new time.** What the program did since the last call belongs to the time it did it. With one frame only, a transition would start at the end of the step, and `advance(500)` would show its start. `advance(0)` makes the first frame alone.
-- **A listener that `advance` calls may not call `advance`.** The step is not finished then. It gets `InvalidStateError`.
+- **A listener that `advance` calls may not call `advance`.** The step is not finished then. It gets `InvalidStateError`. Since 2026-12-29 this holds for every callback (see "A `Window` runs the engine's waiting tasks when the program says so").
 - **The web's own API is compiled, not a second one.** The `web_animations` group of the C interface is generated from WebKit's IDL files and compiled by `animtimeline`. Some members are written there for a script engine: keyframes as any object, times as CSS Typed OM values. For those `margen-bindgen` reads an IDL file of Margen's own, with a form every language can pass, and `AnimationsForHosts.cpp` does what WebKit's script bindings do with the argument. In C, C++ and Rust keyframes are a list; Python and Bun take the web's two forms and make the list.
 - **`ready` and `finished` are made by the packages of Python and Bun.** Both follow from the animation's state, which changes only while a call runs, so the packages settle them after each such call and the engine needs no promises. Rust, C and C++ ask for `pending` and `playState`, or listen for the events.
 - **With `Layout` in the window too, an animated value counts as a change of the document's styles.** So geometry follows an animated size. A window without `Layout` restyles only the target of the animation.
@@ -2774,6 +2774,29 @@ Considered for Bun:
 **A computed `mask` is written as its shortest text**, in the crate, the web API and the whole engine alike. The engine's own check (`g4_p5_plumbing.cpp`) asked for every value and follows now.
 
 **A cycle of `revert-rule` and `revert-layer` is `unset`.** With `!important` the two can point at each other: the important declaration of an earlier layer reverts to a normal one of a later layer, which reverts to the earlier layer. The specification does not say what that means. `unset` is what it says for a cycle of custom properties without a value.
+
+## 2026-12-29: A `Window` runs the engine's waiting tasks when the program says so (window-tasks)
+
+**Decided.** `run_tasks()` on the `Window` (`runTasks()` in Bun, `margen_window_run_tasks` in C) runs what the engine left for later: the calls of a `MutationObserver`, `slotchange`, `toggle` and other events that come after their cause. It says whether anything ran. `advance(ms)`, `loaded()` and `poll_loaded()` run the tasks too.
+
+- **Nothing runs by itself.** Tasks run on the engine's thread while the program is in one of these calls. So the same calls give the same results on every machine, and a listener never surprises a program that is doing something else.
+- **The order is a browser's.** The microtasks come first, because the calls of the program are what a script is in a browser. Then comes each waiting task, with the microtasks it left. A task that is queued meanwhile waits for the next call, so a call always comes back.
+- **No task runs in the middle of another call.** `run_tasks()` and `advance()` in a callback fail with `InvalidStateError`. Before, only the listeners that `advance()` itself calls could not call it. But a frame runs microtasks and dispatches the events of animations, so in any callback it would call observers in the middle of the outer call. The loading functions may be called in a callback; they leave the tasks and the first frame of the animations for the next call. A callback may call everything else on the window.
+- **A callback that fails does not stop the others.** It is reported as each language reports an error nobody caught. In Rust a panic in a callback ends the program, as before, and a C function has no way to fail.
+- **Each window has its own queue.** WebKit gives the pages of one site one queue, and one window would run the tasks of another. The documents made from a window's document share its queue, also when the page has a `url`.
+- **Closing the window drops what waits.** No callback is called then, and the page is freed. An observer that another window made and that watches this page is not lost: its records wait in its own window.
+- **`matchMedia()` is on the `Window`,** from the engine's code in `cssstyle`. A list that has a listener for `change` is kept as long as the page, so a program may let go of it. `resize_to(width, height)` changes the size of the viewport, and with it the answers; the events come before it returns, as `set_viewport` does it in `cssstyle`.
+- **The names of a page are asked with `named_item()`.** What a browser gives for `document.someName` is `named_item("someName")` on the `HTMLDocument` (`namedItem` in Bun, `margen_html_document_named_item` in C), as for forms and collections.
+- **A moment is what each language calls one.** `valueAsDate` is a `Date` in Bun, a `datetime` in UTC in Python, and milliseconds since 1970 in C, C++ and Rust.
+- **The entries of a `FormData` are text.** A file gives its file name. `keys()` and `values()` give lists; Bun and Python can also walk the entries.
+- **The mouse and keyboard events are in the `dom` group,** compiled by `domtree`, which has their classes. The plan had put them in a group of `pagerun`, where a program without a rendered page could not have made one.
+- **Left out:** `TouchEvent`, which WebKit does not build for Margen's platforms; `view` and the old `init...Event()` functions, whose type is the script engine's window; `files` of an input; `relList` and `dataset` of MathML elements, for which the interface has no class. The list is in [STUBS.md](STUBS.md#the-waiting-tasks-of-a-window-matchmedia-and-the-members-that-were-missing-2026-12-29).
+
+**Alternatives.**
+
+- A thread that runs the tasks when they come. Rejected: a callback could run between any two calls of the program, and the results would depend on the machine.
+- Running the tasks at the end of every call. Rejected: a program that makes ten changes would get ten calls of its observer instead of one, and a batch of calls would no longer be one step.
+- Handing the records to the callback in each language package, as the script tests did. Rejected: five copies of the event loop, and only the engine knows what else waits.
 
 ## 2026-12-28: The SVG DOM is complete (svgdom-complete)
 

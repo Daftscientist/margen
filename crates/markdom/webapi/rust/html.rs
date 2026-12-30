@@ -401,6 +401,20 @@ pub mod ffi {
     }
     #[repr(C)]
     #[derive(Clone, Copy)]
+    pub struct margen_command_event_init {
+        pub struct_size: usize,
+        pub bubbles: bool,
+        pub cancelable: bool,
+        pub composed: bool,
+        pub trusted: bool,
+        pub source: *mut margen_element,
+        pub command: margen_str,
+    }
+    extern "C" {
+        pub fn margen_command_event_init_default(out: *mut margen_command_event_init);
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
     pub struct margen_focus_options {
         pub struct_size: usize,
         pub prevent_scroll: bool,
@@ -759,6 +773,9 @@ pub mod ffi {
         pub fn margen_validity_state_release(handle: *mut margen_validity_state);
         pub fn margen_validity_state_retain(handle: *mut margen_validity_state) -> *mut margen_validity_state;
         pub fn margen_validity_state_release_later(handle: *mut margen_validity_state);
+        pub fn margen_command_event_new(type_: margen_str, event_init_dict: *const margen_command_event_init, result: *mut *mut margen_command_event) -> margen_status;
+        pub fn margen_command_event_source(self_: *mut margen_command_event) -> *mut margen_element;
+        pub fn margen_command_event_command(self_: *mut margen_command_event) -> margen_string;
         pub fn margen_dom_implementation_create_html_document(self_: *mut margen_dom_implementation, title: margen_str, result: *mut *mut margen_html_document) -> margen_status;
         pub fn margen_dom_string_map_named_item(self_: *mut margen_dom_string_map, name: margen_str, result: *mut margen_string) -> margen_status;
         pub fn margen_dom_string_map_set_named_item(self_: *mut margen_dom_string_map, name: margen_str, value: margen_str) -> margen_status;
@@ -811,8 +828,12 @@ pub mod ffi {
         pub fn margen_form_data_new(document: *mut margen_document, form: *mut margen_html_form_element, submitter: *mut margen_html_element, result: *mut *mut margen_form_data) -> margen_status;
         pub fn margen_form_data_append(self_: *mut margen_form_data, name: margen_str, value: margen_str) -> margen_status;
         pub fn margen_form_data_delete(self_: *mut margen_form_data, name: margen_str) -> margen_status;
+        pub fn margen_form_data_get(self_: *mut margen_form_data, name: margen_str, result: *mut margen_string) -> margen_status;
+        pub fn margen_form_data_get_all(self_: *mut margen_form_data, name: margen_str, result: *mut margen_string_array) -> margen_status;
         pub fn margen_form_data_has(self_: *mut margen_form_data, name: margen_str, result: *mut bool) -> margen_status;
         pub fn margen_form_data_set(self_: *mut margen_form_data, name: margen_str, value: margen_str) -> margen_status;
+        pub fn margen_form_data_keys(self_: *mut margen_form_data, result: *mut margen_string_array) -> margen_status;
+        pub fn margen_form_data_values(self_: *mut margen_form_data, result: *mut margen_string_array) -> margen_status;
         pub fn margen_form_data_event_new(type_: margen_str, event_init_dict: *const margen_form_data_event_init, result: *mut *mut margen_form_data_event) -> margen_status;
         pub fn margen_form_data_event_form_data(self_: *mut margen_form_data_event) -> *mut margen_form_data;
         pub fn margen_html_anchor_element_attribution_source_id(self_: *mut margen_html_anchor_element, result: *mut u32) -> margen_status;
@@ -974,6 +995,7 @@ pub mod ffi {
         pub fn margen_html_directory_element_set_compact(self_: *mut margen_html_directory_element, value: bool) -> margen_status;
         pub fn margen_html_div_element_align(self_: *mut margen_html_div_element) -> margen_string;
         pub fn margen_html_div_element_set_align(self_: *mut margen_html_div_element, value: margen_str) -> margen_status;
+        pub fn margen_html_document_named_item(self_: *mut margen_html_document, name: margen_str, result: *mut margen_element_or_html_collection_result) -> margen_status;
         pub fn margen_html_element_title(self_: *mut margen_html_element) -> margen_string;
         pub fn margen_html_element_set_title(self_: *mut margen_html_element, value: margen_str) -> margen_status;
         pub fn margen_html_element_lang(self_: *mut margen_html_element) -> margen_string;
@@ -1208,6 +1230,8 @@ pub mod ffi {
         pub fn margen_html_input_element_set_default_value(self_: *mut margen_html_input_element, value: margen_str) -> margen_status;
         pub fn margen_html_input_element_value(self_: *mut margen_html_input_element) -> margen_string;
         pub fn margen_html_input_element_set_value(self_: *mut margen_html_input_element, value: margen_str) -> margen_status;
+        pub fn margen_html_input_element_value_as_date(self_: *mut margen_html_input_element, result: *mut margen_optional_f64) -> margen_status;
+        pub fn margen_html_input_element_set_value_as_date(self_: *mut margen_html_input_element, value: margen_optional_f64) -> margen_status;
         pub fn margen_html_input_element_value_as_number(self_: *mut margen_html_input_element) -> f64;
         pub fn margen_html_input_element_set_value_as_number(self_: *mut margen_html_input_element, value: f64) -> margen_status;
         pub fn margen_html_input_element_width(self_: *mut margen_html_input_element) -> u32;
@@ -6756,6 +6780,55 @@ impl AssignedNodesOptions {
     }
 }
 
+/// dictionary `CommandEventInit`. `Default` gives the IDL defaults.
+#[derive(Clone)]
+pub struct CommandEventInit {
+    /// `bubbles`
+    pub bubbles: bool,
+    /// `cancelable`
+    pub cancelable: bool,
+    /// `composed`
+    pub composed: bool,
+    /// `trusted`
+    pub trusted: bool,
+    /// `source`
+    pub source: Option<Element>,
+    /// `command`
+    pub command: String,
+}
+
+impl Default for CommandEventInit {
+    fn default() -> Self {
+        CommandEventInit {
+            bubbles: false,
+            cancelable: false,
+            composed: false,
+            trusted: false,
+            source: None,
+            command: String::from(""),
+        }
+    }
+}
+
+impl CommandEventInit {
+    /// The C form, borrowing from `self`; nested values are kept in `arena`.
+    pub fn to_c(&self, arena: &mut Arena) -> ffi::margen_command_event_init {
+        let _ = &arena;
+        unsafe {
+            let mut c = core::mem::MaybeUninit::<ffi::margen_command_event_init>::uninit();
+            ffi::margen_command_event_init_default(c.as_mut_ptr());
+            let mut c = c.assume_init();
+            c.bubbles = self.bubbles;
+            c.cancelable = self.cancelable;
+            c.composed = self.composed;
+            c.trusted = self.trusted;
+            if let Some(v) = &self.source { c.source = v.as_raw(); }
+            c.command = str_arg(&self.command);
+            c
+        }
+    }
+}
+
 /// dictionary `FocusOptions`. `Default` gives the IDL defaults.
 #[derive(Clone)]
 pub struct FocusOptions {
@@ -7025,6 +7098,37 @@ impl TogglePopoverOptions {
             c
         }
     }
+}
+
+impl CommandEvent {
+    /// `CommandEvent.constructor(DOMString type, optional CommandEventInit eventInitDict = {})`
+    pub fn new(type_: &str, event_init_dict: Option<&CommandEventInit>) -> Result<CommandEvent, DomException> {
+        unsafe {
+            let mut arena = Arena::default();
+            let d2 = event_init_dict.map(|d| d.to_c(&mut arena));
+            let mut result = core::mem::MaybeUninit::<*mut ffi::margen_command_event>::uninit();
+            check(ffi::margen_command_event_new(str_arg(type_), d2.as_ref().map_or(core::ptr::null(), |p| p as *const _), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(CommandEvent::from_owned(result).expect("the engine returned null for a non-nullable object"))
+        }
+    }
+
+    /// `CommandEvent.attribute Element? source; (getter)`
+    pub fn source(&self) -> Option<Element> {
+        unsafe {
+            let result = ffi::margen_command_event_source(self.as_raw());
+            Element::from_owned(result)
+        }
+    }
+
+    /// `CommandEvent.attribute DOMString command; (getter)`
+    pub fn command(&self) -> String {
+        unsafe {
+            let result = ffi::margen_command_event_command(self.as_raw());
+            take_string(result).unwrap_or_default()
+        }
+    }
+
 }
 
 /// Members of `DOMImplementation` exported by the `html` group (crate `markdom`); the type itself is in the `dom` group.
@@ -7577,6 +7681,26 @@ impl FormData {
         }
     }
 
+    /// `FormData.USVString? get(USVString name)`
+    pub fn get(&self, name: &str) -> Result<Option<String>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string>::uninit();
+            check(ffi::margen_form_data_get(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string(result))
+        }
+    }
+
+    /// `FormData.sequence<USVString> getAll(USVString name)`
+    pub fn get_all(&self, name: &str) -> Result<Vec<String>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
+            check(ffi::margen_form_data_get_all(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string_array(result))
+        }
+    }
+
     /// `FormData.boolean has(USVString name)`
     pub fn has(&self, name: &str) -> Result<bool, DomException> {
         unsafe {
@@ -7592,6 +7716,26 @@ impl FormData {
         unsafe {
             check(ffi::margen_form_data_set(self.as_raw(), str_arg(name), str_arg(value)))?;
             Ok(())
+        }
+    }
+
+    /// `FormData.sequence<USVString> keys()`
+    pub fn keys(&self) -> Result<Vec<String>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
+            check(ffi::margen_form_data_keys(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string_array(result))
+        }
+    }
+
+    /// `FormData.sequence<USVString> values()`
+    pub fn values(&self) -> Result<Vec<String>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_string_array>::uninit();
+            check(ffi::margen_form_data_values(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(take_string_array(result))
         }
     }
 
@@ -8987,6 +9131,19 @@ impl HtmlDivElement {
         unsafe {
             check(ffi::margen_html_div_element_set_align(self.as_raw(), str_arg(value)))?;
             Ok(())
+        }
+    }
+
+}
+
+impl HtmlDocument {
+    /// `HTMLDocument.(Element or HTMLCollection)? namedItem(DOMString name)`
+    pub fn named_item(&self, name: &str) -> Result<Option<ElementOrHtmlCollection>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_element_or_html_collection_result>::uninit();
+            check(ffi::margen_html_document_named_item(self.as_raw(), str_arg(name), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(ElementOrHtmlCollection::take_result(result))
         }
     }
 
@@ -10972,6 +11129,24 @@ impl HtmlInputElement {
     pub fn set_value(&self, value: &str) -> Result<(), DomException> {
         unsafe {
             check(ffi::margen_html_input_element_set_value(self.as_raw(), str_arg(value)))?;
+            Ok(())
+        }
+    }
+
+    /// `HTMLInputElement.attribute Date? valueAsDate; (getter)`
+    pub fn value_as_date(&self) -> Result<Option<f64>, DomException> {
+        unsafe {
+            let mut result = core::mem::MaybeUninit::<ffi::margen_optional_f64>::uninit();
+            check(ffi::margen_html_input_element_value_as_date(self.as_raw(), result.as_mut_ptr()))?;
+            let result = result.assume_init();
+            Ok(if result.has_value { Some(result.value) } else { None })
+        }
+    }
+
+    /// `HTMLInputElement.attribute Date? valueAsDate; (setter)`
+    pub fn set_value_as_date(&self, value: Option<f64>) -> Result<(), DomException> {
+        unsafe {
+            check(ffi::margen_html_input_element_set_value_as_date(self.as_raw(), match value { Some(x) => ffi::margen_optional_f64 { has_value: true, value: x }, None => ffi::margen_optional_f64 { has_value: false, value: Default::default() } }))?;
             Ok(())
         }
     }

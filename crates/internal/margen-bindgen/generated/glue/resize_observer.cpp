@@ -83,10 +83,10 @@ MARGEN_API void margen_resize_observer_options_default(margen_resize_observer_op
 MARGEN_API margen_status margen_resize_observer_new(margen_document* document, margen_resize_observer_callback callback, margen_resize_observer** result)
 {
     MARGEN_ON_DOCUMENT_THREAD(margen_resize_observer_new, document, callback, result);
-    if (!document) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
+    if (!document) { freeUserData(callback.free_user_data, callback.user_data); return nullArgument("document"); }
     auto& documentImpl = fromHandle<margen_document>(document);
     WebCore::ScriptExecutionContext* context = &documentImpl;
-    if (!callback.invoke) { margen::abi::freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
+    if (!callback.invoke) { freeUserData(callback.free_user_data, callback.user_data); return nullArgument("callback"); }
     WTF::Ref<WebCore::ResizeObserverCallback> v_1 = MargenResizeObserverCallback::create(context, callback);
     if (!result)
         return nullArgument("result");

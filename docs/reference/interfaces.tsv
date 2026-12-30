@@ -2,6 +2,7 @@
 # "Most used" comes first; the rest of a section follows its first line.
 Page	Window	A page with its document, its size and its settings.
 Page	Document	The parsed page, where everything you do starts.
+Page	HTMLDocument	A page of HTML, which finds its forms and pictures by name.
 Page	Element	One element, such as `<p>` or `<a>`, where you do most of your work.
 Page	Node	What every part of the page is, be it an element, text or a comment.
 Page	HTMLElement	What every HTML element adds, such as `title` and `style`.
@@ -24,6 +25,14 @@ Events	Event	Something that happened, such as a click.
 Events	SubmitEvent	A form was submitted.
 Events	FormDataEvent	The fields of a form were collected.
 Events	ToggleEvent	A `<details>` or a popover opened or closed.
+Events	CommandEvent	A button asked this element to do something.
+Events	MouseEvent	A click, or another action of the mouse.
+Events	WheelEvent	The wheel of the mouse turned.
+Events	KeyboardEvent	A key went down or up.
+Events	FocusEvent	An element got the focus or lost it.
+Events	CompositionEvent	Someone types a character that takes several keys.
+Events	TextEvent	Text was typed, in the old way.
+Events	UIEvent	What every event of the mouse and the keyboard has.
 Events	AbortController	Stops what you gave its signal to.
 Events	AbortSignal	Tells its listeners to stop.
 Styles	CSSStyleDeclaration	The CSS properties of an element or a rule, or the computed ones.
@@ -31,6 +40,8 @@ Styles	CSSStyleSheet	One style sheet, whose rules you can change.
 Styles	StyleSheet	What every style sheet has.
 Styles	StyleSheetList	The style sheets of a page.
 Styles	MediaList	The media queries of a style sheet or a rule.
+Styles	MediaQueryList	A media query that you asked, which stays up to date.
+Styles	MediaQueryListEvent	The answer to a media query changed.
 Styles	CSS	Small helpers: escape a name, ask what is supported.
 Animations	Animation	One animation of an element, which you can play, pause and move.
 Animations	KeyframeEffect	What an animation changes: an element, its keyframes and its timing.

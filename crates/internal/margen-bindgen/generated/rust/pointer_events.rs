@@ -12,14 +12,12 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use alloc::{format, vec};
 use super::dom::*;
-use super::ui_events::*;
 
 /// The C declarations of `margen/pointer_events.h`.
 #[allow(non_camel_case_types, non_snake_case, dead_code, clippy::all)]
 pub mod ffi {
     pub use super::super::runtime::ffi::*;
     pub use super::super::dom::ffi::*;
-    pub use super::super::ui_events::ffi::*;
     use core::ffi::c_void;
 
     #[repr(C)]
