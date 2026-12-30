@@ -324,27 +324,36 @@ static bool namesAnimation(const StyleProperties& properties)
     return false;
 }
 
-// Rules that do not apply now (a media query, for example) count too: they may apply after the next change.
-static bool namesAnimation(const Vector<Ref<CSSStyleSheet>>& styleSheets)
+bool DocumentAnimationExtension::searchStyle(const StyleProperties& properties)
 {
-    return std::ranges::any_of(styleSheets, [](auto& styleSheet) {
-        return protect(styleSheet->contents())->traverseRules([](const StyleRuleBase& rule) {
+    ++m_searchedStyleCount;
+    if (!namesAnimation(properties))
+        return false;
+    m_stylesNameAnimation = StylesNameAnimation::Yes;
+    return true;
+}
+
+// Rules that do not apply now (a media query, for example) count too: they may apply after the next change.
+bool DocumentAnimationExtension::searchStyleSheets(const Vector<Ref<CSSStyleSheet>>& styleSheets)
+{
+    return std::ranges::any_of(styleSheets, [&](auto& styleSheet) {
+        return protect(styleSheet->contents())->traverseRules([&](const StyleRuleBase& rule) {
             if (auto* styleRule = dynamicDowncast<StyleRule>(rule))
-                return namesAnimation(styleRule->properties());
+                return searchStyle(styleRule->properties());
             if (auto* nestedDeclarations = dynamicDowncast<StyleRuleNestedDeclarations>(rule))
-                return namesAnimation(nestedDeclarations->properties());
+                return searchStyle(nestedDeclarations->properties());
             return false;
         });
     });
 }
 
-static bool inlineStylesNameAnimation(ContainerNode& root)
+bool DocumentAnimationExtension::searchInlineStyles(ContainerNode& root)
 {
     for (Ref element : descendantsOfType<Element>(root)) {
         RefPtr styledElement = dynamicDowncast<StyledElement>(element);
         if (!styledElement)
             continue;
-        if (RefPtr inlineStyle = styledElement->inlineStyle(); inlineStyle && namesAnimation(*inlineStyle))
+        if (RefPtr inlineStyle = styledElement->inlineStyle(); inlineStyle && searchStyle(*inlineStyle))
             return true;
     }
     return false;
@@ -352,25 +361,34 @@ static bool inlineStylesNameAnimation(ContainerNode& root)
 
 bool DocumentAnimationExtension::mayHaveStyleOriginatedAnimations(Document& document)
 {
-    auto& extension = ensure(document);
-    if (extension.m_mayHaveStyleOriginatedAnimations)
-        return true;
-    auto generation = DOMLayerRegistry::style().computedStyleGeneration(document);
-    if (extension.m_generationWithoutStyleOriginatedAnimations == generation)
-        return false;
+    // A change of a style sheet waits until somebody asks for a style. This brings the active style sheets up to date, and with them
+    // the answer (activeStyleSheetsDidChange()).
+    DOMLayerRegistry::style().computedStyleGeneration(document);
 
-    extension.m_mayHaveStyleOriginatedAnimations = [&] {
-        if (namesAnimation(Style::documentScope(document).activeStyleSheets()) || inlineStylesNameAnimation(document))
+    auto& extension = ensure(document);
+    if (extension.m_stylesNameAnimation == StylesNameAnimation::Unknown) {
+        extension.m_stylesNameAnimation = StylesNameAnimation::No;
+        if (extension.searchStyleSheets(Style::documentScope(document).activeStyleSheets()) || extension.searchInlineStyles(document))
             return true;
         for (Ref constShadowRoot : document.inDocumentShadowRoots()) {
             auto& shadowRoot = const_cast<ShadowRoot&>(constShadowRoot.get());
-            if (namesAnimation(shadowRoot.styleScope().activeStyleSheets()) || inlineStylesNameAnimation(shadowRoot))
+            if (extension.searchStyleSheets(shadowRoot.styleScope().activeStyleSheets()) || extension.searchInlineStyles(shadowRoot))
                 return true;
         }
-        return false;
-    }();
-    extension.m_generationWithoutStyleOriginatedAnimations = generation;
-    return extension.m_mayHaveStyleOriginatedAnimations;
+    }
+    return extension.m_stylesNameAnimation == StylesNameAnimation::Yes;
+}
+
+uint64_t DocumentAnimationExtension::searchedStyleCount(Document& document)
+{
+    auto* extension = resolve(document);
+    return extension ? extension->m_searchedStyleCount : 0;
+}
+
+DocumentAnimationExtension* DocumentAnimationExtension::extensionToSearchNewStyles(Document& document)
+{
+    auto* extension = resolve(document);
+    return extension && extension->m_stylesNameAnimation == StylesNameAnimation::No ? extension : nullptr;
 }
 
 ComputedStyleHandle DocumentAnimationExtension::resolveStyleOfDocumentAndElement(Element& element)
@@ -746,6 +764,27 @@ void DocumentAnimationLayer::customPropertyRegistrationDidChange(Document& docum
             }
         }
     }
+}
+
+void DocumentAnimationLayer::inlineStyleDidChange(StyledElement& element)
+{
+    if (auto* extension = DocumentAnimationExtension::extensionToSearchNewStyles(protect(element.document()))) {
+        if (RefPtr inlineStyle = element.inlineStyle())
+            extension->searchStyle(*inlineStyle);
+    }
+}
+
+void DocumentAnimationLayer::activeStyleSheetsDidChange(Document& document, const Vector<Ref<CSSStyleSheet>>& styleSheets)
+{
+    if (auto* extension = DocumentAnimationExtension::extensionToSearchNewStyles(document))
+        extension->searchStyleSheets(styleSheets);
+}
+
+void DocumentAnimationLayer::shadowRootWasInserted(ShadowRoot& shadowRoot)
+{
+    // The elements in it say themselves that they were inserted.
+    if (auto* extension = DocumentAnimationExtension::extensionToSearchNewStyles(protect(shadowRoot.document())))
+        extension->searchStyleSheets(shadowRoot.styleScope().activeStyleSheets());
 }
 
 static unsigned rendererFreeStyleAnimationDepth;

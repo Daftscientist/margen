@@ -693,22 +693,6 @@ ExceptionOr<Vector<KeyframeEffect::HostKeyframe>> hostKeyframes(JSON::Array* key
     return result;
 }
 
-// The Web IDL conversion of the timing members delay, endDelay and iterationStart (plain doubles) throws a TypeError for NaN
-// and the infinities. The engine's bindingsUpdateTiming refuses the infinities; a NaN it cannot see, because OptionalEffectTiming
-// holds these three in a Markable<double> and NaN is how that type says "not given". So the runner, which converts the
-// numbers of the case as a binding would, refuses a NaN there itself: the exception to throw, if any.
-std::optional<ExceptionCode> nanTimingMember(JSON::Object* timing)
-{
-    if (!timing)
-        return std::nullopt;
-    for (auto member : { "delay"_s, "endDelay"_s, "iterationStart"_s }) {
-        auto number = numberOf(timing->getValue(member));
-        if (number && std::isnan(*number))
-            return ExceptionCode::TypeError;
-    }
-    return std::nullopt;
-}
-
 // The timing members a step gives: delay, endDelay, fill, iterationStart, iterations, duration (a number or "auto"),
 // direction and easing (the effect's composite is read separately).
 OptionalEffectTiming effectTiming(JSON::Object* timing)
@@ -967,8 +951,6 @@ std::optional<ExceptionCode> makeEffect(Element& element, JSON::Object& step, Re
         return keyframes.exception().code();
     if (auto result = made->setKeyframesFromHost(document, keyframes.releaseReturnValue()); result.hasException())
         return result.exception().code();
-    if (auto refused = nanTimingMember(step.getObject("timing"_s).get()))
-        return refused;
     if (auto result = made->bindingsUpdateTiming(document, effectTiming(step.getObject("timing"_s).get())); result.hasException())
         return result.exception().code();
     String composite = step.getString("composite"_s);
@@ -1048,8 +1030,6 @@ std::optional<ExceptionCode> perform(Program& program, const String& op, JSON::O
             error = "no effect " + variable("var");
             return std::nullopt;
         }
-        if (auto refused = nanTimingMember(step.getObject("timing"_s).get()))
-            return refused;
         if (auto result = found->second->bindingsUpdateTiming(document, effectTiming(step.getObject("timing"_s).get())); result.hasException())
             return result.exception().code();
         return std::nullopt;

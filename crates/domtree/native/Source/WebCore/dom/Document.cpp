@@ -6797,6 +6797,7 @@ void Document::didInsertInDocumentShadowRoot(ShadowRoot& shadowRoot)
     ASSERT(shadowRoot.isConnected());
     ASSERT(!m_inDocumentShadowRoots.contains(shadowRoot));
     m_inDocumentShadowRoots.add(shadowRoot);
+    DOMLayerRegistry::animation().shadowRootWasInserted(shadowRoot);
 }
 
 void Document::didRemoveInDocumentShadowRoot(ShadowRoot& shadowRoot)

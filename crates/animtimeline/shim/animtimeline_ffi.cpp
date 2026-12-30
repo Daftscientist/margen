@@ -363,6 +363,14 @@ void margen_animtimeline_set_keeps_layout(Node* documentNode, int keeps)
         DocumentAnimationExtension::setKeepsLayout(*document, keeps);
 }
 
+// How many style rules and inline styles were searched for the name of a transition, an animation or a timeline. For tests that
+// count the work of reading a style.
+uint64_t margen_animtimeline_searched_styles(Node* documentNode)
+{
+    RefPtr document = documentOf(documentNode);
+    return document ? DocumentAnimationExtension::searchedStyleCount(*document) : 0;
+}
+
 // Whether the document's animations need another update step: some are running or have events to send. 0 or 1.
 int margen_animtimeline_needs_update(Node* documentNode)
 {

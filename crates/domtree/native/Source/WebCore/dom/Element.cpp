@@ -2303,6 +2303,9 @@ Node::NeedsPostConnectionSteps Element::insertionSteps(InsertionType insertionTy
             for (auto& attribute : attributes())
                 document().attributeAddedToElement(attribute.name());
         }
+
+        if (RefPtr styledElement = dynamicDowncast<StyledElement>(*this); styledElement && styledElement->inlineStyle())
+            DOMLayerRegistry::animation().inlineStyleDidChange(*styledElement);
     }
 
     if (parentNode() == &parentOfInsertedTree) {

@@ -253,6 +253,13 @@ void margen_animtimeline_set_runs_animations(margen_dom_node* document_node, int
 void margen_animtimeline_set_keeps_layout(margen_dom_node* document_node, int keeps);
 
 /*
+ * How many style rules and inline styles were searched for the name of a transition, an animation or a timeline since the
+ * document was made: the first read of a style searches all of them, and after that only new and changed ones are. For tests that
+ * count the work of reading a style.
+ */
+uint64_t margen_animtimeline_searched_styles(margen_dom_node* document_node);
+
+/*
  * Whether the document's animations need another update step: some are running or have events to send. 0 or 1.
  */
 int margen_animtimeline_needs_update(margen_dom_node* document_node);

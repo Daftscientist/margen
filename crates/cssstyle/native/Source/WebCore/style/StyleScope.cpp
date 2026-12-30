@@ -36,6 +36,8 @@
 #include "CSSFontSelector.h"
 #include "CSSStyleSheet.h"
 #include "ContainerNodeInlines.h"
+#include "DOMAnimationLayer.h"
+#include "DOMLayerRegistry.h"
 #include "DocumentInlines.h"
 #include "Element.h"
 #include "ElementAncestorIteratorInlines.h"
@@ -624,6 +626,8 @@ void Scope::updateActiveStyleSheets(UpdateType updateType)
     // deleted, a declaration changed, a sheet disabled) would be read again as they were: drop them.
     if (isRendererFree(m_document))
         documentScope().discardRendererFreeComputedStyles();
+    if (!m_shadowRoot || m_shadowRoot->isConnected())
+        DOMLayerRegistry::animation().activeStyleSheetsDidChange(m_document, m_activeStyleSheets);
 }
 
 void Scope::invalidateStyleAfterStyleSheetChange(const StyleSheetChange& styleSheetChange)

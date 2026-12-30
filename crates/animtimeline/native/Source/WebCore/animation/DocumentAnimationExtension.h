@@ -20,11 +20,14 @@ namespace WebCore {
 
 class AnimationEffect;
 class AnimationTimelinesController;
+class CSSStyleSheet;
+class ContainerNode;
 class Document;
 class DocumentTimeline;
 class Element;
 class KeyframeEffect;
 class StyleOriginatedTimelinesController;
+class StyleProperties;
 class WeakPtrImplWithEventTargetData;
 
 // G3 D12: document animation state owned by Document's Animation extension slot.
@@ -93,8 +96,13 @@ public:
     // Whether a style of the document names a transition, an animation or a timeline. While none does, reading the style of an
     // element is no event for the others: there is nothing that could start, and a large document would be resolved for each
     // read. One order differs from a browser for it: a value changes, only another element is read, and the first transition of the
-    // document arrives with a second value. It starts from the value of the last event (docs/KNOWN-ISSUES.md, KI-140). The answer yes is kept; the answer no is searched for again after each change, in all style sheets and inline styles.
+    // document arrives with a second value. It starts from the value of the last event (docs/DECISIONS.md, "animtimeline: what it
+    // reads, and what it leaves to others").
+    // The first question searches the whole document. After that the DOM and the style layer say which inline styles and style
+    // sheets are new or changed (DOMAnimationLayer), and only those are searched. The answer yes is kept.
     static bool mayHaveStyleOriginatedAnimations(Document&);
+    // How many rules and inline styles were searched for the answer so far.
+    static uint64_t searchedStyleCount(Document&);
     // The event, and the style of the element whose style was read; null if the element is not in the document any more.
     static ComputedStyleHandle resolveStyleOfDocumentAndElement(Element&);
     // One rendering update of a document without a window, at the time its host gives: the timelines and animations move there and
@@ -113,6 +121,17 @@ public:
     static void didInheritAfterChangeStyle(Element&);
 
 private:
+    friend class DocumentAnimationLayer;
+
+    // The answer of mayHaveStyleOriginatedAnimations(); Unknown until the document was searched.
+    enum class StylesNameAnimation : uint8_t { Unknown, No, Yes };
+    // The document's extension when it was searched and no style named an animation: then a new style may change the answer.
+    static DocumentAnimationExtension* extensionToSearchNewStyles(Document&);
+    // Each notes the answer when it is yes, and returns whether it is.
+    bool searchStyle(const StyleProperties&);
+    bool searchStyleSheets(const Vector<Ref<CSSStyleSheet>>&);
+    bool searchInlineStyles(ContainerNode& root);
+
     void forgetInheritedAfterChangeStyles();
     bool invalidateEffectsWithChangedReferenceBox();
     static DocumentAnimationExtension& ensure(Document&);
@@ -125,9 +144,8 @@ private:
     bool m_isResolvingStyle { false };
     // How often the document's computed styles had been discarded at the last style change event made here.
     std::optional<uint64_t> m_resolvedStyleGeneration;
-    // The same count when no style named an animation; once one did, that is not asked again.
-    std::optional<uint64_t> m_generationWithoutStyleOriginatedAnimations;
-    bool m_mayHaveStyleOriginatedAnimations { false };
+    StylesNameAnimation m_stylesNameAnimation { StylesNameAnimation::Unknown };
+    uint64_t m_searchedStyleCount { 0 };
     Vector<WeakPtr<Element, WeakPtrImplWithEventTargetData>> m_elementsWithInheritedAfterChangeStyle;
     WeakHashSet<AnimationEffect> m_effectsThatDependOnReferenceBox;
 };
@@ -191,6 +209,9 @@ public:
     void queryContainerDidChange(Element&, const std::optional<Style::PseudoElementIdentifier>&) final;
     void customPropertyRegistrationDidChange(Document&, const AtomString& name) final;
     ComputedStyleHandle animateRendererFreeStyle(Element&, const std::optional<Style::PseudoElementIdentifier>&, ComputedStyleHandle&&, const Style::ResolutionContext&) final;
+    void inlineStyleDidChange(StyledElement&) final;
+    void activeStyleSheetsDidChange(Document&, const Vector<Ref<CSSStyleSheet>>&) final;
+    void shadowRootWasInserted(ShadowRoot&) final;
 
     // Whether a style that no style composer drives is being animated (animateRendererFreeStyle): the animations it creates or
     // updates must not discard the computed styles being resolved.

@@ -37,6 +37,8 @@
 #include "CSSValuePool.h"
 #include "CachedResource.h"
 #include "ContentSecurityPolicy.h"
+#include "DOMAnimationLayer.h"
+#include "DOMLayerRegistry.h"
 #include "DOMTokenList.h"
 #include "DocumentQuirks.h"
 #include "DocumentSecurityOrigin.h"
@@ -253,6 +255,9 @@ void StyledElement::styleAttributeChanged(const AtomString& newStyleString, Attr
 
     elementData()->setStyleAttributeIsDirty(false);
 
+    if (isConnected())
+        DOMLayerRegistry::animation().inlineStyleDidChange(*this);
+
     Node::invalidateStyle(Style::Validity::InlineStyleInvalid);
 }
 
@@ -279,6 +284,8 @@ void StyledElement::invalidateStyleAttribute()
     if (RefPtr inlineStyle = this->inlineStyle()) {
         if (usesStyleBasedEditability(*inlineStyle))
             document().setHasElementUsingStyleBasedEditability();
+        if (isConnected())
+            DOMLayerRegistry::animation().inlineStyleDidChange(*this);
     }
 
     elementData()->setStyleAttributeIsDirty(true);

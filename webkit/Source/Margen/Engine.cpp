@@ -22,6 +22,7 @@
 #include <WebCore/AXObjectCache.h>
 #include <WebCore/AXObjectCacheDocument.h>
 #include <WebCore/AXTreeDump.h>
+#include <WebCore/AnimationTimelinesController.h>
 #include <WebCore/AccessibilityObject.h>
 #include <WebCore/Color.h>
 #include <WebCore/ContentVisibilityDocumentState.h>
@@ -299,6 +300,14 @@ void Page::Impl::settleAndLayout()
         if (rebuildAfterLoads)
             settleNewLoads();
         rebuildWhileLoading(); // This hides the elements again, and the next pass finds them with their resources loaded.
+    }
+    // Scroll and view timelines take their time from the boxes and scroll positions of a layout. Until the first one they have none, and
+    // a change moves them. WebCore asks them again after the layout of its rendering update, which Margen does not run, and shows
+    // the animations that moved with one more layout (https://drafts.csswg.org/scroll-animations-1/#event-loop).
+    if (CheckedPtr timelines = document ? document->timelinesController() : nullptr; timelines && timelines->hasProgressBasedTimeline()) {
+        timelines->updateAllScrollTimelines();
+        document->updateLayoutIgnorePendingStylesheets();
+        view->updateLayoutAndStyleIfNeededRecursive();
     }
     // Decode the first frame of every loaded <img> now. RenderImage::foregroundIsKnownToBeOpaqueInRect() (which makes
     // an <img> skip its own background) asks the image for its alpha, and a frame that has not been decoded yet

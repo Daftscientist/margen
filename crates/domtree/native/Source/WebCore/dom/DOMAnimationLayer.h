@@ -9,12 +9,14 @@
 
 namespace WebCore {
 
+class CSSStyleSheet;
 class Document;
 class DocumentExtension;
 class DocumentTimeline;
 class Element;
 class ElementExtension;
 class ShadowRoot;
+class StyledElement;
 class WebAnimation;
 struct GetAnimationsOptions;
 
@@ -94,6 +96,16 @@ public:
     {
         return ComputedStyleHandle { style.release() };
     }
+
+    // Where a style that has just come into a document, or changed in it, can name a transition, an animation or a timeline. A layer
+    // that animates the styles of a document without a render tree asks once whether the document names one. After that these
+    // notices say what is new, so that it does not search the whole document again after every change.
+    // The inline style of a connected element was set or changed, or the element was inserted with one.
+    virtual void inlineStyleDidChange(StyledElement&) { }
+    // The active style sheets of the document or of one of its shadow trees are others now, or their rules changed.
+    virtual void activeStyleSheetsDidChange(Document&, const Vector<Ref<CSSStyleSheet>>&) { }
+    // A shadow tree came into the document, perhaps with style sheets that were active in it before.
+    virtual void shadowRootWasInserted(ShadowRoot&) { }
 };
 
 } // namespace WebCore
