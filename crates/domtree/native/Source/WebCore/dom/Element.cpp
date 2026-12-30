@@ -31,6 +31,7 @@
 #include "ScrollRectToVisibleOptions.h"
 #include "DocumentInteraction.h"
 #include "DocumentUIClient.h"
+#include "DocumentUpdateDriver.h"
 #include "UserGestureIndicator.h"
 
 #include "AriaNotifyOptions.h"
