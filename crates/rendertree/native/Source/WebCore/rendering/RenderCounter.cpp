@@ -41,6 +41,7 @@
 #include "StyleComputedStyle.h"
 #include "StyleCounterReset.h"
 #include <wtf/SaturatingArithmetic.h>
+#include <wtf/SetForScope.h>
 #include <wtf/StdLibExtras.h>
 #include <wtf/TZoneMallocInlines.h>
 
@@ -63,6 +64,39 @@ static CounterMaps& NODELETE counterMaps()
 {
     static NeverDestroyed<CounterMaps> staticCounterMaps;
     return staticCounterMaps;
+}
+
+// What an update of a render tree has to know about its counters. A tree gets one with its first counter node, so a document
+// whose counters nobody reads has none.
+struct CountersOfView {
+    WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(CountersOfView);
+
+    // The names that have nodes. Nobody has asked for the others yet.
+    HashSet<AtomString> identifiers;
+    // Renderers that may count and have no node for it: new ones, and ones whose node went away with the scope it was in.
+    SingleThreadWeakHashSet<RenderElement> renderersNeedingNodes;
+    // The nodes of reversed counters whose start is calculated, with the counter's name.
+    SingleThreadWeakHashMap<CounterNode, AtomString> calculatedStarts;
+};
+
+using CountersOfViews = SingleThreadWeakHashMap<RenderView, std::unique_ptr<CountersOfView>>;
+
+static CountersOfViews& NODELETE countersOfViews()
+{
+    static NeverDestroyed<CountersOfViews> staticCountersOfViews;
+    return staticCountersOfViews;
+}
+
+static CountersOfView* countersOfViewIfExists(const RenderView& view)
+{
+    auto iterator = countersOfViews().find(view);
+    return iterator == countersOfViews().end() ? nullptr : iterator->value.get();
+}
+
+static const AtomString& listItemIdentifier()
+{
+    static NeverDestroyed<AtomString> identifier { "list-item"_s };
+    return identifier.get();
 }
 
 // Descend into a subtree to find its last RenderElement in pre-order, stopping at style containment boundaries.
@@ -195,6 +229,12 @@ static bool isListDirectlyInList(const RenderElement& renderer, const AtomString
         return false;
     auto* parent = renderer.firstNonAnonymousAncestor();
     return parent && isListContainer(*parent);
+}
+
+// Whether the renderer may do something to a counter: by its style, or to list-item as a list or an item.
+static bool mayCount(const RenderElement& renderer)
+{
+    return !renderer.style().usedCounterDirectives().map.isEmpty() || is<RenderListItem>(renderer) || isListContainer(renderer);
 }
 
 struct ListElementReset {
@@ -413,7 +453,9 @@ static CounterInsertionPoint findPlaceForCounter(RenderElement& counterOwner, co
                     // Since we had a suitable previous counter before, we should only consider this one as our 
                     // previousSibling if it is a reset counter and hence the current previousSibling is its child.
                     if (currentCounter->actsAsReset()) {
-                        previousSibling = currentCounter;
+                        // Two elements beside each other that both reset the counter are siblings: the later one stays.
+                        if (!previousSibling->parent() || previousSibling->parent() != currentCounter->parent())
+                            previousSibling = currentCounter;
                         // We are no longer interested in previous siblings of the currentRenderer or their children
                         // as counters they may have attached cannot be the previous sibling of the counter we are placing.
                         currentRenderer = currentRenderer->firstNonAnonymousAncestor();
@@ -507,6 +549,14 @@ static void calculateStartsOfReversedCounters(CounterNode& node, const AtomStrin
     }
 }
 
+static bool isBelow(CounterNode& node, CounterNode& ancestor)
+{
+    RefPtr current = node.parent();
+    while (current && current != &ancestor)
+        current = current->parent();
+    return current;
+}
+
 static CounterNode* makeCounterNode(RenderElement& renderer, const AtomString& identifier, bool alwaysCreateCounter)
 {
     if (renderer.hasCounterNodeMap()) {
@@ -531,26 +581,52 @@ static CounterNode* makeCounterNode(RenderElement& renderer, const AtomString& i
     maps.add(renderer, makeUnique<CounterMap>()).iterator->value->add(identifier, newNode.copyRef());
     renderer.setHasCounterNodeMap(true);
 
-    if (newNode->parent() || renderer.shouldApplyStyleContainment())
+    auto& countersOfView = *countersOfViews().ensure(renderer.view(), [] {
+        return makeUnique<CountersOfView>();
+    }).iterator->value;
+    countersOfView.identifiers.add(identifier);
+    if (newNode->startIsCalculated())
+        countersOfView.calculatedStarts.add(newNode.get(), AtomString { identifier });
+
+    bool beginsScope = newNode->hasResetType();
+    if (newNode->parent() && !beginsScope)
         return newNode.unsafePtr();
 
-    // Check if some nodes that were previously root nodes should become children of this node now.
+    // Check if some nodes that were previously root nodes should become children of this node now, and if a new scope takes nodes
+    // from the scope before it.
     auto* currentRenderer = &renderer;
     auto* stayWithin = renderer.firstNonAnonymousAncestor();
-    bool skipDescendants = false;
+    bool skipDescendants = renderer.shouldApplyStyleContainment();
     while ((currentRenderer = nextInPreOrder(*currentRenderer, stayWithin, skipDescendants))) {
         skipDescendants = currentRenderer->shouldApplyStyleContainment();
-        if (!currentRenderer->hasCounterNodeMap())
+        bool isBesideRenderer = stayWithin == currentRenderer->firstNonAnonymousAncestor();
+        RefPtr currentCounter = currentRenderer->hasCounterNodeMap() ? maps.find(*currentRenderer)->value->get(identifier) : nullptr;
+        if (!currentCounter) {
+            // A scope beside this one ends it, also when its own node is still to be made.
+            if (isBesideRenderer) {
+                if (auto currentPlan = planCounter(*currentRenderer, identifier); currentPlan && currentPlan->type.contains(CounterNode::Type::Reset))
+                    break;
+            }
             continue;
-        RefPtr currentCounter = maps.find(*currentRenderer)->value->get(identifier);
-        if (!currentCounter)
-            continue;
-        skipDescendants = true;
-        if (currentCounter->parent())
-            continue;
-        if (stayWithin == currentRenderer->firstNonAnonymousAncestor() && currentCounter->hasResetType())
+        }
+        bool isReset = currentCounter->hasResetType();
+        if (isBesideRenderer && isReset) {
+            // It is made again when its place is not beside this node any more.
+            if (currentCounter->parent() && currentCounter->parent() != newNode->parent())
+                RenderCounter::destroyCounterNode(*currentRenderer, identifier);
             break;
-        newNode->insertAfter(*currentCounter, protect(newNode->lastChild()), identifier);
+        }
+        skipDescendants = true;
+        if (!currentCounter->parent()) {
+            newNode->insertAfter(*currentCounter, protect(newNode->lastChild()), identifier);
+            continue;
+        }
+        if (!beginsScope || isBelow(*currentCounter, newNode))
+            continue;
+        // The node is in a scope that ends here. It is made again in the scope it is in now.
+        RenderCounter::destroyCounterNode(*currentRenderer, identifier);
+        // What is below a reset went away with it. Below another node there can be more nodes of the same scope.
+        skipDescendants = isReset || currentRenderer->shouldApplyStyleContainment();
     }
 
     return newNode.unsafePtr();
@@ -689,12 +765,132 @@ void RenderCounter::updateCounter()
     setText(originalText(), true);
 }
 
+// Set while a list item reads its value, which can be in the middle of layout: no marker may be marked for layout then.
+static bool s_isReadingListItemValue = false;
+
 int RenderCounter::valueOfListItemCounter(RenderListItem& listItem)
 {
-    static NeverDestroyed<AtomString> identifier { "list-item"_s };
-    auto& counterNode = *makeCounterNode(listItem, identifier.get(), true);
-    calculateStartsOfReversedCounters(counterNode, identifier.get());
+    SetForScope isReading { s_isReadingListItemValue, true };
+    auto& identifier = listItemIdentifier();
+    auto& counterNode = *makeCounterNode(listItem, identifier, true);
+    calculateStartsOfReversedCounters(counterNode, identifier);
     return counterNode.actsAsReset() ? counterNode.value() : counterNode.countInParent();
+}
+
+void RenderCounter::nodeValueChanged(CounterNode& node)
+{
+    enclosingCounterChanged(node.owner());
+
+    CheckedPtr listItem = dynamicDowncast<RenderListItem>(node.owner());
+    if (!listItem || s_isReadingListItemValue || listItem->beingDestroyed() || listItem->renderTreeBeingDestroyed())
+        return;
+    if (listItem->hasCounterNodeMap()) {
+        // The node can be one of another counter. A node that is being made is not in the map yet.
+        auto* listItemNode = counterMaps().find(*listItem)->value->get(listItemIdentifier());
+        if (listItemNode && listItemNode != &node)
+            return;
+    }
+    listItem->updateValue();
+}
+
+void RenderCounter::rendererCreated(RenderElement& renderer)
+{
+    if (!mayCount(renderer))
+        return;
+    if (auto* counters = countersOfViewIfExists(renderer.view()))
+        counters->renderersNeedingNodes.add(renderer);
+}
+
+void RenderCounter::rendererWillBeDestroyed(RenderElement& renderer)
+{
+    if (renderer.hasCounterNodeMap()) {
+        destroyCounterNodes(renderer);
+        return;
+    }
+    // Without a node nobody after it has asked for the counter. The start of a reversed counter depends on it all the same.
+    if (renderer.renderTreeBeingDestroyed() || !mayCount(renderer))
+        return;
+    if (auto* counters = countersOfViewIfExists(renderer.view()); counters && !counters->calculatedStarts.isEmptyIgnoringNullReferences())
+        noteScopeChanged();
+}
+
+void RenderCounter::styleContainmentChanged(RenderElement& renderer)
+{
+    auto& view = renderer.view();
+    if (!countersOfViewIfExists(view))
+        return;
+    // Any node of the tree can be in another scope now.
+    for (auto& element : descendantsOfType<RenderElement>(view)) {
+        if (element.hasCounterNodeMap())
+            destroyCounterNodes(element);
+    }
+}
+
+static void makeMissingCounterNodes(RenderElement& renderer, const CountersOfView& counters)
+{
+    // Nobody asks for counters of other names, and who does later finds the renderer.
+    auto makeNode = [&](const AtomString& identifier) {
+        if (!counters.identifiers.contains(identifier))
+            return false;
+        RenderCounter::noteScopeChanged();
+        makeCounterNode(renderer, identifier, false);
+        return true;
+    };
+
+    auto& directives = renderer.style().usedCounterDirectives().map;
+    for (auto& identifier : directives.keys()) {
+        if (identifier != listItemIdentifier())
+            makeNode(identifier);
+    }
+
+    CheckedPtr listItem = dynamicDowncast<RenderListItem>(renderer);
+    if (!listItem && !isListContainer(renderer) && !directives.contains(listItemIdentifier()))
+        return;
+    if (makeNode(listItemIdentifier()) && listItem)
+        listItem->updateValue();
+}
+
+void RenderCounter::updateCounterNodes(RenderView& view)
+{
+    auto* counters = countersOfViewIfExists(view);
+    if (!counters || view.renderTreeBeingDestroyed())
+        return;
+
+    // A new node that resets a counter takes the scope over from there, which removes the nodes after it: they are made
+    // again in the next pass. That one removes none, as every node is made after the ones before it.
+    for (unsigned pass = 0; pass < 3 && !counters->renderersNeedingNodes.isEmptyIgnoringNullReferences(); ++pass) {
+        auto renderers = std::exchange(counters->renderersNeedingNodes, { });
+        for (auto& renderer : renderers) {
+            if (renderer.parent())
+                makeMissingCounterNodes(renderer, *counters);
+        }
+    }
+
+    for (auto entry : counters->calculatedStarts) {
+        auto& node = entry.key;
+        if (node.calculatedStartGeneration() == s_scopeGeneration)
+            continue;
+        node.setCalculatedStart(calculatedStartOfReversedCounter(node.owner(), entry.value), s_scopeGeneration);
+    }
+}
+
+void RenderCounter::updateCountersNeedingUpdate(RenderView& view)
+{
+    // The value of a counter can depend on one that is updated after it, hence twice.
+    for (unsigned pass = 0; pass < 2; ++pass) {
+        for (auto& counter : view.takeCountersNeedingUpdate())
+            counter.updateCounter();
+    }
+}
+
+// The node of a renderer went away, and the renderer may still count.
+static void noteNodeIsMissing(CounterNode& node)
+{
+    auto& owner = node.owner();
+    if (!node.hasDirective() || owner.beingDestroyed() || owner.renderTreeBeingDestroyed())
+        return;
+    if (auto* counters = countersOfViewIfExists(owner.view()))
+        counters->renderersNeedingNodes.add(owner);
 }
 
 static void destroyCounterNodeWithoutMapRemoval(const AtomString& identifier, CounterNode& node)
@@ -707,10 +903,12 @@ static void destroyCounterNodeWithoutMapRemoval(const AtomString& identifier, Co
         ASSERT(ownerCounterMap.get(identifier) == child);
         ownerCounterMap.remove(identifier);
         RenderCounter::enclosingCounterChanged(child->owner());
+        noteNodeIsMissing(*child);
     }
     if (RefPtr parent = node.parent())
         parent->removeChild(node);
     RenderCounter::enclosingCounterChanged(node.owner());
+    noteNodeIsMissing(node);
 }
 
 void RenderCounter::destroyCounterNodes(RenderElement& owner)
@@ -752,14 +950,18 @@ void RenderCounter::rendererStyleChangedSlowCase(RenderElement& renderer, const 
     if (oldStyle && !oldStyle->usedCounterDirectives().map.isEmpty()) {
         auto& oldCounterDirectives = oldStyle->usedCounterDirectives();
         if (auto& newCounterDirectives = newStyle.usedCounterDirectives().map; !newCounterDirectives.isEmpty()) {
+            // A list resets list-item only while counter-reset is none, which the directives of list-item do not say.
+            if (isListContainer(renderer) && oldStyle->counterReset().isNone() != newStyle.counterReset().isNone())
+                RenderCounter::destroyCounterNode(renderer, listItemIdentifier());
             for (auto& keyValue : newCounterDirectives) {
                 auto existingEntry = oldCounterDirectives.map.find(keyValue.key);
                 if (existingEntry != oldCounterDirectives.map.end()) {
                     // The directives hold the integer of a reversed counter, but not that it is reversed, or that it has none.
                     if (existingEntry->value == keyValue.value && reversalOfCounterReset(*oldStyle, keyValue.key) == reversalOfCounterReset(newStyle, keyValue.key))
                         continue;
-                    RenderCounter::destroyCounterNode(renderer, keyValue.key);
                 }
+                // A list or an item has a node for list-item also when the old style did not name it.
+                RenderCounter::destroyCounterNode(renderer, keyValue.key);
                 // We must create this node here, because the changed node may be a node with no display such as
                 // as those created by the increment or reset directives and the re-layout that will happen will
                 // not catch the change if the node had no children.

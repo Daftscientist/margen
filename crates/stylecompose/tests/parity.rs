@@ -486,6 +486,222 @@ fn counters_count_across_anonymous_boxes() {
     }
 }
 
+/// The numbers that the counters of a tree show, in tree order. The pages have no other text of digits.
+fn numbers(root: &Renderer) -> String {
+    let outline = shown(root);
+    let texts = outline.lines().filter_map(|line| line.split('"').nth(1));
+    texts.filter(|text| text.contains(|c: char| c.is_ascii_digit())).collect::<Vec<_>>().join(" ")
+}
+
+/// Makes a change to a document that has a tree, and says what is wrong when the updated tree is not the tree of a new document,
+/// or shows other numbers than `expected`.
+fn numbers_after<T: Updated>(html: &str, change: &dyn Fn(&Document), expected: &str) -> Result<(), String> {
+    let kept = standards_page(html);
+    let tree = T::attach(&kept);
+    change(&kept);
+    tree.update();
+    let new = standards_page(html);
+    change(&new);
+    let new = T::attach(&new);
+    let (updated, rebuilt) = (numbers(&tree.root()), numbers(&new.root()));
+    if rebuilt != expected {
+        return Err(format!("a new document shows {rebuilt:?}, not {expected:?}"));
+    }
+    if updated != rebuilt {
+        return Err(format!("the updated tree shows {updated:?}, a new document {rebuilt:?}"));
+    }
+    compare(&shown(&tree.root()), &shown(&new.root()), html)
+}
+
+/// A page, a change to it, and the numbers that show after the change.
+type NumbersCase<'a> = (&'a str, &'a str, &'a dyn Fn(&Document), &'a str);
+
+/// Checks every case with a composer and without one, and names all that fail. The elements of the classes count one step without
+/// showing the number (`i`), show the number without counting (`s`), or do both (`c`). `r` starts a reversed counter.
+#[track_caller]
+fn assert_numbers_follow(cases: &[NumbersCase]) {
+    let style = "<style>.r{counter-reset:reversed(n)} .c,.i{counter-increment:n -1} .c::before,.s::before{content:counter(n)}</style>";
+    let mut failed = Vec::new();
+    for (what, html, change, expected) in cases {
+        let html = format!("{style}{html}");
+        for (tree, result) in [("Composer", numbers_after::<Composer>(&html, change, expected)), ("RenderTree", numbers_after::<RenderTree>(&html, change, expected))] {
+            if let Err(message) = result {
+                failed.push(format!("{what}, {tree}: {message}"));
+            }
+        }
+    }
+    assert!(failed.is_empty(), "{} fail:\n{}", failed.len(), failed.join("\n"));
+}
+
+fn set_class(doc: &Document, selector: &str, class: &str) {
+    find(doc, selector).set_attribute("class", class).unwrap();
+}
+
+/// A new element with a class and a word in it.
+fn element(doc: &Document, tag: &str, class: &str) -> Node {
+    let element = doc.create_element(tag).unwrap();
+    element.set_attribute("class", class).unwrap();
+    element.append_child(&doc.create_text("w")).unwrap();
+    element
+}
+
+/// The start of a reversed counter is the number of steps in its scope, so an element that comes or goes at the end changes the
+/// numbers before it.
+#[test]
+fn reversed_counters_follow_their_scope() {
+    let three = "<div id=r class=r><p id=a class=c>a</p><p id=b class=c>b</p><p id=c class=c>c</p></div>";
+    assert_numbers_follow(&[
+        ("nothing", three, &|_| {}, "3 2 1"),
+        ("the last leaves", three, &|doc| remove(doc, "#c"), "2 1"),
+        ("one in the middle leaves", three, &|doc| remove(doc, "#b"), "2 1"),
+        ("the first leaves", three, &|doc| remove(doc, "#a"), "2 1"),
+        ("two leave", three, &|doc| ["#b", "#c"].iter().for_each(|id| remove(doc, id)), "1"),
+        ("the last is hidden", three, &|doc| set_style(doc, "#c", "display:none"), "2 1"),
+        ("one that shows nothing at the end", three, &|doc| insert(doc, "#r", None, &element(doc, "p", "i")), "4 3 2"),
+        ("one that shows nothing at the front", three, &|doc| insert(doc, "#r", Some("#a"), &element(doc, "p", "i")), "3 2 1"),
+        ("one that shows nothing in the middle", three, &|doc| insert(doc, "#r", Some("#b"), &element(doc, "p", "i")), "4 2 1"),
+        ("one at the end", three, &|doc| insert(doc, "#r", None, &element(doc, "p", "c")), "4 3 2 1"),
+        ("one at the front", three, &|doc| insert(doc, "#r", Some("#a"), &element(doc, "p", "c")), "4 3 2 1"),
+        ("one deep inside another", three, &|doc| insert(doc, "#b", None, &element(doc, "b", "i")), "4 3 1"),
+        ("one after the element of the counter", three, &|doc| insert(doc, "body", None, &element(doc, "p", "i")), "4 3 2"),
+        ("the last moves to the front", three, &|doc| insert(doc, "#r", Some("#a"), &find(doc, "#c")), "3 2 1"),
+        ("the last moves out of the scope", &format!("<section>{three}</section><div id=o></div>"), &|doc| insert(doc, "#o", None, &find(doc, "#c")), "2 1 -1"),
+        ("the last that shows nothing leaves", &three.replace("id=c class=c", "id=c class=i"), &|doc| remove(doc, "#c"), "2 1"),
+        ("one more step", three, &|doc| set_style(doc, "#c", "counter-increment:n -5"), "11 10 5"),
+        ("one that counts no more", three, &|doc| set_class(doc, "#c", ""), "2 1"),
+        ("one that begins to count", &three.replace("id=c class=c", "id=c"), &|doc| set_class(doc, "#c", "i"), "3 2"),
+        ("a counter-set", three, &|doc| set_style(doc, "#b", "counter-set:n 9"), "10 9 8"),
+    ]);
+}
+
+#[test]
+fn nested_reversed_counters_follow_their_own_scope() {
+    let nested = "<div id=r class=r><p class=c>a</p><section><div id=s class=r><p id=b class=c>b</p><p id=c class=c>c</p></div></section><p id=d class=c>d</p></div>";
+    assert_numbers_follow(&[
+        ("nothing", nested, &|_| {}, "2 2 1 1"),
+        ("one leaves the inner scope", nested, &|doc| remove(doc, "#c"), "2 1 1"),
+        ("one leaves the outer scope", nested, &|doc| remove(doc, "#d"), "1 2 1"),
+        ("one that shows nothing in the inner scope", nested, &|doc| insert(doc, "#s", None, &element(doc, "p", "i")), "2 3 2 1"),
+        ("one that shows nothing in the outer scope", nested, &|doc| insert(doc, "#r", None, &element(doc, "p", "i")), "3 2 1 2"),
+        ("the inner scope is gone", nested, &|doc| set_class(doc, "#s", ""), "4 3 2 1"),
+        ("the inner scope comes", &nested.replace("id=s class=r", "id=s"), &|doc| set_class(doc, "#s", "r"), "2 2 1 1"),
+        ("the inner scope leaves", nested, &|doc| remove(doc, "#s"), "2 1"),
+        ("the outer scope is gone", nested, &|doc| set_class(doc, "#r", ""), "-1 2 1 -2"),
+    ]);
+    let levels = "<style>.l::before{content:counters(n,'.')}</style><div id=r class=r><p class='i l'>a</p><section class='i l'><div id=s class=r><p class='i l'>b</p></div></section></div>";
+    assert_numbers_follow(&[
+        ("all levels", levels, &|_| {}, "2 1 1.1"),
+        ("all levels, the outer scope grows", levels, &|doc| insert(doc, "#r", None, &element(doc, "p", "i")), "3 2 2.1"),
+        ("all levels, the inner scope grows", levels, &|doc| insert(doc, "#s", None, &element(doc, "p", "i")), "2 1 1.2"),
+    ]);
+}
+
+#[test]
+fn reversed_counters_follow_counter_reset() {
+    let given = "<div id=r style='counter-reset:reversed(n) 10'><p id=a class=c>a</p><p id=b class=c>b</p><p id=c class=c>c</p></div>";
+    let calculated = "<div id=r class=r><p id=a class=c>a</p><p id=b class=c>b</p></div>";
+    // The number of the outer counter where the second inner one begins, and the numbers after both.
+    let two = "<style>.l::before{content:counters(n,'.')}</style><div class=r><section><p id=a>a</p><p class='r l'>b</p></section><p class=c>c</p><p class=i>d</p></div>";
+    assert_numbers_follow(&[
+        ("two counters beside each other", &two.replace("id=a", "class=r"), &|_| {}, "3.0 2"),
+        ("a counter begins beside another", two, &|doc| set_class(doc, "#a", "r"), "3.0 2"),
+    ]);
+    assert_numbers_follow(&[
+        // A counter with a start of its own does not depend on what follows.
+        ("a given start, the last leaves", given, &|doc| remove(doc, "#c"), "9 8"),
+        ("a given start, one at the end", given, &|doc| insert(doc, "#r", None, &element(doc, "p", "i")), "9 8 7"),
+        ("a given start, one at the front", given, &|doc| insert(doc, "#r", Some("#a"), &element(doc, "p", "i")), "8 7 6"),
+        ("the start is given", calculated, &|doc| set_style(doc, "#r", "counter-reset:reversed(n) 10"), "9 8"),
+        ("the start is given as 0", calculated, &|doc| set_style(doc, "#r", "counter-reset:reversed(n) 0"), "-1 -2"),
+        ("the start is not given any more", &calculated.replace("class=r", "style='counter-reset:reversed(n) 0'"), &|doc| set_style(doc, "#r", "counter-reset:reversed(n)"), "2 1"),
+        ("the counter is not reversed any more", calculated, &|doc| set_style(doc, "#r", "counter-reset:n"), "-1 -2"),
+        ("the counter becomes reversed", &calculated.replace("class=r", "style='counter-reset:n'"), &|doc| set_style(doc, "#r", "counter-reset:reversed(n)"), "2 1"),
+        ("the counter leaves", calculated, &|doc| set_class(doc, "#r", ""), "-1 -2"),
+        ("a second counter of the name beside it", calculated, &|doc| insert(doc, "body", None, &element(doc, "p", "r c")), "2 1 1"),
+        ("a step becomes a counter", calculated, &|doc| set_class(doc, "#a", "r"), "1"),
+        ("the first of two begins a counter", "<div class=s><p id=a class=c>a</p><p class=c>b</p></div>", &|doc| set_class(doc, "#a", "r"), "0 1"),
+        ("the counter begins around numbers that stay", "<div id=r><p class=c>a</p><p class=c>b</p></div>", &|doc| set_class(doc, "#r", "r"), "2 1"),
+        ("a counter begins beside another and takes the numbers in it", "<div class=r><p class=r>a</p><p id=b class=c>b</p><p class=c>c</p></div>", &|doc| set_class(doc, "#b", "r c"), "2 1"),
+        ("another counter only", calculated, &|doc| set_style(doc, "#b", "counter-increment:m"), "1 1"),
+    ]);
+}
+
+/// `list-item` counts without a word in the style sheet, and backwards in a reversed list.
+#[test]
+fn the_counters_of_lists_follow_their_items() {
+    let list = "<style>li::before{content:counter(list-item)}</style><ol id=l reversed><li id=a>a<li id=b>b<li id=c>c</ol>";
+    let forward = list.replace(" reversed", "");
+    let silent = "<style>.n::before{content:counter(list-item)}</style><ol id=l reversed><li id=a class=n>a<li id=b>b<li id=c>c</ol>";
+    let other = "<style>.o{counter-increment:m}</style>";
+    assert_numbers_follow(&[
+        ("nothing", list, &|_| {}, "3 2 1"),
+        ("the last leaves", list, &|doc| remove(doc, "#c"), "2 1"),
+        ("one at the front", list, &|doc| insert(doc, "#l", Some("#a"), &element(doc, "li", "")), "4 3 2 1"),
+        ("one that is no item counts at the end", list, &|doc| { let new = element(doc, "p", ""); new.set_attribute("style", "counter-increment:list-item -1").unwrap(); insert(doc, "#l", None, &new) }, "4 3 2"),
+        ("an item without a number leaves", silent, &|doc| remove(doc, "#c"), "2"),
+        ("an item without a number comes", silent, &|doc| insert(doc, "#l", None, &element(doc, "li", "")), "4"),
+        ("the list is not reversed any more", list, &|doc| find(doc, "#l").remove_attribute("reversed").unwrap(), "1 2 3"),
+        ("the list becomes reversed", &forward, &|doc| find(doc, "#l").set_attribute("reversed", "").unwrap(), "3 2 1"),
+        ("the list gets a start", list, &|doc| find(doc, "#l").set_attribute("start", "9").unwrap(), "9 8 7"),
+        ("an item gets a value", list, &|doc| find(doc, "#b").set_attribute("value", "9").unwrap(), "10 9 8"),
+        ("an item that counts something else counts it no more", &format!("{other}{}", list.replace("id=b", "id=b class=o")), &|doc| set_class(doc, "#b", ""), "3 2 1"),
+        ("an item that counts something else gets a step", &format!("{other}{}", list.replace("id=b", "id=b class=o")), &|doc| set_style(doc, "#b", "counter-increment:m list-item -4"), "6 2 1"),
+    ]);
+}
+
+/// An element that counts and shows no number changes the numbers after it, also when nothing with a number comes or goes.
+#[test]
+fn counters_follow_elements_without_a_number() {
+    let up = "<style>.c,.i{counter-increment:n!important}</style>";
+    let three = format!("{up}<div id=r><p id=a class=c>a</p><p id=b class=c>b</p><p id=c class=c>c</p></div>");
+    let inner = format!("{up}<div style='counter-reset:n'><section><div id=s style='counter-reset:n'><p class=i>a</p></div></section><p class=s>b</p></div>");
+    assert_numbers_follow(&[
+        ("at the front", &three, &|doc| insert(doc, "#r", Some("#a"), &element(doc, "p", "i")), "2 3 4"),
+        ("in the middle", &three, &|doc| insert(doc, "#r", Some("#b"), &element(doc, "p", "i")), "1 3 4"),
+        ("deep in the first", &three, &|doc| insert(doc, "#a", None, &element(doc, "b", "i")), "1 3 4"),
+        ("the scope around it is gone", &inner, &|doc| set_style(doc, "#s", ""), "1"),
+        ("the scope around it comes", &inner.replace("id=s style='counter-reset:n'", "id=s"), &|doc| set_style(doc, "#s", "counter-reset:n"), "0"),
+        ("an element that starts the counter again", &three, &|doc| { let new = element(doc, "p", ""); new.set_attribute("style", "counter-reset:n 5").unwrap(); insert(doc, "#r", Some("#b"), &new) }, "1 6 7"),
+        ("a list that resets another counter does not reset list-item", "<style>.v::before{content:counter(list-item)}</style><ol><li>a</li><ul id=u><p class=v>b</p></ul></ol>", &|doc| set_class(doc, "#u", "r"), "1"),
+    ]);
+}
+
+/// Style containment ends the scope of what counts inside.
+#[test]
+fn counters_follow_style_containment() {
+    let html = "<div class=r><p class=c>a</p><div id=k><p class=c>b</p></div><p class=c>c</p></div>";
+    let inside = "<style>.f{counter-reset:n} .l::before{content:counters(n,'.')}</style><div class=r><p class=i>a</p><div id=k class=r style='contain:style'><p id=a class=l>b</p></div></div>";
+    assert_numbers_follow(&[
+        ("it comes", html, &|doc| set_style(doc, "#k", "contain:style"), "2 -1 1"),
+        ("a step with it comes before a use", inside, &|doc| { let new = element(doc, "p", "i"); new.set_attribute("style", "contain:style").unwrap(); insert(doc, "#k", Some("#a"), &new) }, "1.0.-1"),
+        ("a counter begins before a use inside it", inside, &|doc| insert(doc, "#k", Some("#a"), &element(doc, "p", "f")), "1.0.0"),
+        ("an element begins a counter before a use inside it", &inside.replace("<p id=a", "<p id=b>b</p><p id=a"), &|doc| set_class(doc, "#b", "f"), "1.0.0"),
+        ("it goes", &html.replace("id=k", "id=k style='contain:style'"), &|doc| set_style(doc, "#k", ""), "3 2 1"),
+    ]);
+}
+
+/// The text of an element without a box of its own keeps the style it inherits when an element beside it changes. The composer
+/// does not do this yet (docs/STUBS.md, "stylecompose part 2").
+#[test]
+fn text_without_a_box_of_its_own_keeps_its_style() {
+    for style in ["", "li{color:green}"] {
+        for beside in ["<ol id=o>w</ol>", "<div id=o>w</div>"] {
+            let html = format!("<style>{style}</style><div>a<span>b{beside}<li id=l style='display:contents'>w</li></span></div>");
+            assert_text_keeps_its_style::<RenderTree>(&html, &|doc| set_style(doc, "#o", "display:contents"));
+            assert_text_keeps_its_style::<RenderTree>(&html, &|doc| remove(doc, "#o"));
+        }
+        let html = format!("<style>{style}</style><div>a<span>b<ol id=o>w</ol><li id=l>w</li></span></div>");
+        assert_text_keeps_its_style::<RenderTree>(&html, &|doc| set_style(doc, "#l", "display:contents"));
+    }
+}
+
+#[track_caller]
+fn assert_text_keeps_its_style<T: Updated>(html: &str, change: &dyn Fn(&Document)) {
+    if let Err(message) = numbers_after::<T>(html, change, "") {
+        panic!("{message}");
+    }
+}
+
 /// A small random number generator (xorshift), so that a failing seed fails again.
 #[derive(Clone)]
 struct Random(u64);
@@ -735,12 +951,12 @@ fn random_changes<T: Updated>(html: &str, root: &str, seed: u64, steps: usize, c
 
 /// Random changes for each seed, which must all end in the tree a new document gets. With the seeds of `ends`, nodes are inserted
 /// first and last in others; with those of `anywhere`, also between them.
-fn assert_no_seed_differs<T: Updated>(ends: Range<u64>, anywhere: Range<u64>, steps: usize, choices: &Choices) {
+fn assert_no_seed_differs<T: Updated>(html: &str, ends: Range<u64>, anywhere: Range<u64>, steps: usize, choices: &Choices) {
     let mut differ = Vec::new();
     for (seeds, anywhere) in [(ends, false), (anywhere, true)] {
         let choices = Choices { anywhere, ..choices.clone() };
         for seed in seeds {
-            if let Err(series) = random_changes::<T>(FUZZ_PAGE, "#root", seed, steps, &choices) {
+            if let Err(series) = random_changes::<T>(html, "#root", seed, steps, &choices) {
                 differ.push((seed, series, choices.clone()));
             }
         }
@@ -748,7 +964,7 @@ fn assert_no_seed_differs<T: Updated>(ends: Range<u64>, anywhere: Range<u64>, st
     let seeds: Vec<u64> = differ.iter().map(|(seed, ..)| *seed).collect();
     // Making a series shorter takes a while.
     let messages = differ.into_iter().take(12).map(|(seed, series, choices)| {
-        format!("seed {seed}, made shorter:\n{}", shortened::<T>(FUZZ_PAGE, "#root", series, &choices))
+        format!("seed {seed}, made shorter:\n{}", shortened::<T>(html, "#root", series, &choices))
     });
     assert!(seeds.is_empty(), "{} seeds differ: {seeds:?}\n\n{}", seeds.len(), messages.collect::<Vec<_>>().join("\n\n"));
 }
@@ -756,6 +972,12 @@ fn assert_no_seed_differs<T: Updated>(ends: Range<u64>, anywhere: Range<u64>, st
 const FUZZ_PAGE: &str = "<!DOCTYPE html><style>.b::before{content:'x'} .a::after{content:'z'} .l::first-letter{color:red} \
      .c{counter-increment:n} .c::before{content:counter(n)} .q::before{content:open-quote} \
      .m::before{content:'y';display:block}</style><body><div id=root>a<span>b</span> <div>c</div></div>";
+
+/// The page above, with counters in place of the rest: a reversed one, one with a given start, one that is not reversed, and elements
+/// that count and show in every combination.
+const COUNTER_PAGE: &str = "<!DOCTYPE html><style>.b::before{content:'x'} .r{counter-reset:reversed(n)} .g{counter-reset:reversed(n) 7} .f{counter-reset:n} \
+     .c,.i{counter-increment:n -1} .j{counter-increment:n -3} .t{counter-set:n 4} .c::before,.s::before{content:counter(n)} \
+     .v::before{content:counters(n,'.') ' ' counter(list-item)}</style><body><div id=root class=r>a<span class=c>b</span> <div class=c>c</div></div>";
 
 /// What [`shown`] writes for the content of `<body>`, one renderer on each line.
 fn shown_body(html: &str) -> Vec<String> {
@@ -830,7 +1052,7 @@ fn blocks_and_inlines() -> Choices<'static> {
 #[test]
 fn random_changes_to_blocks_and_inlines() {
     let choices = blocks_and_inlines();
-    assert_no_seed_differs::<Composer>(1..100, 3000..3400, 40, &choices);
+    assert_no_seed_differs::<Composer>(FUZZ_PAGE, 1..100, 3000..3400, 40, &choices);
 }
 
 /// Everything with its own rules for boxes, except `::first-letter`, which is below.
@@ -849,20 +1071,38 @@ fn special_boxes<'a>(classes: &'a [&'a str]) -> Choices<'a> {
 #[test]
 fn random_changes_to_tables_lists_columns_and_controls() {
     let choices = special_boxes(&["", "b", "a", "c", "q", "m"]);
-    assert_no_seed_differs::<Composer>(1000..1100, 4000..4400, 40, &choices);
+    assert_no_seed_differs::<Composer>(FUZZ_PAGE, 1000..1100, 4000..4400, 40, &choices);
 }
 
 #[test]
 fn random_changes_with_first_letters() {
     let choices = special_boxes(&["", "b", "a", "l", "c", "q", "m"]);
-    assert_no_seed_differs::<Composer>(2000..2100, 6000..6400, 40, &choices);
+    assert_no_seed_differs::<Composer>(FUZZ_PAGE, 2000..2100, 6000..6400, 40, &choices);
 }
 
 /// `RenderTree::update` has no composer, and compares the whole document with its tree instead.
 #[test]
 fn random_changes_without_a_composer() {
-    assert_no_seed_differs::<RenderTree>(0..0, 7000..7100, 40, &blocks_and_inlines());
-    assert_no_seed_differs::<RenderTree>(0..0, 8000..8100, 40, &special_boxes(&["", "b", "a", "l", "c", "q", "m"]));
+    assert_no_seed_differs::<RenderTree>(FUZZ_PAGE, 0..0, 7000..7100, 40, &blocks_and_inlines());
+    assert_no_seed_differs::<RenderTree>(FUZZ_PAGE, 0..0, 8000..8100, 40, &special_boxes(&["", "b", "a", "l", "c", "q", "m"]));
+}
+
+#[test]
+fn random_changes_with_reversed_counters() {
+    let choices = Choices {
+        styles: &["", "display:block", "display:inline", "display:none", "display:contents", "display:list-item", "float:left", "contain:style", "counter-increment:list-item -2"],
+        classes: &["", "b", "r", "r", "g", "f", "c", "c", "i", "i", "j", "t", "s", "v", "r c", "r v"],
+        tags: &["div", "span", "p", "li", "ol", "ul"],
+        ..Default::default()
+    };
+    assert_no_seed_differs::<RenderTree>(COUNTER_PAGE, 9100..9150, 10400..10500, 40, &choices);
+    // With `display: contents` the composer can lose the style of a text, which has nothing to do with counters (docs/STUBS.md,
+    // "stylecompose part 2").
+    let choices = Choices {
+        styles: &["", "display:block", "display:inline", "display:none", "display:list-item", "float:left", "contain:style", "counter-increment:list-item -2"],
+        ..choices
+    };
+    assert_no_seed_differs::<Composer>(COUNTER_PAGE, 9000..9100, 10000..10400, 40, &choices);
 }
 
 /// WebKit's own render tree test pages, which the engine job compares with WebKit's expected results. Here they are input:

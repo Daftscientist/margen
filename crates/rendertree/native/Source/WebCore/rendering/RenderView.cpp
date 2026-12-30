@@ -1040,6 +1040,7 @@ void RenderView::addCounterNeedingUpdate(RenderCounter& renderer)
 
 SingleThreadWeakHashSet<RenderCounter> RenderView::takeCountersNeedingUpdate()
 {
+    RenderCounter::updateCounterNodes(*this);
     return std::exchange(m_countersNeedingUpdate, { });
 }
 

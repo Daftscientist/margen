@@ -115,7 +115,7 @@ void CounterNode::setCalculatedStart(int start, unsigned generation)
     m_value = newValue;
 
     resetRenderers();
-    RenderCounter::enclosingCounterChanged(owner());
+    RenderCounter::nodeValueChanged(*this);
     if (RefPtr firstChild = m_firstChild.get())
         firstChild->recount();
 }
@@ -237,7 +237,7 @@ void CounterNode::resetThisAndDescendantsRenderers()
     RefPtr node = this;
     do {
         node->resetRenderers();
-        RenderCounter::enclosingCounterChanged(node->owner());
+        RenderCounter::nodeValueChanged(*node);
         node = node->nextInPreOrder(this);
     } while (node);
 }
@@ -337,7 +337,7 @@ void CounterNode::insertAfter(CounterNode& newChild, CounterNode* beforeChild, c
     newChild.m_lastChild = nullptr;
     newChild.m_countInParent = newChild.computeCountInParent();
     newChild.resetRenderers();
-    RenderCounter::enclosingCounterChanged(newChild.owner());
+    RenderCounter::nodeValueChanged(newChild);
     first->recount();
 }
 

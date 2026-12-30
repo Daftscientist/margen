@@ -722,6 +722,8 @@ void RenderElement::initializeStyle()
 
     if (auto styleable = StyleableRenderAdapter::fromRenderer(*this))
         setCapturedInViewTransition(styleable->capturedInViewTransition());
+
+    RenderCounter::rendererCreated(*this);
 }
 
 #if !LOG_DISABLED
@@ -1255,12 +1257,18 @@ void RenderElement::styleDidChange(Style::Difference diff, const Style::Computed
         return;
 
     // When style containment changes, quote depth scoping boundaries change,
-    // so all quotes need to be recalculated.
-    if (oldStyle && oldStyle->usedContain().contains(Style::ContainValue::Style) != m_style.usedContain().contains(Style::ContainValue::Style))
+    // so all quotes need to be recalculated. So do the scopes of counters.
+    if (oldStyle && oldStyle->usedContain().contains(Style::ContainValue::Style) != m_style.usedContain().contains(Style::ContainValue::Style)) {
         view().setHasQuotesNeedingUpdate(true);
+        RenderCounter::styleContainmentChanged(*this);
+    }
 
-    if (diff == Style::DifferenceResult::Layout || diff == Style::DifferenceResult::Overflow) {
+    // The difference of the styles does not say that a counter is reversed now, or is not any more: the directives are the same.
+    bool changesLayout = diff == Style::DifferenceResult::Layout || diff == Style::DifferenceResult::Overflow;
+    if (changesLayout || (oldStyle && oldStyle->counterReset() != m_style.counterReset()))
         RenderCounter::rendererStyleChanged(*this, oldStyle, m_style);
+
+    if (changesLayout) {
 
         // If the object already needs layout, then setNeedsLayout won't do
         // any work. But if the containing block has changed, then we may need
@@ -1440,8 +1448,7 @@ void RenderElement::willBeDestroyed()
 
     unregisterForVisibleInViewportCallback();
 
-    if (hasCounterNodeMap())
-        RenderCounter::destroyCounterNodes(*this);
+    RenderCounter::rendererWillBeDestroyed(*this);
 
     RenderObject::willBeDestroyed();
 

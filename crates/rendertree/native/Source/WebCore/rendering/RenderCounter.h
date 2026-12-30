@@ -30,6 +30,7 @@ namespace WebCore {
 class CSSRegisteredCounterStyle;
 class CounterNode;
 class RenderListItem;
+class RenderView;
 
 class RenderCounter final : public RenderText {
     WTF_MAKE_TZONE_ALLOCATED(RenderCounter);
@@ -45,9 +46,26 @@ public:
     // The value of the list-item counter on a list item, which is the number its marker shows.
     static int valueOfListItemCounter(RenderListItem&);
     // Something that can change what a counter's scope holds happened: a renderer was added, removed or restyled.
-    // A reversed counter that has to calculate its start (counter-reset: reversed(name)) does so again when it is next used.
+    // A reversed counter that has to calculate its start (counter-reset: reversed(name)) does so again in the next update, or
+    // when it is next used.
     static void noteScopeChanged();
     static unsigned scopeGeneration();
+
+    // A renderer that may count is new. Its node is made in the next update, when it is in its place in the tree.
+    static void rendererCreated(RenderElement&);
+    static void rendererWillBeDestroyed(RenderElement&);
+    // An element begins or ends to have style containment, where the scopes of counters end.
+    static void styleContainmentChanged(RenderElement&);
+
+    // Brings the counter nodes of a tree up to date with its renderers, and the starts of reversed counters with their scopes.
+    // The counters that show another number then need an update. Without changes, and without counters, it does nothing.
+    static void updateCounterNodes(RenderView&);
+
+    // Gives the counters that need it their new text, outside of an update of the tree.
+    static void updateCountersNeedingUpdate(RenderView&);
+
+    // The value of a node changed: tells whoever shows it and does not use the node itself.
+    static void nodeValueChanged(CounterNode&);
 
     // The value of a counter on an element with style containment changed, or the counter went away. The counters used inside
     // the element can show that value, so they are updated.

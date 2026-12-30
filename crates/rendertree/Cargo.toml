@@ -34,7 +34,8 @@ resload = { path = "../support/resload", default-features = false }
 [dev-dependencies]
 # The tests parse HTML documents into the DOM.
 markdom = { path = "../markdom" }
-# The tests of scrolling (tests/scrolling.rs), and no others: how far a box scrolls follows from its layout.
+# The tests of scrolling (tests/scrolling.rs) and of list markers (tests/list_markers.rs), and no others: how far a box scrolls
+# follows from its layout, and a marker gets its text in layout.
 boxlayout = { path = "../boxlayout" }
 # The font backend that layout measures lines of text with.
 textshape = { path = "../support/textshape" }

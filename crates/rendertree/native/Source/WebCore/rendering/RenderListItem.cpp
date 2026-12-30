@@ -205,6 +205,10 @@ void RenderListItem::updateItemValuesForOrderedList(const HTMLOListElement& list
         RenderCounter::destroyCounterNode(*listRenderer, "list-item"_s);
     for (auto* listItem = firstListItem(list); listItem; listItem = nextListItem(list, *listItem))
         listItem->updateValue();
+
+    // The attributes change no style, so there may be no update of the tree that would find out.
+    if (CheckedPtr listRenderer = list.renderer(); listRenderer && !listRenderer->renderTreeBeingDestroyed())
+        RenderCounter::updateCountersNeedingUpdate(listRenderer->view());
 }
 
 unsigned RenderListItem::itemCountForOrderedList(const HTMLOListElement& list)

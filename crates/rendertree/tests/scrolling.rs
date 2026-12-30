@@ -1,8 +1,8 @@
 //! Scrolling the boxes of a document without a page. There is no mouse, no frame around the document and nobody who moves an animation on,
 //! so whatever a page would be told about a scroll goes nowhere, and the box still scrolls.
 //!
-//! How far a box scrolls follows from its layout, so the trees here are laid out by `boxlayout`, the crate above. It is the only test
-//! program of this crate that names it: the others link without a layout engine.
+//! How far a box scrolls follows from its layout, so the trees here are laid out by `boxlayout`, the crate above. Only this
+//! test program and `list_markers.rs` name it: the others link without a layout engine.
 
 use animtimeline::{ScrollAxis, Timeline, TimelineTime};
 use boxlayout::web::cssom_view::{BoolOrScrollIntoViewOptions, ElementCssomView, ScrollBehavior, ScrollToOptions};

@@ -109,17 +109,13 @@ static void updateMarkersAndFirstLettersAround(Node& node, RenderTreeBuilder& bu
 }
 
 // What the renderer counted is gone, so the counters after it have other numbers, and the quotes other marks. No element gets a
-// new style for that, so no style update would find out. The value of a counter can depend on one that is updated after it, hence
-// twice.
+// new style for that, so no style update would find out.
 static void updateQuotesAndCounters(RenderView& view, RenderTreeBuilder& builder)
 {
     if (view.renderTreeBeingDestroyed())
         return;
     RenderTreeBuilderGeneratedContent::updateQuotes(view, builder);
-    for (unsigned pass = 0; pass < 2; ++pass) {
-        for (auto& counter : view.takeCountersNeedingUpdate())
-            counter.updateCounter();
-    }
+    RenderCounter::updateCountersNeedingUpdate(view);
 }
 
 void RenderTreeTeardown::tearDownRenderers(Element& root, TeardownType teardownType)
