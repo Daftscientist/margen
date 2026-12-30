@@ -5,7 +5,7 @@ use boxlayout::TreeLayout;
 use margen::cssom::HtmlElementCssom;
 use margen::cssom_view::{ElementCssomView, HtmlElementCssomView};
 use margen::dom::{Document, Element};
-use margen::html::{ElementHtml, HtmlElement, HtmlImageElement, HtmlInputElement};
+use margen::html::{ElementHtml, HtmlElement, HtmlImageElement, HtmlInputElement, HtmlOptionElement, HtmlSelectElement};
 use margen::web_animations::DocumentWebAnimations;
 use margen::{Engine, Window, WindowInit};
 
@@ -115,6 +115,26 @@ fn after_any_change_a_window_answers_what_a_new_window_would() {
         CHANGES[..=index].iter().for_each(|(_, change)| change(&changed.document()));
         assert_eq!(geometry(&kept.document()), geometry(&changed.document()), "after the change of {name}");
     }
+}
+
+/// Styles are shared by elements that match the same declarations. `lh` in one is not the same length when the line height
+/// comes from the parent and the parents differ.
+#[test]
+fn lh_is_the_line_height_of_each_parent() {
+    let html = "<!doctype html><style>p { margin: 0 0 1lh; height: 1lh; width: calc(2lh + 1px) }</style>\
+        <div id=a style='line-height: 50px'><p></p></div><div id=b style='line-height: 100px'><p></p></div>\
+        <div id=c style='line-height: 1.5; font-size: 20px'><p></p></div><div id=d style='line-height: 3; font-size: 20px'><p></p></div>";
+    let sizes = |document: &Document| {
+        ["a", "b", "c", "d"].map(|id| {
+            let rect = element(document, &format!("#{id} p")).get_bounding_client_rect().unwrap();
+            (rect.width(), rect.height(), element(document, &format!("#{id}")).get_bounding_client_rect().unwrap().y())
+        })
+    };
+    let page = window(html, LAYOUT);
+    let document = page.document();
+    assert_eq!(sizes(&document), [(101.0, 50.0, 8.0), (201.0, 100.0, 108.0), (61.0, 30.0, 308.0), (121.0, 60.0, 368.0)]);
+    html_element(&document, "#a").style().set_property("line-height", "70px", None).unwrap();
+    assert_eq!(sizes(&document), [(141.0, 70.0, 8.0), (201.0, 100.0, 148.0), (61.0, 30.0, 348.0), (121.0, 60.0, 408.0)]);
 }
 
 /// The width of a container that follows from its content is found before a percentage of it means anything. Whether the
@@ -251,6 +271,32 @@ const FAR_CHANGES: &[(&str, &str, fn(&Document))] = &[
             doc.document_element().unwrap().set_attribute("data-theme", "dark").unwrap();
             element(doc, "#t").set_inner_html("<section><p><select><option>a</option></select></p></section>").unwrap();
         }),
+    ("an @layer statement in a sheet that was empty",
+        "<style id=order></style><style>@layer a { #t { width: 10px } } @layer b { #t { width: 20px } }</style><div id=t></div>",
+        |doc| element(doc, "#order").set_text_content(Some("@layer b, a;")).unwrap()),
+    ("a custom property that a child inherits explicitly",
+        "<style>@property --l { syntax: '<length>'; inherits: false; initial-value: 5px } #t { --l: inherit; width: var(--l) }</style>\
+         <div id=p style='--l: 10px'><div id=t></div></div>",
+        |doc| element(doc, "#p").set_attribute("style", "--l: 40px").unwrap()),
+    ("an attribute that attr() reads, after a sheet is added",
+        "<style>#t { width: attr(data-w type(<length>)) }</style><div id=t data-w=10px></div>",
+        |doc| {
+            let sheet = doc.create_element("style", None).unwrap();
+            sheet.set_text_content(Some("#u { color: red }")).unwrap();
+            element(doc, "head").append_child(&sheet).unwrap();
+            html_element(doc, "body").offset_width().unwrap();
+            element(doc, "#t").set_attribute("data-w", "30px").unwrap();
+        }),
+    ("hyphenate-limit-lines",
+        "<html lang=en><style>#t { font: 32px/1 monospace; width: 6ch; hyphens: auto; hyphenate-limit-lines: 0 }</style><div id=t>implementation</div>",
+        |doc| element(doc, "#t").set_attribute("style", "hyphenate-limit-lines: no-limit").unwrap()),
+    ("the root of an @scope rule that is empty no more",
+        "<style>@scope (.a:empty) { :scope { width: 10px } } @scope (#b) to (.end:empty) { i { color: red } }</style>\
+         <div class=a id=a></div><div id=b><p class=end></p><i>x</i></div>",
+        |doc| element(doc, "#a").set_inner_html("<b></b>").unwrap()),
+    ("the colour scheme of the page",
+        "<body style='color: CanvasText'>",
+        |doc| element(doc, "head").set_inner_html("<meta name=color-scheme content=dark>").unwrap()),
 ];
 
 /// The geometry of every element, and the computed properties that the pages above change.
@@ -264,6 +310,19 @@ fn answers(window: &Window) -> String {
         text += &format!("{index}: color {}, width {}\n", value("color"), value("width"));
     }
     text
+}
+
+#[test]
+fn siblings_in_a_shadow_tree_do_not_share_their_index() {
+    let page = "<!doctype html><div id=h><template shadowrootmode=open><style>* { order: sibling-index() }</style>\
+        <section><div>a</div><div>b</div><div>c</div></section></template></div>";
+    let window = window(page, LAYOUT);
+    let divs = element(&window.document(), "#h").shadow_root().unwrap().query_selector_all("div").unwrap();
+    let order = |index| {
+        let div = Element::downcast(&divs.item(index).unwrap().unwrap()).unwrap();
+        window.get_computed_style(&div, None).unwrap().get_property_value("order").unwrap()
+    };
+    assert_eq!([order(0), order(1), order(2)], ["1", "2", "3"]);
 }
 
 #[test]
@@ -282,6 +341,32 @@ fn a_change_reaches_what_is_far_from_it() {
         assert_ne!(before, expected, "{name}: the change does nothing");
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
+#[test]
+fn a_container_query_sees_the_fraction_of_a_size() {
+    let page = "<!doctype html><style>#c { container-type: size; width: 100.5px; height: 50.5px } @container (width > 100px) and (height = 50.5px) \
+        { p { order: 1 } }</style><div id=c><p></p></div><div id=c style='zoom: 2'><p></p></div>";
+    let window = window(page, LAYOUT);
+    let all = window.document().query_selector_all("p").unwrap();
+    for index in 0..2 {
+        let p = Element::downcast(&all.item(index).unwrap().unwrap()).unwrap();
+        assert_eq!(window.get_computed_style(&p, None).unwrap().get_property_value("order").unwrap(), "1", "{index}");
+    }
+}
+
+#[test]
+fn a_select_goes_back_to_its_first_option() {
+    for style in ["", "<style>select, select::picker(select) { appearance: base-select }</style>"] {
+        let page = format!("<!doctype html>{style}<select><option disabled>none<optgroup><option>a<option>b</optgroup></select>");
+        let window = window(&page, LAYOUT);
+        let select = HtmlSelectElement::downcast(&element(&window.document(), "select")).unwrap();
+        html_element(&window.document(), "select").offset_width().unwrap();
+        select.set_value("b").unwrap();
+        let options = window.document().query_selector_all("option").unwrap();
+        HtmlOptionElement::downcast(&options.item(2).unwrap().unwrap()).unwrap().set_selected(false).unwrap();
+        assert_eq!(select.value(), "a", "{style}");
+    }
 }
 
 #[test]

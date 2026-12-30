@@ -19845,7 +19845,7 @@ css/css-overflow/line-clamp/block-ellipsis-017.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-018.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-019.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-020.html	PASS
-css/css-overflow/line-clamp/block-ellipsis-021.html	FAIL
+css/css-overflow/line-clamp/block-ellipsis-021.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-022.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-023.html	PASS
 css/css-overflow/line-clamp/block-ellipsis-024.html	PASS
@@ -20019,7 +20019,7 @@ css/css-overflow/line-clamp/line-clamp-form-button-003.tentative.html	PASS
 css/css-overflow/line-clamp/line-clamp-form-button-004.tentative.html	PASS
 css/css-overflow/line-clamp/line-clamp-form-fieldset-001.tentative.html	PASS
 css/css-overflow/line-clamp/line-clamp-form-fieldset-002.tentative.html	PASS
-css/css-overflow/line-clamp/line-clamp-form-fieldset-003.tentative.html	FAIL
+css/css-overflow/line-clamp/line-clamp-form-fieldset-003.tentative.html	PASS
 css/css-overflow/line-clamp/line-clamp-form-fieldset-004.tentative.html	FAIL
 css/css-overflow/line-clamp/line-clamp-form-input-001.tentative.html	PASS
 css/css-overflow/line-clamp/line-clamp-form-input-002.tentative.html	PASS

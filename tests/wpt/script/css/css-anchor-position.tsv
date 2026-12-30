@@ -1,110 +1,60 @@
 # Expected results of the script tests in css/css-anchor-position/ (scripts/verify/wpt_script_baseline.py has the format).
-anchor-animation-dynamic-default.html	0/1	N058
-anchor-animation-dynamic-name.html	0/1	EnfY
+anchor-animation-dynamic-default.html	1/1	N058
+anchor-animation-dynamic-name.html	1/1	EnfY
 anchor-animation-iacvt.html	1/1	rs4S
-anchor-animation.html	0/1	EG0k
+anchor-animation.html	1/1	EG0k
 anchor-center-001.html	4/4	NH-lkEHTn4D7uhvB
-anchor-center-003.html	0/1	jw5c
-anchor-center-004.html	0/2	-FuYjw5c
-anchor-center-fallback-transition-behavior.html	0/1	YDzw
-anchor-center-htb-htb.html	3/10	WLR1edOvunjr
-	F	.target 1
-	F	.target 2
-	F	.target 3
-	F	.target 4
-	F	.target 5
-	F	.target 6
-	F	.target 7
-anchor-center-htb-vrl.html	0/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
-anchor-center-offset-change.html	0/2	4INCwnyx
-anchor-center-vrl-htb.html	3/10	WLR1edOvunjr
-	F	.target 1
-	F	.target 2
-	F	.target 3
-	F	.target 4
-	F	.target 5
-	F	.target 6
-	F	.target 7
-anchor-center-vrl-vrl.html	0/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
-anchor-fallback-invalidation.html	0/1	BgVC
+anchor-center-003.html	1/1	jw5c
+anchor-center-004.html	2/2	-FuYjw5c
+anchor-center-fallback-transition-behavior.html	1/1	YDzw
+anchor-center-htb-htb.html	10/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
+anchor-center-htb-vrl.html	10/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
+anchor-center-offset-change.html	2/2	4INCwnyx
+anchor-center-vrl-htb.html	10/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
+anchor-center-vrl-vrl.html	10/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
+anchor-fallback-invalidation.html	1/1	BgVC
 anchor-fallback-scroll-axis.html	0/1	GzW_
-anchor-function-chain.html	0/5	-FuY7oOaWjXfh6b8jw5c
-anchor-function-pseudo-element-basic.html	0/2	JZhCv-zm
-anchor-function-pseudo-element-implicit-anchor.html	0/2	HHJpv-zm
+anchor-function-chain.html	5/5	-FuY7oOaWjXfh6b8jw5c
+anchor-function-pseudo-element-basic.html	2/2	JZhCv-zm
+anchor-function-pseudo-element-implicit-anchor.html	2/2	HHJpv-zm
 anchor-function-zero-fallback.html	6/6	3JXYCyN0LBZ1OpaCjQiek8UW
-anchor-getComputedStyle-001.html	0/3	4M5hnbGOz-oc
-anchor-getComputedStyle-002.html	0/2	PhKjuM3R
-anchor-getComputedStyle-003.html	0/2	E-wUWWvb
-anchor-getComputedStyle-004.html	1/2	br4B
-	F	'auto' inset properties … non-initial~JrW-
-anchor-ident-function.html	0/13	Cu8KE32OELGCMWP3OnYHQnqKTEbwTGDhXOlFdPgJr_5VwaCHy-V5
-anchor-in-anchor-positioned.html	0/2	-FuYjw5c
-anchor-in-popover.html	0/2	-FuYjw5c
-anchor-in-scroller-with-left-side-scrollbar.html	0/4	13xfV-LHuku1z8KG
-anchor-inherited.html	0/1	c7Ko
-anchor-inline-box-vrl.html	0/5	-FuY7oOaWjXfh6b8jw5c
-anchor-inside-outside.html	0/16	-FuY7oOa9CajK3shOi5PTigJWLR1WjXfc9bNcxnredOvh6b8jw5co_RKunjrvr4X
-anchor-invalid-fallback.html	35/39	-ydt2WK03u6t4jxd5aTd5g2a5gUS6eKFCOfMD5FMDXVvGJZaKnGdM5NYPYpeR6kuRncuX_KWYl6eaU1ibISXeCkZg83TgL_Tgv11nYCjo2X5p7XIqA9FsPnVuKSNvBXXvd84xrcdzLDH
-	F	Element can be anchor positioned
-	F	Element can use <length>…h percentage~lhg6
-	F	Element can use <length>…h percentage~tTqa
-	F	Flip to invalid anchor()
-anchor-name-001.html	0/3	-FuYWjXfjw5c
-anchor-name-002.html	2/6	-FuYjw5c
-	F	.target 3
-	F	.target 4
-	F	.target 5
-	F	.target 6
-anchor-name-003.html	4/39	85EZWjXfryURunjr
-	F	.target 1
-	F	.target 11
-	F	.target 12
-	F	.target 13
-	F	.target 14
-	F	.target 15
-	F	.target 16
-	F	.target 18
-	F	.target 19
-	F	.target 2
-	F	.target 20
-	F	.target 21
-	F	.target 22
-	F	.target 23
-	F	.target 24
-	F	.target 25
-	F	.target 26
-	F	.target 27
-	F	.target 28
-	F	.target 29
-	F	.target 30
-	F	.target 31
-	F	.target 33
-	F	.target 34
-	F	.target 35
-	F	.target 36
-	F	.target 37
-	F	.target 38
-	F	.target 39
-	F	.target 4
-	F	.target 5
-	F	.target 6
-	F	.target 7
-	F	.target 8
-	F	.target 9
-anchor-name-004.html	1/3	WjXf
+anchor-getComputedStyle-001.html	3/3	4M5hnbGOz-oc
+anchor-getComputedStyle-002.html	2/2	PhKjuM3R
+anchor-getComputedStyle-003.html	2/2	E-wUWWvb
+anchor-getComputedStyle-004.html	2/2	JrW-br4B
+anchor-ident-function.html	6/13	Cu8KQnqKTGDhr_5VwaCHy-V5
+	F	Property anchor-name val…em - 1px)))'~E32O
+	F	Property anchor-name val…em - 1px)))'~ELGC
+	F	Property anchor-name val…em - 1px)))'~XOlF
+	F	Property anchor-scope va…em - 1px)))'~MWP3
+	F	Property anchor-scope va…em - 1px)))'~OnYH
+	F	Property anchor-scope va…em - 1px)))'~dPgJ
+	F	Property position-anchor…em - 1px)))'~TEbw
+anchor-in-anchor-positioned.html	2/2	-FuYjw5c
+anchor-in-popover.html	2/2	-FuYjw5c
+anchor-in-scroller-with-left-side-scrollbar.html	4/4	13xfV-LHuku1z8KG
+anchor-inherited.html	1/1	c7Ko
+anchor-inline-box-vrl.html	2/5	WjXfh6b8
 	F	.target 1
 	F	.target 2
-anchor-name-008.html	0/1	jw5c
+	F	.target 4
+anchor-inside-outside.html	16/16	-FuY7oOa9CajK3shOi5PTigJWLR1WjXfc9bNcxnredOvh6b8jw5co_RKunjrvr4X
+anchor-invalid-fallback.html	39/39	-ydt2WK03u6t4jxd5aTd5g2a5gUS6eKFAvMeBt6jCOfMD5FMDXVvGJZaKnGdM5NYPYpeR6kuRncuX_KWYl6eaU1ibISXeCkZg83TgL_Tgv11lhg6nYCjo2X5p7XIqA9FsPnVtTqauKSNvBXXvd84xrcdzLDH
+anchor-name-001.html	3/3	-FuYWjXfjw5c
+anchor-name-002.html	6/6	-FuY7oOaOi5PWjXfh6b8jw5c
+anchor-name-003.html	39/39	-FuY0Be14IW27oOa85EZ9CajDZBHEWWeK3shOi5PStFrTAcNTigJUk8DWLR1WjXfXWlhbSv9bnGWc9bNcxnrdAaeedOvgaCHh6b8jw5ckiX7lWsAmOhUm_g4o_RKpFaGryURtO99u2iAu8xKuaOzunjrvr4X
+anchor-name-004.html	3/3	-FuYWjXfjw5c
+anchor-name-008.html	1/1	jw5c
 anchor-name-basics.html	54/54	-Nuf-X-1-btw0JfQ0Umg0etP1fy91hZN2AY42Vo63jFA4Gfb7kco9lWKBJpyDq8THHDgHzvjI2epJBvjNgc1OeT5OqH8RTvfTptqUk3zWhyuY1Y8YJefYV2Ia3TjaIC3cYSleoP0hDb8hahKjUAhj_xCjvTckgynm3WVmQeOmtHypBapsRKWsst3t3J9uho6uu64vzgSwbAvxccTxuHuyqSz
-anchor-name-cross-shadow.html	0/2	08GrsiDv
-anchor-name-in-shadow-002.html	0/1	NQ4f
-anchor-name-in-shadow.html	0/2	BUA_WphX
-anchor-name-inline-001.html	0/7	-FuY7oOaOi5PWjXfh6b8jw5cvr4X
-anchor-name-multicol-001.html	0/1	jw5c
-anchor-name-multicol-002.html	0/1	jw5c
-anchor-name-mutation.html	0/15	8DH19f4KG3TKIZTyKaNHPKpcSTmmWkhTcXyTeIaOebarnvxQs2uuvypmzNaa
+anchor-name-cross-shadow.html	2/2	08GrsiDv
+anchor-name-in-shadow-002.html	1/1	NQ4f
+anchor-name-in-shadow.html	2/2	BUA_WphX
+anchor-name-inline-001.html	7/7	-FuY7oOaOi5PWjXfh6b8jw5cvr4X
+anchor-name-multicol-001.html	1/1	jw5c
+anchor-name-multicol-002.html	1/1	jw5c
+anchor-name-mutation.html	15/15	8DH19f4KG3TKIZTyKaNHPKpcSTmmWkhTcXyTeIaOebarnvxQs2uuvypmzNaa
 anchor-name-shadow-higher-tree.html	0/1	jNCv
-anchor-name-shadow-lower-tree.html	0/1	WwZ9
+anchor-name-shadow-lower-tree.html	1/1	WwZ9
 anchor-parse-invalid.html	25/25	0et43VSE3XGf3oct7Umc8m_2BiPcBzq8D9gtDpYbFDRJFiSTNapPP4wgPOAOURxmX3ZdlJNktHPhuGZXvThjwjsxxJKyyDIdyo4x
 anchor-parse-valid.html	2359/2359	
 	+	--jp3W43b23g-3pp4WI7I77nP8dx8j88jP9EwB21BnIHiyJaZKZgMNAPZyQUHRrKTdaUKcVUpWZvZ38_ccalvau8cEidgmebogHMil4l3Ll6kpMtqA9qOLqhzr2usdMwvw
@@ -171,34 +121,27 @@ anchor-parse-valid.html	2359/2359
 	+	x-rm17F4op6Ub7x48Z0CpoCt3F68IMYJhRJl3OPPR2xWKVXxDYDmbPrcUbf57gylhrjiDFii_jaRmQ8qfUr2PrVxtsCvn3weawfozCVzTr
 	+	y-6v-z14OR4iX5jE8ToEAQFByHsBIXfJCaKmkLOTLWOOByPK8SnZTceVBtYKLZmu_p5aSLcivd0Ug6Qg8HivWj5cjIBm65o7QrBCtG7yA1yuIzvO
 	+	z2at7Ex8fAAByB3lBzvEpnHMjHUSHZlJYHLmfMnCOY7QuGRWDSGAU54YTTYleaN9fRsg28kYdpCfsVEtofwzuxoNzmy
-anchor-position-001.html	0/1	hmlg
-anchor-position-002.html	0/3	-FuYWjXfjw5c
-anchor-position-003.html	0/5	-FuY7oOaWjXfh6b8jw5c
-anchor-position-004.html	0/32	-FuY4IW27oOa85EZ9CajDZBHEWWeK3shOi5PStFrTAcNTigJUk8DWLR1WjXfXWlhbSv9c9bNcxnrdAaeedOvgaCHh6b8jw5co_RKpFaGryURtO99u2iAuaOzunjrvr4X
-anchor-position-borders-001.html	0/12	-FuY7oOa9CajK3shOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
-anchor-position-borders-002.html	0/5	33MIAtWAFnxVOz-c_74z
-anchor-position-flip-sibling-index.html	0/1	cjq2
-anchor-position-in-offset-inline-containing-block.html	0/1	Ii-q
-anchor-position-inline-001.html	1/4	7oOa
-	F	.target 1
-	F	.target 2
-	F	.target 3
-anchor-position-inline-002.html	2/4	7oOajw5c
-	F	.target 2
-	F	.target 3
-anchor-position-inline-003.html	1/4	7oOa
-	F	.target 1
-	F	.target 2
-	F	.target 3
-anchor-position-multicol-001.html	0/4	-FuY7oOaWjXfjw5c
-anchor-position-multicol-005.html	0/1	jw5c
-anchor-position-multicol-006.html	0/4	-FuY7oOaWjXfjw5c
-anchor-position-multicol-colspan-001.html	0/5	-FuY7oOaWjXfh6b8jw5c
-anchor-position-multicol-colspan-002.html	0/2	-FuYjw5c
-anchor-position-multicol-inline-containing-block.html	0/2	WV6r_0Ui
+anchor-position-001.html	1/1	hmlg
+anchor-position-002.html	3/3	-FuYWjXfjw5c
+anchor-position-003.html	5/5	-FuY7oOaWjXfh6b8jw5c
+anchor-position-004.html	32/32	-FuY4IW27oOa85EZ9CajDZBHEWWeK3shOi5PStFrTAcNTigJUk8DWLR1WjXfXWlhbSv9c9bNcxnrdAaeedOvgaCHh6b8jw5co_RKpFaGryURtO99u2iAuaOzunjrvr4X
+anchor-position-borders-001.html	12/12	-FuY7oOa9CajK3shOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
+anchor-position-borders-002.html	5/5	33MIAtWAFnxVOz-c_74z
+anchor-position-flip-sibling-index.html	1/1	cjq2
+anchor-position-in-offset-inline-containing-block.html	1/1	Ii-q
+anchor-position-inline-001.html	4/4	-FuY7oOaWjXfjw5c
+anchor-position-inline-002.html	4/4	-FuY7oOaWjXfjw5c
+anchor-position-inline-003.html	4/4	-FuY7oOaWjXfjw5c
+anchor-position-multicol-001.html	4/4	-FuY7oOaWjXfjw5c
+anchor-position-multicol-005.html	1/1	jw5c
+anchor-position-multicol-006.html	4/4	-FuY7oOaWjXfjw5c
+anchor-position-multicol-colspan-001.html	5/5	-FuY7oOaWjXfh6b8jw5c
+anchor-position-multicol-colspan-002.html	2/2	-FuYjw5c
+anchor-position-multicol-inline-containing-block.html	1/2	WV6r
+	F	anchor() resolves agains…econd column~_0Ui
 anchor-position-principal-box.html	1/1	enGW
-anchor-position-sibling-index.html	0/1	IqVR
-anchor-position-writing-modes-001.html	0/1296	
+anchor-position-sibling-index.html	1/1	IqVR
+anchor-position-writing-modes-001.html	1296/1296	
 	+	-3ti7Hi7IlLXWPESPejSMpTJhUo6XcLZfUbYyggZlFQmDUpMcrYluFUwPDwy-xkFzP3
 	+	00YO2K54Fa7yOJUzJo_LVVLeLT_7bMqjiWk3MlpsnsYt_6v9-xgy
 	+	1-Zw5fx9mnC0ECBTKcCR2uWRtZ_UZwwbyldE2gLsv9HvLY
@@ -263,23 +206,21 @@ anchor-position-writing-modes-001.html	0/1296
 	+	x0V70oh4S89FDErBFK9K6OVkWW5BZQt_5nbBZcCoeF7emIfGZfrBgE2jKfuvfzFu
 	+	y9gLDMHEakJX1PjARePTycUk5Wi6a1LcBFf0Mg0EgI-jUujlMkZckp4n2VpRfx9V
 	+	z5XB6_P7FwEpuGghH-HJeqKirMGAN1LUJfYV7YYJYj-_BTc45cUThB2jrAlmonJYnzRqbOsMj
-anchor-position-writing-modes-002.html	0/48	-0tT02iX0BSn16Rk18lC3A863Ysa3bDk4ndl6TIE83mN8TmhBW_0CaG9DeESFaswJ6pmKEwzKwNYLAIsLJggMhyUOcuLOrzGPxzfSLB3UqgGX4NrXGGHXKljZ6enaCink50fk68FlgPYlwkIm-uZmh5goj5nrfaQtwgYubYtvaH8vfp_vjYTwdPox9snxoFW
-anchor-positioned-containing-block-resize.html	0/2	JZhCOsll
+anchor-position-writing-modes-002.html	48/48	-0tT02iX0BSn16Rk18lC3A863Ysa3bDk4ndl6TIE83mN8TmhBW_0CaG9DeESFaswJ6pmKEwzKwNYLAIsLJggMhyUOcuLOrzGPxzfSLB3UqgGX4NrXGGHXKljZ6enaCink50fk68FlgPYlwkIm-uZmh5goj5nrfaQtwgYubYtvaH8vfp_vjYTwdPox9snxoFW
+anchor-positioned-containing-block-resize.html	2/2	JZhCOsll
 anchor-query-custom-property-registration.html	4/4	U039aI5NpbUuuz-K
-anchor-query-fallback.html	0/16	-FuY7oOa9CajK3shOi5PTigJWLR1WjXfc9bNcxnredOvh6b8jw5co_RKunjrvr4X
-anchor-scope-basic.html	0/12	3b9d4C8l9q50CSfyU3bfZftt_ot1cAdVmWnzsP99tUrtx1uf
-anchor-scope-display-contents.tentative.html	0/12	3b9d4C8l9q50CSfyU3bfZftt_ot1cAdVmWnzsP99tUrtx1uf
-anchor-scope-dynamic.html	0/4	LCqsYizEg8jJuUoz
-anchor-scope-shadow-all.html	0/1	rRTo
-anchor-scope-shadow-flat-tree.html	0/1	BF-n
-anchor-scope-shadow-names.html	1/5	UQaF
-	F	anchor-scope in ::slotte…ring outside~5OUn
-	F	anchor-scope in shadow d…d-in element~h0Km
-	F	anchor-scope in shadow d…ment (:host)~dY3D
-	F	anchor-scope matches tree-scoped names
+anchor-query-fallback.html	16/16	-FuY7oOa9CajK3shOi5PTigJWLR1WjXfc9bNcxnredOvh6b8jw5co_RKunjrvr4X
+anchor-scope-basic.html	12/12	3b9d4C8l9q50CSfyU3bfZftt_ot1cAdVmWnzsP99tUrtx1uf
+anchor-scope-display-contents.tentative.html	12/12	3b9d4C8l9q50CSfyU3bfZftt_ot1cAdVmWnzsP99tUrtx1uf
+anchor-scope-dynamic.html	4/4	LCqsYizEg8jJuUoz
+anchor-scope-shadow-all.html	1/1	rRTo
+anchor-scope-shadow-flat-tree.html	1/1	BF-n
+anchor-scope-shadow-names.html	5/5	3LJn5OUnUQaFdY3Dh0Km
 anchor-scroll-002.html	0/3	UpTAeSF6sm1m
 anchor-scroll-003.html	0/1	4BAo
-anchor-scroll-004.html	0/3	QAZHQrz4ilRT
+anchor-scroll-004.html	1/3	ilRT
+	F	#target1 should scroll with #anchor1
+	F	#target2 should scroll with #anchor2
 anchor-scroll-005.html	0/1	j3a_
 anchor-scroll-006.html	0/3	JIfoeumaqyVa
 anchor-scroll-007.html	0/1	JARf
@@ -289,53 +230,63 @@ anchor-scroll-012.html	0/1	yFt4
 anchor-scroll-013.html	0/1	UUgb
 anchor-scroll-014.html	0/1	AU7V
 anchor-scroll-cleanup.html	0/3	-LC3K6VPpYs4
-anchor-scroll-position-try-001.html	0/6	387VHCobKGt_OnUaj72vwM3y
-anchor-scroll-position-try-002.html	0/2	2idlxkfv
-anchor-scroll-position-try-003.html	0/2	2idl5ovL
-anchor-scroll-position-try-004.html	0/3	-0I8L-LJletS
-anchor-scroll-position-try-005.html	0/2	2idlxkfv
-anchor-scroll-position-try-006.html	0/6	5dkU9-6haUpRkAp9nfnftVjB
-anchor-scroll-position-try-007.html	0/5	-Wm84RPyJiMuaSooygI3
-anchor-scroll-position-try-008.html	0/4	1O2YdlvFixDboaO1
-anchor-scroll-position-try-009.html	0/4	1O2YQncxija9oIX7
-anchor-scroll-position-try-010.html	0/4	1O2YdlvFoIX7wC7A
-anchor-scroll-position-try-011.html	0/2	1O2Y47DE
-anchor-scroll-position-try-013.html	0/3	6d6J9DWG_GWK
-anchor-scroll-position-try-014.html	0/3	cIwPdY89hQu5
-anchor-scroll-position-try-016.html	0/3	LuqneteLuX-C
+anchor-scroll-position-try-001.html	1/6	KGt_
+	F	Scroll back up so that b…options fit.~387V
+	F	Scroll bottom-right to m…ons overflow~wM3y
+	F	Scroll down until the to… overflowing~OnUa
+	F	Scroll further down, mak…rflow by 1px~j72v
+	F	Scroll further up, where… longer fits~HCob
+anchor-scroll-position-try-002.html	1/2	2idl
+	F	Should use the second fa…rolling left~xkfv
+anchor-scroll-position-try-003.html	1/2	2idl
+	F	Should use the second fa…scrolling up~5ovL
+anchor-scroll-position-try-004.html	1/3	letS
+	F	Should use the second fa…iewport down~L-LJ
+	F	Should use the third fal…croller left~-0I8
+anchor-scroll-position-try-005.html	1/2	2idl
+	F	Should use the second fa…rolling left~xkfv
+anchor-scroll-position-try-006.html	1/6	kAp9
+	F	Should still use the las… as it fits.~5dkU
+	F	Should still use the sec…g as it fits~tVjB
+	F	Should use the first pos…ow and right~nfnf
+	F	Should use the second po… space right~9-6h
+	F	Should use the third pos…enough above~aUpR
+anchor-scroll-position-try-007.html	1/5	-Wm8
+	F	Should stay at initial p…t still fits~4RPy
+	F	Should use the first pos…ft and below~ygI3
+	F	Should use the second po…nough above)~aSoo
+	F	Should use the third pos…h space left~JiMu
+anchor-scroll-position-try-008.html	1/4	1O2Y
+	F	Should use the first fal…ft and above~ixDb
+	F	Should use the second fa… space above~dlvF
+	F	Should use the third fal…h space left~oaO1
+anchor-scroll-position-try-009.html	1/4	1O2Y
+	F	Should use the first fal…ht and below~Qncx
+	F	Should use the second fa… space below~ija9
+	F	Should use the third fal… space right~oIX7
+anchor-scroll-position-try-010.html	1/4	1O2Y
+	F	Should use the first fal…ht and above~wC7A
+	F	Should use the second fa… space above~dlvF
+	F	Should use the third fal… space right~oIX7
+anchor-scroll-position-try-011.html	1/4	1O2Y
+	F	Should use the first fal…ve and right~1BTv
+	F	Should use the second fa… space right~9NTq
+	F	Should use the third fal… space above~Sp_P
+anchor-scroll-position-try-013.html	1/3	9DWG
+	F	anchor-scroll-position-try-013 1
+	F	anchor-scroll-position-try-013 2
+anchor-scroll-position-try-014.html	1/3	cIwP
+	F	anchor-scroll-position-try-014 1
+	F	anchor-scroll-position-try-014 2
+anchor-scroll-position-try-016.html	2/3	LuqneteL
+	F	Scroll to end of page, a…eft position~uX-C
 anchor-scroll-single-axis-default-anchor.html	0/3	U-GmjoZsouGG
 anchor-scroll-single-axis-mixed-anchor.html	0/3	-GSyP2gxq-_o
 anchor-scroll-single-axis.html	0/3	1x8neNiav3SG
-anchor-size-001.html	2/28	XWlhc9bN
-	F	.target 1
-	F	.target 10
-	F	.target 11
-	F	.target 12
-	F	.target 13
-	F	.target 15
-	F	.target 16
-	F	.target 17
-	F	.target 18
-	F	.target 19
-	F	.target 2
-	F	.target 20
-	F	.target 21
-	F	.target 22
-	F	.target 23
-	F	.target 25
-	F	.target 26
-	F	.target 27
-	F	.target 28
-	F	.target 3
-	F	.target 4
-	F	.target 5
-	F	.target 6
-	F	.target 7
-	F	.target 8
-	F	.target 9
-anchor-size-animation.html	0/1	s68c
-anchor-size-function-chain.html	0/5	-FuY7oOaWjXfh6b8jw5c
-anchor-size-minmax-001.html	0/4	-FuY7oOaWjXfjw5c
+anchor-size-001.html	28/28	-FuY4IW27oOa9CajEWWeK3shOi5PStFrTAcNTigJWLR1WjXfXWlhbSv9c9bNcxnrdAaeedOvgaCHh6b8jw5co_RKpFaGryURtO99u2iAunjrvr4X
+anchor-size-animation.html	1/1	s68c
+anchor-size-function-chain.html	5/5	-FuY7oOaWjXfh6b8jw5c
+anchor-size-minmax-001.html	4/4	-FuY7oOaWjXfjw5c
 anchor-size-parse-invalid.html	22/22	2TQ53mUn5C_Y6Z3B7ejwAOMYCv_AQffeRXE1Xfj6_xyEcwc7hVyPhru_iyGfpD4Rpk47sbFdtA0xtbYBvL2Twxj8
 anchor-size-parse-valid.html	4305/4305	
 	+	--0t-8g-Xi0mP0pA10u1AM2j53-i39R5m79dBAaZC-2CggCjOCmtF0_GylInTMa2N7oOH3PP2PezQLMQoUQrOS1bTv_UraVIqW_GWbCYSIZtQaJgbH8be0bp1cL-ck6cp1d9ldfodmPg-9g14gLRh1RhBJhp3iDljfPkTKl3HlJolkfnTJo_-ouBp9LpDmpNApSUpWFpcOrZfs0usrkuomvI9vfBxX7y9Q
@@ -402,17 +353,27 @@ anchor-size-parse-valid.html	4305/4305
 	+	x-7H04004R11Y1i_2E62VJ2mt43o63b6Qo7607HJ7M_7ec8MN8Mj8Os8sB9Ep9XQ9mOA28AdMC4xD-qFGRFS-GqKJ2nJDmJ_aJuEKc5L93LahLyRMWzNCCSjQUHZWQAXcbYzh_fSaMwbpscafdv7e8uePrewEgXDhZvi4yinXm39mc7mfwmqrnEPo6kq7GsWEtD5uBrupMyG_
 	+	y0Q01Dh1TN1ml2D-2nr4Tj5Ju6h-6y07Id7w08HrA69AlGAqGAsVBDWBFFCVqCo-D9TDi8GB_GmuGtGGyxJc8NOHOAaPToSdJTUfUdEVIeWIbWQdYtnZ5HZc9ZwqaQUaowc8AcJ5cwldVheByeURhNKiQRidGjVdjeakVIlPEmY0mwYopJqMCqmsrgVt63tCxtFItaltt7uzjvwLwV-
 	+	z-t00As0eT12Y4C05DR6KE6Ka74U7d78778oB9-_9EK9k29umBb8D1ND4xE2sEOAFhFFo0FsgHTOHZ8JyCLHvP5qPpiQYPRrqSZRTbTVfOVz9WTTY-hbMVbrad7ceXIejsfHQgVeh5Dk3llJelYhluQm_AmbRni0njTpvqq-YrbDtXducluvWv_XveuyMMzOUzckzz7
-anchor-size-replaced-001.html	0/12	-FuY7oOa9CajK3shOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
-anchor-size-writing-modes-001.html	0/24	-FuY4IW27oOa9CajK3shOi5PStFrTAcNTigJWLR1WjXfXWlhbSv9c9bNcxnredOvgaCHh6b8jw5co_RKryURtO99unjrvr4X
-anchor-sticky-fixed-drift.html	0/1	bRPe
-anchor-transition-001.html	0/2	Yeodnpci
-anchor-transition-002.html	0/1	bNqW
-anchor-transition-003.html	0/1	ejwX
-anchor-transition-004.html	0/1	usdJ
-anchor-transition-default.html	0/1	5xIn
-anchor-transition-eval.html	0/2	GoacSzVq
+anchor-size-replaced-001.html	2/12	9CajK3sh
+	F	.target 1
+	F	.target 10
+	F	.target 2
+	F	.target 3
+	F	.target 4
+	F	.target 5
+	F	.target 6
+	F	.target 7
+	F	.target 8
+	F	.target 9
+anchor-size-writing-modes-001.html	24/24	-FuY4IW27oOa9CajK3shOi5PStFrTAcNTigJWLR1WjXfXWlhbSv9c9bNcxnredOvgaCHh6b8jw5co_RKryURtO99unjrvr4X
+anchor-sticky-fixed-drift.html	1/1	bRPe
+anchor-transition-001.html	2/2	Yeodnpci
+anchor-transition-002.html	1/1	bNqW
+anchor-transition-003.html	1/1	ejwX
+anchor-transition-004.html	1/1	usdJ
+anchor-transition-default.html	1/1	5xIn
+anchor-transition-eval.html	2/2	GoacSzVq
 anchor-transition-focus.html	1/1	PkZ2
-anchor-transition-name.html	0/1	iz86
+anchor-transition-name.html	1/1	iz86
 anchor-typed-om.html	0/2	fsPujay9
 anchored-child-transition-with-selection.html	1/1	DCfJ
 at-position-try-allowed-declarations.html	56/56	-k6g0Q1V1lrS4Pjj5CUf5V3j7gPg7oLl8pWt9L259Von9yE79ybYB3x9BygYEYOzEguAEmSpFXZcGKl6GtMAHmg2K1bzKlYCNGlbNIJENkQ9NqVONsuURMRZU4ZYUP9gU_9bXA2wZQKj_fZic5U0cSlod-Wke2x9e7TEhGXuhQI7hmQFiooomC6AmWX_peQ5pzl7sjgmsnGcssfzx2M6y0Fjy1F4zxp0
@@ -479,25 +440,18 @@ at-position-try-cssom.html	0/265
 	+	xE00Rt8SttcIp
 	+	yD1wbDLiDOwj5
 	+	z4aPLA2ZV4
-at-position-try-invalidation-shadow-dom.html	0/4	5Q-o6YjTecmmqcoi
-at-position-try-invalidation.html	2/4	LmXRSIvn
-	F	Enable @position-try rule stylesheet
-	F	Insert overriding @position-try rule
+at-position-try-invalidation-shadow-dom.html	4/4	5Q-o6YjTecmmqcoi
+at-position-try-invalidation.html	4/4	IJHULmXRSIvnxXP0
 at-position-try-parse.html	12/12	0cA43zi2GRLmHwMlSWq9UQiRcvodeRZIiTWrnhgXqNjWuNzY
-auto-inset-margin-getComputedStyle.html	6/12	8XeGQ5J0TaEoZb5ZxfToySwQ
-	F	align-self: anchor-cente…gins to zero~ZKxc
-	F	align-self: anchor-cente…sets to zero~-wjS
-	F	justify-self: anchor-cen…gins to zero~l26g
-	F	justify-self: anchor-cen…sets to zero~Cpim
-	F	position-area with valid…gins to zero~mrHV
-	F	position-area with valid…sets to zero~XwN8
-base-style-invalidation.html	0/1	VKx8
+auto-inset-margin-getComputedStyle.html	12/12	-wjS8XeGCpimQ5J0TaEoXwN8ZKxcZb5Zl26gmrHVxfToySwQ
+base-style-invalidation.html	1/1	VKx8
 chained-anchor-scrolled.html	0/1	lhYP
-chrome-443261872.html	0/1	-5ii
+chrome-443261872.html	1/1	-5ii
 container-queries/anchored-child-transition.html	1/2	otiH
 	F	Start transition of scal…chored child~6nhJ
 container-queries/anchored-fallback-basic.html	0/2	FFMZZeg2
-container-queries/anchored-fallback-display-change.html	0/2	FFMZZeg2
+container-queries/anchored-fallback-display-change.html	1/2	FFMZ
+	F	@container anchored() wi…back applied~Zeg2
 container-queries/anchored-fallback-implicit-any.html	0/1	OKAK
 container-queries/anchored-fallback-name.html	0/2	DxDXU845
 container-queries/anchored-fallback-position-area-any.html	0/1	WIJJ
@@ -529,25 +483,25 @@ container-queries/container-type-anchored-parsing.html	2/5	WmxixaCh
 	F	e.style['container-type'…operty value~L0G0
 	F	e.style['container-type'…operty value~WFaJ
 	F	e.style['container-type'…operty value~X5uS
-last-successful-animation.html	1/3	CoaZ
-	F	Base position without fa…w successful~rXQ4
+last-successful-animation.html	2/3	CoaZrXQ4
 	F	No successful position, keep flip-block
-last-successful-basic.html	1/3	CoaZ
-	F	Base position without fa…w successful~rXQ4
+last-successful-basic.html	2/3	CoaZrXQ4
 	F	No successful position, keep flip-block
-last-successful-change-fallbacks-position-area.html	0/3	USJNbRznits7
-last-successful-change-fallbacks.html	1/3	CoaZ
+last-successful-change-fallbacks-position-area.html	2/3	bRznits7
+	F	Both base and fallback w…eps fallback~USJN
+last-successful-change-fallbacks.html	2/3	CoaZJ5yX
 	F	No successful position, keep flip-block
-	F	No successful position, …backs change~J5yX
 last-successful-change-try-rule.html	1/3	umKY
 	F	No successful position, keep --try
 	F	No successful position, …n-try change~Ixhd
-last-successful-fallback-to-base-style.html	0/3	NaB9k5LcrXQ4
+last-successful-fallback-to-base-style.html	3/3	NaB9k5LcrXQ4
 last-successful-intermediate-ignored.html	1/2	CoaZ
 	F	No successful position (…p flip-block~0p6Z
-last-successful-pseudo-element-basic.html	0/3	CoaZrXQ4tc-K
-last-successful-pseudo-element-fallbacks.html	0/3	CoaZJ5yXtc-K
-mixed-dependency-chain.html	0/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
+last-successful-pseudo-element-basic.html	2/3	CoaZrXQ4
+	F	No successful position, keep flip-block
+last-successful-pseudo-element-fallbacks.html	2/3	CoaZJ5yX
+	F	No successful position, keep flip-block
+mixed-dependency-chain.html	10/10	-FuY7oOaOi5PWLR1WjXfedOvh6b8jw5cunjrvr4X
 parsing/anchor-scope-computed.html	10/10	3pVb5YpN9MzMMfPBPZ1GQZtWWTCdZTcPhMJPs527
 parsing/anchor-scope-parsing.html	17/17	-Ae52Ntk2SwU2gsuHsD1UTM9W-kB_fwvb-ShbYCSd3VEdsw8hDrCidxTml8NsniQvG6S
 parsing/position-try-computed.html	9/9	7z73At8TFIITHkqOILERKQWLnBy8qGl7zcGD
@@ -562,62 +516,17 @@ parsing/position-visibility-computed.html	17/19	1ymx4meF5vrN7avw7yMaGlqtHJP8JoCa
 parsing/position-visibility-parsing.html	30/30	3xGY4jux5AOQ7GZr9bVbBQYxBjM5D7ezDW_QG-EAJXqQL-IJRUgISMZnT0tSUDbeUWAQWIDQX3kfZgRu_8_6ak9mcnSmdQiGg_SOiVvKoLBypnMcuvvwx8AX
 popover-anchor-backdrop-transition.html	1/1	KJCq
 popover-implicit-anchor.html	0/1	fSF4
-position-anchor-003.html	0/1	hnWY
+position-anchor-003.html	1/1	hnWY
 position-anchor-basics.html	58/58	-Tlm1WDP2wVV438p6jU37N288RCg8tCD9dmPBR0hCyuaEEboEXW2HYeNJBDeKvy1LeG_MiewT-2fU-93U4tjVCINWVoIWnleXWI2Y0KnYRRRYsPzZ6ma_QKi_YyM_px6auNXcBqZedh8fXR4gqjEhCiThGFdi1cmlt8Qp3wypfJbrupwsSLntMzyuBj3vCzwvWDAwCMewmwWwnkQwxHvxn0Axz5bycY6zAJpzme5
 position-anchor-match-parent.html	0/2	-YFILLww
-position-area-align-justify-wm-dir.html	0/56	-RYO1HGN24CE4vlf8Df8ACCKAHfbAmKQB3BSCnD5DF_WDwZvGYYEGa3uHwvqK0y5Kb6BLezWP5H9QQolRC6tSYJiUKCuVHnDVgamWKNwWjy1XGLPYZe6cVXbcstqdPMrdqGNgc60hRjihlF0hwRbkIBwlGvXnW2Pohc5q-RYrQZXrSyNrgEarvfAs1fgtZJsta3YtgB-v58rvhX5xkjLxp30ydO5yiPt
-position-area-align-justify.html	0/14	3fAK5BlC61cLANLsUdQ1Z38FbaY3c6VbczDndXUUfAzcjvwepZktq4i0
-position-area-ambiguous-self.html	0/1	DKYo
-position-area-anchor-getComputedStyle.html	0/4	5MRoBqE7h3OHz6oe
-position-area-anchor-outside.html	0/11	1Epu3Gnb4TaJ61cL88XkJNXbLrT6md3IqviIwMj4z1tB
-position-area-anchor-partially-outside.html	0/11	1Epu3Gnb4TaJ61cL88XkJNXbLrT6md3IqviIwMj4z1tB
-position-area-basic.html	2/47	lMR_pZvR
-	F	Offsets for: bottom center
-	F	Offsets for: bottom left
-	F	Offsets for: bottom right
-	F	Offsets for: center center
-	F	Offsets for: center end
-	F	Offsets for: center left
-	F	Offsets for: center right
-	F	Offsets for: center self-end
-	F	Offsets for: center self-start
-	F	Offsets for: center self-x-end
-	F	Offsets for: center self-x-start
-	F	Offsets for: center start
-	F	Offsets for: center x-end
-	F	Offsets for: center x-start
-	F	Offsets for: end center
-	F	Offsets for: end end
-	F	Offsets for: end start
-	F	Offsets for: self-end center
-	F	Offsets for: self-end self-end
-	F	Offsets for: self-end self-start
-	F	Offsets for: self-start center
-	F	Offsets for: self-start self-end
-	F	Offsets for: self-start self-start
-	F	Offsets for: self-y-end center
-	F	Offsets for: self-y-end self-x-end
-	F	Offsets for: self-y-end self-x-start
-	F	Offsets for: self-y-start center
-	F	Offsets for: self-y-start self-x-end
-	F	Offsets for: self-y-start self-x-start
-	F	Offsets for: span-all
-	F	Offsets for: span-all span-all
-	F	Offsets for: span-bottom span-all
-	F	Offsets for: span-self-y…n-self-x-end~FxRp
-	F	Offsets for: start center
-	F	Offsets for: start end
-	F	Offsets for: start start
-	F	Offsets for: top center
-	F	Offsets for: top left
-	F	Offsets for: top right
-	F	Offsets for: y-end center
-	F	Offsets for: y-end x-end
-	F	Offsets for: y-end x-start
-	F	Offsets for: y-start center
-	F	Offsets for: y-start x-end
-	F	Offsets for: y-start x-start
-position-area-chain.html	0/5	-FuY7oOaWjXfh6b8jw5c
+position-area-align-justify-wm-dir.html	56/56	-RYO1HGN24CE4vlf8Df8ACCKAHfbAmKQB3BSCnD5DF_WDwZvGYYEGa3uHwvqK0y5Kb6BLezWP5H9QQolRC6tSYJiUKCuVHnDVgamWKNwWjy1XGLPYZe6cVXbcstqdPMrdqGNgc60hRjihlF0hwRbkIBwlGvXnW2Pohc5q-RYrQZXrSyNrgEarvfAs1fgtZJsta3YtgB-v58rvhX5xkjLxp30ydO5yiPt
+position-area-align-justify.html	14/14	3fAK5BlC61cLANLsUdQ1Z38FbaY3c6VbczDndXUUfAzcjvwepZktq4i0
+position-area-ambiguous-self.html	1/1	DKYo
+position-area-anchor-getComputedStyle.html	4/4	5MRoBqE7h3OHz6oe
+position-area-anchor-outside.html	11/11	1Epu3Gnb4TaJ61cL88XkJNXbLrT6md3IqviIwMj4z1tB
+position-area-anchor-partially-outside.html	11/11	1Epu3Gnb4TaJ61cL88XkJNXbLrT6md3IqviIwMj4z1tB
+position-area-basic.html	47/47	-b4a0b0Y2m5n2spG3VqX3Wjw91GDAEwnB72aCPZzD_WPFo6yFxRpIHI9K8exKEgILtAMOHf0OST6QRbxSiiiW2tWWGV7X75EYbfL_4EscDAAcwPwfqVHhfBmhfaCiQL2jCB3lCX3lHEdlMR_m59cmiP7pZvRqcGAtG0IthpTuRFOuvf0vh1gxtcuy-4D
+position-area-chain.html	5/5	-FuY7oOaWjXfh6b8jw5c
 position-area-computed-insets.html	0/1	i662
 position-area-computed.html	633/633	
 	+	-5Nd5SC5o38IfI_mUhnatkoEwrrxszmz4T
@@ -685,8 +594,8 @@ position-area-computed.html	633/633
 	+	y4Wm9JZBC0LzAMLVeAahdIkQ2kRzvJU
 	+	zACvBbSCQuDWCHeUNdwPWFeqYrzXsZF
 position-area-fixed.html	7/7	5SMG9d9VF2H3Hua3WMBBY6bD_jI8
-position-area-in-grid.html	0/2	iEQTz6z2
-position-area-in-position-try.html	0/64	-0TP-3z-0jBV1XV_2G1U2qUB40aZ4CwS54S55cGm6Nko7Np8ANq5BGIkBXYwCAR-CRb5CgWdEmF6FAvtFd2JFnyJICI-JLMWLObALrdhLt8QMmLgMzBjNRtONaDmNwk8OABZOZowQzL3TnNTWt_XXI5cYab7ZGjY_7oAbgw9cRTYd7GEfgRegFAujIAKk8O6kf8NkiRBmdyBpfhwqWKBqzI6ralUs0M9t8FVtRIMuLf9wPAKwfHQye9_zTp9zbLu
+position-area-in-grid.html	2/2	iEQTz6z2
+position-area-in-position-try.html	64/64	-0TP-3z-0jBV1XV_2G1U2qUB40aZ4CwS54S55cGm6Nko7Np8ANq5BGIkBXYwCAR-CRb5CgWdEmF6FAvtFd2JFnyJICI-JLMWLObALrdhLt8QMmLgMzBjNRtONaDmNwk8OABZOZowQzL3TnNTWt_XXI5cYab7ZGjY_7oAbgw9cRTYd7GEfgRegFAujIAKk8O6kf8NkiRBmdyBpfhwqWKBqzI6ralUs0M9t8FVtRIMuLf9wPAKwfHQye9_zTp9zbLu
 position-area-interpolation.html	42/42	1gyu3BFN77ou7Vrt8jf19PzG9VTx9ylfA0INAX_nDdNWFjThGY9SKUafKXqQMTWyOVPGSpuyTQDGVPAEW812WANKWXIdYVY6ZHx_cDfFfZ1rjTpQkeqQl6mon3CSocwcpjiSpylsrGmYsTePtLBeuMJlvTHiw0TXyWowyp72
 position-area-parsing.html	2125/2125	
 	+	-1w168N6Qa6bO7DS7pi94S9D-9wbCF6CkECrQEC9EYrExDF8BFOvH85IkkJDaM7RM9TMHIRKxRpLU-nVt-Y5Caanat3bpTbvDby0cEeeyQhcajPwk6VkaGriJuxOvwLw-5z81zXU
@@ -753,47 +662,69 @@ position-area-parsing.html	2125/2125
 	+	x-R20lL2ot3ly4lk8NBAbMD6TDj7FaTKfOMAfMLWMgyNR5NuHQ3gQZoR4-RxSSZcTKOT_LV7MWGJYGVZbAadLbrrd39fVXfXYgm9iX-jT7jmNkm4l_xn4aoalrUpt4evCyx4mysz
 	+	y27N2JX6Ze9NXCtrDq5Ed0FIsHXZHbMHdeJXlK7uM0QNQHOe-P_vQx2QxnWvNX_BePXhQTiQHicciv7js6k9SkK-kLFlrKmrynpEohKrH-uLCvLNvxgy2t
 	+	z-dA-l60Ch4pB7VQB3CCpaHflICsJxhKaqMH7NRLNmBO7SQNxTO8UIDW0lWcPWqmZ-SZHDZs-cGRdhPikNjYPjgDjl4k-2mExnKnnxNoTXsOjsT_uW1yyRzOf
-position-area-scrolling-001.tentative.html	0/3	5RVKe5ZstiQ5
-position-area-scrolling-002.tentative.html	0/6	5Nav5RVKbfy0e5ZskGgqtiQ5
-position-area-scrolling-005.html	0/7	51fO5Nav5RVKL6Y7cOpelb2stiQ5
-position-area-scrolling-006.html	0/5	5RVK5kbqbHjPkQV_xohL
-position-area-scrolling-007.html	0/4	JAsUM_MIUERnY0rd
-position-area-scrolling-008.html	0/4	2NJ64g74BfUvlov9
+position-area-scrolling-001.tentative.html	2/3	5RVKe5Zs
+	F	Scroll to 40,60
+position-area-scrolling-002.tentative.html	2/6	5Nav5RVK
+	F	Reattach at 40,60
+	F	Redisplay at 40,60
+	F	Scroll to 0,0 and relayout
+	F	Scroll to 40,60
+position-area-scrolling-005.html	2/7	5Nav5RVK
+	F	Scroll to 0,0
+	F	Scroll to 100,200
+	F	Scroll to 200,100
+	F	Scroll to 200,200
+	F	Scroll to 40,60
+position-area-scrolling-006.html	1/5	5RVK
+	F	Scroll to 100
+	F	Scroll to 150
+	F	Scroll to 500
+	F	Scroll to the bottom
+position-area-scrolling-007.html	1/4	JAsU
+	F	Scroll down to 0,150
+	F	Scroll right to 50,150
+	F	Scroll up to 50,0
+position-area-scrolling-008.html	1/4	lov9
+	F	Scroll back to (0, 0) re…once stopped~2NJ6
+	F	Scroll down to (0, 100) …once stopped~4g74
+	F	Scroll up to (0, 50) gro…once stopped~BfUv
 position-area-value.html	7/7	-3z-JLMWLt8QWt_Xatb0rsJfz59u
-position-area-with-insets.html	2/5	0iKzHhkd
-	F	Offsets for position-are…ght":"15px"}~hq8a
-	F	Offsets for position-are…ght":"15px"}~rL6Y
-	F	Offsets for position-are…ight":"25%"}~jQzZ
-position-area-wm-dir.html	0/44	1HGN4vlf8Df8AHfbAXzXAmKQCnD5DF_WDuPpDwZvK0y5Kb6BLezWNaPeP5H9QQolRC6tSYJiVHnDVgamWKNwWjy1XGLPYZe6bHuzcVXbcstqdPMrdqGNgc60hlF0hwRbkIBwohc5q-RYrQZXrgEarvfAs1fgtZJsta3Yv58rvhX5xp30
-position-try-001.html	0/6	-FuY7oOaOi5PWjXfh6b8jw5c
-position-try-002.html	0/1	jw5c
-position-try-003.html	0/3	aAFRhVtAuPUw
-position-try-004.html	1/2	jw5c
-	F	.target 2
+position-area-with-insets.html	5/5	0iKzHhkdhq8ajQzZrL6Y
+position-area-wm-dir.html	44/44	1HGN4vlf8Df8AHfbAXzXAmKQCnD5DF_WDuPpDwZvK0y5Kb6BLezWNaPeP5H9QQolRC6tSYJiVHnDVgamWKNwWjy1XGLPYZe6bHuzcVXbcstqdPMrdqGNgc60hlF0hwRbkIBwohc5q-RYrQZXrgEarvfAs1fgtZJsta3Yv58rvhX5xp30
+position-try-001.html	6/6	-FuY7oOaOi5PWjXfh6b8jw5c
+position-try-002.html	1/1	jw5c
+position-try-003.html	3/3	aAFRhVtAuPUw
+position-try-004.html	2/2	-FuYjw5c
 position-try-backdrop.html	0/1	NWQh
-position-try-cascade-layer-reorder.html	0/2	-uMCu6Vi
-position-try-cascade.html	0/6	38vb3oPW62ILOcc2UUudtuba
-position-try-container-query.html	0/2	TyLIY0ZW
-position-try-custom-property.html	0/2	-FuYjw5c
-position-try-dynamic.html	1/2	uS4N
-	F	Left position set to rig…position-try~SZrv
-position-try-fallbacks-003.html	0/8	3zluA5PwJAsULAWjVJZhYR7xmmlDnVAT
-position-try-fallbacks-limit.html	0/2	1J42kEWr
-position-try-fallbacks-no-fit-after-fit.html	0/1	6JgJ
+position-try-cascade-layer-reorder.html	2/2	-uMCu6Vi
+position-try-cascade.html	6/6	38vb3oPW62ILOcc2UUudtuba
+position-try-container-query.html	2/2	TyLIY0ZW
+position-try-custom-property.html	2/2	-FuYjw5c
+position-try-dynamic.html	2/2	SZrvuS4N
+position-try-fallbacks-003.html	1/8	JAsU
+	F	redisplay at 100
+	F	scroll back to 0
+	F	scroll back to 100
+	F	scroll to 100
+	F	scroll to 101
+	F	scroll to 200
+	F	scroll to 300
+position-try-fallbacks-limit.html	2/2	1J42kEWr
+position-try-fallbacks-no-fit-after-fit.html	1/1	6JgJ
 position-try-fallbacks-scrollbar.html	1/1	Ofzn
-position-try-grid-001.html	0/1	jw5c
+position-try-grid-001.html	1/1	jw5c
 position-try-ident-function.html	0/4	1YTS4KC4fWp_gg2Q
-position-try-initial-transition.html	0/1	HLkq
+position-try-initial-transition.html	1/1	HLkq
 position-try-order-basic.html	27/27	-J1s33en3Fq35IHGBBhVCIU1DrhuFU0YJZqUJkF0KfEhOrnlPZlaQlNxSBaSVru-X1GQYxaObUpAdMEgg4wHniiaozPYtPrLuV1MxOp7xlN1
 position-try-order-inset-modified-containing-block.html	4/4	3tJe8WWlbPGCy0Yu
 position-try-order-position-area.html	27/27	-J1s33en3Fq3BBhVCIU1DrhuFU0YJZqUJkF0OrnlPZlaQlNxSASxSBaSVru-X1GQYxaObUpAdMEgg4wHniiaozPYtPrLuV1MxOp7xlN1xned
-position-try-position-anchor.html	0/1	q3JG
-position-try-pseudo-element.html	0/2	8Jf6SJ-D
+position-try-position-anchor.html	1/1	q3JG
+position-try-pseudo-element.html	2/2	8Jf6SJ-D
 position-try-rule-caching-001.html	0/1	sV_L
 position-try-rule-caching-002.html	0/1	sV_L
-position-try-transition-basic.html	0/2	CzIgpOMR
-position-try-transition-flip.html	0/2	ARkqtUgY
-position-try-tree-scoped.html	0/12	18-F78MkEEOOHYSiHzF8KDIDLRs5LjiqWe7LYPnro-l6qtVP
+position-try-transition-basic.html	2/2	CzIgpOMR
+position-try-transition-flip.html	2/2	ARkqtUgY
+position-try-tree-scoped.html	12/12	18-F78MkEEOOHYSiHzF8KDIDLRs5LjiqWe7LYPnro-l6qtVP
 position-try-typed-om.html	0/1	Z4va
 property-interpolations.html	546/546	
 	+	-4e36z5OzpPlySdwXsKavieYpoEouSxynw
@@ -860,33 +791,27 @@ property-interpolations.html	546/546
 	+	xAiuKfURM_RfLeB2eqyiuimlPtWE
 	+	yXMVfhrs32
 	+	z0be1Sr6uxArwGZAN2hYtZbinbpagPQnETyJG
-pseudo-element-anchor-dynamic.html	0/2	W8sCikrj
-pseudo-element-anchor-tree-order.html	0/5	GeataThXfnBuhpsAkTjJ
-pseudo-element-anchor.html	0/2	7vgNuNHO
+pseudo-element-anchor-dynamic.html	2/2	W8sCikrj
+pseudo-element-anchor-tree-order.html	5/5	GeataThXfnBuhpsAkTjJ
+pseudo-element-anchor.html	2/2	7vgNuNHO
 registered-custom-property-anchor.html	2/2	9Q9aZG_i
 remove-anchor-dirty-layout.html	1/1	KJV4
-remove-position-try-rules-001.html	0/1	mmbh
-scrollable-containing-block-position-area.html	0/4	-FuY7oOaWjXfjw5c
+remove-position-try-rules-001.html	1/1	mmbh
+scrollable-containing-block-position-area.html	4/4	-FuY7oOaWjXfjw5c
 scrollable-containing-block-size.html	0/13	-FuY7oOa9CajK3shOi5PWLR1WjXfcxnredOvh6b8jw5cunjrvr4X
-scrollable-containing-block-validity.html	3/4	7oOaWjXfjw5c
+scrollable-containing-block-validity.html	2/4	WjXfjw5c
 	F	.target 2
+	F	.target 4
 transform-014.html	0/1	27tb
 try-tactic-alignment.html	60/60	0CTz0sLY1P3n2SDJ2qeS5_xH6Sy_9Wxr9ytvA3dxAPYiBgbfCNLNCclsCwPGDYxfF5KEF6IQFKOrGIxmGdcLGg3cIxLFJvcCK1QhKBPuMQomPJTvQfcZRw6GVIQrVtIiXE6uXX8lYIGWZqAk_Afi_KznaHu8b26qcI0TcZdac_mad4noerzZg2ozg5A7k4xpk6XOlneymsRzoUQTpgeGpm7luvBUvbZvw7_Vxuyfy9wCzsla
-try-tactic-anchor.html	39/46	48uG52IZ64EV7tmu93iXD6CPFuSCG_TxH3liH6k3HKZaJgsbJwP0O1AUPUygRV_lT9s1ZPnNavUcbiQncBdKertngMqShMMkh_V3i5CgkR7UmeibmrDTnTFYoukupDMktgUxuCxXunNCvQ0jw8V6z0xDzaFC
-	F	CSS Anchor Positioning: …ic, anchor()~wHvm
-	F	Can transform a value po…substitution~oI5S
-	F	flip-block
-	F	flip-inline
-	F	flip-inline flip-start
-	F	flip-start
-	F	flip-start flip-block
+try-tactic-anchor.html	46/46	48uG52IZ64EV66H37tmu93iXD6CPFuSCG_TxH3liH6k3HKZaJgsbJizDJwP0LDHQO1AUPUygRV_lT9s1YtbZZPnNavUcbiQncBdKertngMqShMMkh_V3i5CgkR7UmeibmrDTnTFYoI5SoukupDMktgUxuCxXunNCvQ0jw8V6wHvmz0xDzaFCziei
 try-tactic-back-to-base.html	1/1	9hsg
-try-tactic-base.html	0/1	SvXg
-try-tactic-basic-anchor.html	0/3	-cunKYphKlaT
-try-tactic-basic.html	0/30	-GS92Opf4LTe4rvw66H39tQACR1oCkvPF0YHFb0UIw-IJizDKKp6LDHQMpO3OZdvOlUyUdmLYtbZcGMZe_VkhthYigcInE-1psG5udCuxJ38xo_xxxEPziei
-try-tactic-margin.html	0/8	2IpZFhwAKDUVOOFpfcxtlv_ItV0bx6iM
+try-tactic-base.html	1/1	SvXg
+try-tactic-basic-anchor.html	3/3	-cunKYphKlaT
+try-tactic-basic.html	30/30	-GS92Opf4LTe4rvw66H39tQACR1oCkvPF0YHFb0UIw-IJizDKKp6LDHQMpO3OZdvOlUyUdmLYtbZcGMZe_VkhthYigcInE-1psG5udCuxJ38xo_xxxEPziei
+try-tactic-margin.html	8/8	2IpZFhwAKDUVOOFpfcxtlv_ItV0bx6iM
 try-tactic-percentage.html	36/36	--CL0KWG0qJ41O8t2-hC5rC-9AvXDU6FEW5VF2PoHbC1JbB0PYKKR7HIRBkqS3hUTnEDUF0sYGIhYNzKZjwyb2PXbPrDehBsfrK5i_W1jG14kfqUlKIan4Waoa8qq2BTtbZMwXNTwjWhyVh9
-try-tactic-position-area.html	0/131	
+try-tactic-position-area.html	131/131	
 	+	-8P9DkiLMakKp
 	+	1_RHkgSyjH
 	+	29j7
@@ -943,5 +868,5 @@ try-tactic-position-area.html	0/131
 	+	wO5pS3padh
 	+	xCMwmJl
 	+	yFDdylw
-try-tactic-sizing.html	0/3	GKxrq9oxxYe7
-try-tactic-wm.html	0/11	-j-h04Zz7wwEBb2WG0vMMdi-WN1FZIPEb8pzurZEzwe7
+try-tactic-sizing.html	3/3	GKxrq9oxxYe7
+try-tactic-wm.html	11/11	-j-h04Zz7wwEBb2WG0vMMdi-WN1FZIPEb8pzurZEzwe7

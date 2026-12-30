@@ -690,7 +690,8 @@ void DocumentAnimationLayer::cancelBackdropAnimations(Element& element)
 {
     Style::PseudoElementIdentifier backdrop { PseudoElementType::Backdrop };
     bool rendererFree = isRendererFree(element.document());
-    if (rendererFree || AnimationRenderServices::singleton().hasBackdropBox(element))
+    // In a program made from the crates nothing knows which boxes there are, also not in a document that was laid out.
+    if (rendererFree || !element.document().windowServices() || AnimationRenderServices::singleton().hasBackdropBox(element))
         StyleAnimationCoordinator::cancelStyleOriginatedAnimations(Styleable { element, backdrop });
     // The next backdrop of the element is a new one.
     if (auto* extension = ElementAnimationExtension::resolve(element); extension && rendererFree)

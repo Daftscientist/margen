@@ -1,8 +1,9 @@
 # Expected results of the script tests in css/CSS2/ (scripts/verify/wpt_script_baseline.py has the format).
-abspos/abspos-in-block-in-inline-in-relpos-inline-002.html	0/2	A98xa6Cn
-abspos/abspos-in-block-in-inline-in-relpos-inline.html	0/2	De1-yxC_
-abspos/adjacent-to-relpos-inline-in-inline-that-had-block.html	0/1	7sRN
-abspos/adjacent-to-relpos-inline-that-had-block.html	0/1	7sRN
+abspos/abspos-in-block-in-inline-in-relpos-inline-002.html	1/2	a6Cn
+	F	Block-in-inline at the e… block width~A98x
+abspos/abspos-in-block-in-inline-in-relpos-inline.html	2/2	De1-yxC_
+abspos/adjacent-to-relpos-inline-in-inline-that-had-block.html	1/1	7sRN
+abspos/adjacent-to-relpos-inline-that-had-block.html	1/1	7sRN
 borders/discrete-no-interpolation.html	168/168	
 	+	-BELm8FtJItbW
 	+	02dVCGZjoupX2
@@ -64,14 +65,12 @@ borders/discrete-no-interpolation.html	168/168
 	+	z4LYFcfKle
 floats-clear/clear-no-interpolation.html	42/42	0igX1pGr2i_-4keQ6HAv8ix88ohE9GyVAegcDNx2DxRsFgCKJsHgLEjoLYA-Lw5NR6-eRzqxS3akVapCXPa_Yhd8Z0Os_iROb6_KdbFReWyAfcFLl-FElZS3mrRSn3bUnxu3o6o-ofCMsfc5tp4MvB5yvJwyxsJqy-cXyqsE
 floats/computed-float-position-absolute.html	1/1	yIDA
-floats/float-dynamic-formatting-context.html	6/12	1O0y96gcLEnkOlD4YQJfoYnA
-	F	display: flex gets float set to left
-	F	display: flex gets float set to right
-	F	display: grid gets float set to left
-	F	display: grid gets float set to right
-	F	display: inline-flex get… set to left~n6jC
-	F	display: inline-flex get…set to right~ud4A
-floats/float-in-block-in-inline-position-001.html	0/6	3LnYAQxRBJBLH-vnLxXyjruW
+floats/float-dynamic-formatting-context.html	12/12	1O0y96gcAOmXLEnkOlD4YQJfc9SWn6jCoYnAqrvjud4Av8w8
+floats/float-in-block-in-inline-position-001.html	2/6	3LnYjruW
+	F	A line after a bordered …ion (nested)~BJBL
+	F	A line after a self coll…ion (nested)~H-vn
+	F	The float lands in the s…line content~AQxR
+	F	The float lands in the s…line content~LxXy
 floats/float-no-interpolation.html	66/66	
 	+	02V1
 	+	1NvK
@@ -113,16 +112,18 @@ floats/float-no-interpolation.html	66/66
 	+	wRx6
 	+	xwNjwl-
 	+	ySdb
-floats/hit-test-floats-001.html	0/1	VvZR
-floats/hit-test-floats-002.html	0/1	OdiN
-floats/hit-test-floats-003.html	0/1	g8xJ
-floats/hit-test-floats-004.html	0/1	g8xJ
-floats/hit-test-floats-005.html	0/1	EKbj
+floats/floats-in-inline-content-intrinsic-size-001.html	15/16	0AnE8GDG99_4TqXVV-X_WzugXxSO_9XP_COYbsFEbxz4cpdDhTDMorHHtYrC
+	F	Text sits next to the fl…max-content)~JesX
+floats/hit-test-floats-001.html	1/1	VvZR
+floats/hit-test-floats-002.html	1/1	OdiN
+floats/hit-test-floats-003.html	1/1	g8xJ
+floats/hit-test-floats-004.html	1/1	g8xJ
+floats/hit-test-floats-005.html	1/1	EKbj
 floats/inheritance.html	4/4	L-VfbttfppQsqGYd
 floats/remove-float-in-first-line.html	1/1	N8TV
 floats/remove-float-then-abspos-in-inline.html	1/1	N8TV
-floats/zero-space-between-floats-001.html	0/1	0ENC
-floats/zero-space-between-floats-002.html	0/1	0ENC
+floats/zero-space-between-floats-001.html	1/1	0ENC
+floats/zero-space-between-floats-002.html	1/1	0ENC
 floats/zero-space-between-floats-003.html	1/1	0ENC
 floats/zero-space-between-floats-004.html	1/1	0ENC
 linebox/animations/line-height-interpolation.html	628/628	
@@ -191,19 +192,30 @@ linebox/animations/line-height-interpolation.html	628/628
 	+	y0110AD51dD58Gl0IL1JBXMIfP3BPMoTOJeZmlebrRCwSM
 	+	z2CX8X6QvrQz5UDxV8sdnEhavjBkjuUuYv
 linebox/inline-negative-margin-001.html	13/13	32pR4yXA7w7B7xIy9CRLDtqQFBGWNHr2T6WB_8fLjeTzl4KAqLsi
-linebox/needs-layout-transform.html	0/1	vX1a
+linebox/needs-layout-transform.html	1/1	vX1a
 linebox/vertical-align-top-bottom-001.html	20/20	3Jjk6Uk17hLZBhkyE6U3GD3QGQBSTVUqUIg-V7Y4XOCIcPewiimOk3v9n39Co0fMopBnowxfqm7HvTn5
 normal-flow/auto-margins-root-element.html	1/1	0aj8
-normal-flow/auto-margins-used-values-with-floats.tentative.html	0/6	G4uZHrZ6JcjNSd_UT_OKqaaB
-normal-flow/auto-margins-used-values.html	0/6	G4uZHrZ6JcjNSd_UT_OKqaaB
-normal-flow/block-in-inline-client-rects-001.html	0/3	AIOAchwTnupr
-normal-flow/block-in-inline-hittest-001.html	0/1	hpBp
-normal-flow/block-in-inline-hittest-float-001.html	0/1	ecZt
+normal-flow/auto-margins-used-values-with-floats.tentative.html	3/6	G4uZHrZ6T_OK
+	F	.box 4
+	F	.box 5
+	F	.box 6
+normal-flow/auto-margins-used-values.html	6/6	G4uZHrZ6JcjNSd_UT_OKqaaB
+normal-flow/block-in-inline-client-rects-001.html	3/3	AIOAchwTnupr
+normal-flow/block-in-inline-hittest-001.html	1/1	hpBp
+normal-flow/block-in-inline-hittest-002.html	2/2	-JAw509N
+normal-flow/block-in-inline-hittest-float-001.html	1/1	ecZt
+normal-flow/block-in-inline-hittest-float-002.html	5/5	G4H9TkRWd3YnfirGqavv
+normal-flow/block-in-inline-hittest-margin.html	1/1	5nEG
+normal-flow/block-in-inline-hittest-relpos-zindex.html	6/6	AZfJBe5SNVl9T6AAanx-ySeS
+normal-flow/block-in-inline-insert-018.html	1/1	fJbo
+normal-flow/block-in-inline-margin-after-relayout-001.html	1/1	XNWg
 normal-flow/block-in-inline-margin-after-relayout-002.html	1/1	bb6B
-normal-flow/block-in-inline-margin-after-relayout.html	0/2	Hy-nWYPC
-normal-flow/block-in-inline-margin-before-relayout.html	0/2	5sgnEs-a
-normal-flow/block-in-inline-self-collapsing-margin-001.html	0/6	94z8NCcuaUSfcS62wxuGy377
-normal-flow/block-with-table-content-is-not-self-collapsing.html	0/3	gLpttoUiwsLI
+normal-flow/block-in-inline-margin-after-relayout.html	2/2	Hy-nWYPC
+normal-flow/block-in-inline-margin-before-relayout.html	2/2	5sgnEs-a
+normal-flow/block-in-inline-self-collapsing-margin-001.html	4/6	94z8aUSfwxuGy377
+	F	A self collapsing block'…der (nested)~cS62
+	F	The margin behaves the s…ining block)~NCcu
+normal-flow/block-with-table-content-is-not-self-collapsing.html	3/3	gLpttoUiwsLI
 normal-flow/containing-block-percent-margin-bottom.html	1/1	0ENC
 normal-flow/containing-block-percent-margin-left.html	1/1	0ENC
 normal-flow/containing-block-percent-margin-right.html	1/1	0ENC
@@ -212,63 +224,40 @@ normal-flow/containing-block-percent-padding-bottom.html	1/1	0ENC
 normal-flow/containing-block-percent-padding-left.html	1/1	0ENC
 normal-flow/containing-block-percent-padding-right.html	1/1	0ENC
 normal-flow/containing-block-percent-padding-top.html	1/1	0ENC
-normal-flow/hit-test-anonymous-block.html	0/1	NUNM
-normal-flow/margin-collapse-through-for-various-height-values.tentative.html	35/72	-yhl05U03ILg4bUR6SkhANwvI85eM3BUPy1ESzVpX1WoY97LYaDoZbUGZiwUc64tdCradRBYd_pue7GOe7YjhpGwjR4vleCtlkj-lu91m3gdn4kdpCq9pDIyphX7ru4RtcDnu-yMu1UC
-	F	{"height":"0%","parentHeight":"0px"}
-	F	{"height":"0%","parentHeight":"100px"}
-	F	{"height":"0%","parentHeight":"auto"}
+normal-flow/hit-test-anonymous-block.html	1/1	NUNM
+normal-flow/margin-collapse-through-for-various-height-values.tentative.html	49/72	-yhl05U03ILg4bUR6SkhANwvDwYWDy-TETGVGgMOHzrvI85eM3BUOEAHOeXRPxvEPy1ESzVpVeJkX1WoY97LYaDoZbUGZiwUc64tdCradRBYd_puduDke7YjgiS1hpGwi0yajR4vleCtlkj-lu91m0S9m3gdnxCYpCq9phX7q3kSrG-vru4RtcDnu-yMu1UCu39i
 	F	{"height":"1%","parentHeight":"0px"}
-	F	{"height":"1%","parentHeight":"auto"}
 	F	{"height":"1px","maxHeight":"0px"}
 	F	{"height":"1px","maxHeig…ht":"100px"}~CCBL
 	F	{"height":"1px","maxHeig…ht":"100px"}~jv2N
+	F	{"height":"1px","maxHeig…ht":"100px"}~n4kd
 	F	{"height":"1px","maxHeig…ight":"0px"}~FAdl
 	F	{"height":"1px","maxHeig…ight":"0px"}~Kqkq
 	F	{"height":"1px","maxHeig…ight":"0px"}~Qy_x
 	F	{"height":"1px","maxHeig…ight":"0px"}~SdXq
 	F	{"height":"1px","maxHeig…ight":"0px"}~nPVp
-	F	{"height":"calc(0px + 0%…ght":"auto"}~OeXR
-	F	{"height":"calc(0px + 0%…ht":"100px"}~Dy-T
-	F	{"height":"calc(0px + 0%…ight":"0px"}~Hzrv
-	F	{"height":"calc(0px + 1%…ght":"auto"}~u39i
 	F	{"height":"calc(0px + 1%…ight":"0px"}~YFgD
-	F	{"height":"calc(1px + 0%…ght":"auto"}~ETGV
-	F	{"height":"calc(1px + 1%…ght":"auto"}~nxCY
 	F	{"height":"stretch","parentHeight":"0px"}
 	F	{"height":"stretch","parentHeight":"auto"}
-	F	{"minHeight":"0%","parentHeight":"0px"}
-	F	{"minHeight":"0%","parentHeight":"100px"}
-	F	{"minHeight":"0%","parentHeight":"auto"}
-	F	{"minHeight":"0px"}
+	F	{"height":"stretch","par…ht":"100px"}~e7GO
 	F	{"minHeight":"1%","parentHeight":"0px"}
 	F	{"minHeight":"1%","parentHeight":"auto"}
 	F	{"minHeight":"calc(0px +…ght":"auto"}~nStC
-	F	{"minHeight":"calc(0px +…ght":"auto"}~q3kS
-	F	{"minHeight":"calc(0px +…ht":"100px"}~m0S9
-	F	{"minHeight":"calc(0px +…ight":"0px"}~OEAH
 	F	{"minHeight":"calc(0px +…ight":"0px"}~clzu
 	F	{"minHeight":"calc(1px +…ght":"auto"}~0JNK
 	F	{"minHeight":"calc(1px +…ght":"auto"}~BjGP
 	F	{"minHeight":"stretch","…ght":"auto"}~Or3W
+	F	{"minHeight":"stretch","…ht":"100px"}~pDIy
 	F	{"minHeight":"stretch","…ight":"0px"}~mgtU
 normal-flow/nested-inline-boxes-around-block-in-inline-001.html	0/4	021LHsNjIEKvfeOL
 normal-flow/unresolvable-max-height.html	1/1	0ENC
 normal-flow/unresolvable-min-height.html	1/1	0ENC
-normal-flow/video-controls-hit-test-order.html	0/2	BGpz_V5l
+normal-flow/video-controls-hit-test-order.html	2/2	BGpz_V5l
 positioning/abspos-change-in-inline-block.html	1/1	vX1a
 positioning/detach-abspos-before-layout.html	1/1	N8TV
-positioning/inline-static-position-001.html	1/6	YIVI
-	F	.tests .abs 1
-	F	.tests .abs 2
-	F	.tests .abs 3
-	F	.tests .abs 4
-	F	.tests .abs 5
+positioning/inline-static-position-001.html	6/6	0gUP6TZUG_nXYIVIlsAKuke2
 positioning/line-break-after-leading-float.html	1/1	f5YB
-positioning/relpos-percentage-offset-anonymous-block.html	1/5	zsDS
-	F	Fixed top on relative in…ibling block~qSJJ
-	F	Percentage left on relat…ibling block~H5vw
-	F	Percentage top on relati…ibling block~-7CN
-	F	Percentage top on relati…ibling block~iFEo
+positioning/relpos-percentage-offset-anonymous-block.html	5/5	-7CNH5vwiFEoqSJJzsDS
 syntax/colors-007.html	1192/1192	
 	+	-8bk9IRDqxHSkJ1YO0fQNKRPyU0hWfWaNTez6fJ0iewo0gr8wrEszBszPx
 	+	03Jk4iE4rUFNrGblH0kU86Wy6Z50ciCwCh
@@ -336,7 +325,8 @@ syntax/colors-007.html	1192/1192
 	+	z3Gp4K24bnL_LPXLRy3SdMUeFX-9co4fRqpWKrl-wvRwz0x96
 tables/border-collapse-no-interpolation.html	42/42	0WCz0eJO3KH14iE47_OvBgcHCRybEy8mFKpSGQSmHe9gL5ZiMNheMkJyNWbWP6DaQm_HR610RoMCSKkuStigTzfRU-O_YrsuZUGdabOCbj4Se2j5hJN2kEhtkI1ekp6RnFIuq2F-raUUsDQ7vdUwvsVLxez0xo7AyYgsyiCw
 tables/empty-cells-no-interpolation.html	42/42	-3Gc-qNr0Tsm0XRY4knL69f18f6h993a9o-EIdKMJVFYMd5gP0hPPkOWSyNqT4qsTBzmUVYIV3GGWN_FWuDlXpNJYm5Tb-qHbL4Vb_nibd-WdvhEgbtQh1ylhA9pjamDkPDXlVj-ohruowgmsEKct79zvKU3wSI_xfFCxm66
-visudet/inline-block-baseline-with-block-in-inline-001.html	0/3	5w6Vg0jXuAeI
+visudet/inline-block-baseline-with-block-in-inline-001.html	2/3	5w6Vg0jX
+	F	An inline-block whose la…e's baseline~uAeI
 visufx/animation/visibility-interpolation.html	134/134	
 	+	-R5MZEZbB5gY2wYj
 	+	08oPT2ZiBcr3rtuu
