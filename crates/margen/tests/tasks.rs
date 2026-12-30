@@ -9,7 +9,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, Once, Weak};
 
 use margen::dom::{Document, Element, EventListener, EventTarget, MutationObserver, MutationObserverInit, MutationRecord, Node};
-use margen::html::{DomImplementationHtml, ElementHtml, HtmlTextAreaElement};
+use margen::html::{DomImplementationHtml, ElementHtml, HtmlInputElement, HtmlTextAreaElement};
 use margen::loader::{hook, Response};
 use margen::web_animations::{ElementWebAnimations, F64orKeyframeAnimationOptions, Keyframe, KeyframeProperty};
 use margen::{sys, DomException, Engine, Load, Window, WindowInit};
@@ -510,6 +510,34 @@ fn a_document_that_outlives_its_window_queues_nothing() {
         append(&document, &element(&document, "body"), "p");
     }
     assert_eq!(testing::live_objects(), before);
+}
+
+/// A browser shows the options of a `<datalist>` when the field that has it is focused, or gets it while it is. A window has no
+/// page to show them in, and once asked it all the same: a null pointer, which ended the program.
+#[test]
+fn a_focused_field_with_a_datalist_has_nobody_to_show_the_options() {
+    let _turn = turn();
+    let datalist = "<datalist id=options><option>one</option><option>2</option></datalist>";
+    let engines = [Engine::Style, Engine::Layout, Engine::Animations];
+    for kind in ["text", "search", "tel", "url", "email", "password", "number"] {
+        // The parser meets the field first, so a task tells it of its list.
+        let page = window(&format!("<input type={kind} list=options>{datalist}"), &engines);
+        let field = HtmlInputElement::downcast(&element(&page.document(), "input")).unwrap();
+        assert!(field.offset_width().unwrap() > 0, "{kind}");
+        field.focus(None).unwrap();
+        page.run_tasks().unwrap();
+        page.advance(16.0).unwrap();
+        assert!(!field.matches(":open").unwrap(), "{kind}: nothing is shown");
+
+        // Without a task: the attribute comes when the field is focused.
+        let page = window(&format!("<input type={kind}>{datalist}"), &engines);
+        let field = HtmlInputElement::downcast(&element(&page.document(), "input")).unwrap();
+        assert!(field.offset_width().unwrap() > 0, "{kind}");
+        field.focus(None).unwrap();
+        field.set_attribute("list", "options").unwrap();
+        assert!(!field.matches(":open").unwrap(), "{kind}: nothing is shown");
+        page.run_tasks().unwrap();
+    }
 }
 
 /// A call that runs the tasks of a window, through its C function: the caller holds no reference of its own.

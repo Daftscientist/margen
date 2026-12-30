@@ -182,7 +182,8 @@ void SearchInputType::addSearchResult()
         return;
 
     auto* ephemeralCheckRenderer = inputElement->rendererHandle();
-    if (ephemeralCheckRenderer && ephemeralCheckRenderer->isSearchFieldRenderer() && inputElement->document().pageHost()->usesEphemeralSession())
+    RefPtr pageHost = inputElement->document().pageHost();
+    if (ephemeralCheckRenderer && ephemeralCheckRenderer->isSearchFieldRenderer() && pageHost && pageHost->usesEphemeralSession())
         return;
 
     m_recentSearches.removeAllMatching([value] (const RecentSearch& recentSearch) {
