@@ -172,9 +172,10 @@ exec @REAL@ "$@"
 """
 
 
-def build_script_libraries(crates, target_dir):
+def build_script_libraries(crates, target_dir, declarations=None):
     """What the build scripts of `crates` (package ids) tell Cargo to link: ({library: crates that name it}, search folders).
-    The libraries that a crate compiles itself are not among them, since the crate's own licence covers those."""
+    The libraries that a crate compiles itself are not among them, since the crate's own licence covers those.
+    With a folder `declarations`, the Rust declarations that the scripts wrote are copied there, as <crate>.rs."""
     with tempfile.TemporaryDirectory() as temporary:
         work = Path(temporary)
         run("cc", "-c", "-x", "c", "/dev/null", "-o", work / "empty.o")
@@ -193,6 +194,12 @@ def build_script_libraries(crates, target_dir):
                if message["reason"] == "build-script-executed" and message["package_id"] in crates]
     if not scripts:
         raise LibraryError("no crate of libmargen ran a build script: this check no longer sees what they link")
+    if declarations:
+        declarations.mkdir(parents=True, exist_ok=True)
+        for script in scripts:
+            written = Path(script["out_dir"]) / "ffi.rs"
+            if written.is_file():
+                shutil.copy2(written, declarations / f"{crates[script['package_id']]}.rs")
     for script in scripts:
         paths = [Path(path.partition("=")[2] or path) for path in script["linked_paths"]]
         folders.update(paths)
@@ -211,10 +218,10 @@ def build_script_libraries(crates, target_dir):
     return named, sorted(path for path in folders if path.is_dir() and not path.is_relative_to(target_dir))
 
 
-def check_declared(crates, target_dir):
+def check_declared(crates, target_dir, declarations=None):
     """Raises LibraryError unless the libraries that the crates of libmargen ask the linker for, with everything those need,
     are the ones release.json lists."""
-    named, folders = build_script_libraries(crates, target_dir)
+    named, folders = build_script_libraries(crates, target_dir, declarations)
     unused = set(CONFIG["unused_libraries"])
     if unused - set(named):
         raise LibraryError(f"release.json lists {', '.join(sorted(unused - set(named)))} under unused_libraries, and no crate asks for it: remove it")
@@ -237,7 +244,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("check").add_argument("--library", required=True)
-    commands.add_parser("declared")
+    commands.add_parser("declared").add_argument("--declarations", type=Path, help="copy the crates' generated Rust declarations to this folder")
     args = parser.parse_args()
     try:
         if args.command == "check":
@@ -246,7 +253,7 @@ def main():
             import package
             # A folder of its own in Cargo's target folder: what is compiled here is empty, and no real build may pick it up.
             target_dir = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve() / "declared-libraries"
-            found = check_declared({crate["id"]: crate["name"] for crate in package.engine_crates()}, target_dir)
+            found = check_declared({crate["id"]: crate["name"] for crate in package.engine_crates()}, target_dir, args.declarations)
     except LibraryError as error:
         sys.exit(f"libraries.py: {error}")
     print(report(found))

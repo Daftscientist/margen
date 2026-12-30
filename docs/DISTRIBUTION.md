@@ -70,7 +70,7 @@ A lawyer has not reviewed any of this ([LICENSING.md](LICENSING.md#open-question
 
 - **The wheel and the npm package carry all of them**, so that nothing has to be installed first. Each file has a name of its own (a hash of its contents is added), so that another package's copy of the same library, loaded into the same process, is not mistaken for it.
 - **The SDK and the Rust crates carry none.** The user installs them ([INSTALL.md](INSTALL.md#system-libraries)), since a C, C++ or Rust program is built for one system.
-- **Every package that carries or needs them has their notices** in a folder `system/`: the copyright file of each Ubuntu package, the licence files of ICU and FreeType themselves, and the licence texts that those files point to. `system/libraries.json` lists each library with its version, its licence and the address of its source.
+- **The SDK, the wheel and the npm package with the library have their notices** in a folder `system/` (the crates hold no library, and get the SDK's folder with the download): the copyright file of each Ubuntu package, the licence files of ICU and FreeType themselves, and the licence texts that those files point to. `system/libraries.json` lists each library with its version, its licence and the address of its source.
 - **They are separate files that a user can replace**, GLib with its LGPL among them: put your own build in the place of the file, under the same name.
 
 The list is `bundled_libraries` in [`release.json`](../distribution/release.json). [`distribution/libraries.py`](../distribution/libraries.py) compares it with what is linked, and stops on a library that is missing from the list, or on the list and no longer linked:

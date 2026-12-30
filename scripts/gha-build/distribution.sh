@@ -14,7 +14,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 echo "--- the libraries that the crates link"
-python3 distribution/libraries.py declared
+python3 distribution/libraries.py declared --declarations "$work/declarations"
 
 echo "--- the same with FreeType and brotli taken off the list, which has to fail"
 mkdir "$work/tools"
@@ -41,10 +41,8 @@ echo "--- the crates as they are published"
 # get the digest of an empty file, and DOCS_RS makes their build script leave the library out. `cargo check` does not link.
 target=x86_64-unknown-linux-gnu
 version=$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')
-built=${CARGO_TARGET_DIR:-target}/declared-libraries/release/build
 mkdir "$work/archives"
 touch "$work/archives/margen-$version-$target.tar.gz"
 python3 distribution/package.py rust --tag "test-v$version" --commit 0000000000000000000000000000000000000000 --archives "$work/archives" \
-  --ffi-abi "$(find "$built" -path '*/margen-abi*/out/ffi.rs' | head -1)" --ffi-window "$(find "$built" -path '*/margen[-/]*/out/ffi.rs' ! -path '*/margen-[a-z]*' | head -1)" \
-  --output "$work/crates"
+  --ffi-abi "$work/declarations/margen-abi.rs" --ffi-window "$work/declarations/margen.rs" --output "$work/crates"
 DOCS_RS=1 CARGO_TARGET_DIR=$work/target cargo check --all-targets --manifest-path "$work/crates/Cargo.toml"
