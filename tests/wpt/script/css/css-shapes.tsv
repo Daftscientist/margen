@@ -506,15 +506,14 @@ shape-outside-shape-function.html	1/5	EakX
 	F	shape-outside: path() wi…red triangle~cTI5
 	F	shape-outside: shape() with a triangle
 	F	shape-outside: shape() w…dratic curve~wDrR
-shape-outside/shape-box/shape-outside-border-box-oversized-float-direction.html	1/2	s1Lc
-	F	The zero-width line is p…float in RTL~r4Vc
-shape-outside/shape-image/gradients/shape-outside-linear-gradient-last-column.html	3/3	9pYAMb1velUW
+shape-outside/shape-box/shape-outside-border-box-oversized-float-direction.html	2/2	r4Vcs1Lc
+shape-outside/shape-image/gradients/shape-outside-linear-gradient-last-column.html	0/3	9pYAMb1velUW
 shape-outside/shape-image/gradients/shape-outside-radial-gradient-001.html	0/1	c0Sm
 shape-outside/shape-image/gradients/shape-outside-radial-gradient-002.html	0/1	BUVE
 shape-outside/shape-image/gradients/shape-outside-radial-gradient-003.html	0/1	YVf7
 shape-outside/shape-image/gradients/shape-outside-radial-gradient-004.html	0/1	YVf7
 shape-outside/shape-image/shape-image-028.html	0/1	o5qH
-shape-outside/shape-image/shape-image-030.html	5/5	8HRuMV6dmI3VslWjvz2O
+shape-outside/shape-image/shape-image-030.html	0/5	8HRuMV6dmI3VslWjvz2O
 shape-outside/supported-shapes/polygon/shape-outside-polygon-crash.html	1/1	5aQD
 shape-outside/values/shape-image-threshold-000.html	10/10	1AuyFn8dMkyyPFckRlTFRoRkTG4ZbRNZpJeOytZN
 shape-outside/values/shape-image-threshold-001.html	4/4	Ydy-aCGRerg7k8es
@@ -1264,9 +1263,9 @@ spec-examples/shape-outside-010.html	0/1	SNjE
 spec-examples/shape-outside-011.html	0/1	rZI9
 spec-examples/shape-outside-012.html	0/1	kKiG
 spec-examples/shape-outside-013.html	0/1	e9GQ
-spec-examples/shape-outside-014.html	0/1	S0F0
-spec-examples/shape-outside-015.html	0/1	36df
-spec-examples/shape-outside-016.html	0/1	RNyp
-spec-examples/shape-outside-017.html	0/1	jUK-
-spec-examples/shape-outside-018.html	0/1	Vu7G
+spec-examples/shape-outside-014.html	1/1	S0F0
+spec-examples/shape-outside-015.html	1/1	36df
+spec-examples/shape-outside-016.html	1/1	RNyp
+spec-examples/shape-outside-017.html	1/1	jUK-
+spec-examples/shape-outside-018.html	1/1	Vu7G
 spec-examples/shape-outside-019.html	0/1	Lg4f

@@ -1831,6 +1831,7 @@ rendering/StandaloneFrameView.cpp
 rendering/StyleFilterEffects.cpp
 rendering/CaretRectComputation.cpp @header:RenderStyleGetters @cost:6
 rendering/ClipRect.cpp
+rendering/ContentWidthMeasurement.cpp @no-unify
 rendering/ContentfulPaintChecker.cpp
 rendering/CounterNode.cpp
 rendering/EllipsisBoxPainter.cpp @header:RenderStyleGetters @cost:5

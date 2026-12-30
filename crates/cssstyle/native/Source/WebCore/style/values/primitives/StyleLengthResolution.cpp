@@ -619,6 +619,12 @@ bool equalForLengthResolution(const Style::ComputedStyle& styleA, const Style::C
         return false;
     if (styleA.metricsOfPrimaryFont().zeroWidth() != styleB.metricsOfPrimaryFont().zeroWidth())
         return false;
+    if (styleA.metricsOfPrimaryFont().lineSpacing() != styleB.metricsOfPrimaryFont().lineSpacing())
+        return false;
+
+    // `lh` reads the line height, and an inherited one is not among the matched declarations (WebKit bug 322194).
+    if (styleA.lineHeight() != styleB.lineHeight())
+        return false;
 
     if (styleA.zoom() != styleB.zoom())
         return false;

@@ -60,6 +60,7 @@
 #include "UserAgentParts.h"
 #endif
 #include <ranges>
+#include <wtf/Scope.h>
 #include <wtf/SetForScope.h>
 
 namespace WebCore {
@@ -667,14 +668,18 @@ inline bool ElementRuleCollector::ruleMatches(const RuleData& ruleData, unsigned
 
 // Whether one of the limits of an @scope rule is the element or an ancestor of it, up to the scoping root. Asked once per link
 // state: a limit that only a visited link is cuts off the visited style and no other, or script could tell from the unvisited
-// one that the link was visited.
-static bool isBeyondScopingLimit(const Element& element, const ContainerNode* scopingRoot, const CSSSelectorList& limits, const SelectorChecker::CheckingContext& context, SelectorChecker::LinkMatchPass linkMatchPass)
+// one that the link was visited. Whether a limit matches can change with the children and siblings of the element it matches:
+// `styleRelations` gets what has to be recorded for that.
+static bool isBeyondScopingLimit(const Element& element, const ContainerNode* scopingRoot, const CSSSelectorList& limits, const SelectorChecker::CheckingContext& context, SelectorChecker::LinkMatchPass linkMatchPass, SelectorRelations& styleRelations)
 {
     SelectorChecker checker(element.document());
     for (const auto& selector : limits) {
         auto subContext = context;
         subContext.scope = scopingRoot;
         subContext.linkMatchPass = linkMatchPass;
+        auto keepStyleRelations = makeScopeExit([&] {
+            styleRelations.appendVector(subContext.styleRelations);
+        });
         for (const auto* ancestor = &element; ancestor; ancestor = ancestor->parentOrShadowHostElement()) {
             if (checker.match(selector, *ancestor, subContext))
                 return true;
@@ -730,7 +735,7 @@ void ElementRuleCollector::collectMatchingRulesForListSlow(const RuleSet::RuleDa
                 auto& limits = scopeRules.last()->scopeEnd();
                 SelectorChecker::CheckingContext context(m_mode);
                 context.styleScopeOrdinal = matchRequest.styleScopeOrdinal;
-                if (!limits.isEmpty() && isBeyondScopingLimit(element(), scopingRootWithDistance->scopingRoot.get(), limits, context, SelectorChecker::LinkMatchPass::Visited))
+                if (!limits.isEmpty() && isBeyondScopingLimit(element(), scopingRootWithDistance->scopingRoot.get(), limits, context, SelectorChecker::LinkMatchPass::Visited, m_styleRelations))
                     linkMatchType &= ~static_cast<unsigned>(SelectorChecker::MatchVisited);
             }
             if (linkMatchType)
@@ -854,6 +859,8 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
                         }
                     }
                 }
+                // Whether a scoping root matches can change with its children and siblings, as for any other element.
+                m_styleRelations.appendVector(subContext.styleRelations);
 
                 ++distance;
                 ancestor = ancestor->parentOrShadowHostElement();
@@ -868,7 +875,7 @@ std::pair<bool, std::optional<Vector<ElementRuleCollector::ScopingRootWithDistan
             Vector<ScopingRootWithDistance> scopingRootsWithinScope;
             for (auto& scopingRootWithDistance : scopingRoots) {
                 auto isBeyondLimit = [&](SelectorChecker::LinkMatchPass linkMatchPass) {
-                    return isBeyondScopingLimit(element(), scopingRootWithDistance.scopingRoot.get(), scopeEnd, context, linkMatchPass);
+                    return isBeyondScopingLimit(element(), scopingRootWithDistance.scopingRoot.get(), scopeEnd, context, linkMatchPass, m_styleRelations);
                 };
                 auto withinScope = scopingRootWithDistance;
                 if (isBeyondLimit(SelectorChecker::LinkMatchPass::Unvisited)) {

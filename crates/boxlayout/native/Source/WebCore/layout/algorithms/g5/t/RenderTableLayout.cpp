@@ -38,6 +38,7 @@
 #include "AutoTableLayout.h"
 #include "BorderShape.h"
 #include "CollapsedBorderValue.h"
+#include "ContentWidthMeasurement.h"
 #include "Document.h"
 #include "FixedTableLayout.h"
 #include "HitTestResult.h"
@@ -603,6 +604,7 @@ void RenderTable::computeIntrinsicLogicalWidthContributionsImplementation()
     m_tableLayout->applyContentLogicalWidthQuirks(m_minContentLogicalWidthContribution, m_maxContentLogicalWidthContribution);
 
     for (auto& caption : m_captions) {
+        ContentWidthMeasurement measurement { *this };
         LayoutUnit captionMinWidth = caption->minContentLogicalWidthContribution();
         captionMinWidth += marginIntrinsicLogicalWidthForChild(*caption);
 

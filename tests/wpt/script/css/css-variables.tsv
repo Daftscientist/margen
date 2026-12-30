@@ -22,7 +22,7 @@ variable-animation-from-to.html	4/4	5b2PNF_MQzc7_PCe
 variable-animation-guaranteed-invalid.html	6/6	2__M7OU0LcLN_V9whrcEw8MQ
 variable-animation-over-transition.html	4/4	5b2PNF_MQzc7_PCe
 variable-animation-substitute-into-keyframe-shorthand.html	2/2	dHvMzpr_
-variable-animation-substitute-into-keyframe-transform.html	0/2	8hpXnnMc
+variable-animation-substitute-into-keyframe-transform.html	2/2	8hpXnnMc
 variable-animation-substitute-into-keyframe.html	2/2	VL1oompe
 variable-animation-substitute-within-keyframe-fallback.html	2/2	VL1oompe
 variable-animation-substitute-within-keyframe-multiple.html	2/2	VL1oompe
@@ -108,7 +108,7 @@ variable-recalc-with-initial.html	1/1	Wpbx
 variable-reference-cssom.html	2/2	JQ2Ys-Ex
 variable-reference-name-substitution-attr-taint.html	9/9	3wsTH1G2LC4vOhLOQn-iUzI4aoHgyUfRyatb
 variable-reference-name-substitution.html	24/24	0dUK1bpf43L55ZgR96i_CBRfCfZPE0uZF3XGFbYWIDocJqV1KkPqLQN3Lbe5SXlmXBgthwysi1zKmPbsulravIFSxa9dyXs4
-variable-reference-perspective-origin.html	0/6	0W1yRUZq_Am3ai9wpuX3zKC0
+variable-reference-perspective-origin.html	6/6	0W1yRUZq_Am3ai9wpuX3zKC0
 variable-reference-shorthands-cssom.html	1/1	teHY
 variable-reference-shorthands.html	16/16	0TdQ1syR5cdK78i1DDH5PTPVY5Q-a2jWfD1pi5dkjy2-koBFmpINqxvwssgVx42T
 variable-reference-variable.html	2/2	aE8yeAYN

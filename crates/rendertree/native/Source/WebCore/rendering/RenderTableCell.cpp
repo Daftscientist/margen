@@ -28,6 +28,7 @@
 #include "RenderTableCell.h"
 
 #include "CollapsedBorderValue.h"
+#include "ContentWidthMeasurement.h"
 #include "ElementInlines.h"
 #include "HTMLNames.h"
 #include "HTMLTableCellElement.h"
@@ -374,7 +375,7 @@ LayoutUnit RenderTableCell::containingBlockLogicalWidthForContent() const
     // against the sum of column widths plus interleaved border spacing (but not
     // the leading/trailing border spacing).
     CheckedPtr renderTable = table();
-    if (!renderTable)
+    if (!renderTable || ContentWidthMeasurement::isAnswering(*this))
         return RenderBlockFlow::containingBlockLogicalWidthForContent();
 
     // The table's columnPositions() array contains the cumulative positions of columns.

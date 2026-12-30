@@ -2488,6 +2488,53 @@ Considered for Bun:
 - Registering the engine's process-wide installer in the crates. Rejected for the reason above, and because it installs painting and compositing too.
 - Replacing the document-only layout now. Not done: `boxpaint`'s example and the `Window` use it. It can go when both read a `TreeLayout`.
 
+## 2026-12-24: the Window lays out a render tree that stays up to date (window-treelayout)
+
+**Problem.** A `Window` laid out with `boxlayout::layout()`, so a page with a flex container, a grid, columns or a form control had no geometry, and every change laid the whole document out again. `TreeLayout` had the layout code but resolved every style again on each update, could not do container queries or anchor positioning, and took the geometry of a program's windows away once it was used.
+
+**Decisions.**
+
+- **`boxlayout` depends on `stylecompose`.** The composer keeps the styles and the render tree of a `TreeLayout`, and there is no other way to make one. The direction in [ARCHITECTURE.md](ARCHITECTURE.md) gains one arrow and no cycle: `stylecompose` never names `boxlayout`. Only the Rust side of `boxlayout` calls the composer. Its C++ asks the document to bring its layout up to date, and the DOM's update driver is the composer's; the composer in turn finds the layout through the services of the render tree. So the loop of style and layout (container queries, anchor positioning, `position-try`) is the code the whole engine runs, unchanged.
+- **The window owns the layout, in Rust** (`crates/margen/src/layout.rs`), from the moment it opens until it closes. Members besides geometry depend on what is displayed (`innerText`, used values in `getComputedStyle()`, `width` of an image), so a tree made at the first question about geometry would change their answers from then on. Opening makes only the root of the tree: the styles are resolved and the boxes made when something first asks for one of these (`Composer::attach_for_layout`), so opening a window costs what it did, and a page that a program changes before it asks is not styled twice. The document is laid out when geometry is asked for, and before each answer the tree and the layout are brought up to date, which costs next to nothing when nothing changed. The DOM's own cache (`MARGEN_DOM_LAYOUT_KEPT`) is not used for windows any more: it compares versions of the tree and the styles, and cannot see every change of a document with a render tree (a check box that is checked from script changes neither).
+- **A window with `Style` only builds no render tree,** and nothing in it changed. Its styles are resolved one element at a time when they are read, which is cheaper than a tree when a program reads a few.
+- **Documents with and without a render tree live in one process.** The render layer registers once for the process and used to answer for every document. It now passes a document with no view and no render tree on to the layer that was registered before it. The computed-style services do the same: used values for a document that is laid out, the style layer's computed values for the others.
+- **Transitions and animations need the animation layer, and `TreeLayout` does not bring it.** A transition that nobody moves holds a style at its old value for ever, which is worse than none. A program that registers `animtimeline::ANIMATION_LAYER` gets them.
+- **A box whose anchor goes away is placed again.** WebKit looks for moved anchors among the ones that have a box, so an element stayed where its anchor had been when the anchor was removed or hidden. The composer now reports an anchor that lost its box as a change of the elements placed at it (`StyleScopeInvalidationAdapter.cpp`). The whole engine has the same fix.
+- **Hit testing, scrollbar styles and scroll snapshots do not need a page.** The render tree asked a document's host for the first and clients of the whole engine for the others. It now uses the document's view, style environment and style resolver, which every laid out document has.
+- **The text a page shows is chosen by document too.** `innerText`, carets and selections come from an editing service that only the whole engine installed. `rendertree` now installs it for the crates, for documents that are laid out; the others keep the DOM's answers. Without it, `innerText` of a window with `Layout` had hidden text in it.
+- **More members read the render tree** (2026-12-25): the rectangles of a `Range`, `x` and `y` of an image, `checkVisibility()`, and what is at a point (`elementFromPoint()` and its relatives). They used to fail in every window. The code was there with the render tree; what was missing is the step before it, which brings the layout up to date or says why there is none. A layout engine that keeps no render tree cannot answer them, and they still fail there. Scrolling stays an error: a window keeps no scroll positions.
+- **What cannot be laid out is found after layout, not before,** because styles are resolved while layout runs. The tree is kept, so the window answers again when the content is gone.
+- **What a kept tree got wrong is fixed where it is wrong.** The script tests of the web-platform-tests change their pages all the time, and found places where a window answered with what was true before a change. Most of the causes are WebKit's own, but hardly show in a browser, which styles a page in many passes and repaints it all the time. A program often styles the whole page in its first question. `stylecompose` now keeps what it learned about `:has()` when it styles the whole document, and drops a computed style that something asked for in the middle of a style pass. `boxlayout` finds the new containing block of a fixed box when a `transform` goes. `rendertree` does not lay a clipped box out alone when something inside belongs to a containing block around it. `boxlayout` lays the margins around text and the lines before and after a `line-clamp` out again when a box between them changes, and says a page can be laid out as soon as the element it could not lay out is gone. `rendertree` joins the text on both sides of a block that floats or becomes positioned. `stylecompose` remembers the writing mode the rules give `<html>`, which the one of `<body>` replaces for as long as the body has it, and ends the animation of a `::before` that a rule hides. Two more ended the program and no longer do: a form control with `display: ruby`, and a container that has to rest on a scroll snap position in a document without a mouse.
+- **The tests compare with a new document and with a browser.** Updates are compared with a new window of the changed page, element by element. The conformance cases for flexbox, grid, columns, controls and updates hold the values Chrome gives for the same pages, with sizes set where browsers' own defaults differ.
+
+**What it costs.** Measured on 2026-12-29 with [window_cost](../crates/margen/examples/window_cost.rs), main (81c2834bc, whose windows can load files; #231 came later) and the branch by turns on one of GitHub's runners (Intel Xeon 6975P-C), calls made inside `Window::batch`, medians of five runs. On a slower runner (AMD EPYC 7763) the branch takes about one and a half times as long.
+
+| | main | the branch |
+| --- | --- | --- |
+| `Style` and `Layout`: change a class, read a position | 37.6 ms | 2.1 ms |
+| `Style` and `Layout`: change a class, read a color | 0.27 ms | 0.001 ms |
+| `Style` and `Layout`: every row's rectangle, nothing changed | 1.7 ms | 1.0 ms |
+| `Style` and `Layout`: open a window, read one position | 41.9 ms | 80.7 ms |
+| `Style` and `Layout`: open a window, read one color | 6.2 ms | 41.7 ms |
+| `Style` and `Layout`: open a window, read every paragraph's color | 14.5 ms | 42.3 ms |
+| `Style` and `Layout`: memory | 53 MiB | 58 MiB |
+| `Style` only: open a window, read one color | 6.3 ms | 6.2 ms |
+| `Style` only: open a window, read every paragraph's color | 14.5 ms | 14.7 ms |
+| `Style` only: change a class, read a color | 0.27 ms | 0.27 ms |
+| `Style` only: memory | 25 MiB | 28 MiB |
+| `libmargen.so`, not stripped | 34.2 MB | 40.2 MB |
+
+- The first answer of a window with `Layout` is slower, because it styles every element, makes a renderer for each and then lays them out; the old layout made only layout boxes, and a color needed the style of one element. Every answer after it is cheaper, by about eighteen times for a position after a change.
+- A window with `Style` runs the code it ran before, and takes the same time.
+- A window with `Style` uses 3 MiB more, one with `Layout` 5 MiB, and the library is 6 MB larger, because the renderers and the composer are now in it. A program that never asks for `Layout` carries them too: every language loads one library.
+- `boxlayout` and `rendertree` stay within the limits that [SIZE.md](SIZE.md) gives them: 8,098,268 and 16,007,308 bytes on the branch.
+
+**Alternatives.**
+
+- Keeping `RenderTree::update` under `TreeLayout`. Rejected: it resolves every style to find what changed, and cannot resolve styles in the middle of a layout.
+- `boxlayout` below `stylecompose`, with the composer calling the layout. Rejected: a program could then not lay out without the composer's API, and the whole engine already joins the two through the render tree's services.
+- A render tree for every window. Rejected: a window with `Style` only would pay for boxes it never asks about.
+
 ## 2026-12-24: the engine never calls the load hook; the thread that waits for the page does (loader-2)
 
 **Problem.** A window's engine runs on a thread of its own, and a call from any other thread waits for it. A page asks for its files while the engine is busy. If the engine called the program's hook at that moment, a hook that uses the window, or waits for a thread that does, would wait for an engine that waits for the hook. In Python it would also hold the interpreter's lock meanwhile.
@@ -2610,6 +2657,32 @@ Considered for Bun:
 
 - Drawing the rules in the painter of each kind of container. Rejected: four copies of the rules for breaks, junctions and insets.
 - Painting multi-column rules with the old code when only the old properties are used. Rejected: two ways to draw the same rule, which would drift apart.
+
+## 2026-12-29: files that arrive change the layout a window keeps (window-treelayout)
+
+**Problem.** The `Load` engine was made when a `Window` laid a page out anew after every change. A window now keeps its boxes, so an image or a font arrives in a page that already has them.
+
+**Decisions.**
+
+- **An image tells its box, as in a browser.** The box takes the new size and only what depends on it is laid out again. A document without a page has no host to tell that an image is there, and the boxes of `<img>` and of SVG's `<image>` now do without one (`RenderImage.cpp`, `LegacyRenderSVGImage.cpp`).
+- **What the layout without a render tree could not size is sized now:** an SVG image with only a ratio, size containment, vertical text, keywords, and percentages of any height. The tests that expected a `NotSupportedError` there expect the size.
+- **An image that did not load is as large as in WebKit,** with room for its icon and its `alt` text. It was 0 by 0. The window cannot draw the icon but knows its size, so geometry equals that of the whole engine.
+- **An SVG image is measured without its document.** The whole engine asks the SVG root in the image's own document for its sizes. A window does not lay such a document out, and keeps the image's width, height and `viewBox` instead. The render tree reads those when there is no SVG root to ask, and follows the same rules.
+- **`aspect-ratio` on an image with no size of its own in the style keeps the image's width,** and the height follows from it: an image of 1600 by 900 with `aspect-ratio: 4` is 1600 by 400. WebKit 2.54.3 kept 900, although it applied the ratio as soon as there was a `max-width`. CSS Sizing 4 and the test `replaced-element-044.html` ask for the first, and the layout without a render tree did it already. The whole engine gets the change too.
+
+## 2026-12-29: a padding in percent counts as zero while the width of its container is being found (window-treelayout)
+
+**Decided.** A container that is as wide as its content asks each box in it for a size, and that size includes the padding of the box. A padding in percent of the container's width counts as zero in the answer, as CSS Sizing says. After that, when the width is known, the percentage is resolved as usual. `ContentWidthMeasurement` in `rendertree` does this for every kind of container.
+
+**Why.** WebKit resolves the percentage against the width that the container had after its last layout. That is zero in the first layout only, so a page that changed was laid out wider than the same page opened anew. A `Window` with `Layout` promises that both are the same.
+
+**Consequences.**
+
+- A box with such padding is asked twice: while its container is measured, and when the container is laid out. Boxes with other padding are asked as often as before.
+- A box can now be measured without being laid out after it. The lines of a block therefore keep the geometry that they were laid out with (`LineLayout::computeIntrinsicWidthConstraints()`).
+- A child with another writing mode is laid out to be measured. It still goes by the sizes of the last layout, as in WebKit.
+
+**Alternative.** Counting the percentage as zero always. Rejected: a box in a container of known width would then be too small.
 
 ## 2026-12-29, animtimeline: what it reads, and what it leaves to others (animtimeline-complete)
 

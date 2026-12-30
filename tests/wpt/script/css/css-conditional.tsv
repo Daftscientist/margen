@@ -4,72 +4,76 @@ at-supports-at-rule-serialization.html	24/26	0cJd4Bsl530S66ZTExfjGlceJN8oKK3FP3n
 	F	@supports at-rule 1
 	F	@supports at-rule 2
 at-supports-matches.html	0/2	WT2TWgJx
-at-supports-named-feature-001.html	8/9	DvJCKSO2OQbNhGhZn0CcpXEjrpldwMiH
-	F	can detect whether ancho…s transforms~xRNd
+at-supports-named-feature-001.html	7/9	DvJCKSO2OQbNn0CcpXEjrpldxRNd
+	F	@supports named-feature(…ould be true~dJTi
+	F	@supports named-feature(…ould be true~w7eu
 at-supports-whitespace.html	16/16	-RRw0LRe1o0q3BxFCwxsJDZ8LFmSP32zUe4mcjC6pF8qpSilrYlStXs3wTfAx6AE
-container-queries-basic.html	0/1	b1oA
-container-queries/animation-container-size.html	0/1	rF3s
-container-queries/animation-container-type-dynamic.html	0/1	WLZt
+container-queries-basic.html	1/1	b1oA
+container-queries/animation-container-size.html	1/1	rF3s
+container-queries/animation-container-type-dynamic.html	1/1	WLZt
 container-queries/animation-custom-property-style-query.html	1/1	vJi3
-container-queries/animation-nested-animation.html	0/1	8M9-
-container-queries/animation-nested-transition.html	0/1	WjEG
-container-queries/aspect-ratio-feature-evaluation.html	0/2	5o5BMEKM
-container-queries/at-container-parsing.html	62/117	0uhT1LsE38v53Y5y4Hvl5FA25gK56QMN71QJ8GHE9jTxA96xBJ1YBaulC-9pEm1wFR_HFTG3G1fAGdsYIDGeJdAEK1DrMNCKPQ1PPdO0RLb6SCGzSPATSn1UWEDdWOvjWVSEX9Q0XdwTXm2SXnvPYUUcc71wdPUXeIZZfi2SgQPyiKeYjMM4jt1Blct8mYv7nX6XnXqapDUNqJNlqlGut41ottG2vakDxS6Dy4F9yDNNyku6z9DSzzFR
+container-queries/animation-nested-animation.html	1/1	8M9-
+container-queries/animation-nested-transition.html	1/1	WjEG
+container-queries/aspect-ratio-feature-evaluation.html	2/2	5o5BMEKM
+container-queries/at-container-parsing.html	113/117	
+	+	-dCz
+	+	0uhT
+	+	1LsESm_jDX
+	+	38v5Y5y
+	+	4Hvl
+	+	58qtFA2efugK5
+	+	6QMNmzG
+	+	71QJ
+	+	8GHE
+	+	9g9vjTxsae
+	+	A96x
+	+	BJ1Yaul
+	+	C-9p
+	+	DGnf
+	+	E2WJm1wzhD
+	+	FR_HTG3WFq
+	+	G1fANORdsY
+	+	HQe_
+	+	IDGe
+	+	JdAE
+	+	K1DrcKA
+	+	MNCK
+	+	PQ1PdO0
+	+	RLb6bTW
+	+	SCGzPATn1U
+	+	T1D3YGS
+	+	UnQR
+	+	V0s-bpn
+	+	WEDdOvjVSE
+	+	X9Q0_DedwTm2SnvP
+	+	YUUc
+	+	_SKmkLm
+	+	aEnF
+	+	bMyI
+	+	c71wJ8K
+	+	dPUXre3
+	+	e3yiFWfIZZ
+	+	fi2S
+	+	g1TJNJMQPyxYp
+	+	iKeY
+	+	j1UD46qMM4WTDt1B
+	+	kavV
+	+	lct8
+	+	mYv7fpq
+	+	nX6XXqan-T
+	+	oAAudHMqETvpk
+	+	pDUNfR1
+	+	qJNllGu
+	+	t41o9nDbEdtG2vKR
+	+	vakD
+	+	wLcXdPJ
+	+	xS6D
+	+	y4F9DNNgiSku6sOU
+	+	z9DSzFR
 	F	@container rule should b… 20px) {} {}~cgbI
 	F	@container rule should b…100px) {} {}~UpsS
 	F	@container rule should b…ainer2 {} {}~4Uzn
 	F	@container rule should b…eight) {} {}~NE35
-	F	Query condition should be valid: (height)
-	F	Query condition should be valid: (width)
-	F	Query condition should b… calc(10em))~cJ8K
-	F	Query condition should b… calc(10px))~UnQR
-	F	Query condition should b…(block-size)~HQe_
-	F	Query condition should b…-ratio: 1/2)~6mzG
-	F	Query condition should b…-ratio: 1/2)~t9nD
-	F	Query condition should b…-width: 0px)~TYGS
-	F	Query condition should b…-width: 0px)~e3yi
-	F	Query condition should b…0px + 10em))~1Sm_
-	F	Query condition should b…0px + 10em))~mfpq
-	F	Query condition should b…0px < width)~kavV
-	F	Query condition should b…0px = width)~eFWf
-	F	Query condition should b…0px > width)~58qt
-	F	Query condition should b…10px, 10em))~DGnf
-	F	Query condition should b…30px, 30em))~RbTW
-	F	Query condition should b…dth < 100px)~GNOR
-	F	Query condition should b…dth < 200px)~g1TJ
-	F	Query condition should b…dth < 200px)~oAAu
-	F	Query condition should b…dth = 100px)~gNJM
-	F	Query condition should b…dth > 100px)~X_De
-	F	Query condition should b…dth > 200px)~jWTD
-	F	Query condition should b…dth > 200px)~ysOU
-	F	Query condition should b…dth: 100px))~bMyI
-	F	Query condition should b…dth: 100px))~gxYp
-	F	Query condition should b…e-size: 0px)~Vbpn
-	F	Query condition should b…e-size: 0px)~wLcX
-	F	Query condition should b…em) < width)~j1UD
-	F	Query condition should b…ght: 100px))~5efu
-	F	Query condition should b…ght: 100px))~T1D3
-	F	Query condition should b…ght: 100px))~j46q
-	F	Query condition should b…ght: 50px)))~_SKm
-	F	Query condition should b…ght: 50px)))~odHM
-	F	Query condition should b…height: 0px)~aEnF
-	F	Query condition should b…height: 0px)~nn-T
-	F	Query condition should b…ht: 100px)))~-dCz
-	F	Query condition should b…idth: 100px)~_kLm
-	F	Query condition should b…idth: 100px)~oqET
-	F	Query condition should b…ight: 100px)~9sae
-	F	Query condition should b…ight: 100px)~ygiS
-	F	Query condition should b…inline-size)~V0s-
-	F	Query condition should b…k-size: 0px)~1jDX
-	F	Query condition should b…k-size: 0px)~KcKA
-	F	Query condition should b…n: portrait)~9g9v
-	F	Query condition should b…px <= width)~ovpk
-	F	Query condition should b…px >= width)~tvKR
-	F	Query condition should b…spect-ratio)~FWFq
-	F	Query condition should b…th <= 100px)~wdPJ
-	F	Query condition should b…th <= 200px)~dre3
-	F	Query condition should b…th >= 100px)~tbEd
-	F	Query condition should b…th >= 200px)~pfR1
 container-queries/at-container-serialization.html	18/19	FXQhPJ_IPN_0SmQwTIdHX8TR_sRugMFXhZ3aiaYikgaGml2gnG5BoUaBtAJguEZWxrODzfxg
 	F	@container conditionText…--foo ,--bar~-UEL
 container-queries/at-container-style-parsing.html	41/41	0hlr1oap1qR_4F-44W7Z5MOf5VVs6cg386VL8gTp9OUlAX9EAkALC5noDqXtFcndFg1pI7YrJViBMBiDNKzUQ2F2Rn4lSB73SeveWtzbYt3oapZicmbhe0exhW1bman_mlS9mpdOpLBBrUdtrbMlt9FeuEvjw3-PzaQ5
@@ -77,43 +81,31 @@ container-queries/at-container-style-serialization.html	16/17	0pwd90AU9iCjAY1eC0
 	F	Unknown CSS property after 'or'
 container-queries/auto-scrollbars.html	2/2	UjUtiLeE
 container-queries/backdrop-invalidation.html	0/1	ZuP2
-container-queries/calc-evaluation.html	0/1	M-vX
-container-queries/canvas-as-container-005.html	1/2	XQrB
-	F	Focusable after container size change
-container-queries/canvas-as-container-006.html	1/2	XQrB
-	F	Focusable after container size change
-container-queries/column-spanner-in-container.html	0/3	OUGm_AAmgAFx
+container-queries/calc-evaluation.html	1/1	M-vX
+container-queries/canvas-as-container-005.html	2/2	XQrBYc-V
+container-queries/canvas-as-container-006.html	2/2	XQrBYc-V
+container-queries/column-spanner-in-container.html	3/3	OUGm_AAmgAFx
 container-queries/comma-separated-invalidation.html	1/3	-L2k
 	F	First @container rule ma…-name change~FtBu
 	F	Second @container rule m…-type change~zoza
 container-queries/comma-separated-skip-invalid.html	1/2	IK1I
 	F	Should allow <general-en… valid query~pRyM
-container-queries/conditional-container-status.html	0/1	zLlL
+container-queries/conditional-container-status.html	1/1	zLlL
 container-queries/container-computed.html	14/14	14HM3rXO4umPCGO_FZEFGg05MqsBOFTeQ25PUozvgTjIkPLkuGF2yyFb
-container-queries/container-for-shadow-dom.html	0/21	0_e819jd3IZK4FsSB9DcEs3PGB_nIGUTJZZfOtixQjibVEqsWOIhX2s6ZVjChqSTl8FllFpVmUf3ugC9utPD
+container-queries/container-for-shadow-dom.html	21/21	0_e819jd3IZK4FsSB9DcEs3PGB_nIGUTJZZfOtixQjibVEqsWOIhX2s6ZVjChqSTl8FllFpVmUf3ugC9utPD
 container-queries/container-ident-function.html	0/4	109X55pjRnvAUWp0
 container-queries/container-inheritance.html	4/4	38zBDeJGntd7rwDY
-container-queries/container-inner-at-rules.html	3/6	9e0CIu4-P4de
+container-queries/container-inner-at-rules.html	5/6	9e0CIu4-P4dek8QXwriD
 	F	@font-face is defined re…f evaluation~fRs1
-	F	@media works inside @container
-	F	@supports works inside @container
-container-queries/container-inside-multicol-with-table.html	0/2	9naDut46
+container-queries/container-inside-multicol-with-table.html	2/2	9naDut46
 container-queries/container-longhand-animation-type.html	3/3	0qRvTeZoWTpm
 container-queries/container-name-computed.html	10/10	5krH7OSVBP-IFo43LN3IR0AbS7s7abKElbK4m9AJ
 container-queries/container-name-host-slotted-tree-scoped.html	0/2	79TDkPkT
-container-queries/container-name-invalidation.html	0/2	NbQEcBs_
+container-queries/container-name-invalidation.html	2/2	NbQEcBs_
 container-queries/container-name-parsing.html	29/29	3fuW4fMQ66CW6JdY9AtIAFQQFfH2IDFGIQz9KyhLQhLNRgoDTWGETZI0WZiVWqIVYzEOZn3bajlOgP6fh4PQiWn_klTZlToHpjUAqXNRsJQrsjXrxRGj
-container-queries/container-name-tree-scoped.html	0/4	MErGPKMIT_CQjuFK
-container-queries/container-nested.html	5/14	9oAqqeVIv7cDvcPYwt-k
-	F	Implicit
-	F	Implicit outer invalidation
-	F	Inner named, outer implicit
-	F	Inner named, outer implicit (reverse)
-	F	Named inner invalidation
-	F	Outer named, inner implicit
-	F	Outer named, inner named
-	F	Outer named, inner named (reverse)
-	F	Three levels
+container-queries/container-name-tree-scoped.html	3/4	MErGPKMIjuFK
+	F	Outer scope query should… shadow tree~T_CQ
+container-queries/container-nested.html	14/14	618q9oAqCXX8MdU-OTLXUJs1VXf9aKgwagTBis8hqeVIv7cDvcPYwt-k
 container-queries/container-parsing.html	48/48	2DbK2Hvo2ppv3RGh3U3b3hda569a576o5wluBx_qFZI2GHkfGnmJGy6OHISaIsvSJLrzKWlMLkUeM6JKMXH8RlBvTO83UBThVGJdVNYOWsSXXQ9J_0IB_YvVbGmebWQgduLgeGw3fcSJgeoWiVtfj9DIm_fUnD7wnQBeopGTr4DwrbLetGjDw7QRx5cSyGsm
 container-queries/container-rule-cssom.html	3/8	387-WVsLaJhE
 	F	.conditions
@@ -121,55 +113,39 @@ container-queries/container-rule-cssom.html	3/8	387-WVsLaJhE
 	F	.conditions without query
 	F	multiple conditions
 	F	style()
-container-queries/container-selection-unknown-features.html	0/3	0a8TIXqhQaFa
-container-queries/container-selection.html	5/21	LRd2QOLtiOUkkZuCyRiY
-	F	(height: 16px) for .inline > .size > span
-	F	(height: 32px) for .size > .inline > span
-	F	(width: 16px) for .inline > .size > span
-	F	(width: 16px) for .size > .inline > span
-	F	a (block-size: 32px) for…nline > span~x-_1
-	F	a (height: 32px) for .a-…nline > span~nxWG
-	F	a (inline-size: 8px) for…nline > span~75eA
-	F	a (width: 16px) for .a-s…-size > span~Czrk
-	F	a (width: 32px) for .a-size > .a > span
-	F	a (width: 32px) for .a-s…-size > span~dB-H
-	F	a (width: 32px) for .ab-….size > span~m8So
-	F	a (width: 8px) for .a-si…nline > span~dP22
-	F	b (inline-size: 16px) fo…nline > span~0oUy
-	F	b (width: 16px) for .a-s…-size > span~XmnP
-	F	b (width: 16px) for .a-s…nline > span~3I2d
-	F	b (width: 32px) for .ab-….size > span~jQup
-container-queries/container-size-invalidation-after-load.html	0/1	x3Pi
-container-queries/container-size-invalidation.html	0/2	VxMdsC_f
-container-queries/container-size-nested-invalidation.html	0/1	Stte
-container-queries/container-size-rem-change.html	1/2	9ZGU
-	F	Changing the :root font-…iner's width~j4Gx
-container-queries/container-size-shadow-invalidation.html	0/2	NzpdiY71
+container-queries/container-selection-unknown-features.html	3/3	0a8TIXqhQaFa
+container-queries/container-selection.html	21/21	0oUy3I2d75eA8SVSCzrkLRd2QOLtXmnPYKZHdB-HdP22fT_2iOUkjQupkZuCm8SonxWGpR73sKF0x-_1yRiY
+container-queries/container-size-invalidation-after-load.html	1/1	x3Pi
+container-queries/container-size-invalidation.html	2/2	VxMdsC_f
+container-queries/container-size-nested-invalidation.html	1/1	Stte
+container-queries/container-size-rem-change.html	2/2	9ZGUj4Gx
+container-queries/container-size-shadow-invalidation.html	2/2	NzpdiY71
 container-queries/container-type-computed.html	5/5	J4TMPmqDi9cSjwGosrQY
-container-queries/container-type-containment.html	2/4	lj4YxfHe
-	F	container-type:inline-si… containment~XSix
-	F	container-type:inline-si… containment~Xioa
-container-queries/container-type-invalidation.html	0/1	IO8l
-container-queries/container-type-layout-invalidation.html	0/1	E6u6
+container-queries/container-type-containment.html	4/4	XSixXioalj4YxfHe
+container-queries/container-type-invalidation.html	1/1	IO8l
+container-queries/container-type-layout-invalidation.html	1/1	E6u6
 container-queries/container-type-parsing.html	30/30	0gFu1z5Q7u6k86RBAGsAB78XCZhqCpo8DiUTFaf6KiPFLOkjPLY0QNIRWNGBWWPnWe9R_oTFc0X2fNcfhtTBitiVjQ-HmmMNrpYotaq5uHjjvIfnva-avncy
-container-queries/container-units-animation.html	0/24	1S3_4-PB6h13BAM7DkMiERkdEoDZIUGAJ16IMkUPNgbsUt1S_zkQaWLhcOPMduhoeMZpfAPsgDcmgFkDjU7qlbv7suufw6_e
-container-queries/container-units-auto.html	0/1	QMLh
-container-queries/container-units-basic.html	0/2	LoPEzZwL
+container-queries/container-units-animation.html	24/24	1S3_4-PB6h13BAM7DkMiERkdEoDZIUGAJ16IMkUPNgbsUt1S_zkQaWLhcOPMduhoeMZpfAPsgDcmgFkDjU7qlbv7suufw6_e
+container-queries/container-units-auto.html	1/1	QMLh
+container-queries/container-units-basic.html	2/2	LoPEzZwL
 container-queries/container-units-computational-independence.html	6/6	PWWRS3mnUAuKo42hvDgoxfhi
-container-queries/container-units-content-box.html	0/2	rtaVtmHe
-container-queries/container-units-in-at-container-dynamic.html	0/1	Ujsc
+container-queries/container-units-content-box.html	2/2	rtaVtmHe
+container-queries/container-units-in-at-container-dynamic.html	1/1	Ujsc
 container-queries/container-units-in-at-container-fallback.html	0/1	_shB
-container-queries/container-units-in-at-container.html	0/18	6taxEVX4GPsmPXvpQayNS3VkSWLPSypPT0H2UvUXVqIpYDkbYVY8jefYjmETmhGEtUaptfCq
-container-queries/container-units-invalidation.html	0/5	4bp5F-JdU7OVazI8j6ts
+container-queries/container-units-in-at-container.html	18/18	6taxEVX4GPsmPXvpQayNS3VkSWLPSypPT0H2UvUXVqIpYDkbYVY8jefYjmETmhGEtUaptfCq
+container-queries/container-units-invalidation.html	5/5	4bp5F-JdU7OVazI8j6ts
 container-queries/container-units-media-queries.html	0/9	47DEExiQI-4oIv92ML79R1dHgIZOsY3-xJnK
-container-queries/container-units-selection.html	0/2	RnbQdPw3
-container-queries/container-units-shadow.html	0/2	FQq-gUGU
+container-queries/container-units-selection.html	2/2	RnbQdPw3
+container-queries/container-units-shadow.html	2/2	FQq-gUGU
 container-queries/container-units-small-viewport-fallback.html	0/1	_shB
+container-queries/container-units-svglength.html	4/7	77IkQc7gm1NEzmBl
+	F	CSS Container Queries Te…in SVGLength~7WTb
+	F	Can modify value with co…lative units~8pKH
+	F	calc() with container-re… be resolved~FNqm
 container-queries/container-units-typed-om.html	0/24	00Zw2kbT55g471oq9EWdAzTFDSYxEBtDGXa_IVXVIxqbJhnYKQ3ONxz8VYRgWxFQX4-jZSA__dLhf-Uhgcofh-jvnAzayYi_
 container-queries/content-box-size-invalidation-border-box.html	0/4	EYHfX_B7o295wtCg
-container-queries/counters-flex-circular.html	3/4	B5Io_47-rAez
-	F	The sum of the item widt…lexbox width~YOJc
-container-queries/custom-property-style-queries.html	77/78	
+container-queries/counters-flex-circular.html	4/4	YOJc_47-rAezvyfe
+container-queries/custom-property-style-queries.html	78/78	
 	+	-YqE
 	+	0vEE
 	+	2Yyh
@@ -177,6 +153,7 @@ container-queries/custom-property-style-queries.html	77/78
 	+	48GMWq2
 	+	5gua
 	+	6G5eOWs
+	+	7CO-
 	+	AS3x
 	+	BG2Y
 	+	C-_4xqg
@@ -218,82 +195,71 @@ container-queries/custom-property-style-queries.html	77/78
 	+	vhgV
 	+	yAx6bmE
 	+	zMhza61
-	F	Match registered <length…th cqi unit.~7CO-
 container-queries/custom-property-style-query-change.html	6/6	5K1bZjrSq7JWsXlms_fUvwk0
 container-queries/custom-property-style-query-multiline-var.html	5/5	1WPwR-Hudti1eEewjaRO
-container-queries/deep-nested-inline-size-containers.html	0/1	GVdg
+container-queries/deep-nested-inline-size-containers.html	1/1	GVdg
 container-queries/display-contents-dynamic-style-queries.html	2/2	pnHdqBAj
 container-queries/display-contents-style-query-descendant-restyle.html	2/2	kaIXyHaT
-container-queries/display-contents.html	1/3	Mvoo
-	F	getComputedStyle when co…lay:contents~XFW6
-	F	getComputedStyle when in…lay:contents~Gs-b
-container-queries/display-none.html	6/19	481W82WUaZFAboUhpSfvzU7_
-	F	getComputedStyle on ::be…display:none~q-Vk
-	F	getComputedStyle when ::…display:none~S2eK
-	F	getComputedStyle when an…display:none~6IS7
-	F	getComputedStyle when an…display:none~R-1P
-	F	getComputedStyle when co…display:none~q_fp
-	F	getComputedStyle when el…display:none~EK-b
-	F	getComputedStyle when el…display:none~RWtT
-	F	getComputedStyle when el…display:none~w5Iq
-	F	getComputedStyle when in…display:none~c_T2
-	F	getComputedStyle when in…uter element~WQsI
-	F	getComputedStyle when or…display:none~veUO
-	F	getComputedStyle when pa…display:none~_b7Z
-	F	getComputedStyle when pa…display:none~ki1w
-container-queries/font-relative-calc-dynamic.html	0/1	BepR
-container-queries/font-relative-units-dynamic.html	0/12	0KLUG1hcLLahR0LMSIEcUZLpcQhKdRoyme05nRD4sb6Mwpg0
-container-queries/font-relative-units.html	0/12	-RbK87qmIJSgM-vXNV35TlJEjoENki26mA0au2A9vZGIyGte
-container-queries/fragmented-container-001.html	0/1	Mupo
-container-queries/get-animations.html	0/1	EyQC
-container-queries/grid-container.html	0/1	Hcqe
-container-queries/grid-item-container.html	0/1	2Pc9
+container-queries/display-contents.html	3/3	Gs-bMvooXFW6
+container-queries/display-none.html	19/19	481W6IS782WUEK-bR-1PRWtTS2eKWQsI_b7ZaZFAboUhc_T2ki1wpSfvq-Vkq_fpveUOw5IqzU7_
+container-queries/font-relative-calc-dynamic.html	1/1	BepR
+container-queries/font-relative-units-dynamic.html	12/12	0KLUG1hcLLahR0LMSIEcUZLpcQhKdRoyme05nRD4sb6Mwpg0
+container-queries/font-relative-units.html	12/12	-RbK87qmIJSgM-vXNV35TlJEjoENki26mA0au2A9vZGIyGte
+container-queries/fragmented-container-001.html	1/1	Mupo
+container-queries/get-animations.html	1/1	EyQC
+container-queries/grid-container.html	1/1	Hcqe
+container-queries/grid-item-container.html	1/1	2Pc9
 container-queries/iframe-in-container-invalidation.html	0/1	AyyI
 container-queries/iframe-invalidation.html	0/1	DwZg
-container-queries/ineligible-containment.html	1/2	Mg96
-	F	Changing containment eli…idates style~dlfk
+container-queries/ineligible-containment.html	2/2	Mg96dlfk
 container-queries/inheritance-from-container.html	4/4	7aoS8MfrYJoKkldQ
-container-queries/inline-size-and-min-width.html	0/1	BXVq
-container-queries/inline-size-containment-vertical-rl.html	0/1	Wn1P
-container-queries/inline-size-containment.html	0/1	Wn1P
+container-queries/inline-size-and-min-width.html	1/1	BXVq
+container-queries/inline-size-containment-vertical-rl.html	1/1	Wn1P
+container-queries/inline-size-containment.html	1/1	Wn1P
 container-queries/layout-dependent-focus.html	0/1	76qW
-container-queries/multicol-container-001.html	0/1	Mtx1
+container-queries/multicol-container-001.html	1/1	Mtx1
 container-queries/multiple-size-containers-comma-separated-queries.html	0/1	ub-q
 container-queries/multiple-style-containers-comma-separated-queries.html	0/2	L2HByKIa
-container-queries/nested-query-containers.html	0/32	145U37mBAhTwD7AJDmz1EQ79G3pxGnHdHQAPRMqBSLwbUv1dVAfKWm93XrS4YQ0UZtutaIWbc7JLeFRUfgHjgfnfgiPQmsUjnLC3sbOlwX7QyLlwyViPz0bXzazIzczv
-container-queries/nested-size-style-container-invalidation.html	1/2	5SWu
-	F	Green after reducing width
-container-queries/nested-style-size-container.html	0/1	GYh0
+container-queries/nested-query-containers.html	16/32	37mBAhTwD7AJEQ79G3pxRMqBYQ0UZtuteFRUfgHjgfnfgiPQmsUjnLC3sbOlzazI
+	F	test17 - table-cell - 0b000
+	F	test18 - table-cell - 0b001
+	F	test19 - table-cell - 0b010
+	F	test20 - table-cell - 0b011
+	F	test21 - table-cell - 0b100
+	F	test22 - table-cell - 0b101
+	F	test23 - table-cell - 0b110
+	F	test24 - table-cell - 0b111
+	F	test25 - table - 0b000
+	F	test26 - table - 0b001
+	F	test27 - table - 0b010
+	F	test28 - table - 0b011
+	F	test29 - table - 0b100
+	F	test30 - table - 0b101
+	F	test31 - table - 0b110
+	F	test32 - table - 0b111
+container-queries/nested-size-style-container-invalidation.html	2/2	5SWujcL8
+container-queries/nested-style-size-container.html	1/1	GYh0
 container-queries/never-match-container.html	2/2	CkzLkCRh
 container-queries/no-layout-containment-scroll.html	1/1	oAqc
-container-queries/orthogonal-wm-container-query.html	1/2	JSzt
-	F	Orthogonal width
+container-queries/orthogonal-wm-container-query.html	2/2	JSztenSa
 container-queries/percentage-padding-orthogonal.html	0/6	2PXC3RedDnmfOL1-aLV4i9hk
-container-queries/pseudo-elements-001.html	0/2	EaoFeNpx
-container-queries/pseudo-elements-003.html	0/9	47DE4lXJ7o66BSnUG3BEe-sgjTjklVkUrrzP
-container-queries/pseudo-elements-004.html	6/12	-tQu9XY-Lid9ebeTqcAYwoJs
-	F	Color for ::after depending on container
-	F	Color for ::backdrop dep…on container~4Vuq
-	F	Color for ::before depending on container
-	F	Color for ::first-letter…on container~XQVf
-	F	Color for ::first-line d…on container~aLUw
-	F	Color for ::marker depending on container
+container-queries/pseudo-elements-001.html	2/2	EaoFeNpx
+container-queries/pseudo-elements-003.html	7/9	7o66BSnUG3BEe-sgjTjklVkUrrzP
+	E	
+	F	Originating element cont…r ::backdrop~4lXJ
+container-queries/pseudo-elements-004.html	12/12	-tQu4Vuq9XY-I6gjLid9XQVfaLUwebeTm9GzqcAYqq2HwoJs
 container-queries/pseudo-elements-005.html	3/3	E98bMDbqz80U
-container-queries/pseudo-elements-006.html	0/9	47DE4lXJ7o66BSnUG3BEe-sgjTjklVkUrrzP
-container-queries/pseudo-elements-007.html	6/12	3bczAzS1E-NCOq9SPWLd_cTj
-	F	font-size for ::after de…on container~73oj
-	F	font-size for ::backdrop…on container~Aw-S
-	F	font-size for ::before d…on container~zUrr
-	F	font-size for ::first-le…on container~Ba4I
-	F	font-size for ::first-li…on container~mQc4
-	F	font-size for ::marker d…on container~Ucyt
-container-queries/pseudo-elements-008.html	0/10	47DE4lXJ7o668zHlBSnUG3BEe-sgjTjklVkUrrzP
-container-queries/pseudo-elements-013.html	1/3	aVOi
-	F	text-decoration-thicknes…d in a query~SzvE
-	F	text-decoration-thicknes…on container~gP7g
+container-queries/pseudo-elements-006.html	7/9	7o66BSnUG3BEe-sgjTjklVkUrrzP
+	E	
+	F	Originating element cont…r ::backdrop~4lXJ
+container-queries/pseudo-elements-007.html	12/12	3bcz73ojAw-SAzS1Ba4IE-NCOq9SPWLdUcyt_cTjmQc4zUrr
+container-queries/pseudo-elements-008.html	8/10	7o668zHlBSnUG3BEe-sgjTjklVkUrrzP
+	E	
+	F	Originating element cont…r ::backdrop~4lXJ
+container-queries/pseudo-elements-013.html	3/3	SzvEaVOigP7g
 container-queries/query-container-name-dynamic.html	3/3	NRQcTEBGsty0
 container-queries/query-container-name.html	5/5	Go4WPOs_akAhcOiEvvHA
-container-queries/query-content-box.html	0/6	3xSv9jTdIZLdYG3fes6GtVVr
+container-queries/query-content-box.html	6/6	3xSv9jTdIZLdYG3fes6GtVVr
 container-queries/query-evaluation-style.html	91/91	
 	+	-ElZsch
 	+	0p6D
@@ -343,103 +309,45 @@ container-queries/query-evaluation-style.html	91/91
 	+	x4QPFiesUs
 	+	yMBqke5
 	+	zOIMROr
-container-queries/query-evaluation.html	25/38	35dW4Fux5KpA5Ku1BWSjCPoXGsDQIFzsK1fgPtmMShXwYPKJdJothG_cj-d5ntL_p5l-ptbGr4AUrM2UwHwNwX4ownevymbwzmx3
-	F	((((width))))
-	F	((height) or (not ((height) and (width))))
-	F	((height) or (width) or (width))
-	F	((width) and (width) and (width))
-	F	((width) and (width))
-	F	((width) or (height) or (width))
-	F	((width) or (width) or (height))
-	F	((width) or (width) or (width))
-	F	((width) or (width))
-	F	((width))
-	F	(not ((width) and (height)))
-	F	(not (height))
-	F	(width)
+container-queries/query-evaluation.html	38/38	0aCQ35dW4Fux4rOY5KpA5Ku16_zr7Esw7LOaAwLMBWSjCPoXGsDQIFzsJKgpK1fgN09QPPTLPtmMShXwUwmmYPKJcO44dJothG_cj-d5mFdwntL_p5l-ptbGqUPnr4AUrM2UwHwNwX4ownevymbwzmx3
 container-queries/query-style-color-powerless.html	9/9	0q12Cl2MJuYcLugaOCZFRZFHmnUxrHQHvqT_
-container-queries/reattach-container-with-dirty-child.html	0/2	2yGyvFB2
+container-queries/reattach-container-with-dirty-child.html	2/2	2yGyvFB2
 container-queries/registered-color-style-queries.html	2/2	GDKldnu0
 container-queries/scroll-state/container-type-scroll-state-computed.html	0/3	0QOB3zWupMyw
-container-queries/sibling-layout-dependency.html	0/4	Fan7WuHSapY1oh4y
-container-queries/size-container-auto-height.html	0/1	SAui
-container-queries/size-container-no-principal-box.html	4/6	IeERo5vvs-JMtiXp
-	F	(min-width: 0) can match…rincipal box~tf10
-	F	not (max-width: 0) can m…rincipal box~WssI
-container-queries/size-container-writing-mode-change.html	0/2	PcenqHNU
-container-queries/size-feature-evaluation.html	28/56	0Yyq5Uqf8AV49PILAMvjCvcAKJA1MD_QQrdpRRUkRllxRpt4VfN6X3K6Yefj_2BK_QvS_S7MbNhpdiFHq4RsqyfGsYEztxyjuHdSwxyxzi7Uzjj-
-	F	(aspect-ratio: 1/2) (.horizontal)
-	F	(aspect-ratio: 1/2) (.vertical)
-	F	(block-size >= 100px) (.vertical)
-	F	(block-size >= 200px) (.horizontal)
-	F	(height >= 200px) (.horizontal)
-	F	(height >= 200px) (.vertical)
-	F	(inline-size >= 100px) (.horizontal)
-	F	(inline-size >= 200px) (.vertical)
-	F	(max-block-size: 100px) (.vertical)
-	F	(max-block-size: 200px) (.horizontal)
-	F	(max-height: 200px) (.horizontal)
-	F	(max-height: 200px) (.vertical)
-	F	(max-inline-size: 100px) (.horizontal)
-	F	(max-inline-size: 200px) (.vertical)
-	F	(max-width: 100px) (.horizontal)
-	F	(max-width: 100px) (.vertical)
-	F	(min-block-size: 100px) (.vertical)
-	F	(min-block-size: 200px) (.horizontal)
-	F	(min-height: 200px) (.horizontal)
-	F	(min-height: 200px) (.vertical)
-	F	(min-inline-size: 100px) (.horizontal)
-	F	(min-inline-size: 200px) (.vertical)
-	F	(min-width: 100px) (.horizontal)
-	F	(min-width: 100px) (.vertical)
-	F	(orientation: portrait) (.horizontal)
-	F	(orientation: portrait) (.vertical)
-	F	(width >= 100px) (.horizontal)
-	F	(width >= 100px) (.vertical)
-container-queries/size-feature-fractional.html	10/32	5oLN8ebXBj0XHJpUKNNaL6h5Lbp2YMq-Ztipj9CL
-	F	(block-size = 100.5px) (.vertical)
-	F	(block-size = 50.5px)
-	F	(block-size = 50.5px) (.zoomed)
-	F	(block-size > 100px) (.vertical)
-	F	(block-size > 50px)
-	F	(block-size > 50px) (.zoomed)
-	F	(height = 50.5px)
-	F	(height = 50.5px) (.zoomed)
-	F	(height > 50px)
-	F	(height > 50px) (.zoomed)
-	F	(inline-size = 100.5px)
-	F	(inline-size = 100.5px) (.zoomed)
-	F	(inline-size = 50.5px) (.vertical)
-	F	(inline-size > 100px)
-	F	(inline-size > 100px) (.zoomed)
-	F	(inline-size > 50px) (.vertical)
-	F	(width = 100.5px)
-	F	(width = 100.5px) (.zoomed)
-	F	(width > 100px)
-	F	(width > 100px) (.zoomed)
-	F	(width >= 100.5px)
-	F	(width >= 100.5px) (.zoomed)
-container-queries/size-query-with-var.html	5/11	D8HvI1Xp_lmSnXzXpuLo
+container-queries/sibling-layout-dependency.html	4/4	Fan7WuHSapY1oh4y
+container-queries/size-container-auto-height.html	1/1	SAui
+container-queries/size-container-no-principal-box.html	6/6	IeERWssIo5vvs-JMtf10tiXp
+container-queries/size-container-writing-mode-change.html	2/2	PcenqHNU
+container-queries/size-feature-evaluation.html	56/56	-PgC-xJI0MyW0Yyq5Uqf7zUj8AV49PILAMvjCP3rC_IwCvcAEbK5EgjFEsoVF95rJ4opJYuEKJA1MD_QOo8sP95tQrdpRRUkRllxRpt4TfRGUd4mVfN6WPtPX3K6Yefj_2BK_QvS_S7Maw1dbNhpdiFHdiM_epO4f4Reg3wUm-7yo9mJq4RsqyfGrFA0sYEzsZbhsu36txyju1N2uHdSwxyxzi7Uzjj-
+container-queries/size-feature-fractional.html	32/32	101y256X5oLN8If98ebX9TII9ay-Bj0XDhU8EO4kHJpUKNNaL6h5Lbp2MSdQNzugQBXxW6rVX2qyXeEsYMq-ZtipecZ4hq_Gj9CLkV80l30Ml7szp576uiF1v2-1y6zo
+container-queries/size-query-with-var.html	6/11	3o_2D8HvI1Xp_lmSnXzXpuLo
 	F	Matching --match-registered
 	F	Matching --match-registered-number-zero
 	F	Matching --match-unknown-fallback
 	F	Matching --match-unregistered
 	F	Matching --match-unregistered-number-zero
-	F	Matching --match-zero
-container-queries/style-change-in-container.html	0/1	6HxZ
+container-queries/style-change-in-container.html	1/1	6HxZ
 container-queries/style-container-for-shadow-dom.html	11/12	3IZK5U_xDFE6De-WJZZfL5P7TewHWOIhWhCkX2s6gfkH
 	F	Match the ::part as a co…art elements~t0_p
 container-queries/style-container-invalidation-inheritance.html	2/2	83_mXrDg
-container-queries/style-not-sharing-float.html	0/1	foC6
-container-queries/style-query-attr-change-svg.html	3/3	0VjG1rUl_TUR
+container-queries/style-not-sharing-float.html	1/1	foC6
+container-queries/style-query-attr-change-svg.html	1/3	0VjG
+	F	Changing viewBox to '10 … color green~1rUl
+	F	Changing viewbox to ' ' …ffect target~_TUR
 container-queries/style-query-change-with-ancestor-zoom.html	3/3	6CSxFiM1ZjrS
 container-queries/style-query-container-name-change.html	1/1	3aJw
 container-queries/style-query-custom-attr-braces-change.html	2/4	vn8jwCe6
 	F	Changing data-typed to '… color green~Dc4Q
 	F	Changing data-untyped to… color green~0iZm
-container-queries/style-query-custom-attr-change-named-container.html	2/2	0VjG9GjQ
-container-queries/style-query-custom-attr-change.html	2/2	0VjG1cT7
-container-queries/style-query-custom-attr-nested-name-change.html	10/10	-N3R38lR8Sf7bMglc8ewkWZjpQ__r5ZkwDfAxUSL
+container-queries/style-query-custom-attr-change-named-container.html	1/2	0VjG
+	F	Changing myAttribute to … color green~9GjQ
+container-queries/style-query-custom-attr-change.html	1/2	0VjG
+	F	Changing myAttribute to … color green~1cT7
+container-queries/style-query-custom-attr-nested-name-change.html	6/10	-N3RbMglkWZjpQ__r5ZkxUSL
+	F	named: Changing the attr…les matching~c8ew
+	F	named: Changing the attr…les matching~wDfA
+	F	unnamed: Changing the at…les matching~38lR
+	F	unnamed: Changing the at…les matching~8Sf7
 container-queries/style-query-document-element.html	1/1	5Sft
 container-queries/style-query-guaranteed-invalid.tentative.html	1/1	CmXr
 container-queries/style-query-no-cycle.html	1/1	ZnD7
@@ -454,28 +362,22 @@ container-queries/style-query-with-unknown-width.html	1/1	ROnW
 container-queries/style-range-dynamic.html	6/7	CO0xD4nrKLkJMeqLht7OywMs
 	F	After changing container…llLineHeight~D9NZ
 container-queries/style-range-var-in-function-change.html	3/3	8kFlqY_pwYgK
-container-queries/svg-foreignobject-child-container.html	0/1	HgSe
-container-queries/svg-root-size-container.html	0/2	5mOyQE8q
+container-queries/svg-foreignobject-child-container.html	1/1	HgSe
+container-queries/svg-root-size-container.html	2/2	5mOyQE8q
 container-queries/top-layer-dialog-container.html	1/2	M9Xs
 	F	#dialog sized by viewport
-container-queries/top-layer-dialog.html	1/4	CwOd
-	F	#container changed to 200px
-	F	Container changes width …in top layer~6VLe
+container-queries/top-layer-dialog.html	3/4	6VLeCwOdptku
 	F	Modal dialog still has p…in top layer~PJAr
 container-queries/top-layer-nested-dialog.html	1/3	Q-74
 	F	@container queries start matching
 	F	Dialogs still not matching after showModal
-container-queries/transition-scrollbars.html	0/1	lEj9
+container-queries/transition-scrollbars.html	1/1	lEj9
 container-queries/transition-style-change-event-002.html	1/1	qy91
-container-queries/transition-style-change-event.html	0/1	YXpy
-container-queries/unsupported-axis.html	12/16	-Aq43sbXBn78HFMmJmqUPgPZTSDsYjaB_rjIjUIAxrdUyvKj
-	F	(inline-size > 0px)
-	F	(width > 0px)
-	F	not (inline-size < 0px)
-	F	not (width < 0px)
+container-queries/transition-style-change-event.html	1/1	YXpy
+container-queries/unsupported-axis.html	16/16	-Aq43sbXBn78HFMmJmqUOw23PgPZSrugTSDsVLznYjaB_rjIjUIAqorrxrdUyvKj
 container-queries/var-evaluation.html	0/1	9jbi
 container-queries/viewport-units-dynamic.html	0/1	AAvs
-container-queries/viewport-units.html	0/2	VNb8rURi
+container-queries/viewport-units.html	2/2	VNb8rURi
 container-rule-malformed-prelude.html	1/1	aMyS
 js/001.html	10/10	5LLf8UPbKx9eWoL2_7il_vhucp9sjLoUlX11m9RP
 js/CSS-supports-CSSStyleDeclaration.html	1428/1495	

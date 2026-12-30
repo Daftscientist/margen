@@ -11,8 +11,8 @@ that window.
 
 Most of what you do with a document is the same as on the web: find elements (`querySelector`, `getElementById`),
 make new nodes (`createElement`, `createTextNode`) and read facts about the page (`title`, `URL`, `readyState`).
-Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) do not work yet;
-everything else works on a DOM-only window.
+Members that ask what is at a point of the screen (`elementFromPoint`, `caretPositionFromPoint`) need a window with the
+`Layout` engine; everything else works on a DOM-only window.
 
 A document never runs scripts in Margen. `<script>` elements are parsed into the tree, so you can read them, but they
 are not fetched or executed, and `currentScript` is always null. Your own program is the script: it uses the same
@@ -753,7 +753,10 @@ there. The point is in CSS pixels from the top left of the viewport.
 
 Returns: a collapsed range, or null if the point is outside the page or not over anything that holds text positions.
 
-Engine: Layout, later
+Errors: for a point in the viewport, `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as
+one with `content-visibility: auto`.
+
+Engine: Layout
 
 Note: `caretPositionFromPoint` is the standard version; this one is a long-standing WebKit and Blink extension.
 
@@ -777,7 +780,8 @@ clicked there. The point is in CSS pixels from the top left of the viewport.
 
 Returns: null for a point outside the viewport.
 
-Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+Errors: for a point in the viewport, `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as
+one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -1030,7 +1034,8 @@ top left of the viewport; elements with `pointer-events: none` are skipped.
 
 Returns: the element, or null if the point is outside the viewport.
 
-Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+Errors: for a point in the viewport, `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as
+one with `content-visibility: auto`.
 
 Engine: Layout
 
@@ -1044,7 +1049,8 @@ Every element under a point in the viewport, from the topmost down to the root e
 
 Returns: a list of elements; empty if the point is outside the viewport.
 
-Errors: `NotSupportedError` for a point in the viewport: the layout engine does not find what is there yet.
+Errors: for a point in the viewport, `NotSupportedError` without the layout engine, and for a page it cannot lay out, such as
+one with `content-visibility: auto`.
 
 Engine: Layout
 

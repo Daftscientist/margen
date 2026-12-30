@@ -748,8 +748,7 @@ font-shorthand-subproperties-reset.html	11/12	PityQDRnTPDxU2DXZGuy__MedBiVfsBPv0
 font-size-adjust-interpolation-math-functions.html	48/48	-nF90H2n1ueG2DNm37Wo3Ery3ifM4_ok4kGu8BX4B_HaBnPVG1CIG9SJGCjZHDwNHJ9tJDOpJlwoKgy-Kk2YKx6FO1-jR4oGSZzHSgdUUPg_XzSm_QhRc2pxcpARcsuVdTAbgeNyljAumghCoC95oagvodgroytmsvJUtqQkv2fyvcEzvo7rw5dnx_avyEkI
 font-size-computed-keyword.html	16/16	4DJo4M-B4dSwNFLrSNI1UnW7Vq6ic_ncf2NjmKzmmfE1tcIUvQyKxcvMy52jyrhM
 font-size-computed-no-child.html	0/3	30jQY80opzbM
-font-size-computed.html	24/25	2ZUG4k-NCxizDl8eGK2sHnCTI_pRId82LYsIMwamRO_WSBNJVx-fZvWQaydcbzpigjoXh_iVmBsomjolt1eAtQ2gwFfzxBZ6
-	F	box3
+font-size-computed.html	25/25	2ZUG4k-NCxizDl8eGK2sHnCTI_pRId82LYsIMwamRO_WSBNJSyKyVx-fZvWQaydcbzpigjoXh_iVmBsomjolt1eAtQ2gwFfzxBZ6
 font-size-relative-across-calc-ff-bug-001.html	1/1	sE6y
 font-size-sign-function.html	1/1	r-kN
 font-size-zero-ligatures.html	4/4	Rx-QWq4zZwRqdJdH
@@ -958,9 +957,7 @@ parsing/font-valid.html	315/315
 	+	yMjYNtodMreqojIvmw0nMEqcY
 	+	zEnomEvnqd
 parsing/font-variant-serialization.html	1/1	MCcM
-parsing/font-width-computed.html	28/30	-WHR1U041bWG3Zvj5ECrCYdDE4NlGpOyLl90SGHwSGLWU6v6VYJSW1-xW_iObgLcgj5zhZzbi57TiS9yjZg2jcbBl78Tm-h4mVO4qnW4tdB9xPom
-	F	Property font-stretch va…0px) * 5%))'~ukc_
-	F	Property font-width valu…0px) * 5%))'~ilba
+parsing/font-width-computed.html	30/30	-WHR1U041bWG3Zvj5ECrCYdDE4NlGpOyLl90SGHwSGLWU6v6VYJSW1-xW_iObgLcgj5zhZzbi57TiS9yilbajZg2jcbBl78Tm-h4mVO4qnW4tdB9ukc_xPom
 parsing/font-width-invalid.html	8/8	1u4Y2oIwJ2CPi6pHifGUmikmnooHz499
 parsing/font-width-valid.html	30/30	-q7x3Nk05uN5B7R4EYauFvviHyHEJuD0LCt2NAltOZKzPT52PcGDSZN6TKsFVRo2WYCsYXPVYlO-avgNfguegiMsi6bbl1fHod5dqnMYvX1ywVyTxbSCzoRq
 synthetic-bold-does-not-widen-advances.html	0/3	IT_DQtsUqvDK

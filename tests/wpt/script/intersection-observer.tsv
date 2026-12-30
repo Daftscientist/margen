@@ -10,6 +10,7 @@ empty-root-margin.html	0/1	OxJ5
 img-lazy-loading-not-blocked-by-img-outside-viewport.html	0/1	lNIY
 initial-observation-with-threshold.html	0/1	_Xpa
 inline-client-rect.html	0/1	NY4R
+inline-with-block-child-client-rect.html	0/1	nGZI
 intersection-ratio-ib-split.html	0/2	AySYBRNu
 intersection-ratio-with-fractional-bounds-2.html	0/1	u7Ly
 intersection-ratio-with-fractional-bounds.html	0/1	u7Ly
@@ -33,6 +34,17 @@ same-document-root.html	0/1	-q_O
 same-document-with-document-root.html	0/1	pRoL
 same-document-zero-size-target.html	0/1	8hN3
 shadow-content.html	0/1	UhWm
+svg-clipped-rect-target.html	0/1	ShRy
+svg-container-element.html	0/1	UiE9
+svg-group-target.html	0/1	lb9D
+svg-image.html	0/1	Qcaf
+svg-intersection-with-fractional-bounds-2.html	0/1	sc9m
+svg-intersection-with-fractional-bounds.html	0/1	sc9m
+svg-rect-target.html	0/1	DY0q
+svg-stroke-change.html	0/1	urMz
+svg-target-changes-position.html	0/1	MplD
+svg-transformed-rect-target.html	0/1	gDIk
+svg-viewbox.html	0/1	gDIk
 target-in-detached-document.html	0/1	KGAj
 target-is-root.html	0/1	xDuE
 text-target.html	0/1	2UpK

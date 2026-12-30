@@ -437,6 +437,7 @@ focus-navigation/reading-flow/grid-order-with-slots.html	0/7	5L8wF60JLKqrh15iow_
 focus-navigation/reading-flow/grid-order.html	0/4	96DhAFNeK9Tgljp7
 focus-navigation/reading-flow/grid-rows.html	0/1	cpoj
 focus-navigation/reading-flow/normal.html	0/2	6MF_ZeES
+focus-navigation/reading-flow/simplified-layout.html	0/1	ASNh
 focus-navigation/reading-flow/source-order-invalid.html	0/1	aLhF
 focus-navigation/reading-flow/source-order-valid.html	0/5	7OwkGMm-X8gLdGGetVgE
 focus-navigation/tentative/focus-navigation-scroller-delegatesFocus.html	1/1	hD7j
@@ -486,7 +487,8 @@ form-control-form-attribute.html	3/3	92SaITlfj_Ex
 getElementById-dynamic-001.html	1/1	ZVBr
 getElementById-dynamic-002.html	1/1	aT9o
 host-with-namespace.xhtml	2/2	FGoiHrPw
-imperative-slot-api-cross-shadow-root.html	0/2	PwYclOaR
+imperative-slot-api-cross-shadow-root.html	1/2	PwYc
+	F	HTMLSlotElement.assign d… shadow root~lOaR
 imperative-slot-api-disconnected.html	0/1	vund
 imperative-slot-api-slotchange.html	3/14	DiHaOAG3ZZaY
 	T	
@@ -501,8 +503,8 @@ imperative-slot-api-slotchange.html	3/14	DiHaOAG3ZZaY
 	T	slotchange event must no…nchronously.~vZNE
 	T	slotchange event should …is assigned.~O9EM
 imperative-slot-api.html	16/16	4r-NI2hLLZqkOf3VTddXU97FVZDdYd3S_z4Fe7B5fb0KiRp0kXbulW5jzAXfzBal
-imperative-slot-fallback-clear.html	0/2	SSlyy3BS
-imperative-slot-initial-fallback.html	0/2	iGOFy_6L
+imperative-slot-fallback-clear.html	2/2	SSlyy3BS
+imperative-slot-initial-fallback.html	2/2	iGOFy_6L
 imperative-slot-removed-slot-focused-host-removal.html	4/4	4R0m_nUdb8ZtsBFz
 input-element-list.html	2/2	kSs6pBs7
 input-type-radio.html	1/1	vL1E
@@ -510,9 +512,9 @@ leaktests/get-elements.html	5/5	32ro7qJlIcrmXiUDmbfS
 leaktests/html-collection.html	8/9	31xP7ak9EATsGxStH_yiaSDOkmOZxfM0
 	F	document.all should not …shadow nodes~-MMl
 leaktests/window-frames.html	0/1	HLdA
-manual-slot-assignment-with-details.html	0/1	apux
-offsetParent-across-shadow-boundaries.html	0/22	2v2_6UY48rKGBoYbDsTMEP04EeMzF0Y3Iy6CKg5aL_mMMzZaRrDMSzHdWOBN_pQ9af98fSWjl2C4urNLvbltxFiY
-offsetTop-offsetLeft-across-shadow-boundaries.html	0/3	93Y5Rnv-s0dw
+manual-slot-assignment-with-details.html	1/1	apux
+offsetParent-across-shadow-boundaries.html	22/22	2v2_6UY48rKGBoYbDsTMEP04EeMzF0Y3Iy6CKg5aL_mMMzZaRrDMSzHdWOBN_pQ9af98fSWjl2C4urNLvbltxFiY
+offsetTop-offsetLeft-across-shadow-boundaries.html	3/3	93Y5Rnv-s0dw
 pointer-event-retargeting-leak.https.html	0/8	4hlQ521mI4RHKR7TgcWdsYG-uFbyywEC
 reference-target/tentative/commandfor.html	0/4	1BKl3cB447DE8FLw
 reference-target/tentative/dom-mutation.html	0/15	-QgBHMVlMK_eR5GK_4RjbJbzf_Vih_JTiluYkKu7v8ZXwpUCxwA7yeI5zIO2

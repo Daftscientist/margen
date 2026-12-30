@@ -23,7 +23,7 @@ An engine is a switch you turn on when you open the window.
 - **Animations.** Runs CSS animations and transitions on a clock that only you move. It needs the style engine too.
 - **Load.** Asks your code for the style sheets, fonts and pictures the page names. See [Loading](loading.md).
 
-Layout does not take flexbox, grid or columns in a window yet, and [a few pages stop the program](https://github.com/Daftscientist/margen/blob/main/docs/KNOWN-ISSUES.md) (KI-72).
+Layout takes what a browser does, flexbox and grid too. The main exception is `content-visibility: auto`: a page with it gives an error that names the element.
 
 Paint is not a switch. It is a [part you call yourself](parts.md).
 

@@ -131,6 +131,12 @@ public:
     std::optional<FloatSize> containingBlockBorderBoxOrigin(Element&) final;
 
     RenderDOMServices() = default; // public for NeverDestroyed; use singleton()
+
+private:
+    friend void registerRenderLayer();
+
+    // What answered before this layer was registered: the DOM's own layer for documents without a render tree.
+    DOMRenderLayer* m_layerBefore { nullptr };
 };
 
 } // namespace WebCore
