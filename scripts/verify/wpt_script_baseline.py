@@ -23,10 +23,13 @@ Pages and lines are sorted, so the same results give the same files. Two names o
 million pairs; keys are counted, so a case that is gone would go unnoticed only if a new case of its page had its key.
 
 Usage: wpt_script_baseline.py --selftest | --totals
+       wpt_script_baseline.py --update RUN
        wpt_script_baseline.py --take RUN PAGE...
+RUN is the wpt/ directory of the results of a run of every page: `gh run download <run> -n script-test-results -D build/script`
+of a run of the engine workflow, then build/script/wpt.
+--update takes every result, and so all that is new, but changes nothing and exits with 1 when a listed test got worse.
 --take is for a loss that is expected, after its reason is written down (tests/wpt/README.md): it takes the results of the
-named pages, and only those, from RUN, the wpt/ directory of a run of every page (build/.margen-wpt-bun/wpt). A page without
-results there is taken out. RUN's script-causes.tsv comes with them.
+named pages, and only those. A page without results in RUN is taken out. RUN's causes (script-causes.tsv) come with them.
 """
 import base64
 import collections
@@ -233,6 +236,20 @@ def taken(expected, results, names):
     return dict({page: p for page, p in expected.items() if page not in names}, **found)
 
 
+def update(results, directory_of, top=DIRECTORY):
+    """Makes the results the expected ones, unless a listed test got worse: (what changed, whether one did)."""
+    lines, worse = compare(results, read(top))
+    if not worse:
+        write(from_results(results), directory_of, top)
+    return lines, worse
+
+
+def results_of(run):
+    """{test: status} of a run of every page, from its wpt/ directory."""
+    with open(os.path.join(run, "bun-results.tsv"), encoding="utf-8", newline="\n") as f:
+        return dict(line.rstrip("\n").rsplit("\t", 1) for line in f)
+
+
 def selftest():
     import tempfile
     long = "CSS Animations: property <font-palette> from [light] to [dark] at (%s) should be [light]"
@@ -267,6 +284,12 @@ def selftest():
         else:
             raise AssertionError("a file that does not add up is read")
     assert totals(baseline) == (803, 1010)
+    # --update takes what is better, and nothing at all when a test got worse too.
+    with tempfile.TemporaryDirectory() as top:
+        write(baseline, directory_of, top)
+        better = dict(results, **{"css/a/one.html | fails": "PASS", "css/a/new.html | n": "FAIL"})
+        assert update(dict(better, **{"css/a/one.html | passes": "FAIL"}), directory_of, top)[1] and read(top) == baseline
+        assert not update(better, directory_of, top)[1] and read(top) == from_results(better)
 
     def differs(change=None, drop=()):
         now = {t: s for t, s in results.items() if t not in drop}
@@ -309,11 +332,18 @@ def main():
         pages = read()
         print("%d of %d cases pass, in %d pages" % (totals(pages) + (len(pages),)))
         return 0
+    if sys.argv[1:2] == ["--update"] and len(sys.argv) == 3:
+        lines, worse = update(results_of(sys.argv[2]), scope_directory_of())
+        print("\n".join(lines))
+        if worse:
+            print("expected results NOT updated: this run has regressions")
+            return 1
+        write_causes(read_causes(os.path.join(sys.argv[2], "bun-causes.tsv")))
+        print("wrote %s" % os.path.relpath(DIRECTORY, ROOT))
+        return 0
     if sys.argv[1:2] == ["--take"] and len(sys.argv) > 3:
         run, names = sys.argv[2], set(sys.argv[3:])
-        with open(os.path.join(run, "bun-results.tsv"), encoding="utf-8", newline="\n") as f:
-            results = dict(line.rstrip("\n").rsplit("\t", 1) for line in f)
-        write(taken(read(), results, names), scope_directory_of())
+        write(taken(read(), results_of(run), names), scope_directory_of())
         write_causes(read_causes(os.path.join(run, "bun-causes.tsv")))
         return 0
     sys.exit(__doc__)

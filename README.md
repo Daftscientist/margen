@@ -165,7 +165,7 @@ Two results, which test different things and are not added together:
 | Loading of style sheets, fonts and images | none | n/a | 72 of 134 | 53.7% | 54 of 90 | 60.0% |
 | **All** | **33,079 of 35,268** | **93.8%** | **294,382 of 340,196** | **86.5%** | **32,974 of 41,578** | **79.3%** |
 
-Measured on 2026-12-29 at commit [`63e4c6f1`](https://github.com/Daftscientist/margen/commit/63e4c6f1e50629a4fe30894ab3faf86bcf5c183b), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
+Measured on 2026-12-30 at commit [`d510bde9`](https://github.com/Daftscientist/margen/commit/d510bde9c9b5f18013425fbadbc8773bdf7bae64), against web-platform-tests `4f52a077`, by the [engine workflow](.github/workflows/engine.yml), which updates the engine tests in this table on every merge to `main`. The script tests are as in the [expected results](tests/wpt/script), which the same workflow checks on every run. What each area contains and how the tests run: [docs/TESTING.md](docs/TESTING.md).
 <!-- wpt-results:end -->
 
 </details>
@@ -191,7 +191,7 @@ Measured on 2026-12-29 at commit [`63e4c6f1`](https://github.com/Daftscientist/m
 | C | 9,968 | 10,665,575 | 6,721 | 805,088 | 0 | 0 |
 | C++ | 9,968 | 10,665,575 | 6,721 | 805,088 | 0 | 0 |
 
-Replayed on 2026-12-29 at commit [`6f633430`](https://github.com/Daftscientist/margen/commit/6f6334303) by [`margen-wpt-bun`](scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,752 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`6f633430`](https://github.com/Daftscientist/margen/commit/6f6334303) by the [engine workflow](.github/workflows/engine.yml). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,752 differences per language that are not the binding's fault, [listed with their reasons](tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 [How it works, and what a replay cannot test](docs/TESTING.md#one-test-suite-five-languages).
@@ -199,8 +199,8 @@ Replayed on 2026-12-29 at commit [`6f633430`](https://github.com/Daftscientist/m
 <p align="center">
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
-  <img alt="1,452 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C452-536F0A?labelColor=181B17">
-  <img alt="1,340,690 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C340%2C690-536F0A?labelColor=181B17">
+  <img alt="1,454 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C454-536F0A?labelColor=181B17">
+  <img alt="1,338,414 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C338%2C414-536F0A?labelColor=181B17">
   <img alt="counted on 2026-12-30" src="https://img.shields.io/badge/counted-2026--12--30-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>

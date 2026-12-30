@@ -13,7 +13,7 @@ cargo fuzz build -O --debug-assertions
 
 for target in $(sed -n 's/^name = "\(.*\)"$/\1/p' Cargo.toml | grep -v '^margen-fuzz$'); do
   cp "target/x86_64-unknown-linux-gnu/release/$target" "$OUT/"
-  # The committed corpus is the seed corpus; the dictionary and limits are what scripts/margen-fuzz uses.
+  # The committed corpus is the seed corpus; the dictionary and limits are what scripts/gha-build/security.sh uses.
   (cd "corpus/$target" && zip -qj "$OUT/${target}_seed_corpus.zip" ./*)
   case "$target" in
     html_*|xml_*) cp dictionaries/html.dict "$OUT/$target.dict" ;;

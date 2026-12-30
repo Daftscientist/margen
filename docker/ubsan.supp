@@ -1,4 +1,4 @@
-# UndefinedBehaviorSanitizer suppressions for scripts/margen-sanitize and scripts/margen-fuzz.
+# UndefinedBehaviorSanitizer suppressions for the sanitizer runs and the fuzzers (scripts/gha-build/security.sh).
 #
 # A line is `<check>:<glob of the source file the report names>`. Every entry says what the code does, why it is harmless
 # today, and what removes the entry. An entry is never added to quiet a report that is not understood; a report that is a

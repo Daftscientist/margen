@@ -16,6 +16,8 @@ boxpaint = { path = "../../crates/boxpaint" }
 paintlist = { path = "../../crates/paintlist" }
 pixpaint = { path = "../../crates/pixpaint" }
 textshape = { path = "../../crates/support/textshape" }
+# Reads the font files of a directory (fonts_from).
+margen-host-std = { path = "../../crates/hosts/margen-host-std" }
 gfxtypes = { path = "../../crates/internal/gfxtypes" }
 
 [dev-dependencies]

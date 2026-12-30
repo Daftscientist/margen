@@ -44,17 +44,17 @@ The CSS modules read for the CSSOM, computed-style and animation areas are liste
 
 ## The script tests run under Bun
 
-[`scripts/verify/wpt-bun/run.py`](../../scripts/verify/wpt-bun/run.py) runs each page in its own Bun process, with a Margen window and document as the globals of its scripts. [docs/TESTING.md](../../docs/TESTING.md#running-a-page-under-bun) explains how. They need Bun and `libmargen.so`, which the integrated engine's job does not have, so they have jobs of their own in the [engine workflow](../../.github/workflows/engine.yml), on GitHub's runners. From a checkout, this command runs the same steps, but only with a [Depot](../../docs/BUILDING.md#depot-optional) account:
+[`scripts/verify/wpt-bun/run.py`](../../scripts/verify/wpt-bun/run.py) runs each page in its own Bun process, with a Margen window and document as the globals of its scripts. [docs/TESTING.md](../../docs/TESTING.md#running-a-page-under-bun) explains how. They need Bun and `libmargen.so`, which the integrated engine's job does not have, so they have jobs of their own in the [engine workflow](../../.github/workflows/engine.yml), on GitHub's runners. A pull request starts them; for another branch you pushed:
 
 ```bash
-scripts/verify/wpt-bun/margen-wpt-bun                       # compares with the baseline, and replays the calls in each language
-scripts/verify/wpt-bun/margen-wpt-bun --update-baseline     # also brings back new expected results
+gh workflow run engine.yml --ref <branch>
 ```
 
-To take the new expected results over:
+To take new expected results over, when nothing got worse, fetch the results of the run and write them into `script/`:
 
 ```bash
-rm -r tests/wpt/script && cp -r build/.margen-wpt-bun/expected/* tests/wpt/
+gh run download <run> -n script-test-results -D build/script
+scripts/verify/wpt_script_baseline.py --update build/script/wpt
 scripts/verify/wpt-readme.py --baseline --write
 ```
 
@@ -87,7 +87,7 @@ That is enough to find every loss. A run fails when a case that passed does not,
 A page that is no longer a script test, because WPT removed it or the engine tests read it now, counts as gone. This takes it out, after a run of every page:
 
 ```bash
-scripts/verify/wpt_script_baseline.py --take build/.margen-wpt-bun/wpt PAGE...
+scripts/verify/wpt_script_baseline.py --take build/script/wpt PAGE...
 ```
 
 ## How the other tests run without JavaScript

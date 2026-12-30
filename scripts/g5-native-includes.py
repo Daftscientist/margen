@@ -26,7 +26,7 @@ import time
 
 ROOT = Path(__file__).resolve().parent.parent
 # WebCore's files live once each: in a crate's native/Source/WebCore when a crate owns them, else in webkit/Source/WebCore
-# (scripts/engine_tree.py). CORE is webkit/'s copy, which is also the whole tree where scripts/margen-vendor reassembles it
+# (scripts/engine_tree.py). CORE is webkit/'s copy, which is also the whole tree where scripts/margen-engine reassembles it
 # (there the crates' files are in both places, so webkit/ comes first and wins); CORE_DIRS lists every directory that holds
 # WebCore files, and the helpers below (core_path, core_files, source_name) look through all of them.
 CORE = ROOT / 'webkit/Source/WebCore'
@@ -235,7 +235,7 @@ def ninja_records(build):
 
 
 def configured_records(build):
-    """Like ninja_records, for a configured tree that was never built (scripts/margen-vendor's): Ninja's dependency log is
+    """Like ninja_records, for a tree that scripts/configure.sh configured and that was never built: Ninja's dependency log is
     empty there, so each object's C++ inputs come from the compile commands instead (records_from_compdb). Headers are not
     recorded; only the C++ inputs matter to compiled_ownership."""
     if not (build / 'build.ninja').is_file():

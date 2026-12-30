@@ -1,9 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT OR Apache-2.0
 # Copyright (c) 2026 Margen contributors
-# The language bindings against the real engine: the steps of scripts/margen-bindings, inside the toolchain image of
-# .depot/bindings.Dockerfile. On Depot the Dockerfile's check stage runs it; on GitHub the engine job of
-# .github/workflows/bindings.yml runs it in a container of that image (scripts/gha-build/runner.sh bindings).
+# The language bindings against the real engine. The engine job of .github/workflows/bindings.yml runs these steps in a container
+# of the toolchain image of docker/bindings.Dockerfile (scripts/gha-build/runner.sh bindings).
 #
 #   build       libmargen, from the margen crate
 #   rust        the margen crate's tests (the Window, the library's exports, the threads and semantics tests, Rust's

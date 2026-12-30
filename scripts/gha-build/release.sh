@@ -5,9 +5,9 @@
 #
 #   release.sh TAG COMMIT   on a GitHub-hosted runner, for .github/workflows/release.yml: runs the steps below in a container of
 #                           the release's toolchain image, then installs each package in a clean image of its own (the smoke
-#                           stages of .depot/release.Dockerfile, the same as on Depot) and checks the results as
-#                           distribution/dry-run does. The results are in build/.release. Needs WORK and IMAGE, which
-#                           runner.sh prepare and runner.sh image release export
+#                           stages of docker/release.Dockerfile) and checks the results. They are in build/.release. Exit
+#                           status 0 only if every step passed. Needs WORK and IMAGE, which runner.sh prepare and
+#                           runner.sh image release export
 #   release.sh steps        the steps themselves, inside the toolchain image, from the root of the checkout: plan, build, notices,
 #                           sdk, wheel, npm-native, npm, crates, sums, smoke-source. The first that fails is the last to run
 #
@@ -60,12 +60,29 @@ steps() {
   return 0
 }
 
+# check DIR: prints the results in DIR, with the end of the log of each step that did not pass. Returns 0 only if every step
+# passed and every file a release publishes is there and matches its checksum.
+check() {
+  local out=$1 status=0 step smoke
+  [ -f "$out/summary.txt" ] || { echo "release.sh: $out has no results"; return 1; }
+  cat "$out/summary.txt"
+  cat "$out"/smoke-*.txt 2>/dev/null
+  for step in plan build notices sdk wheel npm-native npm crates sums smoke-source; do
+    grep -q "^$step=OK" "$out/summary.txt" || { status=1; echo "--- $step failed (end of $out/$step.log)"; tail -25 "$out/$step.log" 2>/dev/null; }
+  done
+  for smoke in smoke-python smoke-bun smoke-c smoke-rust-download smoke-rust-checksum; do
+    grep -q "^$smoke=OK" "$out"/smoke-*.txt 2>/dev/null || { status=1; echo "--- $smoke failed (end of its log)"; tail -25 "$out/$smoke.log" 2>/dev/null; }
+  done
+  python3 distribution/package.py verify --folder "$out/release" || status=1
+  return $status
+}
+
 on_runner() {
   local tag=$1 commit=$2 out=build/.release bindings_image attempt
   rm -rf "$WORK/built" "$out"; mkdir -p "$WORK/built/out" "$WORK/cargo-registry" "$WORK/target" "$out"
   # The library is the one the bindings workflow's engine job compiles, with the same compiler, so both use one compiler
   # cache (runner.sh bindings gives it this name).
-  bindings_image=$(sha256sum .depot/bindings.Dockerfile | cut -c1-16)
+  bindings_image=$(sha256sum docker/bindings.Dockerfile | cut -c1-16)
   docker run --rm -v "$PWD:/src" -w /src -v "$WORK/target:/src/target" -v "$WORK/cargo-registry:/root/.cargo/registry" \
     -v "$WORK/built/out:/out" -e JOBS -e OUT=/out -e TAG="$tag" -e COMMIT="$commit" \
     -e SCCACHE_GHA_ENABLED=true -e SCCACHE_GHA_VERSION="margen-bindings-$bindings_image-${CACHE_NAME:-shared}" \
@@ -80,7 +97,7 @@ on_runner() {
     # distribution package, Rust, Bun) does. So it is tried three times: what was finished is kept, and no failed test is run
     # again.
     for attempt in 1 2 3; do
-      docker buildx build -f .depot/release.Dockerfile --build-context "build=$WORK/built" --build-arg TAG="$tag" \
+      docker buildx build -f docker/release.Dockerfile --build-context "build=$WORK/built" --build-arg TAG="$tag" \
         --progress plain --output "type=local,dest=$out" . > "$WORK/clean-images.log" 2>&1 && break
       tail -40 "$WORK/clean-images.log"
       if [ "$attempt" = 3 ]; then echo "::error::trying the packages in clean images did not finish"
@@ -91,7 +108,7 @@ on_runner() {
   [ -f "$out/summary.txt" ] || cp -a "$WORK/built/out/." "$out/"
   cp "$WORK/clean-images.log" "$out/" 2>/dev/null
   echo "--- compiler cache"; cat "$out/sccache.txt" 2>/dev/null
-  echo "--- results"; distribution/dry-run --check "$out"
+  echo "--- results"; check "$out"
 }
 
 case "${1:-}" in

@@ -1,17 +1,17 @@
 # Building remotely
 
-Compiling Margen's C++ takes more CPU, memory and disk than a laptop comfortably has. Two tools run that work on GitHub's runners and bring back only the results:
+Compiling Margen's C++ takes more CPU, memory and disk than a laptop comfortably has. There is one way to build it remotely: on GitHub's runners. Two tools start such a build from your working tree and bring back only the results:
 
 - [`scripts/margen-build`](../scripts/margen-build) builds and tests crates, each on its own, on Linux, macOS or Windows, or builds them for a target with no operating system.
 - [`scripts/margen-engine`](../scripts/margen-engine) builds the whole engine and runs its checks: the plumbing programs, the feature tests, the web-platform-tests subset and the WebKit LayoutTests reftests ([TESTING.md](TESTING.md)).
 
-Contents: [How a build runs](#how-a-build-runs) · [Other systems](#other-systems) · [What a build writes](#what-a-build-writes) · [Caches](#caches) · [Times](#times) · [The engine workflow](#the-engine-workflow) · [The Platforms and Size workflows](#the-platforms-and-size-workflows) · [Depot](#depot-optional) · [Troubleshooting](#troubleshooting)
+Contents: [How a build runs](#how-a-build-runs) · [Other systems](#other-systems) · [What a build writes](#what-a-build-writes) · [Caches](#caches) · [Times](#times) · [The engine workflow](#the-engine-workflow) · [Workflows you start by hand](#workflows-you-start-by-hand) · [The Platforms and Size workflows](#the-platforms-and-size-workflows) · [Troubleshooting](#troubleshooting)
 
 ## How a build runs
 
 ```bash
-MARGEN_BUILDER=gha scripts/margen-build cssparse htmlparse
-MARGEN_BUILDER=gha scripts/margen-engine --steps build,plumbing
+scripts/margen-build cssparse htmlparse
+scripts/margen-engine --steps build,plumbing
 ```
 
 Both build what is in your working tree, including changes you have not committed. That means pushing it to the repository, where [others can see it](#what-becomes-public).
@@ -29,7 +29,7 @@ A run goes like this ([`scripts/gha-build/client.sh`](../scripts/gha-build/clien
 
 The tool prints the run's address on standard error when the run starts, so you can follow it while you wait.
 
-On the runner, the workflow builds in a container: the toolchain stage of a Dockerfile in [`.depot/`](../.depot/) (the folder's name is from [Depot](#depot-optional)), built once per version of the Dockerfile and kept in the repository's packages on `ghcr.io`. It then runs the same steps in a container of that image:
+On the runner, the workflow builds in a container: the toolchain stage of a Dockerfile in [`docker/`](../docker/), built once per version of the Dockerfile and kept in the repository's packages on `ghcr.io`. It then runs the same steps in a container of that image:
 
 - **crates**: [`scripts/gha-build/crates.sh`](../scripts/gha-build/crates.sh), the build-and-test loop (`cargo build --release -p <crate>`, then `cargo test --release -p <crate>`).
 - **engine**: `scripts/margen-engine --stage`, with the context (`webkit/`, `scripts/`, `tests/`, `crates/`) and the same baselines. No build tree is kept between runs, so when `--steps` leaves out `build` the tool adds it and says so: `--steps wpt` runs `build,wpt`.
@@ -76,7 +76,7 @@ macOS and Windows have no container image to build in, so [`scripts/gha-build/sy
 Everyone who can read the repository can see what a build pushes, and this repository is public. What is pushed:
 
 - the commits of your branch, also those you have not pushed yet;
-- your uncommitted changes and untracked files, only in the places the build reads. For `margen-build` these are `Cargo.toml`, `Cargo.lock`, `.cargo/`, `crates/`, `examples/`, `bindings/conformance/cases.json` and `geometry.json`, `.depot/` and `scripts/gha-build/`; for `margen-engine` they are `webkit/`, `scripts/`, `tests/`, `crates/` and `.depot/`.
+- your uncommitted changes and untracked files, only in the places the build reads. For `margen-build` these are `Cargo.toml`, `Cargo.lock`, `.cargo/`, `crates/`, `examples/`, `bindings/conformance/cases.json`, `geometry.json` and `animations.json`, `docker/` and `scripts/gha-build/`; for `margen-engine` they are `webkit/`, `scripts/`, `tests/`, `crates/` and `docker/`.
 
 Deleting the throwaway ref does not erase the commit. GitHub can go on serving it to anyone who has its id, which the run's log shows, and the run's logs and results stay on the run's page until they expire. Keep secrets, and code you do not want to publish, out of those places, or build with Cargo on your own machine.
 
@@ -101,7 +101,7 @@ Exit codes: `margen-build` gives 0 when every crate built and passed its tests, 
 | Engine compiler cache (ccache) | GitHub Actions cache: restored at the start, saved at the end, older entries deleted |
 | Sanitizer and fuzzer builds' compiler cache (sccache) | GitHub Actions cache: one archive for each of the three jobs, at most 1 GB, restored at the start and saved at the end, the older one deleted |
 | Test-suite checkouts (WPT, LayoutTests) | GitHub Actions cache, keyed by the pinned revisions and saved only once completely fetched |
-| Toolchain images | `ghcr.io/<owner>/<repository>-<cargo, engine or bindings>-toolchain:<hash of the Dockerfile>` |
+| Toolchain images | `ghcr.io/<owner>/<repository>-<cargo, engine, bindings...>-toolchain:<hash of the Dockerfile>` |
 
 A GitHub Actions cache entry written on one branch can be read only on that branch, and entries written on `main` everywhere. That is why the tools start the workflow on `main`. A pull request reads `main`'s caches. Its crate builds add nothing to them, because only its own later runs could use what they add. The repository's cache space is limited (10 GB) and the oldest entries go first, so the engine job keeps only the two newest of its compiler caches.
 
@@ -131,21 +131,27 @@ The crates are built in that order in one run, so each also uses what the ones b
 
 The [engine workflow](../.github/workflows/engine.yml) runs on every pull request to `main` and every push to `main`. It runs the engine job of the remote build workflow on a GitHub-hosted runner, with the shared caches of `main`. A failed step fails the workflow. The results are kept as the `engine-results` artifact, shown in the job summary and, after a push to `main`, written into the README.
 
+## Workflows you start by hand
+
+`margen-build` and `margen-engine` are for crates and the engine. The other checks that build C++ run as workflows. A pull request starts most of them by itself. To run one on a branch you pushed:
+
+| To check | Command |
+|---|---|
+| The language bindings against the real engine | `gh workflow run bindings.yml --ref <branch>` |
+| Some crates with AddressSanitizer and UndefinedBehaviorSanitizer | `gh workflow run security.yml --ref <branch> -f run=sanitizers -f crates="htmlparse cssparse"` |
+| The fuzz targets, ten minutes each | `gh workflow run security.yml --ref <branch> -f run=fuzzers -f fuzz_seconds=600` |
+| The script tests under Bun, and the whole engine | `gh workflow run engine.yml --ref <branch>` |
+| The examples | `gh workflow run examples.yml --ref <branch>` |
+| A release, without publishing anything | `gh workflow run release.yml --ref <branch>` |
+
+`gh run watch` follows a run, and `gh run download <run> -D <directory>` fetches its results. A run on a branch reads the caches of `main` and keeps its own for the next run on that branch.
+
 ## The Platforms and Size workflows
 
 Both build through the same remote build workflow, on GitHub-hosted runners with no secret, on every pull request and every push to `main`:
 
 - The [Platforms workflow](../.github/workflows/platforms.yml) builds the core crates on all five [systems](#other-systems) and tests them on the three that can run them. A pull request builds the crates its changes can affect: those with a changed file and every crate that uses one of them ([`core-crates.py`](../scripts/gha-build/core-crates.py)). A change to something all crates share, such as `Cargo.lock` or the build scripts, builds all of them. To run it by hand on any commit: `gh workflow run platforms.yml -f sha=<commit>`.
 - The [Size workflow](../.github/workflows/size.yml) builds every package and compares its size with the [budget](SIZE.md). The engine is measured on `main` and in manual runs only. To measure any commit by hand: `gh workflow run size.yml -f sha=<commit>`.
-
-## Depot (optional)
-
-Margen's builds used [Depot](https://depot.dev) until its trial ended on 2026-12-22. The scripts still support it for anyone with their own Depot account: install the Depot CLI, run `depot login` and `depot init`, and set `MARGEN_BUILDER=depot`.
-
-- On Depot, `margen-build` builds for `linux` only.
-- `margen-build` and `margen-engine` pick Depot when `MARGEN_BUILDER` is not set and a Depot login is set up, and run again on GitHub Actions if Depot gives no result.
-- These run on Depot only: `margen-bindings`, `margen-vendor`, `margen-sanitize`, `margen-fuzz`, `verify/wpt-bun/margen-wpt-bun` and `distribution/dry-run`. Without Depot, open a pull request or start the matching workflow on GitHub. `margen-vendor`'s syntax check has no workflow: build the crate or the engine instead.
-- The [engine workflow](../.github/workflows/engine.yml) still uses Depot first when the repository has its secret (`DEPOT_TOKEN`) and variable (`DEPOT_PROJECT`). This repository has none.
 
 ## Troubleshooting
 

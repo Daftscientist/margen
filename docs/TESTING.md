@@ -9,7 +9,7 @@ How Margen is tested, what runs on a pull request, and where the results stand. 
 | [Checks workflow](../.github/workflows/checks.yml) | Every push and pull request, on GitHub's runners | Every file has one owner, Markdown links resolve, the Cargo workspace matches its lock file, the checking tools pass their self-tests, the README's web-platform-tests numbers and replay table match the result files |
 | Crate tests, [`scripts/margen-build`](../scripts/margen-build) | By hand, on GitHub Actions ([BUILDING.md](BUILDING.md)) | Each crate builds on its own and passes its Rust tests |
 | [Engine workflow](../.github/workflows/engine.yml), [`scripts/margen-engine`](../scripts/margen-engine) | Every pull request to `main`, every push to `main`, on GitHub's runners. From a checkout, on GitHub Actions | The whole engine: built, linked and tested end to end, as described below |
-| Script tests, [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) | Every pull request to `main`, every push to `main`, on GitHub's runners, as jobs of the [engine workflow](../.github/workflows/engine.yml). From a checkout only with the [optional remote builder](BUILDING.md#depot-optional) | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
+| Script tests, [`wpt-bun/`](../scripts/verify/wpt-bun/ci.sh) | Every pull request to `main`, every push to `main`, on GitHub's runners, as jobs of the [engine workflow](../.github/workflows/engine.yml) | The web-platform-tests that are scripts, run under Bun on the engine, and their calls replayed in Python, Rust, C and C++ ([below](#one-test-suite-five-languages)) |
 | [Examples workflow](../.github/workflows/examples.yml) | Every pull request, every push to `main`, on GitHub's runners | Every example in Rust, C, C++, Python and Bun runs against the engine, and prints what the documents show |
 | [Platforms workflow](../.github/workflows/platforms.yml) | Every pull request (the crates it can affect), every push to `main` (all of them), on GitHub's runners | Every core crate builds and passes its tests on Linux, macOS and Windows, and builds for two targets with no operating system ([PLATFORMS.md](PLATFORMS.md)) |
 | [Size workflow](../.github/workflows/size.yml) | Every pull request (the crates), every push to `main` (the engine too), on GitHub's runners | No library or program is larger than its limit ([SIZE.md](SIZE.md)) |
@@ -20,7 +20,7 @@ All of these build C++ on GitHub's own runners, with no secret ([BUILDING.md](BU
 
 ## The engine job
 
-The crates hold the engine's C++ (each file in the one crate that owns it, the rest still in `webkit/`). The engine job puts it back together as one tree (as [`scripts/margen-vendor`](../scripts/margen-vendor) does), configures it with [`scripts/configure.sh`](../scripts/configure.sh) and builds it with CMake and Ninja in the image of [`.depot/engine.Dockerfile`](../.depot/engine.Dockerfile). A GitHub runner starts without a build tree and gets the compiler cache back, so only what changed is compiled again. Then it runs, in order:
+The crates hold the engine's C++ (each file in the one crate that owns it, the rest still in `webkit/`). The engine job puts it back together as one tree, configures it with [`scripts/configure.sh`](../scripts/configure.sh) and builds it with CMake and Ninja in the image of [`docker/engine.Dockerfile`](../docker/engine.Dockerfile). A GitHub runner starts without a build tree and gets the compiler cache back, so only what changed is compiled again. Then it runs, in order:
 
 | Step | What it runs | Passes when |
 |---|---|---|
@@ -38,7 +38,7 @@ The job is fast enough for every pull request: [BUILDING.md](BUILDING.md#times) 
 
 ## Results
 
-The figures of `main` on 2026-12-29, measured by the engine job, except the script tests, which run on `libmargen` in jobs of their own ([`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun) from a checkout). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
+The figures of `main` on 2026-12-29, measured by the engine job, except the script tests, which run on `libmargen` in [jobs of their own](#one-test-suite-five-languages). The web-platform-tests figures are the README's. The engine workflow rewrites the engine tests' there after every merge. The other rows are from the same run, with the [test fonts](../tests/fonts/README.md#whole-engine-reference-tests).
 
 | Step | Result |
 |---|---|
@@ -207,16 +207,16 @@ A README that is higher than the baseline is not stale: a run that gained passes
 
 Most of web-platform-tests is scripts: pages that load `testharness.js` and check the platform from JavaScript. Margen has no JavaScript engine of its own, and its API is offered in five languages. So those pages are used twice. They **run once**, as written, in [Bun](https://bun.sh) on Margen's window and document, which tests the engine. Then the calls they made are **replayed** through the Python, Rust, C and C++ APIs, which tests the bindings: each language must get what the page got.
 
+The [engine workflow](../.github/workflows/engine.yml) runs them ([`ci.sh`](../scripts/verify/wpt-bun/ci.sh), [`job.sh`](../scripts/verify/wpt-bun/job.sh)) on every pull request to `main` and every push to `main`, on GitHub's own runners and without any secret. A runner has 4 cores, so the work is divided. One job builds the library and the replayers, with the compiler's output kept in the GitHub Actions cache. Six jobs side by side each run and replay every sixth page. A last job, [`combine.py`](../scripts/verify/wpt-bun/combine.py), checks that no part, page or language is missing and compares the whole with the expected results. The run fails when a test that passed does not, when a listed test or page is missing, or when a language differs from Bun.
+
+For a branch that has no pull request, and to fetch the results of a run:
+
 ```bash
-scripts/verify/wpt-bun/margen-wpt-bun                          # everything: every page, then every replay
-scripts/verify/wpt-bun/margen-wpt-bun --pages dom/nodes/Node-cloneNode.html     # one page, or several with commas
-scripts/verify/wpt-bun/margen-wpt-bun --keep                   # also bring back the library and every trace
-scripts/verify/wpt-bun/margen-wpt-bun --update-baseline        # also bring back new expected results (tests/wpt/README.md)
+gh workflow run engine.yml --ref <branch>
+gh run download <run> -n script-test-results -D build/script     # wpt/: each test's result; replay/: each language's
 ```
 
-That command runs only on the [optional remote builder](BUILDING.md#depot-optional); without it, open a pull request. It builds `libmargen.so` from the crates, not the whole engine, and takes about 7 to 9 minutes with a warm cache. It fails when a test that passed does not, when a listed test or page is missing, or when a language differs from Bun.
-
-**On GitHub** the [engine workflow](../.github/workflows/engine.yml) runs the same steps ([`ci.sh`](../scripts/verify/wpt-bun/ci.sh), [`job.sh`](../scripts/verify/wpt-bun/job.sh)) on every pull request to `main` and every push to `main`, on GitHub's own runners and without any secret. A runner has 4 cores, so the work is divided. One job builds the library and the replayers, with the compiler's output kept in the GitHub Actions cache. Six jobs side by side each run and replay every sixth page. A last job, [`combine.py`](../scripts/verify/wpt-bun/combine.py), checks that no part, page or language is missing and compares the whole with the expected results. To run it on a branch that has no pull request: `gh workflow run engine.yml --ref BRANCH`. `MARGEN_BUILDER=gha` does not start it from a checkout, as it does for `margen-build` and `margen-engine`: the command says so and stops.
+[`tests/wpt/README.md`](../tests/wpt/README.md#the-script-tests-run-under-bun) says how to take new expected results over. With Bun and a `libmargen.so` on your machine, [`wpt.py`](../scripts/verify/wpt.py) `--bun only --pages FILE` runs single pages.
 
 The engine job has no Bun. It says that it does not check the script tests, and compares the engine tests only.
 
@@ -288,13 +288,13 @@ A step the language's API does not have cannot be made. If it might have changed
 | C | 9,968 | 9,968 | 10,665,575 | 6,721 | 805,088 | 0 | 1,554 | 0 |
 | C++ | 9,968 | 9,968 | 10,665,575 | 6,721 | 805,088 | 0 | 1,713 | 0 |
 
-Replayed on 2026-12-29 at commit [`6f633430`](https://github.com/Daftscientist/margen/commit/6f6334303) by [`margen-wpt-bun`](../scripts/verify/wpt-bun/margen-wpt-bun). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,752 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
+Replayed on 2026-12-29 at commit [`6f633430`](https://github.com/Daftscientist/margen/commit/6f6334303) by the [engine workflow](../.github/workflows/engine.yml). A mismatch is a result, an error, a callback or an object that differs from what the page got. Not counted as mismatches: up to 1,752 differences per language that are not the binding's fault, [listed with their reasons](../tests/wpt/replay-known.tsv).
 <!-- replay-results:end -->
 
 The table is written by [`replay-readme.py`](../scripts/verify/wpt-bun/replay-readme.py) from [`tests/wpt/replay-summary.json`](../tests/wpt/replay-summary.json), the totals of the last recorded run, and its `--check-committed` fails when the two differ. The counts for each test are in the run's `replay/replay.tsv`, and the functions each language lacks in `replay/not-in-api.tsv`. To record a run:
 
 ```bash
-scripts/verify/wpt-bun/replay-readme.py --record build/.margen-wpt-bun/replay/summary.json
+scripts/verify/wpt-bun/replay-readme.py --record build/script/replay/summary.json
 scripts/verify/wpt-bun/replay-readme.py --write
 ```
 

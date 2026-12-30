@@ -9,7 +9,7 @@
 //! those checks was right when it was made.
 //!
 //! When a test of a page fails, for a wrong pixel or a difference from the reference, it prints the picture it
-//! painted as a PNG file in hexadecimal, since the remote builder (`scripts/margen-build`) only sends logs back.
+//! painted as a PNG file in hexadecimal, since a remote build (`scripts/margen-build`) only sends logs back.
 //! To look at it, or to accept it as the new reference:
 //!
 //! ```sh
@@ -19,9 +19,9 @@
 //! On a machine that builds the crates itself, `HTML_TO_PNG_WRITE_REFERENCES=1 cargo test -p html-to-png` writes the
 //! files directly. Look at a picture before accepting it.
 
-use html_to_png::{Options, Picture};
+use html_to_png::{FontSet, Options, Picture};
 use std::path::PathBuf;
-use std::sync::Once;
+use std::sync::OnceLock;
 
 const WHITE: [u8; 4] = [255, 255, 255, 255];
 /// A viewport that every page of `tests/pages` fits in.
@@ -31,10 +31,15 @@ fn test_directory() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests")
 }
 
-/// Makes the fonts of `tests/fonts` the only fonts, so that the pictures do not depend on the machine.
-fn use_test_fonts() {
-    static FONTS: Once = Once::new();
-    FONTS.call_once(|| html_to_png::use_fonts_from(&test_directory().join("fonts")).expect("set up the test fonts"));
+/// Runs `job` with the fonts of `tests/fonts` as the only fonts.
+fn with_test_fonts<T: Send>(job: impl FnOnce() -> T + Send) -> T {
+    static FONTS: OnceLock<FontSet> = OnceLock::new();
+    FONTS.get_or_init(|| html_to_png::fonts_from(&test_directory().join("fonts")).expect("the test fonts")).run(job)
+}
+
+/// Renders `html` with the test fonts.
+fn render_html(html: &str, options: &Options) -> Result<Picture, html_to_png::Error> {
+    with_test_fonts(|| html_to_png::render(html, options))
 }
 
 /// The markup of `tests/pages/<name>.html`.
@@ -72,8 +77,7 @@ impl Drop for Rendered {
 
 /// Renders `tests/pages/<name>.html` in a viewport of 400 x `height` CSS pixels with the test fonts.
 fn render(name: &'static str, height: u32) -> Rendered {
-    use_test_fonts();
-    let picture = html_to_png::render(&page(name), &Options { width: WIDTH, height, ..Options::default() }).unwrap_or_else(|error| panic!("{name}: {error}"));
+    let picture = render_html(&page(name), &Options { width: WIDTH, height, ..Options::default() }).unwrap_or_else(|error| panic!("{name}: {error}"));
     assert_eq!(picture.not_painted, [""; 0], "{name}: everything the page asks for is painted");
     Rendered { name, picture }
 }
@@ -583,11 +587,10 @@ fn fonts() {
 
 #[test]
 fn bold_is_heavier_than_regular() {
-    use_test_fonts();
     // The same word in the two weights of the test font: the bold file is used for 700, so there is more ink.
     let ink = |weight: u32| {
         let html = format!("<!DOCTYPE html><body style='margin: 10px; font: {weight} 40px/50px Poppins'>Weight");
-        let picture = html_to_png::render(&html, &Options { width: 300, height: 70, ..Options::default() }).expect("renders");
+        let picture = render_html(&html, &Options { width: 300, height: 70, ..Options::default() }).expect("renders");
         assert_eq!(picture.not_painted, [""; 0]);
         count(&picture, (0, 0, 300, 70), rgb(0, 0, 0))
     };
@@ -600,8 +603,7 @@ fn bold_is_heavier_than_regular() {
 
 #[test]
 fn scale_makes_a_larger_picture_of_the_same_page() {
-    use_test_fonts();
-    let picture = html_to_png::render(&page("boxes"), &Options { width: WIDTH, height: 220, scale: 2.0, ..Options::default() }).expect("renders");
+    let picture = render_html(&page("boxes"), &Options { width: WIDTH, height: 220, scale: 2.0, ..Options::default() }).expect("renders");
     assert_eq!((picture.width, picture.height), (800, 440));
     // Everything is twice as large, in whole device pixels.
     assert_area(&picture, (20, 20, 140, 30), rgb(204, 0, 0), "solid border, top, 10 device pixels");
@@ -609,7 +611,7 @@ fn scale_makes_a_larger_picture_of_the_same_page() {
     assert_area(&picture, (80, 270, 720, 310), WHITE, "the first nested child");
 
     // A scale that is not a whole number: borders stay whole device pixels wide, so their edges stay sharp.
-    let picture = html_to_png::render(&page("boxes"), &Options { width: WIDTH, height: 220, scale: 1.5, ..Options::default() }).expect("renders");
+    let picture = render_html(&page("boxes"), &Options { width: WIDTH, height: 220, scale: 1.5, ..Options::default() }).expect("renders");
     assert_eq!((picture.width, picture.height), (600, 330));
     // The 5px border is 7.5 device pixels, drawn as 7; the box starts at 15.
     assert_area(&picture, (15, 15, 105, 22), rgb(204, 0, 0), "solid border, top");
@@ -618,24 +620,22 @@ fn scale_makes_a_larger_picture_of_the_same_page() {
 
 #[test]
 fn the_background_can_be_left_transparent() {
-    use_test_fonts();
     let html = "<!DOCTYPE html><body style='margin: 10px'><div style='height: 20px; background: rgb(0, 128, 0)'></div>";
     let options = Options { width: 100, height: 50, scale: 1.0, background: None };
-    let picture = html_to_png::render(html, &options).expect("renders");
+    let picture = render_html(html, &options).expect("renders");
     assert_area(&picture, (0, 0, 100, 10), [0, 0, 0, 0], "nothing painted above the block");
     assert_area(&picture, (10, 10, 90, 30), rgb(0, 128, 0), "the block");
     assert_area(&picture, (0, 30, 100, 50), [0, 0, 0, 0], "nothing painted below the block");
 
     // The same page over a colour of the caller's choice.
-    let picture = html_to_png::render(html, &Options { background: Some([10, 20, 30, 255]), ..options }).expect("renders");
+    let picture = render_html(html, &Options { background: Some([10, 20, 30, 255]), ..options }).expect("renders");
     assert_area(&picture, (0, 0, 100, 10), rgb(10, 20, 30), "the chosen background");
 }
 
 #[test]
 fn the_display_list_records_what_is_drawn() {
-    use_test_fonts();
     let html = "<!DOCTYPE html><body style='margin: 0; font: 10px Ahem'><div style='background: green; overflow: hidden'>text</div>";
-    let (list, not_painted) = html_to_png::display_list(html, &Options { width: 100, height: 50, ..Options::default() }).expect("records");
+    let (list, not_painted) = with_test_fonts(|| html_to_png::display_list(html, &Options { width: 100, height: 50, ..Options::default() })).expect("records");
     assert_eq!(not_painted, [""; 0]);
     let names = list.item_names();
     // The white under the page and the block's background are rectangles; the text is a run of glyphs inside
@@ -648,17 +648,15 @@ fn the_display_list_records_what_is_drawn() {
 
 #[test]
 fn an_empty_document_is_a_blank_picture() {
-    use_test_fonts();
-    let picture = html_to_png::render("", &Options { width: 20, height: 10, ..Options::default() }).expect("renders");
+    let picture = render_html("", &Options { width: 20, height: 10, ..Options::default() }).expect("renders");
     assert_eq!((picture.width, picture.height), (20, 10));
     assert_area(&picture, (0, 0, 20, 10), WHITE, "a blank page");
 }
 
 #[test]
 fn what_is_not_painted_is_said() {
-    use_test_fonts();
     let html = "<!DOCTYPE html><style>div { height: 20px; background: silver; border-radius: 5px; box-shadow: 0 0 5px black }</style><div></div><p style='text-shadow: 1px 1px red; letter-spacing: 2px'>text</p><ul><li>item</li></ul>";
-    let picture = html_to_png::render(html, &Options { width: 100, height: 100, ..Options::default() }).expect("renders");
+    let picture = render_html(html, &Options { width: 100, height: 100, ..Options::default() }).expect("renders");
     assert_eq!(
         picture.not_painted,
         ["`box-shadow` on <div>", "`border-radius` on <div>", "`text-shadow` on <p>", "`letter-spacing` (the text is drawn without it) on <p>", "the list marker on <li>"]
@@ -669,12 +667,11 @@ fn what_is_not_painted_is_said() {
 /// background and border are painted like any box's. What it shows is not drawn, and the picture says so.
 #[test]
 fn a_replaced_element_is_a_box_and_its_content_is_noted() {
-    use_test_fonts();
     let html = "<!DOCTYPE html><body style='margin: 0'>\
         <img src=missing.png style='display: block; width: 50px; height: 10px; background: #008080'>\
         <canvas width=40 height=10 style='display: block'></canvas>\
         <iframe style='display: block; border: 0; width: 40px; height: 10px'></iframe>";
-    let picture = html_to_png::render(html, &Options { width: 100, height: 50, ..Options::default() }).expect("renders");
+    let picture = render_html(html, &Options { width: 100, height: 50, ..Options::default() }).expect("renders");
     assert_eq!(picture.not_painted, ["the image on <img>", "the drawing on <canvas>", "the document on <iframe>"]);
     assert_area(&picture, (0, 0, 50, 10), rgb(0, 128, 128), "the image's box has its background");
     assert_area(&picture, (50, 0, 100, 10), WHITE, "the page beside the image");
@@ -683,22 +680,21 @@ fn a_replaced_element_is_a_box_and_its_content_is_noted() {
 
 #[test]
 fn what_cannot_be_rendered_is_an_error() {
-    use_test_fonts();
     let options = Options { width: 100, height: 100, ..Options::default() };
 
     // Layout names what it cannot lay out yet: flex, grid and columns, among others.
-    let error = html_to_png::render("<!DOCTYPE html><div style='display: flex'><p>item</p></div>", &options).expect_err("flex is not laid out yet");
+    let error = render_html("<!DOCTYPE html><div style='display: flex'><p>item</p></div>", &options).expect_err("flex is not laid out yet");
     assert!(matches!(error, html_to_png::Error::Layout(_)), "{error}");
     assert!(error.to_string().contains("<div>"), "the error names the element: {error}");
 
     // Opacity needs a transparency layer, which cannot be recorded yet: an error, not a wrong picture.
-    let error = html_to_png::render("<!DOCTYPE html><div style='opacity: 0.5'>faint</div>", &options).expect_err("opacity is not painted yet");
+    let error = render_html("<!DOCTYPE html><div style='opacity: 0.5'>faint</div>", &options).expect_err("opacity is not painted yet");
     assert!(matches!(error, html_to_png::Error::NotSupported(_)), "{error}");
     assert!(error.to_string().contains("opacity"), "{error}");
 
     // A picture needs a size.
-    let error = html_to_png::render("", &Options { width: 0, ..options.clone() }).expect_err("no width");
+    let error = render_html("", &Options { width: 0, ..options.clone() }).expect_err("no width");
     assert!(matches!(error, html_to_png::Error::PictureSize { width: 0, height: 100 }), "{error}");
-    let error = html_to_png::render("", &Options { scale: f32::NAN, ..options }).expect_err("no scale");
+    let error = render_html("", &Options { scale: f32::NAN, ..options }).expect_err("no scale");
     assert!(matches!(error, html_to_png::Error::PictureSize { .. }), "{error}");
 }

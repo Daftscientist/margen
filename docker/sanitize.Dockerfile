@@ -1,7 +1,6 @@
 # syntax=docker/dockerfile:1.10
-# The tests of each crate in $CRATES with AddressSanitizer and UndefinedBehaviorSanitizer (scripts/gha-build/security.sh holds the
-# steps). On Depot, scripts/margen-sanitize builds the check stage, with Depot Cache as the compiler cache. The security workflow
-# (.github/workflows/security.yml) builds only the toolchain stage and runs the same steps in it on a GitHub-hosted runner.
+# The toolchain that runs the crates' tests with AddressSanitizer and UndefinedBehaviorSanitizer. The security workflow
+# (.github/workflows/security.yml) runs scripts/gha-build/security.sh in it, on a GitHub-hosted runner.
 #
 # What is instrumented: the C++ (WebKit's code and the crates' shims), which is where memory and undefined-behaviour bugs
 # can happen, compiled by clang with -fsanitize. The Rust code is not instrumented (that would need the nightly compiler);
@@ -21,24 +20,3 @@ ENV PATH=/root/.cargo/bin:$PATH
 ARG SCCACHE_VERSION=v0.21.0
 RUN curl -fsSL https://github.com/mozilla/sccache/releases/download/${SCCACHE_VERSION}/sccache-${SCCACHE_VERSION}-x86_64-unknown-linux-musl.tar.gz | tar xz -C /tmp \
  && mv /tmp/sccache-*/sccache /usr/local/bin/ && rm -rf /tmp/sccache-*
-
-FROM toolchain AS check
-WORKDIR /src
-COPY . .
-# The steps, shared with the security workflow; margen-sanitize passes scripts/gha-build as the "steps" build context.
-COPY --from=steps security.sh /usr/local/bin/margen-security
-ARG CRATES
-ARG DEPOT_ORG
-ARG JOBS=
-ARG CACHEBUST
-# The sanitizers to enable: "address,undefined" (the default), "address" or "undefined".
-ARG SANITIZERS=address,undefined
-# 1: the first undefined-behaviour report stops the test, like an AddressSanitizer report does; 0: run on and list every report.
-ARG HALT_ON_ERROR=1
-RUN --mount=type=secret,id=DEPOT_TOKEN,env=SCCACHE_WEBDAV_PASSWORD \
-    --mount=type=cache,target=/root/.cargo/registry \
-    SCCACHE_WEBDAV_ENDPOINT=https://cache.depot.dev SCCACHE_WEBDAV_USERNAME=$DEPOT_ORG \
-    CRATES="$CRATES" JOBS="$JOBS" SANITIZERS="$SANITIZERS" HALT_ON_ERROR="$HALT_ON_ERROR" OUT=/out margen-security steps sanitize
-
-FROM scratch
-COPY --from=check /out /

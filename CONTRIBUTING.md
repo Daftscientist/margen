@@ -37,7 +37,7 @@ cargo test -p cssparse
 Compiling a crate's C++ takes a while and a lot of memory. To build on GitHub's runners instead, use [`scripts/margen-build`](scripts/margen-build), which runs the same `cargo build` and `cargo test` there with a shared compiler cache, on what is in your working tree:
 
 ```bash
-MARGEN_BUILDER=gha scripts/margen-build cssparse htmlparse
+scripts/margen-build cssparse htmlparse
 ```
 
 It is free for this public repository and needs only the [GitHub CLI](https://cli.github.com), logged in with `gh auth login`. It pushes your commits and changes to the repository, where anyone can see them, possibly also after the build ([what becomes public](docs/BUILDING.md#what-becomes-public)).
@@ -72,9 +72,9 @@ gh workflow run security.yml --ref <branch> -f crates="htmlparse cssparse" -f fu
 
 [SECURITY.md](SECURITY.md) and [fuzz/README.md](fuzz/README.md) say what they cover. On `main` they run every night ([Security workflow](.github/workflows/security.yml)).
 
-Every pull request to `main` also runs the [engine workflow](.github/workflows/engine.yml): it builds the whole engine from the crates on a GitHub-hosted runner, runs the plumbing programs, the feature tests, the web-platform-tests subset and the WebKit LayoutTests reftests, and fails if a test that passed stops passing. `MARGEN_BUILDER=gha scripts/margen-engine` runs the same job from your checkout. What it runs, the current results and how to update a baseline are in [docs/TESTING.md](docs/TESTING.md).
+Every pull request to `main` also runs the [engine workflow](.github/workflows/engine.yml): it builds the whole engine from the crates on a GitHub-hosted runner, runs the plumbing programs, the feature tests, the web-platform-tests subset and the WebKit LayoutTests reftests, and fails if a test that passed stops passing. `scripts/margen-engine` runs the same job from your checkout. What it runs, the current results and how to update a baseline are in [docs/TESTING.md](docs/TESTING.md).
 
-An edited engine file in `webkit/`, which no crate builds yet, is checked by the engine build. (`scripts/margen-vendor --syntax-check <file>` checks single files faster, with the [optional remote builder](docs/BUILDING.md#depot-optional).)
+An edited engine file in `webkit/`, which no crate builds yet, is checked by the engine build. From your checkout: `scripts/margen-engine --steps build`.
 
 The reference-build check, [`scripts/check-quick.sh`](scripts/check-quick.sh), builds the whole engine with CMake and runs the quick reftest sample. Since the crates hold their own code, the whole engine is no longer in `webkit/`, so that check runs only on the tree as it was before (see [scripts/README.md](scripts/README.md#the-reference-build-whole-engine-cmake)).
 
@@ -115,5 +115,5 @@ Margen is licensed file by file ([LICENSE.md](LICENSE.md), [docs/LICENSING.md](d
 | [`scripts/`](scripts/) | Build and check tools ([guide](scripts/README.md)) |
 | [`tests/`](tests/) | Reference tests, golden lists, samples, fuzzing ([guide](tests/README.md)) |
 | `.github/` | The workflows (checks, the engine, the remote builds), and the issue and pull request templates |
-| `.depot/` | The images that remote builds run in, on GitHub's runners (the folder keeps [an older builder's](docs/BUILDING.md#depot-optional) name) |
+| [`docker/`](docker/) | The images that remote builds run in, on GitHub's runners ([how a build runs](docs/BUILDING.md#how-a-build-runs)) |
 | `.cargo/` | Cargo settings (compiler choice, linker flags) |
