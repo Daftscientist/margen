@@ -230,6 +230,9 @@ private:
     TransformationMatrix childFrameOwnerToRootContentTransform(const Frame&) const final { return { }; }
     TransformationMatrix absoluteToChildFrameOwnerLocalTransform(const Frame&) const final { return { }; }
 
+    // The viewport stays at the start of the document, which is where the host's coordinates put it. Boxes with `overflow` do scroll.
+    void setScrollPosition(const ScrollPosition&, const ScrollPositionChangeOptions&) final { }
+
     IntRect windowClipRect() const final { return frameRect(); }
     void addedOrRemovedScrollbar() final { }
     void delegatedScrollingModeDidChange() final { }

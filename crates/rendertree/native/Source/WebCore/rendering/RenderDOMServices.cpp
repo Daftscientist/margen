@@ -848,6 +848,37 @@ static std::optional<std::pair<SingleThreadWeakPtr<RenderElement>, LayoutRect>> 
     return std::pair<SingleThreadWeakPtr<RenderElement>, LayoutRect> { renderListBox.get(), itemLocalRect };
 }
 
+// Scrolls the boxes around `renderer` until `absoluteRect` shows. The page does it where there is one, because it scrolls the frames around the
+// document too (LocalFrameView::scrollRectToVisible()). A document without a page is in no frame and its viewport does not scroll, so its
+// boxes are all there is.
+static void scrollRectToVisible(const LayoutRect& absoluteRect, const RenderElement& renderer, bool insideFixed, ScrollRectToVisibleOptions options)
+{
+    if (auto* interaction = renderer.document().interaction()) {
+        interaction->scrollRectToVisible(absoluteRect, renderer, insideFixed, options);
+        return;
+    }
+
+    if (renderer.isSkippedContent())
+        return;
+
+    auto rect = absoluteRect;
+    for (CheckedPtr layer = renderer.enclosingLayer(); layer; layer = layer->enclosingContainingBlockLayer(CrossFrameBoundaries::No)) {
+        // CSSOM View: the element's own box does not scroll, only those around it.
+        if (options.skipScrollingTargetElement == SkipScrollingTargetElement::Yes && &layer->renderer() == &renderer)
+            continue;
+        if (!layer->shouldTryToScrollForScrollIntoView(options))
+            continue;
+        if (options.allowScrollingOverflowHidden == AllowScrollingOverflowHidden::No) {
+            auto& style = layer->renderer().style();
+            if (style.overflowX() == Overflow::Hidden)
+                options.alignX = ScrollAlignment::noScroll;
+            if (style.overflowY() == Overflow::Hidden)
+                options.alignY = ScrollAlignment::noScroll;
+        }
+        rect = layer->ensureLayerScrollableArea()->scrollRectToVisible(rect, options);
+    }
+}
+
 void RenderDOMServices::scrollIntoViewWithOptions(Element& element, Variant<bool, ScrollIntoViewOptions>&& arg)
 {
     SingleThreadWeakPtr<RenderElement> renderer;
@@ -905,8 +936,7 @@ void RenderDOMServices::scrollIntoViewWithOptions(Element& element, Variant<bool
         .behavior = options.behavior,
         .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
     };
-    if (auto* interaction = element.document().interaction())
-        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, visibleOptions);
+    scrollRectToVisible(absoluteBounds, *renderer, insideFixed, visibleOptions);
 }
 
 void RenderDOMServices::scrollIntoViewAligned(Element& element, bool alignToTop)
@@ -929,8 +959,7 @@ void RenderDOMServices::scrollIntoViewAligned(Element& element, bool alignToTop)
         .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
     };
 
-    if (auto* interaction = element.document().interaction())
-        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
 }
 
 void RenderDOMServices::scrollIntoViewIfNeeded(Element& element, bool centerIfNeeded)
@@ -951,8 +980,7 @@ void RenderDOMServices::scrollIntoViewIfNeeded(Element& element, bool centerIfNe
         .alignY = centerIfNeeded ? ScrollAlignment::alignCenterIfNeeded : ScrollAlignment::alignToEdgeIfNeeded,
         .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
     };
-    if (auto* interaction = element.document().interaction())
-        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
 }
 
 void RenderDOMServices::scrollIntoViewIfNotVisible(Element& element, bool centerIfNotVisible, AllowScrollingOverflowHidden allowScrollingOverflowHidden)
@@ -972,8 +1000,7 @@ void RenderDOMServices::scrollIntoViewIfNotVisible(Element& element, bool center
         .skipScrollingTargetElement = SkipScrollingTargetElement::Yes
     };
 
-    if (auto* interaction = element.document().interaction())
-        interaction->scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
+    scrollRectToVisible(absoluteBounds, *renderer, insideFixed, options);
 }
 
 // The part of Element::scrollTo after its scrolling-element check.
