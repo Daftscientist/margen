@@ -216,6 +216,8 @@ typedef struct margen_add_event_listener_options_or_bool {
 
 Unions are passed by value. Member types follow the same rules as standalone values (dictionaries by pointer, strings as `margen_str`). A nullable or optional union is passed by pointer, `NULL` meaning null or absent. A tag outside the union is a `TypeError`.
 
+**The times of animations** are such a union, `(unrestricted double or DOMString)?`: a number of milliseconds, or the text of a percentage (`"25%"`) on a scroll-driven timeline, where the web has an object of the CSS Typed OM. The offset of a keyframe is a number from 0 to 1, or the text of a place in a range (`"entry 25%"`). A range is text (`"entry 25%"`), and `startOffset` and `endOffset` of a `ViewTimeline` are pixels. [DECISIONS.md](DECISIONS.md), "animtimeline in a Window", says why.
+
 ## 8. Callbacks and callback interfaces
 
 WebIDL has two kinds of callback, and they map differently because they behave differently in the web platform.
