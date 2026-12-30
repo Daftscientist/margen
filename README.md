@@ -30,7 +30,7 @@
 
 Margen is the part of WebKit that understands HTML and CSS, made into a library. Your program opens a page, changes it, reacts to it and draws it, using the same DOM you know from the web. There is no JavaScript engine inside and no browser to ship.
 
-> **Early days.** Margen isn't released yet and its API can still change. The DOM, computed styles and animations work today from Rust, C, C++, Python and Bun, and simple pages already become PNGs. [See what works](#status).
+> **Early days.** Margen isn't released yet and its API can still change. The DOM, computed styles, layout and animations work today from Rust, C, C++, Python and Bun, and simple pages already become PNGs. [See what works](#status).
 
 ## What will you make?
 
@@ -200,8 +200,8 @@ Replayed on 2026-12-29 at commit [`6f633430`](https://github.com/Daftscientist/m
   <!-- readme-stats:begin -->
   <img alt="39 crates" src="https://img.shields.io/badge/crates-39-536F0A?labelColor=181B17">
   <img alt="1,429 test functions in the crates" src="https://img.shields.io/badge/tests-1%2C429-536F0A?labelColor=181B17">
-  <img alt="1,336,036 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C336%2C036-536F0A?labelColor=181B17">
-  <img alt="counted on 2026-12-29" src="https://img.shields.io/badge/counted-2026--12--29-353C2D?labelColor=181B17">
+  <img alt="1,335,252 lines of code in the crates" src="https://img.shields.io/badge/lines_of_code-1%2C335%2C252-536F0A?labelColor=181B17">
+  <img alt="counted on 2026-12-30" src="https://img.shields.io/badge/counted-2026--12--30-353C2D?labelColor=181B17">
   <!-- readme-stats:end -->
 </p>
 
