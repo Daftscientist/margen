@@ -219,7 +219,7 @@ static const int maxAltTextHeight = 256;
 IntSize RenderImage::imageSizeForError(CachedImage* newImage) const
 {
     ASSERT_ARG(newImage, newImage);
-    ASSERT_ARG(newImage, newImage->imageForRenderer(this));
+    ASSERT_ARG(newImage, newImage->willPaintBrokenImage() || newImage->imageForRenderer(this));
 
     // For an image that is not the broken-image icon, the size it is drawn at, with the orientation the image data gives.
     FloatSize imageSize = newImage->willPaintBrokenImage()
@@ -236,7 +236,8 @@ IntSize RenderImage::imageSizeForError(CachedImage* newImage) const
 ImageSizeChangeType RenderImage::setImageSizeForAltText(CachedImage* newImage /* = 0 */)
 {
     IntSize imageSize;
-    if (newImage && newImage->imageForRenderer(this))
+    // Margen: the size of the broken-image icon is known in a program that cannot draw it.
+    if (newImage && (newImage->willPaintBrokenImage() || newImage->imageForRenderer(this)))
         imageSize = imageSizeForError(newImage);
     else if (!m_altText.isEmpty() || newImage) {
         // If we'll be displaying either text or an image, add a little padding.
@@ -421,8 +422,11 @@ void RenderImage::notifyFinished(CachedResource& newImage, const NetworkLoadMetr
         contentChanged(ContentChangeType::Image);
     }
 
-    if (RefPtr image = dynamicDowncast<HTMLImageElement>(element()))
-        protect(document().host())->didFinishLoadingImageForElement(*image);
+    if (RefPtr image = dynamicDowncast<HTMLImageElement>(element())) {
+        // Margen: a document that is laid out without a page has no host to tell.
+        if (RefPtr host = document().host())
+            host->didFinishLoadingImageForElement(*image);
+    }
 
     RenderReplaced::notifyFinished(newImage, metrics, loadWillContinueInAnotherProcess);
 }
@@ -462,7 +466,27 @@ bool RenderImage::shouldDisplayBrokenImageIcon() const
 bool RenderImage::shouldRespectZeroIntrinsicWidth() const
 {
     RefPtr cachedImage = this->cachedImage();
-    return cachedImage && cachedImage->imageIsSVG() && cachedImage->imageHasIntrinsicWidth();
+    if (!cachedImage)
+        return false;
+    if (!dimensionsOfUndrawnSVG())
+        return cachedImage->imageIsSVG() && cachedImage->imageHasIntrinsicWidth();
+    // Margen: an SVG image with a height of 0 and a ratio is 0 wide too, although it names no width.
+    return cachedImage->imageHasIntrinsicWidth() || imageResource().imageSize(1.0f).isZero();
+}
+
+std::optional<RenderImage::SVGDimensions> RenderImage::dimensionsOfUndrawnSVG() const
+{
+    RefPtr cachedImage = this->cachedImage();
+    if (!cachedImage || !cachedImage->hasImage() || cachedImage->isLoading() || cachedImage->errorOccurred() || cachedImage->imageIsSVG())
+        return std::nullopt;
+    float width = 0;
+    float height = 0;
+    FloatSize ratio;
+    cachedImage->computeIntrinsicDimensions(width, height, ratio);
+    // Every bitmap has both.
+    if (width > 0 && height > 0)
+        return std::nullopt;
+    return SVGDimensions { { width, height }, ratio };
 }
 
 #if ENABLE(MULTI_REPRESENTATION_HEIC)

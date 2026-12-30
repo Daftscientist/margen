@@ -1,6 +1,18 @@
 # Expected results of the script tests in css/css-rhythm/ (scripts/verify/wpt_script_baseline.py has the format).
 computedstyle/block-level-replaced-elements-affected-by-block-step-size.html	0/14	2__M6UHB7OU0LcLNXNlo_V9wchBMeed-hrcEqhomuzujw8MQwD4KykYu
-computedstyle/inline-level-replaced-elements-not-affected-by-block-step-size.html	0/14	2__M6UHB7OU0LcLNXNlo_V9wchBMeed-hrcEqhomuzujw8MQwD4KykYu
+computedstyle/inline-level-replaced-elements-not-affected-by-block-step-size.html	2/14	2__M_V9w
+	F	.test 1
+	F	.test 10
+	F	.test 11
+	F	.test 12
+	F	.test 13
+	F	.test 14
+	F	.test 2
+	F	.test 3
+	F	.test 4
+	F	.test 7
+	F	.test 8
+	F	.test 9
 parsing/block-step-align-computed.html	4/4	Ed2gIsf8aM_SgsV2
 parsing/block-step-align-invalid.html	13/13	CHXGCszKDb2IFisUINYkLHDuM324MVBcY_h5bbyXhSjZinMiwNNQ
 parsing/block-step-align-valid.html	4/4	68HnOiYUSUUMzxSV

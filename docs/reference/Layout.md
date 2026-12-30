@@ -7,13 +7,16 @@ engine: none
 
 The layout engine, from the `margen-boxlayout` package. With it (and `Style`, which it builds on) in a window's
 engines, the window lays out the document in its viewport: block and inline layout, floats, tables, positioning, text
-shaping and line breaking. Geometry members need it: `getBoundingClientRect`, `getClientRects`, and the `offset`,
-`client` and `scroll` sizes and positions, such as `offsetWidth`. The output functions `boxes`, `record` and
-`rasterize` will need it too.
+shaping and line breaking, flexbox, grid, columns and form controls. After a change, only what changed is laid out again.
 
-Note: in a document with content that a window cannot lay out yet (a flex or grid container, for example) the geometry
-members fail with `NotSupportedError`, which names the content. Scrolling and `elementFromPoint` for a point in the
-viewport fail the same way. The full list is in docs/STUBS.md ("The Layout engine on the Window").
+Geometry members need it: `getBoundingClientRect` and `getClientRects` of an element or a range, `checkVisibility`,
+`elementFromPoint`, and the `offset`, `client` and `scroll` sizes and positions, such as `offsetWidth`. With it,
+`getComputedStyle` gives the sizes boxes really have. The output functions `boxes`, `record` and `rasterize` will need it
+too.
+
+Note: in a document with content that the engine cannot lay out (`content-visibility: auto`, for example) the geometry
+members fail with `NotSupportedError`, which names the content. Scrolling fails the same way. The full list is in
+docs/STUBS.md ("The Layout engine on the Window").
 
 ## constructor
 

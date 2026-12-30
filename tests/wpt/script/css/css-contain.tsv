@@ -1,31 +1,61 @@
 # Expected results of the script tests in css/css-contain/ (scripts/verify/wpt_script_baseline.py has the format).
 contain-chrome-thcrash-001.html	1/1	lGDH
-contain-flexbox-outline.html	0/1	UjVq
-contain-inline-size-replaced.html	0/30	184w4Ybv7Axp7XsO84H59xrvDRbJDoclDqmdEQdsGPvPLap2M3fCXocvZcumc1bUcYIMdSl7g0f5g2uFhCGWhaX3jsBAmJZtnTEroTh5sIilxfPiyy4ZzrF6
-contain-layout-dynamic-001.html	0/4	04NwCwpKLAb0h20u
+contain-flexbox-outline.html	1/1	UjVq
+contain-inline-size-replaced.html	4/30	hCGWjsBAmJZtsIil
+	F	.inline-contained 1
+	F	.inline-contained 10
+	F	.inline-contained 11
+	F	.inline-contained 12
+	F	.inline-contained 13
+	F	.inline-contained 14
+	F	.inline-contained 15
+	F	.inline-contained 16
+	F	.inline-contained 17
+	F	.inline-contained 18
+	F	.inline-contained 19
+	F	.inline-contained 2
+	F	.inline-contained 20
+	F	.inline-contained 21
+	F	.inline-contained 22
+	F	.inline-contained 25
+	F	.inline-contained 26
+	F	.inline-contained 27
+	F	.inline-contained 28
+	F	.inline-contained 29
+	F	.inline-contained 3
+	F	.inline-contained 30
+	F	.inline-contained 4
+	F	.inline-contained 5
+	F	.inline-contained 6
+	F	.inline-contained 7
+contain-layout-dynamic-001.html	4/4	04NwCwpKLAb0h20u
 contain-paint-049.html	0/1	jFpW
+contain-paint-dynamic-001.html	4/4	CwpKOQuWpMU8zYI2
 contain-size-dynamic-001.html	4/4	CwpKG_4_wcxAzXG_
-contain-size-grid-003.html	0/39	15nb4i304qfL69n88IXp9RiXB5YABTZQCnjLCqVJG_2rHRT0J304KdiANDC5NHpWNaRkOmNVPo25RrGCTK3DT_VwUCcHW-LPWmCUXBYQZ9zTbzFMdak5hIz8mYqdnP9upScvqhI3uLQBxYpUyJLtz-ghztho
-contain-size-grid-004.html	0/48	15nb4i304qfL69n88IXp9RiXB5YABBNvBTZQCnjLCqVJGImIG_2rHRT0J304KdiANDC5NHpWNaRkOmNVPo25RrGCSBjeT82ATK3DT_VwTmS6UCcHW-LPWmCUXBYQZ9zT_cmFaib1bzFMdak5hIz8mYqdnP9upScvqhI3uLQBw2EoxYpUyJLtysbNz-ghztho
-contain-size-grid-006.html	0/16	4qfL9RiXB5YAG_2rJ304NDC5NHpWOmNVRrGCT_VwWmCUhIz8mYqdpScvxYpUz-gh
-contain-size-multicol-as-flex-item.html	0/1	GXP7
-contain-style-dynamic-001.html	2/4	BhQuiBax
-	F	contain: none
+contain-size-grid-003.html	37/39	15nb4i304qfL69n88IXp9RiXB5YABTZQCnjLCqVJG_2rHRT0J304KdiANHpWNaRkOmNVPo25RrGCTK3DT_VwUCcHW-LPWmCUXBYQZ9zTbzFMdak5hIz8mYqdnP9uqhI3uLQBxYpUyJLtz-ghztho
+	F	.grid 4
+	F	.grid 6
+contain-size-grid-004.html	48/48	15nb4i304qfL69n88IXp9RiXB5YABBNvBTZQCnjLCqVJGImIG_2rHRT0J304KdiANDC5NHpWNaRkOmNVPo25RrGCSBjeT82ATK3DT_VwTmS6UCcHW-LPWmCUXBYQZ9zT_cmFaib1bzFMdak5hIz8mYqdnP9upScvqhI3uLQBw2EoxYpUyJLtysbNz-ghztho
+contain-size-grid-006.html	16/16	4qfL9RiXB5YAG_2rJ304NDC5NHpWOmNVRrGCT_VwWmCUhIz8mYqdpScvxYpUz-gh
+contain-size-multicol-as-flex-item.html	1/1	GXP7
+contain-style-dynamic-001.html	3/4	BhQuCwpKiBax
 	F	switching contain from style to none
 container-type-important.html	1/1	ZIV0
 content-visibility/animation-display-lock.html	1/4	_-cc
 	F	Animation events do not …cked subtree~4cGX
 	F	The finished promise doe…cked subtree~TLyh
 	F	The finished promise doe…cked subtree~fHJb
-content-visibility/content-visibility-015.html	0/1	jAAl
-content-visibility/content-visibility-016.html	0/1	4-jH
-content-visibility/content-visibility-017.html	0/1	pyc0
-content-visibility/content-visibility-018.html	0/1	5eYI
+content-visibility/content-visibility-015.html	1/1	jAAl
+content-visibility/content-visibility-016.html	1/1	4-jH
+content-visibility/content-visibility-017.html	1/1	pyc0
+content-visibility/content-visibility-018.html	1/1	5eYI
 content-visibility/content-visibility-026.html	2/2	8cWhCb8b
-content-visibility/content-visibility-029.html	0/1	FLgX
-content-visibility/content-visibility-035.html	0/1	qeKn
-content-visibility/content-visibility-038.html	0/1	WFE6
-content-visibility/content-visibility-039.html	0/1	elJr
+content-visibility/content-visibility-029.html	1/1	FLgX
+content-visibility/content-visibility-035.html	1/1	qeKn
+content-visibility/content-visibility-036.html	1/1	Nv2_
+content-visibility/content-visibility-038.html	1/1	WFE6
+content-visibility/content-visibility-039.html	1/1	elJr
+content-visibility/content-visibility-044.html	1/1	akTD
 content-visibility/content-visibility-048.html	0/2	AKoPaOEd
 content-visibility/content-visibility-050.html	0/1	eU5P
 content-visibility/content-visibility-053.html	1/1	AFo1
@@ -33,16 +63,16 @@ content-visibility/content-visibility-054.html	1/1	I_22
 content-visibility/content-visibility-068.html	0/1	MUhu
 content-visibility/content-visibility-072.html	0/5	ROQQRdgxdYgPrOf0rlhP
 content-visibility/content-visibility-077.html	1/1	BrP-
-content-visibility/content-visibility-080.html	0/1	xE7s
+content-visibility/content-visibility-080.html	1/1	xE7s
 content-visibility/content-visibility-081.html	0/1	qR1N
 content-visibility/content-visibility-086.html	0/1	3Ani
 content-visibility/content-visibility-087.html	1/1	uBdJ
 content-visibility/content-visibility-088.html	0/1	xMSq
-content-visibility/content-visibility-089.html	0/1	LQxg
+content-visibility/content-visibility-089.html	1/1	LQxg
 content-visibility/content-visibility-090.html	0/1	s1B_
-content-visibility/content-visibility-091.html	0/1	MaS1
-content-visibility/content-visibility-092.html	0/1	VAHw
-content-visibility/content-visibility-093.html	0/1	Ka97
+content-visibility/content-visibility-091.html	1/1	MaS1
+content-visibility/content-visibility-092.html	1/1	VAHw
+content-visibility/content-visibility-093.html	1/1	Ka97
 content-visibility/content-visibility-anchor-positioning-001.html	0/1	I7G7
 content-visibility/content-visibility-anchor-positioning-002.html	0/1	gDn2
 content-visibility/content-visibility-anchor-positioning-003.html	0/1	7ECw
@@ -58,8 +88,9 @@ content-visibility/content-visibility-auto-relevancy-updates.html	0/4	47DELoX8q4
 content-visibility/content-visibility-auto-text-fragment.html	0/2	AKoPaOEd
 content-visibility/content-visibility-auto-with-inline-size-containment.html	0/2	d7ctlAtb
 content-visibility/content-visibility-forced-layout-client-rects.html	0/5	ROQQRdgxdYgPrOf0rlhP
-content-visibility/content-visibility-hidden-list-item-marker.html	0/1	TmiP
-content-visibility/content-visibility-hidden-offsetTop-left-width-height.html	0/1	pzCn
+content-visibility/content-visibility-hidden-boundingbox-query.html	1/1	DLVm
+content-visibility/content-visibility-hidden-list-item-marker.html	1/1	TmiP
+content-visibility/content-visibility-hidden-offsetTop-left-width-height.html	1/1	pzCn
 content-visibility/content-visibility-hidden-scrollTop-left-width-height.html	0/1	s1B_
 content-visibility/content-visibility-interpolation.html	130/130	
 	+	-JpIVUKd_8
@@ -121,20 +152,17 @@ content-visibility/content-visibility-layout-containment-001.html	0/8	00SVF46aGA
 content-visibility/content-visibility-layout-paint-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
 content-visibility/content-visibility-size-containment-001.html	0/14	00SV47DEF46aGA7nJgrZR-uDSEMNYWRjfTFRfw2RkYALtLAGwi4Wx29A
 content-visibility/content-visibility-style-containment-001.html	0/8	00SVF46aGA7nR-uDWwRrYWRjanR3tLAG
-content-visibility/content-visibility-svg-path.html	2/9	EIqUT-T8
+content-visibility/content-visibility-svg-path.html	5/9	96eWEIqUQqfwT-T8agzk
 	F	checkEnclosure() should …den subtree.~QUkq
-	F	checkIntersection() shou…den subtree.~96eW
 	F	getEnclosureList() shoul…den subtree.~nG7Z
-	F	getIntersectionList() sh…den subtree.~Qqfw
 	F	isPointInFill() should r…den subtree.~iSRR
 	F	isPointInStroke() should…den subtree.~nbWc
-	F	path getBBox() should re…den subtree.~agzk
 content-visibility/content-visibility-svg-rect.html	2/4	EIqUT-T8
 	F	isPointInFill() should r…den subtree.~iSRR
 	F	isPointInStroke() should…den subtree.~nbWc
-content-visibility/content-visibility-svg-text.html	0/5	JVnVKzvCPehMnNVLvz7u
-content-visibility/content-visibility-svg-textpath.html	0/2	AyCbV1Bz
-content-visibility/content-visibility-svg.html	0/1	cksB
+content-visibility/content-visibility-svg-text.html	5/5	JVnVKzvCPehMnNVLvz7u
+content-visibility/content-visibility-svg-textpath.html	2/2	AyCbV1Bz
+content-visibility/content-visibility-svg.html	1/1	cksB
 content-visibility/content-visibility-web-animation-in-auto-subtree.html	1/1	f-Gl
 content-visibility/content-visibility-with-popover-top-layer-006.html	0/1	gHj0
 content-visibility/content-visibility-with-top-layer-006.html	0/1	gHj0
