@@ -14,6 +14,32 @@ fn invalid_value_and_unknown_property_are_rejected() {
 }
 
 #[test]
+fn features_that_a_document_has_are_on_without_one() {
+    // The parser alone has the settings of a document (SettingsProfile.cpp). One property or value of each kind of switch: a
+    // property, a keyword, a function, and a component of a value.
+    for (property, value, serialized) in [
+        ("line-clamp", "2", "2"),
+        ("max-lines", "3", "3"),
+        ("corner-shape", "scoop", "scoop"),
+        ("text-spacing-trim", "trim-all", "trim-all"),
+        ("overflow-clip-margin", "content-box 5px", "content-box 5px"),
+        ("display", "ruby", "ruby"),
+        ("display", "block ruby", "block ruby"),
+        ("display", "ruby-text", "ruby-text"),
+        ("word-break", "auto-phrase", "auto-phrase"),
+        ("align-self", "anchor-center", "anchor-center"),
+        ("object-view-box", "inset(1px)", "inset(1px)"),
+        ("baseline-source", "last", "last"),
+    ] {
+        assert_eq!(parse_value(property, value).as_deref(), Some(serialized), "{property}: {value}");
+    }
+    // They still have a grammar.
+    for (property, value) in [("line-clamp", "-1"), ("corner-shape", "round scoop notch bevel round"), ("display", "ruby ruby"), ("overflow-clip-margin", "50%")] {
+        assert_eq!(parse_value(property, value), None, "{property}: {value}");
+    }
+}
+
+#[test]
 fn declaration_list_round_trips() {
     assert_eq!(parse_declarations("color:red;margin:0").as_deref(), Some("color: red; margin: 0px;"));
     assert_eq!(parse_declarations("color:red; bogus: ; width: 1px").as_deref(), Some("color: red; width: 1px;"));

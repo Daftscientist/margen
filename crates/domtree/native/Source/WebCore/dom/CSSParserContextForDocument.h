@@ -32,10 +32,8 @@
 namespace WebCore {
 
 class Document;
-class Settings;
 
-// Document and Settings are read only in the DOM layer, never by the CSS model.
-CSSParserContext makeCSSParserContext(const Settings&);
+// Document is read only in the DOM layer, never by the CSS model. The context of a Settings object is in CSSParserContext.h.
 CSSParserContext makeCSSParserContext(const Document&, const URL& sheetBaseURL = { }, ASCIILiteral charset = ""_s);
 CSSSelectorParserContext makeSelectorParserContext(const Document&);
 

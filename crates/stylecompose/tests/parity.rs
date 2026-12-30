@@ -79,6 +79,11 @@ fn one_attribute_changes() {
         ("<div><span id=s>x</span> <span>y</span></div>", "#s", "style", "display:none"),
         ("<div><span id=s style='display:contents'>x</span> <span>y</span></div>", "#s", "style", "display:block"),
         ("<div>a<span id=s>x</span>b</div>", "#s", "style", "display:block"),
+        // CSS that WebKit ships switched off, and that every document of Margen has.
+        ("<div>a<span id=s>x</span>b</div>", "#s", "style", "display:ruby"),
+        ("<span style='display:ruby'>a<span id=s>x</span></span>", "#s", "style", "display:ruby-text"),
+        ("<div id=d>a<br>b<br>c</div>", "#d", "style", "line-clamp:2"),
+        ("<div id=d>a</div>", "#d", "style", "corner-shape:scoop;border-radius:9px;overflow:clip;overflow-clip-margin:5px;text-spacing-trim:trim-all"),
         ("<svg width=10 height=10><defs><rect id=r width=1 height=1 /></defs><use id=u href='#r'/></svg>", "#u", "href", "#none"),
         ("<div id=d><!---->x</div>", "#d", "style", "white-space:pre"),
         ("<style>.c{container-type:inline-size} @container (width >= 0px){p{display:none}}</style><div id=d><p>x</p></div>", "#d", "class", "c"),
@@ -96,6 +101,19 @@ fn one_attribute_changes() {
         find(&new, selector).set_attribute(name, value).unwrap();
         assert_same(&composer.outline(), &fresh_outline(&new, &what), &what);
     }
+}
+
+/// The settings of every document have the ruby types of `display` on (SettingsProfile.cpp of the cssparse crate), so any
+/// element can be what `<ruby>` and `<rt>` are.
+#[test]
+fn ruby_display_types_build_the_tree_of_ruby() {
+    let outline = |html: &str| fresh_outline(&standards_page(html), html);
+    let html = "<p>a<x-ruby>b<x-text>c</x-text></x-ruby>d</p>";
+    let plain = outline(html).replace("x-ruby", "ruby").replace("x-text", "rt");
+    let ruby = outline(&format!("<style>x-ruby {{ display: ruby }} x-text {{ display: ruby-text }}</style>{html}"));
+    // The style sheet is in the head, which has no renderer.
+    assert_same(&ruby.replace("x-ruby", "ruby").replace("x-text", "rt"), &outline("<p>a<ruby>b<rt>c</rt></ruby>d</p>"), html);
+    assert_ne!(ruby.replace("x-ruby", "ruby").replace("x-text", "rt"), plain);
 }
 
 /// Removing a node updates no other node, so white space that got no renderer because it followed a block still has none
@@ -431,7 +449,7 @@ fn random_changes_to_tables_lists_columns_and_controls() {
 fn random_changes_with_first_letters() {
     let known = [
         2000, 2001, 2008, 2012, 2013, 2015, 2019, 2020, 2023, 2024, 2026, 2030, 2034, 2041, 2043, 2046, 2051, 2053, 2059, 2065, 2066, 2067, 2080, 2083,
-        2087, 2092, 2094, 2095, 2098, 2099,
+        2092, 2094, 2095, 2098, 2099,
     ];
     assert_only_known_seeds_differ(2000..2100, 40, &special_boxes(&["", "b", "a", "l", "c", "q", "m"]), &known);
 }

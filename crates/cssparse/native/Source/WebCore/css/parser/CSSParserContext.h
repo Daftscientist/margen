@@ -36,6 +36,8 @@
 
 namespace WebCore {
 
+class Settings;
+
 struct CSSParserContext {
     WTF_DEPRECATED_MAKE_STRUCT_FAST_ALLOCATED(CSSParserContext);
 
@@ -109,6 +111,9 @@ struct CSSParserContext {
 };
 
 void add(Hasher&, const CSSParserContext&);
+
+// The context that these settings give, for a document in standards mode with no address.
+WEBCORE_EXPORT CSSParserContext makeCSSParserContext(const Settings&);
 
 WEBCORE_EXPORT const CSSParserContext& strictCSSParserContext();
 

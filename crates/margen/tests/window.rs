@@ -59,13 +59,13 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
     p.set_attribute("style", "margin-left: 1em").unwrap();
     assert_eq!(style.get_property_value("margin-left").unwrap(), "16px", "the declaration is live");
 
-    // A window reads the CSS that an engine page reads, with the features Margen turned on (docs/STUBS.md, "CSS feature
-    // flags"). One property of each switch.
+    // A window reads the CSS that an engine page and every crate read: they have the same settings (SettingsProfile.cpp of the
+    // cssparse crate). One property of each switch.
     p.set_attribute(
         "style",
         "block-step-size: 10px; overflow-clip-margin: 5px; max-lines: 3; font-synthesis-style: oblique-only; \
          text-spacing-trim: trim-all; text-group-align: center; scrollbar-color: red blue; text-justify: inter-word; display: ruby; \
-         corner-top-left-shape: scoop",
+         corner-top-left-shape: scoop; word-break: auto-phrase; object-view-box: inset(1px); baseline-source: last",
     )
     .unwrap();
     for (name, value) in [
@@ -79,6 +79,9 @@ fn a_window_holds_a_document_made_from_its_content_and_settings() {
         ("text-justify", "inter-word"),
         ("display", "ruby"),
         ("corner-top-left-shape", "superellipse(-1)"),
+        ("word-break", "auto-phrase"),
+        ("object-view-box", "inset(1px)"),
+        ("baseline-source", "last"),
     ] {
         assert_eq!(style.get_property_value(name).unwrap(), value, "{name}");
     }

@@ -175,6 +175,42 @@ fn white_space_at_the_end_of_clamped_content_makes_no_room_for_an_ellipsis() {
          <span>aaaa b c<span id=t style='white-space: pre'>\t</span> </span></div>",
     );
     assert_eq!(border_box(&doc, &layout, "#t"), (30.0, 10.0, 10.0, 10.0));
+
+    // The same lines with a third one behind them. Now the ellipsis is needed, and what stood in its place goes. The box ends
+    // after the second line.
+    let (doc, layout) = laid_out_render_tree(
+        "<div id=c style='line-clamp: 2; width: 40px'>aaaa <span id=w>b</span> <span id=x>c</span> d<br>e</div><div id=after>f</div>",
+    );
+    assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 0.0, 40.0, 20.0));
+    assert_eq!(border_box(&doc, &layout, "#after").1, 20.0);
+    assert_eq!(border_box(&doc, &layout, "#w"), (0.0, 10.0, 10.0, 10.0));
+}
+
+#[test]
+fn a_line_clamp_ends_the_box_after_its_last_line() {
+    // Without a clamp the box has four lines.
+    for (clamp, height) in [("none", 40.0), ("1", 10.0), ("3", 30.0), ("4", 40.0), ("9", 40.0)] {
+        let (doc, layout) =
+            laid_out_render_tree(&format!("<div id=c style='line-clamp: {clamp}'>a<br>b<br>c<br>d</div><div id=after>e</div>"));
+        assert_eq!(border_box(&doc, &layout, "#c"), (0.0, 0.0, 800.0, height), "line-clamp: {clamp}");
+        assert_eq!(border_box(&doc, &layout, "#after").1, height, "line-clamp: {clamp}");
+    }
+}
+
+#[test]
+fn ruby_display_types_lay_out_any_element_as_ruby() {
+    let lines = |outer: &str, base: &str, text: &str| {
+        let (doc, layout) = laid_out_render_tree(&format!(
+            "<{outer} id=r>ab<{text} id=t style='font-size: 5px; line-height: 5px'>cdef</{text}></{outer}>{base}"
+        ));
+        (border_box(&doc, &layout, "#r"), border_box(&doc, &layout, "#t"))
+    };
+    let style = "<style>x-ruby { display: ruby } x-text { display: ruby-text }</style>";
+    // The same as <ruby> and <rt>: the annotation is over the base, and as wide.
+    let (base, annotation) = lines("x-ruby", style, "x-text");
+    assert_eq!((base, annotation), lines("ruby", style, "rt"));
+    assert_eq!((annotation.0, annotation.2), (0.0, 20.0));
+    assert_eq!(annotation.1 + annotation.3, base.1);
 }
 
 #[test]

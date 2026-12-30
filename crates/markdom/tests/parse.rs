@@ -127,3 +127,22 @@ fn a_document_with_a_title_is_freed() {
     drop(title);
     assert!(!weak.is_alive());
 }
+
+#[test]
+fn a_document_has_the_form_controls_of_a_browser() {
+    // The settings of every document are in SettingsProfile.cpp of the cssparse crate. An input whose type is off is a text
+    // input, which has no range.
+    let doc = Document::new("http://example.test/");
+    markdom::parse_html_document(
+        &doc,
+        "<!DOCTYPE html><input id=date type=date min=2026-02-01 value=2026-01-01><input id=time type=time min=10:00 value=09:00>\
+         <input id=week type=week min=2026-W10 value=2026-W09><input id=month type=month min=2026-02 value=2026-01>\
+         <input id=local type=datetime-local min=2026-02-01T00:00 value=2026-01-01T00:00><input id=text min=5 value=4>",
+    )
+    .unwrap();
+    let out_of_range = |id: &str| doc.node().query_selector(&format!("#{id}:out-of-range")).unwrap().is_some();
+    for id in ["date", "time", "week", "month", "local"] {
+        assert!(out_of_range(id), "{id}");
+    }
+    assert!(!out_of_range("text"));
+}

@@ -74,44 +74,6 @@ RefPtr<Document> createDocument(margen_str contentType, const Settings& settings
     return nullptr;
 }
 
-// The settings of a window's document. Settings::create() gives WebCore's own defaults, which leave these features out; the
-// ports turn them on (UnifiedWebPreferences.yaml), so a document in a WebKit browser has them. The whole engine sets the same
-// ones, with everything a page needs besides, from its generated list (webkit/Source/Margen/WebKitDefaults.cpp).
-Ref<Settings> createWindowSettings()
-{
-    Ref settings = Settings::create();
-    settings->setDataListElementEnabled(true);
-    settings->setDateTimeInputsEditableComponentsEnabled(true);
-    settings->setInputTypeColorEnabled(true);
-    // <input type=color> takes any CSS colour as its value, and has the attributes `alpha` and `colorspace`, as in the HTML
-    // standard.
-    settings->setInputTypeColorEnhancementsEnabled(true);
-    settings->setInputTypeDateEnabled(true);
-    settings->setInputTypeDateTimeLocalEnabled(true);
-    settings->setInputTypeMonthEnabled(true);
-    settings->setInputTypeTimeEnabled(true);
-    settings->setInputTypeWeekEnabled(true);
-    settings->setInteractiveFormValidationEnabled(true);
-    // In the HTML standard and in WebKit, but not on in WebKit's ports yet. Without it, popover="hint" is a manual popover.
-    settings->setPopoverHintEnabled(true);
-    // The CSS features WebKit ships switched off whose parser and computed style are done, as in the whole engine
-    // (enableCompleteCSSFeatures() in webkit/Source/Margen/Engine.cpp; docs/DECISIONS.md, "CSS feature flags"). Keep the two
-    // lists the same: a style sheet has to mean the same in a window and in an engine page. One is missing here,
-    // CSSWordBreakAutoPhraseEnabled: its setter also restyles the pages that are open, so it is defined with the page's
-    // half of the settings, which is in no crate.
-    settings->setCSSRhythmicSizingEnabled(true);
-    settings->setCSSOverflowClipMarginEnabled(true);
-    settings->setCSSLineClampEnabled(true);
-    settings->setCSSFontSynthesisStyleObliqueOnlyEnabled(true);
-    settings->setCSSTextSpacingTrimEnabled(true);
-    settings->setCSSTextGroupAlignEnabled(true);
-    settings->setCSSScrollbarColorEnabled(true);
-    settings->setCSSTextJustifyEnabled(true);
-    settings->setCSSRubyDisplayTypesInAuthorStylesEnabled(true);
-    settings->setCSSCornerShapeEnabled(true);
-    return settings;
-}
-
 } // namespace
 
 extern "C" {
@@ -207,8 +169,8 @@ margen_status margen_window_new(const margen_window_init* init, margen_window** 
     if (!url.isValid())
         return setLastError(MARGEN_SYNTAX_ERR, makeString("base_url is not a valid URL: "_s, fromC(values.base_url)));
 
-    // The document keeps its settings.
-    Ref settings = createWindowSettings();
+    // The document keeps its settings, which are those of every document (SettingsProfile.cpp in the cssparse crate).
+    Ref settings = Settings::create();
     RefPtr document = createDocument(values.content_type, settings.get(), url);
     if (!document)
         return notSupported("content_type must be \"text/html\", \"application/xhtml+xml\" or \"application/xml\""_s);

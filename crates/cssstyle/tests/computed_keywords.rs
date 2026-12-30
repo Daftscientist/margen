@@ -96,8 +96,7 @@ fn overflow_clip_stays_clip_next_to_a_scrolling_axis() {
 
 #[test]
 fn anchor_center_is_a_value_of_the_self_properties_only() {
-    // css/css-align/parsing/align-items-invalid.html and justify-items-invalid.html. The cssparse crate parses without the
-    // anchor positioning setting, which turns the keyword off everywhere, so this is checked on a document.
+    // css/css-align/parsing/align-items-invalid.html and justify-items-invalid.html.
     check(&[
         ("align-self", "anchor-center", "anchor-center"),
         ("align-self", "safe anchor-center", "safe anchor-center"),
