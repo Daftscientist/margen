@@ -51,17 +51,6 @@ namespace {
 // The Layout engine of windows (src/layout.rs). margen_init() connects it before the first window opens.
 margen_window_layout layoutEngine { };
 
-// What the document queued for later (the toggle event of a <details>, for example) never runs once its window is closed, as in
-// a page that was closed. The tasks hold the document and its elements, so they would keep them alive for ever.
-void dropWaitingTasks(Document& document)
-{
-    auto& tasks = document.eventLoop();
-    tasks.markAsReadyToStop();
-    // The step above stops them only when every document of the same origin is ready.
-    if (!tasks.isStoppedPermanently())
-        tasks.stopAndDiscardAllTasks();
-}
-
 margen_status notSupported(ASCIILiteral message)
 {
     return setLastError(MARGEN_NOT_SUPPORTED_ERR, message);

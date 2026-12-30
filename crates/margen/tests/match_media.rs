@@ -107,6 +107,23 @@ fn the_window_keeps_a_list_that_has_a_listener() {
 }
 
 #[test]
+fn a_layout_that_was_read_before_follows_the_new_size() {
+    let _turn = turn();
+    let html = "<style>body { margin: 0 } #row { display: flex } #row > * { flex: 1 } @media (max-width: 600px) { #row { flex-direction: column } }</style>\
+        <div id=row><p id=a>a</p><p id=b>b</p></div><div id=tall style='height: 50vh'></div>";
+    let window = window(html, &[Engine::Style, Engine::Layout]);
+    let sizes = || {
+        let rect = |id| window.document().query_selector(id).unwrap().unwrap().get_bounding_client_rect().unwrap();
+        (rect("#a").width(), rect("#b").x(), rect("#tall").height())
+    };
+    assert_eq!(sizes(), (500.0, 500.0, 250.0));
+    window.resize_to(800, 400).unwrap();
+    assert_eq!(sizes(), (400.0, 400.0, 200.0));
+    window.resize_to(300, 600).unwrap();
+    assert_eq!(sizes(), (300.0, 0.0, 300.0), "the media query has made the row a column");
+}
+
+#[test]
 fn a_list_that_outlives_its_window_still_answers() {
     let _turn = turn();
     let before = testing::live_objects();
